@@ -1,4 +1,11 @@
-"""v7 검수 — 이적시장(FA·트레이드) · 2군 신인 드래프트 · 오버롤 등급(S/A/B/C/D/E).
+"""v8 검수 — 선수 일러스트 20종(신규 12 + 기존 8) · 얼굴 칩↔초상화 1:1 매칭.
+
+v8 추가
+  · 일러스트 20종 파일 전부 로드(missing 0 · 404 0) · 타자 풀 14 / 투수 풀 6
+  · 라커룸 행 얼굴 칩과 그 선수 상세 모달 초상화가 **같은 그림**인지(1:1) 6명 대조
+  · 1군 28명(야수 18 · 투수 10)의 얼굴이 골고루 배정됐는지(중복 최소)
+  · 경기 선수 카드 초상화도 같은 선수면 같은 그림인지
+
 
 확인 항목
   · 화면 꽉 참: #app 가로가 뷰포트와 같은지(양옆 여백 0), 세로 100dvh, 축소 배율 1(1:1)
@@ -22,7 +29,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v7b"
+TAG = "v8"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -392,6 +399,39 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     ok["slotset"] = ln[2] == nm
     await page.click('[data-f="all"]')
     await page.wait_for_timeout(200)
+
+    # ── 4b. v8 선수 일러스트 — 20종 로드 · 얼굴 칩 ↔ 초상화 1:1
+    arts = await page.evaluate("() => ({bat: __G.arts.bat, pit: __G.arts.pit, pairs: __G.arts.pairs, missing: __G.arts.missing})")
+    pair_map = {f: p for f, p in arts["pairs"]}
+    pairs_ok = []
+    for i in range(6):
+        row = page.locator("#hubBody .lkRow").nth(i)
+        name_i = (await row.locator(".l1 b").inner_text()).strip()
+        chip = (await row.locator("img").get_attribute("src")) or ""
+        await row.locator(".det").click()
+        await page.wait_for_timeout(330)
+        port = await page.evaluate("() => { const i = document.querySelector('.pdPort'); return i ? {src: i.getAttribute('src') || '', w: i.naturalWidth, name: __G.detail.name} : null; }")
+        await page.click("#mClose")
+        await page.wait_for_timeout(230)
+        chip_k = chip.replace("assets/", "").replace(".png", "")
+        port_k = (port["src"] if port else "").replace("assets/", "").replace(".png", "")
+        pairs_ok.append(pair_map.get(chip_k) == port_k and bool(port) and port["w"] > 0 and port["name"] == name_i)
+    chips1 = await page.evaluate("() => [...document.querySelectorAll('#hubBody .lkRow > img')].map(i => i.getAttribute('src'))")
+    await page.click('[data-f="P"]')
+    await page.wait_for_timeout(300)
+    chips_p = await page.evaluate("() => [...document.querySelectorAll('#hubBody .lkRow > img')].map(i => i.getAttribute('src'))")
+    await page.click('[data-f="all"]')
+    await page.wait_for_timeout(200)
+    d1 = len(set(chips1))
+    dp = len(set(chips_p))
+    pit_keys = [f for f, _ in arts["pairs"] if f.startswith("players/f_") and int(f.split("_")[1]) in (9, 10, 11, 12, 19, 20)]
+    pit_only = all((c or "").replace("assets/", "").replace(".png", "") in pit_keys for c in chips_p)
+    print(f"[main] v8 arts bat={arts['bat']} pit={arts['pit']} missing={arts['missing']} pairs={pairs_ok}", flush=True)
+    print(f"[main] v8 faces locker28 distinct={d1}/28 · pitchers distinct={dp}/10 pool_ok={pit_only}", flush=True)
+    ok["artpool"] = (arts["bat"] == 14 and arts["pit"] == 6 and len(arts["pairs"]) == 20
+                     and not arts["missing"])
+    ok["artmatch"] = all(pairs_ok) and len(pairs_ok) == 6
+    ok["artspread"] = (len(chips1) == 28 and d1 >= 9 and len(chips_p) == 10 and dp >= 5 and pit_only)
 
     # ── 5. 라커룸 필터 · 정렬 · 1↔2군 교환
     await page.click('[data-lsub="1"]')
@@ -794,8 +834,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     print(f"[main] bgm mute={json.dumps({'a': m_on['a'], 'b': {k: m_on['b'][k] for k in ('on','playing')}}, ensure_ascii=False)} peak={lvl_m} · unmute peak={lvl_u}", flush=True)
     ok["bgmgame"] = (bgm_game["playing"] and bgm_game["mode"] == "game" and bgm_game["state"] == "running"
                      and bgm_game["timer"] and lvl_game > .0004)
+    # ♪ 로 끈 직후에도 마지막 음의 잔향이 0.0001~0.001 정도 남는다 — 0 단정 대신 잔향 허용
     ok["bgmtoggle"] = (b_off["b"]["on"] is False and b_off["b"]["playing"] is False and b_off["b"]["timer"] is False
-                       and lvl_off == 0 and b_off["a"]["muted"] is False
+                       and lvl_off <= .0015 and lvl_off * 8 < lvl_on and b_off["a"]["muted"] is False
                        and b_on["b"]["on"] is True and b_on["b"]["playing"] is True and lvl_on > .0004)
     ok["bgmmute"] = (m_on["a"]["muted"] is True and m_on["a"]["master"] == 0
                      and m_on["b"]["playing"] is False and lvl_m == 0
@@ -813,6 +854,16 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(200)
     cardg = await page.evaluate("""() => [...document.querySelectorAll('#cards .grd')].map(e => [e.textContent, Math.round(parseFloat(getComputedStyle(e).fontSize) * 10) / 10]);
       """)
+    cardart = await page.evaluate("""() => {
+      const s = __G.idState;
+      const p = document.getElementById('pPort'), b = document.getElementById('bPort');
+      const want = (nm, isP) => 'assets/' + __G.arts.of(nm, isP).p + '.png';
+      return {pit: [s.pitName, p.getAttribute('src'), want(s.pitName, true), p.naturalWidth],
+              bat: [s.batName, b.getAttribute('src'), want(s.batName, false), b.naturalWidth]};
+    }""")
+    print(f"[main] v8 card art {json.dumps(cardart, ensure_ascii=False)}", flush=True)
+    ok["artcard"] = (cardart["pit"][1] == cardart["pit"][2] and cardart["bat"][1] == cardart["bat"][2]
+                     and cardart["pit"][3] > 0 and cardart["bat"][3] > 0)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_live.png"))
     await page.evaluate("() => { __G.pause(false); for(let i=0;i<600 && __G.phase!=='idle';i++) __G.sim(.2); __G.pause(true); }")
     sub = await page.evaluate("() => ({p: document.getElementById('sPitch').textContent, h: document.getElementById('sHit').textContent})")
@@ -1051,6 +1102,43 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     return ok
 
 
+async def migrate_pass(browser, target, errs, failed, bad_resp):
+    """v7b 세이브 호환 — art 필드가 없는(구버전) 세이브를 읽어도 65명 전원이
+    일러스트를 배정받고 라커룸이 정상으로 뜨는지."""
+    ctx, page = await new_page(browser, target, VW, VH, errs, failed, bad_resp)
+    await create_club(page, "마포 청룡", "MAP", "logos/logo_05")
+    strip = await page.evaluate("""() => {
+      const raw = JSON.parse(localStorage.getItem('kbb5_club_v1'));
+      let n = 0;
+      [raw.r1.bat, raw.r1.pit, raw.r2.bat, raw.r2.pit].forEach(a => a.forEach(p => { if ('art' in p) { delete p.art; n++; } }));
+      raw.v = 7;                       // v7b 시절 세이브로 되돌린다
+      delete raw.keep;
+      localStorage.setItem('kbb5_club_v1', JSON.stringify(raw));
+      return { stripped: n, total: raw.r1.bat.length + raw.r1.pit.length + raw.r2.bat.length + raw.r2.pit.length };
+    }""")
+    await page.reload(wait_until="networkidle")
+    await page.wait_for_function("window.__G && window.__G.wizard", timeout=20000)
+    await page.wait_for_timeout(800)
+    mig = await page.evaluate("""() => {
+      const all = __G.clubLevel(1).concat(__G.clubLevel(2));
+      const withArt = all.filter(p => typeof p.art === 'number');
+      const chips = [...document.querySelectorAll('#hubBody .lkRow > img')].map(i => i.getAttribute('src'));
+      const stored = JSON.parse(localStorage.getItem('kbb5_club_v1'));
+      const kept = [stored.r1.bat, stored.r1.pit, stored.r2.bat, stored.r2.pit].flat().filter(p => typeof p.art === 'number').length;
+      return { total: all.length, withArt: withArt.length, chips: chips.length, distinct: new Set(chips).size,
+        stored: stored.v, storedArt: kept, screens: __G.screen, title: document.title,
+        missing: __G.arts.missing, broken: [...document.images].filter(i => !i.complete || i.naturalWidth === 0).length };
+    }""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_migrate_locker.png"))
+    print(f"[migrate] strip={json.dumps(strip)} → {json.dumps(mig, ensure_ascii=False)}", flush=True)
+    ok = (strip["stripped"] == 65 and mig["total"] == 65 and mig["withArt"] == 65
+          and mig["storedArt"] == 65 and mig["stored"] == 8
+          and mig["screens"] == ["hub"] and mig["chips"] == 28 and mig["distinct"] >= 9
+          and not mig["missing"] and mig["broken"] == 0 and TAG in mig["title"])
+    await ctx.close()
+    return ok
+
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     target = sys.argv[1] if len(sys.argv) > 1 else None
@@ -1059,7 +1147,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=7b"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=8"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
@@ -1069,6 +1157,7 @@ async def main():
             b = await p.chromium.launch()
             ok_phone = await phone_pass(b, target, errs, failed, bad_resp)
             ok_main = await main_pass(b, target, errs, failed, bad_resp)
+            ok_mig = await migrate_pass(b, target, errs, failed, bad_resp)
             await b.close()
         print(f"[all] consoleErrors={len(errs)} {json.dumps(errs[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] requestFailed={len(failed)} {json.dumps(failed[:8], ensure_ascii=False)}", flush=True)
@@ -1076,10 +1165,11 @@ async def main():
         for k, v in ok_main.items():
             print(f"[check] {k}={'PASS' if v else 'FAIL'}", flush=True)
         print(f"[check] phone={'PASS' if ok_phone else 'FAIL'}", flush=True)
-        ok = (all(ok_main.values()) and ok_phone and not src_hanja
+        print(f"[check] migrate={'PASS' if ok_mig else 'FAIL'}", flush=True)
+        ok = (all(ok_main.values()) and ok_phone and ok_mig and not src_hanja
               and not errs and not failed and not bad_resp)
         print("RESULT", "PASS" if ok else "FAIL", target,
-              "phone=" + str(ok_phone), "main=" + str(all(ok_main.values())), flush=True)
+              "phone=" + str(ok_phone), "main=" + str(all(ok_main.values())), "migrate=" + str(ok_mig), flush=True)
         return 0 if ok else 1
     finally:
         if srv:

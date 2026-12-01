@@ -1,9 +1,13 @@
-# ⚾ 꼬마베이스볼 v7b — 내 팀/상대 피아식별 & 야구 BGM (+ v7 이적시장·2군 드래프트·오버롤 등급)
+# ⚾ 꼬마베이스볼 v8 — 선수 일러스트 20종 & 얼굴·초상화 1:1 매칭 (+ v7b 피아식별·BGM / v7 이적시장·드래프트·등급)
 
 100% 오리지널 가상 구단·선수로 만든 **세로형 모바일 야구 웹게임**입니다.
 《삼국지-꼬마영웅 난타전》·《Dot-soccer》와 같은 방식(**정적 HTML 하나 + `assets/`**, 빌드 없음)으로 만들었습니다.
 
-- 라이브: **https://hojin8811-dev.github.io/Dot-baseball/?v=7b**
+- 라이브: **https://hojin8811-dev.github.io/Dot-baseball/?v=8**
+- **v8 신규 — 선수 일러스트 12종 추가(총 20종) & 얼굴 칩 ↔ 초상화 1:1 매칭**:
+  - 같은 화풍(굵은 흑색 외곽선 · 2~3등신 열혈 야구 만화 · 노을 스타디움 배경 · 글자 0)으로 **타자 8종**(안경 쓴 지능형 내야수·헤드밴드 슬러거·금발 장타자·묵직한 포수·날쌘 숏컷 유격수·은발 냉정한 3루수·노련한 베테랑·헬멧 쓴 신인) + **투수 4종**(금발 에이스·쾌남 왼손·노련한 언더핸드·강속구 마무리)을 새로 그렸습니다.
+  - 각 초상화(`assets/players/p_01~p_12.png`)에서 **얼굴 중심 크롭 칩**(`assets/players/f_01~f_12.png`)을 잘라 만들어, **작은 얼굴 칩과 큰 초상화가 100% 같은 인물**입니다. 기존 8종도 같은 방식으로 칩을 다시 잘라(`f_13~f_20`) 총 **20종**이 모두 1:1입니다.
+  - 내 구단 65명은 **야수 14종·투수 6종 풀을 골고루 나눠 갖고**(1군 28명이 20종을 거의 다 사용), 이적시장에서 보던 선수는 영입·지명 후에도 **같은 얼굴**입니다. 라커룸·상세 모달·이적시장·드래프트·경기 카드·그라운드 토큰·중계 어디서 봐도 얼굴이 어긋나지 않습니다.
 - **폰 화면을 그대로 꽉 채우는 반응형 세로 레이아웃**입니다. 가로 100%(최대 430px 중앙 정렬) × 세로 **100dvh**(주소창·내비바를 뺀 실제 높이)로 그려서 **축소 배율이 없고(1:1) 양옆 여백도 없습니다**.
 - **v7b 신규 — 피아식별(내 팀 vs 상대) & 야구 BGM**:
   - **공수 배지**: 스코어보드 이닝 옆에 **`내 팀 공격`(금색) / `내 팀 수비`(파랑)** 배지 — 이닝이 바뀔 때마다 즉시 교체됩니다.
@@ -23,27 +27,27 @@
 
 | 라커룸 — 1군 28 · OVR/POT · 등급 배지 | 선수 상세 모달 (S/A/B/C/D/E) |
 | --- | --- |
-| ![라커룸](preview/v7b_locker.png) | ![선수 상세](preview/v7b_detail.png) |
+| ![라커룸](preview/v8_locker.png) | ![선수 상세](preview/v8_detail.png) |
 
 | v7b — 1회초 `내 팀 수비` (내 팀 금테·상대 은테) | v7b — 1회말 `내 팀 공격` |
 | --- | --- |
-| ![수비](preview/v7b_phone_live_def.png) | ![공격](preview/v7b_phone_live_atk.png) |
+| ![수비](preview/v8_phone_live_def.png) | ![공격](preview/v8_phone_live_atk.png) |
 
 | 이적시장 — FA 자유계약 | 트레이드 협상 · 가치 게이지 |
 | --- | --- |
-| ![FA](preview/v7b_market_fa.png) | ![트레이드](preview/v7b_trade_gauge_top.png) |
+| ![FA](preview/v8_market_fa.png) | ![트레이드](preview/v8_trade_gauge_top.png) |
 
 | 신인 드래프트 — 스카우트 연동 풀 | 구단운영 — 시설 6종 + 이적시장/드래프트 |
 | --- | --- |
-| ![드래프트](preview/v7b_draft.png) | ![구단운영](preview/v7b_ops.png) |
+| ![드래프트](preview/v8_draft.png) | ![구단운영](preview/v8_ops.png) |
 
 | 라인업 1~9번 · 선발 투수 | 9이닝 자동 중계 |
 | --- | --- |
-| ![라인업](preview/v7b_lineup.png) | ![중계](preview/v7b_live.png) |
+| ![라인업](preview/v8_lineup.png) | ![중계](preview/v8_live.png) |
 
 | 폰 세로 390×680 — 라커룸 | 폰 세로 390×680 — 이적시장 |
 | --- | --- |
-| ![폰 라커룸](preview/v7b_phone_locker.png) | ![폰 이적시장](preview/v7b_phone_market.png) |
+| ![폰 라커룸](preview/v8_phone_locker.png) | ![폰 이적시장](preview/v8_phone_market.png) |
 
 ## 피아식별 & BGM (v7b)
 
@@ -156,7 +160,7 @@
 | 청주 직지 | CHE | 올리브 `#5c6b21` | 까치 | 60 |
 
 - 구단당 **타순 9명 + 벤치 대타 4명 + 투수 5명(선발 2·중간 2·마무리 1)** — 고정 시드 180명, 평균 능력은 위 표 ±6 범위.
-- 선수 얼굴·카드 초상화는 `assets/`의 기존 일러스트(얼굴 칩 13종·초상화 8종)를 해시로 배정합니다.
+- 선수 얼굴·카드 초상화는 `assets/`의 **일러스트 20종**(신규 12 + 기존 8)을 이름 기반으로 배정합니다 — 얼굴 칩과 초상화가 **같은 그림 한 쌍**입니다.
 - 실존 구단·선수·엠블럼은 쓰지 않았습니다. 화면에 **한자 0건**.
 
 ## 경기
@@ -180,17 +184,20 @@
 ```
 index.html          # 게임 전체 (HTML + CSS + JS 한 파일, 외부 라이브러리 없음)
 assets/
-  face_blue_*.png  face_red_*.png         192×192 얼굴 칩 13장
-  portrait_batter_{blue,red}(_v1,_v2).png 320px 타자 카드 6장
-  portrait_pitcher_{blue,red}.png         320px 투수 카드 2장
+  players/p_01~p_12.png                   512×512 신규 선수 초상화 12종 (타자 8 · 투수 4)
+  players/f_01~f_20.png                   160×160 얼굴 칩 20장 (해당 초상화에서 크롭 — 1:1)
+  portrait_batter_{blue,red}(_v1,_v2).png 320px 기존 타자 초상화 6장
+  portrait_pitcher_{blue,red}.png         320px 기존 투수 초상화 2장
+  face_blue_*.png  face_red_*.png         192×192 예전 얼굴 칩 13장 (하위 호환용 · 화면 미사용)
   logos/logo_01~20.png                   192×192 구단 엠블럼 20종 (투명 PNG)
-preview/            # 검수 스크린샷 (v7b_create · v7b_locker · v7b_detail · v7b_swap · v7b_lineup ·
-                    #   v7b_dash · v7b_ops · v7b_ops_up · v7b_market_fa · v7b_market_fa_detail ·
-                    #   v7b_market_after_fa · v7b_market_sign · v7b_market_trade · v7b_trade_builder ·
-                    #   v7b_trade_gauge · v7b_trade_done · v7b_draft_intro · v7b_draft · v7b_draft_done ·
-                    #   v7b_live_def · v7b_live_atk · v7b_live · v7b_bullpen · v7b_bench · v7b_standings ·
-                    #   v7b_replay · v7b_end · v7b_phone_* 15장 — 390×680)
-tools/live_check.py # 390×844 + 390×680 헤드리스 검수 (피아식별·BGM·이적시장·드래프트·등급·9이닝 완주)
+preview/            # 검수 스크린샷 (v8_create · v8_locker · v8_detail · v8_swap · v8_lineup ·
+                    #   v8_dash · v8_ops · v8_ops_up · v8_market_fa · v8_market_fa_detail ·
+                    #   v8_market_after_fa · v8_market_sign · v8_market_trade · v8_trade_builder ·
+                    #   v8_trade_gauge · v8_trade_done · v8_draft_intro · v8_draft · v8_draft_done ·
+                    #   v8_live_def · v8_live_atk · v8_live · v8_bullpen · v8_bench · v8_standings ·
+                    #   v8_replay · v8_end · v8_phone_* 15장 — 390×680)
+                    #   (이전) v7b_*, v7_*, v6_*, v5b_*, …
+tools/live_check.py # 390×844 + 390×680 헤드리스 검수 (일러스트 20종·1:1 매칭·피아식별·BGM·이적시장·드래프트·등급·9이닝 완주)
 HANDOFF.md          # 인수인계 — 버전·구조·규칙·최근 변경
 README.md
 ```
@@ -201,14 +208,15 @@ README.md
 PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers \
 LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu \
 python3 tools/live_check.py                     # 로컬
-… python3 tools/live_check.py https://hojin8811-dev.github.io/Dot-baseball/?v=7b
+… python3 tools/live_check.py https://hojin8811-dev.github.io/Dot-baseball/?v=8
 ```
 
 **390×844(기준)** 와 **390×680**(폰 세로 실제 가용 뷰포트) 두 뷰포트에서
 **화면 꽉 참(#app 폭 = 뷰포트 폭, 양옆 여백 0, 배율 1) · 글씨 크기 하한 · 콘솔 오류 0 · 뷰포트 밖 요소 0 · 문서 넘침 0 · HTTP 4xx/5xx 0 · 깨진 이미지 0 · 한자 0**,
 **창단 65명 → 허브(라커룸) → 등급 배지 → 상세 모달 → 1↔2군·라인업 → 시설 강화 → FA 영입 → 트레이드 성사 → 신인 드래프트 3명 지명 → 새로고침 후 유지 → 9이닝 완주 · 자금 증가**,
 **피아식별(공수 배지·카드 라벨·토큰 링 색을 캔버스 픽셀로 확인, 수비→공격→다시 수비) · BGM 2트랙 출력(RMS)·♪ 토글·🔊 음소거 동시 정지/재개**,
-**불펜 9명·벤치 9명 실제 교체 · 순위표 11구단 · 카메라 줌 · 리플레이**, 그리고 **밸런스(1군 평균 50~65 · 2군 38~55 · 잠재 68~92 · AI 58~75)** 까지 자동 확인합니다.
+**불펜 9명·벤치 9명 실제 교체 · 순위표 11구단 · 카메라 줌 · 리플레이**,
+**v8 일러스트(20종 전 파일 로드 · 라커룸 얼굴 칩↔상세 초상화 6명 1:1 대조 · 1군 28명 얼굴 20종 배정 · 경기 카드 초상화 일치)**, 그리고 **밸런스(1군 평균 50~65 · 2군 38~55 · 잠재 68~92 · AI 58~75)** 까지 자동 확인합니다.
 
 ## 개발 메모
 
@@ -220,9 +228,9 @@ python3 tools/live_check.py                     # 로컬
 - 피아식별 손잡이: `idTone(key)`(내 팀 금테/상대 은·팀컬러 테·이름표 톤) · `mineGlow()`(금빛 후광 스프라이트) · `paintAttackBadge()` · `paintCardSide()` · `.atkBadge` / `.ctag` CSS.
 - BGM 손잡이: `BGM_TRACKS.hub|game`(bpm·lead·bass·hat) · `BGM.g.gain`(기본 0.9) · `leadGain`·`bassGain` · `bgmMode()` · `bgmSync()` · `bgmStop()` · `♪`(`bgmToggle`) / `🔊`(`sfxMute`).
 - 내 구단 저장 키: `localStorage['kbb5_club_v1']` (구단 정보·1·2군 명단·라인업·선발·전적·**자금·시설 레벨·FA 풀/영입·트레이드 대차·드래프트 진행**).
-- 검수용 전역: `__G.club` · `__G.hub` · `__G.detail` · `__G.market` · `__G.draft` · `__G.faList()` · `__G.tradeList(team)` · `__G.playersOf(k)` · `__G.openMarket(tab)` · `__G.openDraft()` · `__G.ovrGrade(v)` · `__G.poolPreview(lv)` · `__G.clubLevel(lv)` · `__G.showHub(tab)` · `__G.openDetail(pid)` · `__G.upgradeFac(k)` · `__G.idState` · `__G.ringSample()` · `__G.bgm` · `__G.bgmToggle()` · `__G.audio` · `__G.wizard` · `__G.screen` · `__G.sim(초)` · `__G.start()` · `__G.bullpen()` · `__G.bench()` · `__G.pickArm(i)` · `__G.pickBat(i)` · `__G.standings()` · `__G.forceReplay()` · `__G.clubReset()`.
+- 검수용 전역: `__G.club` · `__G.hub` · `__G.detail` · `__G.market` · `__G.draft` · `__G.faList()` · `__G.tradeList(team)` · `__G.playersOf(k)` · `__G.openMarket(tab)` · `__G.openDraft()` · `__G.ovrGrade(v)` · `__G.poolPreview(lv)` · `__G.clubLevel(lv)` · `__G.showHub(tab)` · `__G.openDetail(pid)` · `__G.upgradeFac(k)` · `__G.idState` · `__G.ringSample()` · `__G.bgm` · `__G.bgmToggle()` · `__G.audio` · `__G.arts` · `__G.wizard` · `__G.screen` · `__G.sim(초)` · `__G.start()` · `__G.bullpen()` · `__G.bench()` · `__G.pickArm(i)` · `__G.pickBat(i)` · `__G.standings()` · `__G.forceReplay()` · `__G.clubReset()`.
 
-## 다음(v8) 후보
+## 다음(v9) 후보
 
 - **시즌 저장**(순위·전적·최근 5경기 localStorage)과 여러 경기 연속 진행, 시즌 표·우승 기록
 - 선수 성장 카드(성장 알림·훈련 포인트), 포지션 훈련

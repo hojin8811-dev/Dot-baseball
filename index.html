@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v7b</title>
+<title>꼬마베이스볼 · v8</title>
 <style>
   :root{
     --gold:#d9b45e; --gold-lt:#f4dfa2; --gold-dk:#8a6423;
@@ -850,7 +850,7 @@
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v7b</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v8</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">구단</button>
@@ -1217,14 +1217,41 @@ const PITCHES = {
 /* ── 2. 스프라이트 ─────────────────────────────────────── */
 const SPRITES = {};
 const IMG_BASE = 'assets/';
-const SPR_FILES = [
-  'portrait_batter_red', 'portrait_batter_blue', 'portrait_pitcher_red', 'portrait_pitcher_blue',
-  'portrait_batter_blue_v1', 'portrait_batter_blue_v2',
-  'portrait_batter_red_v1', 'portrait_batter_red_v2',
-  'face_blue_pitcher', 'face_blue_bat', 'face_blue_b2', 'face_blue_b3', 'face_blue_f1', 'face_blue_f2',
-  'face_red_pitcher', 'face_red_bat', 'face_red_b2', 'face_red_b3', 'face_red_f1', 'face_red_f2', 'face_red_f3'
-].concat(LOGOS);
-const FACE_CHIPS = SPR_FILES.filter(k => k.indexOf('face_') === 0);
+/* ── v8 선수 일러스트 풀 (20종) ──────────────────────────────
+   한 선수의 얼굴 칩(f)과 초상화(p)는 **같은 그림에서 나온 한 쌍**이라
+   라커룸·상세·경기 카드·그라운드 토큰 어디서 봐도 같은 얼굴이 뜬다.
+   배정은 이름 해시 하나(artIndexOf)만 쓴다 — 이름만 아는 곳(주자·리플레이)에서도
+   같은 값이 나오므로 화면마다 어긋나지 않는다. */
+const PLAYER_ARTS = {
+  bat: [
+    { f: 'players/f_01', p: 'players/p_01' },   // 안경 쓴 지능형 내야수
+    { f: 'players/f_02', p: 'players/p_02' },   // 헤드밴드 슬러거
+    { f: 'players/f_03', p: 'players/p_03' },   // 금발 장타자
+    { f: 'players/f_04', p: 'players/p_04' },   // 묵직한 포수
+    { f: 'players/f_05', p: 'players/p_05' },   // 날쌘 숏컷 유격수
+    { f: 'players/f_06', p: 'players/p_06' },   // 은발 냉정한 3루수
+    { f: 'players/f_07', p: 'players/p_07' },   // 노련한 베테랑
+    { f: 'players/f_08', p: 'players/p_08' },   // 헬멧 쓴 신인
+    { f: 'players/f_13', p: 'portrait_batter_blue' },
+    { f: 'players/f_14', p: 'portrait_batter_blue_v1' },
+    { f: 'players/f_15', p: 'portrait_batter_blue_v2' },
+    { f: 'players/f_16', p: 'portrait_batter_red' },
+    { f: 'players/f_17', p: 'portrait_batter_red_v1' },
+    { f: 'players/f_18', p: 'portrait_batter_red_v2' }
+  ],
+  pit: [
+    { f: 'players/f_09', p: 'players/p_09' },   // 금발 에이스
+    { f: 'players/f_10', p: 'players/p_10' },   // 쾌남 왼손 투수
+    { f: 'players/f_11', p: 'players/p_11' },   // 노련한 언더핸드
+    { f: 'players/f_12', p: 'players/p_12' },   // 강속구 마무리
+    { f: 'players/f_19', p: 'portrait_pitcher_blue' },
+    { f: 'players/f_20', p: 'portrait_pitcher_red' }
+  ]
+};
+const ART_BAT = PLAYER_ARTS.bat, ART_PIT = PLAYER_ARTS.pit;
+const SPR_FILES = Array.from(new Set(
+  ART_BAT.concat(ART_PIT).map(a => a.p).concat(ART_BAT.concat(ART_PIT).map(a => a.f))
+)).concat(LOGOS);
 let loaded = 0;
 function loadSprites(done) {
   SPR_FILES.forEach(k => {
@@ -1239,7 +1266,32 @@ function hashStr(s) {
   for (const ch of String(s || '')) h = (h * 31 + ch.charCodeAt(0)) % 99991;
   return h;
 }
-function faceOf(name) { return FACE_CHIPS[hashStr(name) % FACE_CHIPS.length]; }
+/* 이름 하나로 일러스트를 고른다 — 같은 이름이면 어디서든 같은 얼굴 */
+function artIndexOf(name, isPitcher) {
+  const pool = isPitcher ? ART_PIT : ART_BAT;
+  const h = hashStr(name) ^ (isPitcher ? 0x5bd1 : 0x2f6d);
+  return (h >>> 0) % pool.length;
+}
+/* 내 구단처럼 이름만 남는 자리(주자·리플레이·중계)에서도 같은 얼굴이 뜨도록
+   배정된 art를 이름으로 되찾는 표. 로스터가 바뀌면 applyClub()이 다시 채운다. */
+const ART_BY_NAME = new Map();
+function artRegister(p) {
+  if (!p || !p.name || typeof p.art !== 'number') return;
+  ART_BY_NAME.set((p.role ? 'P:' : 'B:') + p.name, p.art);
+}
+function artOf(p, isPitcher) {
+  const isObj = p && typeof p === 'object';
+  const nm = isObj ? p.name : p;
+  const isP = isObj ? !!p.role : !!isPitcher;
+  const pool = isP ? ART_PIT : ART_BAT;
+  let i = null;
+  if (isObj && typeof p.art === 'number') i = p.art;
+  else if (nm) { const hit = ART_BY_NAME.get((isP ? 'P:' : 'B:') + nm); if (hit != null) i = hit; }
+  if (i == null) i = artIndexOf(nm || '', isP);
+  i = ((i % pool.length) + pool.length) % pool.length;
+  return pool[i];
+}
+function faceOf(p, isPitcher) { return artOf(p, isPitcher).f; }
 function hueOf(hex) {
   const { r, g, b } = hex2rgb(hex);
   const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
@@ -1250,15 +1302,8 @@ function hueOf(hex) {
   else h = (r - g) / d + 4;
   return (h * 60 + 360) % 360;
 }
-/* 카드 초상화는 팀 컬러 계열(난색/한색)에 맞춰 8종 중 배정 */
-function portraitOf(name, isPitcher, teamKey) {
-  const h = teamKey ? hueOf((TEAMS[teamKey] || TEAMS.seo).color) : 210;
-  const warm = h < 70 || h > 300;
-  if (isPitcher) return warm ? 'portrait_pitcher_red' : 'portrait_pitcher_blue';
-  const set = warm ? ['portrait_batter_red', 'portrait_batter_red_v1', 'portrait_batter_red_v2']
-                   : ['portrait_batter_blue', 'portrait_batter_blue_v1', 'portrait_batter_blue_v2'];
-  return set[hashStr(name) % 3];
-}
+/* 카드 초상화 = 그 선수의 얼굴 칩과 같은 그림(같은 화풍·같은 인물) */
+function portraitOf(p, isPitcher) { return artOf(p, isPitcher).p; }
 /* ── 3. 무대 · 좌표 (세로 390×844 — 야구장 캔버스) ─────────── */
 const cv = document.getElementById('field');
 const ctx = cv.getContext('2d');
@@ -2243,7 +2288,7 @@ function updateHud() {
   gradeInto($('pGrd'), p.ovr);
   $('pPitch').textContent = pit ? pit.pitches : 0;
   statCells($('pStats'), p.stats);
-  $('pPort').src = IMG_BASE + portraitOf(p.name, true, fk) + '.png';
+  $('pPort').src = IMG_BASE + portraitOf(p, true) + '.png';
   paintCardSide('cardPit', 'pTag', fk === st.my, fieldTeam());
   const ps = $('pStam'), stam = pit ? pit.stam : 1;
   ps.style.width = (stam * 100) + '%';
@@ -2258,7 +2303,7 @@ function updateHud() {
   $('bOvr').textContent = b.ovr;
   gradeInto($('bGrd'), b.ovr);
   statCells($('bStats'), b.stats);
-  $('bPort').src = IMG_BASE + portraitOf(b.name, false, bk) + '.png';
+  $('bPort').src = IMG_BASE + portraitOf(b, false) + '.png';
   paintCardSide('cardBat', 'bTag', bk === st.my, battingTeam());
   const bs = $('bStam');
   bs.style.width = (st.batterStam * 100) + '%';
@@ -2551,7 +2596,7 @@ function drawFaceDisc(r, teamKey, faceKey) {
   ctx.beginPath(); ctx.arc(0, 0, fr + .6, 0, 6.283);
   ctx.fillStyle = 'rgba(10,6,3,.82)'; ctx.fill();
 
-  const img = SPRITES[faceKey] || SPRITES[FACE_CHIPS[0]];
+  const img = SPRITES[faceKey] || SPRITES[ART_BAT[0].f];
   ctx.save();
   ctx.beginPath(); ctx.arc(0, 0, fr, 0, 6.283); ctx.clip();
   if (img && img.naturalWidth) {
@@ -2624,7 +2669,7 @@ function drawFielders() {
     const hop = run > 0 ? Math.abs(Math.sin(st.clock * 11 + i)) * 2.4 * run : 0;
     if (!v) drawTrailDots(TRAILS[k], r, 'rgba(226,242,200,ALPHA)');
     drawCleats(cx, gy, r, run * 1.5);
-    drawToken(cx, gy + breathe, r, key, faceOf(slotPlayer(k).name), { dir, lift: hop, sq: run * .85 });
+    drawToken(cx, gy + breathe, r, key, faceOf(slotPlayer(k)), { dir, lift: hop, sq: run * .85 });
     if (cch > 0) {
       ctx.save();
       ctx.globalAlpha = cch;
@@ -2663,7 +2708,7 @@ function drawPitcher() {
   ctx.beginPath(); ctx.moveTo(ax + r * .04, ay + r * .07); ctx.lineTo(hx + r * .04, hy + r * .07); ctx.stroke();
   ctx.restore();
 
-  drawToken(cx, gy + bob * .3, r, key, faceOf(curPitcher().name), { dir: 1.45, rot: PS.rot });
+  drawToken(cx, gy + bob * .3, r, key, faceOf(curPitcher()), { dir: 1.45, rot: PS.rot });
 
   ctx.save();
   ctx.beginPath(); ctx.arc(hx, hy, r * .21, 0, 6.283);
@@ -2827,7 +2872,7 @@ function drawBatter() {
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
   drawCleats(cx + dx, gy, r, 0);
   drawBat(pv, ang);
-  drawToken(cx + dx, gy + breathe, r, key, faceOf(b.name), { dir: -1.12, sq });
+  drawToken(cx + dx, gy + breathe, r, key, faceOf(b), { dir: -1.12, sq });
   ctx.save();
   const hx = pv.x + Math.cos(ang) * r * .90, hy = pv.y + Math.sin(ang) * r * .90;
   ctx.fillStyle = '#efc5a0';
@@ -2862,7 +2907,7 @@ function drawCatcher() {
   const cap = VIEW.on ? VIEW.cat : (A.cat.catch || 0);
 
   drawCleats(cx, gy, r, 0);
-  drawToken(cx, gy + bob * .3, r, key, faceOf(slotPlayer('cat').name), { dir: -1.75 });
+  drawToken(cx, gy + bob * .3, r, key, faceOf(slotPlayer('cat')), { dir: -1.75 });
 
   ctx.save();
   const mr = r * .62 + near * r * .12 + cap * r * .30;
@@ -2923,7 +2968,7 @@ function drawRunnersTokens() {
     ctx.restore();
     const ph = (st.clock * .9 + i * .3) % 1;
     const hop = Math.abs(Math.sin(ph * Math.PI * 2)) * 1.4;
-    drawToken(b.x + off, b.y - 1, rr, key, faceOf(base.name), { dir: -1.4, lift: hop });
+    drawToken(b.x + off, b.y - 1, rr, key, faceOf(base), { dir: -1.4, lift: hop });
   });
   A.runners.forEach(r => {
     if (r.t < 0) return;
@@ -3771,7 +3816,7 @@ function openStandings() {
 function armRow(p, idx, isCur) {
   const s = p.stats;
   return `<div class="prow2 ${isCur ? 'cur' : ''}" data-idx="${idx}">
-    <img class="th" src="${IMG_BASE + faceOf(p.name)}.png" alt="">
+    <img class="th" src="${IMG_BASE + faceOf(p)}.png" alt="">
     <span class="who"><span class="nm">${p.name}<span class="num2">#${p.num}</span>${gradeHtml(p.ovr, 'sm')}</span>
       <span class="meta">${p.role} · 방어율 <b>${p.era}</b> · 구속 <b>${p.kmh}</b>km/h</span></span>
     <span class="st"><span>구위<b>${s[0][1]}</b></span><span>제구<b>${s[1][1]}</b></span><span>변화<b>${s[2][1]}</b></span>
@@ -3792,7 +3837,7 @@ function openBullpen() {
 function benchRow(p, idx) {
   const s = p.stats;
   return `<div class="prow2" data-idx="${idx}">
-    <img class="th" src="${IMG_BASE + faceOf(p.name)}.png" alt="">
+    <img class="th" src="${IMG_BASE + faceOf(p)}.png" alt="">
     <span class="who"><span class="nm">${p.name}<span class="num2">#${p.num}</span>${gradeHtml(p.ovr, 'sm')}</span>
       <span class="meta">대타 · 타율 <b>${p.avg}</b> · ${p.hr}홈런 ${p.rbi}타점</span></span>
     <span class="st"><span>컨택<b>${s[0][1]}</b></span><span>파워<b>${s[1][1]}</b></span><span>선구<b>${s[2][1]}</b></span>
@@ -4387,6 +4432,29 @@ function ovrGrade(ovr) {
 function gradeHtml(ovr, cls) { const g = ovrGrade(ovr); return `<span class="grd ${g}${cls ? ' ' + cls : ''}">${g}</span>`; }
 function gradeInto(el, ovr) { if (!el) return; const g = ovrGrade(ovr); el.textContent = g; el.className = 'grd ' + g; }
 
+/* v8 — 일러스트 배정. 내 구단 65명은 한 풀(야수 14종·투수 6종)을 **골고루 나눠 갖게**
+   적게 쓴 번호부터 채운다(1군 28명이 20종을 거의 다 쓰게 된다). 한 번 정해진 art는
+   저장되어 1↔2군·트레이드를 오가도 그대로다. FA·드래프트로 새로 온 선수는
+   이적시장에서 보던 얼굴 그대로(이름 해시) 두고 싶으므로 건드리지 않는다. */
+function assignClubArts(c) {
+  if (!c || !c.r1 || !c.r2) return;
+  const fill = (arr, pool) => {
+    if (!arr) return;
+    const used = new Array(pool.length).fill(0);
+    arr.forEach(p => { if (p && typeof p.art === 'number' && p.art >= 0) used[p.art % pool.length]++; });
+    arr.forEach(p => {
+      if (!p) return;
+      if (typeof p.art === 'number' && p.art >= 0) { artRegister(p); return; }
+      let best = 0;
+      for (let i = 1; i < used.length; i++) if (used[i] < used[best]) best = i;
+      p.art = best; used[best]++;
+      artRegister(p);
+    });
+  };
+  fill(c.r1.bat, ART_BAT); fill(c.r2.bat, ART_BAT);
+  fill(c.r1.pit, ART_PIT); fill(c.r2.pit, ART_PIT);
+}
+
 /* v6 선수 확장 — 나이 · 잠재력 · 연봉 · 투타 · (투수) 시즌 승패/삼진.
    이름 해시 기반 결정적 생성이라 새로고침해도 값이 같다. v5b 세이브는 여기서 채운다. */
 function decorateP(p, tier) {
@@ -4447,8 +4515,9 @@ function ensureStars() {
 }
 
 function migrateClub(c) {
-  c.v = 7;
+  c.v = 8;
   [[c.r1.bat, 1], [c.r1.pit, 1], [c.r2.bat, 2], [c.r2.pit, 2]].forEach(([arr, t]) => arr.forEach(p => decorateP(p, t)));
+  assignClubArts(c);
   if (typeof c.funds !== 'number') c.funds = START_FUNDS;
   if (!c.fac) c.fac = Object.assign({}, START_FAC);
   FAC_KEYS.forEach(k => { if (!c.fac[k]) c.fac[k] = 1; });
@@ -4524,6 +4593,7 @@ function applyClub() {
     lineup, bench, rotation: starter ? [Object.assign({}, starter)] : [], bullpen,
     rec: Object.assign({ w: 0, l: 0 }, c.rec || {}), form: (c.form || []).slice()
   };
+  [c.r1.bat, c.r1.pit, c.r2.bat, c.r2.pit].forEach(arr => arr.forEach(artRegister));
   delete TCC[MY];
 }
 
@@ -4736,6 +4806,7 @@ function buildClub() {
   ensureStars();
   autoLineup();
   fixLineup();
+  assignClubArts(CLUB);
   saveClub();
   applyClub();
 }
@@ -4839,7 +4910,7 @@ function rosterPlayers(lv, filter, sort) {
 function lockerRow(p, lv) {
   const tg = statusOf(p, lv);
   return `<div class="lkRow">
-    <img src="${IMG_BASE + faceOf(p.name)}.png" alt="">
+    <img src="${IMG_BASE + faceOf(p)}.png" alt="">
     <div class="w">
       <div class="l1"><b>${p.name}</b><span class="tag ${tg[1]}">${tg[0]}</span></div>
       <div class="l2">${p.age}세 · ${p.role ? p.role : p.pos} · ${p.bt} · ${p.sal.toFixed(1)}억</div>
@@ -4857,7 +4928,7 @@ function hubLineup() {
     return `<div class="lkRow ln">
       <span class="od">${i + 1}</span>
       <span class="pos${e.pos === 'DH' ? ' dh' : ''}">${e.pos}</span>
-      <img src="${IMG_BASE + faceOf(nm)}.png" alt="">
+      <img src="${IMG_BASE + faceOf(p || nm)}.png" alt="">
       <div class="w">
         <div class="l1"><b data-pick="${i}">${nm}</b></div>
         <div class="l2">${p ? `${p.age}세 · #${p.num} · ${p.bt}` : ''}</div>
@@ -4869,7 +4940,7 @@ function hubLineup() {
   const rank = p => p.role === '선발' ? 0 : p.role === '중간' ? 1 : 2;
   const arms = CLUB.r1.pit.slice().sort((a, b) => rank(a) - rank(b) || b.ovr - a.ovr)
     .map(p => `<div class="armCell${p.pid === CLUB.starter ? ' on' : ''}" data-starter="${p.pid}">
-      <img src="${IMG_BASE + faceOf(p.name)}.png" alt="">
+      <img src="${IMG_BASE + faceOf(p)}.png" alt="">
       <div class="w"><div class="nm">${p.name}</div><div class="mt">${p.role} · ${gradeHtml(p.ovr, 'sm')}${p.ovr}/${p.pot}</div></div></div>`).join('');
   const stp = findP1(CLUB.starter);
   return `<div class="lnSec">타순 1~9 <i>이름을 누르면 교체 · ▲▼로 순서</i></div>${rows}
@@ -5046,7 +5117,7 @@ function openPick(i) {
   $('pickList').innerHTML = list.map(p => {
     const cur = p.pid === e.pid;
     return `<div class="lkRow${cur ? ' cur' : ''}" data-assign="${p.pid}" style="${cur ? 'border-color:#ffd166;background:linear-gradient(160deg,#3a2a13,#171006)' : ''}">
-      <img src="${IMG_BASE + faceOf(p.name)}.png" alt="">
+      <img src="${IMG_BASE + faceOf(p)}.png" alt="">
       <div class="w"><div class="l1"><b>${p.name}</b></div>
         <div class="l2">${p.age}세 · ${p.pos} · ${p.ovr}/${p.pot}${inL[p.pid] ? ` · 현재 ${inL[p.pid]}번` : ''}</div></div>
       <div class="ov"><div class="r1">${gradeHtml(p.ovr)}<b>${p.ovr}</b></div><i>${p.pot}</i></div></div>`;
@@ -5079,7 +5150,7 @@ function openDetail(pid, pObj) {
   const mine = !pObj;
   const tier = mine ? tierOf(p) : 0, isP = !!p.role;
   const tg = mine ? statusOf(p, tier) : ['', ''];
-  const port = IMG_BASE + portraitOf(p.name, isP, MY) + '.png';
+  const port = IMG_BASE + portraitOf(p, isP) + '.png';
   const bars = p.stats.map(s => `<div class="pdb"><span>${s[0]}</span><span class="bar"><i style="width:${s[1]}%"></i></span><b>${s[1]}</b></div>`).join('');
   const season = isP
     ? `방어율 <b>${p.era}</b> · <b>${p.w}승 ${p.l}패</b> · <b>${p.k}삼진</b> · ${p.kmh}km/h`
@@ -5291,6 +5362,7 @@ function poolPlayer(r, set, o) {
   }
   retune(p, o.ovr);
   p.name = poolName(r, set);
+  p.art = artIndexOf(p.name, !!o.role);   // 이적시장·드래프트에서 보던 얼굴 그대로 데려온다
   p.num = 1 + ((r() * 98) | 0);
   p.pot = clamp(o.pot, p.ovr, 99);
   p.age = o.age;
@@ -5439,7 +5511,7 @@ function renderMarketList() {
     h = rows.map(r => {
       const p = r.p;
       return `<div class="mkRow">
-        <img class="fc" src="${IMG_BASE + faceOf(p.name)}.png" alt="">
+        <img class="fc" src="${IMG_BASE + faceOf(p)}.png" alt="">
         <div class="w"><div class="l1"><b>${p.name}</b><span class="lg2">FA</span></div>
           <div class="l2">${p.age}세 · ${p.role || p.pos} · ${p.bt} · 계약금 <b style="color:#ffd166">${r.val.toFixed(1)}억</b></div></div>
         <div class="ov"><div class="r1">${gradeHtml(p.ovr)}<b>${p.ovr}</b></div><i>${p.pot}</i></div>
@@ -5455,7 +5527,7 @@ function renderMarketList() {
     h = rows.map(r => {
       const p = r.p, t = TEAMS[r.team];
       return `<div class="mkRow">
-        <img class="fc" src="${IMG_BASE + faceOf(p.name)}.png" alt="">
+        <img class="fc" src="${IMG_BASE + faceOf(p)}.png" alt="">
         <div class="w"><div class="l1"><b>${p.name}</b><span class="lg2">${t.abbr}</span></div>
           <div class="l2">${p.age}세 · ${p.role || p.pos} · ${p.bt} · 가치 <b style="color:#ffd166">${r.val.toFixed(1)}억</b></div></div>
         <div class="ov"><div class="r1">${gradeHtml(p.ovr)}<b>${p.ovr}</b></div><i>${p.pot}</i></div>
@@ -5501,14 +5573,14 @@ function openSign(fid) {
   const rows = cands.slice(0, 40).map(c => {
     const q = c.p;
     return `<div class="mkMine" data-mksign="${fid}:${q.pid}">
-      <img class="fc" src="${IMG_BASE + faceOf(q.name)}.png" alt="" style="width:28px;height:28px">
+      <img class="fc" src="${IMG_BASE + faceOf(q)}.png" alt="" style="width:28px;height:28px">
       <div class="w"><div class="l1"><b>${q.name}</b>${gradeHtml(q.ovr, 'sm')}</div>
         <div class="l2">${c.lv}군 · ${q.age}세 · ${q.role || q.pos} · ${q.ovr}/${q.pot}</div></div>
       <span class="val">방출</span></div>`;
   }).join('');
   openModal('FA 영입 · ' + p.name, `${p.role || p.pos} · ${p.age}세 · 계약금 ${p.fee.toFixed(1)}억`, `
     <div class="mkStat">
-      <img src="${IMG_BASE + portraitOf(p.name, !!p.role, MY)}.png" alt="">
+      <img src="${IMG_BASE + portraitOf(p, !!p.role)}.png" alt="">
       <div class="i"><div class="nm">${p.name} ${gradeHtml(p.ovr)}</div>
         <div class="mt">${p.age}세 · ${p.role || p.pos} · ${p.bt}</div>
         <div class="mt">현재 <b>${p.ovr}</b> · 잠재 <b>${p.pot}</b> · 계약금 <b>${p.fee.toFixed(1)}억</b></div></div>
@@ -5595,7 +5667,7 @@ function renderTradeBuilder() {
   const rows = myOfferRows().map(({ p, lv, val }) => {
     const on = TR.pick.indexOf(p.pid) >= 0;
     return `<div class="mkMine${on ? ' on' : ''}" data-mkmy="${p.pid}">
-      <img class="fc" src="${IMG_BASE + faceOf(p.name)}.png" alt="" style="width:28px;height:28px">
+      <img class="fc" src="${IMG_BASE + faceOf(p)}.png" alt="" style="width:28px;height:28px">
       <div class="w"><div class="l1"><b>${p.name}</b>${gradeHtml(p.ovr, 'sm')}<span class="lg2">${lv}군</span></div>
         <div class="l2">${p.age}세 · ${p.role || p.pos} · ${p.ovr}/${p.pot}</div></div>
       <span class="val">${val.toFixed(1)}억</span></div>`;
@@ -5604,7 +5676,7 @@ function renderTradeBuilder() {
   const cls = g.pct >= 100 ? '' : g.pct >= 60 ? 'mid' : 'low';
   openModal('트레이드 협상', `${team.name} · ${TR.name}`, `
     <div class="mkStat">
-      <img src="${IMG_BASE + portraitOf(t.name, !!t.role, TR.team)}.png" alt="">
+      <img src="${IMG_BASE + portraitOf(t, !!t.role)}.png" alt="">
       <div class="i"><div class="nm">${t.name} ${gradeHtml(t.ovr)}</div>
         <div class="mt">${team.abbr} · ${t.age}세 · ${t.role || t.pos} · 현재 <b>${t.ovr}</b> / 잠재 <b>${t.pot}</b></div>
         <div class="mt">상대 요구 가치 <b>${g.need.toFixed(1)}억</b></div></div>
@@ -5691,7 +5763,7 @@ function tradeGo() {
   if (g.offer + .001 < g.need) {
     MK.view = 'trade';
     openModal('트레이드 거절', `${TEAMS[TR.team].name} · ${t.name}`, `
-      <div class="mkStat"><img src="${IMG_BASE + portraitOf(t.name, !!t.role, TR.team)}.png" alt="">
+      <div class="mkStat"><img src="${IMG_BASE + portraitOf(t, !!t.role)}.png" alt="">
         <div class="i"><div class="nm">상대 구단이 제안을 거절했습니다</div>
           <div class="mt">제시 <b>${g.offer.toFixed(1)}억</b> · 요구 <b>${g.need.toFixed(1)}억</b></div>
           <div class="mt">부족분 <b>${(g.need - g.offer).toFixed(1)}억</b> — 선수를 더 넣거나 현금을 얹어 보세요.</div></div></div>
@@ -5722,7 +5794,7 @@ function tradeGo() {
   const cut = trimRoster([np.pid]);
   MK.view = 'trade';
   openModal('트레이드 성사', `${TEAMS[TR.team].name} · ${np.name}`, `
-    <div class="mkStat"><img src="${IMG_BASE + portraitOf(np.name, !!np.role, TR.team)}.png" alt="">
+    <div class="mkStat"><img src="${IMG_BASE + portraitOf(np, !!np.role)}.png" alt="">
       <div class="i"><div class="nm">${np.name} ${gradeHtml(np.ovr)} <span style="font-size:11px;color:#8fd6a0">영입</span></div>
         <div class="mt">${np.age}세 · ${np.role || np.pos} · 현재 <b>${np.ovr}</b> / 잠재 <b>${np.pot}</b></div>
         <div class="mt">보낸 선수 <b>${outNames.join(', ')}</b>${TR.cash ? ` · 현금 <b>${TR.cash.toFixed(1)}억</b>` : ''}</div></div></div>
@@ -5824,7 +5896,7 @@ function renderDraftRows(d) {
     : MK.sort === 'age' ? (a, b) => a.age - b.age || b.pot - a.pot
     : (a, b) => b.pot - a.pot || b.ovr - a.ovr);
   listEl.innerHTML = left.map(p => `<div class="mkRow">
-      <img class="fc" src="${IMG_BASE + faceOf(p.name)}.png" alt="">
+      <img class="fc" src="${IMG_BASE + faceOf(p)}.png" alt="">
       <div class="w"><div class="l1"><b>${p.name}</b>${p.elite && facLv('scout') >= 3 ? '<span class="lg2" style="color:#ffd166;border-color:#8a6a1e">특급</span>' : ''}</div>
         <div class="l2">${p.age}세 · ${p.role || p.pos} · ${p.bt || ''}</div></div>
       <div class="ov"><div class="r1">${gradeHtml(p.ovr)}<b>${p.ovr}</b></div><i>${potText(p)}</i></div>
@@ -5961,12 +6033,26 @@ $('mBody').addEventListener('input', e => {
 function decorateLeague() {
   TEAM_KEYS.forEach(k => {
     const t = TEAMS[k]; if (!t || !t.lineup) return;
-    t.lineup.concat(t.bench, t.rotation, t.bullpen).forEach(p => decorateP(p, 1));
+    t.lineup.concat(t.bench, t.rotation, t.bullpen).forEach(p => {
+      decorateP(p, 1);
+      if (typeof p.art !== 'number') p.art = artIndexOf(p.name, !!p.role);
+    });
   });
 }
 /* ── 27. 검수용 훅 ────────────────────────────────────── */
 window.__G = {
   get phase() { return st.stage; },
+  /* v8 — 일러스트 풀(20종) 상태·배정. 칩과 초상화가 한 쌍인지 검수에서 대조한다. */
+  get arts() {
+    const pools = ART_BAT.concat(ART_PIT);
+    return {
+      bat: ART_BAT.length, pit: ART_PIT.length,
+      pairs: pools.map(a => [a.f, a.p]),
+      missing: pools.map(a => a.f).concat(pools.map(a => a.p))
+        .filter(k => { const im = SPRITES[k]; return !im || !im.naturalWidth; }),
+      of: (nm, isP) => { const a = artOf(nm, isP); return { i: artIndexOf(nm, !!isP), f: a.f, p: a.p }; }
+    };
+  },
   get held() { return HOLD.held; },
   get state() { return st; },
   get anim() { return A; },
@@ -6068,7 +6154,7 @@ window.__G = {
   },
   clubReset() { try { localStorage.removeItem('kbb5_club_v1'); } catch (e) {} CLUB = null; delete TEAMS[MY]; },
   saveNow() { saveClub(); return hasClub(); },
-  clubLevel(lv, filter) { return rosterPlayers(lv, filter || 'all').map(p => ({ pid: p.pid, name: p.name, pos: p.role ? 'P' : p.pos, role: p.role || '', ovr: p.ovr, pot: p.pot, age: p.age, sal: p.sal, bt: p.bt })); },
+  clubLevel(lv, filter) { return rosterPlayers(lv, filter || 'all').map(p => ({ pid: p.pid, name: p.name, pos: p.role ? 'P' : p.pos, role: p.role || '', ovr: p.ovr, pot: p.pot, age: p.age, sal: p.sal, bt: p.bt, art: p.art })); },
   get hub() {
     return { tab: HUB.tab, sub: HUB.sub, filter: HUB.filter, sort: HUB.sort,
       funds: CLUB ? CLUB.funds : 0, fac: CLUB ? Object.assign({}, CLUB.fac) : {},

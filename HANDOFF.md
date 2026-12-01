@@ -1,6 +1,6 @@
 # 인수인계 — 《꼬마베이스볼》 (`Dot-baseball`)
 
-> 기준 **v7b · 2026-12-02 · 라이브 `?v=7b` (내 팀/상대 피아식별 강화 · 야구 BGM)**
+> 기준 **v8 · 2026-12-02 · 라이브 `?v=8` (선수 일러스트 20종 & 얼굴·초상화 1:1 매칭)**
 > 저장소 `https://github.com/hojin8811-dev/Dot-baseball` · 브랜치 `main` = GitHub Pages 루트.
 > 이 문서는 "바로 이어서 개발"용 요약본이다. **작업을 시작하기 전에 이 파일부터 읽고**, 작업을 마치면 아래 §7 규칙대로 이 파일을 갱신한다.
 
@@ -11,17 +11,26 @@
 | 항목 | 내용 |
 | --- | --- |
 | 무엇 | **세로형 모바일 픽셀 야구 웹게임.** 야간 프로 잔디구장에서 원형 토큰으로 선수를 그리고, **감독 모드 자동 중계**로 9이닝을 진행하며 투수 교체·대타·작전·수비 시프트를 지시한다. v4부터 **꼬마일레븐(《Dot-soccer》)식 TV 생중계 연출 4종**이 들어갔다. |
-| 현재 버전 | **v7b** — **피아식별 강화(스코어보드 `내 팀 공격/수비` 배지 · 선수 카드 `내 팀/상대` 라벨·테두리 톤 · 그라운드 토큰 금테/은테·이름표 톤) · 야구 BGM 2트랙(hub/game Web Audio 합성) · ♪ BGM 토글** + v7 이적시장(FA·트레이드)·2군 신인 드래프트·오버롤 등급 + v6 구단 허브·시설 6종 + v5b 폰 화면 꽉 채우기 + v5 창단 65명 + v4 프로리그·9이닝·중계 연출 4종 |
-| 라이브 | `https://hojin8811-dev.github.io/Dot-baseball/?v=7b` |
+| 현재 버전 | **v8** — **선수 일러스트 12종 신규(총 20종) · 얼굴 칩↔초상화 1:1 매칭 · 65명 골고루 배정** + v7b 피아식별(공수 배지·카드 라벨·토큰 금/은테)·야구 BGM 2트랙·♪ 토글 + v7 이적시장(FA·트레이드)·2군 신인 드래프트·오버롤 등급 + v6 구단 허브·시설 6종 + v5b 폰 화면 꽉 채우기 + v5 창단 65명 + v4 프로리그·9이닝·중계 연출 4종 |
+| 라이브 | `https://hojin8811-dev.github.io/Dot-baseball/?v=8` |
 | 화면 | **폰 화면을 그대로 꽉 채우는 반응형 세로 레이아웃.** `#app` = **가로 100%(최대 430px 중앙) × 세로 100dvh**(미지원 브라우저는 JS가 px 보정). **축소 배율 없음(1:1)** — 390×680에서도 양옆 여백 0. **창단 후 = 구단 허브**: `[구단 헤더] · [본문 스크롤] · [하단 3탭 56px]`. **경기 화면**: `[헤더] · [야구장 = 남는 세로 전부] · [감독석]`. 데스크톱은 430×최대 960 중앙 정렬. 가로 전용 안내 없음(세로 기본). |
 | 기술 | **정적 HTML 하나 + `assets/` PNG.** 빌드 도구·프레임워크·번들러·외부 CDN 없음. Canvas 2D 60fps, 사운드는 **Web Audio 합성**(외부 음원 0). |
 | 배포 | `main` push → GitHub Pages(Source: `main` / `/ (root)`) 자동 반영. CI·워크플로 없음 |
-| 검수 | `python3 tools/live_check.py [URL]` — **390×844 + 390×680** 두 뷰포트에서 **화면 꽉 참(폭=뷰포트·여백 0·배율 1) · 글씨 하한 · 콘솔 오류 0 · 넘침 0 · 404 0 · 한자 0 · 창단 65명→허브 라커룸→상세 모달→1↔2군→라인업→새로고침 유지→대시보드→시설 강화→**FA 영입(65명 유지·자금 차감)**→**트레이드 성사(로스터 맞교환)**→**드래프트 3명 지명(2군 합류·65명 유지)**→새로고침 유지→9이닝 완주·자금 증가** · **등급 배지(임계값·행 일치·글씨)** · **스카우트 ★ 연동 풀** · **v7b 피아식별(공수 배지·카드 라벨이 수비→공격→수비로 교체 · 토큰 링 색을 캔버스 픽셀로 확인)** · **v7b BGM(hub/game 전환 · RMS 출력 · ♪·🔊 토글)** · 불펜/대타·11구단 순위·리플레이 |
-| 이전 | v5b(폰 화면 꽉 채우기·글씨 상향) → v5(창단·엠블럼 20종·65명) → v4(세로 복귀 + 중계 연출 4종) → v3(가로 + 폰 가로 자동 맞춤) → v2(가로 844×390 본편) → v1(390×844, 1이닝 시범). 이전 화면은 git 히스토리에 있다. |
+| 검수 | `python3 tools/live_check.py [URL]` — **390×844 + 390×680** 두 뷰포트에서 **화면 꽉 참(폭=뷰포트·여백 0·배율 1) · 글씨 하한 · 콘솔 오류 0 · 넘침 0 · 404 0 · 한자 0 · **v8 일러스트 20종 로드·라커룸 6명 칩↔초상화 1:1 대조·1군 얼굴 20종 배정·경기 카드 초상화 일치** · 창단 65명→허브 라커룸→상세 모달→1↔2군→라인업→새로고침 유지→대시보드→시설 강화→**FA 영입(65명 유지·자금 차감)**→**트레이드 성사(로스터 맞교환)**→**드래프트 3명 지명(2군 합류·65명 유지)**→새로고침 유지→9이닝 완주·자금 증가** · **등급 배지(임계값·행 일치·글씨)** · **스카우트 ★ 연동 풀** · **v7b 피아식별(공수 배지·카드 라벨이 수비→공격→수비로 교체 · 토큰 링 색을 캔버스 픽셀로 확인)** · **v7b BGM(hub/game 전환 · RMS 출력 · ♪·🔊 토글)** · 불펜/대타·11구단 순위·리플레이 |
+| 이전 | v7b(피아식별·BGM) → v7(이적시장·드래프트·등급) → v6(구단 허브·시설) → v5b(폰 화면 꽉 채우기·글씨 상향) → v5(창단·엠블럼 20종·65명) → v4(세로 복귀 + 중계 연출 4종) → v3(가로 + 폰 가로 자동 맞춤) → v2(가로 844×390 본편) → v1(390×844, 1이닝 시범). 이전 화면은 git 히스토리에 있다. |
 
 ---
 
 ## 2. 게임에 들어 있는 것
+
+### 2-V8. 선수 일러스트 20종 · 얼굴 칩↔초상화 1:1 매칭 (`PLAYER_ARTS` · `artOf` · `assignClubArts` · `ART_BY_NAME`)
+- **풀 20종** — `PLAYER_ARTS.bat` 14종(신규 `p_01~p_08` + 기존 `portrait_batter_{blue,red}(_v1,_v2)`) / `PLAYER_ARTS.pit` 6종(신규 `p_09~p_12` + `portrait_pitcher_{blue,red}`). 각 항목은 `{ f: 얼굴 칩, p: 초상화 }` **한 쌍**이다.
+- **신규 12종**(`images` CLI `--edit`로 `portrait_batter_blue.png`를 레퍼런스 삼아 같은 화풍으로 제작, 512px PNG-256): 타자 = 안경 쓴 지능형 내야수·헤드밴드 슬러거·금발 장타자·묵직한 포수·날쌘 숏컷 유격수·은발 냉정한 3루수·노련한 베테랑·헬멧 쓴 신인 / 투수 = 금발 에이스·쾌남 왼손·노련한 언더핸드·강속구 마무리.
+- **칩은 초상화에서 크롭** — `assets/players/f_01~f_12.png`(160×160)는 해당 `p_*.png`의 얼굴 중심을 잘라 만든다(신규는 초상화 0.55W·0.47H 중심 0.54W 크롭, 기존 8종은 `f_13~f_20`으로 0.44W·0.50H 중심 0.72W 크롭). 그래서 **칩과 초상화가 픽셀 수준에서 같은 인물**이다.
+- **배정 `artOf(p, isPitcher)`** — `p.art`(저장된 번호) → 이름 표 `ART_BY_NAME`(`P:`/`B:` + 이름) → 이름 해시(`artIndexOf`) 순으로 찾는다. 주자·리플레이처럼 **이름만 남는 자리**에서도 같은 얼굴이 나오도록 `applyClub()`이 65명을 표에 등록한다.
+- **골고루 배정 `assignClubArts(c)`** — 창단(`buildClub`)·세이브 마이그레이션 때 내 구단 65명의 `art`를 **가장 적게 쓴 번호부터** 채운다(1군 28명이 20종을 거의 다 사용, 실측 **20/28**). 한 번 정해지면 `localStorage`에 저장돼 1↔2군·트레이드를 오가도 유지된다. FA·드래프트 풀(`poolPlayer`)과 AI 10구단(`decorateLeague`)은 이름 해시로 `art`를 미리 갖고 태어나므로, **이적시장에서 보던 얼굴 그대로** 영입·지명된다.
+- **쓰이는 곳**: 라커룸 행 얼굴 칩 · 선수 상세 초상화(320px) · 뽑기 카드 · 이적시장 FA/트레이드 행·상세 · 드래프트 행 · 경기 선수 카드(투수/타자 42px) · **그라운드 토큰**(야수·투수·포수·타자·주자) · 불펜/벤치 행.
+- **검수 훅** `__G.arts` = `{ bat:14, pit:6, pairs:[[f,p]…], missing:[로드 실패 파일], of(name,isP) }`.
 
 ### 2-V7B. 피아식별(내 팀 vs 상대) & 야구 BGM (`idTone` · `mineGlow` · `paintAttackBadge` · `paintCardSide` · `BGM`)
 - **공수 배지 `#atkBadge`** — 스코어보드 가운데, 이닝 표시 아래·베이스 위. `battingKey()===st.my`면 **`내 팀 공격`(금색 바탕·잠금 글씨)**, 아니면 **`내 팀 수비`(파랑 바탕·연한 글씨)**. `updateHud()` → `paintAttackBadge()`가 이닝·공수 전환마다 바로 바꾼다(글씨 8.5px·높이 13px). 헤더가 15px 높아진 대신 판단이 즉시 된다(390×680에서 야구장 316px).
@@ -153,23 +162,24 @@
 ```
 Dot-baseball/
   index.html               # 게임 전체 (HTML+CSS+JS 한 파일, 약 6,180줄 / 304KB)
-  assets/                  # index.html이 실제 로드하는 41장
-    face_blue_pitcher.png  face_blue_bat.png  face_blue_b2/b3/f1/f2.png      (192×192)
-    face_red_pitcher.png   face_red_bat.png   face_red_b2/b3/f1/f2/f3.png    (192×192)
+  assets/                  # index.html이 실제 로드하는 60장
+    players/p_01~p_12.png   # v8 신규 선수 초상화 12종 (512×512, PNG-256) — 타자 8 · 투수 4
+    players/f_01~f_20.png   # 얼굴 칩 20장 (160×160) — 해당 초상화에서 크롭(1:1)
     portrait_batter_blue.png  portrait_batter_blue_v1.png  portrait_batter_blue_v2.png
     portrait_batter_red.png   portrait_batter_red_v1.png   portrait_batter_red_v2.png
-    portrait_pitcher_blue.png portrait_pitcher_red.png                       (320px)
+    portrait_pitcher_blue.png portrait_pitcher_red.png                       (320px, PNG-256)
+    face_blue_*.png face_red_*.png          # 예전 얼굴 칩 13장 (하위 호환용 · 화면 미사용 · 로드 안 함)
     logos/logo_01~20.png                                                    (192×192, 투명 PNG)
   preview/                 # 검수 스크린샷
-                           #   v7b_create · v7b_locker · v7b_detail · v7b_swap · v7b_lineup · v7b_dash
+                           #   v8_create · v8_locker · v8_detail · v7b_swap · v7b_lineup · v7b_dash
                            #   v7b_ops · v7b_ops_up · v7b_market_fa · v7b_market_fa_detail · v7b_market_sign
                            #   v7b_market_after_fa · v7b_market_trade · v7b_trade_builder · v7b_trade_gauge(_top) · v7b_trade_done
                            #   v7b_draft_intro · v7b_draft · v7b_draft_done · v7b_live_def · v7b_live_atk · v7b_live
                            #   v7b_bullpen · v7b_bench · v7b_standings · v7b_replay · v7b_end
                            #   v7b_phone_create/locker/detail/lineup/ops/market/sign/trade/draft_intro/draft/dash/live/end
                            #   v7b_phone_live_def · v7b_phone_live_atk (390×680 — 공수 피아식별 비교)
-                           #   (이전) v7_*, v6_*, v5b_*, v5_*, v4_*, v3_*, v2_*, v1_*
-  tools/live_check.py      # 390×844 + 390×680 헤드리스 검수 (피아식별·BGM·이적시장·드래프트·등급·허브 3탭·9이닝)
+                           #   (이전) v7b_*, v7_*, v6_*, v5b_*, v5_*, v4_*, v3_*, v2_*, v1_*
+  tools/live_check.py      # 390×844 + 390×680 헤드리스 검수 (일러스트 20종·1:1 매칭·피아식별·BGM·이적시장·드래프트·등급·허브 3탭·9이닝)
   README.md  HANDOFF.md  .nojekyll
 ```
 
@@ -181,7 +191,7 @@ Dot-baseball/
 | --- | --- |
 | CSS | `#app` **반응형(가로 100%·최대 430px × 100dvh, 축소 배율 없음)** · 헤더/스코어보드/이닝 스코어 · 야구장 캔버스 · 리플레이 오버레이 · 선수 카드 2열(능력치 3×2) · 캐스터·해설 중계석 · 감독 버튼/바텀시트 · 모달 · 구단 선택(2열 5행) · 종료 오버레이 · **구단 허브(헤더·본문·하단 3탭·라커룸 행·시설 카드·선수 상세)** · `@media (max-height:640px)` 압축 모드 |
 | 0~1 | 유틸·색(`shade`·`mix`·`hexA`) · `TEAM_DEFS`/`LEAGUE_AVG` · 이름 풀 · 로스터 생성(`mkBatter`·`mkPitcher`) · **`retune`(목표 OVR 재분배)** · `PITCHES` |
-| 2 | `SPR_FILES` + `loadSprites()` — **여기 배열에 넣은 파일만 로드** · `faceOf`/`portraitOf` |
+| 2 | **`PLAYER_ARTS`(타자 14·투수 6 = 20종, `{f,p}` 한 쌍)** + `SPR_FILES`/`loadSprites()` — **여기 배열에 넣은 파일만 로드** · `artIndexOf`/`artOf`/`faceOf`/`portraitOf` · `ART_BY_NAME` |
 | 3 | 무대 좌표 `GEO`·`SLOTS`(세로) · **중계 카메라 `CAM`** · 배경 캐시(하늘·관중석·잔디·흙·펜스·마운드) |
 | 4 | `buildBg()` · **관중석 연출 `CROWD`/`drawCrowdFx`** · **Web Audio `SFX`/`sfx`** |
 | 5~6 | 게임 상태 `st`·`A` · `tcol` · `updateHud`/`renderLine`/`syncButtons`/`canAct`/`canManage` · **`say`/`anPick` 중계석** |
@@ -362,7 +372,7 @@ Dot-baseball/
    - 이 작업 환경의 실행 명령: `PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu python3 tools/live_check.py [URL]` (`.libs`는 더 이상 없다).
 8. **연출은 끄거나 건너뛸 수 있어야 한다** — 리플레이에는 스킵, 사운드에는 음소거, 카메라는 자동 복귀를 항상 둔다.
 9. **글자 없는 엠블럼** — 구단 로고는 `assets/logos/`의 심볼형 PNG만 쓴다. 화면에 한자(한자 인장·광고 문구 포함)를 다시 넣지 않는다. 검수에서 소스·화면 한자 0건을 확인한다.
-10. **선수 그림은 기존 자산** — 얼굴 칩 `face_*`(192px)와 카드 초상화 `portrait_*`(320px)를 그대로 쓴다. 새 화풍을 섞지 않는다. 내 구단 선수도 같은 해시 배정(`faceOf`/`portraitOf`)을 탄다.
+10. **선수 그림은 20종 풀 하나로** — `PLAYER_ARTS`(`assets/players/p_*.png` + 얼굴 칩 `f_*.png`, 기존 `portrait_*`)만 쓴다. **새 그림을 추가하면 그 초상화에서 칩을 크롭해 `{f,p}` 한 쌍으로 넣는다**(따로 그리지 않는다 — 칩과 초상화가 다른 인물이 되면 v8의 '1:1'이 깨진다). 배정은 `artOf()` 하나만 탄다. 화풍(굵은 흑색 외곽선·2~3등신·노을 스타디움·글자 0)을 섞지 않는다.
 11. **구단 허브는 하단 3탭 고정** — 허브(`#hub`)는 `[구단 헤더] · [본문 스크롤 `.hubBody`] · [하단 탭 56px]` 3단을 유지한다. 허브 안에서 새 화면을 만들지 말고 **탭/서브탭/모달**로 얹는다. `.hubBody`는 자식 `flex:0 0 auto`(찍그러짐 방지)이고, 모달은 `z-index 60`(허브 47 · 픽커 49)이다. 새 화면 스타일 클래스는 `.hubBody` 안쪽으로 스코프해 창단·경기 화면과 충돌시키지 않는다(`.hubBody .go` 사례).
 12. **키우는 재미(밸런스)** — 창단 구단은 리그보다 약하게 시작한다(1군 평균 56~58 · 2군 38~52·POT 68~92). 성장은 **잠재력(POT) 상한**을 넘지 않고, 훈련센터·라이징 리그 레벨로 확률이 오른다. 능력치를 올릴 때는 `retune()`처럼 프로필(포지션·구종)을 유지하고, **생성 이름 시퀀스(`genRng`)는 건드리지 않는다**(이름·명단 재현성).
 13. **오버롤 등급은 한 곳에서** — `ovrGrade(ovr)`(90+ S / 80~89 A / 70~79 B / 60~69 C / 50~59 D / ~49 E)만 쓴다. 새 선수 표시 UI를 만들면 `gradeHtml()`/`gradeInto()`로 배지를 함께 넣는다(뽑기·라커룸·상세·이적시장·드래프트·경기 카드·불펜/벤치). 한자 없이 알파벳만.
@@ -370,7 +380,7 @@ Dot-baseball/
 
 ---
 
-## 6. 다음 후보 (v8)
+## 6. 다음 후보 (v9)
 
 - **시즌 저장**: 순위·전적·최근 5경기를 localStorage에 저장(현재 내 구단 전적만 저장, 리그는 메모리), 여러 경기 연속 진행·시즌 표·우승 기록(구단 역사관).
 - **연봉·재정**: 이적시장에서 데려온 선수의 연봉을 시즌 정산(재정센터), 계약 기간·재계약.
