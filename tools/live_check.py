@@ -1,20 +1,19 @@
-"""v6 검수 — 라커룸 & 구단 경영 허브(3탭) · 선수 상세(나이/잠재/연봉) · 시설 투자 · 밸런스.
+"""v7 검수 — 이적시장(FA·트레이드) · 2군 신인 드래프트 · 오버롤 등급(S/A/B/C/D/E).
 
 확인 항목
   · 화면 꽉 참: #app 가로가 뷰포트와 같은지(양옆 여백 0), 세로 100dvh, 축소 배율 1(1:1)
-  · 창단 1단계(엠블럼 20종) → 2단계 65명 → **구단 허브(라커룸)** 자동 진입
-  · 라커룸: 1군 28 / 2군 37 / 라인업 + 포지션·정렬 필터, 나이·OVR·POT·연봉·투타 표시
-  · 선수 상세 모달: 초상화·나이·연봉·현재/잠재·6능력 바·시즌 성적 · 모달에서 콜업/말소·타순 지정
-  · 1↔2군 교환 → 라인업 보정, 라인업 9행 · 선발 투수 변경 · ▲▼
-  · 대시보드: 내 구단 카드·팀 전력·타순·상대 선택(10구단)·플레이 볼·리그 순위(11구단)
-  · 구단운영: 시설 6종 ★1~5, 자금 차감 + localStorage 저장(새로고침 유지)
-  · 경기 시작 → 9이닝 완주 → 종료 오버레이(관중 수입으로 자금 증가)
-  · 밸런스: 창단 1군 평균 50~65(핵심 64~70) / 2군 평균 38~55·잠재 68~92 / AI 10구단 58~75
+  · 창단 1단계(엠블럼 20종) → 2단계 65명 → 구단 허브(라커룸)
+  · 라커룸/라인업/상세/뽑기 카드의 **OVR 등급 배지**와 12px 이상 글씨
+  · v6 회귀: 라커룸 필터·정렬·1↔2군·라인업·선발 · 대시보드 · 시설 강화 저장 · 9이닝 완주
+  · **이적시장 FA**: 28명 풀 · 검색·포지션/정렬 · 상세 모달 · 영입(내 선수 1명 교체) → 65명 유지·자금 차감·저장
+  · **이적시장 트레이드**: AI 10구단 180명 · 구단 필터 · 가치 게이지 · 현금 얹기 → 성사 → 내/AI 로스터 맞교환
+  · **신인 드래프트**: 스카우트 ★ 연동 풀 36명 · 잠재력 범위 공개 · 3라운드 지명 → 2군 합류 · 65명 유지
+  · 새로고침 후 FA·트레이드·드래프트 결과 유지
   · 콘솔 오류 0, 요청 실패 0, 404 0, 문서 넘침 0, 뷰포트 밖 0, 한자 0, 글씨 하한
 
 사용법:
-  PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers \
-  LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu \
+  PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers \\
+  LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu \\
   python3 tools/live_check.py [URL]
 """
 import asyncio, json, os, re, subprocess, sys, time
@@ -23,7 +22,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v6"
+TAG = "v7"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -94,7 +93,7 @@ HUB_PROBE = "() => {\n" + OVERFLOW_JS + """
     game: { started: st.started, over: st.over, inning: st.inning, score: st.score, income: st.income || null },
     broken: [...document.images].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.getAttribute('src')),
     hanja: (document.body.innerText.match(/[\\u4e00-\\u9fff]/g) || []).length,
-    hub: hub
+    hub: hub, market: window.__G.market, draft: window.__G.draft
   };
 }
 """
@@ -113,9 +112,13 @@ FONT_PROBE = """() => {
     pdName: fs('.pdTop .nm'), pdOv: fs('.pdOv b'), pdbLab: fs('.pdb span:first-child'),
     teamName: fs('#awayName'), score: fs('#scoreAway'), inning: fs('#inningTxt'),
     cardName: fs('#pName2'), booth: fs('.brow .txt'), actionLb: fs('.mbtn .lb'),
-    scHead: fs('.scHead h2'), mcName: fs('.mc .nm')
+    scHead: fs('.scHead h2'), mcName: fs('.mc .nm'),
+    grd: fs('#hubBody .lkRow .grd'), grdLg: fs('.pdOv .grd'), mkName: fs('#mkList .mkRow .l1 b'),
+    mkMeta: fs('#mkList .mkRow .l2'), mkOv: fs('#mkList .mkRow .ov b'), mkTb: fs('.mkTb'),
+    drRd: fs('.drHead .rd'), drMeta: fs('.drHead .mt'), gauge: fs('.gTxt'), cardGrd: fs('#cards .grd')
   };
-}"""
+}
+"""
 
 FONT_MIN = {
     "hubName": 14, "hubFunds": 14, "lkTb": 12, "lkName": 12.5, "lkMeta": 9,
@@ -123,7 +126,12 @@ FONT_MIN = {
     "pdName": 15, "pdOv": 18, "pdbLab": 9.5,
     "teamName": 12, "score": 26, "inning": 11, "cardName": 12.5, "booth": 11,
     "actionLb": 13, "scHead": 18, "mcName": 11,
+    "grd": 11.5, "grdLg": 13, "mkName": 12, "mkMeta": 9, "mkOv": 14, "mkTb": 11.5,
+    "drRd": 15, "drMeta": 9, "gauge": 9.5, "cardGrd": 11,
 }
+
+GRADE_CASES = {90: "S", 95: "S", 89: "A", 80: "A", 79: "B", 70: "B",
+               69: "C", 60: "C", 59: "D", 50: "D", 49: "E", 20: "E"}
 
 
 def font_fail(f):
@@ -152,6 +160,7 @@ async def draw_all(page, positions=("SS", "3B")):
     await page.click('[data-act="d16"]')
     await page.wait_for_timeout(150)
     n16 = await page.evaluate("() => document.querySelectorAll('#wzStages .stg:nth-child(1) .mc').length")
+    grades16 = await page.evaluate("() => [...document.querySelectorAll('#wzStages .stg:nth-child(1) .mc')].map(c => c.querySelector('.grd') ? c.querySelector('.grd').textContent : '')")
     await page.click('[data-act="r16"]')
     await page.wait_for_timeout(200)
     n16b = await page.evaluate("() => document.querySelectorAll('#wzStages .stg:nth-child(1) .mc').length")
@@ -172,7 +181,8 @@ async def draw_all(page, positions=("SS", "3B")):
     nr2 = await page.evaluate("() => document.querySelectorAll('#wzStages .stg:nth-child(4) .mc').length")
     await page.click('[data-act="t2"]')
     await page.wait_for_timeout(120)
-    return {"n16": n16, "n16b": n16b, "rerollOff": reroll_off, "nextra": nx, "npit": np_, "nr2": nr2}
+    return {"n16": n16, "n16b": n16b, "rerollOff": reroll_off, "nextra": nx, "npit": np_, "nr2": nr2,
+            "grades": grades16}
 
 
 async def create_club(page, name="한강 청룡", abbr="HOT", logo="logos/logo_12"):
@@ -212,6 +222,26 @@ LEAGUE_PROBE = """() => Object.entries(__G.teams).filter(([k]) => k !== 'me').ma
   return [k, Math.round(all.reduce((s, p) => s + p.ovr, 0) / all.length * 10) / 10];
 })"""
 
+GRADE_PROBE = """() => {
+  const bad = [], seen = [];
+  const check = (root, sel) => {
+    [...document.querySelectorAll(root + ' ' + sel)].forEach(el => {
+      const ov = el.querySelector('.ov b, .r1 b, .ovr');
+      const g = el.querySelector('.grd');
+      if (!ov || !g) { bad.push((ov ? ov.textContent : '?') + ':nograde'); return; }
+      const want = __G.ovrGrade(Number(ov.textContent.replace(/[^0-9]/g, '')));
+      if (g.textContent !== want) bad.push(ov.textContent + ':' + g.textContent + '!' + want);
+      seen.push(g.textContent);
+    });
+  };
+  check('#hubBody', '.lkRow');
+  return { bad: bad.slice(0, 6), n: seen.length, kinds: [...new Set(seen)].sort() };
+}"""
+
+
+def roster_names(cls):
+    return [p["name"] for p in cls]
+
 
 async def main_pass(browser, target, errs, failed, bad_resp):
     ctx, page = await new_page(browser, target, VW, VH, errs, failed, bad_resp)
@@ -232,11 +262,12 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     club = await page.evaluate("() => __G.club")
     hub = await page.evaluate(HUB_PROBE)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_locker.png"))
-    print(f"[main] draw {json.dumps(dr)} count={cnt} random={rnd}", flush=True)
+    print(f"[main] draw {json.dumps(dr, ensure_ascii=False)} count={cnt} random={rnd}", flush=True)
     print(f"[main] hub screens={hub['screens']} tab={hub['hub']['tab']} rows={len(hub['hub']['rows'])} funds={hub['hub']['funds']}", flush=True)
     print(f"[main] header={hub['header']} tabs={hub['tabs']} body={hub['body']}", flush=True)
     ok["draw"] = (dr["n16"] == 16 and dr["n16b"] == 16 and dr["rerollOff"] and dr["nextra"] == 2
-                  and dr["npit"] == 10 and dr["nr2"] == 37 and cnt == 65)
+                  and dr["npit"] == 10 and dr["nr2"] == 37 and cnt == 65
+                  and len(dr["grades"]) == 16 and all(len(g) == 1 for g in dr["grades"]))
     ok["club"] = (club["total"] == 65 and club["r1b"] == 18 and club["r1p"] == 10
                   and club["r2b"] == 20 and club["r2p"] == 17 and len(club["lineup"]) == 9
                   and club["bench"] == 9 and club["bullpen"] == 9 and bool(club["starter"]))
@@ -245,14 +276,18 @@ async def main_pass(browser, target, errs, failed, bad_resp):
                  and abs(hub["tabs"]["bottom"] - VH) <= 2 and not hub["overflow"] and hub["hanja"] == 0
                  and not hub["broken"] and abs(hub["appW"] - VW) <= 1)
 
-    # 라커룸 행 — 나이 · 현재/잠재 · 연봉 · 투타
+    # 라커룸 행 — 나이 · 현재/잠재 · 연봉 · 투타 + 등급 배지
     row0 = hub["hub"]["rows"][0]
     row_txt = await page.evaluate("() => document.querySelector('#hubBody .lkRow').innerText")
+    gprobe = await page.evaluate(GRADE_PROBE)
+    gcases = await page.evaluate("(cases) => cases.map(([v, want]) => [v, __G.ovrGrade(v), want])",
+                                 [[k, v] for k, v in GRADE_CASES.items()])
     print(f"[main] locker row0={json.dumps(row0, ensure_ascii=False)} text={row_txt!r}", flush=True)
-    fnt = await page.evaluate(FONT_PROBE)
-    print(f"[main] locker fonts {json.dumps(fnt, ensure_ascii=False)}", flush=True)
+    print(f"[main] locker grades {json.dumps(gprobe, ensure_ascii=False)} thresholds {gcases}", flush=True)
     ok["rowdata"] = (all(row0.get(k) is not None for k in ("age", "ovr", "pot", "sal", "bt"))
                      and "세" in row_txt and "억" in row_txt and "투" in row_txt)
+    ok["grade"] = (not gprobe["bad"] and gprobe["n"] == 28
+                   and all(g == w for _, g, w in gcases))
 
     # ── 3. 밸런스 (창단 1·2군 · AI 10구단)
     bal = await balance(page)
@@ -267,7 +302,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     hi = max(v for _, v in league)
     ok["league"] = (58 <= lo <= 64 and 68 <= hi <= 76)
 
-    # ── 4. 선수 상세 모달 (야수 행에서)
+    # ── 4. 선수 상세 모달 (야수 행에서) + 등급 배지 2개
     await page.click('[data-f="SS"]')
     await page.wait_for_timeout(250)
     await page.click("#hubBody .lkRow .det")
@@ -275,16 +310,19 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     det = await page.evaluate("""() => ({d: __G.detail,
       bars: document.querySelectorAll('.pdBars .pdb').length,
       ov: document.querySelectorAll('.pdOv b').length,
+      grades: [...document.querySelectorAll('.pdOv .grd')].map(e => [e.textContent, Math.round(parseFloat(getComputedStyle(e).fontSize) * 10) / 10]),
       season: (document.querySelector('.pdSeason') || {}).innerText || '',
       port: (() => { const i = document.querySelector('.pdPort'); return i ? i.naturalWidth : 0; })(),
       slots: document.querySelectorAll('.pdSlots button').length})""")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_detail.png"))
     print(f"[main] detail {json.dumps(det, ensure_ascii=False)}", flush=True)
     fnt = await page.evaluate(FONT_PROBE)
-    print(f"[main] detail fonts {json.dumps({k: fnt[k] for k in ('pdName','pdOv','pdbLab')}, ensure_ascii=False)}", flush=True)
+    print(f"[main] detail fonts {json.dumps({k: fnt[k] for k in ('pdName','pdOv','pdbLab','grdLg')}, ensure_ascii=False)}", flush=True)
     ok["detail"] = (det["d"]["open"] and det["d"]["tier"] == 1 and det["bars"] == 6 and det["ov"] == 2
                     and "시즌 성적" in det["season"] and det["port"] > 0 and det["slots"] == 9
-                    and det["d"]["pot"] >= det["d"]["ovr"] and det["d"]["age"] >= 18)
+                    and det["d"]["pot"] >= det["d"]["ovr"] and det["d"]["age"] >= 18
+                    and len(det["grades"]) == 2
+                    and det["grades"][0][0] == det["d"]["grade"])
 
     # 모달에서 2군 말소 → 콜업 왕복
     nm = det["d"]["name"]
@@ -348,9 +386,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.locator("#hubBody .lkRow .l1 b[data-pick]").nth(2).click()
     await page.wait_for_timeout(300)
     picker = await page.evaluate("() => document.querySelectorAll('#pickList .lkRow').length")
-    target = page.locator("#pickList .lkRow").nth(3)
-    picked = (await target.inner_text()).split("\n")[0].strip()
-    await target.click()
+    target_row = page.locator("#pickList .lkRow").nth(3)
+    picked = (await target_row.inner_text()).split("\n")[0].strip()
+    await target_row.click()
     await page.wait_for_timeout(350)
     await page.click('[data-mv="0:1"]')
     await page.wait_for_timeout(250)
@@ -397,19 +435,20 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     ops = await page.evaluate("""() => ({cards: document.querySelectorAll('.fac').length,
       stars: document.querySelectorAll('.fac .stars').length,
       funds: __G.hub.funds, stad: __G.hub.fac.stad,
-      ups: document.querySelectorAll('.fac .up').length})""")
+      ups: document.querySelectorAll('.fac .up').length,
+      menus: document.querySelectorAll('.opsGo .big').length})""")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_ops.png"))
-    cost = await page.evaluate("() => { const b = document.querySelector('[data-up=\"stad\"]'); return b ? b.textContent : ''; }")
     await page.click('[data-up="stad"]')
     await page.wait_for_timeout(400)
     ops2 = await page.evaluate("""() => ({funds: __G.hub.funds, stad: __G.hub.fac.stad,
       stored: JSON.parse(localStorage.getItem('kbb5_club_v1')).funds,
       storedStad: JSON.parse(localStorage.getItem('kbb5_club_v1')).fac.stad})""")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_ops_up.png"))
-    print(f"[main] ops {json.dumps(ops, ensure_ascii=False)} cost='{cost}' → {json.dumps(ops2)}", flush=True)
+    print(f"[main] ops {json.dumps(ops, ensure_ascii=False)} → {json.dumps(ops2)}", flush=True)
     fnt = await page.evaluate(FONT_PROBE)
     print(f"[main] ops fonts {json.dumps({k: fnt[k] for k in ('facName','facEff')}, ensure_ascii=False)}", flush=True)
     ok["ops"] = (ops["cards"] == 6 and ops["stars"] == 6 and ops["ups"] == 6 and ops["funds"] == 50
+                 and ops["menus"] == 2
                  and ops2["stad"] == ops["stad"] + 1 and ops2["funds"] == 39
                  and ops2["stored"] == 39 and ops2["storedStad"] == ops2["stad"])
 
@@ -421,7 +460,208 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     print(f"[main] reload after ops funds={hub3['funds']} stad={hub3['fac']['stad']} tab={hub3['tab']}", flush=True)
     ok["opspersist"] = (hub3["funds"] == 39 and hub3["fac"]["stad"] == 3)
 
-    # ── 11. 대시보드에서 상대 선택 → 플레이 볼 → 9이닝
+    # ── 11. 이적시장 — FA 자유계약 (검색 · 필터 · 정렬 · 상세 · 영입)
+    await page.click('[data-tab="ops"]')
+    await page.wait_for_timeout(300)
+    await page.click('[data-act="market"]')
+    await page.wait_for_timeout(500)
+    mk0 = await page.evaluate("() => __G.market")
+    fa_n = await page.evaluate("() => document.querySelectorAll('#mkList .mkRow').length")
+    fa_names = await page.evaluate("() => __G.faList().map(p => p.name)")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_market_fa.png"))
+    fnt = await page.evaluate(FONT_PROBE)
+    print(f"[main] market {json.dumps(mk0, ensure_ascii=False)} rows={fa_n} fonts={json.dumps({k: fnt[k] for k in ('mkName','mkMeta','mkOv','mkTb')}, ensure_ascii=False)}", flush=True)
+    await page.click('[data-mkp="P"]')
+    await page.wait_for_timeout(250)
+    fa_p = await page.evaluate("() => document.querySelectorAll('#mkList .mkRow').length")
+    await page.click('[data-mkp="all"]')
+    await page.wait_for_timeout(150)
+    await page.click('[data-mks="val"]')
+    await page.wait_for_timeout(250)
+    fees = await page.evaluate("() => [...document.querySelectorAll('#mkList .mkRow')].map(r => parseFloat(r.querySelector('.l2 b').textContent))")
+    await page.click('[data-mks="ovr"]')
+    await page.wait_for_timeout(200)
+    await page.fill("#mkQ", fa_names[0])
+    await page.wait_for_timeout(300)
+    fa_search = await page.evaluate("() => [...document.querySelectorAll('#mkList .mkRow .l1 b')].map(e => e.textContent)")
+    await page.fill("#mkQ", "")
+    await page.wait_for_timeout(250)
+    fa_rows_back = await page.evaluate("() => document.querySelectorAll('#mkList .mkRow').length")
+    await page.click("#mkList .mkRow .det")
+    await page.wait_for_timeout(400)
+    mkdet = await page.evaluate("""() => ({d: __G.detail, ov: document.querySelectorAll('.pdOv .grd').length,
+      act: document.querySelectorAll('.pdActs .pdBtn').length})""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_market_fa_detail.png"))
+    await page.click("#mClose")
+    await page.wait_for_timeout(350)
+    fa_rows_back2 = await page.evaluate("() => document.querySelectorAll('#mkList .mkRow').length")
+    pick_fa = await page.evaluate("""() => { const f = __G.faList().filter(p => p.fee <= __G.market.funds - 1).sort((a, b) => a.fee - b.fee)[0];
+      return {fid: f.fid, name: f.name, fee: f.fee, ovr: f.ovr}; }""")
+    funds_a = await page.evaluate("() => __G.hub.funds")
+    await page.click(f'[data-mkfa="{pick_fa["fid"]}"]')
+    await page.wait_for_timeout(400)
+    sign_c = await page.evaluate("() => document.querySelectorAll('[data-mksign]').length")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_market_sign.png"))
+    await page.click('[data-mksign]')
+    await page.wait_for_timeout(600)
+    after_fa = await page.evaluate("""() => ({funds: __G.hub.funds, total: __G.rosterTotal(),
+      market: __G.market, stored: JSON.parse(localStorage.getItem('kbb5_club_v1')).faTaken.length,
+      names: __G.clubLevel(1).concat(__G.clubLevel(2)).map(p => p.name)})""")
+    print(f"[main] fa filter P={fa_p} fees_sorted={fees} search={fa_search} back={fa_rows_back}/{fa_rows_back2}", flush=True)
+    print(f"[main] fa sign {json.dumps(pick_fa, ensure_ascii=False)} cands={sign_c} → funds {funds_a}→{after_fa['funds']} total={after_fa['total']}", flush=True)
+    ok["fa"] = (mk0["tab"] == "fa" and fa_n == 28 and fa_p == 12 and fees == sorted(fees, reverse=True)
+                and fa_search == [fa_names[0]] and fa_rows_back == 28 and fa_rows_back2 == 28
+                and mkdet["d"]["open"] and mkdet["ov"] == 2 and mkdet["act"] == 0
+                and sign_c > 0 and after_fa["total"] == 65
+                and abs(after_fa["funds"] - (funds_a - pick_fa["fee"])) < .05
+                and after_fa["market"]["faLeft"] == 27 and after_fa["stored"] == 1
+                and pick_fa["name"] in after_fa["names"])
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_market_after_fa.png"))
+
+    # ── 12. 이적시장 — 트레이드 (구단 필터 · 가치 게이지 · 현금 · 성사 · 로스터 맞교환)
+    await page.click('[data-mk="trade"]')
+    await page.wait_for_timeout(500)
+    tr_n = await page.evaluate("() => document.querySelectorAll('#mkList .mkRow').length")
+    await page.click('[data-mkt="che"]')
+    await page.wait_for_timeout(300)
+    tr_che = await page.evaluate("() => document.querySelectorAll('#mkList .mkRow').length")
+    tr_che_club = await page.evaluate("() => [...new Set([...document.querySelectorAll('#mkList .mkRow .lg2')].map(e => e.textContent))]")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_market_trade.png"))
+    await page.click('[data-mkt="all"]')
+    await page.wait_for_timeout(300)
+    plan = await page.evaluate("""() => {
+      const mine = __G.clubLevel(2).map(p => ({name: p.name, pid: p.pid, val: __G.marketValue(p)})).sort((a, b) => b.val - a.val)[0];
+      const funds = __G.market.funds;
+      const t = __G.tradeList().filter(x => x.ask <= mine.val + Math.min(12, funds - 2)).sort((a, b) => b.ask - a.ask)[0];
+      return {mine, t, funds};
+    }""")
+    print(f"[main] trade rows={tr_n} che={tr_che}/{tr_che_club} plan={json.dumps(plan, ensure_ascii=False)}", flush=True)
+    tname = plan["t"]["name"]
+    await page.click(f'[data-mktr="{plan["t"]["team"]}:{plan["t"]["name"]}:{plan["t"]["num"]}"]')
+    await page.wait_for_timeout(450)
+    build = await page.evaluate("""() => ({box: (() => { const r = document.querySelector('.mBox').getBoundingClientRect();
+        return r.left >= -0.6 && r.top >= -0.6 && r.right <= innerWidth + 0.6 && r.bottom <= innerHeight + 0.6; })(),
+      mine: document.querySelectorAll('#mBody [data-mkmy]').length,
+      pct: (document.querySelector('.gTxt .p') || {}).textContent || ''})""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_trade_builder.png"))
+    await page.click('[data-mklv="2"]')
+    await page.wait_for_timeout(250)
+    await page.locator("#mBody [data-mkmy]", has_text=plan["mine"]["name"]).first.click()
+    await page.wait_for_timeout(300)
+    pct0 = await page.evaluate("() => parseInt((document.querySelector('.gTxt .p') || {}).textContent || '0')")
+    cash_clicks = 0
+    while pct0 < 100 and cash_clicks < 26:
+        disabled = await page.evaluate("() => (document.querySelector('[data-mkcash=\"1\"]') || {}).disabled")
+        if disabled:
+            break
+        await page.click('[data-mkcash="1"]')
+        await page.wait_for_timeout(140)
+        cash_clicks += 1
+        pct0 = await page.evaluate("() => parseInt((document.querySelector('.gTxt .p') || {}).textContent || '0')")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_trade_gauge.png"))
+    await page.evaluate("() => { const b = document.getElementById('mBody'); if (b) b.scrollTop = 0; }")
+    await page.wait_for_timeout(150)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_trade_gauge_top.png"))
+    await page.click('[data-mkgo="1"]')
+    await page.wait_for_timeout(700)
+    res = await page.evaluate("""() => ({title: document.getElementById('mTitle').textContent,
+      deal: JSON.parse(localStorage.getItem('kbb5_club_v1')).deals.slice(-1)[0],
+      total: __G.rosterTotal(), funds: __G.hub.funds,
+      mineNames: __G.clubLevel(1).concat(__G.clubLevel(2)).map(p => p.name)})""")
+    ai_names = await page.evaluate("(k) => __G.playersOf(k)", plan["t"]["team"])
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_trade_done.png"))
+    print(f"[main] trade builder {json.dumps(build, ensure_ascii=False)} pct0={pct0} cash_clicks={cash_clicks}", flush=True)
+    print(f"[main] trade result {json.dumps(res, ensure_ascii=False)[:300]}", flush=True)
+    ok["trade"] = (tr_n == 180 and tr_che == 18 and tr_che_club == ["CHE"] and build["mine"] == 65
+                   and build["box"] and pct0 >= 100 and "성사" in res["title"]
+                   and tname in res["mineNames"] and plan["mine"]["name"] in ai_names
+                   and res["total"] == 65
+                   and abs(res["funds"] - (plan["funds"] - res["deal"]["cash"])) < .05)
+
+    # ── 13. 새로고침 → FA · 트레이드 유지
+    await page.evaluate("() => __G.closeModal()")
+    await page.reload(wait_until="networkidle")
+    await page.wait_for_function("window.__G && window.__G.wizard", timeout=20000)
+    await page.wait_for_timeout(700)
+    per = await page.evaluate("""() => ({funds: __G.hub.funds, total: __G.rosterTotal(), market: __G.market,
+      names: __G.clubLevel(1).concat(__G.clubLevel(2)).map(p => p.name)})""")
+    ai_names2 = await page.evaluate("(k) => __G.playersOf(k)", plan["t"]["team"])
+    print(f"[main] persist market funds={per['funds']} total={per['total']} deals={per['market']['deals']} faLeft={per['market']['faLeft']}", flush=True)
+    ok["marketpersist"] = (pick_fa["name"] in per["names"] and tname in per["names"]
+                           and plan["mine"]["name"] in ai_names2
+                           and per["total"] == 65 and per["market"]["deals"] == 2
+                           and per["market"]["faLeft"] == 27
+                           and abs(per["funds"] - res["funds"]) < .05)
+
+    # ── 14. 신인 드래프트 — 스카우트 연동 풀 · 3라운드 지명 → 2군 합류
+    await page.click('[data-tab="ops"]')
+    await page.wait_for_timeout(300)
+    await page.click('[data-act="draft"]')
+    await page.wait_for_timeout(450)
+    intro = await page.evaluate("""() => ({title: document.getElementById('mTitle').textContent,
+      scout: __G.draft ? __G.draft.scout : __G.facLv('scout'),
+      stars: [...document.querySelectorAll('.drHead .stars, .drHead .rn b')].map(e => e.textContent),
+      txt: document.querySelector('#mBody').innerText})""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_draft_intro.png"))
+    await page.click('[data-drstart="1"]')
+    await page.wait_for_timeout(600)
+    d0 = await page.evaluate("() => __G.draft")
+    d_rows = await page.evaluate("() => document.querySelectorAll('#mkList .mkRow').length")
+    d_badge = await page.evaluate("""() => ({n: document.querySelectorAll('#mkList .grd').length,
+      pot: [...document.querySelectorAll('#mkList .mkRow .ov i')].slice(0, 3).map(e => e.textContent)})""")
+    fnt = await page.evaluate(FONT_PROBE)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_draft.png"))
+    print(f"[main] draft intro={json.dumps({k: intro[k] for k in ('title','stars')}, ensure_ascii=False)}", flush=True)
+    print(f"[main] draft pool={d0['pool']} elite={d0['elite']} rows={d_rows} badges={json.dumps(d_badge, ensure_ascii=False)} fonts={json.dumps({k: fnt[k] for k in ('drRd','drMeta','mkName')}, ensure_ascii=False)}", flush=True)
+    # 상세 → 뒤로
+    await page.click("#mkList .mkRow .det")
+    await page.wait_for_timeout(400)
+    dd = await page.evaluate("() => ({d: __G.detail, ov: document.querySelectorAll('.pdOv .grd').length})")
+    await page.click("#mClose")
+    await page.wait_for_timeout(450)
+    back_draft = await page.evaluate("() => ({title: document.getElementById('mTitle').textContent, rows: document.querySelectorAll('#mkList .mkRow').length})")
+    picked = []
+    for i in range(3):
+        row = await page.evaluate("""() => { const r = document.querySelector('#mkList .mkRow');
+          return {did: r.querySelector('[data-drsign]').dataset.drsign, name: r.querySelector('.l1 b').textContent}; }""")
+        picked.append(row["name"])
+        await page.click(f'[data-drsign="{row["did"]}"]')
+        await page.wait_for_timeout(700)
+    d1 = await page.evaluate("() => __G.draft")
+    draft_txt = await page.evaluate("() => document.querySelector('#mBody').innerText")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_draft_done.png"))
+    d_club = await page.evaluate("""() => ({total: __G.rosterTotal(), r2: __G.clubLevel(2).map(p => p.name),
+      r2n: __G.clubLevel(2).length, r1n: __G.clubLevel(1).length})""")
+    print(f"[main] draft detail={json.dumps(dd, ensure_ascii=False)} back={json.dumps(back_draft, ensure_ascii=False)}", flush=True)
+    print(f"[main] draft result {json.dumps(d1, ensure_ascii=False)}", flush=True)
+    print(f"[main] draft club total={d_club['total']} r2={d_club['r2n']} names_ok={[n in d_club['r2'] for n in picked]}", flush=True)
+    ok["draft"] = (intro["title"].startswith("신인 드래프트") and d0["pool"] == 36 and d_rows == 36
+                   and d0["elite"] >= 1 and d_badge["n"] >= 36
+                   and (intro["scout"] >= 3 or "~" in d_badge["pot"][0])
+                   and dd["d"]["open"] and dd["ov"] == 2
+                   and "신인" in back_draft["title"] and back_draft["rows"] == 36
+                   and d1["done"] and d1["mine"] == 3 and d1["picks"] == 3
+                   and all(n in d_club["r2"] for n in picked)
+                   and d_club["total"] == 65 and d_club["r1n"] == 28
+                   and "드래프트 완료" in draft_txt)
+    prev = await page.evaluate("() => [1, 3, 5].map(lv => [lv, __G.poolPreview(lv)])")
+    print(f"[main] scout pool preview {json.dumps(prev, ensure_ascii=False)}", flush=True)
+    ok["scoutlink"] = (prev[0][1]["elite"] < prev[2][1]["elite"]
+                       and prev[1][1]["elite"] < prev[2][1]["elite"]
+                       and prev[0][1]["high"] <= prev[2][1]["high"])
+
+    # ── 15. 새로고침 → 드래프트 결과 유지
+    await page.evaluate("() => __G.closeModal()")
+    await page.reload(wait_until="networkidle")
+    await page.wait_for_function("window.__G && window.__G.wizard", timeout=20000)
+    await page.wait_for_timeout(700)
+    dr2 = await page.evaluate("""() => ({d: __G.draft, total: __G.rosterTotal(),
+      r2: __G.clubLevel(2).map(p => p.name)})""")
+    print(f"[main] draft persist done={dr2['d']['done']} mine={dr2['d']['mine']} total={dr2['total']} names_ok={[n in dr2['r2'] for n in picked]}", flush=True)
+    ok["draftpersist"] = (dr2["d"]["done"] and dr2["d"]["mine"] == 3 and dr2["total"] == 65
+                          and all(n in dr2["r2"] for n in picked))
+
+    # ── 16. 대시보드에서 상대 선택 → 플레이 볼 → 9이닝
     await page.click('[data-tab="dash"]')
     await page.wait_for_timeout(250)
     await page.click('[data-rival="dae"]')
@@ -434,7 +674,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     ok["play"] = (started["my"] == "me" and started["home"] == "me" and started["away"] == "dae"
                   and started["started"] and "hub" not in started["screens"] and "대구" in play_txt)
 
-    # 카메라 · 불펜 · 대타 · 순위 · 리플레이 · 음소거 (v4~v5 회귀)
+    # 카메라 · 불펜 · 대타 · 순위 · 리플레이 · 음소거 (v4~v6 회귀) + 경기 카드 등급 배지
     cam = await page.evaluate("""() => {
       __G.pause(false);
       for (let i = 0; i < 400 && __G.phase !== 'idle'; i++) __G.sim(.05);
@@ -443,12 +683,15 @@ async def main_pass(browser, target, errs, failed, bad_resp):
       for (let i = 0; i < 20; i++) { __G.sim(.05); const c = __G.camGoal(); if (c.z > best.z) best = c; }
       __G.pause(true); return best; }""")
     await page.wait_for_timeout(200)
+    cardg = await page.evaluate("""() => [...document.querySelectorAll('#cards .grd')].map(e => [e.textContent, Math.round(parseFloat(getComputedStyle(e).fontSize) * 10) / 10]);
+      """)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_live.png"))
     await page.evaluate("() => { __G.pause(false); for(let i=0;i<600 && __G.phase!=='idle';i++) __G.sim(.2); __G.pause(true); }")
     sub = await page.evaluate("() => ({p: document.getElementById('sPitch').textContent, h: document.getElementById('sHit').textContent})")
     await page.click("#mPitch")
     await page.wait_for_timeout(350)
     arm_rows = await page.evaluate("() => document.querySelectorAll('#mBody .prow2').length")
+    arm_g = await page.evaluate("() => document.querySelectorAll('#mBody .prow2 .grd').length")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_bullpen.png"))
     a0 = await page.evaluate("() => __G.state.pit[__G.state.my].p.name")
     await page.evaluate("() => __G.pickArm(0)")
@@ -459,6 +702,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.click("#mHit")
     await page.wait_for_timeout(350)
     bench_rows = await page.evaluate("() => document.querySelectorAll('#mBody .prow2').length")
+    bench_g = await page.evaluate("() => document.querySelectorAll('#mBody .prow2 .grd').length")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_bench.png"))
     b0 = await page.evaluate("() => { const s=__G.state,r=s.roster[s.my]; return r.lineup[s.batIdx[s.my]%9].name; }")
     await page.evaluate("() => __G.pickBat(0)")
@@ -482,14 +726,15 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     am1 = await page.evaluate("() => __G.audio.muted")
     await page.click("#btnMute")
     await page.wait_for_timeout(120)
-    print(f"[main] camera z={cam['z']} sub={json.dumps(sub, ensure_ascii=False)} bullpen {a0}→{a1}({arm_rows}) bench {b0}→{b1}({bench_rows})", flush=True)
-    print(f"[main] standings {json.dumps(stand)} replay {json.dumps(rp, ensure_ascii=False)} mute {am0}→{am1}", flush=True)
-    ok["game"] = (arm_rows == 9 and bench_rows == 9 and a0 != a1 and b0 != b1
+    print(f"[main] camera z={cam['z']} sub={json.dumps(sub, ensure_ascii=False)} bullpen {a0}→{a1}({arm_rows}/{arm_g}) bench {b0}→{b1}({bench_rows}/{bench_g})", flush=True)
+    print(f"[main] card grades={cardg} standings {json.dumps(stand)} replay {json.dumps(rp, ensure_ascii=False)} mute {am0}→{am1}", flush=True)
+    ok["game"] = (arm_rows == 9 and bench_rows == 9 and arm_g == 9 and bench_g == 9
+                  and a0 != a1 and b0 != b1 and len(cardg) == 2 and all(g for g, _ in cardg)
                   and sub["p"].endswith("9명") and sub["h"].endswith("9명")
                   and cam["z"] > 1.02 and rp["on"] and "REPLAY" in rp["badge"]
                   and am0 is False and am1 is True and stand["rows"] == 11 and stand["me"])
 
-    # ── 12. 9이닝 완주 · 종료 오버레이 · 자금 증가
+    # ── 17. 9이닝 완주 · 종료 오버레이 · 자금 증가
     funds0 = await page.evaluate("() => __G.hub.funds")
     await page.evaluate("() => { __G.pause(false); __G.auto(true); for (let i=0;i<18 && !__G.state.over;i++) __G.sim(400); }")
     await page.wait_for_timeout(600)
@@ -502,13 +747,6 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     print(f"[main] game {json.dumps(end['game'], ensure_ascii=False)}", flush=True)
     print(f"[main] overlay {json.dumps(ov, ensure_ascii=False)}", flush=True)
     print(f"[main] page {json.dumps({k: end[k] for k in ('title','scrollW','scrollH','innerW','innerH','overflow','hanja')}, ensure_ascii=False)}", flush=True)
-    parts = {
-        "over": end["game"]["over"], "inning": end["game"]["inning"], "ovInside": ov["inside"],
-        "hanja": end["hanja"], "broken": end["broken"], "overflow": end["overflow"],
-        "scroll": [end["scrollW"], end["scrollH"]], "title": end["title"],
-        "income": end["game"]["income"], "funds0": funds0,
-    }
-    print(f"[main] end parts {json.dumps(parts, ensure_ascii=False)}", flush=True)
     ok["end"] = (end["game"]["over"] and end["game"]["inning"] >= 9 and ov["inside"]
                  and end["hanja"] == 0 and not end["broken"] and not end["overflow"]
                  and end["scrollW"] <= VW and end["scrollH"] <= VH and TAG in end["title"]
@@ -516,7 +754,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
 
     fnt = await page.evaluate(FONT_PROBE)
     ffail = font_fail(fnt)
-    print(f"[main] live fonts {json.dumps({k: fnt[k] for k in ('teamName','score','cardName','booth','actionLb')}, ensure_ascii=False)}", flush=True)
+    print(f"[main] live fonts {json.dumps({k: fnt[k] for k in ('teamName','score','cardName','booth','actionLb','cardGrd')}, ensure_ascii=False)}", flush=True)
     ok["readable"] = not ffail
     if ffail:
         print(f"[main] FONT FAIL {json.dumps(ffail)}", flush=True)
@@ -527,13 +765,13 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(400)
     back = await page.evaluate("() => ({screens: __G.screen, funds: __G.hub.funds, tab: __G.hub.tab})")
     print(f"[main] back to hub {json.dumps(back, ensure_ascii=False)}", flush=True)
-    ok["hubback"] = ("hub" in back["screens"] and back["funds"] > 39)
+    ok["hubback"] = (back["screens"] == ["hub"] and abs(back["funds"] - end["hub"]["funds"]) < .05)
     await ctx.close()
     return ok
 
 
 async def phone_pass(browser, target, errs, failed, bad_resp):
-    """390×680 — 실제 폰 세로. 허브 3탭 · 상세 · 시설 · 9이닝까지 잘림 0."""
+    """390×680 — 실제 폰 세로. 허브 3탭 · 상세 · 이적시장/드래프트 · 9이닝까지 잘림 0."""
     ctx, page = await new_page(browser, target, PHONE_W, PHONE_H, errs, failed, bad_resp)
     scr = await page.evaluate(SCREEN_PROBE)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_create.png"))
@@ -548,7 +786,8 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(400)
     dbox = await page.evaluate("""() => { const r = document.querySelector('.mBox').getBoundingClientRect();
       return {inside: r.left >= -0.6 && r.top >= -0.6 && r.right <= innerWidth + 0.6 && r.bottom <= innerHeight + 0.6,
-        h: Math.round(r.height), tier: __G.detail.tier, bars: document.querySelectorAll('.pdBars .pdb').length}; }""")
+        h: Math.round(r.height), tier: __G.detail.tier, bars: document.querySelectorAll('.pdBars .pdb').length,
+        grades: document.querySelectorAll('.pdOv .grd').length}; }""")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_detail.png"))
     await page.click("#mClose")
     await page.wait_for_timeout(200)
@@ -567,7 +806,59 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_ops.png"))
     print(f"[phone] lineup={lnrows} ops={json.dumps(ops)}", flush=True)
 
+    # 이적시장 FA · 트레이드 협상 · 드래프트 — 모달이 화면 안
+    await page.click('[data-act="market"]')
+    await page.wait_for_timeout(500)
+    mkt = await page.evaluate("""() => { const r = document.querySelector('.mBox').getBoundingClientRect();
+      return {inside: r.left >= -0.6 && r.top >= -0.6 && r.right <= innerWidth + 0.6 && r.bottom <= innerHeight + 0.6,
+        h: Math.round(r.height), rows: document.querySelectorAll('#mkList .mkRow').length,
+        ovf: document.documentElement.scrollWidth <= innerWidth}; }""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_market.png"))
+    fid = await page.evaluate("() => __G.faList().filter(p => p.fee <= 20).sort((a, b) => a.fee - b.fee)[0].fid")
+    await page.click(f'[data-mkfa="{fid}"]')
+    await page.wait_for_timeout(400)
+    sign_box = await page.evaluate("""() => { const r = document.querySelector('.mBox').getBoundingClientRect();
+      return {inside: r.bottom <= innerHeight + 0.6, cands: document.querySelectorAll('[data-mksign]').length}; }""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_sign.png"))
+    await page.click('[data-mksign]')
+    await page.wait_for_timeout(600)
+    fa_ok = await page.evaluate("() => ({total: __G.rosterTotal(), faLeft: __G.market.faLeft})")
+    await page.click('[data-mk="trade"]')
+    await page.wait_for_timeout(400)
+    tgt = await page.evaluate("() => { const l = __G.tradeList().slice().sort((a, b) => a.ask - b.ask)[0]; return l; }")
+    await page.click(f'[data-mktr="{tgt["team"]}:{tgt["name"]}:{tgt["num"]}"]')
+    await page.wait_for_timeout(450)
+    tb = await page.evaluate("""() => { const r = document.querySelector('.mBox').getBoundingClientRect();
+      return {inside: r.left >= -0.6 && r.top >= -0.6 && r.right <= innerWidth + 0.6 && r.bottom <= innerHeight + 0.6,
+        mine: document.querySelectorAll('#mBody [data-mkmy]').length,
+        gauge: !!document.querySelector('.gauge')}; }""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_trade.png"))
+    await page.evaluate("() => __G.closeModal()")
+    await page.wait_for_timeout(300)
+    await page.evaluate("() => __G.openDraft()")
+    await page.wait_for_timeout(400)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_draft_intro.png"))
+    await page.click('[data-drstart="1"]')
+    await page.wait_for_timeout(600)
+    drop = await page.evaluate("""() => { const r = document.querySelector('.mBox').getBoundingClientRect();
+      return {inside: r.left >= -0.6 && r.top >= -0.6 && r.right <= innerWidth + 0.6 && r.bottom <= innerHeight + 0.6,
+        rows: document.querySelectorAll('#mkList .mkRow').length,
+        ovf: document.documentElement.scrollWidth <= innerWidth,
+        overflow: (() => { const bad = []; const ar = document.getElementById('app').getBoundingClientRect();
+          for (const el of document.getElementById('app').querySelectorAll('*')) { const q = el.getBoundingClientRect();
+            if (q.width <= 0 || q.height <= 0) continue;
+            if (q.left < ar.left - 0.6 || q.right > ar.right + 0.6) bad.push(el.id || el.className); }
+          return bad.slice(0, 5); })()}; }""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_draft.png"))
+    await page.evaluate("() => { const b = document.querySelector('[data-drsign]'); if (b) b.click(); }")
+    await page.wait_for_timeout(700)
+    dres = await page.evaluate("() => __G.draft")
+    print(f"[phone] market {json.dumps(mkt)} sign {json.dumps(sign_box)} fa {json.dumps(fa_ok)} trade {json.dumps(tb)}", flush=True)
+    print(f"[phone] draft {json.dumps(drop)} mine={dres['mine']}", flush=True)
+
     # 대시보드 → 플레이 볼 → 9이닝
+    await page.evaluate("() => __G.closeModal()")
+    await page.wait_for_timeout(300)
     await page.click('[data-tab="dash"]')
     await page.wait_for_timeout(300)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_dash.png"))
@@ -591,11 +882,17 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
 
     ok = (scr["appInside"] and scr["hanja"] == 0 and not scr["overflow"]
           and abs(scr["appW"] - PHONE_W) <= 1 and abs(scr["gapL"]) <= 1 and abs(scr["gapR"]) <= 1
-          and cnt == 65 and hub["screens"] == ["hub"] and len(hub["hub"]["rows"]) == 28
+          and cnt == 65 and hub["screens"] == [hub["screens"][0]] and hub["screens"] == ["hub"]
+          and len(hub["hub"]["rows"]) == 28
           and hub["header"]["inside"] and hub["tabs"]["inside"] and abs(hub["tabs"]["bottom"] - PHONE_H) <= 2
           and hub["body"]["h"] > 380 and not hub["overflow"]
-          and dbox["inside"] and dbox["bars"] == 6
+          and dbox["inside"] and dbox["bars"] == 6 and dbox["grades"] == 2
           and lnrows == 9 and ops["cards"] == 6 and ops["train"] == 3 and ops["funds"] == 39
+          and mkt["inside"] and mkt["rows"] == 28 and mkt["ovf"]
+          and sign_box["inside"] and sign_box["cands"] > 0 and fa_ok["total"] == 65 and fa_ok["faLeft"] == 27
+          and tb["inside"] and tb["mine"] == 65 and tb["gauge"]
+          and drop["inside"] and drop["rows"] == 36 and drop["ovf"] and not drop["overflow"]
+          and dres["mine"] == 1
           and end["game"]["over"] and end["game"]["inning"] >= 9 and ov["inside"]
           and not end["broken"] and not end["overflow"]
           and end["scrollW"] <= PHONE_W and end["scrollH"] <= PHONE_H)
@@ -611,7 +908,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=6"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=7"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)

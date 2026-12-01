@@ -1,6 +1,6 @@
 # 인수인계 — 《꼬마베이스볼》 (`Dot-baseball`)
 
-> 기준 **v6 · 2026-12-01 · 라이브 `?v=6` (창단 후 라커룸 & 구단 경영 허브 3탭 · 선수 상세/잠재/연봉 · 시설 투자 · 키우는 밸런스 · 폰 화면 꽉 채우는 반응형 세로)**
+> 기준 **v7 · 2026-12-01 · 라이브 `?v=7` (이적시장 — FA·트레이드 · 2군 신인 드래프트 · 오버롤 등급 S/A/B/C/D/E)**
 > 저장소 `https://github.com/hojin8811-dev/Dot-baseball` · 브랜치 `main` = GitHub Pages 루트.
 > 이 문서는 "바로 이어서 개발"용 요약본이다. **작업을 시작하기 전에 이 파일부터 읽고**, 작업을 마치면 아래 §7 규칙대로 이 파일을 갱신한다.
 
@@ -11,17 +11,27 @@
 | 항목 | 내용 |
 | --- | --- |
 | 무엇 | **세로형 모바일 픽셀 야구 웹게임.** 야간 프로 잔디구장에서 원형 토큰으로 선수를 그리고, **감독 모드 자동 중계**로 9이닝을 진행하며 투수 교체·대타·작전·수비 시프트를 지시한다. v4부터 **꼬마일레븐(《Dot-soccer》)식 TV 생중계 연출 4종**이 들어갔다. |
-| 현재 버전 | **v6** — **창단 후 구단 허브(하단 3탭: 라커룸·대시보드·구단운영) · 라커룸 선수 상세(나이·현재/잠재·연봉·투타·6능력·시즌 성적·콜업/말소·타순/선발 지정) · 대시보드(팀 전력·상대 선택·플레이 볼) · 구단운영 시설 6종 ★1~5 강화/자금 · 경기 수입·성장 연동** + **키우는 밸런스(창단 1군 50~63·핵심 64~70, 2군 38~52·잠재 68~92, AI 58~72)** + v5b 폰 화면 꽉 채우기/글씨 상향 + v5 창단 65명 + v4 프로리그·9이닝·감독 개입·중계 연출 4종 |
-| 라이브 | `https://hojin8811-dev.github.io/Dot-baseball/?v=6` |
+| 현재 버전 | **v7** — **이적시장(FA 자유계약 28명 · 트레이드 AI 180명 · 가치 게이지 · 현금 · 실제 로스터 맞교환) · 2군 신인 드래프트(스카우트센터 ★ 연동 36명 풀 · 3라운드 · 2군 합류) · 오버롤 등급 배지(90+ S / 80~89 A / 70~79 B / 60~69 C / 50~59 D / ~49 E)를 뽑기·라커룸·상세·이적시장·드래프트·경기 카드 전체에 적용** + v6 구단 허브(라커룸·대시보드·구단운영)·선수 상세·시설 6종·키우는 밸런스 + v5b 폰 화면 꽉 채우기 + v5 창단 65명 + v4 프로리그·9이닝·중계 연출 4종 |
+| 라이브 | `https://hojin8811-dev.github.io/Dot-baseball/?v=7` |
 | 화면 | **폰 화면을 그대로 꽉 채우는 반응형 세로 레이아웃.** `#app` = **가로 100%(최대 430px 중앙) × 세로 100dvh**(미지원 브라우저는 JS가 px 보정). **축소 배율 없음(1:1)** — 390×680에서도 양옆 여백 0. **창단 후 = 구단 허브**: `[구단 헤더] · [본문 스크롤] · [하단 3탭 56px]`. **경기 화면**: `[헤더] · [야구장 = 남는 세로 전부] · [감독석]`. 데스크톱은 430×최대 960 중앙 정렬. 가로 전용 안내 없음(세로 기본). |
 | 기술 | **정적 HTML 하나 + `assets/` PNG.** 빌드 도구·프레임워크·번들러·외부 CDN 없음. Canvas 2D 60fps, 사운드는 **Web Audio 합성**(외부 음원 0). |
 | 배포 | `main` push → GitHub Pages(Source: `main` / `/ (root)`) 자동 반영. CI·워크플로 없음 |
-| 검수 | `python3 tools/live_check.py [URL]` — **390×844 + 390×680** 두 뷰포트에서 **화면 꽉 참(폭=뷰포트·여백 0·배율 1) · 글씨 하한 · 콘솔 오류 0 · 넘침 0 · 404 0 · 한자 0 · 창단 65명→허브 라커룸→상세 모달(6능력·시즌·콜업/말소·타순)→1↔2군→라인업→새로고침 유지→대시보드→시설 강화(자금 −11억·저장)→9이닝 완주·자금 증가** · **밸런스(1군 평균 50~65·2군 38~55·잠재 68~92·AI 58~75)** · 불펜/대타·11구단 순위·음소거/리플레이 |
+| 검수 | `python3 tools/live_check.py [URL]` — **390×844 + 390×680** 두 뷰포트에서 **화면 꽉 참(폭=뷰포트·여백 0·배율 1) · 글씨 하한 · 콘솔 오류 0 · 넘침 0 · 404 0 · 한자 0 · 창단 65명→허브 라커룸→상세 모달→1↔2군→라인업→새로고침 유지→대시보드→시설 강화→**FA 영입(65명 유지·자금 차감)**→**트레이드 성사(로스터 맞교환)**→**드래프트 3명 지명(2군 합류·65명 유지)**→새로고침 유지→9이닝 완주·자금 증가** · **등급 배지(임계값·행 일치·글씨)** · **스카우트 ★ 연동 풀** · 불펜/대타·11구단 순위·음소거/리플레이 |
 | 이전 | v5b(폰 화면 꽉 채우기·글씨 상향) → v5(창단·엠블럼 20종·65명) → v4(세로 복귀 + 중계 연출 4종) → v3(가로 + 폰 가로 자동 맞춤) → v2(가로 844×390 본편) → v1(390×844, 1이닝 시범). 이전 화면은 git 히스토리에 있다. |
 
 ---
 
 ## 2. 게임에 들어 있는 것
+
+### 2-V7. 이적시장(FA·트레이드) · 2군 신인 드래프트 · 오버롤 등급 (`MK` · `TR` · `CLUB.fa` · `CLUB.dr` · `CLUB.ai` · `ovrGrade`)
+- **오버롤 등급** — `ovrGrade(ovr)` 하나로 **90+ S(골드) · 80~89 A(퍼플) · 70~79 B(블루) · 60~69 C(그린) · 50~59 D(브론즈) · ~49 E(그레이)**. `gradeHtml()`/`gradeInto()`로 배지를 그리고 적용처: **창단 뽑기 카드(`.mc`) · 라커룸 1군/2군 행 · 타순 행 · 선수 선택 시트 · 선수 상세(현재·잠재 둘 다) · 대시보드 선발 · 이적시장 FA/트레이드 행 · 드래프트 행 · 경기 선수 카드(초상화 우상단) · 불펜/벤치 모달 행**. 배지 글씨 12px(상세 14px).
+- **이적시장 진입** — `구단운영` 탭 하단 **`이적시장` / `신인 드래프트`** 두 버튼(`.opsGo`). 모달(`#modal.mk`, 폭 min(96%,418px)·높이 min(93dvh,880px))로 열린다. 허브 규칙상 새 화면을 만들지 않는다.
+- **FA 자유계약** — `genFA()`가 창단 정보 시드로 **28명**(투수 12: 선발5·중간5·마무리2 / 야수 16: 8포지션×2), 21~35세, OVR 45~72, POT = OVR+성장여지, **계약금 `faFee()` = 가치×0.55+0.4억**. 검색(`#mkQ`: 이름·포지션·투타) · 포지션 필터(전체·투수·내야·외야) · 정렬(능력·잠재·나이·가치) · `상세`(선수 상세 모달 재사용). **`영입` → 같은 유형 내 선수 1명(2군 우선·1군 비주전)을 골라 그 자리에 교체** → 자금 차감 · `CLUB.faTaken` · `CLUB.deals` 저장 · `fixLineup`/`applyClub` → **65명 유지**.
+- **트레이드** — AI 10구단 소속 **180명**(타순9+벤치4+로테이션2+불펜3×10) 목록, 구단 약칭 칩·구단/포지션 필터·검색·정렬(가치=요구액). 상대 선수 `협상` → **가치 게이지**(내 제안 `Σ내선수 가치 + 현금` vs `tradeAsk()` = 가치×1.15, 100% 이상이면 성사, 상대 평가 문구) · 내 선수 **1~2명**(1군/2군 필터) + **현금 1억 단위(보유·30억 한도)** → `트레이드 제안`. 성사 시 **내 로스터 ↔ 해당 AI 로스터 실제 맞교환**(`aiRemove`/`aiAdd`), 현금 차감, `CLUB.ai`에 대차 기록 → 새로고침 후 `applyLeagueDeals()`가 AI 로스터까지 복원.
+- **신인 드래프트** — `genDraftPool(lv)`가 **36명**(야수 22·투수 14), 17~22세, OVR 36~52, POT 64~95. **고잠재(85+) 확률 = 10% + 10%×스카우트★**(★1 10% → ★5 50%). 잠재 공개: **★1 ±7 · ★2 ±4 범위, ★3+ 정확값 + `특급` 배지**. **3라운드** — 내가 1명 지명하면 10구단이 자동 지명(`aiDraft`), `지명 포기`·`드래프트 종료` 지원. 지명자는 **2군 합류**, `ROSTER_CAP 65` 초과 시 **잠재 낮은 2군을 방출**(지명·트레이드 유입 선수는 보호, `CLUB.lastCuts`·`d.cuts` 기록). 진행 상황은 `CLUB.dr`(started/done/round/picks/pool/taken/log)에 저장.
+- **세이브** — `kbb5_club_v1`에 `v:7` · `fa`(풀) · `faTaken` · `ai`(구단별 add/del) · `deals` · `lastCuts` · `dr` 추가. `migrateClub()`이 없는 필드만 채우므로 **v6/v5b 세이브 그대로 이어짐**.
+- **선수 가치 `marketValue(p)`** = `(ovr-42)^1.55 × 0.12` + `max(0,pot-65) × 0.22 × 나이계수` 에 나이 계수(≤23 ×1.15 … 31+ ×0.65)를 곱한 억 단위. 45/79 원석 3억대, 62/71 20세 15억대, 72/84 23세 34억대.
+- **AI 선수 확장** — `decorateLeague()`가 부팅 때 10구단 180명에 나이·잠재·연봉·투타를 채운다(이름 해시 기반, 항상 동일).
 
 ### 2-V6. 창단 후 구단 허브 — 라커룸 · 대시보드 · 구단운영 (`#hub` · `HUB` · `CLUB.funds` · `CLUB.fac`)
 - **진입**: 창단 완료(`buildClub()` → `showHub('locker')`) 또는 저장된 구단 이어하기 시 **바로 허브의 라커룸**. `#lobby`·`#roster`·`#lineup` 화면은 v6에서 **허브 탭으로 흡수**(HTML/CSS 삭제). `showLobby()`는 `showHub()` 별칭으로 남아 기존 호출부(구단 버튼·종료 오버레이)가 그대로 동작한다.
@@ -133,7 +143,7 @@
 
 ```
 Dot-baseball/
-  index.html               # 게임 전체 (HTML+CSS+JS 한 파일, 약 4,920줄 / 240KB)
+  index.html               # 게임 전체 (HTML+CSS+JS 한 파일, 약 5,830줄 / 288KB)
   assets/                  # index.html이 실제 로드하는 41장
     face_blue_pitcher.png  face_blue_bat.png  face_blue_b2/b3/f1/f2.png      (192×192)
     face_red_pitcher.png   face_red_bat.png   face_red_b2/b3/f1/f2/f3.png    (192×192)
@@ -142,13 +152,14 @@ Dot-baseball/
     portrait_pitcher_blue.png portrait_pitcher_red.png                       (320px)
     logos/logo_01~20.png                                                    (192×192, 투명 PNG)
   preview/                 # 검수 스크린샷
-                           #   v6_create · v6_locker · v6_detail · v6_swap · v6_lineup · v6_dash
-                           #   v6_ops · v6_ops_up · v6_live · v6_bullpen · v6_bench · v6_standings
-                           #   v6_replay · v6_end
-                           #   v6_phone_create · v6_phone_locker · v6_phone_detail · v6_phone_lineup
-                           #   v6_phone_ops · v6_phone_dash · v6_phone_live · v6_phone_end (390×680)
-                           #   (이전) v5b_*, v5_*, v4_*, v3_*, v2_*, v1_*
-  tools/live_check.py      # 390×844 + 390×680 헤드리스 검수 (Playwright · 허브 3탭·상세·시설·9이닝·밸런스)
+                           #   v7_create · v7_locker · v7_detail · v7_swap · v7_lineup · v7_dash
+                           #   v7_ops · v7_ops_up · v7_market_fa · v7_market_fa_detail · v7_market_sign
+                           #   v7_market_after_fa · v7_market_trade · v7_trade_builder · v7_trade_gauge(_top) · v7_trade_done
+                           #   v7_draft_intro · v7_draft · v7_draft_done · v7_live · v7_bullpen · v7_bench
+                           #   v7_standings · v7_replay · v7_end
+                           #   v7_phone_create/locker/detail/lineup/ops/market/sign/trade/draft_intro/draft/dash/live/end (390×680)
+                           #   (이전) v6_*, v5b_*, v5_*, v4_*, v3_*, v2_*, v1_*
+  tools/live_check.py      # 390×844 + 390×680 헤드리스 검수 (이적시장·트레이드·드래프트·등급·허브 3탭·9이닝)
   README.md  HANDOFF.md  .nojekyll
 ```
 
@@ -171,12 +182,13 @@ Dot-baseball/
 | 20~23 | 리그 순위 · 투수교체/대타 · 모달/지시 메뉴 · 상대 감독 AI |
 | 24 | 업데이트 루프(`update` — 자동 투구·AI·카메라·관중 에너지·프레임 기록) |
 | 25 | 경기 준비/상대 선택(`setupMatch`·`startGame`·`showSelect`·`renderTeamGrid`) |
-| 26b | **내 구단 v6** — `CLUB`/저장·`migrateClub`·`decorateP`/`freshPlayer`/`ensureStars`·`applyClub`·뽑기(`drawStage16`·`drawExtra`·`drawPit10`·`drawR2`)·창단 마법사(`renderWz1`/`renderWz2`/`renderStages`)·**허브(`showHub`/`renderHub`/`hubLocker`/`hubLineup`/`hubDash`/`hubOps`)**·선수 상세(`openDetail`/`pdAct`)·1↔2군(`doSwap`/`quickSwap`)·라인업(`openPick`/`assignLineup`/`moveLineup`)·시설(`upgradeFac`/`clubIncome`/`clubGrowth`) |
+| 26b | **내 구단 v6** — `CLUB`/저장·`migrateClub`·`decorateP`/`freshPlayer`/`ensureStars`·`applyClub`·뽑기(`drawStage16`·`drawExtra`·`drawPit10`·`drawR2`)·창단 마법사(`renderWz1`/`renderWz2`/`renderStages`)·**허브(`showHub`/`renderHub`/`hubLocker`/`hubLineup`/`hubDash`/`hubOps`)**·선수 상세(`openDetail`/`pdAct`)·1↔2군(`doSwap`/`quickSwap`)·라인업(`openPick`/`assignLineup`/`moveLineup`)·시설(`upgradeFac`/`clubIncome`/`clubGrowth`)
+| 26c | **v7** — 등급(`ovrGrade`/`gradeHtml`/`gradeInto`) · 시장 가치(`marketValue`/`faFee`/`tradeAsk`) · 풀 생성(`genFA`/`genDraftPool`/`poolPlayer`/`potText`) · 이적시장 UI(`openMarket`/`renderMarketList`/`openSign`/`signFA`) · 트레이드(`openTradeBuilder`/`renderTradeBuilder`/`tradeGo`/`aiRemove`/`aiAdd`/`aiRecord`/`applyLeagueDeals`) · 드래프트(`openDraft`/`draftIntro`/`startDraft`/`draftBoard`/`renderDraftRows`/`draftPick`/`draftSkip`/`aiDraft`/`draftEnd`/`draftDone`) · `trimRoster` · `decorateLeague` |
 | 26 | 입력 리스너(음소거·리플레이 스킵·새 화면 클릭 위임 포함) |
 | 27~28 | 검수 훅 `window.__G` · 부팅(`fitStage` → `resize` → 리스너) |
 | 29 | 반응형 스테이지 `APP_MAX_W = 430` · `viewSize` · `fitStage`(배율 1 고정, dvh 미지원 시 px 보정) · `resize`(실제 표시 크기 × 기기 DPR) |
 
-검수 훅: `window.__G`(state·phase·teams·dbg·**cam·crowd·audio·replay**·**club·hub·detail·wizard·screen·clubReset·clubLevel·swapPlayers·setLineupSlot·setStarter·showHub·openDetail·upgradeFac·facLv·addFunds·openRoster·openLineup·showLobby·openCreate**) `pitch()` `start(mine,rival)` `pause/rate/auto` `sim(sec)` `bullpen/bench` `pickArm/pickBat` `standings()` `closeModal()` `hold/release` `mute()` `audioUnlock()` `forceReplay()` `skipReplay()` `camGoal()`. **지우지 않는다.**
+검수 훅: `window.__G`(state·phase·teams·dbg·**cam·crowd·audio·replay**·**club·hub·detail·wizard·screen·clubReset·clubLevel·swapPlayers·setLineupSlot·setStarter·showHub·openDetail·upgradeFac·facLv·addFunds·openRoster·openLineup·showLobby·openCreate**·**grade·ovrGrade·market·draft·faList·tradeList·playersOf·openMarket·openDraft·startDraft·draftPick·signFA·tradeGo·marketValue·tradeAsk·faFee·poolPreview·rosterTotal**) `pitch()` `start(mine,rival)` `pause/rate/auto` `sim(sec)` `bullpen/bench` `pickArm/pickBat` `standings()` `closeModal()` `hold/release` `mute()` `audioUnlock()` `forceReplay()` `skipReplay()` `camGoal()`. **지우지 않는다.**
 
 ### 밸런스 손잡이
 `planPlay` 위의 `TUNE` — `swingBase .45` · `zoneBase .42` · `contactBase .65` · `foulRate .20` · `catchGround .67` · `catchLiner .49` · `catchFly .65` · `homer .008` · `extraAdv .40`.
@@ -188,6 +200,20 @@ Dot-baseball/
 ---
 
 ## 4. 최근 변경 내역
+
+### v7 — 2026-12-01 · 이적시장(FA·트레이드) · 2군 신인 드래프트 · 오버롤 등급 (라이브 `?v=7`)
+- **요청(사용자)**: v6 보고 뒤 "어." → **v7(이적시장 트레이드/FA · 2군 신인 드래프트)** 진행 승인. 작업 중 추가 지시로 **"선수 오버롤에 따른 등급"**을 같은 버전에 포함(처음 S~D 5단계 → **"90 이상이 S, 그 밑으로 쭈르륵" = 6단계 S/A/B/C/D/E**로 정정).
+- **구단운영 진입**: v7 예고 카드를 실제 진입 버튼(`.opsGo` — `이적시장` · `신인 드래프트`, FA 대기 수·지명 수 표시)으로 교체.
+- **FA**: 28명 풀(투수 12·야수 16) · 검색·포지션(전체/투수/내야/외야)·정렬(능력/잠재/나이/가치) · 상세 모달 재사용 · **영입 = 같은 유형 내 선수 1명 교체**(2군 우선 정렬, 1군 비주전도 선택 가능) → 자금 차감·65명 유지·저장.
+- **트레이드**: AI 10구단 180명 목록 · 구단/포지션 필터 · **가치 게이지**(요구 대비 %) · 내 선수 1~2명(1군/2군 필터) + 현금 1억 단위 → 제안. 100% 이상 성사, 미달이면 **부족분 안내와 함께 거절**. 성사 시 **내·AI 로스터 맞교환 + 현금 차감 + `CLUB.ai` 기록**(새로고침 후에도 AI 로스터 유지).
+- **신인 드래프트**: 시작 시 스카우트 ★로 풀 36명 생성(고잠재 10%+10%×★) · ★1/★2는 잠재 범위, ★3+ 정확값 · 3라운드(내 1명 + AI 10구단 자동) · 지명 포기/종료 · **2군 합류** · 65명 초과 시 잠재 낮은 2군 방출(유입 선수 보호).
+- **오버롤 등급**: `ovrGrade()` — **90+ S(골드)·80~89 A(퍼플)·70~79 B(블루)·60~69 C(그린)·50~59 D(브론즈)·~49 E(그레이)**. 뽑기 카드·라커룸 1군/2군/타순 행·선수 선택 시트·선수 상세(현재·잠재)·대시보드 선발·이적시장·드래프트·**경기 선수 카드(초상화 우상단)·불펜/벤치 모달**까지 적용(배지 12px, 상세 14px).
+- **AI 선수 확장**: `decorateLeague()`로 10구단 180명에 나이·잠재·연봉·투타를 채워 이적시장에서 나이·잠재·가치가 보이게 함.
+- **세이브 호환**: `migrateClub()`이 `v:7`·`fa`·`faTaken`·`ai`·`deals`·`lastCuts`·`dr`를 자동 보충 — v6/v5b 세이브 그대로 이어짐.
+- **`tools/live_check.py` v7 재작성**: 두 뷰포트에서 창단 → 허브 → 등급(임계값·행 일치) → 상세 → 1↔2군·라인업 → 시설 강화(50→39억) → **FA(28명·필터 12·검색·정렬·상세·영입 → 65명·자금 차감·faTaken 1)** → **트레이드(180명·구단 필터 18·게이지·현금 → 성사 → 내/AI 맞교환)** → 새로고침 유지 → **드래프트(풀 36·등급 배지·잠재 범위·상세·3명 지명 → 2군·65명·cuts 3)** → 새로고침 유지 → 9이닝 완주, 콘솔 오류 0·404 0·넘침 0·한자 0·글씨 하한.
+- **로컬 검수 2026-12-01 PASS**(`RESULT PASS · phone=True · main=True`, 콘솔 오류 0 · requestFailed 0 · 4xx 0 · 한자 0):
+  - 390×844 — 창단 65명(등급 D/C/B 분포) → 라커룸 28행 배지 28/28 일치 · 등급 임계값(90→S, 89→A, 79→B, 69→C, 59→D, 49→E) 전항목 일치 · 상세 모달 배지 2개(14px) · 필터(투수 10·포수 2)·1↔2군 교환 → 시설 50→39억 → **FA 28명, 투수 필터 12, 가치 내림차순 정렬, 이름 검색 1건, 상세 모달, 영입(0.8억) → 자금 39→38.2억·65명·faTaken 1** → **트레이드 180명, CHE 필터 18명, 12억 현금으로 게이지 100% → 성사(류동하 ↔ 조동현, 자금 −12억, 65명)** → 새로고침 후 FA·트레이드 유지(deals 2·faLeft 27·AI 로스터 유지) → **드래프트 풀 36명(특급 8), 잠재 "84~95" 범위 표기, 3명 지명 → 2군 합류·cuts 3·65명** → 새로고침 후 유지 → 9이닝 완주(3:3 무승부) · 경기 카드 배지 D/B · 불펜/벤치 배지 9/9 · 순위 11구단 · 리플레이·음소거.
+  - 390×680 — 허브 헤더 58 · 본문 565 · 탭 623~680 · 이적시장 모달 화면 안(632px) · FA 영입·트레이드 협상·드래프트 모두 화면 안 · 문서 넘침 0 · 9이닝 완주.
 
 ### v6 — 2026-12-01 · 창단 후 라커룸 & 구단 경영 허브 · 키우는 밸런스 (라이브 `?v=6`)
 - **요청(사용자)**: "창단후 바로 게임시작이 아니라 팀부터 봐야지.. 그에따른 라커룸" + 모바일 야구 매니저 스크린샷 3장(하단 탭 팀관리·대시보드·구단운영 / 선수 나이·현재·잠재·연봉·상세보기 / 구단 시설 8종) → **v6 구현 후** "초기능력치가 너무 좋아. 키우는 재미가 없어ㅋㅋ" 피드백으로 **창단 밸런스 하향 + 성장 연결**을 같은 버전에 반영.
@@ -304,15 +330,18 @@ Dot-baseball/
 10. **선수 그림은 기존 자산** — 얼굴 칩 `face_*`(192px)와 카드 초상화 `portrait_*`(320px)를 그대로 쓴다. 새 화풍을 섞지 않는다. 내 구단 선수도 같은 해시 배정(`faceOf`/`portraitOf`)을 탄다.
 11. **구단 허브는 하단 3탭 고정** — 허브(`#hub`)는 `[구단 헤더] · [본문 스크롤 `.hubBody`] · [하단 탭 56px]` 3단을 유지한다. 허브 안에서 새 화면을 만들지 말고 **탭/서브탭/모달**로 얹는다. `.hubBody`는 자식 `flex:0 0 auto`(찍그러짐 방지)이고, 모달은 `z-index 60`(허브 47 · 픽커 49)이다. 새 화면 스타일 클래스는 `.hubBody` 안쪽으로 스코프해 창단·경기 화면과 충돌시키지 않는다(`.hubBody .go` 사례).
 12. **키우는 재미(밸런스)** — 창단 구단은 리그보다 약하게 시작한다(1군 평균 56~58 · 2군 38~52·POT 68~92). 성장은 **잠재력(POT) 상한**을 넘지 않고, 훈련센터·라이징 리그 레벨로 확률이 오른다. 능력치를 올릴 때는 `retune()`처럼 프로필(포지션·구종)을 유지하고, **생성 이름 시퀀스(`genRng`)는 건드리지 않는다**(이름·명단 재현성).
+13. **오버롤 등급은 한 곳에서** — `ovrGrade(ovr)`(90+ S / 80~89 A / 70~79 B / 60~69 C / 50~59 D / ~49 E)만 쓴다. 새 선수 표시 UI를 만들면 `gradeHtml()`/`gradeInto()`로 배지를 함께 넣는다(뽑기·라커룸·상세·이적시장·드래프트·경기 카드·불펜/벤치). 한자 없이 알파벳만.
+14. **이적시장·드래프트는 모달 안에서** — 허브 규칙(11)에 따라 새 화면을 만들지 않는다. `#modal.mk`(폭 96%·높이 93dvh) 안에서 탭·필터·목록을 갱신할 때 **검색 입력(`#mkQ`)은 다시 그리지 않고 목록(`#mkList`)만** 바꿔 포커스를 지킨다. 로스터는 **항상 65명**(`ROSTER_CAP`)을 지키고, 새로 온 선수는 지키는 채 잠재 낮은 2군을 정리한다. 시장 가치·요구액·계약금은 `marketValue()` / `tradeAsk()` / `faFee()` 하나만 쓴다. AI 구단 변경은 **반드시 `CLUB.ai`에 기록**해 새로고침 뒤 `applyLeagueDeals()`가 복원하게 한다. 풀 이름은 `poolNameSet()`으로 기존 명단과 겹치지 않게 만들고 `genRng`는 쓰지 않는다.
 
 ---
 
-## 6. 다음 후보 (v7)
+## 6. 다음 후보 (v8)
 
-- **이적시장**: 트레이드(영입·방출) · 자유계약(FA) — 구단 자금·선수 연봉 그대로 사용(허브 구단운영에 예고 카드 있음, `data-act="v7"`).
-- **2군 신인 드래프트**: 라이징 리그 유망주 지명(스카우트센터 ★ → 잠재력 품질 연동).
 - **시즌 저장**: 순위·전적·최근 5경기를 localStorage에 저장(현재 내 구단 전적만 저장, 리그는 메모리), 여러 경기 연속 진행·시즌 표·우승 기록(구단 역사관).
-- 선수 성장 카드/훈련 포인트(성장 알림을 모달로), 재정센터(연봉·수입 정산).
+- **연봉·재정**: 이적시장에서 데려온 선수의 연봉을 시즌 정산(재정센터), 계약 기간·재계약.
+- **드래프트 확장**: 다음 시즌 지명권, 유망주 슬롯 명시, 스카우트 보고서(상세 잠재·성장 곡선).
+- 선수 성장 카드/훈련 포인트(성장 알림을 모달로), 포지션 훈련.
+- 트레이드 AI 개선(포지션 필요·구단 전력 반영, 방출 명단 통보).
 - 투구 코스 선택, 수비 위치 미세 조정, 구종별 타자 반응 세분화.
 - 10구단 홈구장별 구장 연출 차이(펜스 거리·관중색·조명).
 - 리플레이에 스코어/장면 카드 오버레이(홈런 비거리·타구 속도), 하이라이트 다시보기 목록.
