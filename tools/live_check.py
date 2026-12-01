@@ -127,7 +127,7 @@ FONT_MIN = {
     "teamName": 12, "score": 26, "inning": 11, "cardName": 12.5, "booth": 11,
     "actionLb": 13, "scHead": 18, "mcName": 11,
     "grd": 11.5, "grdLg": 13, "mkName": 12, "mkMeta": 9, "mkOv": 14, "mkTb": 11.5,
-    "drRd": 15, "drMeta": 9, "gauge": 9.5, "cardGrd": 11,
+    "drRd": 15, "drMeta": 9, "gauge": 9.5, "cardGrd": 12,
 }
 
 GRADE_CASES = {90: "S", 95: "S", 89: "A", 80: "A", 79: "B", 70: "B",
