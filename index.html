@@ -4165,6 +4165,7 @@ function migrateClub(c) {
   if (!c.fac) c.fac = Object.assign({}, START_FAC);
   FAC_KEYS.forEach(k => { if (!c.fac[k]) c.fac[k] = 1; });
   if (!Array.isArray(c.faTaken)) c.faTaken = [];
+  if (!Array.isArray(c.keep)) c.keep = [];
   if (!c.ai || typeof c.ai !== 'object') c.ai = {};
   if (!Array.isArray(c.deals)) c.deals = [];
   if (!Array.isArray(c.lastCuts)) c.lastCuts = [];
@@ -4439,7 +4440,7 @@ function buildClub() {
     r1: { bat, pit: d.pit10 }, r2: { bat: d.r2.bat, pit: d.r2.pit },
     lineup: [], starter: '', rec: { w: 0, l: 0 }, form: [], created: Date.now(),
     funds: START_FUNDS, fac: Object.assign({}, START_FAC),
-    fa: null, faTaken: [], ai: {}, deals: [], lastCuts: [], dr: null
+    fa: null, faTaken: [], ai: {}, deals: [], lastCuts: [], keep: [], dr: null
   };
   const sp = d.pit10.filter(p => p.role === '선발').sort((a, b) => b.ovr - a.ovr)[0] || d.pit10[0];
   CLUB.starter = sp.pid;
@@ -5253,6 +5254,8 @@ function signFA(fid, pid) {
   arr.splice(i, 1, np);
   CLUB.funds = R2((CLUB.funds - p.fee) * 10) / 10;
   CLUB.faTaken.push(fid);
+  CLUB.keep = CLUB.keep || [];
+  CLUB.keep.push(np.pid);
   CLUB.deals = CLUB.deals || [];
   CLUB.deals.push({ k: 'fa', name: np.name, fee: p.fee, out: cand.name, at: Date.now() });
   fixLineup(); saveClub(); applyClub();
@@ -5420,6 +5423,8 @@ function tradeGo() {
   aiRemove(TR.team, aiKeyOf(t));
   mine.forEach(p => aiAdd(TR.team, p));
   aiRecord(TR.team, mine, [aiKeyOf(t)]);
+  CLUB.keep = CLUB.keep || [];
+  CLUB.keep.push(np.pid);
   CLUB.deals = CLUB.deals || [];
   CLUB.deals.push({ k: 'trade', team: TR.team, in: np.name, out: outNames, cash: TR.cash, at: Date.now() });
   fixLineup(); saveClub(); applyClub();
@@ -5447,7 +5452,8 @@ function trimRoster(keep) {
     CLUB.r2.bat.forEach(p => pool.push({ p, arr: CLUB.r2.bat, min: 9 }));
     CLUB.r2.pit.forEach(p => pool.push({ p, arr: CLUB.r2.pit, min: 1 }));
     pool.sort((a, b) => (a.p.pot - b.p.pot) || (a.p.ovr - b.p.ovr));
-    const c = pool.find(x => (keep || []).indexOf(x.p.pid) < 0 && x.arr.length > x.min);
+    const c = pool.find(x => (keep || []).indexOf(x.p.pid) < 0
+      && (CLUB.keep || []).indexOf(x.p.pid) < 0 && x.arr.length > x.min);
     if (!c) break;
     const i = c.arr.indexOf(c.p); if (i < 0) break;
     c.arr.splice(i, 1);
@@ -5545,6 +5551,8 @@ function draftPick(did) {
   d.taken.push(did);
   const np = tagP(Object.assign({}, p));
   (np.role ? CLUB.r2.pit : CLUB.r2.bat).push(np);
+  CLUB.keep = CLUB.keep || [];
+  CLUB.keep.push(np.pid);
   d.picks.push({ r: d.round, team: 'me', name: np.name, pos: np.role || np.pos, ovr: np.ovr, pot: np.pot });
   d.log.push({ t: 'me', txt: `${d.round}라운드 · ${np.name} 지명 (${np.role || np.pos} · ${np.ovr}/${np.pot})` });
   const before = clubTotal();

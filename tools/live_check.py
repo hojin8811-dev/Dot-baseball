@@ -631,7 +631,8 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     draft_txt = await page.evaluate("() => document.querySelector('#mBody').innerText")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_draft_done.png"))
     d_club = await page.evaluate("""() => ({total: __G.rosterTotal(), r2: __G.clubLevel(2).map(p => p.name),
-      r2n: __G.clubLevel(2).length, r1n: __G.clubLevel(1).length})""")
+      r2n: __G.clubLevel(2).length, r1n: __G.clubLevel(1).length,
+      all: __G.clubLevel(1).concat(__G.clubLevel(2)).map(p => p.name)})""")
     print(f"[main] draft detail={json.dumps(dd, ensure_ascii=False)} back={json.dumps(back_draft, ensure_ascii=False)}", flush=True)
     print(f"[main] draft result {json.dumps(d1, ensure_ascii=False)}", flush=True)
     print(f"[main] draft club total={d_club['total']} r2={d_club['r2n']} names_ok={[n in d_club['r2'] for n in picked]}", flush=True)
@@ -643,6 +644,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
                    and d1["done"] and d1["mine"] == 3 and d1["picks"] == 3
                    and all(n in d_club["r2"] for n in picked)
                    and d_club["total"] == 65 and d_club["r1n"] == 28
+                   and pick_fa["name"] in d_club["all"]
                    and "드래프트 완료" in draft_txt)
     prev = await page.evaluate("() => [1, 3, 5].map(lv => [lv, __G.poolPreview(lv)])")
     print(f"[main] scout pool preview {json.dumps(prev, ensure_ascii=False)}", flush=True)
