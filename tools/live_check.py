@@ -22,7 +22,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v7"
+TAG = "v7b"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -115,10 +115,51 @@ FONT_PROBE = """() => {
     scHead: fs('.scHead h2'), mcName: fs('.mc .nm'),
     grd: fs('#hubBody .lkRow .grd'), grdLg: fs('.pdOv .grd'), mkName: fs('#mkList .mkRow .l1 b'),
     mkMeta: fs('#mkList .mkRow .l2'), mkOv: fs('#mkList .mkRow .ov b'), mkTb: fs('.mkTb'),
-    drRd: fs('.drHead .rd'), drMeta: fs('.drHead .mt'), gauge: fs('.gTxt'), cardGrd: fs('#cards .grd')
+    drRd: fs('.drHead .rd'), drMeta: fs('.drHead .mt'), gauge: fs('.gTxt'), cardGrd: fs('#cards .grd'),
+    atkBadge: fs('#atkBadge'), ctag: fs('#pTag')
   };
 }
 """
+
+# v7b — 피아식별(공수 배지 · 카드 라벨 · 토큰 링) 상태
+ID_PROBE = """() => {
+  const st = window.__G.idState;
+  const cs = sel => { const e = document.querySelector(sel); if (!e) return null; const s = getComputedStyle(e);
+    return { color: s.color, bg: s.backgroundColor, img: s.backgroundImage.slice(0, 90),
+      fs: Math.round(parseFloat(s.fontSize) * 10) / 10, text: e.textContent.trim(),
+      h: Math.round(e.getBoundingClientRect().height) }; };
+  const card = id => { const e = document.getElementById(id); const s = getComputedStyle(e);
+    return { border: s.borderColor, img: s.backgroundImage.slice(0, 70), cls: e.className }; };
+  const lg = document.getElementById('idLegend');
+  const lgr = lg ? lg.getBoundingClientRect() : null;
+  return { st, badge: cs('#atkBadge'), ptag: cs('#pTag'), btag: cs('#bTag'),
+    cardPit: card('cardPit'), cardBat: card('cardBat'),
+    legend: lg ? { text: lg.textContent.replace(/\\s+/g, ' ').trim(),
+      fs: Math.round(parseFloat(getComputedStyle(lg).fontSize) * 10) / 10,
+      inside: lgr.left >= -0.6 && lgr.top >= -0.6 && lgr.right <= innerWidth + 0.6 } : null };
+}"""
+
+
+def rgb(s):
+    m = re.findall(r"(\d+)", s or "")
+    return tuple(int(x) for x in m[:3]) if len(m) >= 3 else (0, 0, 0)
+
+
+def goldish(c):
+    return c[0] >= 140 and c[0] - c[2] >= 45 and c[0] >= c[1]
+
+
+def grayish(c):
+    return c[0] - c[2] <= 40
+
+
+async def bgm_peak(page, n=10, gap=110):
+    """BGM 출력 RMS 최대값 — 8분음표 사이에 0이 찍힐 수 있어 여러 번 읽는다."""
+    best = 0.0
+    for _ in range(n):
+        best = max(best, await page.evaluate("() => __G.bgm.level"))
+        await page.wait_for_timeout(gap)
+    return round(best, 5)
 
 FONT_MIN = {
     "hubName": 14, "hubFunds": 14, "lkTb": 12, "lkName": 12.5, "lkMeta": 9,
@@ -128,6 +169,7 @@ FONT_MIN = {
     "actionLb": 13, "scHead": 18, "mcName": 11,
     "grd": 11.5, "grdLg": 13, "mkName": 12, "mkMeta": 9, "mkOv": 14, "mkTb": 11.5,
     "drRd": 15, "drMeta": 9, "gauge": 9.5, "cardGrd": 12,
+    "atkBadge": 8.5, "ctag": 8.5,
 }
 
 GRADE_CASES = {90: "S", 95: "S", 89: "A", 80: "A", 79: "B", 70: "B",
@@ -275,6 +317,11 @@ async def main_pass(browser, target, errs, failed, bad_resp):
                  and hub["hub"]["funds"] == 50 and hub["header"]["inside"] and hub["tabs"]["inside"]
                  and abs(hub["tabs"]["bottom"] - VH) <= 2 and not hub["overflow"] and hub["hanja"] == 0
                  and not hub["broken"] and abs(hub["appW"] - VW) <= 1)
+    bgm_hub = await page.evaluate("() => __G.bgm")
+    lvl_hub = await bgm_peak(page, n=6)
+    print(f"[main] bgm hub={json.dumps(bgm_hub, ensure_ascii=False)} peak={lvl_hub}", flush=True)
+    ok["bgmhub"] = (bgm_hub["mode"] == "hub" and bgm_hub["playing"] and bgm_hub["state"] == "running"
+                    and bgm_hub["timer"] and lvl_hub > .0004)
 
     # 라커룸 행 — 나이 · 현재/잠재 · 연봉 · 투타 + 등급 배지
     row0 = hub["hub"]["rows"][0]
@@ -676,6 +723,85 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     ok["play"] = (started["my"] == "me" and started["home"] == "me" and started["away"] == "dae"
                   and started["started"] and "hub" not in started["screens"] and "대구" in play_txt)
 
+    # ── 16b. v7b 피아식별 — 1회초(내 팀 수비) → 1회말(내 팀 공격) → 2회초(다시 수비)
+    await page.evaluate("() => __G.pause(true)")
+    await page.wait_for_timeout(200)
+    pia_def = await page.evaluate(ID_PROBE)
+    ring_def = await page.evaluate("() => __G.ringSample()")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_live_def.png"))
+    await page.evaluate("""() => { __G.pause(false);
+      for (let i = 0; i < 80; i++) { const s = __G.state; if (s.half === 'bottom' || s.over) break; __G.sim(6); }
+      for (let i = 0; i < 600 && __G.phase !== 'idle'; i++) __G.sim(.2); __G.pause(true); }""")
+    await page.wait_for_timeout(300)
+    pia_atk = await page.evaluate(ID_PROBE)
+    ring_atk = await page.evaluate("() => __G.ringSample()")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_live_atk.png"))
+    await page.evaluate("""() => { __G.pause(false);
+      for (let i = 0; i < 140; i++) { const s = __G.state; if (s.inning >= 2 && s.half === 'top') break; __G.sim(6); }
+      for (let i = 0; i < 600 && __G.phase !== 'idle'; i++) __G.sim(.2); __G.pause(true); }""")
+    await page.wait_for_timeout(300)
+    pia_back = await page.evaluate(ID_PROBE)
+    ring_delta = max(abs(a - b) for a, b in zip(ring_def["pit"], ring_atk["pit"]))
+    print(f"[main] pia def {json.dumps({k: pia_def[k] for k in ('badge','ptag','btag')}, ensure_ascii=False)} ring={ring_def}", flush=True)
+    print(f"[main] pia atk {json.dumps({k: pia_atk[k] for k in ('badge','ptag','btag')}, ensure_ascii=False)} ring={ring_atk} delta={ring_delta}", flush=True)
+    print(f"[main] pia back {pia_back['st']['inning']}회{pia_back['st']['half']} badge='{pia_back['badge']['text']}' legend={json.dumps(pia_back['legend'], ensure_ascii=False)}", flush=True)
+    ok["iddef"] = (pia_def["st"]["half"] == "top" and pia_def["badge"]["text"] == "내 팀 수비"
+                   and pia_def["st"]["badgeDef"] is True
+                   and pia_def["st"]["pitSide"] == "mine" and pia_def["st"]["batSide"] == "rival"
+                   and pia_def["ptag"]["text"].startswith("내 팀") and pia_def["btag"]["text"].startswith("상대")
+                   and pia_def["st"]["pitCardMine"] and pia_def["st"]["batCardRival"]
+                   and not pia_def["st"]["batCardMine"] and not pia_def["st"]["pitCardRival"]
+                   and rgb(pia_def["badge"]["color"])[2] > 200 and rgb(pia_def["ptag"]["color"])[0] < 90
+                   and rgb(pia_def["btag"]["color"])[0] > 180
+                   and pia_def["cardPit"]["border"] != pia_def["cardBat"]["border"]
+                   and pia_def["legend"] and "내 팀" in pia_def["legend"]["text"]
+                   and "상대" in pia_def["legend"]["text"] and pia_def["legend"]["inside"]
+                   and ring_def["pitMine"] and not ring_def["batMine"]
+                   and goldish(ring_def["pit"]) and grayish(ring_def["bat"]))
+    ok["idatk"] = (pia_atk["st"]["half"] == "bottom" and pia_atk["badge"]["text"] == "내 팀 공격"
+                   and pia_atk["st"]["badgeDef"] is False
+                   and pia_atk["st"]["batSide"] == "mine" and pia_atk["st"]["pitSide"] == "rival"
+                   and pia_atk["ptag"]["text"].startswith("상대") and pia_atk["btag"]["text"].startswith("내 팀")
+                   and pia_atk["st"]["batCardMine"] and pia_atk["st"]["pitCardRival"]
+                   and not pia_atk["st"]["pitCardMine"] and not pia_atk["st"]["batCardRival"]
+                   and rgb(pia_atk["badge"]["color"])[0] < 90
+                   and ring_atk["batMine"] and goldish(ring_atk["bat"]) and grayish(ring_atk["pit"])
+                   and ring_delta >= 40)
+    ok["idback"] = (pia_back["st"]["half"] == "top" and pia_back["st"]["inning"] >= 2
+                   and pia_back["badge"]["text"] == "내 팀 수비" and pia_back["st"]["pitSide"] == "mine")
+
+    # ── 16c. v7b BGM — 경기 모드 출력 · ♪ 토글(BGM만) · 🔊 음소거(BGM+효과음)
+    bgm_game = await page.evaluate("() => __G.bgm")
+    lvl_game = await bgm_peak(page)
+    await page.click('#btnBgm')
+    await page.wait_for_timeout(400)
+    b_off = await page.evaluate("() => ({b: __G.bgm, a: __G.audio})")
+    lvl_off = await bgm_peak(page, n=4)
+    await page.click('#btnBgm')
+    await page.wait_for_timeout(700)
+    b_on = await page.evaluate("() => ({b: __G.bgm, a: __G.audio})")
+    lvl_on = await bgm_peak(page)
+    await page.click('#btnMute')
+    await page.wait_for_timeout(500)
+    m_on = await page.evaluate("() => ({b: __G.bgm, a: __G.audio})")
+    lvl_m = await bgm_peak(page, n=4)
+    await page.click('#btnMute')
+    await page.wait_for_timeout(800)
+    m_off = await page.evaluate("() => ({b: __G.bgm, a: __G.audio})")
+    lvl_u = await bgm_peak(page)
+    print(f"[main] bgm game={json.dumps(bgm_game, ensure_ascii=False)} peak={lvl_game}", flush=True)
+    print(f"[main] bgm ♪off={json.dumps({k: b_off['b'][k] for k in ('on','playing','mode')})} peak={lvl_off} · ♪on peak={lvl_on}", flush=True)
+    print(f"[main] bgm mute={json.dumps({'a': m_on['a'], 'b': {k: m_on['b'][k] for k in ('on','playing')}}, ensure_ascii=False)} peak={lvl_m} · unmute peak={lvl_u}", flush=True)
+    ok["bgmgame"] = (bgm_game["playing"] and bgm_game["mode"] == "game" and bgm_game["state"] == "running"
+                     and bgm_game["timer"] and lvl_game > .0004)
+    ok["bgmtoggle"] = (b_off["b"]["on"] is False and b_off["b"]["playing"] is False and b_off["b"]["timer"] is False
+                       and lvl_off == 0 and b_off["a"]["muted"] is False
+                       and b_on["b"]["on"] is True and b_on["b"]["playing"] is True and lvl_on > .0004)
+    ok["bgmmute"] = (m_on["a"]["muted"] is True and m_on["a"]["master"] == 0
+                     and m_on["b"]["playing"] is False and lvl_m == 0
+                     and m_off["a"]["muted"] is False and m_off["a"]["master"] == .5
+                     and m_off["b"]["playing"] is True and lvl_u > .0004)
+
     # 카메라 · 불펜 · 대타 · 순위 · 리플레이 · 음소거 (v4~v6 회귀) + 경기 카드 등급 배지
     cam = await page.evaluate("""() => {
       __G.pause(false);
@@ -765,9 +891,10 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     # 오버레이 → 구단 허브 복귀
     await page.click("#btnTeams2")
     await page.wait_for_timeout(400)
-    back = await page.evaluate("() => ({screens: __G.screen, funds: __G.hub.funds, tab: __G.hub.tab})")
+    back = await page.evaluate("() => ({screens: __G.screen, funds: __G.hub.funds, tab: __G.hub.tab, bgm: __G.bgm})")
     print(f"[main] back to hub {json.dumps(back, ensure_ascii=False)}", flush=True)
-    ok["hubback"] = (back["screens"] == ["hub"] and abs(back["funds"] - end["hub"]["funds"]) < .05)
+    ok["hubback"] = (back["screens"] == ["hub"] and abs(back["funds"] - end["hub"]["funds"]) < .05
+                     and back["bgm"]["mode"] == "hub" and back["bgm"]["playing"])
     await ctx.close()
     return ok
 
@@ -868,10 +995,25 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(150)
     await page.click('.hubBody .go')
     await page.wait_for_timeout(800)
+    await page.evaluate("() => __G.pause(true)")
+    await page.wait_for_timeout(200)
+    p_def = await page.evaluate(ID_PROBE)
+    r_def = await page.evaluate("() => __G.ringSample()")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_live_def.png"))
     await page.evaluate("() => { __G.pause(false); __G.sim(26); for(let i=0;i<400 && __G.phase!=='idle';i++) __G.sim(.1); __G.pause(true); }")
     await page.wait_for_timeout(300)
     live = await page.evaluate(HUB_PROBE)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_live.png"))
+    await page.evaluate("""() => { __G.pause(false);
+      for (let i = 0; i < 90; i++) { const s = __G.state; if (s.half === 'bottom' || s.over) break; __G.sim(6); }
+      for (let i = 0; i < 600 && __G.phase !== 'idle'; i++) __G.sim(.2); __G.pause(true); }""")
+    await page.wait_for_timeout(250)
+    p_atk = await page.evaluate(ID_PROBE)
+    r_atk = await page.evaluate("() => __G.ringSample()")
+    bgm_phone = await page.evaluate("() => __G.bgm")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_live_atk.png"))
+    print(f"[phone] pia def='{p_def['badge']['text']}' atk='{p_atk['badge']['text']}' ring_def={r_def} ring_atk={r_atk}", flush=True)
+    print(f"[phone] bgm={json.dumps(bgm_phone, ensure_ascii=False)} card={json.dumps(p_def['st']['pitTag'], ensure_ascii=False)}/{json.dumps(p_atk['st']['batTag'], ensure_ascii=False)}", flush=True)
     await page.evaluate("() => { __G.pause(false); __G.auto(true); for (let i=0;i<18 && !__G.state.over;i++) __G.sim(400); }")
     await page.wait_for_timeout(500)
     end = await page.evaluate(HUB_PROBE)
@@ -896,6 +1038,13 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
           and drop["inside"] and drop["rows"] == 36 and drop["ovf"] and not drop["overflow"]
           and dres["mine"] == 1
           and end["game"]["over"] and end["game"]["inning"] >= 9 and ov["inside"]
+          and p_def["badge"]["text"] == "내 팀 수비" and p_def["st"]["pitSide"] == "mine"
+          and p_atk["badge"]["text"] == "내 팀 공격" and p_atk["st"]["batSide"] == "mine"
+          and p_def["ptag"]["text"].startswith("내 팀") and p_atk["btag"]["text"].startswith("내 팀")
+          and p_def["st"]["pitCardMine"] and p_atk["st"]["batCardMine"]
+          and goldish(r_def["pit"]) and grayish(r_def["bat"])
+          and goldish(r_atk["bat"]) and grayish(r_atk["pit"])
+          and bgm_phone["mode"] == "game" and bgm_phone["playing"]
           and not end["broken"] and not end["overflow"]
           and end["scrollW"] <= PHONE_W and end["scrollH"] <= PHONE_H)
     await ctx.close()
@@ -910,7 +1059,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=7"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=7b"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)

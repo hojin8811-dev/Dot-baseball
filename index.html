@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v7</title>
+<title>꼬마베이스볼 · v7b</title>
 <style>
   :root{
     --gold:#d9b45e; --gold-lt:#f4dfa2; --gold-dk:#8a6423;
@@ -41,6 +41,8 @@
   .tbtn.on{border-color:#e6c574;color:#241503;background:linear-gradient(180deg,#f2dda4,#cfa84e)}
   .tbtn.mute{min-width:27px;padding:0;font-size:11px}
   .tbtn.mute.off{color:#7c6a4c;border-color:#3b2d16}
+  .tbtn.bgm{min-width:23px;padding:0;font-size:11px}
+  .tbtn.bgm.off{color:#7c6a4c;border-color:#3b2d16;text-decoration:line-through}
 
   /* 스코어보드 */
   #board{margin-top:3px;border-radius:10px;padding:4px 5px 3px;
@@ -52,6 +54,7 @@
   .sb-row{display:flex;align-items:center;gap:4px}
   .team{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:5px;height:36px;padding:0 6px;border-radius:6px;
     border:1px solid rgba(255,220,150,.18);overflow:hidden;transition:background .3s}
+  .team.mine{box-shadow:inset 0 0 0 1.4px rgba(255,224,150,.85),0 0 9px rgba(255,214,120,.28)}
   .team.home{justify-content:flex-end}
   .lg{flex:0 0 auto;width:25px;height:25px;border-radius:50%;display:block;object-fit:contain;
     background:radial-gradient(circle at 30% 25%,#2b3a5c,#0b1018);border:1px solid rgba(255,220,150,.5);
@@ -69,6 +72,13 @@
   .sb-center{flex:0 0 72px;display:flex;flex-direction:column;align-items:center;justify-content:center}
   .inning{display:flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:#f6e3b4;line-height:1}
   .inning .tri{color:#ffd166;font-size:9px}
+  /* 공수 배지 — 지금 내 팀이 공격인지 수비인지(골드=공격 · 블루=수비) */
+  .atkBadge{margin-top:2px;height:13px;line-height:11px;padding:0 6px;border-radius:3px;white-space:nowrap;
+    font-size:8.5px;font-weight:800;letter-spacing:.02em;color:#241503;
+    border:1px solid #ffe9a8;background:linear-gradient(180deg,#ffe9a8,#dfb556);
+    box-shadow:0 0 8px rgba(255,214,120,.4)}
+  .atkBadge.def{color:#eaf4ff;border-color:rgba(170,210,255,.75);
+    background:linear-gradient(180deg,#4b78ab,#1b3556);box-shadow:0 0 8px rgba(120,180,255,.32)}
   .bases{position:relative;width:34px;height:30px;margin-top:4px}
   .bases i{position:absolute;width:10px;height:10px;background:#2a2418;border:1px solid #6f5a2c;
     transform:rotate(45deg);transition:background .18s,box-shadow .18s}
@@ -123,6 +133,16 @@
     font-size:8.5px;font-weight:800;letter-spacing:.10em;color:#cfe0ff;
     background:rgba(4,9,16,.6);border:1px solid rgba(150,190,255,.28);opacity:0;transition:opacity .4s}
   #camTag.on{opacity:1}
+  /* 그라운드 피아식별 범례 — 금테=내 팀 · 은테=상대 */
+  #idLegend{position:absolute;left:50%;top:7px;transform:translateX(-50%);z-index:3;
+    display:flex;align-items:center;gap:4px;padding:2px 7px;border-radius:9px;
+    font-size:8.5px;font-weight:800;letter-spacing:.01em;color:#e9eef8;white-space:nowrap;
+    background:rgba(4,9,16,.62);border:1px solid rgba(255,255,255,.16)}
+  #idLegend .dt{width:7px;height:7px;border-radius:50%;flex:0 0 auto;
+    box-shadow:0 0 5px rgba(0,0,0,.6)}
+  #idLegend .dt.m{background:linear-gradient(180deg,#fff3c8,#d9a83c);border:1px solid #fff3c8}
+  #idLegend .dt.r{background:linear-gradient(180deg,#9db4d2,#1a2436);border:1px solid #9db4d2}
+  #idLegend .sp{width:4px}
 
   /* 리플레이 */
   #replay{position:absolute;inset:0;z-index:6;pointer-events:none;display:none}
@@ -163,26 +183,34 @@
   .pwrap .pos{position:absolute;right:2px;bottom:2px;font-size:7px;font-weight:800;letter-spacing:.02em;
     color:#fff;background:#a83a30;padding:0 3px;border-radius:2px}
   .pwrap .pos.dh{background:#4a5a2a}
-  .pinfo{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
-  .prow{display:flex;align-items:center;gap:4px;min-width:0}
+  .pinfo{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:0}
+  /* 선수 카드 상단 피아식별 배지 — 내 팀(골드) / 상대(스틸·네이비) */
+  .ctag{flex:0 0 auto;align-self:flex-start;max-width:100%;height:12px;line-height:11px;padding:0 5px;margin-bottom:1px;border-radius:3px;
+    font-size:8.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .ctag.mine{color:#2a1a03;background:linear-gradient(180deg,#ffe9a8,#d8ab45);
+    box-shadow:0 0 7px rgba(255,214,120,.45)}
+  .ctag.rival{color:#dbe8fa;background:linear-gradient(180deg,#33496a,#16202f);
+    border:1px solid rgba(150,190,255,.42)}
+  .prow{display:flex;align-items:center;gap:4px;min-width:0;height:16px}
   .role{flex:0 0 auto;font-size:8px;font-weight:800;letter-spacing:.01em;color:#241503;background:#d9b45e;
     padding:0 4px;border-radius:2px;white-space:nowrap}
-  .prow .nm{font-size:13px;font-weight:800;color:#fbf0d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .prow .ovr{margin-left:auto;font-size:8.5px;color:#a8967a;white-space:nowrap;letter-spacing:-.02em}
-  .prow .ovr b{font-family:var(--serif);font-size:12px;color:#ffd166;font-weight:700}
-  .barrow{display:flex;align-items:center;gap:4px}
+  .prow .nm{font-size:13px;font-weight:800;color:#fbf0d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px}
+  .prow .ovr{margin-left:auto;font-size:8.5px;color:#a8967a;white-space:nowrap;letter-spacing:-.02em;line-height:16px}
+  .prow .ovr b{font-family:var(--serif);font-size:12px;color:#ffd166;font-weight:700;line-height:16px}
+  .barrow{display:flex;align-items:center;gap:4px;height:13px}
   .barrow .lbl{font-size:8px;color:#8d7c60;letter-spacing:.02em;flex:0 0 auto}
   .stam{flex:1;height:6px;border-radius:4px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.14);overflow:hidden}
   .stam i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#2fc464,#8be05c);transition:width .3s,background .3s}
   .stam i.warn{background:linear-gradient(90deg,#ffb347,#ffd166)}
   .stam i.low{background:linear-gradient(90deg,#e2584a,#ff9a6a)}
   .barrow .pcnt{font-size:8px;color:#c4b18c;flex:0 0 auto;font-variant-numeric:tabular-nums}
-  .barrow .pcnt b{color:#f3e3bb;font-size:10px}
-  .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
-  .sc{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;padding:1px 0;border-radius:3px;
+  .barrow .pcnt b{color:#f3e3bb;font-size:10px;line-height:12px}
+  .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px}
+  .sc{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;padding:0;border-radius:3px;
     background:rgba(0,0,0,.34);border:1px solid rgba(255,220,150,.09)}
-  .sc i{font-style:normal;font-size:8.5px;color:#9a8a6c;letter-spacing:-.04em;white-space:nowrap;line-height:1.25}
-  .sc b{font-size:11px;font-weight:800;color:#f3e3bb;line-height:1.15;font-variant-numeric:tabular-nums}
+  .sc i{font-style:normal;font-size:8.5px;color:#9a8a6c;letter-spacing:-.04em;white-space:nowrap;line-height:1.2}
+  .sc b{font-size:11px;font-weight:800;color:#f3e3bb;line-height:1;font-variant-numeric:tabular-nums}
 
   /* 캐스터 · 해설 중계석 */
   #booth{position:relative;height:54px;display:flex;flex-direction:column;gap:2px;padding:4px 8px 4px;
@@ -781,6 +809,7 @@
     .brand b{font-size:10.5px}
     .tbtn{padding:0 4px;font-size:9.5px}
     .topbtns{gap:2px}
+    .atkBadge{font-size:8px;padding:0 4px}
   }
   @media (max-height:640px){
     #cards{height:74px}
@@ -788,6 +817,9 @@
     .pcard{padding:3px 4px;gap:4px}
     .prow .nm{font-size:12px}
     .prow .ovr{font-size:8px}
+    .prow{height:15px}
+    .ctag{height:10px;line-height:10px;font-size:7.5px}
+    .sc b{font-size:10px}
     .sc i{font-size:7.5px}
     .sc b{font-size:10px}
     .sgrid{gap:1px}
@@ -803,6 +835,7 @@
     .lsRow.tm{height:11px}
     .team{height:32px}
     .score{font-size:26px}
+    .atkBadge{height:12px;line-height:10px;font-size:8px;margin-top:1px}
     .bases{width:30px;height:26px}
     .bases i{width:8px;height:8px}
     .bases i[data-b="2"]{left:11px;top:0}
@@ -817,11 +850,12 @@
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v7</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v7b</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">구단</button>
         <button class="tbtn mute" id="btnMute">🔊</button>
+        <button class="tbtn bgm" id="btnBgm">♪</button>
         <button class="tbtn rate" data-rate="0.5">×0.5</button>
         <button class="tbtn rate" data-rate="1">×1</button>
         <button class="tbtn rate on" data-rate="2">×2</button>
@@ -839,6 +873,7 @@
         </div>
         <div class="sb-center">
           <div class="inning"><span class="tri" id="halfTri">▲</span><span id="inningTxt">1회초</span></div>
+          <div class="atkBadge" id="atkBadge">내 팀 수비</div>
           <div class="bases"><i data-b="2"></i><i data-b="3"></i><i data-b="1"></i><i data-b="0"></i></div>
         </div>
         <div class="team home" id="teamHome">
@@ -864,6 +899,7 @@
   <section id="fieldWrap">
     <canvas id="field"></canvas>
     <div id="live"><i></i>LIVE</div>
+    <div id="idLegend"><span class="dt m"></span>내 팀<span class="sp"></span><span class="dt r"></span>상대</div>
     <div id="camTag">CAM</div>
     <div id="flash"></div>
     <div id="replay">
@@ -883,6 +919,7 @@
       <div class="pcard" id="cardPit">
         <div class="pwrap"><img id="pPort" alt=""><span class="num" id="pNum2">61</span><span class="pos c">P</span><span class="grd" id="pGrd">B</span></div>
         <div class="pinfo">
+          <div class="ctag mine" id="pTag">내 팀</div>
           <div class="prow"><span class="role" id="pRole">투수</span><span class="nm" id="pName2">권우성</span>
             <span class="ovr">능력 <b id="pOvr">78</b></span></div>
           <div class="barrow"><span class="lbl">체력</span><span class="stam"><i id="pStam" style="width:100%"></i></span>
@@ -893,6 +930,7 @@
       <div class="pcard" id="cardBat">
         <div class="pwrap"><img id="bPort" alt=""><span class="num" id="bNum2">4</span><span class="pos" id="bPos">3B</span><span class="grd" id="bGrd">B</span></div>
         <div class="pinfo">
+          <div class="ctag rival" id="bTag">상대</div>
           <div class="prow"><span class="role" id="bOrder">1번</span><span class="nm" id="bName2">김태양</span>
             <span class="ovr">타율 <b id="bAvg2">.333</b></span></div>
           <div class="barrow"><span class="lbl">집중력</span><span class="stam"><i id="bStam" style="width:100%"></i></span>
@@ -1723,10 +1761,13 @@ function sfxInit() {
 function sfxUnlock() {
   sfxInit();
   if (SFX.ctx && SFX.ctx.state === 'suspended') { try { SFX.ctx.resume(); } catch (err) {} }
+  bgmSync();
 }
 function sfxMute(on) {
   SFX.muted = !!on;
   if (SFX.master) { try { SFX.master.gain.value = SFX.muted ? 0 : .50; } catch (err) {} }
+  if (SFX.muted) bgmStop();
+  else if (SFX.ctx && SFX.ctx.state === 'running') bgmSync();
   const b = document.getElementById('btnMute');
   if (b) { b.textContent = SFX.muted ? '🔇' : '🔊'; b.classList.toggle('off', SFX.muted); }
 }
@@ -1785,6 +1826,178 @@ const sfx = {
   swoosh() { sNoise(.5, 1800, .8, .07, 'bandpass', 260); },
   ui() { sTone(880, .05, 'square', .03, 700); }
 };
+
+/* ── 4d. BGM 루프 엔진 (Web Audio 합성 · 외부 음원 0) ─────────
+   구단 허브·창단 = 밝은 라커룸 멜로디(hub) / 경기 중 = 8비트 야구 응원 테마(game).
+   8분음표 시퀀서를 90ms마다 0.3초 앞까지 예약한다(타이머 지연에 강함).
+   🔊 음소거(master gain 0 + 루프 정지)면 BGM과 효과음이 함께 멈추고, ♪ 는 BGM만 끈다.
+   브라우저 자동재생 정책: 첫 터치(sfxUnlock)에서 AudioContext를 깨운 뒤 시작한다. */
+const BGM = { on: true, mode: null, playing: false, g: null, step: 0, next: 0, timer: null, retry: false, an: null, buf: null, lvl: 0 };
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const BGM_TRACKS = {
+  hub: {
+    bpm: 112, leadType: 'triangle', leadGain: .060, bassGain: .072, hat: 'light',
+    lead: [72, 0, 76, 0, 79, 0, 76, 74, 72, 0, 76, 0, 79, 0, 81, 0,
+      79, 0, 76, 74, 72, 0, 69, 0, 71, 0, 72, 74, 76, 0, 0, 0],
+    bass: [48, 0, 55, 0, 48, 0, 55, 0, 45, 0, 52, 0, 45, 0, 52, 0,
+      41, 0, 48, 0, 41, 0, 48, 0, 43, 0, 50, 0, 43, 0, 55, 0]
+  },
+  game: {
+    bpm: 146, leadType: 'square', leadGain: .050, bassGain: .078, hat: 'beat',
+    lead: [67, 0, 67, 0, 69, 0, 67, 0, 72, 0, 0, 71, 69, 0, 0, 0,
+      67, 0, 67, 0, 69, 0, 67, 0, 74, 0, 0, 72, 71, 0, 69, 0,
+      72, 0, 72, 0, 74, 0, 72, 0, 76, 0, 0, 74, 72, 0, 71, 0,
+      69, 0, 71, 0, 72, 0, 74, 0, 76, 0, 72, 0, 67, 0, 0, 0],
+    bass: [48, 48, 0, 48, 43, 43, 0, 43, 41, 41, 0, 41, 43, 43, 0, 43,
+      48, 48, 0, 48, 45, 45, 0, 45, 41, 41, 0, 41, 43, 43, 0, 43]
+  }
+};
+function bgmInit() {
+  if (BGM.g) return true;
+  if (!SFX.ok || !SFX.ctx) return false;   // 첫 터치(sfxUnlock) 전에는 AudioContext를 만들지 않는다
+  const c = SFX.ctx;
+  BGM.g = c.createGain();
+  BGM.g.gain.value = .0001;
+  BGM.g.connect(SFX.master);
+  try {
+    BGM.an = c.createAnalyser(); BGM.an.fftSize = 512;
+    BGM.buf = new Float32Array(BGM.an.fftSize);
+    const sink = c.createGain(); sink.gain.value = 0;
+    SFX.master.connect(BGM.an); BGM.an.connect(sink); sink.connect(c.destination);
+  } catch (e) { BGM.an = null; }
+  return true;
+}
+function bgmVoice(f, t, dur, type, gain, detune) {
+  const c = SFX.ctx;
+  const o = c.createOscillator(); o.type = type;
+  o.frequency.setValueAtTime(f, t);
+  if (detune) o.detune.setValueAtTime(detune, t);
+  const g = c.createGain();
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + .014);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(BGM.g);
+  o.start(t); o.stop(t + dur + .03);
+}
+function bgmDrum(t, kind, gain) {
+  const c = SFX.ctx;
+  if (kind === 'kick') {
+    const o = c.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(152, t); o.frequency.exponentialRampToValueAtTime(46, t + .13);
+    const g = c.createGain();
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
+    o.connect(g); g.connect(BGM.g); o.start(t); o.stop(t + .18);
+    return;
+  }
+  const s = c.createBufferSource(); s.buffer = SFX.noise;
+  const f = c.createBiquadFilter(); const g = c.createGain();
+  if (kind === 'hat') {
+    f.type = 'highpass'; f.frequency.value = 6800;
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + .045);
+    s.start(t); s.stop(t + .06);
+  } else {
+    f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = .9;
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + .09);
+    s.start(t); s.stop(t + .11);
+  }
+  s.connect(f); f.connect(g); g.connect(BGM.g);
+}
+function bgmSchedule(until) {
+  const tr = BGM_TRACKS[BGM.mode] || BGM_TRACKS.hub;
+  const spb = 60 / tr.bpm / 2;                    // 8분음표 길이
+  while (BGM.next < until) {
+    const s = BGM.step % 32, t = BGM.next, beat = s % 8;
+    const lead = tr.lead[s];
+    if (lead) {
+      bgmVoice(hz(lead), t, spb * .92, tr.leadType, tr.leadGain);
+      if (BGM.mode === 'game') bgmVoice(hz(lead - 12), t, spb * .88, 'square', tr.leadGain * .34, 7);
+    }
+    const bass = tr.bass[s];
+    if (bass) bgmVoice(hz(bass), t, spb * 1.55, 'triangle', tr.bassGain);
+    if (tr.hat === 'beat') {
+      bgmDrum(t, 'hat', beat % 2 ? .014 : .008);
+      if (beat === 0 || beat === 4) bgmDrum(t, 'kick', .082);
+      if (beat === 2 || beat === 6) bgmDrum(t, 'snare', .046);
+    } else {
+      bgmDrum(t, 'hat', beat % 2 ? .011 : .006);
+      if (s === 0 || s === 16) bgmDrum(t, 'kick', .052);
+      if (s === 8 || s === 24) bgmDrum(t, 'snare', .030);
+    }
+    BGM.step++; BGM.next += spb;
+  }
+}
+function bgmTick() {
+  if (!BGM.playing || !SFX.ctx) return;
+  const now = SFX.ctx.currentTime;
+  if (BGM.next < now - .3) BGM.next = now + .03;   // 탭이 밀려 백로그가 생기면 몰아치지 않게
+  bgmSchedule(now + .30);
+}
+function bgmMode() {
+  const hub = document.getElementById('hub'), create = document.getElementById('create');
+  if (hub && !hub.classList.contains('hidden')) return 'hub';
+  if (create && !create.classList.contains('hidden')) return 'hub';
+  return 'game';
+}
+function bgmStart(mode) {
+  BGM.mode = mode;
+  BGM.playing = true;
+  BGM.step = 0;
+  BGM.next = SFX.ctx.currentTime + .06;
+  const g = BGM.g.gain, t = SFX.ctx.currentTime;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(Math.max(.0001, g.value), t);
+  g.exponentialRampToValueAtTime(.9, t + .5);
+  if (!BGM.timer) BGM.timer = setInterval(bgmTick, 90);
+  bgmTick();
+}
+function bgmStop() {
+  BGM.playing = false;
+  if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; }
+  if (BGM.g && SFX.ctx) {
+    const g = BGM.g.gain, t = SFX.ctx.currentTime;
+    try {
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(Math.max(.0001, g.value), t);
+      g.exponentialRampToValueAtTime(.0001, t + .22);
+    } catch (e) {}
+  }
+}
+function bgmSync() {
+  if (!BGM.on || SFX.muted) { if (BGM.playing) bgmStop(); return; }
+  if (!bgmInit()) return;
+  if (SFX.ctx.state !== 'running') {
+    if (BGM.retry) return;
+    BGM.retry = true;
+    try {
+      SFX.ctx.resume().then(() => { setTimeout(() => { BGM.retry = false; bgmSync(); }, 120); })
+        .catch(() => { BGM.retry = false; });
+    } catch (e) { BGM.retry = false; }
+    return;
+  }
+  const want = bgmMode();
+  if (BGM.playing && BGM.mode === want) return;
+  if (BGM.playing) bgmStop();
+  bgmStart(want);
+}
+function bgmToggle() {
+  sfxUnlock();
+  BGM.on = !BGM.on;
+  const b = document.getElementById('btnBgm');
+  if (b) b.classList.toggle('off', !BGM.on);
+  if (BGM.on) { bgmSync(); toast('배경음 켬'); } else { bgmStop(); toast('배경음 끔'); }
+}
+function bgmLevel() {
+  if (!BGM.an) return 0;
+  BGM.an.getFloatTimeDomainData(BGM.buf);
+  let s = 0;
+  for (let i = 0; i < BGM.buf.length; i++) s += BGM.buf[i] * BGM.buf[i];
+  BGM.lvl = Math.sqrt(s / BGM.buf.length);
+  return BGM.lvl;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (BGM.playing) bgmStop(); }
+  else bgmSync();
+});
 /* ── 29. 반응형 스테이지 (폰 화면 껍 채우기 · 축소 배율 없음) ──
    #app은 CSS로 가로 100%(최대 430px) × 세로 100dvh를 채운다. 예전처럼 무대를
    통째로 축소(scale)하지 않고 1:1로 그리므로 글씨·버튼·카드가 그대로 보인다.
@@ -1937,6 +2150,7 @@ function paintTeamBars() {
     const bar = $('team' + side), logo = $(side.toLowerCase() + 'Logo');
     if (bar) bar.style.background = 'linear-gradient(180deg,' + mix(c, '#080d16', .42) + ',' + mix(c, '#080d16', .88) + ' 78%)';
     if (bar) bar.style.borderColor = hexA(shade(c, .35), .42);
+    if (bar) bar.classList.toggle('mine', k === st.my);
     if (logo) {
       logo.src = IMG_BASE + t.logo + '.png';
       logo.style.borderColor = shade(c, .45);
@@ -1946,6 +2160,32 @@ function paintTeamBars() {
     $('awayMine').style.display = st.away === st.my ? '' : 'none';
     $('homeMine').style.display = st.home === st.my ? '' : 'none';
   });
+}
+/* 공수 배지 — 이닝 전환마다 내 팀이 공격(금색)/수비(파랑)인지 바뀠다 */
+function paintAttackBadge() {
+  const el = $('atkBadge');
+  if (!el) return;
+  const mineBat = battingKey() === st.my;
+  el.textContent = mineBat ? '내 팀 공격' : '내 팀 수비';
+  el.classList.toggle('def', !mineBat);
+}
+/* 선수 카드 피아식별 — 카드 상단 라벨·테두리·바탕 톤(내 팀=금색 / 상대=중립·상대 컴러) */
+function paintCardSide(cardId, tagId, mine, team) {
+  const card = $(cardId), tag = $(tagId);
+  if (tag) {
+    tag.className = 'ctag ' + (mine ? 'mine' : 'rival');
+    tag.textContent = (mine ? '내 팀 · ' : '상대 · ') + team.abbr;
+  }
+  if (!card) return;
+  card.classList.toggle('mine', mine);
+  card.classList.toggle('rival', !mine);
+  card.style.borderColor = mine ? 'rgba(255,224,150,.8)' : hexA(shade(team.color, .22), .4);
+  card.style.background = mine
+    ? 'linear-gradient(160deg,' + mix('#e0bb5e', '#120c05', .60) + ',#0d0906 76%)'
+    : 'linear-gradient(160deg,' + mix(team.color, '#0a0c12', .86) + ',#080a0e 76%)';
+  card.style.boxShadow = mine
+    ? 'inset 0 0 14px rgba(0,0,0,.7),0 0 10px rgba(226,187,94,.26)'
+    : 'inset 0 0 14px rgba(0,0,0,.8)';
 }
 function renderLine() {
   const cols = Math.min(12, Math.max(9, st.inning));
@@ -1975,6 +2215,7 @@ function updateHud() {
   $('scoreHome').textContent = st.score[st.home] || 0;
   $('inningTxt').textContent = st.inning + '회' + (st.half === 'top' ? '초' : '말');
   $('halfTri').textContent = st.half === 'top' ? '▲' : '▼';
+  paintAttackBadge();
   $('ballN').textContent = st.ball;
   $('strikeN').textContent = st.strike;
   $('outN').textContent = st.outs;
@@ -2003,8 +2244,7 @@ function updateHud() {
   $('pPitch').textContent = pit ? pit.pitches : 0;
   statCells($('pStats'), p.stats);
   $('pPort').src = IMG_BASE + portraitOf(p.name, true, fk) + '.png';
-  $('cardPit').style.borderColor = hexA(shade(fieldTeam().color, .3), .5);
-  $('cardPit').style.background = 'linear-gradient(160deg,' + mix(fieldTeam().color, '#0b0805', .78) + ',#0c0906 74%)';
+  paintCardSide('cardPit', 'pTag', fk === st.my, fieldTeam());
   const ps = $('pStam'), stam = pit ? pit.stam : 1;
   ps.style.width = (stam * 100) + '%';
   ps.className = stam < .3 ? 'low' : stam < .6 ? 'warn' : '';
@@ -2019,8 +2259,7 @@ function updateHud() {
   gradeInto($('bGrd'), b.ovr);
   statCells($('bStats'), b.stats);
   $('bPort').src = IMG_BASE + portraitOf(b.name, false, bk) + '.png';
-  $('cardBat').style.borderColor = hexA(shade(battingTeam().color, .3), .5);
-  $('cardBat').style.background = 'linear-gradient(160deg,' + mix(battingTeam().color, '#0b0805', .78) + ',#0c0906 74%)';
+  paintCardSide('cardBat', 'bTag', bk === st.my, battingTeam());
   const bs = $('bStam');
   bs.style.width = (st.batterStam * 100) + '%';
   bs.className = st.batterStam < .3 ? 'low' : st.batterStam < .6 ? 'warn' : '';
@@ -2250,16 +2489,46 @@ function drawTrailDots(list, r, col) {
 }
 
 /* ── 11. 원형 토큰 (금테 + 팀 컬러 링 + 얼굴) ─────────── */
+/* 피아식별 톤 — 내 팀 = 굵은 금테(광택·발광), 상대 = 얇은 은·팀컬러 테(무광).
+   스코어보드 배지·선수 카드 라벨·이름표도 같은 톤을 공유한다. */
+const IDT = {};
+function idTone(key) {
+  const mine = key === st.my;
+  const T = tcol(key);
+  const c = IDT[key];
+  if (c && c.mine === mine) return c;
+  return (IDT[key] = mine
+    ? { mine: true, hi: '#fff8dc', mid: '#f0c661', lo: '#8a5a10',
+        plate: 'rgba(48,32,6,.94)', plateEdge: '#edc464', ink: '#ffeec2', disc: T }
+    : { mine: false, hi: '#dfe9f6', mid: mix(T.base, '#93a6bf', .74), lo: mix(T.base, '#070d17', .72),
+        plate: 'rgba(6,12,22,.92)', plateEdge: 'rgba(150,190,255,.46)', ink: '#dceaf9', disc: T });
+}
+/* 내 팀 토큰 뒤 은은한 금빛 후광(사전 렌더 스프라이트 — 프레임마다 그라디언트를 만들지 않는다) */
+let GLOW_MINE = null;
+function mineGlow() {
+  if (GLOW_MINE) return GLOW_MINE;
+  const s = document.createElement('canvas'); s.width = 128; s.height = 128;
+  const g = s.getContext('2d');
+  const rd = g.createRadialGradient(64, 64, 18, 64, 64, 62);
+  rd.addColorStop(0, 'rgba(255,222,132,.52)');
+  rd.addColorStop(.52, 'rgba(255,206,96,.26)');
+  rd.addColorStop(1, 'rgba(255,196,72,0)');
+  g.fillStyle = rd; g.fillRect(0, 0, 128, 128);
+  GLOW_MINE = s;
+  return s;
+}
 function drawFaceDisc(r, teamKey, faceKey) {
   const T = tcol(teamKey);
-  const bw = Math.max(1.0, r * .100);
-  const rw = Math.max(1.3, r * .175);
+  const ID = idTone(teamKey);
+  const bw = Math.max(1.0, r * (ID.mine ? .120 : .086));
+  const rw = Math.max(1.3, r * (ID.mine ? .220 : .150));
   const fr = r - bw - rw;
 
   const tg = ctx.createLinearGradient(-r * .70, -r * .85, r * .70, r * .85);
-  tg.addColorStop(0, T.trimHi); tg.addColorStop(.46, T.trim); tg.addColorStop(1, T.trimLo);
+  tg.addColorStop(0, ID.hi); tg.addColorStop(.46, ID.mid); tg.addColorStop(1, ID.lo);
   ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fillStyle = tg; ctx.fill();
-  ctx.strokeStyle = 'rgba(24,12,4,.55)'; ctx.lineWidth = Math.max(.7, r * .05);
+  ctx.strokeStyle = ID.mine ? 'rgba(92,58,8,.66)' : 'rgba(176,200,226,.55)';
+  ctx.lineWidth = Math.max(.7, r * .05);
   ctx.beginPath(); ctx.arc(0, 0, r - .35, 0, 6.283); ctx.stroke();
 
   const rg = ctx.createLinearGradient(-r * .55, -r * .75, r * .55, r * .75);
@@ -2270,9 +2539,9 @@ function drawFaceDisc(r, teamKey, faceKey) {
   const rMid = r - bw - rw * .5;
   ctx.save();
   ctx.beginPath(); ctx.arc(0, 0, rMid, -2.55, -1.05);
-  ctx.strokeStyle = 'rgba(255,252,240,.38)';
-  ctx.lineWidth = Math.max(.8, r * .070); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,246,220,.14)';
+  ctx.strokeStyle = ID.mine ? 'rgba(255,252,232,.62)' : 'rgba(226,238,252,.30)';
+  ctx.lineWidth = Math.max(.8, r * (ID.mine ? .078 : .062)); ctx.stroke();
+  ctx.strokeStyle = ID.mine ? 'rgba(255,246,214,.20)' : 'rgba(214,232,250,.10)';
   ctx.lineWidth = Math.max(.6, r * .040);
   ctx.setLineDash([Math.max(.8, r * .08), Math.max(1.6, r * .16)]);
   ctx.beginPath(); ctx.arc(0, 0, rMid, -1.0, 2.9); ctx.stroke();
@@ -2307,6 +2576,13 @@ function drawToken(cx, gy, r, teamKey, faceKey, o = {}) {
   const T = tcol(teamKey);
   const lift = o.lift || 0, sq = clamp(o.sq || 0, 0, 1);
   const cy = gy - r * .92 - lift;
+  if (idTone(teamKey).mine && o.glow !== false) {
+    const gs = r * 3.5 * (1 + Math.sin(st.clock * 2.2) * .04);
+    ctx.save();
+    ctx.globalAlpha = (o.alpha == null ? 1 : o.alpha) * .82;
+    ctx.drawImage(mineGlow(), cx - gs / 2, cy - gs / 2, gs, gs);
+    ctx.restore();
+  }
   shadow(cx, gy, r * 2.15, lift > .6 ? .17 : .26);
   ctx.save();
   ctx.translate(cx, cy);
@@ -2426,17 +2702,26 @@ function drawPitcherTag() {
   ctx.beginPath(); ctx.roundRect(bx + .8, by + .8, Math.max(2.4, (bw - 1.6) * k), bh - 1.6, 2.8); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = .9;
   ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 3.4); ctx.stroke();
-
-  const nm = curPitcher().name;
+  ctx.restore();
+  drawNamePlate(p.x, p.y + p.r + 1, curPitcher().name, fieldingKey());
+}
+/* 이름표 — 내 팀은 금테·금빛 바탕, 상대는 은테·남색 바탕(투수·타자 공통) */
+function drawNamePlate(cx, y, name, key) {
+  const ID = idTone(key);
+  ctx.save();
   ctx.font = '700 9px "Noto Sans CJK KR", sans-serif';
-  const tw = ctx.measureText(nm).width + 12;
-  const ty = p.y + p.r + 1;
-  ctx.fillStyle = 'rgba(4,9,18,.9)';
-  ctx.beginPath(); ctx.roundRect(p.x - tw / 2, ty, tw, 12.5, 3); ctx.fill();
-  ctx.strokeStyle = 'rgba(170,210,255,.4)'; ctx.lineWidth = .8;
-  ctx.beginPath(); ctx.roundRect(p.x - tw / 2, ty, tw, 12.5, 3); ctx.stroke();
-  ctx.fillStyle = '#eaf2ff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(nm, p.x, ty + 6.6);
+  const tw = Math.max(30, Math.min(74, ctx.measureText(name).width + 14));
+  const h = 12.5;
+  ctx.fillStyle = ID.plate;
+  ctx.beginPath(); ctx.roundRect(cx - tw / 2, y, tw, h, 3); ctx.fill();
+  ctx.strokeStyle = ID.plateEdge; ctx.lineWidth = ID.mine ? 1.1 : .8;
+  ctx.beginPath(); ctx.roundRect(cx - tw / 2, y, tw, h, 3); ctx.stroke();
+  if (ID.mine) {
+    ctx.beginPath(); ctx.arc(cx - tw / 2 + 5.5, y + h / 2, 2.1, 0, 6.283);
+    ctx.fillStyle = '#ffd166'; ctx.fill();
+  }
+  ctx.fillStyle = ID.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(name, cx + (ID.mine ? 2.4 : 0), y + h / 2 + .4);
   ctx.restore();
 }
 const BAT_IDLE = -2.02, BAT_START = -2.20, BAT_END = 0.34;
@@ -2550,6 +2835,7 @@ function drawBatter() {
   ctx.strokeStyle = 'rgba(70,32,14,.55)'; ctx.lineWidth = .7; ctx.stroke();
   ctx.restore();
   drawBatArc(pv, ang);
+  if (!VIEW.on) drawNamePlate(cx + dx, gy + 2, b.name, key);
   if (!VIEW.on && sw >= 0 && sw < .30 && Math.random() < .5) {
     burst(cx + r * .8, gy, 1, 'rgba(212,180,140,.6)', 26, .35);
   }
@@ -3907,6 +4193,7 @@ function startGame(mine, rival) {
   setupMatch(MY, rival, true);
   closeModal(); closeMenu();
   updateHud();
+  bgmSync();
 }
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 function setupMatch(mine, rival, startAuto) {
@@ -3982,6 +4269,7 @@ $('btnMute').addEventListener('click', () => {
   toast(SFX.muted ? '소리 끔' : '소리 켬');
   if (!SFX.muted) sfx.ui();
 });
+$('btnBgm').addEventListener('click', () => { bgmToggle(); });
 $('rpSkip').addEventListener('click', () => { endReplay(); });
 $('mPitch').addEventListener('click', () => { closeMenu(); sfxUnlock(); requestUI('bullpen'); });
 $('mHit').addEventListener('click', () => { closeMenu(); sfxUnlock(); requestUI('bench'); });
@@ -4330,6 +4618,7 @@ function openCreate() {
   $('overlay').classList.add('hidden');
   $('create').classList.remove('hidden');
   renderWz1();
+  bgmSync();
 }
 function closeCreate() { $('create').classList.add('hidden'); }
 
@@ -4487,6 +4776,7 @@ function showHub(tab) {
   $('hub').classList.remove('hidden');
   renderHub();
   syncButtons();
+  bgmSync();
 }
 function hideHub() { $('hub').classList.add('hidden'); }
 function showLobby() { showHub(); }                 // 기존 호출부 호환
@@ -4496,6 +4786,7 @@ function resumeGame() {
   $('hub').classList.add('hidden');
   if (st.started && !st.over) { st.paused = false; $('overlay').classList.add('hidden'); }
   syncButtons();
+  bgmSync();
 }
 let newArmT = 0;
 function newClubTap() {
@@ -5682,7 +5973,60 @@ window.__G = {
   get teams() { return TEAMS; },
   get cam() { return CAM; },
   get crowd() { return CROWD; },
-  get audio() { return { ok: SFX.ok, muted: SFX.muted, state: SFX.ctx ? SFX.ctx.state : 'none' }; },
+  get audio() { return { ok: SFX.ok, muted: SFX.muted, state: SFX.ctx ? SFX.ctx.state : 'none',
+    master: SFX.master ? Math.round(SFX.master.gain.value * 100) / 100 : null }; },
+  get bgm() { return { on: BGM.on, mode: BGM.mode, playing: BGM.playing, timer: !!BGM.timer,
+    state: SFX.ctx ? SFX.ctx.state : 'none',
+    level: Math.round(bgmLevel() * 10000) / 10000 };
+  },
+  bgmToggle, bgmLevel,
+  get idState() {
+    const mineBat = battingKey() === st.my;
+    const badge = $('atkBadge');
+    const other = st.away === st.my ? st.home : st.away;
+    const tone = k => { const I = idTone(k); return { mine: I.mine, hi: I.hi, mid: I.mid, lo: I.lo, plate: I.plate, edge: I.plateEdge }; };
+    return {
+      my: st.my, half: st.half, inning: st.inning, mineBat,
+      badge: badge ? badge.textContent : '', badgeDef: badge ? badge.classList.contains('def') : null,
+      pitSide: fieldingKey() === st.my ? 'mine' : 'rival',
+      batSide: battingKey() === st.my ? 'mine' : 'rival',
+      pitTag: $('pTag') ? $('pTag').textContent : '', batTag: $('bTag') ? $('bTag').textContent : '',
+      pitCardMine: $('cardPit').classList.contains('mine'), batCardMine: $('cardBat').classList.contains('mine'),
+      pitCardRival: $('cardPit').classList.contains('rival'), batCardRival: $('cardBat').classList.contains('rival'),
+      pitName: curPitcher().name, batName: curBatter().name,
+      toneMine: tone(st.my), toneRival: tone(other),
+      glow: !!GLOW_MINE
+    };
+  },
+  ringSample() {
+    /* 캔버스에 실제로 그려진 토큰 외곽 링 색을 샘플(내 팀 = 금테 / 상대 = 은·팀컴러 테) */
+    const wasPaused = st.paused;
+    const keep = { x: A.pit.x, y: A.pit.y, k: A.pit.k, sw: A.swing, cx: CAM.x, cy: CAM.y, cz: CAM.z };
+    st.paused = true;
+    A.pit.x = 0; A.pit.y = 0; A.pit.k = 0; A.swing = -1;
+    CAM.x = CAM.tx = W / 2; CAM.y = CAM.ty = H / 2; CAM.z = 1;
+    render();
+    const probe = k => {
+      const p = tokenPos(k), I = idTone(k === 'pit' ? fieldingKey() : battingKey());
+      const r = p.r * (I.mine ? .940 : .957);
+      let R = 0, G = 0, B = 0, n = 0;
+      for (let i = 0; i < 32; i++) {
+        const a = (i / 32) * 6.283;
+        const x = Math.round((p.x + Math.cos(a) * r) * DPR), y = Math.round((p.y + Math.sin(a) * r) * DPR);
+        if (x < 1 || y < 1 || x >= cv.width - 1 || y >= cv.height - 1) continue;
+        const d = ctx.getImageData(x, y, 1, 1).data;
+        R += d[0]; G += d[1]; B += d[2]; n++;
+      }
+      return n ? [Math.round(R / n), Math.round(G / n), Math.round(B / n)] : null;
+    };
+    const out = { pit: probe('pit'), bat: probe('bat'),
+      pitMine: fieldingKey() === st.my, batMine: battingKey() === st.my,
+      half: st.half, stage: st.stage };
+    A.pit.x = keep.x; A.pit.y = keep.y; A.pit.k = keep.k; A.swing = keep.sw;
+    CAM.x = keep.cx; CAM.y = keep.cy; CAM.z = keep.cz;
+    st.paused = wasPaused;
+    return out;
+  },
   get replay() { return { on: REP.on, t: Math.round(REP.t * 100) / 100, n: REP.frames.length, kind: REP.kind }; },
   get cer() { return { text: CER.text, sub: CER.sub, t: Math.round(CER.t * 100) / 100, dur: CER.dur }; },
   get dbg() { return { autoTimer, sim: SIM, paused: st.paused, auto: st.auto, stage: st.stage, pending: st.pendingUI || null, hold: HOLD.held, modal: !!document.querySelector('#modal.show') }; },
