@@ -220,18 +220,10 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.evaluate("() => __G.closeModal()")
     print(f"[main] standings {json.dumps(stand, ensure_ascii=False)}", flush=True)
 
-    # ── 7. 음소거 토글
-    a0 = await page.evaluate("() => __G.audio")
-    await page.click("#btnMute")
-    await page.wait_for_timeout(150)
-    a1 = await page.evaluate("() => ({m: __G.audio, txt: document.getElementById('btnMute').textContent})")
-    await page.click("#btnMute")
-    await page.wait_for_timeout(150)
-    a2 = await page.evaluate("() => ({m: __G.audio, txt: document.getElementById('btnMute').textContent})")
-    print(f"[main] audio unlock={a0['ok']}/{a0['state']} mute={a1['m']['muted']}({a1['txt']}) unmute={a2['m']['muted']}({a2['txt']})", flush=True)
-
-    # ── 8. 리플레이 UI (REPLAY 배지 · 0.5× · 건너뛰기)
-    await page.evaluate("() => { __G.pause(false); __G.sim(3); __G.pause(true); __G.forceReplay('test', '홈런'); }")
+    # ── 7. 리플레이 UI (REPLAY 배지 · 0.5× · 건너뛰기)
+    await page.evaluate("() => { __G.pause(false); __G.sim(3); __G.pause(true); }")
+    await page.wait_for_function("() => !document.getElementById('toast').classList.contains('show')", timeout=5000)
+    await page.evaluate("() => __G.forceReplay('test', '주요 장면')")
     await page.wait_for_timeout(900)
     rp = await page.evaluate("""() => ({
       on: __G.replay.on, n: __G.replay.n, t: __G.replay.t,
@@ -248,6 +240,16 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(200)
     rp_after = await page.evaluate("() => ({on: __G.replay.on, visible: getComputedStyle(document.getElementById('replay')).display})")
     print(f"[main] replay {json.dumps(rp, ensure_ascii=False)} skip -> {json.dumps(rp_after, ensure_ascii=False)}", flush=True)
+
+    # ── 8. 음소거 토글
+    a0 = await page.evaluate("() => __G.audio")
+    await page.click("#btnMute")
+    await page.wait_for_timeout(150)
+    a1 = await page.evaluate("() => ({m: __G.audio, txt: document.getElementById('btnMute').textContent})")
+    await page.click("#btnMute")
+    await page.wait_for_timeout(150)
+    a2 = await page.evaluate("() => ({m: __G.audio, txt: document.getElementById('btnMute').textContent})")
+    print(f"[main] audio unlock={a0['ok']}/{a0['state']} mute={a1['m']['muted']}({a1['txt']}) unmute={a2['m']['muted']}({a2['txt']})", flush=True)
 
     # ── 9. 관중석 연출 에너지 (플레이 중 최대치)
     crowd = await page.evaluate("""() => { __G.pause(false); __G.auto(true);
