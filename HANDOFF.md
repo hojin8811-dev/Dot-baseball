@@ -116,6 +116,10 @@ Dot-baseball/
 - **수정**: `#app`을 **844×390 고정 무대 + `transform: scale()`**로 바꾸고 `fitStage()`가 `min(vw/844, vh/390)`(최대 1)로 축소·중앙 정렬. `resize`·`orientationchange`·`visualViewport resize/scroll`에서 재계산. 캔버스 해상도는 `기기 DPR × 배율`. `#rotate`는 `#app` 밖으로 이동. `.tcard .rec`에 `white-space:nowrap`.
 - **`tools/live_check.py` 재작성**: 780×260(폰 가로)과 844×390 두 뷰포트를 모두 검사 — 앱이 뷰포트 안인지, `플레이 볼`이 보이고 클릭되는지, 카드 전적이 한 줄인지, 뷰포트 밖 요소 0, 문서 넘침 0, 그리고 780×260에서 **9이닝 완주 + 종료 오버레이**까지. 스크린샷 `preview/v3_*.png` + `preview/v3_phone_select·v3_phone_live·v3_phone_end.png`.
 - `README.md`·`HANDOFF.md` v3 갱신.
+- **라이브 검수 2026-12-01 통과**(`?v=3`, HTTP 200 · 제목 `꼬마베이스볼 · v3`):
+  - **780×260(폰 가로 가용 뷰포트)**: 배율 `0.666`, 무대 `[109,0,671,260]` 화면 안 · `플레이 볼` `[577,229,650,249]` 완전히 보이고 클릭 → 경기 시작 · 카드 전적 10장 모두 1줄 · 뷰포트 밖 요소 0 · 문서 넘침 0(`780×260`) · 9이닝 완주(0:1 · 220구) · 종료 오버레이 화면 안. 스크린샷 `preview/v3_phone_select·v3_phone_live·v3_phone_end.png`.
+  - **844×390**: 배율 1 · 콘솔 오류 0 · requestfailed 0 · HTTP 4xx/5xx 0 · 스프라이트 21장 · 불펜 교체(한예성→류동욱) · 대타(류한울→백태식) · 순위표 10행 · 9이닝 완주(5:4 · 262구). 스크린샷 `preview/v3_select·v3_live·v3_bullpen·v3_bench·v3_standings·v3_end.png`.
+  - 폰 가로에서는 높이가 제한이라 무대가 좌우 여백과 함께 **562×260**으로 중앙 정렬된다(비율 유지). 화면 폭까지 채우는 확대가 필요하면 v4에서 "폭 맞춤" 옵션으로 다룬다.
 
 ### v2 — 2026-12-01 · 10구단 프로리그 · 9이닝 자동 중계 (라이브 `?v=2`)
 - **가로 본편 이관**: `preview/v2_draft.html`(승인 시안)의 야간 구장·원형 토큰·우측 HUD를 `index.html`로 옮기고, `#app`을 **844×390**으로 바꿨다. 세로에서 열면 회전 안내.
