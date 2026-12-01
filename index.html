@@ -1671,13 +1671,47 @@ function render() {
   drawBall();
   drawFx();
   ctx.restore();
-  if (A.flash > .01) {
+  if (A.flash > .01 || CER.dur) {
     ctx.save();
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.fillStyle = `rgba(255,252,240,${A.flash})`;
-    ctx.fillRect(0, 0, W, H);
+    drawCeremony();
+    if (A.flash > .01) {
+      ctx.fillStyle = `rgba(255,252,240,${A.flash})`;
+      ctx.fillRect(0, 0, W, H);
+    }
     ctx.restore();
   }
+}
+
+/* 세레모니 배너 — 홈런·득점 (화면 좌표) */
+const CER = { text: '', sub: '', t: 0, dur: 0, color: '#ffd166' };
+function ceremony(text, sub, dur, color) {
+  CER.text = text; CER.sub = sub || ''; CER.t = 0; CER.dur = dur || 1.6; CER.color = color || '#ffd166';
+}
+function drawCeremony() {
+  if (!CER.dur || CER.t > CER.dur) return;
+  const inK = clamp(CER.t / .16, 0, 1), outK = clamp((CER.dur - CER.t) / .38, 0, 1);
+  const a = Math.min(inK, outK);
+  if (a <= .01) return;
+  const sc = lerp(1.5, 1, easeOut(inK)) * (1 + (CER.t / CER.dur) * .05);
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.translate(W / 2, H * .38);
+  ctx.scale(sc, sc);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 ' + Math.round(H * .095) + 'px "Noto Serif CJK KR", serif';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(4, H * .016); ctx.strokeStyle = 'rgba(8,4,2,.72)';
+  ctx.strokeText(CER.text, 0, 0);
+  const g = ctx.createLinearGradient(0, -H * .05, 0, H * .05);
+  g.addColorStop(0, '#fff8e2'); g.addColorStop(.52, CER.color); g.addColorStop(1, '#a86f18');
+  ctx.fillStyle = g; ctx.fillText(CER.text, 0, 0);
+  if (CER.sub) {
+    ctx.font = '700 ' + Math.round(H * .030) + 'px "Noto Sans CJK KR", sans-serif';
+    ctx.lineWidth = Math.max(3, H * .010); ctx.strokeText(CER.sub, 0, H * .062);
+    ctx.fillStyle = 'rgba(255,244,220,.95)'; ctx.fillText(CER.sub, 0, H * .062);
+  }
+  ctx.restore();
 }
 
 /* 토큰 반지름 · 위치 */
@@ -2090,11 +2124,12 @@ function drawRunnersTokens() {
       VIEW.bases.forEach((nm, i) => {
         if (!nm) return;
         const b = basePoint(i + 1);
+        const off = i === 0 ? -12 : 12;
         ctx.save();
         ctx.strokeStyle = 'rgba(255,226,150,.72)'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.ellipse(b.x + 12, b.y + 1, 13, 5, 0, 0, 6.283); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(b.x + off, b.y + 1, 13, 5, 0, 0, 6.283); ctx.stroke();
         ctx.restore();
-        drawToken(b.x + 12, b.y - 1, rr, key, faceOf(nm), { dir: -1.4, lift: 0 });
+        drawToken(b.x + off, b.y - 1, rr, key, faceOf(nm), { dir: -1.4, lift: 0 });
       });
     }
     (VIEW.rn || []).forEach(r => {
@@ -2105,13 +2140,14 @@ function drawRunnersTokens() {
   st.bases.forEach((base, i) => {
     if (!base) return;
     const b = basePoint(i + 1);
+    const off = i === 0 ? -12 : 12;
     ctx.save();
     ctx.strokeStyle = 'rgba(255,226,150,.72)'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(b.x + 12, b.y + 1, 13, 5, 0, 0, 6.283); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(b.x + off, b.y + 1, 13, 5, 0, 0, 6.283); ctx.stroke();
     ctx.restore();
     const ph = (st.clock * .9 + i * .3) % 1;
     const hop = Math.abs(Math.sin(ph * Math.PI * 2)) * 1.4;
-    drawToken(b.x + 12, b.y - 1, rr, key, faceOf(base.name), { dir: -1.4, lift: hop });
+    drawToken(b.x + off, b.y - 1, rr, key, faceOf(base.name), { dir: -1.4, lift: hop });
   });
   A.runners.forEach(r => {
     if (r.t < 0) return;
@@ -2634,6 +2670,7 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
       A.flash = .5; shake(6);
       say('홈런!!! 담장 밖으로 사라졌습니다!', anPick('homer'), 2.4);
       crowdBurst(1, 3.4);
+      ceremony('홈런!', teamOf(bk).name + ' · ' + curBatter().name, 2.0, '#ffd166');
     } else if (plan.error) {
       say('실책! 야수의 송구가 빗나갑니다!', anPick('out'), 2.2);
       crowdBurst(.55, 1.4);
@@ -2707,6 +2744,7 @@ function addScore(bk, n, plan) {
   while (st.line[bk].length < st.inning) st.line[bk].push(null);
   st.line[bk][st.inning - 1] = st.halfRuns;
   popScore(bk);
+  ceremony(n >= 2 ? n + '득점!' : '득점!', teamOf(bk).name, 1.5, '#9fd6ff');
   say(`${teamOf(bk).name} ${n}점 추가!`, anPick('score'), 2.2);
   sfx.cheer(.9, 2.2);
   crowdBurst(.95, 2.8);
@@ -3170,6 +3208,7 @@ function update(dt) {
     p.vy += 260 * dt; p.vx *= .98;
   });
   A.particles = A.particles.filter(p => p.t < p.life);
+  if (CER.dur && CER.t <= CER.dur) CER.t += dt;
   A.shake *= Math.pow(.0016, dt);
   A.flash *= Math.pow(.0009, dt);
 
@@ -3512,6 +3551,7 @@ window.__G = {
   get crowd() { return CROWD; },
   get audio() { return { ok: SFX.ok, muted: SFX.muted, state: SFX.ctx ? SFX.ctx.state : 'none' }; },
   get replay() { return { on: REP.on, t: Math.round(REP.t * 100) / 100, n: REP.frames.length, kind: REP.kind }; },
+  get cer() { return { text: CER.text, sub: CER.sub, t: Math.round(CER.t * 100) / 100, dur: CER.dur }; },
   get dbg() { return { autoTimer, sim: SIM, paused: st.paused, auto: st.auto, stage: st.stage, pending: st.pendingUI || null, hold: HOLD.held, modal: !!document.querySelector('#modal.show') }; },
   hold(phase, after = 0) { HOLD.phase = phase; HOLD.after = after; HOLD.t = 0; HOLD.held = false; },
   release() { HOLD.phase = null; HOLD.held = false; HOLD.t = 0; },
