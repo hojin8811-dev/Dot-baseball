@@ -1,31 +1,32 @@
-# ⚾ 꼬마베이스볼 v5 — 구단 창단 · 1·2군 65명 · 구단 엠블럼 20종
+# ⚾ 꼬마베이스볼 v5b — 폰 화면 꽉 채우기 · 글씨 가독성 상향 · 구단 창단/1·2군 65명
 
 100% 오리지널 가상 구단·선수로 만든 **세로형 모바일 야구 웹게임**입니다.
 《삼국지-꼬마영웅 난타전》·《Dot-soccer》와 같은 방식(**정적 HTML 하나 + `assets/`**, 빌드 없음)으로 만들었습니다.
 
-- 라이브: **https://hojin8811-dev.github.io/Dot-baseball/?v=5**
-- **기준 무대 390×844 세로**, 실제 화면(폰 세로의 주소창·내비게이션 바를 뺀 가용 뷰포트 포함)에 맞춰 **비율 유지 자동 축소**됩니다. `index.html` 하나와 `assets/`만 있으면 동작하고, `file://`로 열어도 됩니다.
+- 라이브: **https://hojin8811-dev.github.io/Dot-baseball/?v=5b**
+- **폰 화면을 그대로 꽉 채우는 반응형 세로 레이아웃**입니다. 가로 100%(최대 430px 중앙 정렬) × 세로 **100dvh**(주소창·내비바를 뺀 실제 높이)로 그려서 **축소 배율이 없고(1:1) 양옆 여백도 없습니다**. 남는 세로 공간은 야구장이 전부 차지합니다. `index.html` 하나와 `assets/`만 있으면 동작하고, `file://`로 열어도 됩니다.
+- v5b 범위: **화면 꽉 채우기(축소 스케일 제거) · 글씨 12~15px대 상향(카드 능력치 3칸×2줄)** + v5의 구단 창단/1·2군/라인업 + v4 중계 연출 4종.
 - v5 범위: **내 구단 창단(로고 20종 선택 + 랜덤 선수 뽑기) · 1군 28 + 2군 37 = 65명 · 1·2군 콜업/말소 · 라인업 1~9번·선발 투수 편성 · 상대 선택 후 플레이 볼** + v4의 **꼬마일레븐식 중계 연출 4종**(동적 카메라 · 0.5× 리플레이+세레모니 · Web Audio 현장음 · 관중석/캐스터·해설)
 
 | 구단 창단 — 로고 20종 | 창단 뽑기 — 65명 |
 | --- | --- |
-| ![창단 1단계](preview/v5_create.png) | ![창단 2단계](preview/v5_draw.png) |
+| ![창단 1단계](preview/v5b_create.png) | ![창단 2단계](preview/v5b_draw.png) |
 
 | 구단 로비 | 1·2군 선수단 관리 |
 | --- | --- |
-| ![로비](preview/v5_lobby.png) | ![선수단](preview/v5_roster.png) |
+| ![로비](preview/v5b_lobby.png) | ![선수단](preview/v5b_roster.png) |
 
 | 라인업 1~9번 · 선발 투수 | 상대 선택 |
 | --- | --- |
-| ![라인업](preview/v5_lineup.png) | ![상대 선택](preview/v5_select.png) |
+| ![라인업](preview/v5b_lineup.png) | ![상대 선택](preview/v5b_select.png) |
 
 | 9이닝 자동 중계 | 경기 종료 |
 | --- | --- |
-| ![중계](preview/v5_live.png) | ![종료](preview/v5_end.png) |
+| ![중계](preview/v5b_live.png) | ![종료](preview/v5b_end.png) |
 
-| 폰 세로 390×680 — 창단 | 폰 세로 390×680 — 경기 |
+| 폰 세로 390×680 — 창단(꽉 참) | 폰 세로 390×680 — 경기(꽉 참) |
 | --- | --- |
-| ![폰 창단](preview/v5_phone_create.png) | ![폰 경기](preview/v5_phone_live.png) |
+| ![폰 창단](preview/v5b_phone_create.png) | ![폰 경기](preview/v5b_phone_live.png) |
 
 ## v5의 구단 창단 · 선수단
 
@@ -95,10 +96,10 @@ assets/
   portrait_batter_{blue,red}(_v1,_v2).png 320px 타자 카드 6장
   portrait_pitcher_{blue,red}.png         320px 투수 카드 2장
   logos/logo_01~20.png                   192×192 구단 엠블럼 20종 (투명 PNG)
-preview/            # 검수 스크린샷 (v5_create · v5_draw · v5_lobby · v5_roster · v5_lineup ·
-                    #   v5_select · v5_live · v5_bullpen · v5_bench · v5_standings · v5_replay · v5_end
-                    #   v5_phone_create · v5_phone_lobby · v5_phone_roster · v5_phone_lineup ·
-                    #   v5_phone_live · v5_phone_end)
+preview/            # 검수 스크린샷 (v5b_create · v5b_draw · v5b_lobby · v5b_roster · v5b_lineup ·
+                    #   v5b_select · v5b_live · v5b_bullpen · v5b_bench · v5b_standings · v5b_replay · v5b_end
+                    #   v5b_phone_create · v5b_phone_lobby · v5b_phone_roster · v5b_phone_lineup ·
+                    #   v5b_phone_live · v5b_phone_end)
 tools/live_check.py # 390×844 + 390×680 헤드리스 검수 (창단 → 1·2군 → 라인업 → 9이닝 완주)
 HANDOFF.md          # 인수인계 — 버전·구조·규칙·최근 변경
 README.md
@@ -110,11 +111,11 @@ README.md
 PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers \
 LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu \
 python3 tools/live_check.py                     # 로컬
-… python3 tools/live_check.py https://hojin8811-dev.github.io/Dot-baseball/?v=5
+… python3 tools/live_check.py https://hojin8811-dev.github.io/Dot-baseball/?v=5b
 ```
 
 **390×844(기준)** 와 **390×680**(폰 세로 실제 가용 뷰포트) 두 뷰포트에서
-**콘솔 오류 0 · 뷰포트 밖 요소 0 · 문서 넘침 0 · HTTP 4xx/5xx 0 · 깨진 이미지 0 · 한자 0**,
+**화면 꽉 참(#app 폭 = 뷰포트 폭, 양옆 여백 0, 배율 1) · 글씨 크기 하한 · 콘솔 오류 0 · 뷰포트 밖 요소 0 · 문서 넘침 0 · HTTP 4xx/5xx 0 · 깨진 이미지 0 · 한자 0**,
 **엠블럼 20종 로드/선택 → 1군 18야수+10투수 · 2군 37명 = 65명 → 로비 → 1·2군 교환 → 라인업/선발 변경 → 새로고침 유지 → 상대 선택 → 9이닝 완주**,
 **불펜 9명·벤치 9명 실제 교체 · 순위표 11구단 · 카메라 줌 · 리플레이 · 음소거**까지 자동 확인합니다.
 

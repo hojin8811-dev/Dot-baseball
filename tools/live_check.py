@@ -1,6 +1,8 @@
-"""v5 라이브/로컬 검수 — 390×844 세로 기본 + 실제 폰 세로 가용 뷰포트 390×680(주소창·내비바 제외).
+"""v5b 검수 — 폰 화면 껍 채우기(반응형 1:1) + 글씨 가독성.
 
 확인 항목
+  · 화면 껍 참: #app 가로가 뷰포트와 같은지(양옆 검은 여백 0), 세로 100dvh인지, 축소 배율 1(1:1)인지
+  · 글씨 크기:스코어보드·선수카드·중계석·감독버튼·로비·선수단·라인업의 실제 computed font-size 하한
   · 구단 창단 1단계: 구단 이름·약칭·팀 컬러·**엠블럼 20종 로드/선택**, 화면 안(잘림 0)
   · 창단 2단계: 1군 야수 16(8포지션×2) + 추가 야수 2(포지션 직접 선택) + 투수 10 + 2군 37 = **65명**,
     재추첨 1회 동작, 2군 명단 37명 보기
@@ -21,33 +23,88 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8822
-TAG = "v5"
+TAG = "v5b"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
 
+OVERFLOW_JS = """
+  const _app = document.getElementById('app');
+  const _ar = _app.getBoundingClientRect();
+  const _clip = (el, axis) => {
+    let n = el.parentElement;
+    while (n && n !== _app) {
+      const cs = getComputedStyle(n);
+      const ov = axis === 'y' ? cs.overflowY : cs.overflowX;
+      if (ov !== 'visible') return true;
+      n = n.parentElement;
+    }
+    return false;
+  };
+  const _name = el => el.id || (el.tagName + '.' + (typeof el.className === 'string' ? el.className : ''));
+  const _overflow = () => {
+    const bad = [];
+    for (const el of _app.querySelectorAll('*')) {
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      const outX = r.left < _ar.left - 0.6 || r.right > _ar.right + 0.6;
+      const outY = r.top < _ar.top - 0.6 || r.bottom > _ar.bottom + 0.6;
+      if (outX && !_clip(el, 'x')) bad.push(_name(el));
+      else if (outY && !_clip(el, 'y')) bad.push(_name(el));
+    }
+    return bad.slice(0, 8);
+  };
+"""
+
 SCREEN_PROBE = """() => {
+""" + OVERFLOW_JS + """
   const app = document.getElementById('app');
-  const ar = app.getBoundingClientRect();
   const d = document.documentElement;
-  const out = (el) => { const r = el.getBoundingClientRect();
-    return r.width > 0 && (r.right > innerWidth + 0.6 || r.left < -0.6 || r.bottom > innerHeight + 0.6 || r.top < -0.6); };
-  const over = [...document.querySelectorAll('#app *')].filter(out)
-    .map(el => el.id || el.tagName + '.' + (el.className && el.className.baseVal === undefined ? el.className : '')).slice(0, 8);
-  const imgs = [...document.images];
   return {
     scale: parseFloat(app.getAttribute('data-scale')) || 1,
     innerW: innerWidth, innerH: innerHeight,
-    appRect: [Math.round(ar.left), Math.round(ar.top), Math.round(ar.right), Math.round(ar.bottom)],
-    appInside: ar.left >= -0.6 && ar.top >= -0.6 && ar.right <= innerWidth + 0.6 && ar.bottom <= innerHeight + 0.6,
+    appRect: [Math.round(_ar.left), Math.round(_ar.top), Math.round(_ar.right), Math.round(_ar.bottom)],
+    appW: Math.round(_ar.width), gapL: Math.round(_ar.left), gapR: Math.round(innerWidth - _ar.right),
+    appInside: _ar.left >= -0.6 && _ar.top >= -0.6 && _ar.right <= innerWidth + 0.6 && _ar.bottom <= innerHeight + 0.6,
     scrollW: d.scrollWidth, scrollH: d.scrollHeight,
-    overflow: over,
+    overflow: _overflow(),
     screens: [...document.querySelectorAll('.screen')].filter(s => !s.classList.contains('hidden')).map(s => s.id),
-    imgs: imgs.length,
-    broken: imgs.filter(i => !i.complete || i.naturalWidth === 0).map(i => i.getAttribute('src')),
+    imgs: document.images.length,
+    broken: [...document.images].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.getAttribute('src')),
     hanja: (document.body.innerText.match(/[\\u4e00-\\u9fff]/g) || []).length
   };
 }"""
+
+FONT_PROBE = """() => {
+  const fs = sel => {
+    const el = document.querySelector(sel);
+    if (!el) return 0;
+    return Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10;
+  };
+  return {
+    teamName: fs('#awayName'), score: fs('#scoreAway'), inning: fs('#inningTxt'),
+    lineAb: fs('.lsRow.tm .ab'), cardName: fs('#pName2'), statLabel: fs('.sc i'), statVal: fs('.sc b'),
+    booth: fs('.brow .txt'), actionLb: fs('.mbtn .lb'), actionSub: fs('.mbtn .sub'),
+    lobbyMenu: fs('.lcard b'), lobbySub: fs('.lcard span'), rosterName: fs('#rsList .prow3 .nm'),
+    lineupName: fs('.lnRow .nm'), scHead: fs('.scHead h2'), wizName: fs('.cwPreview .nm'),
+    mcName: fs('.mc .nm'), mcOvr: fs('.mc .ovr')
+  };
+}"""
+
+# 가독성 하한(px) — 기준 폰(390px 폭)에서 1:1로 그려지는 실제 크기
+FONT_MIN = {
+  "teamName": 12, "score": 26, "inning": 11, "lineAb": 8.5,
+  "cardName": 12.5, "statLabel": 8.5, "statVal": 11, "booth": 11,
+  "actionLb": 13, "actionSub": 9,
+  "lobbyMenu": 14, "rosterName": 12.5, "lineupName": 12.5,
+  "scHead": 18, "wizName": 15, "mcName": 11,
+}
+
+
+def font_fail(f):
+    """하한 미달만 골린다. 그 화면에 없는 요소(0)는 건너뛴다."""
+    return {k: [f.get(k, 0), v] for k, v in FONT_MIN.items() if 0 < f.get(k, 0) < v}
+
 
 WIZ_PROBE = """() => {
   const cells = [...document.querySelectorAll('.lgCell')];
@@ -69,19 +126,17 @@ WIZ_PROBE = """() => {
 }"""
 
 LIVE_PROBE = """() => {
+""" + OVERFLOW_JS + """
   const d = document.documentElement;
-  const out = (el) => { const r = el.getBoundingClientRect();
-    return r.width > 0 && (r.right > innerWidth + 0.6 || r.left < -0.6 || r.bottom > innerHeight + 0.6 || r.top < -0.6); };
-  const over = [...document.querySelectorAll('#app *')].filter(out)
-    .map(el => el.id || el.tagName + '.' + (el.className && el.className.baseVal === undefined ? el.className : '')).slice(0, 8);
   const box = id => { const r = document.getElementById(id).getBoundingClientRect();
-    return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height),
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width),
              inside: r.top >= -0.6 && r.bottom <= innerHeight + 0.6 && r.left >= -0.6 && r.right <= innerWidth + 0.6 }; };
   const imgs = [...document.images];
   const s = window.__G.state;
   return {
     title: document.title, innerW: innerWidth, innerH: innerHeight,
-    scrollW: d.scrollWidth, scrollH: d.scrollHeight, overflow: over,
+    appW: Math.round(_ar.width), gapL: Math.round(_ar.left), gapR: Math.round(innerWidth - _ar.right),
+    scrollW: d.scrollWidth, scrollH: d.scrollHeight, overflow: _overflow(),
     field: box('fieldWrap'), cards: box('cards'), booth: box('booth'), actions: box('actions'), line: box('line'),
     capC: document.getElementById('capC').textContent,
     capA: document.getElementById('capA').textContent,
@@ -153,9 +208,14 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_create.png"))
     print(f"[main] create screens={scr['screens']} step={wiz['step']} logos={wiz['logoCells']}/{wiz['logoLoaded']} "
           f"swatches={wiz['swatches']} nextInView={wiz['nextInView']} hanja={scr['hanja']} broken={scr['broken']}", flush=True)
+    fnt = await page.evaluate(FONT_PROBE)
+    print(f"[main] create fonts {json.dumps(fnt, ensure_ascii=False)}", flush=True)
     ok["create"] = (scr["screens"] == ["create"] and wiz["logoCells"] == 20 and wiz["logoLoaded"] == 20
                     and wiz["swatches"] >= 8 and wiz["nextInView"] and scr["hanja"] == 0
-                    and scr["appInside"] and not scr["overflow"] and not scr["broken"])
+                    and scr["appInside"] and abs(scr["appW"] - VW) <= 1
+                    and abs(scr["gapL"]) <= 1 and abs(scr["gapR"]) <= 1
+                    and scr["scale"] == 1 and not scr["overflow"] and not scr["broken"]
+                    and fnt["scHead"] >= 18 and fnt["wizName"] >= 15)
 
     await page.click('[data-act="rname"]')
     await page.wait_for_timeout(150)
@@ -177,6 +237,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     cnt = await page.evaluate("() => window.__G.wizard.count")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_draw.png"))
     print(f"[main] draw {json.dumps(dr)} count={cnt}", flush=True)
+    fnt = await page.evaluate(FONT_PROBE)
+    print(f"[main] draw fonts mc={fnt['mcName']} head={fnt['scHead']}", flush=True)
+    ok["drawfont"] = fnt["mcName"] >= 11
     await page.click('[data-act="make"]')
     await page.wait_for_timeout(500)
 
@@ -186,13 +249,16 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_lobby.png"))
     print(f"[main] lobby screens={scr['screens']} club={json.dumps({k: club[k] for k in ('name','abbr','logo','r1b','r1p','r2b','r2p','total','bench','bullpen','starter')}, ensure_ascii=False)}", flush=True)
     print(f"[main] lineup={club['lineup']} names={club['lineupNames']}", flush=True)
+    fnt = await page.evaluate(FONT_PROBE)
+    print(f"[main] lobby fonts menu={fnt['lobbyMenu']} sub={fnt['lobbySub']} head={fnt['scHead']}", flush=True)
     ok["club"] = (club["total"] == 65 and club["r1b"] == 18 and club["r1p"] == 10
                   and club["r2b"] == 20 and club["r2p"] == 17 and len(club["lineup"]) == 9
                   and sorted(club["lineup"]) == sorted(["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"])
                   and club["bench"] == 9 and club["bullpen"] == 9 and bool(club["starter"]))
     ok["draw"] = (dr["n16"] == 16 and dr["n16b"] == 16 and dr["rerollOff"] and dr["nextra"] == 2
                   and dr["npit"] == 10 and dr["nr2"] == 37 and cnt == 65)
-    ok["lobby"] = (scr["screens"] == ["lobby"] and scr["appInside"] and not scr["overflow"] and scr["hanja"] == 0)
+    ok["lobby"] = (scr["screens"] == ["lobby"] and scr["appInside"] and not scr["overflow"] and scr["hanja"] == 0
+                   and fnt["lobbyMenu"] >= 14)
 
     # ── 4. 선수단 관리 (1군↔2군 교환 · 포지션 필터)
     await page.click('[data-act="roster"]')
@@ -218,6 +284,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_roster.png"))
     print(f"[main] roster rows={r['rows']} tabs={r['tabs']} meta={r['meta']} P={rp} C={rc}", flush=True)
     print(f"[main] swap '{out_name}' → {after['lineupNames'][2]} counts=({after['r1b']},{after['r1p']},{after['r2b']},{after['r2p']}) foot='{foot}'", flush=True)
+    fnt = await page.evaluate(FONT_PROBE)
+    print(f"[main] roster fonts name={fnt['rosterName']} head={fnt['scHead']}", flush=True)
+    ok["rosterfont"] = fnt["rosterName"] >= 12.5
     ok["roster"] = (r["rows"] == 28 and rp == 10 and rc == 2
                     and out_name not in after["lineupNames"] and after["lineupNames"][2]
                     and (after["r1b"], after["r1p"], after["r2b"], after["r2p"]) == (18, 10, 20, 17)
@@ -247,6 +316,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_lineup.png"))
     print(f"[main] lineup pick rows={picker} '{picked_name}' → 3번 · move up · starter {arm_before} → {l1['starter']}", flush=True)
     print(f"[main] lineup names {l1['names']}", flush=True)
+    fnt = await page.evaluate(FONT_PROBE)
+    print(f"[main] lineup fonts name={fnt['lineupName']}", flush=True)
+    ok["lineupfont"] = fnt["lineupName"] >= 12.5
     ok["lineup"] = (picker == 18 and l1["names"][2] == picked_name and l1["names"][1] == l0[0]
                     and l1["starter"] != arm_before and l1["starter"] == arm_pick)
     await page.click('[data-act="closeLineup"]')
@@ -340,6 +412,15 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     print(f"[main] page {json.dumps({k: end[k] for k in ('title','scrollW','scrollH','innerW','innerH','overflow','imgs','broken','hanja','scoreSides','logoImgs','capC','capA')}, ensure_ascii=False)} replays={run}", flush=True)
 
     g = end["game"]
+    await page.evaluate("() => __G.closeModal()")
+    fnt = await page.evaluate(FONT_PROBE)
+    print(f"[main] live fonts {json.dumps(fnt, ensure_ascii=False)}", flush=True)
+    ffail = font_fail(fnt)
+    ok["readable"] = not ffail
+    if ffail:
+        print(f"[main] FONT FAIL {json.dumps(ffail)}", flush=True)
+    ok["fill"] = (abs(end["appW"] - VW) <= 1 and abs(end["gapL"]) <= 1 and abs(end["gapR"]) <= 1)
+    print(f"[main] fill appW={end['appW']} gapL={end['gapL']} gapR={end['gapR']} innerW={end['innerW']}", flush=True)
     ok["play"] = (arm_rows == 9 and bench_rows == 9 and a0 != a1 and b0 != b1
                   and sub["p"].endswith("9명") and sub["h"].endswith("9명")
                   and cam["z"] > 1.02 and rp["on"] and "REPLAY" in rp["badge"] and "건너뛰기" in rp["skip"]
@@ -399,10 +480,12 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
 
     ok = (scr["appInside"] and wiz["logoCells"] == 20 and wiz["logoLoaded"] == 20 and wiz["nextInView"]
           and scr["hanja"] == 0 and not scr["overflow"]
+          and abs(scr["appW"] - PHONE_W) <= 1 and abs(scr["gapL"]) <= 1 and abs(scr["gapR"]) <= 1
           and club["total"] == 65 and dr["nr2"] == 37 and scr2["screens"] == ["lobby"] and not scr2["overflow"]
           and rows == 28 and lnrows == 9
           and live["field"]["inside"] and live["cards"]["inside"] and live["booth"]["inside"] and live["actions"]["inside"]
-          and live["field"]["h"] > 340 and not live["overflow"]
+          and live["field"]["h"] > 300 and live["field"]["w"] >= PHONE_W - 14 and not live["overflow"]
+          and abs(live["appW"] - PHONE_W) <= 1
           and end["game"]["over"] and end["game"]["inning"] >= 9 and end["ovInside"]
           and not end["broken"] and not end["overflow"]
           and end["scrollW"] <= PHONE_W and end["scrollH"] <= PHONE_H)
@@ -418,7 +501,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=5"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=5b"
     # 소스에 한자가 없는지 (캔버스/문서 포함)
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
