@@ -1553,6 +1553,7 @@ function viewSize() {
 function fitStage() {
   const v = viewSize();
   const app = document.getElementById('app');
+  app.style.maxWidth = APP_MAX_W + 'px';            // 큰 화면에서는 이 폭으로 중앙 정렬(CSS와 동일 값)
   if (!DVH_OK) app.style.height = v.h + 'px';        // 폰 주소창·내비바 제외한 실제 높이
   app.setAttribute('data-scale', '1');               // 검수 훅 호환(배율 없음)
   return 1;
