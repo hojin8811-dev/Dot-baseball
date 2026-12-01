@@ -1,6 +1,6 @@
 # 인수인계 — 《꼬마베이스볼》 (`Dot-baseball`)
 
-> 기준 **v2 · 2026-12-01 · 라이브 `?v=2` (가로 844×390)**
+> 기준 **v3 · 2026-12-01 · 라이브 `?v=3` (무대 844×390 · 실제 뷰포트에 맞춰 비율 유지 자동 축소)**
 > 저장소 `https://github.com/hojin8811-dev/Dot-baseball` · 브랜치 `main` = GitHub Pages 루트.
 > 이 문서는 "바로 이어서 개발"용 요약본이다. **작업을 시작하기 전에 이 파일부터 읽고**, 작업을 마치면 아래 §7 규칙대로 이 파일을 갱신한다.
 
@@ -11,17 +11,28 @@
 | 항목 | 내용 |
 | --- | --- |
 | 무엇 | **가로형 모바일 픽셀 야구 웹게임.** 야간 프로 잔디구장에서 원형 토큰으로 선수를 그리고, **감독 모드 자동 중계**로 9이닝을 진행하며 투수 교체·대타·작전·수비 시프트를 지시한다. |
-| 현재 버전 | **v2** — 10구단 프로리그 · 9이닝(연장 12회·끝내기) · 감독 개입 4종 · 이닝 스코어 · 리그 순위표 |
-| 라이브 | `https://hojin8811-dev.github.io/Dot-baseball/?v=2` |
-| 화면 | **844×390 가로** 고정 기준 (`#app` max-width 844 / max-height 390). 세로로 열면 "가로로 돌려 주세요" 안내. |
+| 현재 버전 | **v3** — 10구단 프로리그 · 9이닝(연장 12회·끝내기) · 감독 개입 4종 · 이닝 스코어 · 리그 순위표 + **폰 가로 자동 맞춤** |
+| 라이브 | `https://hojin8811-dev.github.io/Dot-baseball/?v=3` |
+| 화면 | **무대 844×390 가로 고정**(`#app`)을 **실제 가용 뷰포트**(`visualViewport`/`innerWidth·innerHeight`, 폰 가로 주소창·내비바 제외 ≈ `780×260`)에 `배율 = min(vw/844, vh/390)`로 비율 유지 축소해 중앙 정렬. 큰 화면은 1배. 세로로 열면 "가로로 돌려 주세요" 안내. |
 | 기술 | **정적 HTML 하나 + `assets/` PNG.** 빌드 도구·프레임워크·번들러·외부 CDN 없음. Canvas 2D 60fps |
 | 배포 | `main` push → GitHub Pages(Source: `main` / `/ (root)`) 자동 반영. CI·워크플로 없음 |
-| 검수 | `LD_LIBRARY_PATH=/workspace/.libs python3 tools/live_check.py [URL]` — 844×390에서 콘솔 오류 0 · 가로/세로 넘침 0 · 404 0 · 9이닝 완주 · 모달/순위 확인 |
+| 검수 | `LD_LIBRARY_PATH=/workspace/.libs python3 tools/live_check.py [URL]` — **844×390 + 폰 가로 780×260** 두 뷰포트에서 콘솔 오류 0 · 뷰포트 밖 요소 0 · 문서 넘침 0 · 404 0 · 플레이 볼 클릭 → 9이닝 완주 · 모달/순위 확인 |
 | 이전 | v1(390×844 세로, 1이닝 시범)은 git 히스토리에 있다. v2가 정식 본편이며 v1 화면은 없다. |
 
 ---
 
 ## 2. v2에 들어 있는 것
+
+### 2-0. 폰 가로 자동 맞춤 (v3)
+- 무대(`#app`)는 **844×390 고정**. 부팅 · `resize` · `orientationchange` · `visualViewport` resize마다
+  `fitStage()`가 `배율 = min(vw/844, vh/390)`(최대 1, 소수 3자리)을 계산해
+  `transform: translate(-50%,-50%) scale(배율)`과 `left/top`(visualViewport offset 포함)으로 **중앙 배치**한다.
+- 실제 폰 가로 브라우저(주소창 + 하단 내비게이션 바 제외 ≈ **780×260**)에서 배율 **0.666** —
+  구단 카드 10장 · 매치업 · `플레이 볼` · 경기 HUD/감독 버튼 · 모달이 **전부 화면 안**에 들어온다.
+- `resize()`는 캔버스를 `배율`로 나눈 무대 좌표로 잡고, 비트맵은 **`기기 DPR × 배율`**(최대 3)로 다시 잡아
+  표시 픽셀과 1:1. DOM 버튼·모달 클릭은 CSS transform 위에서도 그대로 동작(Playwright 780×260 클릭 검증).
+- 세로 안내(`#rotate`)는 `#app` 밖(형제 요소)으로 옮겨 **화면 전체**를 덮는다(스케일 영향 없음).
+- 구단 카드 전적(`58-42`)은 `white-space:nowrap`으로 항상 한 줄.
 
 ### 2-1. 10구단 리그
 - 10개 오리지널 구단(`TEAM_DEFS`): 서울 백랑 · 부산 해일 · 인천 파도 · 대구 불새 · 광주 질풍 · 대전 유성 · 수원 화성 · 창원 솔숲 · 고척 학 · 청주 직지. 구단별 약칭(SEO·BUS·INC·DAE·GWA·DJN·SUW·CHW·GOC·CHE)·한자 인장·팀 컬러.
@@ -63,8 +74,9 @@ Dot-baseball/
     portrait_batter_blue.png  portrait_batter_blue_v1.png  portrait_batter_blue_v2.png
     portrait_batter_red.png   portrait_batter_red_v1.png   portrait_batter_red_v2.png
     portrait_pitcher_blue.png portrait_pitcher_red.png                       (320px)
-  preview/                 # v2 검수 스크린샷 (v2_select · v2_live · v2_bullpen · v2_bench · v2_standings · v2_end)
-  tools/live_check.py      # 844×390 헤드리스 검수 (Playwright)
+  preview/                 # v3 검수 스크린샷 (v3_select · v3_live · v3_bullpen · v3_bench · v3_standings · v3_end
+                           #   v3_phone_select · v3_phone_live · v3_phone_end = 폰 가로 780×260)
+  tools/live_check.py      # 844×390 + 폰 가로 780×260 헤드리스 검수 (Playwright)
   README.md  HANDOFF.md  .nojekyll
 ```
 
@@ -74,7 +86,7 @@ Dot-baseball/
 
 | 구획 | 내용 |
 | --- | --- |
-| CSS | `#app` 844×390 · 스코어보드 · 이닝 스코어 · 선수 카드 · 자막 · 감독 버튼/지시 팝업 · 모달(불펜/벤치/순위) · 구단 선택 · 종료 오버레이 · 세로 안내 |
+| CSS | `#app` 844×390 **고정 무대 + 자동 스케일** · 스코어보드 · 이닝 스코어 · 선수 카드 · 자막 · 감독 버튼/지시 팝업 · 모달(불펜/벤치/순위) · 구단 선택 · 종료 오버레이 · 세로 안내 |
 | 0~1 | 유틸·색(`shade`·`mix`·`hexA`) · `TEAM_DEFS` · 이름 풀 · 로스터 생성(`mkBatter`·`mkPitcher`) · `PITCHES` |
 | 2 | `SPR_FILES` + `loadSprites()` — **여기 배열에 넣은 파일만 로드** · `faceOf`/`portraitOf` |
 | 3~4 | 무대 좌표 `GEO`·`SLOTS` · 배경 캐시(하늘·관중석·잔디·흙·펜스·마운드) |
@@ -85,7 +97,8 @@ Dot-baseball/
 | 20~23 | 리그 순위 · 투수교체/대타 · 모달/지시 메뉴 · 상대 감독 AI |
 | 24 | 업데이트 루프(`update` — 자동 투구·AI·모달 대기) |
 | 25~26 | 경기 준비/구단 선택(`setupMatch`·`startGame`·`showSelect`) · 입력 리스너 |
-| 27~28 | 검수 훅 `window.__G` · 부팅 |
+| 27~28 | 검수 훅 `window.__G` · 부팅(`fitStage` → `resize` → 리스너) |
+| 29 | 스테이지 자동 스케일 `STAGE_W/H` · `viewSize` · `fitStage` |
 
 검수 훅: `window.__G`(state·phase·teams·dbg) `pitch()` `start(mine,rival)` `pause/rate/auto` `sim(sec)` `bullpen/bench` `pickArm/pickBat` `standings()` `closeModal()` `hold/release`. **지우지 않는다.**
 
@@ -96,6 +109,13 @@ Dot-baseball/
 ---
 
 ## 4. 최근 변경 내역
+
+### v3 — 2026-12-01 · 폰 가로(주소창·내비바) 대응 자동 스케일 (라이브 `?v=3`)
+- **증상**: 배호진 님의 안드로이드 폰 가로 브라우저에서 구단 선택 화면이 아래로 잘려 `플레이 볼`이 보이지 않음(스크린샷 `attachments/2026-12-01/1000014335-…jpg`). 구단 카드 전적도 `58-` / `42`로 줄바꿈.
+- **원인**: `#app`이 `width:100%; height:100dvh; max-height:390px`라 실제 가용 높이(≈260px)·너비(≈780px)만큼 줄어들었고, 내부는 390×844 기준 고정 크기라 세로로 넘치고 카드 그리드 min-content가 가로로 넘쳤다.
+- **수정**: `#app`을 **844×390 고정 무대 + `transform: scale()`**로 바꾸고 `fitStage()`가 `min(vw/844, vh/390)`(최대 1)로 축소·중앙 정렬. `resize`·`orientationchange`·`visualViewport resize/scroll`에서 재계산. 캔버스 해상도는 `기기 DPR × 배율`. `#rotate`는 `#app` 밖으로 이동. `.tcard .rec`에 `white-space:nowrap`.
+- **`tools/live_check.py` 재작성**: 780×260(폰 가로)과 844×390 두 뷰포트를 모두 검사 — 앱이 뷰포트 안인지, `플레이 볼`이 보이고 클릭되는지, 카드 전적이 한 줄인지, 뷰포트 밖 요소 0, 문서 넘침 0, 그리고 780×260에서 **9이닝 완주 + 종료 오버레이**까지. 스크린샷 `preview/v3_*.png` + `preview/v3_phone_select·v3_phone_live·v3_phone_end.png`.
+- `README.md`·`HANDOFF.md` v3 갱신.
 
 ### v2 — 2026-12-01 · 10구단 프로리그 · 9이닝 자동 중계 (라이브 `?v=2`)
 - **가로 본편 이관**: `preview/v2_draft.html`(승인 시안)의 야간 구장·원형 토큰·우측 HUD를 `index.html`로 옮기고, `#app`을 **844×390**으로 바꿨다. 세로에서 열면 회전 안내.
@@ -118,7 +138,7 @@ Dot-baseball/
 ## 5. 개발 규칙 (이 저장소)
 
 1. **정적 HTML 유지** — 프레임워크·번들러·외부 CDN·폰트 링크를 넣지 않는다. `index.html` 하나와 `assets/`만으로 동작해야 한다.
-2. **기준 해상도 844×390 가로** — `#app`의 `max-width:844px; max-height:390px`와 `100dvh` 구조를 깨지 않는다. 새 UI는 가로/세로 스크롤이 0이어야 한다.
+2. **무대 844×390 고정 + 자동 스케일** — `#app`은 `width:844px;height:390px` 고정이고 `fitStage()`가 배율을 넣는다(이 구조를 깨지 않는다). 새 UI는 무대 안에서 가로/세로 스크롤 0이어야 하고, 뷰포트 밖으로 나가면 안 된다. 검수는 844×390과 **780×260** 둘 다.
 3. **새 이미지는 `assets/`에 넣고 `SPR_FILES`에도 등록**해야 로드된다. 안 쓰는 파일은 넣지 않는다. 얼굴 칩은 192px, 카드 초상화는 320px 규격.
 4. **표기** — 화면 문구는 한국어. 버전 표기는 `vN`(`?v=N` 쿼리와 같은 번호). 시안/프로토타입 같은 임시 표현은 라이브 빌드에 남기지 않는다.
 5. **오리지널만** — 실존 구단·선수·엠블럼을 쓰지 않는다. 선수 이름은 고정 시드 생성기를 쓴다(새로고침해도 동일).
@@ -127,7 +147,7 @@ Dot-baseball/
 
 ---
 
-## 6. 다음 후보 (v3)
+## 6. 다음 후보 (v4)
 
 - **시즌 저장**: 순위·전적·최근 5경기를 localStorage에 저장(현재는 메모리만). 여러 경기 연속 진행·시즌 표.
 - 선수 수집·성장(카드 등급·선수별 일러스트) — 꼬마일레븐식

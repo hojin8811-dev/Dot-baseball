@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v2</title>
+<title>꼬마베이스볼 · v3</title>
 <style>
   :root{
     --gold:#d9b45e; --gold-lt:#f4dfa2; --gold-dk:#8a6423;
@@ -15,8 +15,12 @@
     font-family:var(--sans);color:#f3e9d4;user-select:none;-webkit-user-select:none}
   body{display:flex;align-items:center;justify-content:center}
   @media (max-aspect-ratio: 6/5){ body{align-items:stretch} }
-  #app{position:relative;width:100%;max-width:844px;height:100dvh;max-height:390px;margin:0 auto;
-    display:flex;overflow:hidden;background:#05070c}
+  /* 게임 스테이지 — 844×390 고정. 실제 가용 뷰포트(폰 가로: 주소창·내비바 제외 = 100vw×100dvh)에
+     맞춰 JS(fitStage)가 비율 유지 축소 배율을 넣는다. */
+  #app{position:fixed;left:0;top:0;width:844px;height:390px;margin:0;
+    display:flex;overflow:hidden;background:#05070c;
+    transform-origin:50% 50%;transform:translate(-50%,-50%) scale(1);
+    will-change:transform;backface-visibility:hidden}
 
   /* ── 좌: 나이트 구장 ── */
   #fieldWrap{position:relative;flex:0 0 58%;height:100%;overflow:hidden;background:#08121a}
@@ -284,7 +288,8 @@
   .tcard .tx{min-width:0;display:flex;flex-direction:column;gap:1px}
   .tcard .nm{display:block;font-size:11.5px;font-weight:800;color:#f3e3bb;white-space:nowrap;line-height:1.15}
   .tcard .ab{display:block;font-size:7.2px;color:#9a8a6c;letter-spacing:.10em;font-weight:800}
-  .tcard .rec{margin-left:auto;font-size:8.5px;color:#bda87c;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .tcard .rec{margin-left:auto;flex:0 0 auto;font-size:8.5px;color:#bda87c;font-variant-numeric:tabular-nums;
+    letter-spacing:-.02em;white-space:nowrap}
   /* 선택 매치업 */
   .vsRow{display:flex;align-items:stretch;gap:8px}
   .vsTeam{flex:1 1 0;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;
@@ -483,17 +488,17 @@
       </div>
     </div>
   </div>
-
-  <div id="rotate"><div class="box">
-    <span class="ic"></span>
-    <h2>가로로 돌려 주세요</h2>
-    <p>이 게임은 가로 화면(844×390) 기준입니다.<br>휴대폰을 옆으로 눕히면 경기가 보입니다.</p>
-    <button id="btnRotate">그대로 보기</button>
-  </div></div>
 </div>
+
+<div id="rotate"><div class="box">
+  <span class="ic"></span>
+  <h2>가로로 돌려 주세요</h2>
+  <p>이 게임은 가로 화면 기준입니다.<br>휴대폰을 옆으로 눕히면 경기가 보입니다.</p>
+  <button id="btnRotate">그대로 보기</button>
+</div></div>
 <script>
 /* ══════════════════════════════════════════════════════════════
-   꼬마베이스볼 · v2 — 10구단 프로리그 · 9이닝 감독 모드 자동 중계
+   꼬마베이스볼 · v3 — 10구단 프로리그 · 9이닝 감독 모드 자동 중계
    Canvas 2D, 60fps, 외부 라이브러리 없음 (정적 HTML + assets PNG)
    ══════════════════════════════════════════════════════════════ */
 "use strict";
@@ -1078,10 +1083,42 @@ function buildBg() {
   bgCache = c;
 }
 
+/* ── 29. 스테이지 자동 스케일 (폰 가로 주소창·내비게이션 바 대응) ── */
+const STAGE_W = 844, STAGE_H = 390;
+let STAGE_S = 1;
+
+function viewSize() {
+  const vv = window.visualViewport;
+  const w = Math.round((vv && vv.width) || window.innerWidth || STAGE_W);
+  const h = Math.round((vv && vv.height) || window.innerHeight || STAGE_H);
+  return { w: Math.max(1, w), h: Math.max(1, h),
+           ox: vv ? (vv.offsetLeft || 0) : 0, oy: vv ? (vv.offsetTop || 0) : 0 };
+}
+
+function fitStage() {
+  const v = viewSize();
+  let s = Math.min(v.w / STAGE_W, v.h / STAGE_H);   // 비율 유지 — 절대 잘리지 않게
+  if (!isFinite(s) || s <= 0) s = 1;
+  s = Math.min(1, s);                                // 데스크톱·여유 해상도에서는 1배(중앙 정렬)
+  s = Math.max(0.2, Math.floor(s * 1000) / 1000);    // 소수 3자리
+  STAGE_S = s;
+  const app = document.getElementById('app');
+  app.style.left = (v.ox + v.w / 2) + 'px';
+  app.style.top = (v.oy + v.h / 2) + 'px';
+  app.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  app.setAttribute('data-scale', String(s));
+  return s;
+}
+
+let lastW = 0, lastH = 0, lastD = 0;
 function resize() {
   const r = cv.getBoundingClientRect();
-  W = Math.max(280, Math.round(r.width)); H = Math.max(220, Math.round(r.height));
-  DPR = Math.min(2, window.devicePixelRatio || 1);
+  const s = STAGE_S || 1;
+  W = Math.max(280, Math.round(r.width / s)); H = Math.max(220, Math.round(r.height / s));
+  // 표시 픽셀 밀도 = 기기 DPR × 스테이지 축소 배율 (축소해도 화면 픽셀에 1:1)
+  DPR = Math.min(3, Math.max(1, Math.round((window.devicePixelRatio || 1) * s * 100) / 100));
+  if (W === lastW && H === lastH && DPR === lastD) return;
+  lastW = W; lastH = H; lastD = DPR;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   buildBg();
@@ -3029,8 +3066,15 @@ window.__G = {
 
 /* ── 28. 부팅 ─────────────────────────────────────────── */
 initPlayers();
+fitStage();
 resize();
-window.addEventListener('resize', () => { resize(); updateHud(); });
+function onViewChange() { fitStage(); resize(); updateHud(); }
+window.addEventListener('resize', onViewChange);
+window.addEventListener('orientationchange', () => { setTimeout(onViewChange, 150); setTimeout(onViewChange, 600); });
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', onViewChange);
+  window.visualViewport.addEventListener('scroll', () => { fitStage(); });
+}
 document.fonts && document.fonts.ready.then(() => { buildBg(); });
 setupMatch('seo', 'bus', false);
 renderTeamGrid();
