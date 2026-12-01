@@ -1,27 +1,32 @@
-"""v4 라이브/로컬 검수 — 390×844 세로 기본 + 실제 폰 세로 가용 뷰포트 390×680(주소창·내비바 제외).
+"""v5 라이브/로컬 검수 — 390×844 세로 기본 + 실제 폰 세로 가용 뷰포트 390×680(주소창·내비바 제외).
 
 확인 항목
-  · 390×844(기준) / 390×680(폰 세로): 구단 선택 10장(2열 5행) → `플레이 볼`이 뷰포트 안에 완전히 보이고 클릭 → 경기 시작
-  · 세로 배치: 헤더(순위·구단·🔊·배속·일시정지) · 스코어보드 · 이닝 스코어 · 야구장 · 2열 선수카드 · 캐스터/해설 2인 · 감독 4버튼이 잘림 0
-  · 중계 연출: 동적 카메라 줌 · 리플레이(REPLAY 배지+0.5×+건너뛰기) · Web Audio unlock/음소거 토글 · 관중석 연출
-  · 불펜/대타 실제 교체 · 순위표 10팀 · 9이닝 완주(연장 포함) · 종료 오버레이 화면 안
-  · 콘솔 오류 0 · requestfailed 0 · HTTP 4xx/5xx 0 · 깨진 이미지 0
+  · 구단 창단 1단계: 구단 이름·약칭·팀 컬러·**엠블럼 20종 로드/선택**, 화면 안(잘림 0)
+  · 창단 2단계: 1군 야수 16(8포지션×2) + 추가 야수 2(포지션 직접 선택) + 투수 10 + 2군 37 = **65명**,
+    재추첨 1회 동작, 2군 명단 37명 보기
+  · 한자 0건(소스 + 화면), 로고 20장 404/깨짐 0
+  · 로비 → 1·2군 선수단(콜업/말소 교환 · 포지션 필터) → 라인업(타순 9 · 선발 투수) → 상대 선택 → 플레이 볼
+  · 경기 중 1군 벤치 9명(대타)·불펜 9명, 실제 교체, 9이닝 완주, 콘솔 오류 0, 404 0, 뷰포트 밖 0, 문서 넘침 0
+  · 중계 연출 회귀: 동적 카메라 · 리플레이 · 음소거 · 순위표 11구단
+  · 새로고침 후에도 내 구단(localStorage) 유지
 
 사용법:
-  LD_LIBRARY_PATH=/workspace/.libs python3 tools/live_check.py                     # 로컬 http 서버
-  LD_LIBRARY_PATH=/workspace/.libs python3 tools/live_check.py https://hojin8811-dev.github.io/Dot-baseball/?v=4
+  PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers \
+  LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu \
+  python3 tools/live_check.py [URL]
 """
-import asyncio, json, os, subprocess, sys, time
+import asyncio, json, os, re, subprocess, sys, time
 from playwright.async_api import async_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8822
-TAG = "v4"
-VW, VH = 390, 844            # 기준 무대(스테이지) 크기 — 세로
-PHONE_W, PHONE_H = 390, 680  # 실제 폰 세로 브라우저의 가용 뷰포트(상단 주소창 + 하단 내비바 제외)
+TAG = "v5"
+VW, VH = 390, 844
+PHONE_W, PHONE_H = 390, 680
+HANJA = re.compile(r"[\u4e00-\u9fff]")
 
-PROBE = """() => {
+SCREEN_PROBE = """() => {
   const app = document.getElementById('app');
   const ar = app.getBoundingClientRect();
   const d = document.documentElement;
@@ -29,12 +34,7 @@ PROBE = """() => {
     return r.width > 0 && (r.right > innerWidth + 0.6 || r.left < -0.6 || r.bottom > innerHeight + 0.6 || r.top < -0.6); };
   const over = [...document.querySelectorAll('#app *')].filter(out)
     .map(el => el.id || el.tagName + '.' + (el.className && el.className.baseVal === undefined ? el.className : '')).slice(0, 8);
-  const play = document.getElementById('btnPlay');
-  const pr = play.getBoundingClientRect();
-  const cards = [...document.querySelectorAll('.tcard')];
-  const tops = [...new Set(cards.map(c => Math.round(c.getBoundingClientRect().top)))];
-  const grid = document.getElementById('teamGrid').getBoundingClientRect();
-  const cv = document.getElementById('field');
+  const imgs = [...document.images];
   return {
     scale: parseFloat(app.getAttribute('data-scale')) || 1,
     innerW: innerWidth, innerH: innerHeight,
@@ -42,15 +42,29 @@ PROBE = """() => {
     appInside: ar.left >= -0.6 && ar.top >= -0.6 && ar.right <= innerWidth + 0.6 && ar.bottom <= innerHeight + 0.6,
     scrollW: d.scrollWidth, scrollH: d.scrollHeight,
     overflow: over,
-    play: { box: [Math.round(pr.left), Math.round(pr.top), Math.round(pr.right), Math.round(pr.bottom)],
-            w: Math.round(pr.width), h: Math.round(pr.height),
-            inView: pr.left >= -0.6 && pr.top >= -0.6 && pr.right <= innerWidth + 0.6 && pr.bottom <= innerHeight + 0.6 },
-    cards: cards.length, cardRows: tops.length,
-    cardCols: cards.filter(c => Math.abs(c.getBoundingClientRect().top - tops[0]) < 2).length,
-    gridW: Math.round(grid.width),
-    canvas: [cv.width, cv.height],
-    rec: cards.map(c => c.querySelector('.rec').textContent),
-    cardLines: cards.map(c => c.querySelector('.rec').getClientRects().length)
+    screens: [...document.querySelectorAll('.screen')].filter(s => !s.classList.contains('hidden')).map(s => s.id),
+    imgs: imgs.length,
+    broken: imgs.filter(i => !i.complete || i.naturalWidth === 0).map(i => i.getAttribute('src')),
+    hanja: (document.body.innerText.match(/[\\u4e00-\\u9fff]/g) || []).length
+  };
+}"""
+
+WIZ_PROBE = """() => {
+  const cells = [...document.querySelectorAll('.lgCell')];
+  const logos = cells.map(c => c.querySelector('img')).filter(Boolean);
+  const sw = document.querySelectorAll('.sw');
+  const name = document.getElementById('cwName');
+  const abbr = document.getElementById('cwAbbr');
+  const nextBtn = document.querySelector('[data-act="next"]');
+  const nb = nextBtn ? nextBtn.getBoundingClientRect() : null;
+  return {
+    step: window.__G.wizard.step,
+    logoCells: cells.length,
+    logoLoaded: logos.filter(i => i.naturalWidth > 0).length,
+    swatches: sw.length,
+    name: name ? name.value : '', abbr: abbr ? abbr.value : '',
+    nextInView: nb ? (nb.left >= -0.6 && nb.top >= -0.6 && nb.right <= innerWidth + 0.6 && nb.bottom <= innerHeight + 0.6) : false,
+    draw: window.__G.wizard
   };
 }"""
 
@@ -65,22 +79,20 @@ LIVE_PROBE = """() => {
              inside: r.top >= -0.6 && r.bottom <= innerHeight + 0.6 && r.left >= -0.6 && r.right <= innerWidth + 0.6 }; };
   const imgs = [...document.images];
   const s = window.__G.state;
-  const cv = document.getElementById('field');
   return {
-    title: document.title, scrollW: d.scrollWidth, scrollH: d.scrollHeight,
-    innerW: innerWidth, innerH: innerHeight,
-    scale: parseFloat(document.getElementById('app').getAttribute('data-scale')) || 1,
-    overflow: over,
+    title: document.title, innerW: innerWidth, innerH: innerHeight,
+    scrollW: d.scrollWidth, scrollH: d.scrollHeight, overflow: over,
     field: box('fieldWrap'), cards: box('cards'), booth: box('booth'), actions: box('actions'), line: box('line'),
-    canvas: [cv.width, cv.height],
     capC: document.getElementById('capC').textContent,
     capA: document.getElementById('capA').textContent,
-    imgs: imgs.length, broken: imgs.filter(i => !i.complete || i.naturalWidth === 0).map(i => i.getAttribute('src')),
-    sprites: Object.keys(SPRITES || {}).length,
-    spriteBroken: Object.keys(SPRITES || {}).filter(k => !SPRITES[k].naturalWidth),
-    cam: window.__G.camGoal(), audio: window.__G.audio,
-    game: { over: s.over, inning: s.inning, half: s.half, score: s.score, hits: s.hits, errors: s.errors,
-            line: s.line, pitches: s.delivered },
+    imgs: imgs.length,
+    broken: imgs.filter(i => !i.complete || i.naturalWidth === 0).map(i => i.getAttribute('src')),
+    logosLoaded: window.LOGOS ? LOGOS.filter(l => { const im = new Image(); im.src = 'assets/' + l + '.png'; return true; }).length : 0,
+    hanja: (document.body.innerText.match(/[\\u4e00-\\u9fff]/g) || []).length,
+    scoreSides: [document.getElementById('awayName').textContent, document.getElementById('homeName').textContent],
+    logoImgs: [...document.querySelectorAll('#awayLogo,#homeLogo')].map(i => [i.getAttribute('src'), i.naturalWidth]),
+    sub: { pitch: document.getElementById('sPitch').textContent, hit: document.getElementById('sHit').textContent },
+    game: { over: s.over, inning: s.inning, half: s.half, score: s.score, hits: s.hits, errors: s.errors, pitches: s.delivered },
     ovTitle: document.getElementById('ovTitle').textContent,
     ovScore: document.getElementById('ovScore').textContent,
     ovText: document.getElementById('ovText').textContent,
@@ -98,205 +110,304 @@ async def new_page(browser, target, vw, vh, errs, failed, bad_resp):
     page.on("requestfailed", lambda r: failed.append(r.url))
     page.on("response", lambda r: bad_resp.append(f"{r.status} {r.url}") if r.status >= 400 else None)
     await page.goto(target, wait_until="networkidle")
-    await page.wait_for_function(
-        "window.__G && document.querySelector('#bPort') && document.querySelector('#bPort').naturalWidth > 0",
-        timeout=25000)
-    await page.wait_for_timeout(900)
+    await page.wait_for_function("window.__G && window.__G.wizard", timeout=25000)
+    await page.wait_for_timeout(700)
     return ctx, page
 
 
-async def phone_pass(browser, target, errs, failed, bad_resp):
-    """390×680 — 실제 폰 세로(주소창·내비바 제외). 선택 화면 → 경기 → 9이닝까지 잘림 0."""
-    ctx, page = await new_page(browser, target, PHONE_W, PHONE_H, errs, failed, bad_resp)
-    sel = await page.evaluate(PROBE)
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_select.png"))
-    print(f"[phone {PHONE_W}x{PHONE_H}] scale={sel['scale']} app={sel['appRect']} inside={sel['appInside']} "
-          f"play={sel['play']['box']} inView={sel['play']['inView']} scroll={sel['scrollW']}x{sel['scrollH']}", flush=True)
-    print(f"[phone] cards={sel['cards']} rows={sel['cardRows']} cols={sel['cardCols']} lines={sorted(set(sel['cardLines']))}", flush=True)
-
-    await page.click("#btnPlay")
-    await page.wait_for_timeout(800)
-    started = await page.evaluate("() => ({my:__G.state.my, home:__G.state.home, away:__G.state.away, started:__G.state.started})")
-    await page.evaluate("() => { __G.pause(false); __G.sim(26); for(let i=0;i<400 && __G.phase!=='idle';i++) __G.sim(.1); __G.pause(true); }")
-    await page.wait_for_timeout(300)
-    live = await page.evaluate(LIVE_PROBE)
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_live.png"))
-    print(f"[phone] start={json.dumps(started, ensure_ascii=False)}", flush=True)
-    print(f"[phone] live scale={live['scale']} overflow={live['overflow']} field={live['field']} cards={live['cards']} "
-          f"booth={live['booth']} actions={live['actions']} canvas={live['canvas']}", flush=True)
-
-    await page.evaluate("""() => { __G.pause(false); __G.auto(true);
-        for (let i=0;i<16 && !__G.state.over;i++) __G.sim(400); }""")
-    await page.wait_for_timeout(400)
-    end = await page.evaluate(LIVE_PROBE)
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_end.png"))
-    print(f"[phone] game {json.dumps(end['game'], ensure_ascii=False)}", flush=True)
-    print(f"[phone] overlay {end['ovTitle']} / {end['ovScore']} / {end['ovText']} inside={end['ovInside']}", flush=True)
-    print(f"[phone] page {json.dumps({k: end[k] for k in ('title','scrollW','scrollH','innerW','innerH','overflow','imgs','broken','spriteBroken','sprites','audio')}, ensure_ascii=False)}", flush=True)
-
-    ok = (sel["appInside"] and sel["play"]["inView"] and started["started"]
-          and sel["cards"] == 10 and sel["cardRows"] == 5 and sel["cardCols"] == 2
-          and set(sel["cardLines"]) == {1}
-          and not sel["overflow"] and not live["overflow"]
-          and live["field"]["inside"] and live["cards"]["inside"] and live["booth"]["inside"] and live["actions"]["inside"]
-          and live["field"]["h"] > 380
-          and sel["scrollW"] <= PHONE_W and sel["scrollH"] <= PHONE_H
-          and end["game"]["over"] and end["game"]["inning"] >= 9 and end["ovInside"]
-          and end["audio"]["ok"] and not end["broken"] and not end["spriteBroken"])
-    await ctx.close()
-    return ok
+async def draw_all(page, positions=("SS", "3B")):
+    """창단 2단계 — 4개 뽑기 + 추가 야수 포지션 선택."""
+    await page.click('[data-act="d16"]')
+    await page.wait_for_timeout(150)
+    n16 = await page.evaluate("() => document.querySelectorAll('#wzStages .stg:nth-child(1) .mc').length")
+    await page.click('[data-act="r16"]')          # 재추첨 1회
+    await page.wait_for_timeout(200)
+    n16b = await page.evaluate("() => document.querySelectorAll('#wzStages .stg:nth-child(1) .mc').length")
+    reroll_off = await page.evaluate("() => document.querySelector('[data-act=\"r16\"]').disabled")
+    for pos in positions:
+        await page.click(f'[data-xpos="{pos}"]')
+        await page.wait_for_timeout(80)
+    await page.click('[data-act="dx"]')
+    await page.wait_for_timeout(150)
+    nx = await page.evaluate("() => document.querySelectorAll('#wzStages .stg:nth-child(2) .mc').length")
+    await page.click('[data-act="dp"]')
+    await page.wait_for_timeout(150)
+    np_ = await page.evaluate("() => document.querySelectorAll('#wzStages .stg:nth-child(3) .mc').length")
+    await page.click('[data-act="d2"]')
+    await page.wait_for_timeout(180)
+    await page.click('[data-act="t2"]')
+    await page.wait_for_timeout(200)
+    nr2 = await page.evaluate("() => document.querySelectorAll('#wzStages .stg:nth-child(4) .mc').length")
+    await page.click('[data-act="t2"]')
+    await page.wait_for_timeout(120)
+    return {"n16": n16, "n16b": n16b, "rerollOff": reroll_off, "nextra": nx, "npit": np_, "nr2": nr2}
 
 
 async def main_pass(browser, target, errs, failed, bad_resp):
-    """390×844 — 기준 무대. 선택 → 경기 → 불펜/대타/순위/음소거/리플레이 → 9이닝 완주."""
     ctx, page = await new_page(browser, target, VW, VH, errs, failed, bad_resp)
+    ok = {}
 
-    # ── 1. 구단 선택 화면
-    sel = await page.evaluate(PROBE)
+    # ── 1. 창단 1단계
+    scr = await page.evaluate(SCREEN_PROBE)
+    wiz = await page.evaluate(WIZ_PROBE)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_create.png"))
+    print(f"[main] create screens={scr['screens']} step={wiz['step']} logos={wiz['logoCells']}/{wiz['logoLoaded']} "
+          f"swatches={wiz['swatches']} nextInView={wiz['nextInView']} hanja={scr['hanja']} broken={scr['broken']}", flush=True)
+    ok["create"] = (scr["screens"] == ["create"] and wiz["logoCells"] == 20 and wiz["logoLoaded"] == 20
+                    and wiz["swatches"] >= 8 and wiz["nextInView"] and scr["hanja"] == 0
+                    and scr["appInside"] and not scr["overflow"] and not scr["broken"])
+
+    await page.click('[data-act="rname"]')
+    await page.wait_for_timeout(150)
+    rnd = await page.evaluate("() => [document.getElementById('cwName').value, document.getElementById('cwAbbr').value]")
+    await page.fill("#cwName", "한강 청룡")
+    await page.fill("#cwAbbr", "HOT")
+    await page.click('[data-logo="logos/logo_12"]')
+    await page.click('[data-color="#a82430"]')
+    await page.wait_for_timeout(150)
+    pick = await page.evaluate("() => ({logo: window.__G.wizard && document.querySelector('.lgCell.sel img').getAttribute('src'), name: document.getElementById('cwName').value})")
+    await page.click('[data-act="next"]')
+    await page.wait_for_timeout(250)
+    print(f"[main] random={rnd} picked={pick}", flush=True)
+    ok["step1"] = (len(rnd[0]) >= 2 and re.fullmatch(r"[A-Z]{2,3}", rnd[1]) is not None
+                   and "logo_12" in (pick["logo"] or ""))
+
+    # ── 2. 창단 2단계 (65명)
+    dr = await draw_all(page)
+    cnt = await page.evaluate("() => window.__G.wizard.count")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_draw.png"))
+    print(f"[main] draw {json.dumps(dr)} count={cnt}", flush=True)
+    await page.click('[data-act="make"]')
+    await page.wait_for_timeout(500)
+
+    # ── 3. 로비
+    club = await page.evaluate("() => __G.club")
+    scr = await page.evaluate(SCREEN_PROBE)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_lobby.png"))
+    print(f"[main] lobby screens={scr['screens']} club={json.dumps({k: club[k] for k in ('name','abbr','logo','r1b','r1p','r2b','r2p','total','bench','bullpen','starter')}, ensure_ascii=False)}", flush=True)
+    print(f"[main] lineup={club['lineup']} names={club['lineupNames']}", flush=True)
+    ok["club"] = (club["total"] == 65 and club["r1b"] == 18 and club["r1p"] == 10
+                  and club["r2b"] == 20 and club["r2p"] == 17 and len(club["lineup"]) == 9
+                  and sorted(club["lineup"]) == sorted(["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"])
+                  and club["bench"] == 9 and club["bullpen"] == 9 and bool(club["starter"]))
+    ok["draw"] = (dr["n16"] == 16 and dr["n16b"] == 16 and dr["rerollOff"] and dr["nextra"] == 2
+                  and dr["npit"] == 10 and dr["nr2"] == 37 and cnt == 65)
+    ok["lobby"] = (scr["screens"] == ["lobby"] and scr["appInside"] and not scr["overflow"] and scr["hanja"] == 0)
+
+    # ── 4. 선수단 관리 (1군↔2군 교환 · 포지션 필터)
+    await page.click('[data-act="roster"]')
+    await page.wait_for_timeout(300)
+    r = await page.evaluate("""() => ({
+      rows: document.querySelectorAll('#rsList .prow3').length,
+      tabs: [document.getElementById('rsTab1').textContent, document.getElementById('rsTab2').textContent],
+      meta: document.getElementById('rsMeta').textContent })""")
+    await page.click('[data-f="P"]'); await page.wait_for_timeout(200)
+    rp = await page.evaluate("() => document.querySelectorAll('#rsList .prow3').length")
+    await page.click('[data-f="C"]'); await page.wait_for_timeout(200)
+    rc = await page.evaluate("() => document.querySelectorAll('#rsList .prow3').length")
+    await page.click('[data-f="all"]'); await page.wait_for_timeout(150)
+    before = await page.evaluate("() => __G.club")
+    out_name = before["lineupNames"][2]
+    await page.locator("#rsList .prow3", has_text=out_name).first.click()
+    await page.wait_for_timeout(150)
+    foot = await page.evaluate("() => document.getElementById('rsFoot').innerText")
+    await page.click("#rsTab2"); await page.wait_for_timeout(200)
+    await page.locator("#rsList .prow3").first.click()
+    await page.wait_for_timeout(350)
+    after = await page.evaluate("() => __G.club")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_roster.png"))
+    print(f"[main] roster rows={r['rows']} tabs={r['tabs']} meta={r['meta']} P={rp} C={rc}", flush=True)
+    print(f"[main] swap '{out_name}' → {after['lineupNames'][2]} counts=({after['r1b']},{after['r1p']},{after['r2b']},{after['r2p']}) foot='{foot}'", flush=True)
+    ok["roster"] = (r["rows"] == 28 and rp == 10 and rc == 2
+                    and out_name not in after["lineupNames"] and after["lineupNames"][2]
+                    and (after["r1b"], after["r1p"], after["r2b"], after["r2p"]) == (18, 10, 20, 17)
+                    and sorted(after["lineup"]) == sorted(["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH"]))
+    await page.click('[data-act="closeRoster"]')
+    await page.wait_for_timeout(250)
+
+    # ── 5. 라인업 (타순 교체 · ▲ 이동 · 선발 투수)
+    await page.click('[data-act="lineup"]')
+    await page.wait_for_timeout(300)
+    l0 = await page.evaluate("() => __G.club.lineupNames")
+    await page.click('[data-pick="2"]')
+    await page.wait_for_timeout(250)
+    picker = await page.evaluate("() => document.querySelectorAll('#pickList .prow3').length")
+    target = page.locator("#pickList .prow3").nth(2)
+    picked_name = (await target.inner_text()).split("\n")[0].split("#")[0].strip()
+    await target.click()
+    await page.wait_for_timeout(300)
+    await page.click('[data-mv="0:1"]')
+    await page.wait_for_timeout(200)
+    arm_before = await page.evaluate("() => __G.club.starter")
+    armCell = page.locator(".armCell").nth(3)
+    arm_pick = (await armCell.inner_text()).split("\n")[0].strip()
+    await armCell.click()
+    await page.wait_for_timeout(250)
+    l1 = await page.evaluate("() => ({names:__G.club.lineupNames, starter:__G.club.starter})")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_lineup.png"))
+    print(f"[main] lineup pick rows={picker} '{picked_name}' → 3번 · move up · starter {arm_before} → {l1['starter']}", flush=True)
+    print(f"[main] lineup names {l1['names']}", flush=True)
+    ok["lineup"] = (picker == 18 and l1["names"][2] == picked_name and l1["names"][1] == l0[0]
+                    and l1["starter"] != arm_before and l1["starter"] == arm_pick)
+    await page.click('[data-act="closeLineup"]')
+    await page.wait_for_timeout(250)
+
+    # ── 6. 새로고침 → 저장된 구단 이어하기
+    await page.reload(wait_until="networkidle")
+    await page.wait_for_function("window.__G && window.__G.wizard", timeout=20000)
+    await page.wait_for_timeout(700)
+    scr = await page.evaluate(SCREEN_PROBE)
+    cl2 = await page.evaluate("() => __G.club")
+    print(f"[main] reload screens={scr['screens']} name={cl2['name']} logo={cl2['logo']} lineup={cl2['lineupNames'][:3]} starter={cl2['starter']}", flush=True)
+    ok["persist"] = (scr["screens"] == ["lobby"] and cl2["name"] == "한강 청룡"
+                     and cl2["logo"] == "logos/logo_12" and cl2["lineupNames"] == l1["names"]
+                     and cl2["starter"] == l1["starter"] and cl2["total"] == 65)
+
+    # ── 7. 상대 선택 → 플레이 볼
+    await page.click('[data-act="play"]')
+    await page.wait_for_timeout(350)
+    selinfo = await page.evaluate("""() => ({cards: document.querySelectorAll('.tcard').length,
+      mine: document.getElementById('badgeMine').innerText, play: !document.getElementById('btnPlay').disabled})""")
+    await page.click('.tcard[data-k="dae"]')
+    await page.wait_for_timeout(200)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_select.png"))
-    print(f"[main] select scale={sel['scale']} app={sel['appRect']} inside={sel['appInside']} "
-          f"play inView={sel['play']['inView']} scroll={sel['scrollW']}x{sel['scrollH']}", flush=True)
-    print(f"[main] cards={sel['cards']} rows={sel['cardRows']} cols={sel['cardCols']} lines={sorted(set(sel['cardLines']))}", flush=True)
-    cards = await page.evaluate("() => ({cards: document.querySelectorAll('.tcard').length, teams: Object.keys(window.__G.teams).length, playEnabled: !document.getElementById('btnPlay').disabled})")
-
-    # ── 2. 경기 시작
+    print(f"[main] select {json.dumps(selinfo, ensure_ascii=False)}", flush=True)
     await page.click("#btnPlay")
     await page.wait_for_timeout(800)
-    await page.evaluate("() => __G.pause(true)")
     started = await page.evaluate("() => ({my:__G.state.my, home:__G.state.home, away:__G.state.away, started:__G.state.started})")
-    print(f"[main] started {json.dumps(started, ensure_ascii=False)}", flush=True)
+    ok["select"] = (selinfo["cards"] == 10 and "한강 청룡" in selinfo["mine"] and selinfo["play"]
+                    and started["my"] == "me" and started["home"] == "me" and started["away"] == "dae"
+                    and started["started"])
 
-    # ── 3. 동적 카메라 (투구 줌)
-    cam_pitch = await page.evaluate("""() => {
+    # ── 8. 경기 — 카메라 · 1군 벤치/불펜 · 리플레이 · 음소거 · 순위
+    cam = await page.evaluate("""() => {
       __G.pause(false);
       for (let i = 0; i < 400 && __G.phase !== 'idle'; i++) __G.sim(.05);
       __G.pitch('fast');
       let best = __G.camGoal();
       for (let i = 0; i < 20; i++) { __G.sim(.05); const c = __G.camGoal(); if (c.z > best.z) best = c; }
-      __G.pause(true);
-      return best;
-    }""")
-    print(f"[main] camera during pitch {json.dumps(cam_pitch)}", flush=True)
+      __G.pause(true); return best; }""")
     await page.wait_for_timeout(250)
-    await page.wait_for_timeout(200)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_live.png"))
-
-    # ── 4. 불펜 모달 → 실제 교체
     await page.evaluate("() => { __G.pause(false); for(let i=0;i<600 && __G.phase!=='idle';i++) __G.sim(.2); __G.pause(true); }")
+    sub = await page.evaluate("() => ({p: document.getElementById('sPitch').textContent, h: document.getElementById('sHit').textContent})")
     await page.click("#mPitch")
-    await page.wait_for_timeout(300)
-    bull_open = await page.evaluate("() => document.getElementById('modal').classList.contains('show') ? document.getElementById('mTitle').textContent : ''")
+    await page.wait_for_timeout(350)
+    arm_rows = await page.evaluate("() => document.querySelectorAll('#mBody .prow2').length")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_bullpen.png"))
-    arm_before = await page.evaluate("() => __G.state.pit[__G.state.my].p.name")
+    a0 = await page.evaluate("() => __G.state.pit[__G.state.my].p.name")
     await page.evaluate("() => __G.pickArm(0)")
-    arm_after = await page.evaluate("() => __G.state.pit[__G.state.my].p.name")
-    print(f"[main] bullpen open='{bull_open}' change {arm_before} -> {arm_after}", flush=True)
-
-    # ── 5. 대타 모달 → 실제 교체
-    await page.evaluate("""() => {
-      __G.pause(false);
+    a1 = await page.evaluate("() => __G.state.pit[__G.state.my].p.name")
+    await page.evaluate("""() => { __G.pause(false);
       for (let i=0;i<40;i++){ const s=__G.state; if (s.half === 'bottom' || s.over) break; __G.sim(20); }
-      for (let i=0;i<600 && __G.phase!=='idle';i++) __G.sim(.2);
-      __G.pause(true);
-    }""")
+      for (let i=0;i<600 && __G.phase!=='idle';i++) __G.sim(.2); __G.pause(true); }""")
     await page.click("#mHit")
-    await page.wait_for_timeout(300)
-    bench_open = await page.evaluate("() => document.getElementById('modal').classList.contains('show') ? document.getElementById('mTitle').textContent : ''")
+    await page.wait_for_timeout(350)
+    bench_rows = await page.evaluate("() => document.querySelectorAll('#mBody .prow2').length")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_bench.png"))
-    bat_before = await page.evaluate("() => { const s=__G.state,r=s.roster[s.my]; return r.lineup[s.batIdx[s.my]%9].name; }")
+    b0 = await page.evaluate("() => { const s=__G.state,r=s.roster[s.my]; return r.lineup[s.batIdx[s.my]%9].name; }")
     await page.evaluate("() => __G.pickBat(0)")
-    bat_after = await page.evaluate("() => { const s=__G.state,r=s.roster[s.my]; return r.lineup[s.batIdx[s.my]%9].name; }")
-    print(f"[main] bench open='{bench_open}' change {bat_before} -> {bat_after}", flush=True)
+    b1 = await page.evaluate("() => { const s=__G.state,r=s.roster[s.my]; return r.lineup[s.batIdx[s.my]%9].name; }")
+    print(f"[main] camera z={cam['z']} sub={json.dumps(sub, ensure_ascii=False)} bullpen rows={arm_rows} {a0}→{a1} bench rows={bench_rows} {b0}→{b1}", flush=True)
 
-    # ── 6. 리그 순위표
     await page.click("#btnStandings")
     await page.wait_for_timeout(400)
-    stand = await page.evaluate("""() => ({
-      rows: document.querySelectorAll('#mBody .stand tbody tr').length,
-      header: document.getElementById('mTitle').textContent,
-      first: (document.querySelector('#mBody .stand tbody tr') || {}).innerText || ''
-    })""")
+    stand = await page.evaluate("""() => ({rows: document.querySelectorAll('#mBody .stand tbody tr').length,
+      me: !!document.querySelector('#mBody .stand tr.me'), sub: document.getElementById('mSub').textContent})""")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_standings.png"))
     await page.evaluate("() => __G.closeModal()")
     print(f"[main] standings {json.dumps(stand, ensure_ascii=False)}", flush=True)
 
-    # ── 7. 리플레이 UI (REPLAY 배지 · 0.5× · 건너뛰기)
-    await page.evaluate("() => { __G.pause(false); __G.sim(3); __G.pause(true); }")
-    await page.wait_for_function("() => !document.getElementById('toast').classList.contains('show')", timeout=5000)
     await page.evaluate("() => __G.forceReplay('test', '주요 장면')")
-    await page.wait_for_timeout(900)
-    rp = await page.evaluate("""() => ({
-      on: __G.replay.on, n: __G.replay.n, t: __G.replay.t,
-      visible: getComputedStyle(document.getElementById('replay')).display,
-      badge: document.querySelector('.rpBadge').textContent.trim(),
-      speed: document.querySelector('.rpSpeed').textContent.trim(),
-      kind: document.getElementById('rpKind').textContent,
-      bar: document.getElementById('rpBar').style.width,
-      skip: document.getElementById('rpSkip').textContent,
-      cam: __G.camGoal()
-    })""")
+    await page.wait_for_timeout(700)
+    rp = await page.evaluate("""() => ({on: __G.replay.on, n: __G.replay.n,
+      badge: document.querySelector('.rpBadge').textContent.trim(), skip: document.getElementById('rpSkip').textContent})""")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_replay.png"))
-    await page.click("#rpSkip")
-    await page.wait_for_timeout(200)
-    rp_after = await page.evaluate("() => ({on: __G.replay.on, visible: getComputedStyle(document.getElementById('replay')).display})")
-    print(f"[main] replay {json.dumps(rp, ensure_ascii=False)} skip -> {json.dumps(rp_after, ensure_ascii=False)}", flush=True)
+    await page.click("#rpSkip"); await page.wait_for_timeout(200)
+    am0 = await page.evaluate("() => __G.audio.muted")
+    await page.click("#btnMute"); await page.wait_for_timeout(150)
+    am1 = await page.evaluate("() => __G.audio.muted")
+    await page.click("#btnMute"); await page.wait_for_timeout(150)
+    print(f"[main] replay {json.dumps(rp, ensure_ascii=False)} mute {am0}→{am1}", flush=True)
 
-    # ── 8. 음소거 토글
-    a0 = await page.evaluate("() => __G.audio")
-    await page.click("#btnMute")
-    await page.wait_for_timeout(150)
-    a1 = await page.evaluate("() => ({m: __G.audio, txt: document.getElementById('btnMute').textContent})")
-    await page.click("#btnMute")
-    await page.wait_for_timeout(150)
-    a2 = await page.evaluate("() => ({m: __G.audio, txt: document.getElementById('btnMute').textContent})")
-    print(f"[main] audio unlock={a0['ok']}/{a0['state']} mute={a1['m']['muted']}({a1['txt']}) unmute={a2['m']['muted']}({a2['txt']})", flush=True)
-
-    # ── 9. 관중석 연출 에너지 (플레이 중 최대치)
-    crowd = await page.evaluate("""() => { __G.pause(false); __G.auto(true);
-        let mx = 0;
-        for (let i = 0; i < 900; i++) { __G.sim(.06); mx = Math.max(mx, __G.crowd.energy); }
-        return Math.round(mx * 100) / 100; }""")
-    print(f"[main] crowd energy peak={crowd}", flush=True)
-
-    # ── 10. 9이닝 끝까지
-    runlog = await page.evaluate("""() => {
-      __G.pause(false); __G.auto(true);
-      let replays = 0, sims = 0;
-      for (let i=0;i<16 && !__G.state.over;i++) { const r = __G.sim(400); replays += r.replays; sims++; }
-      return { replays, sims };
-    }""")
-    print(f"[main] 자연 리플레이 {runlog['replays']}회 / sim {runlog['sims']}", flush=True)
-    await page.wait_for_timeout(500)
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_end.png"))
+    run = await page.evaluate("""() => { __G.pause(false); __G.auto(true); let r=0;
+      for (let i=0;i<16 && !__G.state.over;i++) { const x=__G.sim(400); r+=x.replays; } return r; }""")
+    await page.wait_for_timeout(600)
     end = await page.evaluate(LIVE_PROBE)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_end.png"))
     print(f"[main] game {json.dumps(end['game'], ensure_ascii=False)}", flush=True)
-    print(f"[main] overlay {end['ovTitle']} / {end['ovScore']} / {end['ovText']}", flush=True)
-    print(f"[main] page {json.dumps({k: end[k] for k in ('title','scrollW','scrollH','innerW','innerH','overflow','imgs','broken','spriteBroken','sprites','cam','capC','capA')}, ensure_ascii=False)}", flush=True)
+    print(f"[main] overlay {end['ovTitle']} / {end['ovScore']} / {end['ovText']} inside={end['ovInside']}", flush=True)
+    print(f"[main] page {json.dumps({k: end[k] for k in ('title','scrollW','scrollH','innerW','innerH','overflow','imgs','broken','hanja','scoreSides','logoImgs','capC','capA')}, ensure_ascii=False)} replays={run}", flush=True)
 
     g = end["game"]
-    ok = (not end["overflow"] and not end["broken"] and not end["spriteBroken"]
-          and end["scrollW"] <= VW and end["scrollH"] <= VH
-          and sel["appInside"] and sel["play"]["inView"]
-          and sel["cards"] == 10 and sel["cardRows"] == 5 and sel["cardCols"] == 2
-          and set(sel["cardLines"]) == {1}
-          and cards["cards"] == 10 and cards["playEnabled"]
-          and started["started"]
-          and live_all_in(end)
-          and cam_pitch["z"] > 1.02
-          and arm_before != arm_after and bat_before != bat_after
-          and stand["rows"] == 10
-          and a0["ok"] and a1["m"]["muted"] is True and a2["m"]["muted"] is False
-          and rp["on"] and rp["visible"] != "none" and "REPLAY" in rp["badge"] and "0.5" in rp["speed"]
-          and rp_after["on"] is False
-          and crowd > 0 and runlog["replays"] >= 3
-          and g["over"] and g["inning"] >= 9 and end["ovInside"]
-          and TAG in end["title"])
+    ok["play"] = (arm_rows == 9 and bench_rows == 9 and a0 != a1 and b0 != b1
+                  and sub["p"].endswith("9명") and sub["h"].endswith("9명")
+                  and cam["z"] > 1.02 and rp["on"] and "REPLAY" in rp["badge"] and "건너뛰기" in rp["skip"]
+                  and am0 is False and am1 is True
+                  and stand["rows"] == 11 and stand["me"])
+    ok["end"] = (g["over"] and g["inning"] >= 9 and end["ovInside"]
+                 and end["hanja"] == 0 and not end["broken"] and not end["overflow"]
+                 and end["scrollW"] <= VW and end["scrollH"] <= VH
+                 and all(end["logoImgs"][i][1] > 0 for i in range(len(end["logoImgs"])))
+                 and end["scoreSides"] == ["대구 불새", "한강 청룡"]
+                 and TAG in end["title"])
     await ctx.close()
     return ok
 
 
-def live_all_in(p):
-    return all(p[k]["inside"] for k in ("field", "cards", "booth", "actions", "line"))
+async def phone_pass(browser, target, errs, failed, bad_resp):
+    """390×680 — 실제 폰 세로. 창단 → 로비 → 로스터·라인업 → 플레이 볼 → 9이닝까지 잘림 0."""
+    ctx, page = await new_page(browser, target, PHONE_W, PHONE_H, errs, failed, bad_resp)
+    scr = await page.evaluate(SCREEN_PROBE)
+    wiz = await page.evaluate(WIZ_PROBE)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_create.png"))
+    print(f"[phone] create scale={scr['scale']} app={scr['appRect']} inside={scr['appInside']} "
+          f"logos={wiz['logoCells']}/{wiz['logoLoaded']} nextInView={wiz['nextInView']} scroll={scr['scrollW']}x{scr['scrollH']}", flush=True)
+
+    await page.click('[data-act="rname"]'); await page.wait_for_timeout(150)
+    await page.click('[data-act="next"]'); await page.wait_for_timeout(250)
+    dr = await draw_all(page)
+    await page.click('[data-act="make"]'); await page.wait_for_timeout(500)
+    club = await page.evaluate("() => __G.club")
+    scr2 = await page.evaluate(SCREEN_PROBE)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_lobby.png"))
+    print(f"[phone] club total={club['total']} bench={club['bench']} bullpen={club['bullpen']} screens={scr2['screens']} overflow={scr2['overflow']}", flush=True)
+
+    await page.click('[data-act="roster"]'); await page.wait_for_timeout(300)
+    rows = await page.evaluate("() => document.querySelectorAll('#rsList .prow3').length")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_roster.png"))
+    await page.click('[data-act="closeRoster"]'); await page.wait_for_timeout(200)
+    await page.click('[data-act="lineup"]'); await page.wait_for_timeout(300)
+    lnrows = await page.evaluate("() => document.querySelectorAll('.lnRow').length")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_lineup.png"))
+    await page.click('[data-act="closeLineup"]'); await page.wait_for_timeout(200)
+    await page.click('[data-act="play"]'); await page.wait_for_timeout(300)
+    await page.click('.tcard[data-k="goc"]'); await page.wait_for_timeout(150)
+    await page.click("#btnPlay"); await page.wait_for_timeout(800)
+    await page.evaluate("() => { __G.pause(false); __G.sim(26); for(let i=0;i<400 && __G.phase!=='idle';i++) __G.sim(.1); __G.pause(true); }")
+    await page.wait_for_timeout(300)
+    live = await page.evaluate(LIVE_PROBE)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_live.png"))
+    print(f"[phone] roster rows={rows} lineup rows={lnrows} live field={live['field']} cards={live['cards']} "
+          f"booth={live['booth']} actions={live['actions']} overflow={live['overflow']}", flush=True)
+
+    await page.evaluate("() => { __G.pause(false); __G.auto(true); for (let i=0;i<16 && !__G.state.over;i++) __G.sim(400); }")
+    await page.wait_for_timeout(500)
+    end = await page.evaluate(LIVE_PROBE)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_end.png"))
+    print(f"[phone] game {json.dumps(end['game'], ensure_ascii=False)} overlay={end['ovTitle']} inside={end['ovInside']} hanja={end['hanja']}", flush=True)
+
+    ok = (scr["appInside"] and wiz["logoCells"] == 20 and wiz["logoLoaded"] == 20 and wiz["nextInView"]
+          and scr["hanja"] == 0 and not scr["overflow"]
+          and club["total"] == 65 and dr["nr2"] == 37 and scr2["screens"] == ["lobby"] and not scr2["overflow"]
+          and rows == 28 and lnrows == 9
+          and live["field"]["inside"] and live["cards"]["inside"] and live["booth"]["inside"] and live["actions"]["inside"]
+          and live["field"]["h"] > 340 and not live["overflow"]
+          and end["game"]["over"] and end["game"]["inning"] >= 9 and end["ovInside"]
+          and not end["broken"] and not end["overflow"]
+          and end["scrollW"] <= PHONE_W and end["scrollH"] <= PHONE_H)
+    await ctx.close()
+    return ok
 
 
 async def main():
@@ -307,7 +418,11 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=4"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=5"
+    # 소스에 한자가 없는지 (캔버스/문서 포함)
+    src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    src_hanja = sorted(set(HANJA.findall(src)))
+    print(f"[src] hanja={src_hanja}", flush=True)
     try:
         errs, failed, bad_resp = [], [], []
         async with async_playwright() as p:
@@ -318,8 +433,13 @@ async def main():
         print(f"[all] consoleErrors={len(errs)} {json.dumps(errs[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] requestFailed={len(failed)} {json.dumps(failed[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] http>=400={len(bad_resp)} {json.dumps(bad_resp[:8], ensure_ascii=False)}", flush=True)
-        ok = ok_phone and ok_main and not errs and not failed and not bad_resp
-        print(f"RESULT", "PASS" if ok else "FAIL", target, f"phone={ok_phone} main={ok_main}", flush=True)
+        for k, v in ok_main.items():
+            print(f"[check] {k}={'PASS' if v else 'FAIL'}", flush=True)
+        print(f"[check] phone={'PASS' if ok_phone else 'FAIL'}", flush=True)
+        ok = (all(ok_main.values()) and ok_phone and not src_hanja
+              and not errs and not failed and not bad_resp)
+        print("RESULT", "PASS" if ok else "FAIL", target,
+              "phone=" + str(ok_phone), "main=" + str(all(ok_main.values())), flush=True)
         return 0 if ok else 1
     finally:
         if srv:

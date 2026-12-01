@@ -1,6 +1,6 @@
 # 인수인계 — 《꼬마베이스볼》 (`Dot-baseball`)
 
-> 기준 **v4 · 2026-12-01 · 라이브 `?v=4` (무대 390×844 세로 · 실제 뷰포트에 맞춰 비율 유지 자동 축소)**
+> 기준 **v5 · 2026-12-01 · 라이브 `?v=5` (무대 390×844 세로 · 실제 뷰포트에 맞춰 비율 유지 자동 축소)**
 > 저장소 `https://github.com/hojin8811-dev/Dot-baseball` · 브랜치 `main` = GitHub Pages 루트.
 > 이 문서는 "바로 이어서 개발"용 요약본이다. **작업을 시작하기 전에 이 파일부터 읽고**, 작업을 마치면 아래 §7 규칙대로 이 파일을 갱신한다.
 
@@ -11,17 +11,36 @@
 | 항목 | 내용 |
 | --- | --- |
 | 무엇 | **세로형 모바일 픽셀 야구 웹게임.** 야간 프로 잔디구장에서 원형 토큰으로 선수를 그리고, **감독 모드 자동 중계**로 9이닝을 진행하며 투수 교체·대타·작전·수비 시프트를 지시한다. v4부터 **꼬마일레븐(《Dot-soccer》)식 TV 생중계 연출 4종**이 들어갔다. |
-| 현재 버전 | **v4** — 10구단 프로리그 · 9이닝(연장 12회·끝내기) · 감독 개입 4종 · 이닝 스코어 · 리그 순위표 + **세로 390×844** + **동적 중계 카메라 / 0.5× 리플레이 / Web Audio 현장음 / 관중석 연출 + 캐스터·해설 2인** |
-| 라이브 | `https://hojin8811-dev.github.io/Dot-baseball/?v=4` |
+| 현재 버전 | **v5** — **내 구단 창단(엠블럼 20종 + 랜덤 뽑기) · 1군 28 + 2군 37 = 65명 · 1·2군 콜업/말소 · 라인업·선발 편성** + v4의 10구단 프로리그 · 9이닝(연장·끝내기) · 감독 개입 4종 · 이닝 스코어 · 11구단 순위표 + 세로 390×844 + 중계 연출 4종 |
+| 라이브 | `https://hojin8811-dev.github.io/Dot-baseball/?v=5` |
 | 화면 | **무대 390×844 세로 고정**(`#app`)을 **실제 가용 뷰포트**(`visualViewport`/`innerWidth·innerHeight`, 폰 세로 주소창·내비바 제외)에 `배율 = min(vw/390, vh/844)`로 비율 유지 축소해 중앙 정렬. 큰 화면은 1배. 가로 전용 안내(`#rotate`)는 **없다** — 세로가 기본이다. |
 | 기술 | **정적 HTML 하나 + `assets/` PNG.** 빌드 도구·프레임워크·번들러·외부 CDN 없음. Canvas 2D 60fps, 사운드는 **Web Audio 합성**(외부 음원 0). |
 | 배포 | `main` push → GitHub Pages(Source: `main` / `/ (root)`) 자동 반영. CI·워크플로 없음 |
-| 검수 | `LD_LIBRARY_PATH=/workspace/.libs python3 tools/live_check.py [URL]` — **390×844(기준) + 폰 세로 390×680** 두 뷰포트에서 콘솔 오류 0 · 뷰포트 밖 요소 0 · 문서 넘침 0 · 404 0 · 선택→플레이 볼→9이닝 완주 · 불펜/대타/순위/음소거/리플레이 |
-| 이전 | v1(390×844 세로, 1이닝 시범) → v2(가로 844×390 본편) → v3(가로 + 폰 가로 자동 맞춤). v1·v2·v3 화면은 git 히스토리에 있다. |
+| 검수 | `python3 tools/live_check.py [URL]` — **390×844(기준) + 폰 세로 390×680** 두 뷰포트에서 콘솔 오류 0 · 뷰포트 밖 요소 0 · 문서 넘침 0 · 404 0 · **창단(로고 20종·65명)→로비→1·2군 교환→라인업→새로고침 유지→상대 선택→9이닝 완주** · 불펜/대타·11구단 순위·음소거/리플레이 |
+| 이전 | v1(390×844 세로, 1이닝 시범) → v2(가로 844×390 본편) → v3(가로 + 폰 가로 자동 맞춤) → v4(세로 복귀 + 중계 연출 4종). 이전 화면은 git 히스토리에 있다. |
 
 ---
 
-## 2. v4에 들어 있는 것
+## 2. v5에 들어 있는 것
+
+### 2-A. 내 구단 창단 (`#create` · `CLUB` · `localStorage['kbb5_club_v1']`)
+- 첫 진입 시 저장된 구단이 없으면 **창단 화면부터** 뜬다(`openCreate()`). 있으면 **로비**로 이어한다.
+- **1단계 구단 설정**: 구단 이름(직접 입력 / `랜덤` = 연고지+마스코트 조합), 약칭 영문 2~3자(자동 대문자), 팀 컬러 10색 팔레트, **엠블럼 20종 그리드**(`LOGOS` = `logos/logo_01..20`, `.lgCell` 선택). 리그 10구단과 같은 이름은 거부한다.
+- **2단계 뽑기 (`wz.d`)** — ① 1군 야수 16(8포지션×2) → ② 추가 야수 2(포지션 칩 직접 선택, 같은 포지션 2번 가능·`초기화`) → ③ 1군 투수 10(선발5·중간3·마무리2) → ④ 2군 37(야수20·투수17). 단계마다 **재추첨 1회**, 2군은 `명단 37명` 토글. 진행률 `n/65`.
+- **저장 구조**: `{ v, name, city, nick, abbr, color, logo, r1:{bat[18],pit[10]}, r2:{bat[20],pit[17]}, lineup:[{pid,pos}×9], starter, rec:{w,l}, form, created }`. 선수는 `mkBatter`/`mkPitcher`에 `pid`를 붙여 쓴다.
+- **`applyClub()`** 이 내 구단을 `TEAMS.me`로 반영한다 — `lineup`은 `{pid,pos}` 9개(타순 순서, pos가 수비 위치), `bench` = 라인업에 없는 1군 야수 9, `rotation` = [선발 1], `bullpen` = 나머지 1군 투수 9. `setupMatch()`의 기존 로스터 복사 경로를 그대로 탄다(별도 분기 없음).
+
+### 2-B. 로비 · 1·2군 · 라인업 (`#lobby` · `#roster` · `#lineup`)
+- **로비**: 구단 로고·이름·약칭·전적·1군/2군 인원·선발, `선수단 관리` / `라인업` / `경기 시작`, 타순 1~9 미리보기, 리그 순위 5줄(내 구단 포함), `새 구단 창단`(두 번 눌러 확인 → localStorage 삭제 후 창단), 경기 중이면 `경기로`.
+- **선수단 관리**: 1군 28 / 2군 37 탭 + 필터(전체·C·1B·2B·3B·SS·LF·CF·RF·투수). 1군 선수 → 2군 탭에서 상대 선수 클릭 = **1:1 교환**. 교환 뒤 `fixLineup()`이 라인업·선발을 같은 포지션으로 자동 보정하고, 1군 야수 9명·투수 1명 미만이 되면 되돌린다.
+- **라인업**: 타순 9행(포지션 배지·초상화·#번호·능력치), 이름 클릭 → 1군 야수 18명에서 교체(다른 타순 선수를 고르면 서로 자리 교환), ▲▼ 순서 변경, 1군 투수 10명 중 **선발 지정**. 엔트리 요약(벤치 9·불펜 9) 표시.
+- 경기 중에 선수단·라인업을 바꾸면 **다음 경기부터** 적용된다(경기 로스터는 `setupMatch`에서 복사). 화면에 그 안내를 띄운다.
+
+### 2-C. 한자 제거 · 구단 엠블럼 20종
+- `TEAM_DEFS`의 `seal`(狼·浪·波·火·風·星·城·松·鶴·直)을 **`logo` 경로로 전부 교체** — 스코어보드(`#awayLogo/#homeLogo`), 구단 카드(`.tcard .logo`), 매치업 스트립(`.vsTeam .logo`), 순위표(`img.stlg`), 로비 순위, 브랜드 크레스트(`#brandLogo`)까지 이미지.
+- 야구장 LED 펜스 광고 문구도 한자(`必勝·棒球·全州`)에서 한글/영문으로 교체 → **화면 한자 0건**.
+- `assets/logos/logo_01~20.png` — 192×192 투명 PNG(총 304KB), `SPR_FILES.concat(LOGOS)`로 로드. 화풍은 기존 일러스트(굵은 잉크 라인·채도 높은 셀 셰이딩·광택)에 맞춘 **글자 없는 심볼형 엠블럼**(늑대·해일·상어·불새·매·유성·화성·곰·학·까치·사자·호랑이·표범·청룡·번개·왕관·검·방패·황소·불꽃볼).
+- 리그 10구단 배정: seo 늑대 · bus 해일 · inc 상어 · dae 불새 · gwa 매 · djn 유성 · suw 화성 · chw 곰 · goc 학 · che 까치.
 
 ### 2-0. 세로 복귀 + `fitStage()` 폰 주소창 대응
 - 무대(`#app`)는 **390×844 세로 고정**. 부팅 · `resize` · `orientationchange` · `visualViewport` resize/scroll마다
@@ -60,7 +79,8 @@
      에너지는 득점권에서 은근히(0.16), 안타·삼진·도루에서 0.3~0.6, 득점 0.95, 홈런 1.0으로 치솟았다가 감쇠.
    - `say(캐스터, 해설, 유지시간)` — 중계석 두 줄. 투구/판정/타구/득점/교체/이닝 전환마다 **해설 풀(`AN`)** 에서 골라 호흡을 맞춘다.
 
-### 2-2. 10구단 리그 (v2 그대로)
+### 2-2. 10구단 리그 + 내 구단 (v2 그대로 + v5)
+- 내 구단(`TEAMS.me`)이 **11번째 구단**으로 리그 순위표에 들어간다(창단 첫 시즌 0승 0패, 게임차 `—`). 상대 선택 화면은 **리그 10구단만** 보여 주고 내 구단은 홈 고정.
 - 10개 오리지널 구단(`TEAM_DEFS`): 서울 백랑 · 부산 해일 · 인천 파도 · 대구 불새 · 광주 질풍 · 대전 유성 · 수원 화성 · 창원 솔숲 · 고척 학 · 청주 직지. 구단별 약칭(SEO·BUS·INC·DAE·GWA·DJN·SUW·CHW·GOC·CHE)·한자 인장·팀 컬러.
 - 구단당 **타순 9명(C·1B·2B·3B·SS·LF·CF·RF·DH) + 벤치 4명 + 투수 5명(선발 2·중간 2·마무리 1)**. 180명 전부 고정 시드(`makeRng(20261202)`)로 생성 → 새로고침해도 동일.
 - **구단 컬러가 원형 토큰 링·스코어보드 팀 바·선수 카드 테두리에 반영**. 얼굴 칩 13종·초상화 8종은 이름 해시로 배정, 카드 초상화는 구단 컬러의 난색/한색에 맞춰 blue/red 세트를 고른다(`portraitOf`).
@@ -94,17 +114,20 @@
 
 ```
 Dot-baseball/
-  index.html               # 게임 전체 (HTML+CSS+JS 한 파일, 약 3,580줄 / 164KB)
-  assets/                  # index.html이 실제 로드하는 21장만
+  index.html               # 게임 전체 (HTML+CSS+JS 한 파일, 약 4,460줄 / 212KB)
+  assets/                  # index.html이 실제 로드하는 41장
     face_blue_pitcher.png  face_blue_bat.png  face_blue_b2/b3/f1/f2.png      (192×192)
     face_red_pitcher.png   face_red_bat.png   face_red_b2/b3/f1/f2/f3.png    (192×192)
     portrait_batter_blue.png  portrait_batter_blue_v1.png  portrait_batter_blue_v2.png
     portrait_batter_red.png   portrait_batter_red_v1.png   portrait_batter_red_v2.png
     portrait_pitcher_blue.png portrait_pitcher_red.png                       (320px)
+    logos/logo_01~20.png                                                    (192×192, 투명 PNG)
   preview/                 # 검수 스크린샷
-                           #   v4_select · v4_live · v4_replay · v4_bullpen · v4_bench · v4_standings · v4_end
-                           #   v4_phone_select · v4_phone_live · v4_phone_end  (폰 세로 390×680)
-                           #   (이전) v3_*, v2_*, v1_*
+                           #   v5_create · v5_draw · v5_lobby · v5_roster · v5_lineup · v5_select
+                           #   v5_live · v5_bullpen · v5_bench · v5_standings · v5_replay · v5_end
+                           #   v5_phone_create · v5_phone_lobby · v5_phone_roster · v5_phone_lineup
+                           #   v5_phone_live · v5_phone_end  (폰 세로 390×680)
+                           #   (이전) v4_*, v3_*, v2_*, v1_*
   tools/live_check.py      # 390×844 + 폰 세로 390×680 헤드리스 검수 (Playwright)
   README.md  HANDOFF.md  .nojekyll
 ```
@@ -127,11 +150,13 @@ Dot-baseball/
 | 13~19 | 투구 계획(`planPlay`, `TUNE`) · 투구 실행 · 타격/타구/수비/주루 · 볼카운트 · 도루 · 플레이 종료/이닝 전환(`afterPlay`·`endHalf`·`finishGame`) |
 | 20~23 | 리그 순위 · 투수교체/대타 · 모달/지시 메뉴 · 상대 감독 AI |
 | 24 | 업데이트 루프(`update` — 자동 투구·AI·카메라·관중 에너지·프레임 기록) |
-| 25~26 | 경기 준비/구단 선택(`setupMatch`·`startGame`·`showSelect`) · 입력 리스너(음소거·리플레이 스킵 포함) |
+| 25 | 경기 준비/상대 선택(`setupMatch`·`startGame`·`showSelect`·`renderTeamGrid`) |
+| 26b | **내 구단** — `CLUB`/저장·`applyClub`·뽑기(`drawStage16`·`drawExtra`·`drawPit10`·`drawR2`)·창단 마법사(`renderWz1`/`renderWz2`/`renderStages`)·로비(`renderLobby`)·1·2군(`renderRoster`/`doSwap`)·라인업(`renderLineup`/`openPick`/`assignLineup`) |
+| 26 | 입력 리스너(음소거·리플레이 스킵·새 화면 클릭 위임 포함) |
 | 27~28 | 검수 훅 `window.__G` · 부팅(`fitStage` → `resize` → 리스너) |
 | 29 | 스테이지 자동 스케일 `STAGE_W/H = 390/844` · `viewSize` · `fitStage` |
 
-검수 훅: `window.__G`(state·phase·teams·dbg·**cam·crowd·audio·replay**) `pitch()` `start(mine,rival)` `pause/rate/auto` `sim(sec)` `bullpen/bench` `pickArm/pickBat` `standings()` `closeModal()` `hold/release` `mute()` `audioUnlock()` `forceReplay()` `skipReplay()` `camGoal()`. **지우지 않는다.**
+검수 훅: `window.__G`(state·phase·teams·dbg·**cam·crowd·audio·replay**·**club·wizard·screen·clubReset·clubLevel·swapPlayers·setLineupSlot·setStarter·openRoster·openLineup·showLobby·openCreate**) `pitch()` `start(mine,rival)` `pause/rate/auto` `sim(sec)` `bullpen/bench` `pickArm/pickBat` `standings()` `closeModal()` `hold/release` `mute()` `audioUnlock()` `forceReplay()` `skipReplay()` `camGoal()`. **지우지 않는다.**
 
 ### 밸런스 손잡이
 `planPlay` 위의 `TUNE` — `swingBase .45` · `zoneBase .42` · `contactBase .65` · `foulRate .20` · `catchGround .67` · `catchLiner .49` · `catchFly .65` · `homer .008` · `extraAdv .40`.
@@ -141,6 +166,19 @@ Dot-baseball/
 ---
 
 ## 4. 최근 변경 내역
+
+### v5 — 2026-12-01 · 구단 창단 · 엠블럼 20종 · 1·2군 65명 (라이브 `?v=5`)
+- **한자 제거**: `TEAM_DEFS`의 `seal`(狼·浪·波·火·風·星·城·松·鶴·直) → `logo` 경로. 스코어보드·구단 카드·매치업·순위표·로비·브랜드 크레스트가 모두 로고 이미지. LED 펜스 광고의 `必勝·棒球·全州`도 한글/영문으로 교체 → **화면·소스 한자 0건**.
+- **구단 엠블럼 20종**: `images` CLI로 생성(늑대/해일/상어/불새/매/유성/화성/곰/학/까치/사자/호랑이/표범/청룡/번개/왕관/검/방패/황소/불꽃볼), 모서리 배경을 투명 처리하고 192×192 PNG-128색으로 리사이즈 → 20장 304KB. 기존 일러스트 화풍(굵은 잉크 라인·셀 셰이딩) 유지, **글자·한자 없음**. `SPR_FILES.concat(LOGOS)`로 로드.
+- **구단 창단 2단계**(`#create`): ① 이름(직접 입력/랜덤)·약칭 2~3자·컬러 10색·**로고 20종 그리드** → ② 1군 야수 16(8포지션×2) + **추가 야수 2(포지션 직접 선택)** + 투수 10 + 2군 37 = **65명**, 단계별 재추첨 1회·2군 명단 37명 보기·진행률 n/65.
+- **저장/이어하기**: `localStorage['kbb5_club_v1']`에 구단·1·2군 명단·라인업·선발·전적 저장. 없으면 창단부터, 있으면 로비로. `새 구단 창단`은 두 번 눌러 확인 후 초기화.
+- **로비**(`#lobby`): 구단 카드(로고·전적·1군 28/2군 37·선발·벤치 9·불펜 9), `선수단 관리`/`라인업`/`경기 시작`, 타순 미리보기, 리그 순위 5줄(내 구단 포함), 경기 중 `경기로`.
+- **선수단 관리**(`#roster`): 1군/2군 탭 + 포지션 필터(투수 포함), 1군↔2군 **1:1 콜업/말소**, 교환 후 `fixLineup()`이 라인업·선발 자동 보정, 최소 인원(1군 야수 9·투수 1) 보호.
+- **라인업**(`#lineup`): 타순 1~9(포지션 유지) 교체·▲▼·**선발 투수 지정**, 엔트리 요약. 경기 중 변경은 다음 경기부터(안내 표시).
+- **경기 연동**: 내 구단은 `TEAMS.me`(홈 고정)로 리그에 합류 → 상대 선택은 10구단만, 순위표는 **11구단**. 경기 중 벤치는 **1군 야수 9명**, 불펜은 **1군 투수 9명**으로 자동 편성(투수교체·대타 모달에 그대로).
+- **버그 수정**: 승률 `1.000`이 `.000`으로 보이던 표기(`pctStr`), 0경기 구단 게임차 `—`, 로비 카드가 선택 화면 `.play` 스타일을 물려받아 밀리던 문제, 2군 포지션 배지 축소.
+- **`tools/live_check.py` 재작성**: 창단(로고 20/20·한자 0) → 65명 → 로비 → 1:1 교환(라인업 보정) → 라인업 교체·선발 변경 → 새로고침 유지 → 상대 선택 → 벤치/불펜 9명 교체 → 11구단 순위 → 9이닝 완주까지 두 뷰포트에서 자동 검수. 스크린샷 `preview/v5_*.png` 18장.
+- **로컬 검수 2026-12-01 통과**(RESULT PASS · phone=True · main=True · 콘솔 오류 0 · requestfailed 0 · HTTP 4xx/5xx 0 · 한자 0 · 깨진 이미지 0).
 
 ### v4 — 2026-12-01 · 세로(390×844) 복귀 + 꼬마일레븐 중계 연출 4종 (라이브 `?v=4`)
 - **세로 복귀**: `#app`을 **390×844**로 바꾸고 `fitStage()`를 `min(vw/390, vh/844)`(최대 1)로 재계산. 가로 전용 안내(`#rotate`)와 그 CSS를 **삭제**. 폰 세로 주소창이 있는 **390×680**에서 배율 0.805 · 무대 314×680 · **잘림 0**.
@@ -199,12 +237,14 @@ Dot-baseball/
 6. **배포** — `main`에 push하면 Pages가 자동 반영된다(수십 초). 반영 확인은 `?v=N`을 올려 캐시를 피한다. 새 저장소 생성과 Pages 최초 활성화는 앱 권한 밖이므로 사용자에게 요청한다.
 7. **검수 필수** — 배포 후 `tools/live_check.py`를 **라이브 URL**로 돌려 콘솔 오류 0 · 넘침 0 · 404 0 · 9이닝 완주 · 리플레이/음소거/카메라를 확인하고 `preview/`에 스크린샷을 남긴다. 배호진 님은 폰에서 라이브 주소로 확인하므로, 보고에는 항상 `?v=N` 라이브 링크와 스크린샷을 붙인다.
 8. **연출은 끄거나 건너뛸 수 있어야 한다** — 리플레이에는 스킵, 사운드에는 음소거, 카메라는 자동 복귀를 항상 둔다.
+9. **글자 없는 엠블럼** — 구단 로고는 `assets/logos/`의 심볼형 PNG만 쓴다. 화면에 한자(한자 인장·광고 문구 포함)를 다시 넣지 않는다. 검수에서 소스·화면 한자 0건을 확인한다.
+10. **선수 그림은 기존 자산** — 얼굴 칩 `face_*`(192px)와 카드 초상화 `portrait_*`(320px)를 그대로 쓴다. 새 화풍을 섞지 않는다. 내 구단 선수도 같은 해시 배정(`faceOf`/`portraitOf`)을 탄다.
 
 ---
 
-## 6. 다음 후보 (v5)
+## 6. 다음 후보 (v6)
 
-- **시즌 저장**: 순위·전적·최근 5경기를 localStorage에 저장(현재는 메모리만). 여러 경기 연속 진행·시즌 표.
+- **시즌 저장**: 순위·전적·최근 5경기를 localStorage에 저장(현재 내 구단 전적만 저장, 리그는 메모리). 여러 경기 연속 진행·시즌 표.
 - 선수 수집·성장(카드 등급·선수별 일러스트) — 꼬마일레븐식
 - 투구 코스 선택, 수비 위치 미세 조정, 구종별 타자 반응 세분화
 - 10구단 홈구장별 구장 연출 차이(펜스 거리·관중색·조명)
