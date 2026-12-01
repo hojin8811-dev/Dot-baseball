@@ -86,7 +86,7 @@
 ## 파일 구성
 
 ```
-index.html          # 게임 전체 (HTML + CSS + JS 한 파일, 약 3,040줄, 외부 라이브러리 없음)
+index.html          # 게임 전체 (HTML + CSS + JS 한 파일, 약 3,090줄, 외부 라이브러리 없음)
 assets/             # index.html이 실제 로드하는 21장 (얼굴 칩 13 + 카드 초상화 8)
   face_blue_*.png   face_red_*.png          192×192 얼굴 칩
   portrait_batter_{blue,red}(_v1,_v2).png   320px 타자 카드

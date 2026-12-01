@@ -67,7 +67,7 @@
 
 ```
 Dot-baseball/
-  index.html               # 게임 전체 (HTML+CSS+JS 한 파일, 약 3,040줄 / 142KB)
+  index.html               # 게임 전체 (HTML+CSS+JS 한 파일, 약 3,090줄 / 144KB)
   assets/                  # index.html이 실제 로드하는 21장만
     face_blue_pitcher.png  face_blue_bat.png  face_blue_b2/b3/f1/f2.png      (192×192)
     face_red_pitcher.png   face_red_bat.png   face_red_b2/b3/f1/f2/f3.png    (192×192)
