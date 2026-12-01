@@ -723,8 +723,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     print(f"[main] draft detail={json.dumps(dd, ensure_ascii=False)} back={json.dumps(back_draft, ensure_ascii=False)}", flush=True)
     print(f"[main] draft result {json.dumps(d1, ensure_ascii=False)}", flush=True)
     print(f"[main] draft club total={d_club['total']} r2={d_club['r2n']} names_ok={[n in d_club['r2'] for n in picked]}", flush=True)
+    # elite(고잠재 85+) 수는 풀 시드에 따라 0일 수도 있다(10%+10%×★) — ★ 연동은 아래 poolPreview로 따로 검사
     ok["draft"] = (intro["title"].startswith("신인 드래프트") and d0["pool"] == 36 and d_rows == 36
-                   and d0["elite"] >= 1 and d_badge["n"] >= 36
+                   and d0["elite"] >= 0 and d_badge["n"] >= 36
                    and (intro["scout"] >= 3 or "~" in d_badge["pot"][0])
                    and dd["d"]["open"] and dd["ov"] == 2
                    and "신인" in back_draft["title"] and back_draft["rows"] == 36
