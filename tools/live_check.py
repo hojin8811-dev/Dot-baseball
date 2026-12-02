@@ -32,6 +32,53 @@ VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
 
+# v17 핫픽스 — 엠블럼 그림(hs_XXX)의 실제 동물 계열과 학교 마스코트(m)가 같은지 검사한다.
+# (그림 128장을 눈으로 분류한 결과. 그림을 바꾸면 이 표도 같이 고친다.)
+EMB_FAMILY = {}
+for _fam, _ids in {
+    "사자": [6, 32, 47, 87, 111, 70],
+    "호랑이": [3, 22, 53, 62, 83, 7, 41, 79, 95, 108, 125],
+    "독수리": [5, 9, 17, 21, 34, 51, 52, 59, 61, 77, 82, 93, 103, 113, 123, 37, 99, 8, 39, 43, 72, 104],
+    "용": [4, 19, 26, 58, 76, 84, 109, 35, 40, 96, 46, 65, 124],
+    "봉황": [2, 14, 24, 54, 74, 85, 107, 119, 126, 44, 63],
+    "황소": [1, 16, 28, 56, 71, 90, 112],
+    "곰": [18, 31, 45, 64, 89, 106, 128],
+    "늑대": [15, 55, 75, 114, 23, 88],
+    "표범": [12, 29, 78, 92, 117, 33, 42, 67, 81, 101, 121],
+    "바다": [13, 30, 73, 98, 118, 38, 48, 69, 91, 115],
+    "말": [36, 49, 66, 100, 10, 27, 86, 105],
+    "사슴": [102, 122], "두루미": [97], "공룡": [120],
+    "군함": [20, 60, 80], "전투기": [11], "불독": [50], "코브라": [110],
+    "기사": [25, 57, 68, 94, 116, 127],
+}.items():
+    for _i in _ids:
+        EMB_FAMILY[_i] = _fam
+
+
+def mascot_family(m):
+    m = m or ""
+    if "전투기" in m: return "전투기"
+    if "용마(백마)" in m: return "말"
+    if "사자" in m: return "사자"
+    if "호랑이" in m or m == "백호": return "호랑이"
+    if "독수리" in m or "매" in m or "이글스" in m: return "독수리"
+    if any(k in m for k in ("청룡", "흑룡", "적룡", "황금용", "제철용", "가야용", "용마")): return "용"
+    if any(k in m for k in ("불사조", "봉황", "불새")): return "봉황"
+    if "황소" in m or "들소" in m: return "황소"
+    if "곰" in m: return "곰"
+    if "늑대" in m or "백랑" in m: return "늑대"
+    if "표범" in m or "치타" in m: return "표범"
+    if any(k in m for k in ("돌고래", "상어", "고래")): return "바다"
+    if any(k in m for k in ("백마", "유니콘", "페가수스", "조랑말", "적토마")): return "말"
+    if "사슴" in m: return "사슴"
+    if "두루미" in m: return "두루미"
+    if "공룡" in m: return "공룡"
+    if "거북선" in m or "군함" in m: return "군함"
+    if "불독" in m: return "불독"
+    if "코브라" in m: return "코브라"
+    if "기사" in m: return "기사"
+    return None
+
 OVERFLOW_JS = """
   const _app = document.getElementById('app');
   const _ar = _app.getBoundingClientRect();
@@ -211,6 +258,25 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("엠블럼 128장 200 · WebP", not emb["bad"], json.dumps(emb["bad"][:4]))
     C.ck("엠블럼 128×128", all(d[1] == 128 and d[2] == 128 for d in emb["dims"]), json.dumps(emb["dims"]))
 
+    # v17 핫픽스 — 그림↔마스코트 1:1 (128개교 128장 · 계열 일치 · 대표 학교)
+    em = await page.evaluate("() => __G.hs.emblems")
+    eids = [row[3] for row in em]
+    C.ck("엠블럼 1:1 배정(128개교 · 128장 중복 0)",
+         len(em) == 128 and len(set(eids)) == 128 and set(eids) == set(range(1, 129)),
+         json.dumps(sorted({e for e in eids if eids.count(e) > 1})))
+    C.ck("엠블럼 URL = 학교 e",
+         all(row[4].endswith("hs_%03d.webp" % int(row[3])) for row in em), json.dumps(em[:2], ensure_ascii=False))
+    mism = [[row[0], row[1], row[2], row[3], EMB_FAMILY.get(row[3])]
+            for row in em if EMB_FAMILY.get(row[3]) != mascot_family(row[2])]
+    C.ck("엠블럼 그림 = 마스코트 동물(128개교)", not mism, json.dumps(mism[:6], ensure_ascii=False))
+    pin = {"경기고": (6, "사자"), "덕수고": (8, "황금독수리"), "경기항공고": (11, "전투기·매"),
+           "경북고": (32, "사자"), "순천효천고BC": (97, "두루미"), "성지고": (102, "사슴"),
+           "화성동탄BC": (120, "공룡"), "아산BC": (20, "거북선")}
+    byname = {row[1]: (row[3], row[2]) for row in em}
+    badpin = [[n, byname.get(n), v] for n, v in pin.items() if byname.get(n) != v]
+    C.ck("대표 학교 엠블럼(경기고·덕수고·경기항공고·경북고·순천효천·성지·화성동탄·아산)", not badpin,
+         json.dumps(badpin, ensure_ascii=False))
+
     # 화면 꽉 참
     scr = await page.evaluate(SCREEN_PROBE)
     C.ck("화면 꽉 참 390×844", scr["gapL"] == 0 and scr["gapR"] == 0 and scr["appW"] == VW and scr["scale"] == 1 and scr["appInside"], json.dumps(scr))
@@ -364,6 +430,21 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     g0 = await page.evaluate("() => ({started: __G.state.started, my: __G.state.my, stage: __G.state.stage})")
     C.ck("경기 시작 · 시즌 경기", g0["started"] and g0["my"] == "me", json.dumps(g0))
     await page.wait_for_timeout(300)
+    # v17 핫픽스 — 중계 스코어보드(away/home)·상단 브랜드가 학교 방패 엠블럼인지
+    sb = await page.evaluate("""() => {
+      const info = (k, id) => { const t = __G.teams[k] || {}, im = document.getElementById(id);
+        return { school: t.school || 0, name: t.name || '', emblem: t.school ? __G.hs.emblemSchool(t.school) : 0,
+                 expect: t.school ? __G.hs.emblem(t.school) : '',
+                 src: im ? (im.getAttribute('src') || '') : '',
+                 w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0 }; };
+      return { away: info(__G.state.away, 'awayLogo'), home: info(__G.state.home, 'homeLogo'),
+               brand: info(__G.state.my, 'brandLogo') };
+    }""")
+    sb_ok = all(v["school"] and v["expect"] and v["src"] == v["expect"] and v["w"] == 128
+                for v in (sb["away"], sb["home"], sb["brand"]))
+    C.ck("경기 중계 · 스코어보드/브랜드 = 학교 엠블럼", sb_ok, json.dumps(sb, ensure_ascii=False))
+    C.ck("경기 중계 · away/home 로고 서로 다름", sb["away"]["src"] and sb["away"]["src"] != sb["home"]["src"],
+         json.dumps({k: sb[k]["src"] for k in ("away", "home")}))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_live.png"))
     f6 = await page.evaluate(FONT_PROBE)
     C.ck("글씨 하한(경기)", not font_fail(f6), json.dumps(font_fail(f6)))
