@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v8</title>
+<title>꼬마베이스볼 · v9</title>
 <style>
   :root{
     --gold:#d9b45e; --gold-lt:#f4dfa2; --gold-dk:#8a6423;
@@ -850,7 +850,7 @@
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v8</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v9</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">구단</button>
@@ -1217,7 +1217,7 @@ const PITCHES = {
 /* ── 2. 스프라이트 ─────────────────────────────────────── */
 const SPRITES = {};
 const IMG_BASE = 'assets/';
-/* ── v8 선수 일러스트 풀 (20종) ──────────────────────────────
+/* ── v9 선수 일러스트 풀 (70종 = 야수 40 · 투수 30) ──────────
    한 선수의 얼굴 칩(f)과 초상화(p)는 **같은 그림에서 나온 한 쌍**이라
    라커룸·상세·경기 카드·그라운드 토큰 어디서 봐도 같은 얼굴이 뜬다.
    배정은 이름 해시 하나(artIndexOf)만 쓴다 — 이름만 아는 곳(주자·리플레이)에서도
@@ -1237,7 +1237,34 @@ const PLAYER_ARTS = {
     { f: 'players/f_15', p: 'portrait_batter_blue_v2' },
     { f: 'players/f_16', p: 'portrait_batter_red' },
     { f: 'players/f_17', p: 'portrait_batter_red_v1' },
-    { f: 'players/f_18', p: 'portrait_batter_red_v2' }
+    { f: 'players/f_18', p: 'portrait_batter_red_v2' },
+    /* v9 신규 26종 — 10대 루키부터 40대 노장까지, 헤어·수염·액세서리·표정을 전부 다르게 */
+    { f: 'players/f_21', p: 'players/p_13' },   // 아프로 + 배팅헬멧 루키
+    { f: 'players/f_22', p: 'players/p_14' },   // 금발 포마드 + 선글라스
+    { f: 'players/f_23', p: 'players/p_15' },   // 갈색 꽁지머리 + 콧수염
+    { f: 'players/f_24', p: 'players/p_16' },   // 은발 노장
+    { f: 'players/f_25', p: 'players/p_17' },   // 흑발 포니테일 + 고글
+    { f: 'players/f_26', p: 'players/p_18' },   // 대머리 + 수북한 수염
+    { f: 'players/f_27', p: 'players/p_19' },   // 곱슬 루키 + 아이블랙
+    { f: 'players/f_28', p: 'players/p_20' },   // 적갈색 스파이크 + 윙크
+    { f: 'players/f_29', p: 'players/p_21' },   // 두꺼운 눈썹 + 이쑤시개
+    { f: 'players/f_30', p: 'players/p_22' },   // 네이비 장발 + 귀걸이
+    { f: 'players/f_31', p: 'players/p_23' },   // 백발 + 둥근 안경
+    { f: 'players/f_32', p: 'players/p_24' },   // 빨간 헤드밴드 + 이 악물기
+    { f: 'players/f_33', p: 'players/p_25' },   // 갈색 웨이브 + 온화한 미소
+    { f: 'players/f_34', p: 'players/p_26' },   // 흑발 장발 + 이마 흉터
+    { f: 'players/f_35', p: 'players/p_27' },   // 금발 반삭 + 주근깨
+    { f: 'players/f_36', p: 'players/p_28' },   // 짙은 피부 + 짧은 곱슬
+    { f: 'players/f_37', p: 'players/p_29' },   // 뚱한 볼 + 주황 머리
+    { f: 'players/f_38', p: 'players/p_30' },   // 갈색 콧수염 + 모자
+    { f: 'players/f_39', p: 'players/p_31' },   // 은발 + 파란 고글
+    { f: 'players/f_40', p: 'players/p_32' },   // 올백 + 염소수염
+    { f: 'players/f_41', p: 'players/p_33' },   // 모자 뒤집어쓴 곱슬
+    { f: 'players/f_42', p: 'players/p_34' },   // 파란 헤드밴드 + 반창고
+    { f: 'players/f_43', p: 'players/p_35' },   // 대머리 + 각진 안경
+    { f: 'players/f_44', p: 'players/p_36' },   // 백발 장발 + 장수염
+    { f: 'players/f_45', p: 'players/p_37' },   // 아이블랙 + 냉정한 눈매
+    { f: 'players/f_46', p: 'players/p_38' },   // 덥수룩 갈색 + 웃음
   ],
   pit: [
     { f: 'players/f_09', p: 'players/p_09' },   // 금발 에이스
@@ -1245,7 +1272,32 @@ const PLAYER_ARTS = {
     { f: 'players/f_11', p: 'players/p_11' },   // 노련한 언더핸드
     { f: 'players/f_12', p: 'players/p_12' },   // 강속구 마무리
     { f: 'players/f_19', p: 'portrait_pitcher_blue' },
-    { f: 'players/f_20', p: 'portrait_pitcher_red' }
+    { f: 'players/f_20', p: 'portrait_pitcher_red' },
+    /* v9 신규 24종 — 투구 자세·구종 느낌·나이·체형을 전부 다르게 */
+    { f: 'players/f_47', p: 'players/p_39' },   // 금발 에이스
+    { f: 'players/f_48', p: 'players/p_40' },   // 올백 + 콧수염 언더핸드
+    { f: 'players/f_49', p: 'players/p_41' },   // 은발 사이드암 노장
+    { f: 'players/f_50', p: 'players/p_42' },   // 하이탑 페이드 + 금목걸이
+    { f: 'players/f_51', p: 'players/p_43' },   // 적갈색 장발 강속구
+    { f: 'players/f_52', p: 'players/p_44' },   // 짙은 피부 + 짧은 곱슬
+    { f: 'players/f_53', p: 'players/p_45' },   // 흑발 + 청록 고글
+    { f: 'players/f_54', p: 'players/p_46' },   // 대머리 + 수염 함성
+    { f: 'players/f_55', p: 'players/p_47' },   // 갈색 곱슬 + 윙크
+    { f: 'players/f_56', p: 'players/p_48' },   // 백발 + 둥근 안경
+    { f: 'players/f_57', p: 'players/p_49' },   // 네이비 스파이크 + 귀걸이
+    { f: 'players/f_58', p: 'players/p_50' },   // 흑발 꽁지머리 + 염소수염
+    { f: 'players/f_59', p: 'players/p_51' },   // 금발 + 아이블랙
+    { f: 'players/f_60', p: 'players/p_52' },   // 반창고 + 미소
+    { f: 'players/f_61', p: 'players/p_53' },   // 노란 헤드밴드 + 긴장
+    { f: 'players/f_62', p: 'players/p_54' },   // 갈색 콧수염 노장
+    { f: 'players/f_63', p: 'players/p_55' },   // 짙은 피부 + 땋은머리
+    { f: 'players/f_64', p: 'players/p_56' },   // 빨간머리 함성
+    { f: 'players/f_65', p: 'players/p_57' },   // 흑발 포마드 언더핸드
+    { f: 'players/f_66', p: 'players/p_58' },   // 덥수룩 갈색 + 놀란 표정
+    { f: 'players/f_67', p: 'players/p_59' },   // 대머리 + 선글라스 마무리
+    { f: 'players/f_68', p: 'players/p_60' },   // 백발 곱슬 + 흰수염
+    { f: 'players/f_69', p: 'players/p_61' },   // 주황 고글 + 스터블
+    { f: 'players/f_70', p: 'players/p_62' }    // 짧은 흑발 + 이쑤시개
   ]
 };
 const ART_BAT = PLAYER_ARTS.bat, ART_PIT = PLAYER_ARTS.pit;
@@ -4432,27 +4484,66 @@ function ovrGrade(ovr) {
 function gradeHtml(ovr, cls) { const g = ovrGrade(ovr); return `<span class="grd ${g}${cls ? ' ' + cls : ''}">${g}</span>`; }
 function gradeInto(el, ovr) { if (!el) return; const g = ovrGrade(ovr); el.textContent = g; el.className = 'grd ' + g; }
 
-/* v8 — 일러스트 배정. 내 구단 65명은 한 풀(야수 14종·투수 6종)을 **골고루 나눠 갖게**
-   적게 쓴 번호부터 채운다(1군 28명이 20종을 거의 다 쓰게 된다). 한 번 정해진 art는
-   저장되어 1↔2군·트레이드를 오가도 그대로다. FA·드래프트로 새로 온 선수는
-   이적시장에서 보던 얼굴 그대로(이름 해시) 두고 싶으므로 건드리지 않는다. */
+/* v9 — 일러스트 배정. 내 구단 65명(야수 38 · 투수 27)이 70종 풀(야수 40 · 투수 30)에서
+   **한 명도 겹치지 않게** 얼굴을 갖는다. 1군·2군을 한 풀에 모아 세므로 경계를 넘어도
+   같은 얼굴이 두 번 나오지 않는다.
+   · 이미 art가 있는 선수는 그 얼굴을 유지한다(라커룸에서 보던 얼굴 그대로).
+   · art가 없거나 **다른 선수가 먼저 쓰고 있는 중복**이면 가장 적게 쓴 번호부터 채운다.
+     → v8 세이브(20종으로 65명)도 처음 한 번만 정리되면 전원 고유 얼굴이 된다. */
 function assignClubArts(c) {
   if (!c || !c.r1 || !c.r2) return;
-  const fill = (arr, pool) => {
-    if (!arr) return;
+  const fill = (arrs, pool) => {
     const used = new Array(pool.length).fill(0);
-    arr.forEach(p => { if (p && typeof p.art === 'number' && p.art >= 0) used[p.art % pool.length]++; });
-    arr.forEach(p => {
-      if (!p) return;
-      if (typeof p.art === 'number' && p.art >= 0) { artRegister(p); return; }
+    const all = [];
+    arrs.forEach(arr => { if (arr) arr.forEach(p => { if (p) all.push(p); }); });
+    const queue = [];
+    all.forEach(p => {
+      const i = (typeof p.art === 'number' && p.art >= 0) ? (p.art % pool.length) : -1;
+      if (i >= 0 && used[i] === 0) { used[i] = 1; p.art = i; artRegister(p); return; }
+      queue.push(p);
+    });
+    queue.forEach(p => {
       let best = 0;
       for (let i = 1; i < used.length; i++) if (used[i] < used[best]) best = i;
       p.art = best; used[best]++;
       artRegister(p);
     });
   };
-  fill(c.r1.bat, ART_BAT); fill(c.r2.bat, ART_BAT);
-  fill(c.r1.pit, ART_PIT); fill(c.r2.pit, ART_PIT);
+  fill([c.r1.bat, c.r2.bat], ART_BAT);
+  fill([c.r1.pit, c.r2.pit], ART_PIT);
+}
+
+/* v9 — 새로 태어나는 선수(FA·드래프트)의 얼굴 고르기.
+   내 구단이 이미 쓰는 번호와 이번 풀에서 앞서 뽑은 번호를 피하고,
+   빈 번호 중에서는 이름 해시에서 가장 가까운 번호를 쓴다(풀 소진 시 최소 사용 순).
+   → 이적시장에서 보던 얼굴 그대로 영입하면서도 라커룸 얼굴이 겹치지 않는다. */
+function clubArtUsed(isP) {
+  const pool = isP ? ART_PIT : ART_BAT;
+  const used = new Array(pool.length).fill(0);
+  const c = (typeof CLUB !== 'undefined') ? CLUB : null;
+  if (c && c.r1 && c.r2) {
+    [c.r1, c.r2].forEach(t => {
+      (isP ? t.pit : t.bat).forEach(p => {
+        if (p && typeof p.art === 'number' && p.art >= 0) used[p.art % pool.length]++;
+      });
+    });
+  }
+  return used;
+}
+function artForNew(name, isP, taken) {
+  const pool = isP ? ART_PIT : ART_BAT;
+  const used = clubArtUsed(isP);
+  (taken || []).forEach(i => { if (typeof i === 'number') used[i % pool.length] += 2; });
+  const h = hashStr(name) ^ (isP ? 0x5bd1 : 0x2f6d);
+  const want = (h >>> 0) % pool.length;
+  if (!used[want]) return want;
+  let best = want, bestScore = Infinity;
+  for (let k = 0; k < pool.length; k++) {
+    const d = Math.abs(k - want), circ = Math.min(d, pool.length - d);
+    const score = used[k] * 100 + circ;
+    if (score < bestScore) { bestScore = score; best = k; }
+  }
+  return best;
 }
 
 /* v6 선수 확장 — 나이 · 잠재력 · 연봉 · 투타 · (투수) 시즌 승패/삼진.
@@ -4515,7 +4606,7 @@ function ensureStars() {
 }
 
 function migrateClub(c) {
-  c.v = 8;
+  c.v = 9;
   [[c.r1.bat, 1], [c.r1.pit, 1], [c.r2.bat, 2], [c.r2.pit, 2]].forEach(([arr, t]) => arr.forEach(p => decorateP(p, t)));
   assignClubArts(c);
   if (typeof c.funds !== 'number') c.funds = START_FUNDS;
@@ -5362,7 +5453,7 @@ function poolPlayer(r, set, o) {
   }
   retune(p, o.ovr);
   p.name = poolName(r, set);
-  p.art = artIndexOf(p.name, !!o.role);   // 이적시장·드래프트에서 보던 얼굴 그대로 데려온다
+  p.art = artForNew(p.name, !!o.role, o.taken);   // 보던 얼굴 그대로 + 내 구단 얼굴과 안 겹치게
   p.num = 1 + ((r() * 98) | 0);
   p.pot = clamp(o.pot, p.ovr, 99);
   p.age = o.age;
@@ -5382,13 +5473,15 @@ function genFA() {
   ['선발', '선발', '선발', '선발', '선발', '중간', '중간', '중간', '중간', '중간', '마무리', '마무리']
     .forEach(role => plan.push({ role }));
   POS8.forEach(pos => { plan.push({ pos }); plan.push({ pos }); });
-  const out = [];
+  const out = [], takenBat = [], takenPit = [];
   plan.forEach((o, i) => {
     const star = r() < .16;
     const age = 21 + R2(r() * 14);
     const ovr = star ? 64 + R2(r() * 8) : 45 + R2(r() * 14);
     const room = age <= 23 ? 6 + R2(r() * 16) : age <= 27 ? R2(r() * 10) : R2(r() * 4);
-    const p = poolPlayer(r, set, { pos: o.pos || 'DH', role: o.role, base: ovr, ovr, pot: ovr + room, age });
+    const taken = o.role ? takenPit : takenBat;
+    const p = poolPlayer(r, set, { pos: o.pos || 'DH', role: o.role, base: ovr, ovr, pot: ovr + room, age, taken });
+    taken.push(p.art);
     p.fid = 'fa' + (i + 1);
     p.fee = faFee(p);
     out.push(p);
@@ -5416,13 +5509,16 @@ function genDraftPool(lvIn) {
   batPlan.forEach(pos => plan.push({ pos }));
   ['선발', '선발', '선발', '선발', '선발', '중간', '중간', '중간', '중간', '중간', '중간', '마무리', '마무리', '마무리']
     .forEach(role => plan.push({ role }));
+  const takenBat = [], takenPit = [];
   return plan.map((o, i) => {
     const u = r();
     const isElite = u < elite;
     const age = 17 + R2(r() * 6);
     const ovr = 36 + R2(r() * 17);
     const pot = isElite ? 85 + R2(r() * 10) : 64 + R2(r() * 22);
-    const p = poolPlayer(r, set, { pos: o.pos || 'DH', role: o.role, base: ovr, ovr, pot: Math.max(pot, ovr), age });
+    const taken = o.role ? takenPit : takenBat;
+    const p = poolPlayer(r, set, { pos: o.pos || 'DH', role: o.role, base: ovr, ovr, pot: Math.max(pot, ovr), age, taken });
+    taken.push(p.art);
     p.did = 'dr' + (i + 1);
     p.elite = isElite;
     return p;
@@ -6042,7 +6138,7 @@ function decorateLeague() {
 /* ── 27. 검수용 훅 ────────────────────────────────────── */
 window.__G = {
   get phase() { return st.stage; },
-  /* v8 — 일러스트 풀(20종) 상태·배정. 칩과 초상화가 한 쌍인지 검수에서 대조한다. */
+  /* v9 — 일러스트 풀(70종) 상태·배정. 칩과 초상화가 한 쌍인지 검수에서 대조한다. */
   get arts() {
     const pools = ART_BAT.concat(ART_PIT);
     return {

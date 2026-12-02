@@ -1,9 +1,10 @@
-"""v8 검수 — 선수 일러스트 20종(신규 12 + 기존 8) · 얼굴 칩↔초상화 1:1 매칭.
+"""v9 검수 — 선수 일러스트 70종(기존 20 + 신규 50) · 얼굴 칩↔초상화 1:1 매칭 · 65명 전원 고유.
 
-v8 추가
-  · 일러스트 20종 파일 전부 로드(missing 0 · 404 0) · 타자 풀 14 / 투수 풀 6
+v9 추가
+  · 일러스트 70종 파일 전부 로드(missing 0 · 404 0) · 야수 풀 40 / 투수 풀 30
   · 라커룸 행 얼굴 칩과 그 선수 상세 모달 초상화가 **같은 그림**인지(1:1) 6명 대조
-  · 1군 28명(야수 18 · 투수 10)의 얼굴이 골고루 배정됐는지(중복 최소)
+  · **내 구단 65명(야수 38 · 투수 27)의 얼굴이 서로 하나도 겹치지 않는지(Set 65 = 65)**
+  · 1군 28명(야수 18 · 투수 10) 얼굴도 전원 서로 다른지
   · 경기 선수 카드 초상화도 같은 선수면 같은 그림인지
 
 
@@ -29,7 +30,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v8"
+TAG = "v9"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -400,7 +401,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.click('[data-f="all"]')
     await page.wait_for_timeout(200)
 
-    # ── 4b. v8 선수 일러스트 — 20종 로드 · 얼굴 칩 ↔ 초상화 1:1
+    # ── 4b. v9 선수 일러스트 — 70종 로드 · 얼굴 칩 ↔ 초상화 1:1 · 65명 전원 고유
     arts = await page.evaluate("() => ({bat: __G.arts.bat, pit: __G.arts.pit, pairs: __G.arts.pairs, missing: __G.arts.missing})")
     pair_map = {f: p for f, p in arts["pairs"]}
     pairs_ok = []
@@ -424,14 +425,23 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(200)
     d1 = len(set(chips1))
     dp = len(set(chips_p))
-    pit_keys = [f for f, _ in arts["pairs"] if f.startswith("players/f_") and int(f.split("_")[1]) in (9, 10, 11, 12, 19, 20)]
+    pit_keys = [f for f, _ in arts["pairs"][arts["bat"]:]]
     pit_only = all((c or "").replace("assets/", "").replace(".png", "") in pit_keys for c in chips_p)
-    print(f"[main] v8 arts bat={arts['bat']} pit={arts['pit']} missing={arts['missing']} pairs={pairs_ok}", flush=True)
-    print(f"[main] v8 faces locker28 distinct={d1}/28 · pitchers distinct={dp}/10 pool_ok={pit_only}", flush=True)
-    ok["artpool"] = (arts["bat"] == 14 and arts["pit"] == 6 and len(arts["pairs"]) == 20
+    # 내 구단 65명(야수 38 · 투수 27) 얼굴이 전부 서로 다른지
+    # 야수 풀과 투수 풀은 art 번호가 따로 논다 → 'B:'/'P:' 접두어로 얼굴을 구분해 센다
+    clubkeys = await page.evaluate("""() => __G.clubLevel(1,'all').concat(__G.clubLevel(2,'all'))
+        .map(p => (p.pos === 'P' ? 'P:' : 'B:') + p.art)""")
+    u65 = len(set(clubkeys))
+    n_bat = len(await page.evaluate("() => __G.clubLevel(1,'all').concat(__G.clubLevel(2,'all')).filter(p => p.pos !== 'P')"))
+    n_pit = len(clubkeys) - n_bat
+    print(f"[main] v9 arts bat={arts['bat']} pit={arts['pit']} missing={arts['missing']} pairs={pairs_ok}", flush=True)
+    print(f"[main] v9 faces locker28 distinct={d1}/28 · pitchers distinct={dp}/10 pool_ok={pit_only}", flush=True)
+    print(f"[main] v9 club arts {len(clubkeys)}명(야수 {n_bat}·투수 {n_pit}) 고유 얼굴={u65}", flush=True)
+    ok["artpool"] = (arts["bat"] == 40 and arts["pit"] == 30 and len(arts["pairs"]) == 70
                      and not arts["missing"])
     ok["artmatch"] = all(pairs_ok) and len(pairs_ok) == 6
-    ok["artspread"] = (len(chips1) == 28 and d1 >= 9 and len(chips_p) == 10 and dp >= 5 and pit_only)
+    ok["artspread"] = (len(chips1) == 28 and d1 == 28 and len(chips_p) == 10 and dp == 10 and pit_only)
+    ok["artunique65"] = (len(clubkeys) == 65 and n_bat == 38 and n_pit == 27 and u65 == 65)
 
     # ── 5. 라커룸 필터 · 정렬 · 1↔2군 교환
     await page.click('[data-lsub="1"]')
@@ -1104,8 +1114,8 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
 
 
 async def migrate_pass(browser, target, errs, failed, bad_resp):
-    """v7b 세이브 호환 — art 필드가 없는(구버전) 세이브를 읽어도 65명 전원이
-    일러스트를 배정받고 라커룸이 정상으로 뜨는지."""
+    """구버전(v7b) 세이브 호환 — art 필드가 없는 세이브를 읽어도 65명 전원이
+    일러스트를 배정받고(중복 0) 라커룸이 정상으로 뜨는지."""
     ctx, page = await new_page(browser, target, VW, VH, errs, failed, bad_resp)
     await create_club(page, "마포 청룡", "MAP", "logos/logo_05")
     strip = await page.evaluate("""() => {
@@ -1133,8 +1143,8 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_migrate_locker.png"))
     print(f"[migrate] strip={json.dumps(strip)} → {json.dumps(mig, ensure_ascii=False)}", flush=True)
     ok = (strip["stripped"] == 65 and mig["total"] == 65 and mig["withArt"] == 65
-          and mig["storedArt"] == 65 and mig["stored"] == 8
-          and mig["screens"] == ["hub"] and mig["chips"] == 28 and mig["distinct"] >= 9
+          and mig["storedArt"] == 65 and mig["stored"] == 9
+          and mig["screens"] == ["hub"] and mig["chips"] == 28 and mig["distinct"] == 28
           and not mig["missing"] and mig["broken"] == 0 and TAG in mig["title"])
     await ctx.close()
     return ok
@@ -1148,7 +1158,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=8"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=9"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
