@@ -1,4 +1,4 @@
-"""v15 검수 — 전광판·메탈 베벨 UI 전면 개편(v12 UI 레이어, v14 일러스트 320종 위에 병합) · 선수 일러스트 320종(270 + 6차 50)
+"""v16 검수 — 주간/노을 스타디움 비주얼 허브(홈·일러스트 카드·PWA 아이콘) + v15 전광판/메탈 베벨 UI · 선수 일러스트 320종
 · 얼굴 칩↔초상화 1:1 · 65명 전원 고유 · 지연 로딩 · 칩 WebP 경량화.
 
 v11 추가
@@ -33,7 +33,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v15"
+TAG = "v16"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -109,6 +109,65 @@ HUB_PROBE = "() => {\n" + OVERFLOW_JS + """
 }
 """
 
+HOME_PROBE = "() => {\n" + OVERFLOW_JS + """
+  const box = sel => { const el = document.querySelector(sel); if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width),
+             inside: r.left >= -0.6 && r.top >= -0.6 && r.right <= innerWidth + 0.6 && r.bottom <= innerHeight + 0.6 }; };
+  const txt = sel => { const el = document.querySelector(sel); return el ? el.innerText.replace(/\\s+/g, ' ').trim() : ''; };
+  const hero = document.querySelector('.vhHero');
+  return {
+    screens: [...document.querySelectorAll('.screen')].filter(s => !s.classList.contains('hidden')).map(s => s.id),
+    tab: __G.hub.tab, rank: __G.hub.rank, seasonNo: __G.hub.seasonNo, v: __G.club.v,
+    title: document.title, header: box('.hubHead'), tabsBox: box('.hubTabs'), body: box('.hubBody'),
+    tabsBottom: Math.round(document.querySelector('.hubTabs').getBoundingClientRect().bottom),
+    appW: Math.round(_ar.width), gapL: Math.round(_ar.left), gapR: Math.round(innerWidth - _ar.right),
+    hero: box('.vhHero'), heroImg: hero ? getComputedStyle(hero).backgroundImage : '',
+    heroTitle: txt('.vhHeroT'),
+    stats: [...document.querySelectorAll('.vhStat b')].map(e => e.innerText.trim()),
+    statLabels: [...document.querySelectorAll('.vhStat span')].map(e => e.innerText.trim()),
+    next: txt('.vhNext'),
+    cards: [...document.querySelectorAll('.vhCard .vhCardT')].map(e => e.innerText.trim()),
+    cardsF: [...document.querySelectorAll('.vhCard .vhCardF .ft')].map(e => e.innerText.trim()),
+    cardsSm: [...document.querySelectorAll('.vhCardSm .vhCardT')].map(e => e.innerText.trim()),
+    rankRows: document.querySelectorAll('.vhRkRow').length, rankHead: document.querySelectorAll('.vhRkHead').length,
+    meRow: txt('.vhRkRow.me'), rivals: document.querySelectorAll('.rv').length,
+    power: document.querySelectorAll('.pw span').length, starter: txt('.vhPit'),
+    tabs: [...document.querySelectorAll('.hubTabs button')].map(b => [b.dataset.tab, b.innerText.replace(/\\n/g, '/')]),
+    tabIcons: [...document.querySelectorAll('.hubTabs img')].map(i => [i.getAttribute('src'), i.naturalWidth]),
+    fonts: { hero: parseFloat(getComputedStyle(document.querySelector('.vhHeroT')).fontSize),
+             stat: parseFloat(getComputedStyle(document.querySelector('.vhStat span')).fontSize),
+             card: parseFloat(getComputedStyle(document.querySelector('.vhCardT')).fontSize),
+             foot: parseFloat(getComputedStyle(document.querySelector('.vhCardF .ft')).fontSize),
+             rankName: parseFloat(getComputedStyle(document.querySelector('.vhRkRow .tm')).fontSize) },
+    overflow: _overflow(),
+    broken: [...document.images].filter(i => i.getAttribute('src') && (!i.complete || i.naturalWidth === 0)).map(i => i.getAttribute('src'))
+  };
+}
+"""
+
+ASSET_PROBE = """async () => {
+  const urls = ['manifest.json', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/apple-touch-icon.png',
+    'assets/favicon.png', 'assets/hub/hero_stadium.webp', 'assets/hub/card_playball.webp', 'assets/hub/card_locker.webp',
+    'assets/hub/card_market.webp', 'assets/hub/card_trophy.webp', 'assets/hub/tab_home.webp', 'assets/hub/tab_locker.webp',
+    'assets/hub/tab_season.webp', 'assets/hub/tab_ops.webp'];
+  const res = {};
+  for (const u of urls) {
+    try { const r = await fetch(u, {cache: 'reload'}); const b = await r.blob(); res[u] = [r.status, b.size]; }
+    catch (e) { res[u] = [0, 0]; }
+  }
+  const dim = u => new Promise(done => { const i = new Image(); i.onload = () => done([i.naturalWidth, i.naturalHeight]); i.onerror = () => done([0, 0]); i.src = u; });
+  const icons = { i192: await dim('assets/icon-192.png'), i512: await dim('assets/icon-512.png'),
+    apple: await dim('assets/apple-touch-icon.png'), fav: await dim('assets/favicon.png') };
+  let man = null;
+  try { man = await (await fetch('manifest.json', {cache: 'reload'})).json(); } catch (e) {}
+  const links = { manifest: !!document.querySelector('link[rel="manifest"]'),
+    icon: (document.querySelector('link[rel="icon"]') || {}).getAttribute ? document.querySelector('link[rel="icon"]').getAttribute('href') : '',
+    apple: (document.querySelector('link[rel="apple-touch-icon"]') || {}).getAttribute ? document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') : '',
+    theme: (document.querySelector('meta[name="theme-color"]') || {}).content || '' };
+  return { res, icons, man, links };
+}"""
+
 FONT_PROBE = """() => {
   const fs = sel => {
     const el = document.querySelector(sel);
@@ -127,7 +186,9 @@ FONT_PROBE = """() => {
     grd: fs('#hubBody .lkRow .grd'), grdLg: fs('.pdOv .grd'), mkName: fs('#mkList .mkRow .l1 b'),
     mkMeta: fs('#mkList .mkRow .l2'), mkOv: fs('#mkList .mkRow .ov b'), mkTb: fs('.mkTb'),
     drRd: fs('.drHead .rd'), drMeta: fs('.drHead .mt'), gauge: fs('.gTxt'), cardGrd: fs('#cards .grd'),
-    atkBadge: fs('#atkBadge'), ctag: fs('#pTag')
+    atkBadge: fs('#atkBadge'), ctag: fs('#pTag'),
+    homeHero: fs('.vhHeroT'), homeStat: fs('.vhStat span'), homeCard: fs('.vhCardT'),
+    homeFoot: fs('.vhCardF .ft'), homeRank: fs('.vhRkRow .tm')
   };
 }
 """
@@ -181,6 +242,7 @@ FONT_MIN = {
     "grd": 11.5, "grdLg": 13, "mkName": 12, "mkMeta": 9, "mkOv": 14, "mkTb": 11.5,
     "drRd": 15, "drMeta": 9, "gauge": 9.5, "cardGrd": 12,
     "atkBadge": 8.5, "ctag": 8.5,
+    "homeHero": 16, "homeStat": 9, "homeCard": 13, "homeFoot": 8.5, "homeRank": 8,
 }
 
 GRADE_CASES = {90: "S", 95: "S", 89: "A", 80: "A", 79: "B", 70: "B",
@@ -331,9 +393,24 @@ async def main_pass(browser, target, errs, failed, bad_resp):
                     and abs(scr["gapL"]) <= 1 and abs(scr["gapR"]) <= 1
                     and scr["scale"] == 1 and not scr["overflow"] and not scr["broken"])
 
-    # ── 2. 창단 2단계 65명 → 허브(라커룸) 자동 진입
+    # ── 2. 창단 2단계 65명 → 구단 홈(v16 비주얼 허브) 자동 진입
     rnd, dr, cnt = await create_club(page)
     club = await page.evaluate("() => __G.club")
+    home = await page.evaluate(HOME_PROBE)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_home.png"))
+    print(f"[main] home {json.dumps({k: home[k] for k in ('tab','rank','seasonNo','stats','next','cards','cardsSm','rankRows','rivals','power','tabs')}, ensure_ascii=False)}", flush=True)
+    print(f"[main] home boxes header={home['header']} hero={home['hero']} tabs={home['tabsBox']} heroImg={home['heroImg'][-46:]}", flush=True)
+    ok["home"] = (home["screens"] == ["hub"] and home["tab"] == "dash" and home["v"] == 16
+                  and home["cards"] == ["플레이 볼", "나의 팀"] and home["cardsSm"] == ["이적시장", "명예의전당"]
+                  and home["rankRows"] == 4 and home["rankHead"] == 1 and home["rivals"] == 10 and home["power"] == 4
+                  and len(home["stats"]) == 3 and home["stats"][0] == f"리그 {home['rank']}위"
+                  and home["meRow"].startswith(str(home["rank"])) and "다음 예정" in home["next"]
+                  and [t[0] for t in home["tabs"]] == ["dash", "locker", "season", "ops"]
+                  and all(w > 0 for _, w in home["tabIcons"]) and "hero_stadium" in home["heroImg"]
+                  and home["hero"]["inside"] and home["header"]["inside"] and abs(home["tabsBottom"] - VH) <= 2
+                  and abs(home["appW"] - VW) <= 1 and not home["overflow"] and not home["broken"])
+    await page.click('[data-tab="locker"]')
+    await page.wait_for_timeout(400)
     hub = await page.evaluate(HUB_PROBE)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_locker.png"))
     print(f"[main] draw {json.dumps(dr, ensure_ascii=False)} count={cnt} random={rnd}", flush=True)
@@ -554,19 +631,63 @@ async def main_pass(browser, target, errs, failed, bad_resp):
                      and cl2["lineupNames"] == l1["names"] and cl2["starter"] == l1["starter"]
                      and cl2["total"] == 65 and hub2["hub"]["funds"] == 50)
 
-    # ── 8. 대시보드
+    # ── 8. 홈 — v16 비주얼 허브 · 명예의전당 · PWA 자산
     await page.click('[data-tab="dash"]')
-    await page.wait_for_timeout(350)
-    dash = await page.evaluate("""() => ({tab: __G.hub.tab,
-      club: !!document.querySelector('.dClub'), power: document.querySelectorAll('.pw span').length,
-      rivals: document.querySelectorAll('.rv').length, play: !!document.querySelector('.hubBody .go'),
-      order: document.querySelectorAll('.lbOrder span').length, ranks: document.querySelectorAll('.lbRank .rr').length})""")
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_dash.png"))
-    print(f"[main] dash {json.dumps(dash, ensure_ascii=False)}", flush=True)
+    await page.wait_for_timeout(400)
+    dash = await page.evaluate(HOME_PROBE)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_home_reload.png"))
+    print(f"[main] home2 {json.dumps({k: dash[k] for k in ('tab','rank','cards','cardsSm','rankRows','rivals','power','stats','starter')}, ensure_ascii=False)}", flush=True)
+    ok["home2"] = (dash["tab"] == "dash" and dash["cards"] == ["플레이 볼", "나의 팀"]
+                   and dash["rankRows"] in (4, 5) and dash["rivals"] == 10 and dash["power"] == 4
+                   and "다음 예정" in dash["next"] and abs(dash["tabsBottom"] - VH) <= 2
+                   and not dash["overflow"] and not dash["broken"])
+    await page.click('[data-act="hall"]')
+    await page.wait_for_timeout(450)
+    hof = await page.evaluate("""() => ({open: document.getElementById('modal').classList.contains('show'),
+      title: document.getElementById('mTitle').textContent, text: document.getElementById('mBody').innerText,
+      inside: (() => { const r = document.querySelector('.mBox').getBoundingClientRect();
+        return r.left >= -0.6 && r.top >= -0.6 && r.right <= innerWidth + 0.6 && r.bottom <= innerHeight + 0.6; })()})""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_hall.png"))
+    await page.evaluate("() => __G.closeModal()")
+    await page.wait_for_timeout(250)
+    print(f"[main] hall {json.dumps({k: hof[k] for k in ('open','title','inside')}, ensure_ascii=False)} {hof['text'][:60]!r}", flush=True)
+    ok["hall"] = (hof["open"] and hof["title"] == "명예의전당" and hof["inside"]
+                  and "역대 시즌" in hof["text"] and "전설의 선수들" in hof["text"])
+    assets = await page.evaluate(ASSET_PROBE)
+    bad_asset = {k: v for k, v in assets["res"].items() if v[0] != 200 or v[1] <= 0}
+    man = assets["man"] or {}
+    print(f"[main] assets bad={json.dumps(bad_asset, ensure_ascii=False)} icons={json.dumps(assets['icons'])} links={json.dumps(assets['links'], ensure_ascii=False)}", flush=True)
+    ok["assets"] = (not bad_asset and assets["icons"]["i192"] == [192, 192] and assets["icons"]["i512"] == [512, 512]
+                    and assets["icons"]["apple"] == [180, 180] and assets["icons"]["fav"] == [64, 64]
+                    and man.get("name") == "꼬마베이스볼" and man.get("short_name") == "꼬마베이스볼"
+                    and man.get("start_url") == "./" and man.get("display") == "standalone"
+                    and man.get("theme_color") == "#0b1322" and man.get("background_color") == "#0b1322"
+                    and len(man.get("icons") or []) == 2 and assets["links"]["manifest"]
+                    and "favicon.png" in assets["links"]["icon"] and "apple-touch-icon.png" in assets["links"]["apple"]
+                    and assets["links"]["theme"] == "#0b1322")
+    # ── 8b. 시즌 허브 0경기 — 헤더 '리그 N위'와 순위표 내 구단 순위가 같은 함수인지
+    await page.click('[data-tab="season"]')
+    await page.wait_for_timeout(500)
+    srank = await page.evaluate("""() => {
+      const sub = document.getElementById('hubSub').textContent;
+      const hm = sub.match(/리그\\s*(\\d+)위/);
+      const me = document.querySelector('.sMini.me');
+      const cells = me ? [...me.children].map(c => c.textContent.trim()) : [];
+      const rows = [...document.querySelectorAll('.sMini')].filter(e => !e.classList.contains('hd'));
+      return { sub, headerRank: hm ? Number(hm[1]) : 0, meRank: cells[0] ? Number(cells[0]) : 0,
+               idx: rows.indexOf(me) + 1, rows: rows.length };
+    }""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_season.png"))
+    print(f"[main] season rank {json.dumps(srank, ensure_ascii=False)}", flush=True)
+    ok["seasonrank"] = (srank["headerRank"] > 0 and srank["headerRank"] == srank["meRank"] == srank["idx"]
+                        and srank["rows"] == 11)
+    await page.click('[data-tab="dash"]')
+    await page.wait_for_timeout(300)
     fnt = await page.evaluate(FONT_PROBE)
-    print(f"[main] dash fonts {json.dumps({k: fnt[k] for k in ('dashNm','lbOrder')}, ensure_ascii=False)}", flush=True)
-    ok["dash"] = (dash["tab"] == "dash" and dash["club"] and dash["power"] == 4 and dash["rivals"] == 10
-                  and dash["play"] and dash["order"] == 9 and dash["ranks"] == 5)
+    fhome = font_fail(fnt)
+    print(f"[main] home fonts {json.dumps({k: fnt[k] for k in ('homeHero','homeStat','homeCard','homeFoot','homeRank')}, ensure_ascii=False)}", flush=True)
+    if fhome: print(f"[main] FONT FAIL(home) {json.dumps(fhome)}", flush=True)
+    ok["homefont"] = not fhome
 
     # ── 9. 구단운영 — 시설 레벨업(자금 차감)
     await page.click('[data-tab="ops"]')
@@ -1011,6 +1132,11 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     scr = await page.evaluate(SCREEN_PROBE)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_create.png"))
     rnd, dr, cnt = await create_club(page, "목동 청룡", "MOK", "logos/logo_17")
+    phome = await page.evaluate(HOME_PROBE)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_home.png"))
+    print(f"[phone] home tab={phome['tab']} cards={phome['cards']} hero={phome['hero']} tabs={phome['tabsBox']} body={phome['body']}", flush=True)
+    await page.click('[data-tab="locker"]')
+    await page.wait_for_timeout(400)
     hub = await page.evaluate(HUB_PROBE)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_locker.png"))
     print(f"[phone] create scale={scr['scale']} app={scr['appRect']} inside={scr['appInside']}", flush=True)
@@ -1131,6 +1257,9 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     print(f"[phone] end game={json.dumps(end['game'], ensure_ascii=False)} ov={json.dumps(ov, ensure_ascii=False)} hanja={end['hanja']} overflow={end['overflow']}", flush=True)
 
     ok = (scr["appInside"] and scr["hanja"] == 0 and not scr["overflow"]
+          and phome["tab"] == "dash" and phome["cards"] == ["플레이 볼", "나의 팀"]
+          and phome["rankRows"] == 4 and phome["rivals"] == 10 and "다음 예정" in phome["next"]
+          and phome["hero"]["inside"] and abs(phome["tabsBottom"] - PHONE_H) <= 2 and not phome["overflow"]
           and abs(scr["appW"] - PHONE_W) <= 1 and abs(scr["gapL"]) <= 1 and abs(scr["gapR"]) <= 1
           and cnt == 65 and hub["screens"] == [hub["screens"][0]] and hub["screens"] == ["hub"]
           and len(hub["hub"]["rows"]) == 28
@@ -1174,6 +1303,8 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     await page.reload(wait_until="networkidle")
     await page.wait_for_function("window.__G && window.__G.wizard", timeout=20000)
     await page.wait_for_timeout(800)
+    await page.click('[data-tab="locker"]')
+    await page.wait_for_timeout(500)
     mig = await page.evaluate("""() => {
       const all = __G.clubLevel(1).concat(__G.clubLevel(2));
       const withArt = all.filter(p => typeof p.art === 'number');
@@ -1187,7 +1318,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_migrate_locker.png"))
     print(f"[migrate] strip={json.dumps(strip)} → {json.dumps(mig, ensure_ascii=False)}", flush=True)
     ok = (strip["stripped"] == 65 and mig["total"] == 65 and mig["withArt"] == 65
-          and mig["storedArt"] == 65 and mig["stored"] == 15
+          and mig["storedArt"] == 65 and mig["stored"] == 16
           and mig["screens"] == ["hub"] and mig["chips"] == 28 and mig["distinct"] == 28
           and not mig["missing"] and mig["broken"] == 0 and TAG in mig["title"])
     await ctx.close()
@@ -1202,7 +1333,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=15"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=16"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)

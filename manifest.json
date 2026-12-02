@@ -1,0 +1,16 @@
+{
+  "name": "꼬마베이스볼",
+  "short_name": "꼬마베이스볼",
+  "description": "세로형 모바일 야구 웹게임 — 창단·시즌·가을야구",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0b1322",
+  "background_color": "#0b1322",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
