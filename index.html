@@ -3541,12 +3541,19 @@ const PORTRAIT_KEYS = Array.from(new Set(ART_BAT.concat(ART_PIT).map(a => a.p)))
 const PORTRAIT_STATE = {};          // key → 'loading' | 'ok' | 'fail'
 let loaded = 0;
 function loadSprites(done) {
-  SPR_FILES.forEach(k => {
+  /* v18 — CDN이 순간 503을 주면 한 번 더 받는다(얼굴 칩이 빠지면 토큰이 비어 보인다) */
+  const total = SPR_FILES.length, finish = () => { if (loaded === total) done(); };
+  const one = (k, tries) => {
     const img = new Image();
-    img.onload = img.onerror = () => { loaded++; if (loaded === SPR_FILES.length) done(); };
-    img.src = sprUrl(k);
+    img.onload = () => { SPRITES[k] = img; loaded++; finish(); };
+    img.onerror = () => {
+      if (tries < 1) { setTimeout(() => one(k, tries + 1), 650); return; }
+      loaded++; finish();
+    };
+    img.src = sprUrl(k) + (tries ? '?r=' + tries : '');
     SPRITES[k] = img;
-  });
+  };
+  SPR_FILES.forEach(k => one(k, 0));
 }
 /* 초상화 지연 로딩 — 필요한 것만 받고, 받은 것은 SPRITES에 캐시한다 */
 function loadPortraits(keys) {
@@ -3557,11 +3564,17 @@ function loadPortraits(keys) {
     let left = list.length;
     const fin = () => { if (--left === 0) res(missingPortraits()); };
     list.forEach(k => {
-      const img = new Image();
-      PORTRAIT_STATE[k] = 'loading';
-      img.onload = () => { PORTRAIT_STATE[k] = 'ok'; SPRITES[k] = img; fin(); };
-      img.onerror = () => { PORTRAIT_STATE[k] = 'fail'; fin(); };
-      img.src = IMG_BASE + k + '.png';
+      const one = (tries) => {
+        const img = new Image();
+        PORTRAIT_STATE[k] = 'loading';
+        img.onload = () => { PORTRAIT_STATE[k] = 'ok'; SPRITES[k] = img; fin(); };
+        img.onerror = () => {
+          if (tries < 1) { setTimeout(() => one(tries + 1), 650); return; }
+          PORTRAIT_STATE[k] = 'fail'; fin();
+        };
+        img.src = IMG_BASE + k + '.png' + (tries ? '?r=' + tries : '');
+      };
+      one(0);
     });
   });
 }

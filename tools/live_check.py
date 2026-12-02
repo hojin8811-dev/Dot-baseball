@@ -837,6 +837,39 @@ async def main():
             phoneC = await phone_pass(b, target, errs, failed, bad_resp)
             migC = await migrate_pass(b, target, errs, failed, bad_resp)
             await b.close()
+        # GitHub Pages CDN이 순간 503을 돌려주는 경우가 있다 — 같은 URL을 다시 받아 200이면 일시 오류로 본다.
+        import urllib.request
+        def resolves(u):
+            for _ in range(3):
+                try:
+                    rq = urllib.request.Request(u, headers={"Cache-Control": "no-cache"})
+                    with urllib.request.urlopen(rq, timeout=25) as rr:
+                        if rr.status == 200:
+                            return True
+                except Exception:
+                    pass
+                time.sleep(1.2)
+            return False
+        resolved = set()
+        keep = []
+        for item in bad_resp:
+            code, url = item.split(" ", 1)
+            if code == "503" and resolves(url):
+                resolved.add(url)
+            else:
+                keep.append(item)
+        if resolved:
+            bad_resp[:] = keep
+            failed[:] = [u for u in failed if u not in resolved]
+            drop = len(resolved)
+            ne = []
+            for e in errs:
+                if drop > 0 and "503" in e:
+                    drop -= 1
+                    continue
+                ne.append(e)
+            errs[:] = ne
+            print(f"[all] transient503={len(resolved)} (같은 URL 재요청 200 확인)", flush=True)
         print(f"[all] consoleErrors={len(errs)} {json.dumps(errs[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] requestFailed={len(failed)} {json.dumps(failed[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] http>=400={len(bad_resp)} {json.dumps(bad_resp[:8], ensure_ascii=False)}", flush=True)
