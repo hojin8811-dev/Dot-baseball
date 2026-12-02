@@ -1183,7 +1183,7 @@
 </div>
 <script>
 /* ══════════════════════════════════════════════════════════════
-   꼬마베이스볼 · v11 — 22라운드 시즌·가을야구·우승 + 일러스트 120종·창단·라커룸·이적시장 (정적 HTML 하나)
+   꼬마베이스볼 · v11 — 22라운드 시즌·가을야구·우승 + 일러스트 170종·창단·라커룸·이적시장 (정적 HTML 하나)
    Canvas 2D, 60fps, 외부 라이브러리 없음 (정적 HTML + assets PNG)
    ══════════════════════════════════════════════════════════════ */
 "use strict";
@@ -1747,7 +1747,7 @@ function showTrophy() {
 /* ── 2. 스프라이트 ─────────────────────────────────────── */
 const SPRITES = {};
 const IMG_BASE = 'assets/';
-/* ── v10 선수 일러스트 풀 (120종 = 야수 66 · 투수 54) ──────────
+/* ── v11 선수 일러스트 풀 (170종 = 야수 92 · 투수 78) ──────────
    한 선수의 얼굴 칩(f)과 초상화(p)는 **같은 그림에서 나온 한 쌍**이라
    라커룸·상세·경기 카드·그라운드 토큰 어디서 봐도 같은 얼굴이 뜬다.
    배정은 이름 해시 하나(artIndexOf)만 쓴다 — 이름만 아는 곳(주자·리플레이)에서도
@@ -1822,6 +1822,33 @@ const PLAYER_ARTS = {
     { f: 'players/f_94', p: 'players/p_86' },   // 올백 + 볼 흉터
     { f: 'players/f_95', p: 'players/p_87' },   // 모자 + 턱 반창고
     { f: 'players/f_96', p: 'players/p_88' },   // 회색 + 염소수염
+    /* v11 3차 배치 26종 — p_113~p_138 / f_121~f_146 */
+    { f: 'players/f_121', p: 'players/p_113' },   // 청록 드레드락 + 금 코걸이
+    { f: 'players/f_122', p: 'players/p_114' },   // 백발 링 + 회색 염소수염 노장
+    { f: 'players/f_123', p: 'players/p_115' },   // 민트 파마 + 눈 밑 점
+    { f: 'players/f_124', p: 'players/p_116' },   // 흑발 플랫탑 + 금 귀걸이
+    { f: 'players/f_125', p: 'players/p_117' },   // 애시 매릿 + 웃음
+    { f: 'players/f_126', p: 'players/p_118' },   // 자홍 크롭 + 반창고
+    { f: 'players/f_127', p: 'players/p_119' },   // 백발 하드파트 + 금목걸이
+    { f: 'players/f_128', p: 'players/p_120' },   // 파일링 컷 + 덧니
+    { f: 'players/f_129', p: 'players/p_121' },   // 곱슬 페이드 + 수염 웃음
+    { f: 'players/f_130', p: 'players/p_122' },   // 백발 스터블 + 매부리코
+    { f: 'players/f_131', p: 'players/p_123' },   // 백금 장발 + 은 스터드
+    { f: 'players/f_132', p: 'players/p_124' },   // 흑발 흰 한올 + 냉정
+    { f: 'players/f_133', p: 'players/p_125' },   // 회색 페이드 + 금니
+    { f: 'players/f_134', p: 'players/p_126' },   // 빨간 반다나 + 주근깨
+    { f: 'players/f_135', p: 'players/p_127' },   // 흑발 장발 + 이어커프
+    { f: 'players/f_136', p: 'players/p_128' },   // 박스 브레이드 + 보조개
+    { f: 'players/f_137', p: 'players/p_129' },   // 적갈 맨번 + 테이프
+    { f: 'players/f_138', p: 'players/p_130' },   // 대머리 수염 + 둥근 안경
+    { f: 'players/f_139', p: 'players/p_131' },   // 흰 모자 + 볼 흉터
+    { f: 'players/f_140', p: 'players/p_132' },   // 금발 버즈 + 새빨간 코
+    { f: 'players/f_141', p: 'players/p_133' },   // 라벤더 웨이브 + 립링
+    { f: 'players/f_142', p: 'players/p_134' },   // 백발 + 반달 안경 노장
+    { f: 'players/f_143', p: 'players/p_135' },   // 지그재그 버즈 + 교정기
+    { f: 'players/f_144', p: 'players/p_136' },   // 블록 아프로 + 턱수염 라인
+    { f: 'players/f_145', p: 'players/p_137' },   // 폼폼 비니 + 갈색 웨이브
+    { f: 'players/f_146', p: 'players/p_138' },   // 백발 버즈 + 흰 수염
   ],
   pit: [
     { f: 'players/f_09', p: 'players/p_09' },   // 금발 에이스
@@ -1879,7 +1906,32 @@ const PLAYER_ARTS = {
     { f: 'players/f_117', p: 'players/p_109' },   // 짙은 피부 + 은발 섞임
     { f: 'players/f_118', p: 'players/p_110' },   // 흑발 + 투명 고글
     { f: 'players/f_119', p: 'players/p_111' },   // 갈색 스파이크 + 턱 흉터
-    { f: 'players/f_120', p: 'players/p_112' }   // 은발 + 회색 수염
+    { f: 'players/f_120', p: 'players/p_112' },   // 은발 + 회색 수염
+    /* v11 3차 배치 24종 — p_139~p_162 / f_147~f_170 */
+    { f: 'players/f_147', p: 'players/p_139' },   // 젖은 올백 + 턱 흉터
+    { f: 'players/f_148', p: 'players/p_140' },   // 대머리 + 양쪽 금 귀걸이
+    { f: 'players/f_149', p: 'players/p_141' },   // 적발 앞머리 + 수줍은 눈
+    { f: 'players/f_150', p: 'players/p_142' },   // 드레드락 + 금목걸이
+    { f: 'players/f_151', p: 'players/p_143' },   // 백발 컴오버 + 안경
+    { f: 'players/f_152', p: 'players/p_144' },   // 관자놀이 땋은머리 + 귀걸이
+    { f: 'players/f_153', p: 'players/p_145' },   // 미망인 피크 + 다크서클
+    { f: 'players/f_154', p: 'players/p_146' },   // 거대 콧수염 + 함성
+    { f: 'players/f_155', p: 'players/p_147' },   // 금발 버즈 + 큰 귀
+    { f: 'players/f_156', p: 'players/p_148' },   // 회흑 곱슬 + 금니
+    { f: 'players/f_157', p: 'players/p_149' },   // 청록 셰그 + 삐침
+    { f: 'players/f_158', p: 'players/p_150' },   // 곱슬 하드파트 + 귀걸이
+    { f: 'players/f_159', p: 'players/p_151' },   // 백발 웨이브 + 온화함
+    { f: 'players/f_160', p: 'players/p_152' },   // 갈색 셰그 + 빨간 안경
+    { f: 'players/f_161', p: 'players/p_153' },   // 흑발 회색 패치 + 금 귀걸이
+    { f: 'players/f_162', p: 'players/p_154' },   // 백금 옆머리 + 냉정
+    { f: 'players/f_163', p: 'players/p_155' },   // 올백 + 풍선껌
+    { f: 'players/f_164', p: 'players/p_156' },   // 민머리 + 반창고
+    { f: 'players/f_165', p: 'players/p_157' },   // 은발 + 구레나룻 노장
+    { f: 'players/f_166', p: 'players/p_158' },   // 초록 리본 + 장발
+    { f: 'players/f_167', p: 'players/p_159' },   // 곱슬 + 금목걸이 웃음
+    { f: 'players/f_168', p: 'players/p_160' },   // 레더로 묶은 락 + 수염
+    { f: 'players/f_169', p: 'players/p_161' },   // 주황 버즈 + 이 빠짐
+    { f: 'players/f_170', p: 'players/p_162' }   // 흑회 플랫탑 + 콧수염
   ]
 };
 const ART_BAT = PLAYER_ARTS.bat, ART_PIT = PLAYER_ARTS.pit;
@@ -5408,7 +5460,7 @@ function gradeInto(el, ovr) { if (!el) return; const g = ovrGrade(ovr); el.textC
 const ART_SEEN = { bat: new Array(PLAYER_ARTS.bat.length).fill(0),
                    pit: new Array(PLAYER_ARTS.pit.length).fill(0) };
 /* 풀을 골고루 쓰는 배정 — 이름 해시에서 출발해 가장 적게 쓴 번호부터 채운다.
-   180명이 66종(야수)·54종(투수)을 돌려 쓰므로 같은 번호가 몰리지 않는다. */
+   180명이 92종(야수)·78종(투수)을 돌려 쓰므로 같은 번호가 몰리지 않는다. */
 function spreadArts(list, isP) {
   const pool = isP ? ART_PIT : ART_BAT;
   const seen = isP ? ART_SEEN.pit : ART_SEEN.bat;
@@ -5431,7 +5483,7 @@ function spreadArts(list, isP) {
     p.art = best; artRegister(p);
   });
 }
-/* v9 — 일러스트 배정. 내 구단 65명(야수 38 · 투수 27)이 120종 풀(야수 66 · 투수 54)에서
+/* v9 — 일러스트 배정. 내 구단 65명(야수 38 · 투수 27)이 170종 풀(야수 92 · 투수 78)에서
    **한 명도 겹치지 않게** 얼굴을 갖는다. 1군·2군을 한 풀에 모아 세므로 경계를 넘어도
    같은 얼굴이 두 번 나오지 않는다.
    · 이미 art가 있는 선수는 그 얼굴을 유지한다(라커룸에서 보던 얼굴 그대로).
@@ -5559,7 +5611,7 @@ function ensureStars() {
 }
 
 function migrateClub(c) {
-  c.v = 10;
+  c.v = 11;
   [[c.r1.bat, 1], [c.r1.pit, 1], [c.r2.bat, 2], [c.r2.pit, 2]].forEach(([arr, t]) => arr.forEach(p => decorateP(p, t)));
   assignClubArts(c);
   if (typeof c.funds !== 'number') c.funds = START_FUNDS;
@@ -7176,14 +7228,14 @@ function decorateLeague() {
       groups[p.role ? 'pit' : 'bat'].push(p);
     });
   });
-  /* v10 — 180명 얼굴을 풀에 골고루(야수 66종·투수 54종). 이름 해시가 출발점이라 새로고침해도 동일하다. */
+  /* v11 — 180명 얼굴을 풀에 골고루(야수 92종·투수 78종). 이름 해시가 출발점이라 새로고침해도 동일하다. */
   spreadArts(groups.bat, false);
   spreadArts(groups.pit, true);
 }
 /* ── 27. 검수용 훅 ────────────────────────────────────── */
 window.__G = {
   get phase() { return st.stage; },
-  /* v10 — 일러스트 풀(120종) 상태·배정. 부팅에는 칩만 받고 초상화는 지연 로딩한다.
+  /* v11 — 일러스트 풀(170종) 상태·배정. 부팅에는 칩만 받고 초상화는 지연 로딩한다.
      검수는 `await __G.arts.ensure()` 로 초상화 120장을 모두 받은 뒤 missing을 본다. */
   get arts() {
     const pools = ART_BAT.concat(ART_PIT);
