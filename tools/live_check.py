@@ -1,9 +1,9 @@
-"""v11 검수 — 선수 일러스트 170종(120 + 3차 50) · 얼굴 칩↔초상화 1:1 · 65명 전원 고유 · 지연 로딩.
+"""v12 검수 — 선수 일러스트 220종(170 + 4차 50) · 얼굴 칩↔초상화 1:1 · 65명 전원 고유 · 지연 로딩 · 칩 WebP 경량화.
 
 v11 추가
-  · **지연 로딩**: 부팅에는 얼굴 칩(170)+로고만 받고 초상화는 0장 → 상세 모달을 열면 그 선수 초상화만 받는다
-  · 리그(AI 10구단 180명) 얼굴이 풀(야수 92·투수 78)에 골고루 퍼졌는지(중복 몰림 0)
-  · 일러스트 170종 파일 전부 로드(missing 0 · 404 0) · 야수 풀 92 / 투수 풀 78
+  · **지연 로딩**: 부팅에는 얼굴 칩(220, 128px WebP)+로고만 받고 초상화는 0장 → 상세 모달을 열면 그 선수 초상화만 받는다
+  · 리그(AI 10구단 180명) 얼굴이 풀(야수 118·투수 102)에 골고루 퍼졌는지(중복 몰림 0)
+  · 일러스트 220종 파일 전부 로드(missing 0 · 404 0) · 야수 풀 118 / 투수 풀 102
   · 라커룸 행 얼굴 칩과 그 선수 상세 모달 초상화가 **같은 그림**인지(1:1) 6명 대조
   · **내 구단 65명(야수 38 · 투수 27)의 얼굴이 서로 하나도 겹치지 않는지(Set 65 = 65)**
   · 1군 28명(야수 18 · 투수 10) 얼굴도 전원 서로 다른지
@@ -32,7 +32,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v11"
+TAG = "v12"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -299,20 +299,21 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     ctx, page = await new_page(browser, target, VW, VH, errs, failed, bad_resp)
     ok = {}
 
-    # ── 0. v11 지연 로딩 — 부팅에는 얼굴 칩(170)+로고만 받고 초상화는 0장
+    # ── 0. v12 지연 로딩 — 부팅에는 얼굴 칩(220, WebP)+로고만 받고 초상화는 0장
     boot = await page.evaluate("""() => {
       const e = performance.getEntriesByType('resource').filter(x => x.name.includes('/assets/'));
       const MB = a => Math.round(a.reduce((s, x) => s + (x.transferSize || x.decodedBodySize || 0), 0) / 1048576 * 100) / 100;
       const chips = e.filter(x => /\\/players\\/f_/.test(x.name));
+      const webp = chips.filter(x => x.name.indexOf('.webp') >= 0).length;
       const ports = e.filter(x => /\\/players\\/p_\\d|portrait_/.test(x.name));
       return { bootFiles: __G.arts.bootFiles, bootPortraits: __G.arts.bootPortraits, pending: __G.arts.pending,
-               chips: chips.length, ports: ports.length, files: e.length,
+               chips: chips.length, webp: webp, ports: ports.length, files: e.length,
                MB: MB(e), chipMB: MB(chips), portMB: MB(ports) };
     }""")
     await page.wait_for_timeout(200)
     print(f"[main] boot lazy {json.dumps(boot)}", flush=True)
-    ok["lazyboot"] = (boot["bootPortraits"] == 0 and boot["pending"] == 170 and boot["ports"] == 0
-                      and boot["chips"] == 170)
+    ok["lazyboot"] = (boot["bootPortraits"] == 0 and boot["pending"] == 220 and boot["ports"] == 0
+                      and boot["chips"] == 220 and boot["webp"] == 220)
 
     # ── 1. 창단 1단계
     scr = await page.evaluate(SCREEN_PROBE)
@@ -420,7 +421,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
 
     # ── 4b. v9 선수 일러스트 — 70종 로드 · 얼굴 칩 ↔ 초상화 1:1 · 65명 전원 고유
     lazy_before = await page.evaluate("() => ({loaded: __G.arts.loaded, pending: __G.arts.pending})")
-    await page.evaluate("() => __G.arts.ensure()")          # 초상화 170장을 모두 받아 본다(404·실패 0 확인)
+    await page.evaluate("() => __G.arts.ensure()")          # 초상화 220장을 모두 받아 본다(404·실패 0 확인)
     await page.wait_for_timeout(300)
     arts = await page.evaluate("() => ({bat: __G.arts.bat, pit: __G.arts.pit, pairs: __G.arts.pairs, missing: __G.arts.missing, loaded: __G.arts.loaded})")
     pair_map = {f: p for f, p in arts["pairs"]}
@@ -434,8 +435,8 @@ async def main_pass(browser, target, errs, failed, bad_resp):
         port = await page.evaluate("() => { const i = document.querySelector('.pdPort'); return i ? {src: i.getAttribute('src') || '', w: i.naturalWidth, name: __G.detail.name} : null; }")
         await page.click("#mClose")
         await page.wait_for_timeout(230)
-        chip_k = chip.replace("assets/", "").replace(".png", "")
-        port_k = (port["src"] if port else "").replace("assets/", "").replace(".png", "")
+        chip_k = chip.replace("assets/", "").rsplit(".", 1)[0]
+        port_k = (port["src"] if port else "").replace("assets/", "").rsplit(".", 1)[0]
         pairs_ok.append(pair_map.get(chip_k) == port_k and bool(port) and port["w"] > 0 and port["name"] == name_i)
     chips1 = await page.evaluate("() => [...document.querySelectorAll('#hubBody .lkRow > img')].map(i => i.getAttribute('src'))")
     await page.click('[data-f="P"]')
@@ -446,7 +447,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     d1 = len(set(chips1))
     dp = len(set(chips_p))
     pit_keys = [f for f, _ in arts["pairs"][arts["bat"]:]]
-    pit_only = all((c or "").replace("assets/", "").replace(".png", "") in pit_keys for c in chips_p)
+    pit_only = all((c or "").replace("assets/", "").rsplit(".", 1)[0] in pit_keys for c in chips_p)
     # 내 구단 65명(야수 38 · 투수 27) 얼굴이 전부 서로 다른지
     # 야수 풀과 투수 풀은 art 번호가 따로 논다 → 'B:'/'P:' 접두어로 얼굴을 구분해 센다
     clubkeys = await page.evaluate("""() => __G.clubLevel(1,'all').concat(__G.clubLevel(2,'all'))
@@ -457,13 +458,13 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     print(f"[main] v11 arts bat={arts['bat']} pit={arts['pit']} missing={arts['missing']} pairs={pairs_ok} lazy={json.dumps(lazy_before)} loaded={arts['loaded']}", flush=True)
     print(f"[main] v9 faces locker28 distinct={d1}/28 · pitchers distinct={dp}/10 pool_ok={pit_only}", flush=True)
     print(f"[main] v9 club arts {len(clubkeys)}명(야수 {n_bat}·투수 {n_pit}) 고유 얼굴={u65}", flush=True)
-    ok["artpool"] = (arts["bat"] == 92 and arts["pit"] == 78 and len(arts["pairs"]) == 170
-                     and not arts["missing"] and arts["loaded"] == 170)
+    ok["artpool"] = (arts["bat"] == 118 and arts["pit"] == 102 and len(arts["pairs"]) == 220
+                     and not arts["missing"] and arts["loaded"] == 220)
     ok["artmatch"] = all(pairs_ok) and len(pairs_ok) == 6
     ok["artspread"] = (len(chips1) == 28 and d1 == 28 and len(chips_p) == 10 and dp == 10 and pit_only)
     ok["artunique65"] = (len(clubkeys) == 65 and n_bat == 38 and n_pit == 27 and u65 == 65)
 
-    # ── 4c. v11 리그 얼굴 분포 — AI 10구단 180명이 풀(야수 92·투수 78)에 골고루 퍼졌는지
+    # ── 4c. v12 리그 얼굴 분포 — AI 10구단 180명이 풀(야수 118·투수 102)에 골고루 퍼졌는지
     league = await page.evaluate("""() => {
       const my = __G.state.my;
       const bat = [], pit = [];
@@ -1180,7 +1181,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_migrate_locker.png"))
     print(f"[migrate] strip={json.dumps(strip)} → {json.dumps(mig, ensure_ascii=False)}", flush=True)
     ok = (strip["stripped"] == 65 and mig["total"] == 65 and mig["withArt"] == 65
-          and mig["storedArt"] == 65 and mig["stored"] == 11
+          and mig["storedArt"] == 65 and mig["stored"] == 12
           and mig["screens"] == ["hub"] and mig["chips"] == 28 and mig["distinct"] == 28
           and not mig["missing"] and mig["broken"] == 0 and TAG in mig["title"])
     await ctx.close()
@@ -1195,7 +1196,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=11"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=12"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)

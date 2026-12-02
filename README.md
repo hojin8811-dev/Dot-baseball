@@ -1,10 +1,14 @@
-# ⚾ 꼬마베이스볼 v11 — 22라운드 시즌 · 가을야구 · 우승 트로피 · 선수 일러스트 170종 (+ 스트라이크존·MVP·박스스코어)
+# ⚾ 꼬마베이스볼 v12 — 선수 일러스트 220종(칩 WebP 경량화) · 22라운드 시즌 · 가을야구 · 우승 트로피 (+ 스트라이크존·MVP·박스스코어)
 
 100% 오리지널 가상 구단·선수로 만든 **세로형 모바일 야구 웹게임**입니다.
 《삼국지-꼬마영웅 난타전》·《Dot-soccer》와 같은 방식(**정적 HTML 하나 + `assets/`**, 빌드 없음)으로 만들었습니다.
 
-- 라이브: **https://hojin8811-dev.github.io/Dot-baseball/?v=11**
-- **v11 신규 — 선수 일러스트 3차 50종 추가(총 170종)**:
+- 라이브: **https://hojin8811-dev.github.io/Dot-baseball/?v=12**
+- **v12 신규 — 선수 일러스트 4차 50종 추가(총 220종) · 얼굴 칩 128px WebP 경량화**:
+  - 같은 화풍으로 **타자 26종(`p_163~p_188`) + 투수 24종(`p_189~p_212`)** 을 새로 그렸습니다(1~3차 170종과 겹치지 않는 17~46세·헤어·머리색·피부톤·수염·안경/고글·액세서리·표정). 풀은 **야수 118종 · 투수 102종**이 되어 내 구단 65명 전원 고유 얼굴은 그대로입니다.
+  - **얼굴 칩 220장을 128×128 WebP(q85)로 경량화**했습니다(160px PNG 3.68MB → 1.32MB). 초상화 50장이 늘었는데도 **부팅 페이로드가 3.89MB → 1.60MB(−59%)** 로 줄었습니다. 500종까지 늘려도 부팅이 가볍습니다. 배정·캔버스·지연 로딩 구조는 그대로이고 **경로 해석만** `sprUrl()`/`faceUrl()`이 맡습니다.
+  - 일러스트 시트: `preview/v12_batch4_sheet.png` (4차 50종 초상화 + 얼굴 칩)
+- **v11 — 선수 일러스트 3차 50종 추가(총 170종)**:
   - 같은 화풍으로 **타자 26종(`p_113~p_138`) + 투수 24종(`p_139~p_162`)** 을 새로 그렸습니다(1·2차 120종과 겹치지 않는 16~46세·헤어·머리색·피부톤·수염·안경/고글·액세서리·표정). 풀은 **야수 92종 · 투수 78종**이 되어 내 구단 65명 전원 고유 얼굴은 그대로입니다.
   - 부팅은 여전히 **얼굴 칩 170장 + 로고 20장**만 받고 초상화는 화면에 뜨는 순간 받습니다(지연 로딩). 리그 180명 얼굴도 더 골고루 퍼져 FA·드래프트 선수까지 얼굴이 거의 겹치지 않습니다.
   - 일러스트 시트: `preview/v11_batch3_sheet.png` (3차 50종 초상화 + 얼굴 칩)
@@ -266,7 +270,7 @@ assets/
   face_blue_*.png  face_red_*.png         192×192 예전 얼굴 칩 13장 (하위 호환용 · 화면 미사용)
   logos/logo_01~20.png                   192×192 구단 엠블럼 20종 (투명 PNG)
 preview/            # 검수 스크린샷 (v11_season · v11_zone · v11_mvp · v11_po · v11_ks_hub · v11_trophy ·
-                    #   v11_phone_season … 라이브 ?v=11에서 54장)
+                    #   v12_* … 라이브 ?v=12에서 촬영)
                     #   (이전) v10_* · v8_create · v8_locker · v8_detail · v8_swap · v8_lineup ·
                     #   v8_dash · v8_ops · v8_ops_up · v8_market_fa · v8_market_fa_detail ·
                     #   v8_market_after_fa · v8_market_sign · v8_market_trade · v8_trade_builder ·
@@ -285,7 +289,7 @@ README.md
 PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers \
 LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu \
 python3 tools/live_check.py                     # 로컬
-… python3 tools/live_check.py https://hojin8811-dev.github.io/Dot-baseball/?v=11
+… python3 tools/live_check.py https://hojin8811-dev.github.io/Dot-baseball/?v=12
 ```
 
 **390×844(기준)** 와 **390×680**(폰 세로 실제 가용 뷰포트) 두 뷰포트에서
@@ -309,12 +313,12 @@ python3 tools/live_check.py                     # 로컬
 - 내 구단 저장 키: `localStorage['kbb5_club_v1']` (구단 정보·1·2군 명단·라인업·선발·전적·**자금·시설 레벨·FA 풀/영입·트레이드 대차·드래프트 진행**).
 - 검수용 전역: `__G.club` · `__G.hub` · `__G.detail` · `__G.market` · `__G.draft` · `__G.faList()` · `__G.tradeList(team)` · `__G.playersOf(k)` · `__G.openMarket(tab)` · `__G.openDraft()` · `__G.ovrGrade(v)` · `__G.poolPreview(lv)` · `__G.clubLevel(lv)` · `__G.showHub(tab)` · `__G.openDetail(pid)` · `__G.upgradeFac(k)` · `__G.idState` · `__G.ringSample()` · `__G.bgm` · `__G.bgmToggle()` · `__G.audio` · `__G.arts` · `__G.wizard` · `__G.screen` · `__G.sim(초)` · `__G.start()` · `__G.bullpen()` · `__G.bench()` · `__G.pickArm(i)` · `__G.pickBat(i)` · `__G.standings()` · `__G.forceReplay()` · `__G.clubReset()` · `__G.seasonState()` · `__G.next()` · `__G.quickSeasonGame()` · `__G.autoSeasonToPo()` · `__G.forceKS()` · `__G.forceSeasonEnd()` · `__G.trophy()` · `__G.ruleTest()` · `__G.zoneInfo()` · `__G.boxScore()` · `__G.hubTab(tab)`.
 
-## 다음(v12) 후보
+## 다음(v13) 후보
 
 - **시즌 결산 화면** — 정규시즌 팀 순위·개인 타이틀(타율·홈런·타점·다승·탈삼진·ERA)·우승 배너·구단 역사관
 - **리그 전체 개인 기록** — AI 구단 선수까지 시즌 성적을 쌓아 리그 순위표 만들기
 - **시즌 이월/초기화 선택** — 구단·선수 성장은 유지하고 전적만 리셋
-- **일러스트 3차 50종**(`p_113~p_162`, 총 170종)
+- **일러스트 5차 50종**(`p_213~p_262`, 총 270종) — 칩은 이미 128px WebP라 부팅 부담 없음
 - 구단 역사관, 재정센터(연봉·수입 정산), 연봉 협상
 - 드래프트 다음 시즌 지명권·유망주 슬롯 관리
 - 시리즈 MVP·홈 어드밴티지 등 가을야구 연출 확장

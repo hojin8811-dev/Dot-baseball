@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v11</title>
+<title>꼬마베이스볼 · v12</title>
 <style>
   :root{
     --gold:#d9b45e; --gold-lt:#f4dfa2; --gold-dk:#8a6423;
@@ -969,7 +969,7 @@
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v11</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v12</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">구단</button>
@@ -1183,7 +1183,7 @@
 </div>
 <script>
 /* ══════════════════════════════════════════════════════════════
-   꼬마베이스볼 · v11 — 22라운드 시즌·가을야구·우승 + 일러스트 170종·창단·라커룸·이적시장 (정적 HTML 하나)
+   꼬마베이스볼 · v12 — 22라운드 시즌·가을야구·우승 + 일러스트 220종(칩 WebP 경량화)·창단·라커룸·이적시장 (정적 HTML 하나)
    Canvas 2D, 60fps, 외부 라이브러리 없음 (정적 HTML + assets PNG)
    ══════════════════════════════════════════════════════════════ */
 "use strict";
@@ -1747,7 +1747,7 @@ function showTrophy() {
 /* ── 2. 스프라이트 ─────────────────────────────────────── */
 const SPRITES = {};
 const IMG_BASE = 'assets/';
-/* ── v11 선수 일러스트 풀 (170종 = 야수 92 · 투수 78) ──────────
+/* ── v12 선수 일러스트 풀 (220종 = 야수 118 · 투수 102) ─────────
    한 선수의 얼굴 칩(f)과 초상화(p)는 **같은 그림에서 나온 한 쌍**이라
    라커룸·상세·경기 카드·그라운드 토큰 어디서 봐도 같은 얼굴이 뜬다.
    배정은 이름 해시 하나(artIndexOf)만 쓴다 — 이름만 아는 곳(주자·리플레이)에서도
@@ -1849,6 +1849,33 @@ const PLAYER_ARTS = {
     { f: 'players/f_144', p: 'players/p_136' },   // 블록 아프로 + 턱수염 라인
     { f: 'players/f_145', p: 'players/p_137' },   // 폼폼 비니 + 갈색 웨이브
     { f: 'players/f_146', p: 'players/p_138' },   // 백발 버즈 + 흰 수염
+    /* v12 4차 배치 26종 — p_163~p_188 / f_171~f_196 */
+    { f: 'players/f_171', p: 'players/p_163' },   // 아이스 블루 버즈 + 눈썹 슬릿
+    { f: 'players/f_172', p: 'players/p_164' },   // 구릿빛 빨강 폼파드 + 주근깨
+    { f: 'players/f_173', p: 'players/p_165' },   // 크림 곱슬 + 처진 눈 노장
+    { f: 'players/f_174', p: 'players/p_166' },   // 짙은 피부 짧은 코일 + 은 코링
+    { f: 'players/f_175', p: 'players/p_167' },   // 백금 크루컷 + 이어커프
+    { f: 'players/f_176', p: 'players/p_168' },   // 센터파트 커튼 + 은테 원형안경
+    { f: 'players/f_177', p: 'players/p_169' },   // 청록 스파이크 + 턱 반창고
+    { f: 'players/f_178', p: 'players/p_170' },   // 민머리 + 흰 바다코끼리 수염
+    { f: 'players/f_179', p: 'players/p_171' },   // 드레드락 톱놋 + 은 코링
+    { f: 'players/f_180', p: 'players/p_172' },   // 노란 스포츠 선글라스 + 무표정
+    { f: 'players/f_181', p: 'players/p_173' },   // 은발 포마드 + 다이아 귀걸이
+    { f: 'players/f_182', p: 'players/p_174' },   // 흑발 삐죽 + 빨간 뿔테안경
+    { f: 'players/f_183', p: 'players/p_175' },   // 흰머리 스웹트백 + 흰 수염
+    { f: 'players/f_184', p: 'players/p_176' },   // 라벤더 장발 + 꽃 머리핀
+    { f: 'players/f_185', p: 'players/p_177' },   // 아프로 + 아프로 픽
+    { f: 'players/f_186', p: 'players/p_178' },   // 민머리 + 옆으로 그은 아이블랙
+    { f: 'players/f_187', p: 'players/p_179' },   // 밀짚색 짧은머리 + 콧대 반창고
+    { f: 'players/f_188', p: 'players/p_180' },   // 흑발 곱슬 + 턱수염 라인
+    { f: 'players/f_189', p: 'players/p_181' },   // 은발 옆가르마 + 둥근 금테안경
+    { f: 'players/f_190', p: 'players/p_182' },   // 보라 스파이크 + 윙크
+    { f: 'players/f_191', p: 'players/p_183' },   // 흑발 긴 땋은머리 + 붉은 끈
+    { f: 'players/f_192', p: 'players/p_184' },   // 주황 곱슬 아프로 + 이 악물기
+    { f: 'players/f_193', p: 'players/p_185' },   // 검은 장발 + 눈 밑 점
+    { f: 'players/f_194', p: 'players/p_186' },   // 회녹 언더컷 + 눈썹 피어싱
+    { f: 'players/f_195', p: 'players/p_187' },   // 백발 + 눈썹 없음 + 회색 콧수염
+    { f: 'players/f_196', p: 'players/p_188' }    // 갈색 곱슬 + 볼 초록 반창고
   ],
   pit: [
     { f: 'players/f_09', p: 'players/p_09' },   // 금발 에이스
@@ -1931,7 +1958,32 @@ const PLAYER_ARTS = {
     { f: 'players/f_167', p: 'players/p_159' },   // 곱슬 + 금목걸이 웃음
     { f: 'players/f_168', p: 'players/p_160' },   // 레더로 묶은 락 + 수염
     { f: 'players/f_169', p: 'players/p_161' },   // 주황 버즈 + 이 빠짐
-    { f: 'players/f_170', p: 'players/p_162' }   // 흑회 플랫탑 + 콧수염
+    { f: 'players/f_170', p: 'players/p_162' },   // 흑회 플랫탑 + 콧수염
+    /* v12 4차 배치 24종 — p_189~p_212 / f_197~f_220 */
+    { f: 'players/f_197', p: 'players/p_189' },   // 짧은 흑발 사이드파트 + 눈썹 흉터
+    { f: 'players/f_198', p: 'players/p_190' },   // 금발 장발 + 흰 헤드밴드
+    { f: 'players/f_199', p: 'players/p_191' },   // 짙은 피부 플랫탑 코일 + 턱 흉터
+    { f: 'players/f_200', p: 'players/p_192' },   // 흰 수염 땋은 노장
+    { f: 'players/f_201', p: 'players/p_193' },   // 빨간 부스스 수염 + 함성
+    { f: 'players/f_202', p: 'players/p_194' },   // 블런트 앞머리 + 얇은 둥근안경
+    { f: 'players/f_203', p: 'players/p_195' },   // 회색 스파이크 + 턱 반창고
+    { f: 'players/f_204', p: 'players/p_196' },   // 민트 헝클 + 스파이크 귀걸이
+    { f: 'players/f_205', p: 'players/p_197' },   // 아프로 + 두꺼운 일자눈썹
+    { f: 'players/f_206', p: 'players/p_198' },   // 대머리 + 긴 은발 구레나룻
+    { f: 'players/f_207', p: 'players/p_199' },   // 갈색 웨이브 + 콧등 주근깨
+    { f: 'players/f_208', p: 'players/p_200' },   // 흑발 맨번 + 이쑤시개
+    { f: 'players/f_209', p: 'players/p_201' },   // 백발 옆머리 + 한쪽 눈 덮은 앞머리
+    { f: 'players/f_210', p: 'players/p_202' },   // 빨간 곱슬 + 초록 눈
+    { f: 'players/f_211', p: 'players/p_203' },   // 검은 바가지 + 다크서클
+    { f: 'players/f_212', p: 'players/p_204' },   // 은발 + 흰 수염 + 금목걸이
+    { f: 'players/f_213', p: 'players/p_205' },   // 짙은 피부 트위스트 락 + 금 귀걸이
+    { f: 'players/f_214', p: 'players/p_206' },   // 라벤더 + 이마에 올린 고글
+    { f: 'players/f_215', p: 'players/p_207' },   // 주황머리 + 턱수염 라인
+    { f: 'players/f_216', p: 'players/p_208' },   // 관자놀이 흰 흑발 + 깊은 미간
+    { f: 'players/f_217', p: 'players/p_209' },   // 흰머리 옆가르마 + 은 목걸이
+    { f: 'players/f_218', p: 'players/p_210' },   // 연갈색 앞머리 스파이크 + 윙크
+    { f: 'players/f_219', p: 'players/p_211' },   // 백금 장발 + 한쪽 눈 앞머리
+    { f: 'players/f_220', p: 'players/p_212' }    // 회색 컴오버 + 네모 안경
   ]
 };
 const ART_BAT = PLAYER_ARTS.bat, ART_PIT = PLAYER_ARTS.pit;
@@ -1941,6 +1993,12 @@ const ART_BAT = PLAYER_ARTS.bat, ART_PIT = PLAYER_ARTS.pit;
    브라우저가 받아 캐시한다(<img loading="lazy">). 캔버스는 얼굴 칩만 쓰므로
    부팅 선로딩에서 초상화를 빼도 그라운드 토큰·카드 얼굴은 그대로다.
    초상화를 코드로 미리 받아야 할 때(검수·상세 프리로드)는 loadPortraits(). */
+/* v12 — 얼굴 칩을 **128×128 WebP(q85)** 로 경량화했다(500종 대비 부팅 절감).
+   키(`players/f_171`)는 그대로 두고 **URL만** 바꾼다 → 배정·SPRITES 캐시·캔버스는 무변경.
+   칩은 전부 `players/f_*`, 로고는 `logos/logo_*` 라 확장자를 키 접두어로 가른다. */
+const CHIP_EXT = '.webp';
+const sprUrl = k => IMG_BASE + k + (/^players\/f_/.test(k) ? CHIP_EXT : '.png');
+const faceUrl = k => IMG_BASE + k + CHIP_EXT;
 const SPR_FILES = Array.from(new Set(ART_BAT.concat(ART_PIT).map(a => a.f))).concat(LOGOS);
 const PORTRAIT_KEYS = Array.from(new Set(ART_BAT.concat(ART_PIT).map(a => a.p)));
 const PORTRAIT_STATE = {};          // key → 'loading' | 'ok' | 'fail'
@@ -1949,7 +2007,7 @@ function loadSprites(done) {
   SPR_FILES.forEach(k => {
     const img = new Image();
     img.onload = img.onerror = () => { loaded++; if (loaded === SPR_FILES.length) done(); };
-    img.src = IMG_BASE + k + '.png';
+    img.src = sprUrl(k);
     SPRITES[k] = img;
   });
 }
@@ -4821,7 +4879,7 @@ function openStandings() {
 function armRow(p, idx, isCur) {
   const s = p.stats;
   return `<div class="prow2 ${isCur ? 'cur' : ''}" data-idx="${idx}">
-    <img class="th" src="${IMG_BASE + faceOf(p)}.png" alt="">
+    <img class="th" src="${faceUrl(faceOf(p))}" alt="">
     <span class="who"><span class="nm">${p.name}<span class="num2">#${p.num}</span>${gradeHtml(p.ovr, 'sm')}</span>
       <span class="meta">${p.role} · 방어율 <b>${p.era}</b> · 구속 <b>${p.kmh}</b>km/h</span></span>
     <span class="st"><span>구위<b>${s[0][1]}</b></span><span>제구<b>${s[1][1]}</b></span><span>변화<b>${s[2][1]}</b></span>
@@ -4842,7 +4900,7 @@ function openBullpen() {
 function benchRow(p, idx) {
   const s = p.stats;
   return `<div class="prow2" data-idx="${idx}">
-    <img class="th" src="${IMG_BASE + faceOf(p)}.png" alt="">
+    <img class="th" src="${faceUrl(faceOf(p))}" alt="">
     <span class="who"><span class="nm">${p.name}<span class="num2">#${p.num}</span>${gradeHtml(p.ovr, 'sm')}</span>
       <span class="meta">대타 · 타율 <b>${p.avg}</b> · ${p.hr}홈런 ${p.rbi}타점</span></span>
     <span class="st"><span>컨택<b>${s[0][1]}</b></span><span>파워<b>${s[1][1]}</b></span><span>선구<b>${s[2][1]}</b></span>
@@ -5611,7 +5669,7 @@ function ensureStars() {
 }
 
 function migrateClub(c) {
-  c.v = 11;
+  c.v = 12;
   [[c.r1.bat, 1], [c.r1.pit, 1], [c.r2.bat, 2], [c.r2.pit, 2]].forEach(([arr, t]) => arr.forEach(p => decorateP(p, t)));
   assignClubArts(c);
   if (typeof c.funds !== 'number') c.funds = START_FUNDS;
@@ -6009,7 +6067,7 @@ function rosterPlayers(lv, filter, sort) {
 function lockerRow(p, lv) {
   const tg = statusOf(p, lv);
   return `<div class="lkRow">
-    <img src="${IMG_BASE + faceOf(p)}.png" alt="">
+    <img src="${faceUrl(faceOf(p))}" alt="">
     <div class="w">
       <div class="l1"><b>${p.name}</b><span class="tag ${tg[1]}">${tg[0]}</span></div>
       <div class="l2">${p.age}세 · ${p.role ? p.role : p.pos} · ${p.bt} · ${p.sal.toFixed(1)}억</div>
@@ -6027,7 +6085,7 @@ function hubLineup() {
     return `<div class="lkRow ln">
       <span class="od">${i + 1}</span>
       <span class="pos${e.pos === 'DH' ? ' dh' : ''}">${e.pos}</span>
-      <img src="${IMG_BASE + faceOf(p || nm)}.png" alt="">
+      <img src="${faceUrl(faceOf(p || nm))}" alt="">
       <div class="w">
         <div class="l1"><b data-pick="${i}">${nm}</b></div>
         <div class="l2">${p ? `${p.age}세 · #${p.num} · ${p.bt}` : ''}</div>
@@ -6039,7 +6097,7 @@ function hubLineup() {
   const rank = p => p.role === '선발' ? 0 : p.role === '중간' ? 1 : 2;
   const arms = CLUB.r1.pit.slice().sort((a, b) => rank(a) - rank(b) || b.ovr - a.ovr)
     .map(p => `<div class="armCell${p.pid === CLUB.starter ? ' on' : ''}" data-starter="${p.pid}">
-      <img src="${IMG_BASE + faceOf(p)}.png" alt="">
+      <img src="${faceUrl(faceOf(p))}" alt="">
       <div class="w"><div class="nm">${p.name}</div><div class="mt">${p.role} · ${gradeHtml(p.ovr, 'sm')}${p.ovr}/${p.pot}</div></div></div>`).join('');
   const stp = findP1(CLUB.starter);
   return `<div class="lnSec">타순 1~9 <i>이름을 누르면 교체 · ▲▼로 순서</i></div>${rows}
@@ -6291,7 +6349,7 @@ function openPick(i) {
   $('pickList').innerHTML = list.map(p => {
     const cur = p.pid === e.pid;
     return `<div class="lkRow${cur ? ' cur' : ''}" data-assign="${p.pid}" style="${cur ? 'border-color:#ffd166;background:linear-gradient(160deg,#3a2a13,#171006)' : ''}">
-      <img src="${IMG_BASE + faceOf(p)}.png" alt="">
+      <img src="${faceUrl(faceOf(p))}" alt="">
       <div class="w"><div class="l1"><b>${p.name}</b></div>
         <div class="l2">${p.age}세 · ${p.pos} · ${p.ovr}/${p.pot}${inL[p.pid] ? ` · 현재 ${inL[p.pid]}번` : ''}</div></div>
       <div class="ov"><div class="r1">${gradeHtml(p.ovr)}<b>${p.ovr}</b></div><i>${p.pot}</i></div></div>`;
@@ -6699,7 +6757,7 @@ function renderMarketList() {
     h = rows.map(r => {
       const p = r.p;
       return `<div class="mkRow">
-        <img class="fc" src="${IMG_BASE + faceOf(p)}.png" alt="">
+        <img class="fc" src="${faceUrl(faceOf(p))}" alt="">
         <div class="w"><div class="l1"><b>${p.name}</b><span class="lg2">FA</span></div>
           <div class="l2">${p.age}세 · ${p.role || p.pos} · ${p.bt} · 계약금 <b style="color:#ffd166">${r.val.toFixed(1)}억</b></div></div>
         <div class="ov"><div class="r1">${gradeHtml(p.ovr)}<b>${p.ovr}</b></div><i>${p.pot}</i></div>
@@ -6715,7 +6773,7 @@ function renderMarketList() {
     h = rows.map(r => {
       const p = r.p, t = TEAMS[r.team];
       return `<div class="mkRow">
-        <img class="fc" src="${IMG_BASE + faceOf(p)}.png" alt="">
+        <img class="fc" src="${faceUrl(faceOf(p))}" alt="">
         <div class="w"><div class="l1"><b>${p.name}</b><span class="lg2">${t.abbr}</span></div>
           <div class="l2">${p.age}세 · ${p.role || p.pos} · ${p.bt} · 가치 <b style="color:#ffd166">${r.val.toFixed(1)}억</b></div></div>
         <div class="ov"><div class="r1">${gradeHtml(p.ovr)}<b>${p.ovr}</b></div><i>${p.pot}</i></div>
@@ -6761,7 +6819,7 @@ function openSign(fid) {
   const rows = cands.slice(0, 40).map(c => {
     const q = c.p;
     return `<div class="mkMine" data-mksign="${fid}:${q.pid}">
-      <img class="fc" src="${IMG_BASE + faceOf(q)}.png" alt="" style="width:28px;height:28px">
+      <img class="fc" src="${faceUrl(faceOf(q))}" alt="" style="width:28px;height:28px">
       <div class="w"><div class="l1"><b>${q.name}</b>${gradeHtml(q.ovr, 'sm')}</div>
         <div class="l2">${c.lv}군 · ${q.age}세 · ${q.role || q.pos} · ${q.ovr}/${q.pot}</div></div>
       <span class="val">방출</span></div>`;
@@ -6855,7 +6913,7 @@ function renderTradeBuilder() {
   const rows = myOfferRows().map(({ p, lv, val }) => {
     const on = TR.pick.indexOf(p.pid) >= 0;
     return `<div class="mkMine${on ? ' on' : ''}" data-mkmy="${p.pid}">
-      <img class="fc" src="${IMG_BASE + faceOf(p)}.png" alt="" style="width:28px;height:28px">
+      <img class="fc" src="${faceUrl(faceOf(p))}" alt="" style="width:28px;height:28px">
       <div class="w"><div class="l1"><b>${p.name}</b>${gradeHtml(p.ovr, 'sm')}<span class="lg2">${lv}군</span></div>
         <div class="l2">${p.age}세 · ${p.role || p.pos} · ${p.ovr}/${p.pot}</div></div>
       <span class="val">${val.toFixed(1)}억</span></div>`;
@@ -7084,7 +7142,7 @@ function renderDraftRows(d) {
     : MK.sort === 'age' ? (a, b) => a.age - b.age || b.pot - a.pot
     : (a, b) => b.pot - a.pot || b.ovr - a.ovr);
   listEl.innerHTML = left.map(p => `<div class="mkRow">
-      <img class="fc" src="${IMG_BASE + faceOf(p)}.png" alt="">
+      <img class="fc" src="${faceUrl(faceOf(p))}" alt="">
       <div class="w"><div class="l1"><b>${p.name}</b>${p.elite && facLv('scout') >= 3 ? '<span class="lg2" style="color:#ffd166;border-color:#8a6a1e">특급</span>' : ''}</div>
         <div class="l2">${p.age}세 · ${p.role || p.pos} · ${p.bt || ''}</div></div>
       <div class="ov"><div class="r1">${gradeHtml(p.ovr)}<b>${p.ovr}</b></div><i>${potText(p)}</i></div>
