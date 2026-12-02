@@ -1,7 +1,9 @@
-"""v9 검수 — 선수 일러스트 70종(기존 20 + 신규 50) · 얼굴 칩↔초상화 1:1 매칭 · 65명 전원 고유.
+"""v10 검수 — 선수 일러스트 120종(70 + 2차 50) · 얼굴 칩↔초상화 1:1 · 65명 전원 고유 · 지연 로딩.
 
-v9 추가
-  · 일러스트 70종 파일 전부 로드(missing 0 · 404 0) · 야수 풀 40 / 투수 풀 30
+v10 추가
+  · **지연 로딩**: 부팅에는 얼굴 칩(120)+로고만 받고 초상화는 0장 → 상세 모달을 열면 그 선수 초상화만 받는다
+  · 리그(AI 10구단 180명) 얼굴이 풀(야수 66·투수 54)에 골고루 퍼졌는지(중복 몰림 0)
+  · 일러스트 120종 파일 전부 로드(missing 0 · 404 0) · 야수 풀 66 / 투수 풀 54
   · 라커룸 행 얼굴 칩과 그 선수 상세 모달 초상화가 **같은 그림**인지(1:1) 6명 대조
   · **내 구단 65명(야수 38 · 투수 27)의 얼굴이 서로 하나도 겹치지 않는지(Set 65 = 65)**
   · 1군 28명(야수 18 · 투수 10) 얼굴도 전원 서로 다른지
@@ -30,7 +32,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v9"
+TAG = "v10"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -76,7 +78,7 @@ SCREEN_PROBE = "() => {\n" + OVERFLOW_JS + """
     overflow: _overflow(),
     screens: [...document.querySelectorAll('.screen')].filter(s => !s.classList.contains('hidden')).map(s => s.id),
     imgs: document.images.length,
-    broken: [...document.images].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.getAttribute('src')),
+    broken: [...document.images].filter(i => i.getAttribute('src') && (!i.complete || i.naturalWidth === 0)).map(i => i.getAttribute('src')),
     hanja: (document.body.innerText.match(/[\\u4e00-\\u9fff]/g) || []).length
   };
 }
@@ -99,7 +101,7 @@ HUB_PROBE = "() => {\n" + OVERFLOW_JS + """
     title: document.title,
     header: box('.hubHead'), tabs: box('.hubTabs'), body: box('.hubBody'), foot: box('.lkFoot'),
     game: { started: st.started, over: st.over, inning: st.inning, score: st.score, income: st.income || null },
-    broken: [...document.images].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.getAttribute('src')),
+    broken: [...document.images].filter(i => i.getAttribute('src') && (!i.complete || i.naturalWidth === 0)).map(i => i.getAttribute('src')),
     hanja: (document.body.innerText.match(/[\\u4e00-\\u9fff]/g) || []).length,
     hub: hub, market: window.__G.market, draft: window.__G.draft
   };
@@ -297,6 +299,21 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     ctx, page = await new_page(browser, target, VW, VH, errs, failed, bad_resp)
     ok = {}
 
+    # ── 0. v10 지연 로딩 — 부팅에는 얼굴 칩(120)+로고만 받고 초상화는 0장
+    boot = await page.evaluate("""() => {
+      const e = performance.getEntriesByType('resource').filter(x => x.name.includes('/assets/'));
+      const MB = a => Math.round(a.reduce((s, x) => s + (x.transferSize || x.decodedBodySize || 0), 0) / 1048576 * 100) / 100;
+      const chips = e.filter(x => /\\/players\\/f_/.test(x.name));
+      const ports = e.filter(x => /\\/players\\/p_\\d|portrait_/.test(x.name));
+      return { bootFiles: __G.arts.bootFiles, bootPortraits: __G.arts.bootPortraits, pending: __G.arts.pending,
+               chips: chips.length, ports: ports.length, files: e.length,
+               MB: MB(e), chipMB: MB(chips), portMB: MB(ports) };
+    }""")
+    await page.wait_for_timeout(200)
+    print(f"[main] boot lazy {json.dumps(boot)}", flush=True)
+    ok["lazyboot"] = (boot["bootPortraits"] == 0 and boot["pending"] == 120 and boot["ports"] == 0
+                      and boot["chips"] == 120)
+
     # ── 1. 창단 1단계
     scr = await page.evaluate(SCREEN_PROBE)
     wiz = await page.evaluate("() => ({step: __G.wizard.step, cells: document.querySelectorAll('.lgCell').length, loaded: [...document.querySelectorAll('.lgCell img')].filter(i => i.naturalWidth > 0).length})")
@@ -402,7 +419,10 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(200)
 
     # ── 4b. v9 선수 일러스트 — 70종 로드 · 얼굴 칩 ↔ 초상화 1:1 · 65명 전원 고유
-    arts = await page.evaluate("() => ({bat: __G.arts.bat, pit: __G.arts.pit, pairs: __G.arts.pairs, missing: __G.arts.missing})")
+    lazy_before = await page.evaluate("() => ({loaded: __G.arts.loaded, pending: __G.arts.pending})")
+    await page.evaluate("() => __G.arts.ensure()")          # 초상화 120장을 모두 받아 본다(404·실패 0 확인)
+    await page.wait_for_timeout(300)
+    arts = await page.evaluate("() => ({bat: __G.arts.bat, pit: __G.arts.pit, pairs: __G.arts.pairs, missing: __G.arts.missing, loaded: __G.arts.loaded})")
     pair_map = {f: p for f, p in arts["pairs"]}
     pairs_ok = []
     for i in range(6):
@@ -434,14 +454,29 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     u65 = len(set(clubkeys))
     n_bat = len(await page.evaluate("() => __G.clubLevel(1,'all').concat(__G.clubLevel(2,'all')).filter(p => p.pos !== 'P')"))
     n_pit = len(clubkeys) - n_bat
-    print(f"[main] v9 arts bat={arts['bat']} pit={arts['pit']} missing={arts['missing']} pairs={pairs_ok}", flush=True)
+    print(f"[main] v10 arts bat={arts['bat']} pit={arts['pit']} missing={arts['missing']} pairs={pairs_ok} lazy={json.dumps(lazy_before)} loaded={arts['loaded']}", flush=True)
     print(f"[main] v9 faces locker28 distinct={d1}/28 · pitchers distinct={dp}/10 pool_ok={pit_only}", flush=True)
     print(f"[main] v9 club arts {len(clubkeys)}명(야수 {n_bat}·투수 {n_pit}) 고유 얼굴={u65}", flush=True)
-    ok["artpool"] = (arts["bat"] == 40 and arts["pit"] == 30 and len(arts["pairs"]) == 70
-                     and not arts["missing"])
+    ok["artpool"] = (arts["bat"] == 66 and arts["pit"] == 54 and len(arts["pairs"]) == 120
+                     and not arts["missing"] and arts["loaded"] == 120)
     ok["artmatch"] = all(pairs_ok) and len(pairs_ok) == 6
     ok["artspread"] = (len(chips1) == 28 and d1 == 28 and len(chips_p) == 10 and dp == 10 and pit_only)
     ok["artunique65"] = (len(clubkeys) == 65 and n_bat == 38 and n_pit == 27 and u65 == 65)
+
+    # ── 4c. v10 리그 얼굴 분포 — AI 10구단 180명이 풀(야수 66·투수 54)에 골고루 퍼졌는지
+    league = await page.evaluate("""() => {
+      const my = __G.state.my;
+      const bat = [], pit = [];
+      Object.entries(__G.teams).filter(([k]) => k !== my).forEach(([k, t]) =>
+        t.lineup.concat(t.bench, t.rotation, t.bullpen).forEach(p => (p.role ? pit : bat).push(p.art)));
+      const dist = a => { const c = {}; a.forEach(i => c[i] = (c[i] || 0) + 1); return c; };
+      const db = dist(bat), dp = dist(pit);
+      return { nBat: bat.length, nPit: pit.length, batKinds: Object.keys(db).length, pitKinds: Object.keys(dp).length,
+               batMax: Math.max(...Object.values(db)), pitMax: Math.max(...Object.values(dp)) };
+    }""")
+    print(f"[main] v10 league faces {json.dumps(league)}", flush=True)
+    ok["artleague"] = (league["nBat"] + league["nPit"] == 180 and league["batKinds"] >= 60
+                       and league["pitKinds"] >= 50 and league["batMax"] <= 4 and league["pitMax"] <= 3)
 
     # ── 5. 라커룸 필터 · 정렬 · 1↔2군 교환
     await page.click('[data-lsub="1"]')
@@ -1140,12 +1175,12 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
       const kept = [stored.r1.bat, stored.r1.pit, stored.r2.bat, stored.r2.pit].flat().filter(p => typeof p.art === 'number').length;
       return { total: all.length, withArt: withArt.length, chips: chips.length, distinct: new Set(chips).size,
         stored: stored.v, storedArt: kept, screens: __G.screen, title: document.title,
-        missing: __G.arts.missing, broken: [...document.images].filter(i => !i.complete || i.naturalWidth === 0).length };
+        missing: __G.arts.missing, broken: [...document.images].filter(i => i.getAttribute('src') && (!i.complete || i.naturalWidth === 0)).length };
     }""")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_migrate_locker.png"))
     print(f"[migrate] strip={json.dumps(strip)} → {json.dumps(mig, ensure_ascii=False)}", flush=True)
     ok = (strip["stripped"] == 65 and mig["total"] == 65 and mig["withArt"] == 65
-          and mig["storedArt"] == 65 and mig["stored"] == 9
+          and mig["storedArt"] == 65 and mig["stored"] == 10
           and mig["screens"] == ["hub"] and mig["chips"] == 28 and mig["distinct"] == 28
           and not mig["missing"] and mig["broken"] == 0 and TAG in mig["title"])
     await ctx.close()
@@ -1160,7 +1195,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=9"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=10"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
