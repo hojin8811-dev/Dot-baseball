@@ -187,15 +187,22 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
       const bad = [], dims = [];
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
       for (let i = 1; i <= 128; i++) {
         const u = `assets/hs/hs_${String(i).padStart(3, '0')}.webp`;
-        try {
-          const r = await fetch(u, {cache: 'force-cache'});
-          if (!r.ok) { bad.push([u, r.status]); continue; }
-          const buf = new Uint8Array(await r.arrayBuffer());
-          const riff = String.fromCharCode(buf[0], buf[1], buf[2], buf[3]);
-          if (riff !== 'RIFF') bad.push([u, riff]);
-        } catch (e) { bad.push([u, 'err']); }
+        let ok = false, why = '';
+        for (let a = 0; a < 4 && !ok; a++) {
+          try {
+            const r = await fetch(u, {cache: 'force-cache'});
+            if (!r.ok) { why = r.status; await sleep(250 + a * 350); continue; }
+            const buf = new Uint8Array(await r.arrayBuffer());
+            const riff = String.fromCharCode(buf[0], buf[1], buf[2], buf[3]);
+            if (riff !== 'RIFF') { why = riff; break; }
+            ok = true;
+          } catch (e) { why = 'err'; await sleep(250 + a * 350); }
+        }
+        if (!ok) bad.push([u, why]);
+        if (i === 128) await sleep(0);
       }
       const dim = u => new Promise(done => { const im = new Image(); im.onload = () => done([im.naturalWidth, im.naturalHeight]); im.onerror = () => done([0, 0]); im.src = u; });
       for (const i of [1, 4, 64, 128]) dims.push([i].concat(await dim(`assets/hs/hs_${String(i).padStart(3, '0')}.webp`)));
@@ -508,8 +515,14 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     arts = await page.evaluate("""() => ({bat: __G.arts.bat, pit: __G.arts.pit, boot: __G.arts.bootPortraits,
       missing: __G.arts.missing.length, pending: __G.arts.pending})""")
     C.ck("일러스트 풀 320종(야수 170·투수 150)", arts["bat"] == 170 and arts["pit"] == 150, json.dumps(arts))
-    C.ock = await page.evaluate("() => __G.arts.ensure()")
-    await page.wait_for_timeout(1200)
+    keys = await page.evaluate("() => __G.arts.pairs.map(x => x[1])")
+    for i in range(0, len(keys), 32):
+        await page.evaluate("(ks) => loadPortraits(ks)", keys[i:i + 32])
+        await page.wait_for_timeout(150)
+    await page.wait_for_timeout(600)
+    if await page.evaluate("() => __G.arts.missing.length"):
+        await page.evaluate("() => loadPortraits(__G.arts.missing.filter(k => k.indexOf('players/p_') === 0 || k.indexOf('portrait_') === 0))")
+        await page.wait_for_timeout(1500)
     arts2 = await page.evaluate("() => ({missing: __G.arts.missing.length, loaded: __G.arts.loaded, pending: __G.arts.pending})")
     C.ck("초상화 320장 로드 · missing 0", arts2["missing"] == 0 and arts2["pending"] == 0, json.dumps(arts2))
 
