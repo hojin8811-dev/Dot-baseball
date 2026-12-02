@@ -1,4 +1,4 @@
-"""v19 검수 — 웅장한 시계탑 본관 훈련장 배경 · 2~3프레임 클래식 루프 · (v18) 코치 3인 · 선배의 보은 · 3학년 우선 · 응원전 · 학창시절 이벤트.
+"""v19 검수 — 시안 화풍 치비 스프라이트 훈련장 · 2~3프레임 클래식 루프 · (v18) 코치 3인 · 선배의 보은 · 3학년 우선 · 응원전 · 학창시절 이벤트.
 
 확인 항목
   · 화면 꽉 참: #app 가로가 뷰포트와 같은지(양옆 여백 0), 세로 100dvh, 축소 배율 1
@@ -17,6 +17,7 @@
   · v18: 코치 3인(감독·투코·타코) · #trainCanvas 3조 도트 훈련 애니메이션 · 조 배정 · 훈련 성장/팝업/컨디션/준비도
   · v19: 훈련장 배경 train_stage_v19.webp(1024×1200 WebP, 200) · 배경 cover 투영 · 캔버스=무대 크기
   · v19: 조별 클래식 루프(투수 2.0s · 타자 2.2s · 수비 1.6s · 코치 3.0s, 각 3포즈) · 세 조 3포즈 실측
+  · v19b: 시안 화풍 치비 스프라이트 11장(assets/chibi/*.webp 144×144) · 조별 대표 3~4명만 배치 · 코치 이름표 반전 없음
   · v18: 프로 배출·명예의전당 프로 선배 명단 · 장학금/야구용품/1일 특훈 보은 이벤트 · 학창시절 선택지 이벤트
   · v18: 3학년 우선 기용 가중 · 학교별 응원전 배너 · v17 세이브 마이그레이션
   · 390×844 + 390×680 두 뷰포트, 콘솔 오류 0 · 404 0 · 넘침 0 · 한자 0 · 글씨 하한
@@ -374,9 +375,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(700)
     pB = await page.evaluate("() => __G.v18.positions()")
     moved = sum(1 for a, b in zip(pA, pB) if a["x"] != b["x"] or a["y"] != b["y"] or a["act"] != b["act"])
-    C.ck("v18 · 훈련 캔버스(390 폭 · 24명 · 프레임)", t0["open"] and t0["canvas"][0] == VW and t0["canvas"][1] > 180
+    C.ck("v18 · 훈련 캔버스(390 폭 · 24명 로스터 · 프레임)", t0["open"] and t0["canvas"][0] == VW and t0["canvas"][1] > 180
          and t0["ents"] == 24 and t0["frames"] > 10, json.dumps(t0))
-    C.ck("v18 · 3개 조 도트 선수 실제 움직임", moved >= 6, f'moved={moved}/{len(pA)}')
+    C.ck("v19b · 치비가 실제로 포즈를 바꾼다", moved >= 6, f'moved={moved}/{len(pA)}')
 
     # ── 3c. v19 — 웅장한 본관 배경 + 2~3프레임 클래식 루프 ─────────
     bg = await page.evaluate("() => __G.v18.bg")
@@ -411,6 +412,29 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     zs = await page.evaluate("() => __G.v18.zones")
     C.ck("v19 · 3개 조 구역 · 코치 3인 자리", len(zs) == 3 and all(0 <= z[k] <= 1 for z in zs.values() for k in ("x0", "x1", "y0", "y1"))
          and len(await page.evaluate("() => __G.v18.spots")) == 3, json.dumps(list(zs.keys())))
+    # ── 3d. v19b — 시안 화풍 치비 스프라이트 · 대표만 배치 · 글씨 반전 없음 ──
+    ch = await page.evaluate("() => __G.v18.chibi")
+    C.ck("v19b · 치비 스프라이트 11장 로드(144×144)", ch["n"] == 11 and ch["need"] == 11
+         and all(i["ok"] and i["w"] == 144 and i["h"] == 144 for i in ch["items"]),
+         json.dumps([i for i in ch["items"] if not (i["ok"] and i["w"] == 144)], ensure_ascii=False))
+    chres = await page.evaluate("""async () => {
+      const names = ['pitch_0','pitch_1','pitch_2','bat_0','bat_1','bat_2','field_0','field_1','catch_0','coach_0','coach_1'];
+      const bad = [];
+      for (const n of names) {
+        const r = await fetch('assets/chibi/' + n + '.webp', {cache: 'no-cache'});
+        const b = new Uint8Array(await r.arrayBuffer());
+        const riff = String.fromCharCode(b[0], b[1], b[2], b[3]);
+        if (r.status !== 200 || riff !== 'RIFF') bad.push(n + ':' + r.status + ':' + riff);
+      }
+      return { bad };
+    }""")
+    C.ck("v19b · 치비 에셋 11장 200 · RIFF WebP", not chres["bad"], json.dumps(chres["bad"], ensure_ascii=False))
+    rp = await page.evaluate("() => __G.v18.reps")
+    C.ck("v19b · 조별 대표 3~4명만 캔버스에(24명 줄 세우기 0)", 2 <= rp["pit"] <= 3 and 2 <= rp["bat"] <= 3
+         and 3 <= rp["def"] <= 4 and tnow["vis"] <= 11, json.dumps({"reps": rp, "vis": tnow["vis"]}, ensure_ascii=False))
+    sigs = await page.evaluate("() => ['mgr','pit','bat'].map(k => __G.v18.labelSig(k))")
+    C.ck("v19b · 코치 이름표 좌우 반전 없음(감독·투코·타코)",
+         all(s and s["same"] for s in sigs), json.dumps(sigs, ensure_ascii=False))
     gr0 = await page.evaluate("() => __G.v18.groups")
     C.ck("v18 · 감독조·투수조·타격조 배정(24명)", gr0["def"] > 0 and gr0["pit"] == 8 and gr0["bat"] > 0 and sum(gr0.values()) == 24, json.dumps(gr0))
     asg = await page.evaluate("""() => { const p = __G.v18.positions().find(x => x.gk === 'def'); if (!p) return null;
@@ -789,7 +813,8 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(650)
     t = await page.evaluate("() => __G.v18.trainState")
     tr = await page.evaluate(SCREEN_PROBE)
-    C.ck("390×680 · 훈련장 넘침 0", not tr["overflow"] and t["open"] and t["canvas"][0] == PHONE_W and t["ents"] == 24,
+    C.ck("390×680 · 훈련장 넘침 0", not tr["overflow"] and t["open"] and t["canvas"][0] == PHONE_W
+         and t["ents"] == 24 and 0 < t["vis"] <= 11 and t["chibi"] == 11,
          json.dumps({"ov": tr["overflow"], "t": t}, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_train.png"))
     await page.evaluate("() => __G.v18.closeTrain()")

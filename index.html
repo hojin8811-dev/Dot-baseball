@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v19 고교야구</title>
+<title>꼬마베이스볼 · v19b 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2153,7 +2153,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v19</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v19b</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -9604,15 +9604,44 @@ const TRBG = { src: 'assets/hub/train_stage_v19.webp', img: null, anchor: .34 };
 
 /* 배경 그림(1024×1200) 안의 비율 좌표 — 조 구역 · 이름표 · 코치 자리 */
 const TZ = {
-  pit: { x0: .020, x1: .310, y0: .548, y1: .628, lab: '투수조 · 불펜',      color: '#7fc4f0', lx: .022, ly: .452 },
-  bat: { x0: .352, x1: .612, y0: .552, y1: .626, lab: '타격조 · 케이지',    color: '#f0a06a', lx: .354, ly: .452 },
-  def: { x0: .650, x1: .980, y0: .536, y1: .630, lab: '감독조 · 수비/멘탈', color: '#e8c46a', lx: .652, ly: .452 }
+  pit: { x0: .020, x1: .310, y0: .548, y1: .628, lab: '투수조 · 불펜',      color: '#7fc4f0', lx: .022, ly: .430 },
+  bat: { x0: .352, x1: .612, y0: .552, y1: .626, lab: '타격조 · 케이지',    color: '#f0a06a', lx: .354, ly: .430 },
+  def: { x0: .650, x1: .980, y0: .536, y1: .630, lab: '감독조 · 수비/멘탈', color: '#e8c46a', lx: .652, ly: .430 }
 };
 const TR_SPOTS = [
-  { k: 'mgr', x: .502, y: .706, label: '감독', jc: '#3a3320', face: -1 },
-  { k: 'pit', x: .300, y: .664, label: '투코', jc: '#1d3348', face: 1 },
-  { k: 'bat', x: .672, y: .664, label: '타코', jc: '#40251a', face: -1 }
+  { k: 'mgr', x: .502, y: .706, label: '감독', jc: '#3a3320', face: -1, sc: 1.02 },
+  { k: 'pit', x: .318, y: .700, label: '투코', jc: '#1d3348', face: 1, sc: .94 },
+  { k: 'bat', x: .640, y: .700, label: '타코', jc: '#40251a', face: -1, sc: .94 }
 ];
+
+/* v19b — 호진 님이 승인한 시안 화풍 그대로의 16비트 픽셀 치비 스프라이트(144×144 투명 WebP 11장).
+   도형 몸통·동그란 사진 칩은 버리고 이 그림만 그린다. */
+const CHIBI_FILES = ['pitch_0', 'pitch_1', 'pitch_2', 'bat_0', 'bat_1', 'bat_2',
+  'field_0', 'field_1', 'catch_0', 'coach_0', 'coach_1'];
+const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
+  need: CHIBI_FILES.length, loading: false };
+/* 조별 클래식 루프의 포즈 → 스프라이트 */
+const CH_FRAME = {
+  pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
+  bat:   { idle: 'bat_0', swing: 'bat_1', watch: 'bat_2' },
+  def:   { step: 'field_0', catch: 'field_1', toss: 'field_1' },
+  coach: { shout: 'coach_0', wipe: 'coach_1', rest: 'coach_0' }
+};
+/* 390 폭 기준 치비 키(px) — 시안 비율 */
+const TR_H = { player: 44, coach: 48 };
+/* 조별 훈련 포지션 — 시안처럼 자연스러운 자리에 대표 3~4명만 세운다(24명 줄 세우기 금지) */
+const TR_SLOTS = {
+  pit: [ { x: .052, y: .648, face: 1, sc: 1.00 },   /* 앞줄 왼쪽 투수 */
+         { x: .164, y: .634, face: 1, sc: .93 } ],  /* 앞줄 오른쪽 투수 */
+  bat: [ { x: .424, y: .644, face: 1, sc: 1.00 },   /* 홈플레이트 타자 */
+         { x: .576, y: .634, face: 1, sc: .93 },    /* 대기 타자 */
+         { x: .500, y: .600, face: 1, sc: .84 } ],
+  def: [ { x: .688, y: .650, face: -1, sc: 1.00 },
+         { x: .796, y: .630, face: -1, sc: .93 },
+         { x: .896, y: .648, face: -1, sc: .97 } ]
+};
+/* 불펜 포수 자리 — 투수를 마주 본다(좌우 반전) */
+const TR_CATCH = { x: .258, y: .634, face: -1, sc: .92 };
 /* 조별 클래식 루프 — 딱 2~3포즈를 정해진 박자로 되풀이한다(투수 2.0s · 타자 2.2s · 수비 1.6s · 코치 3.0s) */
 const TR_LOOP = {
   pit:   { dur: 2.0, keys: [['ready', .52], ['wind', .24], ['pitch', .24]] },
@@ -9631,7 +9660,43 @@ function trRoundRect(g, x, y, w, h, r) {
   g.closePath();
 }
 function trSs(k, a, b) { const x = clamp((k - a) / Math.max(1e-6, b - a), 0, 1); return x * x * (3 - 2 * x); }
+/* 치비 그림의 실제 픽셀 범위(투명 여백 제외) — 발밑·중심을 정확히 맞춘다 */
+function chibiImgBox(im) {
+  const w = im.naturalWidth, h = im.naturalHeight;
+  const fb = { x0: 0, y0: 0, x1: w - 1, y1: h - 1, cx: w / 2, w, h };
+  try {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (d[(y * w + x) * 4 + 3] > 8) {
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+    if (x1 < 0) return fb;
+    return { x0, y0, x1, y1, cx: (x0 + x1 + 1) / 2, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  } catch (e) { return fb; }
+}
+function chibiLoad() {
+  if (CHIBI.loading) return;
+  CHIBI.loading = true;
+  CHIBI_FILES.forEach(n => {
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => {
+      CHIBI.img[n] = im; CHIBI.box[n] = chibiImgBox(im); CHIBI.ready[n] = true;
+      CHIBI.n = CHIBI_FILES.filter(k => CHIBI.ready[k]).length;
+      if (TRN.open) trDraw();
+    };
+    im.onerror = () => { CHIBI.img[n] = null; };
+    im.src = CHIBI.dir + n + '.webp';
+  });
+}
 function trBgLoad() {
+  chibiLoad();
   if (TRBG.img) return;
   const im = new Image();
   im.decoding = 'async';
@@ -9695,22 +9760,20 @@ function trBuild() {
   const mem = groupMembers();
   Object.keys(TRAIN_GROUPS).forEach(gk => {
     const list = (mem[gk] || []).slice().sort((a, b) => gradeNum(b) - gradeNum(a) || b.ovr - a.ovr);
-    const z = TZ[gk], n = list.length;
+    const slots = TR_SLOTS[gk] || TR_SLOTS.def, n = list.length;
     if (!n) return;
-    const cols = n <= 3 ? n : n <= 8 ? 4 : 5;
-    const rows = Math.max(1, Math.ceil(n / cols));
+    /* 각 조 상위 3~4명만 훈련 자리에 세운다. 나머지는 같은 자리에 대기하며 하단 목록에서 고른다. */
     list.forEach((p, i) => {
+      const sl = slots[i % slots.length], lane = (i / slots.length) | 0;
       const h = hashStr('tr19|' + p.pid);
-      const cx = i % cols, cy = (i / cols) | 0;
-      const jx = ((h % 100) / 100 - .5) * .012;
-      const jy = (((h >> 7) % 100) / 100 - .5) * .006;
-      const fx = clamp(z.x0 + (z.x1 - z.x0) * ((cx + .5) / cols) + jx, z.x0, z.x1);
-      const fy = z.y0 + (z.y1 - z.y0) * (rows === 1 ? .55 : (cy + .5) / rows) + jy;
-      TRN.ents.push({ p, gk, loop: gk, x: fx, y: fy, hx: fx, hy: fy,
-        ph: ((h >> 3) % 1000) / 1000, sc: .94 + ((h >> 11) % 100) / 1100, face: gk === 'pit' ? 1 : -1 });
+      TRN.ents.push({ p, gk, loop: gk, x: sl.x, y: sl.y, hx: sl.x, hy: sl.y,
+        ph: ((h >> 3) % 1000) / 1000, sc: sl.sc * (lane ? .96 : 1), face: sl.face,
+        slot: i % slots.length, lane, vis: lane === 0 });
     });
   });
   TRN.N = TRN.ents.length;
+  TRN.visN = TRN.ents.filter(e => e.vis).length;
+  TRN.catchOn = !!(mem.pit && mem.pit.length);
 }
 /* 지금 이 선수가 몇 번째 포즈(프레임)인지 — 시간에서 바로 계산한다(누적 오차 없음) */
 function trPhaseOf(e) {
@@ -9724,295 +9787,125 @@ function trPhaseOf(e) {
   }
   return { u, key: L.keys[idx][0], k, idx, L };
 }
-/* 포즈 한 장 — 손 위치는 어깨 기준 오프셋(px) */
-function trPoseOf(e, ph, isCoach) {
-  const t = TRN.t + e.ph * 9;
-  const q = { key: ph.key, bob: 0, crouch: 0, legLift: 0, step: 0, glove: 0, lean: 0,
-    handF: [4.6, 6.6], handB: [-4.6, 6.6], bat: -1.05, mega: 0, sweat: 0, dust: 0 };
-  const k = ph.k;
-  if (isCoach) {
-    if (ph.key === 'shout') {
-      const w = Math.sin(t * 3.4);
-      q.mega = 1; q.sweat = .3; q.bob = .35 * w;
-      q.handB = [-2.2 - w * .5, 1.8 + w * .6];
-      q.handF = [5.2, 5.6];
-    } else if (ph.key === 'wipe') {
-      const w = trSs(k, .05, .40);
-      q.mega = .22; q.sweat = 1; q.crouch = .6;
-      q.handB = [-1.4 + w * 2.6, -1.4 - w * 3.2];
-      q.handF = [4.8, 6.0];
-    } else {
-      q.bob = .4 * Math.sin(t * 2.0); q.sweat = .18;
-      q.handB = [-4.6, 6.2]; q.handF = [4.8, 6.4];
-    }
-    return q;
-  }
-  if (e.loop === 'pit') {
-    if (ph.key === 'ready') {
-      q.bob = .45 * Math.sin(t * 2.6);
-      q.handF = [4.4, 3.2]; q.handB = [-4.4, 5.6]; q.glove = 1;
-    } else if (ph.key === 'wind') {
-      const w = trSs(k, .06, .55);
-      q.legLift = w; q.bob = -.3 * w;
-      q.handF = [4.4, 3.2 - 1.0 * w];
-      q.handB = [-4.4 - 2.6 * w, 5.6 - 4.6 * w];
-      q.glove = 1;
-    } else {
-      const w = trSs(k, .02, .28);
-      q.legLift = .16 * (1 - w);
-      q.handF = [4.4, 3.2];
-      q.handB = [-7.0 + 12.4 * w, 1.0 - 4.0 * w];
-      q.lean = 3.0 * w; q.glove = 1;
-      q.dust = w > .55 ? 1 : 0;
-    }
-  } else if (e.loop === 'bat') {
-    if (ph.key === 'idle') {
-      q.bob = .35 * Math.sin(t * 2.8);
-      q.bat = -1.02 + Math.sin(t * 3.2) * .10;
-      q.handF = [3.6, 2.4]; q.handB = [2.2, 4.2];
-    } else if (ph.key === 'swing') {
-      const w = trSs(k, .02, .55);
-      q.bat = -1.02 + 2.33 * w;
-      q.lean = 2.6 * w;
-      q.crouch = 1.1 * Math.sin(Math.min(1, k * 2.2) * Math.PI);
-      q.handF = [3.6 + 2.0 * w, 2.4 - .6 * w];
-      q.handB = [2.2 + 2.2 * w, 4.2 - 1.0 * w];
-      q.dust = w > .55 ? 1 : 0;
-    } else {
-      const w = trSs(k, .02, .5);
-      q.bat = 1.31 - .22 * w;
-      q.lean = 2.6 - .6 * w;
-      q.handF = [5.8, 1.8]; q.handB = [4.6, 3.2];
-    }
-  } else {
-    if (ph.key === 'step') {
-      q.step = Math.sin(t * 3.0) * 1.0;
-      q.crouch = 1.2; q.bob = .25 * Math.sin(t * 6.0);
-      q.glove = 1; q.handF = [5.4, 5.4];
-    } else if (ph.key === 'catch') {
-      const w = trSs(k, .05, .45);
-      q.crouch = 1.2 + 2.8 * w;
-      q.step = -1.0 * (1 - w);
-      q.glove = 1; q.handF = [6.0, 4.6 + 1.4 * w];
-    } else {
-      const w = trSs(k, .05, .45);
-      q.crouch = 4.0 * (1 - w);
-      q.glove = 1; q.handF = [5.4, 5.4];
-      q.handB = [-4.4 - 1.4 * w, 6.4 - 5.0 * w];
-    }
-  }
-  return q;
-}
+/* 스프라이트 한 장 — 발밑 기준. 캐릭터만 좌우 반전하고 글씨는 이 밖에서 그린다. */
 function trChibi(e, isCoach) {
   const g = TRN.ctx, s = TRN.s, P = TRN.proj;
-  if (!g) return;
+  if (!g || !P) return;
   const x = trPX(e.x, P), y = trPY(e.y, P);
   if (!isFinite(x) || !isFinite(y)) return;
-  const ph = trPhaseOf(e), q = trPoseOf(e, ph, isCoach);
-  const sc = (e.sc || 1) * (isCoach ? 1.14 : 1);
-  const jc = isCoach ? e.jc : (CLUB ? CLUB.color : '#22418c');
-  const jc2 = isCoach ? shade(e.jc, .42) : (CLUB && CLUB.color2 ? CLUB.color2 : '#f2f4f7');
-  const capC = isCoach ? '#20293a' : (CLUB ? shade(CLUB.color, .10) : '#1b3366');
-  const dy = q.crouch;
-  const hipY = -9.0 + dy * .30;
-  const shY = hipY - 9.6 + q.bob * .5;
-  const headR = 6.3;
-  const headY = shY - 6.4;
+  const ph = trPhaseOf(e);
+  const fr = e.spr || ((CH_FRAME[e.loop] || {})[ph.key]) || (isCoach ? 'coach_0' : 'field_0');
+  const im = CHIBI.img[fr], bx = CHIBI.box[fr];
+  const hgt = (isCoach ? TR_H.coach : TR_H.player) * (e.sc || 1) * s;
+  const k = bx ? hgt / bx.h : 1;
+  /* 1px 호흡 바운스 */
+  const bob = (isCoach ? .7 : 1) * Math.sin(TRN.t * 2.2 + e.ph * 6.283) * .9 * s;
+  const halfW = (bx ? bx.w : 120) * k * .5;
+  /* 발밑 타원 그림자 */
   g.save();
-  g.translate(x, y);
-  g.scale(s * sc, s * sc);
-  /* 그림자 */
-  g.globalAlpha = .34; g.fillStyle = '#08170d';
-  g.beginPath(); g.ellipse(0, 1.0, 7.4, 2.3, 0, 0, 6.283); g.fill();
+  g.globalAlpha = .30; g.fillStyle = '#08170d';
+  g.beginPath();
+  g.ellipse(x, y - .6 * s, halfW * .80, Math.max(1.6 * s, halfW * .22), 0, 0, 6.283);
+  g.fill();
   g.globalAlpha = 1;
-  g.scale(e.face || 1, 1);
-  /* 다리 · 양말 · 스파이크 */
-  const lift = q.legLift, stp = q.step;
-  const lfx = -2.8 + stp;
-  let rfx = 2.6 - stp * .7, rfy = 0;
-  if (lift > 0) { rfx += 2.2 * lift; rfy = -4.8 * lift; }
-  g.lineCap = 'round';
-  g.strokeStyle = jc2; g.lineWidth = 2.9;
-  g.beginPath(); g.moveTo(-2.5, hipY); g.lineTo(lfx, -1.4); g.stroke();
-  g.beginPath(); g.moveTo(2.5, hipY); g.lineTo(rfx, rfy - 1.4); g.stroke();
-  g.strokeStyle = '#2a2420'; g.lineWidth = 2.5;
-  g.beginPath(); g.moveTo(lfx, -3.2); g.lineTo(lfx, -1.2); g.stroke();
-  g.beginPath(); g.moveTo(rfx, rfy - 3.2); g.lineTo(rfx, rfy - 1.2); g.stroke();
-  g.lineWidth = 2.1;
-  g.beginPath(); g.moveTo(lfx, -.9); g.lineTo(lfx + 2.1, -.4); g.stroke();
-  g.beginPath(); g.moveTo(rfx, rfy - .9); g.lineTo(rfx + 2.1, rfy - .4); g.stroke();
-  /* 몸통(유니폼) */
-  g.save();
-  if (q.lean) { g.translate(0, hipY); g.rotate(q.lean * .014); g.translate(0, -hipY); }
-  g.fillStyle = jc;
-  trRoundRect(g, -5.2, shY, 10.4, (hipY - shY + 2.2), 2.9); g.fill();
-  g.strokeStyle = 'rgba(26,16,12,.26)'; g.lineWidth = .55; g.stroke();
-  g.fillStyle = '#2b2b30';
-  g.fillRect(-5.2, hipY - .9, 10.4, 1.3);
-  g.fillStyle = 'rgba(255,255,255,.24)';
-  g.fillRect(-5.2, shY + .9, 10.4, 1.0);
-  if (!isCoach && e.p && e.p.num != null) {
-    g.save(); g.scale(e.face || 1, 1);
-    g.fillStyle = 'rgba(255,255,255,.74)';
-    g.font = '900 3.9px "Noto Sans CJK KR",sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(String(e.p.num), 0, shY + 5.2);
-    g.restore();
-  }
   g.restore();
-  /* 팔 — 어깨 → 손 */
-  const hB = q.handB, hF = q.handF;
-  const arm = (side, hx, hy) => {
-    const ax = 4.5 * side, ay = shY + 2.2;
-    g.strokeStyle = '#f2cda6'; g.lineWidth = 2.3; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(ax, ay); g.lineTo(hx, shY + hy); g.stroke();
-    g.fillStyle = jc;
-    g.beginPath(); g.arc(ax, ay + .3, 1.7, 0, 6.283); g.fill();
-  };
-  arm(-1, hB[0], hB[1]);
-  arm(1, hF[0], hF[1]);
-  /* 글러브 */
-  if (q.glove) {
-    const gx = hF[0], gy = shY + hF[1];
-    g.fillStyle = '#8a5a30';
-    g.beginPath(); g.arc(gx, gy, 3.0, 0, 6.283); g.fill();
-    g.strokeStyle = '#54331a'; g.lineWidth = .6; g.stroke();
-    g.fillStyle = '#c9a06a';
-    g.beginPath(); g.arc(gx + .7, gy - .5, 1.25, 0, 6.283); g.fill();
-  }
-  /* 배트 */
-  if (!isCoach && e.loop === 'bat') {
+  /* 치비 스프라이트 — 이 안에서만 좌우 반전한다 */
+  if (im && bx && CHIBI.ready[fr] && im.naturalWidth) {
     g.save();
-    g.translate(hF[0], shY + hF[1]);
-    g.rotate(q.bat);
-    g.fillStyle = '#e6c089'; trRoundRect(g, -.9, -1.15, 11.8, 2.3, 1.15); g.fill();
-    g.strokeStyle = 'rgba(60,36,12,.35)'; g.lineWidth = .5; g.stroke();
-    g.fillStyle = '#7d4b22'; g.fillRect(-2.0, -1.3, 2.6, 2.6);
+    g.translate(x, y - bob);
+    g.scale((e.face || 1) * k, k);
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(im, -bx.cx, -bx.y1);
     g.restore();
   }
-  /* 머리 */
-  const hy = headY, hr = headR;
-  g.fillStyle = '#e6bd96'; g.fillRect(-1.3, shY - 1.0, 2.6, 2.4);
-  g.fillStyle = '#f6d6b4';
-  g.beginPath(); g.arc(0, hy, hr, 0, 6.283); g.fill();
-  g.strokeStyle = 'rgba(72,42,26,.22)'; g.lineWidth = .5; g.stroke();
-  const img = !isCoach && e.p ? SPRITES[faceOf(e.p)] : null;
-  if (img && img.complete && img.naturalWidth) {
-    g.save();
-    g.beginPath(); g.arc(0, hy, hr * .97, 0, 6.283); g.clip();
-    g.drawImage(img, -hr * 1.02, hy - hr * 1.18, hr * 2.04, hr * 2.04);
-    g.restore();
-  } else {
-    g.fillStyle = '#3b2a1e';
-    g.beginPath(); g.ellipse(0, hy - 3.2, hr * .99, hr * .52, 0, Math.PI, Math.PI * 2); g.fill();
-    g.fillStyle = '#2a2018';
-    g.beginPath(); g.arc(-1.95, hy - .1, .78, 0, 6.283); g.fill();
-    g.beginPath(); g.arc(2.15, hy - .1, .78, 0, 6.283); g.fill();
-    g.strokeStyle = '#8a5a3c'; g.lineWidth = .55;
-    g.beginPath(); g.arc(0, hy + 1.3, 1.5, .3, Math.PI - .3); g.stroke();
-  }
-  /* 모자 — 머리 위쪽만 덮고 챙은 살짝 앞으로 */
-  g.fillStyle = capC;
-  g.beginPath(); g.ellipse(0, hy - 2.9, hr * 1.00, hr * .74, 0, Math.PI * 1.0, Math.PI * 2.0); g.fill();
-  g.fillStyle = shade(capC, -.22);
-  g.beginPath(); g.ellipse(2.3, hy - 2.7, hr * 1.00, hr * .24, 0, 0, 6.283); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.30)';
-  g.beginPath(); g.ellipse(-1.6, hy - 4.4, 1.5, .7, -.3, 0, 6.283); g.fill();
-  /* 메가폰 — 얼굴 앞으로 내밀어 들고 팔을 까딱 */
-  if (isCoach && q.mega > 0) {
-    g.save();
-    g.globalAlpha = Math.min(1, q.mega);
-    g.translate(hB[0] + .6, shY + hB[1]);
-    g.rotate(-.52);
-    g.fillStyle = '#d94336';
-    g.beginPath(); g.moveTo(0, -2.0); g.lineTo(7.6, -4.4); g.lineTo(7.6, 4.4); g.lineTo(0, 2.0); g.closePath(); g.fill();
-    g.strokeStyle = 'rgba(80,16,10,.45)'; g.lineWidth = .6; g.stroke();
-    g.fillStyle = '#fff3d6';
-    g.beginPath(); g.ellipse(7.6, 0, .95, 4.4, 0, 0, 6.283); g.fill();
-    g.globalAlpha = 1;
-    g.restore();
-  }
-  /* 땀방울 */
-  if (q.sweat > 0) {
-    for (let i = 0; i < 3; i++) {
-      const tt = ((TRN.t * .85) + i * .34 + e.ph) % 1;
-      g.globalAlpha = Math.min(1, q.sweat) * (1 - tt) * .95;
-      g.fillStyle = '#9fdcff';
-      const side = i === 1 ? 1 : -1;
-      g.beginPath();
-      g.ellipse(side * (hr + 1.0 + (i === 2 ? 1.8 : 0)), hy - 5.4 + tt * 7.4, 1.05, 1.65, 0, 0, 6.283);
-      g.fill();
+  /* 배트 임팩트 — 스윙 순간 배트 끝에 작은 별 */
+  if (!isCoach && e.loop === 'bat' && ph.key === 'swing') {
+    const w = trSs(ph.k, .14, .66);
+    if (w > 0 && w < 1) {
+      const tipX = x + (e.face || 1) * halfW * .98;
+      const tipY = y - hgt * .34;
+      g.save();
+      g.globalAlpha = Math.sin(w * Math.PI) * .95;
+      g.strokeStyle = '#fff6d8'; g.lineWidth = 1.1 * s; g.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * 6.283 + .35;
+        g.beginPath();
+        g.moveTo(tipX + Math.cos(a) * 1.6 * s, tipY + Math.sin(a) * 1.6 * s);
+        g.lineTo(tipX + Math.cos(a) * 6.0 * s, tipY + Math.sin(a) * 6.0 * s);
+        g.stroke();
+      }
+      g.fillStyle = '#ffe9a8';
+      g.beginPath(); g.arc(tipX, tipY, 1.6 * s, 0, 6.283); g.fill();
       g.globalAlpha = 1;
+      g.restore();
     }
   }
-  /* 임팩트 스파크 */
-  if (q.dust > 0 && e.loop === 'bat') {
-    const bx = hF[0] + Math.cos(q.bat) * 11.5, by = shY + hF[1] + Math.sin(q.bat) * 11.5;
+  /* 코치 이름표 — 반전 밖. 감독·투코·타코 글씨가 뒤집히지 않는다. */
+  if (isCoach) {
     g.save();
-    g.globalAlpha = .8;
-    g.strokeStyle = '#fff6d8'; g.lineWidth = 1.1; g.lineCap = 'round';
-    for (let i = 0; i < 5; i++) {
-      const a = i / 5 * 6.283 + .4;
-      g.beginPath();
-      g.moveTo(bx + Math.cos(a) * 1.4, by + Math.sin(a) * 1.4);
-      g.lineTo(bx + Math.cos(a) * 5.0, by + Math.sin(a) * 5.0);
-      g.stroke();
-    }
-    g.globalAlpha = 1;
+    const fs = Math.max(7.2, 7.4 * s);
+    g.font = '900 ' + fs.toFixed(1) + 'px "Noto Sans CJK KR",sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const tw = g.measureText(e.label || '코치').width + 10 * s, hh = 12.6 * s;
+    const ty = y + 1.6 * s;
+    g.fillStyle = 'rgba(10,14,20,.74)';
+    trRoundRect(g, x - tw / 2, ty, tw, hh, 3 * s); g.fill();
+    g.strokeStyle = 'rgba(232,196,106,.55)'; g.lineWidth = .8 * s; g.stroke();
+    g.fillStyle = '#ffe1a0';
+    g.fillText(e.label || '코치', x, ty + hh * .54);
     g.restore();
   }
-  /* 코치 이름표 */
-  if (isCoach) {
-    g.fillStyle = 'rgba(10,14,20,.68)';
-    trRoundRect(g, -9.8, 2.4, 19.6, 8.8, 3); g.fill();
-    g.fillStyle = '#ffe1a0';
-    g.font = '900 7.4px "Noto Sans CJK KR",sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(e.label || '코치', 0, 6.9);
-  }
-  g.restore();
 }
+/* 작은 야구공 — 투수는 포수 글러브로, 타자는 배트 끝에서 하늘로 */
 function trBallOf(e, ph) {
   const s = TRN.s, P = TRN.proj;
-  const x = trPX(e.x, P), y = trPY(e.y, P);
-  const f = e.face || 1;
-  let k = 0, x0, y0, x1, y1, arc = 0, u0, u1;
+  if (!P) return null;
+  const x = trPX(e.x, P), y = trPY(e.y, P), f = e.face || 1;
+  let u0, u1, x0, y0, x1, y1, arc = 8 * s;
   if (e.loop === 'pit') {
-    u0 = .78; u1 = .96;
-    x0 = x + 3 * s * f; y0 = y - 22 * s;
-    x1 = x + 36 * s * f; y1 = y - 3 * s; arc = 6 * s;
+    u0 = .78; u1 = .99;
+    x0 = x + 9 * s * f; y0 = y - TR_H.player * .62 * s;
+    const cx = trPX(TR_CATCH.x, P), cy = trPY(TR_CATCH.y, P);
+    x1 = cx + 4 * s; y1 = cy - TR_H.player * .40 * s;
   } else if (e.loop === 'bat') {
-    u0 = .60; u1 = .98;
-    x0 = x + 9 * s * f; y0 = y - 20 * s;
-    x1 = x + 48 * s * f; y1 = y - 44 * s; arc = 12 * s;
-  } else {
-    /* 수비 — 공이 들어와 글러브에 톡 */
-    if (ph.u >= .50 && ph.u <= .70) {
-      u0 = .50; u1 = .70;
-      x0 = x + 26 * s * f; y0 = y - 40 * s;
-      x1 = x + 6 * s * f; y1 = y - 17 * s; arc = 5 * s;
-    } else if (ph.u >= .82 && ph.u <= .96) {
-      u0 = .82; u1 = .96;
-      x0 = x + 5 * s * f; y0 = y - 17 * s;
-      x1 = x + 14 * s * f; y1 = y - 34 * s; arc = 7 * s;
-    } else return null;
-  }
+    u0 = .58; u1 = .95;
+    x0 = x + 12 * s * f; y0 = y - TR_H.player * .34 * s;
+    x1 = x + 62 * s * f; y1 = y - TR_H.player * 1.18 * s; arc = 12 * s;
+  } else return null;
   if (ph.u < u0 || ph.u > u1) return null;
-  k = (ph.u - u0) / (u1 - u0);
-  return { x: lerp(x0, x1, k), y: lerp(y0, y1, k) - Math.sin(k * Math.PI) * arc, k, dead: e.loop === 'pit' };
+  const k = (ph.u - u0) / (u1 - u0);
+  return { x: lerp(x0, x1, k), y: lerp(y0, y1, k) - Math.sin(k * Math.PI) * arc, k };
+}
+function trBallDot(x, y, r) {
+  const g = TRN.ctx, s = TRN.s;
+  g.fillStyle = '#fffdf4';
+  g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+  g.strokeStyle = 'rgba(190,60,40,.85)'; g.lineWidth = .45 * s; g.stroke();
 }
 function trBall(e, ph) {
   const g = TRN.ctx, s = TRN.s;
   const b = trBallOf(e, ph);
   if (!b) return;
-  g.strokeStyle = 'rgba(255,255,255,.42)'; g.lineWidth = 1.2 * s; g.lineCap = 'round';
+  g.strokeStyle = 'rgba(255,255,255,.40)'; g.lineWidth = 1.2 * s; g.lineCap = 'round';
   const prev = trBallOf(e, { u: Math.max(0, ph.u - .035), L: ph.L });
   if (prev && Math.hypot(prev.x - b.x, prev.y - b.y) < 40 * s) {
     g.beginPath(); g.moveTo(prev.x, prev.y); g.lineTo(b.x, b.y); g.stroke();
   }
-  g.fillStyle = '#fffdf4';
-  g.beginPath(); g.arc(b.x, b.y, 1.9 * s, 0, 6.283); g.fill();
-  g.strokeStyle = 'rgba(190,60,40,.85)'; g.lineWidth = .45 * s; g.stroke();
+  trBallDot(b.x, b.y, 1.9 * s);
+}
+/* 내야를 굴러가는 공 */
+function trGroundBall(P) {
+  const s = TRN.s, g = TRN.ctx;
+  const u = (TRN.t * .085) % 1;
+  const x = trPX(.655 + u * .320, P), y = trPY(.662, P);
+  const hop = Math.abs(Math.sin(u * 6.283 * 3)) * 1.5 * s;
+  g.save();
+  g.globalAlpha = .28; g.fillStyle = '#08170d';
+  g.beginPath(); g.ellipse(x, y, 2.6 * s, .9 * s, 0, 0, 6.283); g.fill();
+  g.globalAlpha = 1;
+  g.restore();
+  trBallDot(x, y - 1.4 * s - hop, 1.7 * s);
 }
 function trUpdate(dt) {
   TRN.pops.forEach(p => { p.t += dt; });
@@ -10058,16 +9951,19 @@ function trDraw() {
     g.fillStyle = z.color; g.textAlign = 'left'; g.textBaseline = 'middle';
     g.fillText(z.lab, lx + 6 * s, ly + hh * .56);
   });
-  /* 코치 3인 */
-  TR_SPOTS.forEach(sp => {
-    trChibi({ x: sp.x, y: sp.y, ph: sp.k === 'mgr' ? .12 : sp.k === 'pit' ? .55 : .80,
-      label: sp.label, jc: sp.jc, face: sp.face, loop: 'coach', gk: 'coach' }, true);
-  });
-  /* 선수 — 아래쪽부터 */
-  TRN.ents.slice().sort((a, b) => a.y - b.y).forEach(e => {
-    trChibi(e, false);
-    trBall(e, trPhaseOf(e));
-  });
+  /* 코치 3인 + 대표 선수 + 불펜 포수 — 발밑(y) 순으로 앞뒤를 정렬해 겹침이 자연스럽게 */
+  const cast = TR_SPOTS.map(sp => ({
+    coach: true,
+    e: { x: sp.x, y: sp.y, ph: sp.k === 'mgr' ? .12 : sp.k === 'pit' ? .55 : .80,
+      label: sp.label, jc: sp.jc, face: sp.face, loop: 'coach', gk: 'coach', sc: sp.sc || 1 }
+  }));
+  TRN.ents.forEach(e => { if (e.vis) cast.push({ coach: false, e }); });
+  if (TRN.catchOn) cast.push({ coach: false, e: { x: TR_CATCH.x, y: TR_CATCH.y, ph: .3, face: TR_CATCH.face,
+    sc: TR_CATCH.sc, loop: 'def', gk: 'pit', spr: 'catch_0' } });
+  cast.sort((a, b) => a.e.y - b.e.y).forEach(o => trChibi(o.e, o.coach));
+  /* 날아가는 공 · 굴러가는 공 */
+  TRN.ents.forEach(e => { if (e.vis) trBall(e, trPhaseOf(e)); });
+  if (P && TRN.ents.some(e => e.vis && e.gk === 'def')) trGroundBall(P);
   /* 성장 팝업 */
   TRN.pops.forEach(p => {
     if (p.t < 0) return;
@@ -10076,7 +9972,7 @@ function trDraw() {
     g.font = '900 ' + Math.max(8.6, 9.8 * s).toFixed(1) + 'px "Noto Sans CJK KR",sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     const tx = clamp(trPX(p.x, P), 34 * s, W - 34 * s);
-    const ty = trPY(p.y, P) - (24 + (p.dr || 0)) * s - k * 24 * s;
+    const ty = trPY(p.y, P) - (TR_H.player + 8 + (p.dr || 0)) * s - k * 11 * s;
     const tw2 = g.measureText(p.txt).width + 9 * s, th2 = 12.4 * s;
     g.fillStyle = 'rgba(8,14,10,.55)';
     trRoundRect(g, tx - tw2 / 2, ty - th2 / 2, tw2, th2, 6.2 * s); g.fill();
@@ -10128,11 +10024,13 @@ function assignTrainGroup(pid, gk, quiet) {
   if (!quiet) toast(`${p.name} · ${TRAIN_GROUPS[to].name}으로 이동`);
   return to;
 }
+const POPQ = {};
 function runTraining() {
   if (!hasClub()) return null;
   if (!CLUB.train || CLUB.train.left <= 0) { toast('이번 주 훈련을 모두 마쳤습니다'); return null; }
   const gear = CLUB.gear > 0;
   const gains = [];
+  Object.keys(POPQ).forEach(k => delete POPQ[k]);
   CLUB.bat.concat(CLUB.pit).forEach(p => {
     const gk = p.group || defaultGroup(p);
     const info = coachInfo(gk);
@@ -10150,7 +10048,13 @@ function runTraining() {
       p.trainG = (p.trainG || 0) + 1;
       const e = TRN.ents.find(x => x.p.pid === p.pid);
       gains.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], group: gk, grade: gradeNum(p) });
-      if (e) { const gi = gains.length; TRN.pops.push({ x: e.x + rand(-.010, .010), y: e.y, dr: (gi % 3) * 9, txt: '+1 ' + p.stats[idx][0], color: TRAIN_GROUPS[gk].color, t: -Math.min(1.5, gi * .10) - Math.random() * .3, dur: 2.2 }); }
+      if (e) {
+        /* 같은 자리에 선 대표 치비 머리 위로 한 장씩 차례로 띄운다(겹침 없이) */
+        const host = TRN.ents.find(x => x.vis && x.gk === gk && x.slot === e.slot) || e;
+        const lane = POPQ[gk + '|' + e.slot] = (POPQ[gk + '|' + e.slot] || 0) + 1;
+        TRN.pops.push({ x: host.x + rand(-.008, .008), y: host.y, dr: 0,
+          txt: '+1 ' + p.stats[idx][0], color: TRAIN_GROUPS[gk].color, t: -(lane - 1) * .52 - Math.random() * .08, dur: .98 });
+      }
     }
     p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (7 + Math.random() * 6)), 15, 100);
   });
@@ -10454,7 +10358,7 @@ document.getElementById('trainCanvas').addEventListener('pointerdown', e => {
   const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   const P = TRN.proj;
   let best = null, bd = 1;
-  TRN.ents.forEach(en => {
+  TRN.ents.filter(en => en.vis).forEach(en => {
     const ex = P ? trPX(en.x, P) / TRN.W : en.x, ey = P ? trPY(en.y, P) / TRN.H : en.y;
     const d = Math.hypot((ex - x) * 1.4, ey - y);
     if (d < bd) { bd = d; best = en; }
@@ -10510,12 +10414,46 @@ Object.assign(__G, {
     get groups() { const m = groupMembers(); return { def: m.def.length, pit: m.pit.length, bat: m.bat.length }; },
     get trainState() {
       return { open: TRN.open, left: CLUB ? CLUB.train.left : 0, ready: CLUB ? CLUB.ready : 0,
-        frames: TRN.frames, ents: TRN.ents.length, pops: TRN.pops.length, gains: TRN.gains.length,
-        cond: condAvg(), gear: CLUB ? CLUB.gear : 0, canvas: [TRN.W, TRN.H] };
+        frames: TRN.frames, ents: TRN.ents.length, vis: TRN.visN || 0, pops: TRN.pops.length, gains: TRN.gains.length,
+        cond: condAvg(), gear: CLUB ? CLUB.gear : 0, canvas: [TRN.W, TRN.H], chibi: CHIBI.n };
     },
     openTrain, closeTrain, runTraining,
     assign(pid, gk) { return assignTrainGroup(pid, gk, true); },
-    positions() { return TRN.ents.map(e => { const ph = trPhaseOf(e); return { pid: e.p.pid, gk: e.gk, x: Math.round(e.x * 1000) / 1000, y: Math.round(e.y * 1000) / 1000, act: ph.key, fr: ph.idx }; }); },
+    positions() { return TRN.ents.map(e => { const ph = trPhaseOf(e); const fr = e.spr || ((CH_FRAME[e.loop] || {})[ph.key]) || ''; return { pid: e.p.pid, gk: e.gk, x: Math.round(e.x * 1000) / 1000, y: Math.round(e.y * 1000) / 1000, act: ph.key, fr: ph.idx, spr: fr, vis: !!e.vis }; }); },
+    /* v19b — 시안 화풍 치비 스프라이트 11장 */
+    get chibi() {
+      return { dir: CHIBI.dir, n: CHIBI.n, need: CHIBI.need,
+        items: CHIBI_FILES.map(k => ({ name: k, ok: !!CHIBI.ready[k], w: CHIBI.img[k] ? CHIBI.img[k].naturalWidth : 0,
+          h: CHIBI.img[k] ? CHIBI.img[k].naturalHeight : 0, box: CHIBI.box[k] || null })) };
+    },
+    get reps() { const o = { def: 0, pit: 0, bat: 0 }; TRN.ents.forEach(e => { if (e.vis) o[e.gk]++; }); return o; },
+    get slots() { const o = {}; Object.keys(TR_SLOTS).forEach(k => { o[k] = TR_SLOTS[k].length; }); return o; },
+    /* 코치 이름표가 좌우 반전되지 않았는지 — 반전 전/후 이름표 띠의 픽셀 체크섬이 같아야 한다 */
+    labelSig(k) {
+      const P = TRN.proj;
+      if (!TRN.ctx || !P || !TRN.W) return null;
+      const g = TRN.ctx;
+      const spot = TR_SPOTS.find(s => s.k === (k || 'mgr'));
+      if (!spot) return null;
+      const f0 = spot.face, wasPaused = TRN.paused;
+      const sig = () => {
+        g.setTransform(TRN.DPR, 0, 0, TRN.DPR, 0, 0);
+        TRN.t = 0; trDraw();
+        const x = trPX(spot.x, P), y = trPY(spot.y, P);
+        const bx = Math.max(0, Math.round((x - 26 * TRN.s) * TRN.DPR));
+        const by = Math.max(0, Math.round((y + 2 * TRN.s) * TRN.DPR));
+        const bw = Math.round(52 * TRN.s * TRN.DPR), bh = Math.round(12 * TRN.s * TRN.DPR);
+        const d = g.getImageData(bx, by, bw, bh).data;
+        let h = 2166136261;
+        for (let i = 0; i < d.length; i += 4) { h ^= (d[i] + d[i + 1] * 3 + d[i + 2] * 7 + d[i + 3] * 11); h = (h * 16777619) >>> 0; }
+        return h >>> 0;
+      };
+      TRN.paused = true;
+      spot.face = 1; const a = sig();
+      spot.face = -1; const b = sig();
+      spot.face = f0; TRN.paused = wasPaused; trDraw();
+      return { a, b, same: a === b, label: spot.label };
+    },
     /* v19 — 훈련장 배경 · 클래식 루프 검수 훅 */
     get bg() { const im = TRBG.img; return { src: TRBG.src, ok: !!(im && im.naturalWidth), w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0, anchor: TRBG.anchor }; },
     get proj() { const P = TRN.proj; return P ? { k: +P.k.toFixed(4), dw: +P.dw.toFixed(1), dh: +P.dh.toFixed(1), ox: +P.ox.toFixed(1), oy: +P.oy.toFixed(1), iw: P.iw, ih: P.ih } : null; },
