@@ -1,6 +1,6 @@
 # 인수인계 — 《꼬마베이스볼》 (`Dot-baseball`)
 
-> 기준 **v10 · 2026-12-02 · 라이브 `?v=10` (선수 일러스트 120종 — 2차 50종 배치 · 초상화 지연 로딩 · 65명 전원 고유 얼굴)**
+> 기준 **v11 · 2026-12-02 · 라이브 `?v=11` (22라운드 시즌 · 가을야구 · 우승 트로피 + 스트라이크존·MVP·박스스코어 / 일러스트 120종)**
 > 저장소 `https://github.com/hojin8811-dev/Dot-baseball` · 브랜치 `main` = GitHub Pages 루트.
 > 이 문서는 "바로 이어서 개발"용 요약본이다. **작업을 시작하기 전에 이 파일부터 읽고**, 작업을 마치면 아래 §7 규칙대로 이 파일을 갱신한다.
 
@@ -11,17 +11,36 @@
 | 항목 | 내용 |
 | --- | --- |
 | 무엇 | **세로형 모바일 픽셀 야구 웹게임.** 야간 프로 잔디구장에서 원형 토큰으로 선수를 그리고, **감독 모드 자동 중계**로 9이닝을 진행하며 투수 교체·대타·작전·수비 시프트를 지시한다. v4부터 **꼬마일레븐(《Dot-soccer》)식 TV 생중계 연출 4종**이 들어갔다. |
-| 현재 버전 | **v10** — **선수 일러스트 2차 50종 신규(총 120종) · 초상화 지연 로딩 · 리그 얼굴 분산 배정 · 65명 전원 고유 얼굴(중복 0)** + v9 일러스트 50종·65명 고유 + v8 칩↔초상화 1:1 + v7b 피아식별·야구 BGM 2트랙 + v7 이적시장·드래프트·등급 + v6 구단 허브·시설 + v5b 폰 화면 꽉 채우기 + v5 창단 65명 + v4 프로리그·9이닝·중계 연출 4종 |
-| 라이브 | `https://hojin8811-dev.github.io/Dot-baseball/?v=10` |
-| 화면 | **폰 화면을 그대로 꽉 채우는 반응형 세로 레이아웃.** `#app` = **가로 100%(최대 430px 중앙) × 세로 100dvh**(미지원 브라우저는 JS가 px 보정). **축소 배율 없음(1:1)** — 390×680에서도 양옆 여백 0. **창단 후 = 구단 허브**: `[구단 헤더] · [본문 스크롤] · [하단 3탭 56px]`. **경기 화면**: `[헤더] · [야구장 = 남는 세로 전부] · [감독석]`. 데스크톱은 430×최대 960 중앙 정렬. 가로 전용 안내 없음(세로 기본). |
+| 현재 버전 | **v11** — **22라운드 시즌(11구단·팀당 20경기·2휴식) · 시즌 허브/선발 로테이션 · 가을야구(준PO→PO→KS) · 우승 트로피** + **미니 스트라이크존 · 병살/희생플라이 · 고의사구 · 타구 비거리 · CLUTCH · 오늘의 MVP · 박스스코어** + v10 일러스트 120종·지연 로딩·65명 고유 + v9 70종 + v8 1:1 + v7b 피아식별·BGM + v7 이적시장·드래프트·등급 + v6 구단 허브·시설 + v5b 폰 꽉 채우기 + v5 창단 65명 + v4 프로리그·중계 연출 4종 |
+| 라이브 | `https://hojin8811-dev.github.io/Dot-baseball/?v=11` |
+| 화면 | **폰 화면을 그대로 꽉 채우는 반응형 세로 레이아웃.** `#app` = **가로 100%(최대 430px 중앙) × 세로 100dvh**(미지원 브라우저는 JS가 px 보정). **축소 배율 없음(1:1)** — 390×680에서도 양옆 여백 0. **창단 후 = 구단 허브**: `[구단 헤더] · [본문 스크롤] · [하단 4탭 56px]`. **경기 화면**: `[헤더] · [야구장 = 남는 세로 전부] · [감독석]`. 데스크톱은 430×최대 960 중앙 정렬. 가로 전용 안내 없음(세로 기본). |
 | 기술 | **정적 HTML 하나 + `assets/` PNG.** 빌드 도구·프레임워크·번들러·외부 CDN 없음. Canvas 2D 60fps, 사운드는 **Web Audio 합성**(외부 음원 0). |
 | 배포 | `main` push → GitHub Pages(Source: `main` / `/ (root)`) 자동 반영. CI·워크플로 없음 |
-| 검수 | `python3 tools/live_check.py [URL]` — **390×844 + 390×680** 두 뷰포트에서 **화면 꽉 참(폭=뷰포트·여백 0·배율 1) · 글씨 하한 · 콘솔 오류 0 · 넘침 0 · 404 0 · 한자 0 · **v10 부팅 지연 로딩(초상화 0장)·일러스트 120종 로드·라커룸 6명 칩↔초상화 1:1 대조·1군 28/28 고유·내 구단 65명 고유 얼굴 65/65·리그 180명 얼굴 분산·경기 카드 초상화 일치** · 창단 65명→허브 라커룸→상세 모달→1↔2군→라인업→새로고침 유지→대시보드→시설 강화→**FA 영입(65명 유지·자금 차감)**→**트레이드 성사(로스터 맞교환)**→**드래프트 3명 지명(2군 합류·65명 유지)**→새로고침 유지→9이닝 완주·자금 증가** · **등급 배지(임계값·행 일치·글씨)** · **스카우트 ★ 연동 풀** · **v7b 피아식별(공수 배지·카드 라벨이 수비→공격→수비로 교체 · 토큰 링 색을 캔버스 픽셀로 확인)** · **v7b BGM(hub/game 전환 · RMS 출력 · ♪·🔊 토글)** · 불펜/대타·11구단 순위·리플레이 |
-| 이전 | v9(일러스트 70종) → v7b(피아식별·BGM) → v7(이적시장·드래프트·등급) → v6(구단 허브·시설) → v5b(폰 화면 꽉 채우기·글씨 상향) → v5(창단·엠블럼 20종·65명) → v4(세로 복귀 + 중계 연출 4종) → v3(가로 + 폰 가로 자동 맞춤) → v2(가로 844×390 본편) → v1(390×844, 1이닝 시범). 이전 화면은 git 히스토리에 있다. |
+| 검수 | `python3 tools/live_check.py [URL]` — **390×844 + 390×680** 두 뷰포트에서 **화면 꽉 참(폭=뷰포트·여백 0·배율 1) · 글씨 하한 · 콘솔 오류 0 · 넘침 0 · 404 0 · 한자 0 · **v10 부팅 지연 로딩(초상화 0장)·일러스트 120종 로드·라커룸 6명 칩↔초상화 1:1 대조·1군 28/28 고유·내 구단 65명 고유 얼굴 65/65·리그 180명 얼굴 분산·경기 카드 초상화 일치** · **v11 시즌 탭(순위 11행·로테이션 5인) · 시즌 경기 · 스트라이크존 · 고의사구 · 병살/희생플라이 · MVP/박스스코어 · 가을야구 대진표 · 한국시리즈 · 우승 트로피 · 시즌 저장/새로고침 유지** · 창단 65명→허브 라커룸→상세 모달→1↔2군→라인업→새로고침 유지→대시보드→시설 강화→**FA 영입(65명 유지·자금 차감)**→**트레이드 성사(로스터 맞교환)**→**드래프트 3명 지명(2군 합류·65명 유지)**→새로고침 유지→9이닝 완주·자금 증가** · **등급 배지(임계값·행 일치·글씨)** · **스카우트 ★ 연동 풀** · **v7b 피아식별(공수 배지·카드 라벨이 수비→공격→수비로 교체 · 토큰 링 색을 캔버스 픽셀로 확인)** · **v7b BGM(hub/game 전환 · RMS 출력 · ♪·🔊 토글)** · 불펜/대타·11구단 순위·리플레이 |
+| 이전 | v10(일러스트 120종·지연 로딩) → v9(일러스트 70종) → v7b(피아식별·BGM) → v7(이적시장·드래프트·등급) → v6(구단 허브·시설) → v5b(폰 화면 꽉 채우기·글씨 상향) → v5(창단·엠블럼 20종·65명) → v4(세로 복귀 + 중계 연출 4종) → v3(가로 + 폰 가로 자동 맞춤) → v2(가로 844×390 본편) → v1(390×844, 1이닝 시범). 이전 화면은 git 히스토리에 있다. |
 
 ---
 
 ## 2. 게임에 들어 있는 것
+
+### 2-V11. 22라운드 시즌 · 가을야구 · 우승 트로피 (`SEASON` · `localStorage['kbb5_season_v1']` · `hubSeason()`)
+- **11구단**(내 구단 + 리그 10구단) **더블 라운드 로빈 22라운드** — 12칸(부전 1칸) 원형 로테이션으로 짜서 **팀당 20경기 · 2번 휴식**을 맞춘다(`buildSched()`). 내 구단은 언제나 홈(말 공격).
+- **시즌 탭**(허브 4번째 탭) — `[단계/라운드 · 내 전적·순위]` · **오늘의 매치업**(상대·양 팀 선발) · **`플레이 볼`(또는 `경기로` · `시즌 결과`)** · **선발 로테이션 5인 칩**(`선발 가능`/`휴식 n경기`, 눌러서 변경) · **리그 순위 11행**(4위/5위 사이 가을야구 커트라인 점선) · 최근 4경기 · **가을야구 대진표**.
+- **선발 로테이션** — `rotList[k]`(선발 역할 우선·능력순 5명)를 순서대로 돌며 **휴식이 끝난 투수**가 선발. 등판하면 **선발 3경기·불펜 2경기** 휴식(`d.rest`), 라운드마다 1씩 줄어든다. 경기 시작 때 그 선발을 `TEAMS[k].rotation[0]`으로 올린다(`seasonPutStarter`).
+- **다른 경기** — 내 경기가 끝나면 그 라운드의 나머지 4경기를 `quickGame()`으로 시뮬해 10구단 전적·최근 5경기·로테이션까지 반영. 내 구단이 쉬는 라운드는 `seasonAdvanceBye()`가 자동으로 넘긴다.
+- **저장** — `localStorage['kbb5_season_v1']`(일정·전적·폼·로테이션·휴식·결과·가을야구·우승자). 구단 저장(`kbb5_club_v1`)과 **별개 키**라 구단을 새로 창단하면 시즌도 새로 시작한다. 새로고침하면 시즌 탭이 그대로 이어진다.
+- **가을야구** — 정규시즌 상위 4팀 **준PO(4 vs 3, 2승) → PO(승자 vs 2위, 2승) → 한국시리즈(승자 vs 1위, 3승)**. 내 시리즈는 한 경기씩, 나머지는 `simSeries()` 자동. 허브 대진표와 종료 오버레이에 시리즈 스코어가 남는다.
+- **우승 트로피** — champion이 내 구단이면 시즌 탭 버튼이 `시즌 결과`가 되고 `우승 세레모니` 오버레이(금색 컵 SVG · 색종이 34장 · 시리즈 스코어 · 정규시즌 전적)가 뜬다(확인 → 시즌 허브).
+- **정규시즌 기록만 시즌 전적에 들어간다** — 가을야구 경기는 시리즈 스코어에만 반영되어 정규시즌 20경기 전적이 늘지 않는다.
+
+### 2-V11b. 경기 디테일 — 스트라이크존 · 규칙 · MVP (`#zoneMini` · `#clutch` · `st.bbox`/`st.pbox`)
+- **미니 스트라이크존** — 야구장 좌하단 88px 패널. 상단 `구종 · 구속(km/h)`, 가운데 **2×2 존 + 홈플레이트** 캔버스(`#zCv`, CSS 78×52 · 비트맵 2배), 구종별 `bend`로 궤적이 휘고 `prog`가 릴리즈→착탄점까지 차오른다. 착탄점은 흰 공 + 붉은 실. 판정 색: 스트라이크 `#ffd166` · 볼 `#7cb8ff` · 파울 `#ffa34d` · 인플레이 `#7ddc8a` · 헛스윙 `#ff8069`.
+- **병살타** — 내야 땅볼 + 잡힘 + 2아웃 미만 + 1루 주자일 때 `dpP = clamp(.50 − (주자 주력−70)×.014 + (유격·2루·1루 수비−70)×.004, .16, .70)` → **아웃 2개**(타자 + 선행 주자), 주자 정리(2루→3루).
+- **희생플라이** — 외야 뜬공 + 잡힘 + 2아웃 미만 + 3루 주자일 때 74% → 아웃 1개에 **3루 주자 득점**(2루 주자는 35%로 3루 진루).
+- **고의사구** — 수비 중 `작전` 메뉴(`고의사구 · 시프트`)에서 즉시 볼넷. 밀어내기 득점 처리, 투구수 4·체력 소모. 상대 감독 AI도 승부처에서 지시한다.
+- **타구 비거리·타구 속도** — 모든 인플레이 타구에 `plan.dist`(m)·`plan.ev`(km/h)를 붙여 중계 멘트, 장타 캡션, 홈런 세레모니 배너에 표시한다.
+- **CLUTCH 배지** — 8회 이후 1점차 + 득점권(2·3루)에서 야구장 우하단에 점멸 배지(`9회말 · 득점권`) + 관중 에너지 상승.
+- **오늘의 MVP · 박스스코어** — 종료 오버레이 상단 MVP 카드(초상화·팀·성적·승리 팀 소속) + 양 팀 2열 박스(타자 타수/안타/홈런/타점 · 투수 IP/H/K/실점), 2안타·홈런·승/세 투수는 금색 강조. 개인 기록은 `st.bbox`/`st.pbox`에 타석·투구마다 누적되고 투수 교체 시 새 줄이 추가된다.
 
 ### 2-V10. 선수 일러스트 120종 · 초상화 지연 로딩 · 리그 얼굴 분산 (`PLAYER_ARTS` · `loadPortraits` · `spreadArts` · `ART_SEEN`)
 - **풀 120종** — `PLAYER_ARTS.bat` **66종**(v9까지 40 + v10 신규 `p_63~p_88` 26종) / `PLAYER_ARTS.pit` **54종**(30 + 신규 `p_89~p_112` 24종). 각 항목은 `{ f: 얼굴 칩, p: 초상화 }` **한 쌍**이고 번호는 `p_63→f_71 … p_112→f_120`(**+8**)으로 1:1 대응한다.
@@ -151,7 +170,7 @@
 ### 2-3. 경기 규칙 (v2 그대로)
 - **9이닝**: 3아웃 공수 교대. 9회초 종료 시 홈팀 리드면 말 공격 생략, 9회말 홈팀 리드면 **끝내기 즉시 종료**, 동점이면 **연장 12회**(12회말까지 동점이면 무승부).
 - **이닝 스코어**: 구단 약칭 + 1~9(연장 시 10·11·12까지 동적 열) 득점 + **R/H/E**. 현재 이닝 열 강조.
-- **리그 순위표**: 10팀 순위·경기·승·패·승률·게임차·최근 5경기. 시즌 초 100경기(총 500승 500패)에서 시작, **경기 종료 시 승/패·최근 기록 즉시 반영**(메모리만, 새로고침 시 초기화).
+- **리그 순위표**: 11구단 순위·경기·승·패·승률·게임차·최근 5경기. v11부터 **시즌 탭**이 정규시즌 20경기 전적을 관리하고 `localStorage`에 저장한다(친선 경기는 시즌 전적에 들어가지 않는다).
 - **감독 자동 모드**: `st.auto`로 양 팀 자동 진행. 배속 ×0.5/×1/×2/×4(기본 ×2) + 일시정지(`st.rate`, `st.paused`).
 
 ### 2-4. 감독 개입 (내 팀만, v2 그대로)
@@ -161,6 +180,7 @@
 | **대타** | 벤치 모달(타율·홈런·타점·6능력치). 선택 → `roster[my].lineup[타순]` 교체 | 이후 타석·수비(`slotPlayer`)에 그 선수. 공격 중에만 |
 | **작전** | 강공 / 번트 / 도루 / 해제 | 강공=스윙·장타↑컨택↓, 번트=희생번트·17% 번트안타, 도루=즉시 시도(주력 vs 포수 수비·투수 제구) |
 | **수비시프트** | 정상 / 당겨치기 / 밀어치기 | 타구 방향과 맞으면 잡힘 +13%, 반대면 −8%. 야수 토큰 실제 이동 |
+| **고의사구** (v11) | 수비 중 `작전` 메뉴(`고의사구 · 시프트`) | 즉시 볼넷 — 밀어내기 득점 포함, 투구수 4 증가 |
 
 - 플레이 중 눌러도 된다: 투수교체·대타는 `st.pendingUI`에 담아 **플레이 종료 후 모달**이 열리고, 작전·시프트는 열리는 순간 일시정지 후 다음 투구부터 적용.
 - **투구 체력**: 투구마다 `stam` 감소(체력 스탯에 따라 완만), 구위 −16·제구 −18(소진 시), 구속 하락. 35% 이하 알림.
@@ -176,7 +196,7 @@
 
 ```
 Dot-baseball/
-  index.html               # 게임 전체 (HTML+CSS+JS 한 파일, 약 6,500줄 / 320KB)
+  index.html               # 게임 전체 (HTML+CSS+JS 한 파일, 약 7,480줄 / 373KB)
   assets/                  # index.html이 실제 쓰는 260장 (초상화 120 · 얼굴 칩 120 · 엠블럼 20)
                            #   부팅 선로딩 = 얼굴 칩 120 + 로고 20 (140장·2.83MB) · 초상화는 지연 로딩
     players/p_01~p_12.png   # v8 선수 초상화 12종 (512×512, PNG-256) — 타자 8 · 투수 4
@@ -196,8 +216,10 @@ Dot-baseball/
                            #   v7b_bullpen · v7b_bench · v7b_standings · v7b_replay · v7b_end
                            #   v7b_phone_create/locker/detail/lineup/ops/market/sign/trade/draft_intro/draft/dash/live/end
                            #   v7b_phone_live_def · v7b_phone_live_atk (390×680 — 공수 피아식별 비교)
-                           #   (이전) v7b_*, v7_*, v6_*, v5b_*, v5_*, v4_*, v3_*, v2_*, v1_*
-  tools/live_check.py      # 390×844 + 390×680 헤드리스 검수 (일러스트 20종·1:1 매칭·피아식별·BGM·이적시장·드래프트·등급·허브 3탭·9이닝)
+                           #   v11_season · v11_zone · v11_menu · v11_mvp · v11_box_pit · v11_po · v11_ks_hub · v11_ks · v11_trophy
+                           #   v11_phone_season (390×680 시즌 탭)
+                           #   (이전) v10_*, v9_*, v8_*, v7b_*, v7_*, v6_*, v5b_*, v5_*, v4_*, v3_*, v2_*, v1_*
+  tools/live_check.py      # 390×844 + 390×680 헤드리스 검수 (시즌 탭·시즌 경기·스트라이크존·고의사구·병살/희생플라이·MVP/박스·가을야구·트로피 + 일러스트 120종·지연 로딩·피아식별·BGM·이적시장·드래프트)
   README.md  HANDOFF.md  .nojekyll
 ```
 
@@ -208,25 +230,26 @@ Dot-baseball/
 | 구획 | 내용 |
 | --- | --- |
 | CSS | `#app` **반응형(가로 100%·최대 430px × 100dvh, 축소 배율 없음)** · 헤더/스코어보드/이닝 스코어 · 야구장 캔버스 · 리플레이 오버레이 · 선수 카드 2열(능력치 3×2) · 캐스터·해설 중계석 · 감독 버튼/바텀시트 · 모달 · 구단 선택(2열 5행) · 종료 오버레이 · **구단 허브(헤더·본문·하단 3탭·라커룸 행·시설 카드·선수 상세)** · `@media (max-height:640px)` 압축 모드 |
-| 0~1 | 유틸·색(`shade`·`mix`·`hexA`) · `TEAM_DEFS`/`LEAGUE_AVG` · 이름 풀 · 로스터 생성(`mkBatter`·`mkPitcher`) · **`retune`(목표 OVR 재분배)** · `PITCHES` |
+| 0~1 | 유틸·색(`shade`·`mix`·`hexA`) · `TEAM_DEFS`/`LEAGUE_AVG` · 이름 풀 · 로스터 생성(`mkBatter`·`mkPitcher`) · **`retune`(목표 OVR 재분배)** · `PITCHES`(직구·슬라이더·커브·체인지업·포크볼) |
+| 1b | **v11 시즌 엔진** — `SEASON_KEY 'kbb5_season_v1'` · `buildSched`(22라운드) · `seasonNew/Load/Save/Clear` · `seasonApplyRec` · 로테이션(`seasonArms`·`pickStarter`·`seasonSetStarter`·`seasonTickRest`) · 순위(`seasonStandingRows`) · 빠른 시뮬(`quickGame`·`seasonSimOthers`·`seasonAdvanceBye`·`seasonQuickMy`) · **가을야구**(`seasonSeedPlayoffs`·`poAdvance`·`seasonSeries`·`applySeriesGame`·`simSeries`) · `nextMatchup` · `seasonRecordGame` · `seasonPutStarter` · `startSeasonGame` · `showTrophy` |
 | 2 | **`PLAYER_ARTS`(타자 66·투수 54 = 120종, `{f,p}` 한 쌍)** + `SPR_FILES`/`loadSprites()`(얼굴 칩+로고만 선로딩) · **`PORTRAIT_KEYS`/`loadPortraits()` 지연 로딩** · `portImg`/`warmPortrait` · `artIndexOf`/`artOf`/`faceOf`/`portraitOf` · `ART_BY_NAME` |
 | 3 | 무대 좌표 `GEO`·`SLOTS`(세로) · **중계 카메라 `CAM`** · 배경 캐시(하늘·관중석·잔디·흙·펜스·마운드) |
 | 4 | `buildBg()` · **관중석 연출 `CROWD`/`drawCrowdFx`** · **Web Audio `SFX`/`sfx`** |
-| 5~6 | 게임 상태 `st`·`A` · `tcol` · `updateHud`/`renderLine`/`syncButtons`/`canAct`/`canManage` · **`say`/`anPick` 중계석** |
+| 5~6 | 게임 상태 `st`·`A` · `tcol` · `updateHud`/`renderLine`/`syncButtons`/`canAct`/`canManage` · **`say`/`anPick` 중계석** · **v11 미니존(`pitchLoc`·`drawZoneMini`·`setZoneRes`)·CLUTCH(`clutchOn`/`updateClutch`)·박스스코어(`boxInit`·`bBox`·`pBox`·`gameMvp`·`renderOvBody`)·고의사구(`intentionalWalk`)** |
 | 7~9 | 이펙트 · 베이스 좌표/주자 · 시퀀스 엔진 |
 | 10 | 렌더(`render` — 카메라 변환 · `VIEW` 리플레이 뷰) · 원형 토큰 · 야수/투수/타자/포수/주자/공 |
 | 10b | **리플레이 `REC`/`REP`** — 프레임 기록 · 3초 0.5× 재생 · 스킵 |
-| 13~19 | 투구 계획(`planPlay`, `TUNE`) · 투구 실행 · 타격/타구/수비/주루 · 볼카운트 · 도루 · 플레이 종료/이닝 전환(`afterPlay`·`endHalf`·`finishGame`) |
+| 13~19 | 투구 계획(`planPlay`, `TUNE` — **병살·희생플라이·비거리 판정 포함**) · 투구 실행 · 타격/타구/수비/주루 · 볼카운트 · 도루 · 플레이 종료/이닝 전환(`afterPlay`·`endHalf`·`finishGame` — **시즌 반영**) |
 | 20~23 | 리그 순위 · 투수교체/대타 · 모달/지시 메뉴 · 상대 감독 AI |
 | 24 | 업데이트 루프(`update` — 자동 투구·AI·카메라·관중 에너지·프레임 기록) |
 | 25 | 경기 준비/상대 선택(`setupMatch`·`startGame`·`showSelect`·`renderTeamGrid`) |
-| 26b | **내 구단 v6** — `CLUB`/저장·`migrateClub`·`decorateP`/`freshPlayer`/`ensureStars`·`applyClub`·뽑기(`drawStage16`·`drawExtra`·`drawPit10`·`drawR2`)·창단 마법사(`renderWz1`/`renderWz2`/`renderStages`)·**허브(`showHub`/`renderHub`/`hubLocker`/`hubLineup`/`hubDash`/`hubOps`)**·선수 상세(`openDetail`/`pdAct`)·1↔2군(`doSwap`/`quickSwap`)·라인업(`openPick`/`assignLineup`/`moveLineup`)·시설(`upgradeFac`/`clubIncome`/`clubGrowth`)
+| 26b | **내 구단 v6** — `CLUB`/저장·`migrateClub`·`decorateP`/`freshPlayer`/`ensureStars`·`applyClub`·뽑기(`drawStage16`·`drawExtra`·`drawPit10`·`drawR2`)·창단 마법사(`renderWz1`/`renderWz2`/`renderStages`)·**허브(`showHub`/`renderHub`/`hubLocker`/`hubLineup`/`hubDash`/**`hubSeason`**/`hubOps`)**·선수 상세(`openDetail`/`pdAct`)·1↔2군(`doSwap`/`quickSwap`)·라인업(`openPick`/`assignLineup`/`moveLineup`)·시설(`upgradeFac`/`clubIncome`/`clubGrowth`)
 | 26c | **v7** — 등급(`ovrGrade`/`gradeHtml`/`gradeInto`) · 시장 가치(`marketValue`/`faFee`/`tradeAsk`) · 풀 생성(`genFA`/`genDraftPool`/`poolPlayer`/`potText`) · 이적시장 UI(`openMarket`/`renderMarketList`/`openSign`/`signFA`) · 트레이드(`openTradeBuilder`/`renderTradeBuilder`/`tradeGo`/`aiRemove`/`aiAdd`/`aiRecord`/`applyLeagueDeals`) · 드래프트(`openDraft`/`draftIntro`/`startDraft`/`draftBoard`/`renderDraftRows`/`draftPick`/`draftSkip`/`aiDraft`/`draftEnd`/`draftDone`) · `trimRoster` · `decorateLeague` |
 | 26 | 입력 리스너(음소거·리플레이 스킵·새 화면 클릭 위임 포함) |
 | 27~28 | 검수 훅 `window.__G` · 부팅(`fitStage` → `resize` → 리스너) |
 | 29 | 반응형 스테이지 `APP_MAX_W = 430` · `viewSize` · `fitStage`(배율 1 고정, dvh 미지원 시 px 보정) · `resize`(실제 표시 크기 × 기기 DPR) |
 
-검수 훅: `window.__G`(state·phase·teams·dbg·**cam·crowd·audio·replay**·**club·hub·detail·wizard·screen·clubReset·clubLevel·swapPlayers·setLineupSlot·setStarter·showHub·openDetail·upgradeFac·facLv·addFunds·openRoster·openLineup·showLobby·openCreate**·**grade·ovrGrade·market·draft·faList·tradeList·playersOf·openMarket·openDraft·startDraft·draftPick·signFA·tradeGo·marketValue·tradeAsk·faFee·poolPreview·rosterTotal**) `pitch()` `start(mine,rival)` `pause/rate/auto` `sim(sec)` `bullpen/bench` `pickArm/pickBat` `standings()` `closeModal()` `hold/release` `mute()` `audioUnlock()` `forceReplay()` `skipReplay()` `camGoal()`. **지우지 않는다.**
+검수 훅: `window.__G`(state·phase·teams·dbg·**cam·crowd·audio·replay**·**club·hub·detail·wizard·screen·clubReset·clubLevel·swapPlayers·setLineupSlot·setStarter·showHub·openDetail·upgradeFac·facLv·addFunds·openRoster·openLineup·showLobby·openCreate**·**grade·ovrGrade·market·draft·faList·tradeList·playersOf·openMarket·openDraft·startDraft·draftPick·signFA·tradeGo·marketValue·tradeAsk·faFee·poolPreview·rosterTotal**) `pitch()` `start(mine,rival)` `pause/rate/auto` `sim(sec)` `bullpen/bench` `pickArm/pickBat` `standings()` `closeModal()` `hold/release` `mute()` `audioUnlock()` `forceReplay()` `skipReplay()` `camGoal()` · **v11 `next()` `seasonState()` `newSeason()` `quickSeasonGame()` `autoSeasonToPo()` `forceKS()` `forceSeasonEnd()` `trophy()` `ruleTest()` `zoneInfo()` `boxScore()` `hubTab(tab)`**. **지우지 않는다.**
 
 ### 밸런스 손잡이
 `planPlay` 위의 `TUNE` — `swingBase .45` · `zoneBase .42` · `contactBase .65` · `foulRate .20` · `catchGround .67` · `catchLiner .49` · `catchFly .65` · `homer .008` · `extraAdv .40`.
@@ -238,6 +261,20 @@ Dot-baseball/
 ---
 
 ## 4. 최근 변경 내역
+
+### v11 — 2026-12-02 · 22라운드 시즌 · 가을야구 · 우승 트로피 + 스트라이크존·MVP·박스스코어 (라이브 `?v=11`)
+- **경위**: 따로 만들어 둔 **v5 시즌 작업**(18경기·가을야구·스트라이크존·MVP)을 현재 라이브 계보(v10 = 창단·라커룸·이적시장·일러스트 120종)에 합쳐 달라는 요청. v5는 v4에서 갈라진 계보라 그대로 올리면 v5b~v10이 사라지므로, **현재 v10 트리에 3-way 병합**해 v11로 올렸다(일러스트·지연 로딩 영역과 시즌·경기 영역이 겹치지 않아 코드 병합 충돌 0).
+- **시즌 엔진** — 11구단 더블 라운드 로빈 **22라운드(팀당 20경기·2휴식)**, `localStorage['kbb5_season_v1']`. 내 경기가 끝나면 같은 라운드 다른 4경기를 자동 시뮬, 내 구단이 쉬는 라운드는 건너뛴다. 선발은 로테이션 5인을 돌며 **선발 3경기·불펜 2경기** 휴식.
+- **시즌 탭(허브 4번째 탭)** — 단계/라운드, 오늘의 매치업(양 팀 선발·휴식), `플레이 볼`, 선발 로테이션 칩(눌러서 변경), 리그 순위 11행(4위/5위 커트라인 점선), 최근 4경기, 가을야구 대진표.
+- **가을야구·우승** — 상위 4팀 준PO(2승)→PO(2승)→한국시리즈(3승). 내 시리즈만 직접, 나머지 자동. 시리즈 스코어가 허브·오버레이에 남고, 우승하면 **금색 트로피 + 색종이 34장** 세레모니. 정규시즌 전적은 20경기 그대로 두고 가을야구는 시리즈 스코어에만 반영.
+- **미니 스트라이크존** — 구종·구속, 2×2 존 위 궤적(구종별 bend)과 착탄점, 판정 5색. 투구마다 갱신되고 야구장 안에 들어간다.
+- **규칙·지시 추가** — 병살타(내야 땅볼·2아웃 미만·1루 주자, 수비 능력 반영 16~70%), 희생플라이(외야 뜬공·3루 주자 74%), **고의사구**(수비 작전 메뉴·밀어내기 포함), 타구 비거리·타구속도(m·km/h), **CLUTCH 배지**(8회 이후 1점차 득점권).
+- **오늘의 MVP · 박스스코어** — 종료 오버레이에 MVP 카드와 양 팀 2열 박스(타자/투수 탭). 개인 기록은 `st.bbox`/`st.pbox`에 누적되고 투수 교체 시 새 투수 줄이 추가된다.
+- **버전 표기** — 제목·브랜드 `v11`, 시즌 키 `kbb5_season_v1`(구단 키 `kbb5_club_v1`과 분리 — **v10 구단 세이브는 그대로 이어지고 시즌만 새로 시작**).
+- **`tools/live_check.py` v11 확장** — v10 검사(지연 로딩·일러스트 120종·65명 고유·이적시장·드래프트·피아식별·BGM) 전부에 **시즌 탭·시즌 경기·스트라이크존·고의사구·병살/희생플라이·MVP/박스스코어·시즌 저장·가을야구 대진표·한국시리즈 3차전·우승 트로피·새로고침 유지·폰 390×680 시즌 탭**을 더했다. 스크린샷 `preview/v11_*.png` 54장.
+- **로컬 검수 2026-12-02 PASS**(`RESULT PASS · phone=True · main=True · migrate=True`, 콘솔 오류 0 · requestFailed 0 · 4xx/5xx 0 · 한자 0):
+  - **390×844** — v10 회귀(창단 65명·라커룸 28·FA·트레이드·드래프트·BGM·피아식별·지연 로딩) 전항목 PASS · 시즌 탭(순위 11행·로테이션 5인·커트라인) → 시즌 경기 → 스트라이크존(슬라이더·볼) → 고의사구 → 병살 0주자/희생플라이 1득점 → MVP·박스 18행(타자)·투수 탭 → 시즌 저장 → 22라운드 완주 → 가을야구 대진표 3칸 → 한국시리즈 3차전(1:1) → 시리즈 2:1 반영 → 우승 트로피(색종이 34) → 새로고침 유지(phase done·round 22).
+  - **390×680** — 시즌 탭 순위 11행·탭 4개·가로 넘침 0·`시즌 결과` 버튼 · 9이닝 완주.
 
 ### v10 — 2026-12-02 · 선수 일러스트 2차 50종(총 120종) · 초상화 지연 로딩 · 리그 얼굴 분산 (라이브 `?v=10`)
 - **요청(사용자)**: "500장 계속 뽑아"의 이어달리기 — **2차 50종 배치**(총 70 → 120종). 이전 배치와 겹치지 않는 새 캐릭터 + 500종까지 대비한 **지연 로딩** + FA·드래프트·AI 구단 배정의 **중복 최소화**.
@@ -462,19 +499,17 @@ Dot-baseball/
 
 ---
 
-## 6. 다음 후보 (v11)
+## 6. 다음 후보 (v12)
 
-- ~~에셋 지연 로딩~~ → **v10 완료**(부팅 140장·2.83MB, 초상화는 표시 시점 로딩). 다음은 칩까지 줄이는 **WebP/AVIF 변환**이나 상세 모달의 `srcset`(칩→초상화 교체) 검토.
-- **일러스트 3차 배치**: 500장 목표 중 2차까지 완료(총 120종). 다음은 `p_113~p_162` 50종(타자 26 + 투수 24 비율 유지), 칩은 `f_121~f_170`. 3차부터는 야수 92종·투수 78종이 되어 FA 풀 28명·드래프트 36명까지도 얼굴이 거의 안 겹친다.
-- **시즌 저장**: 순위·전적·최근 5경기를 localStorage에 저장(현재 내 구단 전적만 저장, 리그는 메모리), 여러 경기 연속 진행·시즌 표·우승 기록(구단 역사관).
-- **연봉·재정**: 이적시장에서 데려온 선수의 연봉을 시즌 정산(재정센터), 계약 기간·재계약.
-- **드래프트 확장**: 다음 시즌 지명권, 유망주 슬롯 명시, 스카우트 보고서(상세 잠재·성장 곡선).
-- 선수 성장 카드/훈련 포인트(성장 알림을 모달로), 포지션 훈련.
-- 트레이드 AI 개선(포지션 필요·구단 전력 반영, 방출 명단 통보).
+- **시즌 결산 화면**: 정규시즌 팀 순위·개인 타이틀(타율·홈런·타점·다승·탈삼진·ERA)·우승 배너·구단 역사관(지난 시즌 보관).
+- **리그 전체 개인 기록**: 지금은 시즌 팀 전적만 저장한다. AI 구단 선수까지 시즌 성적을 쌓아 리그 순위표를 만든다.
+- **시즌 이월/초기화 선택**: 구단·선수 성장은 유지하고 전적만 리셋하는 옵션.
+- **일러스트 3차 배치**: 500장 목표 중 120종 완료(야수 66·투수 54). 다음 `p_113~p_162` 50종.
+- **연봉·재정**: 시즌 정산(재정센터), 계약 기간·재계약.
+- **드래프트 확장**: 다음 시즌 지명권, 유망주 슬롯, 스카우트 보고서.
+- **가을야구 연출**: 시리즈 MVP, 홈 어드밴티지, 우승 세리머니에 선수단 등장.
 - 투구 코스 선택, 수비 위치 미세 조정, 구종별 타자 반응 세분화.
-- 10구단 홈구장별 구장 연출 차이(펜스 거리·관중색·조명).
-- 리플레이에 스코어/장면 카드 오버레이(홈런 비거리·타구 속도), 하이라이트 다시보기 목록.
-- 캐스터·해설 멘트를 선수·구단별로 확장(더미 데이터 표).
+- 10구단 홈구장별 구장 연출 차이(펜스 거리·관중색·조명), 리플레이 장면 카드(비거리·타구 속도).
 
 ---
 

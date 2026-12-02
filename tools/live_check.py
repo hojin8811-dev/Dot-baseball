@@ -1,4 +1,12 @@
-"""v10 검수 — 선수 일러스트 120종(70 + 2차 50) · 얼굴 칩↔초상화 1:1 · 65명 전원 고유 · 지연 로딩.
+"""v11 검수 — v10(일러스트 120종·지연 로딩) + v11(22라운드 시즌·가을야구·우승·스트라이크존·MVP/박스).
+
+v11 추가 (시즌·경기 디테일)
+  · 구단 허브 **시즌 탭**(11구단 순위·선발 로테이션 5인·오늘의 매치업·가을야구 커트라인)
+  · 시즌 경기 시작(라운드·상대·선발 기록) · **미니 스트라이크존**(구종·구속·궤적·착탄점·판정 5색)
+  · **고의사구**(수비 작전 메뉴) · **병살타/희생플라이** 판정 · **타구 비거리·타구속도**
+  · 경기 종료 **오늘의 MVP 카드 · 박스스코어**(타자/투수 탭)
+  · 시즌 저장(localStorage) · 22라운드 완주 → **가을야구 대진표** → **우승 트로피** → 새로고침 유지
+  · 폰 세로 390×680 시즌 탭 잘림 0
 
 v10 추가
   · **지연 로딩**: 부팅에는 얼굴 칩(120)+로고만 받고 초상화는 0장 → 상세 모달을 열면 그 선수 초상화만 받는다
@@ -32,7 +40,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v10"
+TAG = "v11"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -994,6 +1002,199 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     print(f"[main] back to hub {json.dumps(back, ensure_ascii=False)}", flush=True)
     ok["hubback"] = (back["screens"] == ["hub"] and abs(back["funds"] - end["hub"]["funds"]) < .05
                      and back["bgm"]["mode"] == "hub" and back["bgm"]["playing"])
+
+    # ── 18. v10 — 시즌 탭(22라운드) · 로테이션
+    await page.click('[data-tab="season"]')
+    await page.wait_for_timeout(450)
+    se = await page.evaluate("""() => ({ tab: __G.hub.tab, next: __G.next(), st: __G.seasonState(),
+        rows: document.querySelectorAll('#hubBody .sMini:not(.hd)').length,
+        arms: document.querySelectorAll('#hubBody .armChip').length,
+        cut: !!document.querySelector('#hubBody .sMini.cut'),
+        btn: (document.querySelector('#hubBody [data-act=szplay]') || {}).textContent || '',
+        overflow: [...document.querySelectorAll('#app *')].filter(el => { const r = el.getBoundingClientRect();
+          const a = document.getElementById('app').getBoundingClientRect();
+          return r.width > 0 && (r.left < a.left - 0.6 || r.right > a.right + 0.6); }).length }) """)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_season.png"))
+    print(f"[main] season tab={se['tab']} rows={se['rows']} arms={se['arms']} cut={se['cut']} round={se['st']['round']}/{se['st']['rounds']} next={json.dumps(se['next'], ensure_ascii=False)}", flush=True)
+    # 선발 변경(휴식 아닌 두 번째 투수)
+    arms0 = await page.evaluate("() => [...document.querySelectorAll('#hubBody .armChip')].map(b => [b.dataset.szarm, b.className])")
+    pick_i = next((i for i, (nm, cls) in enumerate(arms0) if "tired" not in cls and i > 0), 1)
+    await page.click(f"#hubBody .armChip:nth-of-type({pick_i + 1})")
+    await page.wait_for_timeout(350)
+    arms1 = await page.evaluate("() => ({ pick: __G.seasonState() ? (__G.next() || {}).label : '', starter: (__G.next(), document.querySelector('#hubBody .szRow .tg.r .t span') ? document.querySelector('#hubBody .szRow .tg.r .t span').innerText : '') })")
+    hb = await page.evaluate("() => document.querySelector('#hubBody').innerText")
+    ok["season"] = (se["tab"] == "season" and se["rows"] == 11 and se["arms"] == 5 and se["cut"]
+                    and se["st"] and se["st"]["rounds"] == 22 and se["next"] and se["next"]["type"] == "reg"
+                    and "플레이 볼" in se["btn"] and se["overflow"] == 0
+                    and arms0[pick_i][0] in hb)
+
+    # ── 19. 시즌 경기 — 스트라이크존 · 고의사구 · 규칙 · MVP/박스
+    await page.click('#hubBody [data-act="szplay"]')
+    await page.wait_for_timeout(900)
+    sg = await page.evaluate("() => ({ season: __G.state.season, my: __G.state.my, away: __G.state.away, hub: __G.screen })")
+    zone = await page.evaluate("""() => { __G.pause(false); __G.auto(false);
+        for (let i = 0; i < 800 && __G.phase !== 'idle'; i++) __G.sim(.05);
+        __G.pitch('slider'); __G.sim(1.5);
+        const r = document.getElementById('zoneMini').getBoundingClientRect();
+        const f = document.getElementById('fieldWrap').getBoundingClientRect();
+        return { res: document.getElementById('zRes').textContent, type: document.getElementById('zType').textContent,
+          kmh: document.getElementById('zKmh').textContent, z: __G.zoneInfo(),
+          inside: r.left >= f.left && r.right <= f.right && r.top >= f.top && r.bottom <= f.bottom,
+          size: [Math.round(r.width), Math.round(r.height)], cls: document.getElementById('zRes').className }; }""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_zone.png"))
+    print(f"[main] season game {json.dumps(sg, ensure_ascii=False)}", flush=True)
+    print(f"[main] zone {json.dumps(zone, ensure_ascii=False)}", flush=True)
+    # 고의사구 — 1회초(내 팀 수비)
+    await page.evaluate("""() => { __G.pause(false); __G.auto(false);
+        for (let i = 0; i < 60 && __G.state.half !== 'top'; i++) __G.sim(20);
+        for (let i = 0; i < 800 && __G.phase !== 'idle'; i++) __G.sim(.05); __G.pause(true); }""")
+    await page.click("#mOrder")
+    await page.wait_for_timeout(250)
+    ibm = await page.evaluate("""() => ({ open: !document.getElementById('menu').classList.contains('hidden'),
+        ibb: !!document.querySelector('#menu [data-act=ibb]'),
+        txt: document.getElementById('menu').innerText.replace(/\\n/g, ' ') })""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_menu.png"))
+    if ibm["ibb"]:
+        await page.click('#menu [data-act="ibb"]')
+        await page.wait_for_timeout(350)
+    ibb = await page.evaluate("() => ({ n: __G.state.cnt.ibb, bases: __G.state.bases.map(b => b && b.name), sub: document.getElementById('sOrder').textContent })")
+    rules = await page.evaluate("() => __G.ruleTest()")
+    print(f"[main] ibb menu {json.dumps(ibm, ensure_ascii=False)} → {json.dumps(ibb, ensure_ascii=False)}", flush=True)
+    print(f"[main] rules {json.dumps(rules, ensure_ascii=False)}", flush=True)
+
+    # 9이닝 완주 → 오늘의 MVP · 박스스코어
+    await page.evaluate("() => { __G.pause(false); __G.auto(true); for (let i=0;i<18 && !__G.state.over;i++) __G.sim(400); }")
+    await page.wait_for_timeout(700)
+    box = await page.evaluate("""() => ({ title: document.getElementById('ovTitle').textContent,
+        mvp: document.getElementById('ovMvp').innerText.replace(/\\n/g, ' '),
+        mvpImg: (() => { const i = document.querySelector('#ovMvp img'); return i ? i.naturalWidth : 0; })(),
+        batRows: document.querySelectorAll('#ovBody .bxR').length,
+        tabOn: [...document.querySelectorAll('.ovtab.on')].map(b => b.textContent),
+        next: document.getElementById('btnRestart').textContent,
+        blocks: document.querySelectorAll('#ovBody .bxBlock').length,
+        inside: (() => { const r = document.querySelector('.ovbox').getBoundingClientRect();
+          return r.left >= -0.6 && r.top >= -0.6 && r.right <= innerWidth + 0.6 && r.bottom <= innerHeight + 0.6; })(),
+        round: __G.seasonState().round, results: __G.seasonState().results }) """)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_mvp.png"))
+    await page.click("#tabPit")
+    await page.wait_for_timeout(250)
+    pit = await page.evaluate("""() => ({ rows: document.querySelectorAll('#ovBody .bxR').length,
+        head: document.querySelector('#ovBody .bxH').innerText.replace(/\\n/g, ' '),
+        tabOn: [...document.querySelectorAll('.ovtab.on')].map(b => b.textContent) })""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_box_pit.png"))
+    print(f"[main] box {json.dumps(box, ensure_ascii=False)}", flush=True)
+    print(f"[main] box pit {json.dumps(pit, ensure_ascii=False)}", flush=True)
+    ok["zone"] = (zone["z"] and zone["z"]["key"] == "slider" and "슬라이더" in zone["type"]
+                  and "km" in zone["kmh"] and zone["res"] != "—" and zone["inside"]
+                  and zone["size"][0] >= 70 and zone["size"][1] >= 60)
+    ok["ibb"] = (ibm["open"] and ibm["ibb"] and "고의사구" in ibm["txt"] and ibb["n"] >= 1
+                 and len([b for b in ibb["bases"] if b]) >= 1)
+    ok["rules"] = (rules["dp"]["runners"] == 0 and rules["dp"]["runs"] == 0 and rules["sf"]["runs"] == 1)
+    ok["box"] = (box["mvp"].startswith("오늘의 MVP") and box["mvpImg"] > 0 and box["batRows"] >= 16
+                 and box["blocks"] == 2 and box["tabOn"] == ["타자"] and box["next"] == "다음 경기"
+                 and box["round"] >= 2 and box["results"] >= 1 and box["inside"]
+                 and pit["rows"] >= 2 and "IP" in pit["head"] and pit["tabOn"] == ["투수"])
+
+    # ── 20. 시즌 저장(새로고침) · 가을야구 · 우승 트로피
+    await page.click("#btnTeams2")
+    await page.wait_for_timeout(400)
+    await page.click('[data-tab="season"]')
+    await page.wait_for_timeout(350)
+    sv = await page.evaluate("""() => ({ round: __G.seasonState().round, results: __G.seasonState().results,
+        stored: (() => { const d = JSON.parse(localStorage.getItem('kbb5_season_v1') || 'null');
+          return d ? { round: d.round, results: d.results.length } : null; })() })""")
+    po = await page.evaluate("() => __G.autoSeasonToPo()")
+    await page.wait_for_timeout(400)
+    pst = await page.evaluate("""() => ({ phase: __G.seasonState().phase, po: __G.seasonState().po,
+        bkt: document.querySelectorAll('#hubBody .bkt').length,
+        mine: document.querySelectorAll('#hubBody .bkt.me').length,
+        txt: document.querySelector('#hubBody .szTop .ph') ? document.querySelector('#hubBody .szTop .ph').innerText.replace(/\\n/g, ' ') : '' }) """)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_po.png"))
+    print(f"[main] season save {json.dumps(sv, ensure_ascii=False)} po={json.dumps(po, ensure_ascii=False)}", flush=True)
+    print(f"[main] postseason {json.dumps(pst, ensure_ascii=False)}", flush=True)
+    ok["seasonsave"] = (sv["stored"] and sv["stored"]["round"] == sv["round"] and sv["results"] >= 1)
+    ok["postseason"] = (po and po["po"] and pst["bkt"] == 3 and len(pst["po"]["seeds"]) == 4
+                        and (pst["phase"] == "po" or pst["phase"] == "done" or pst["phase"] == "reg")
+                        and (pst["mine"] >= 1 or pst["phase"] == "done"))
+
+    # ── 20b. 한국시리즈 진입 — 내 팀 KS 3차전 (시리즈 1:1)
+    ks = await page.evaluate("""() => { const m = __G.forceKS(); __G.hubTab('season');
+        return { next: m, st: __G.seasonState() }; }""")
+    await page.wait_for_timeout(400)
+    ksh = await page.evaluate("""() => ({ phase: document.getElementById('hubBody').innerText.replace(/\\n/g, ' | ').slice(0, 160),
+        tags: [...document.querySelectorAll('#hubBody .szCard .mh .tag')].map(e => e.textContent) }) """)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_ks_hub.png"))
+    await page.click('#hubBody [data-act="szplay"]')
+    await page.wait_for_timeout(900)
+    ksg = await page.evaluate("() => ({ season: __G.state.season, away: __G.state.away, my: __G.state.my })")
+    await page.evaluate("() => { __G.pause(false); __G.auto(true); for (let i=0;i<18 && !__G.state.over;i++) __G.sim(400); }")
+    await page.wait_for_timeout(700)
+    kso = await page.evaluate("""() => ({ text: document.getElementById('ovText').textContent,
+        series: __G.seasonState().po ? __G.seasonState().po.ks : null,
+        next: document.getElementById('btnRestart').textContent }) """)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_ks.png"))
+    print(f"[main] ks hub {json.dumps(ksh, ensure_ascii=False)}", flush=True)
+    print(f"[main] ks game {json.dumps(ksg, ensure_ascii=False)}", flush=True)
+    print(f"[main] ks over {json.dumps(kso, ensure_ascii=False)}", flush=True)
+    ok["koreanseries"] = (ks["next"] and ks["next"]["type"] == "po" and ks["next"]["stage"] == "ks"
+                          and "한국시리즈" in ks["next"]["label"]
+                          and any("1:1" in t for t in ksh["tags"])
+                          and ksg["season"] and ksg["season"]["stage"] == "ks"
+                          and "한국시리즈" in kso["text"] and kso["series"]
+                          and kso["series"][2] + kso["series"][3] >= 2)
+
+    # ── 20c. 시즌 종료 · 우승 트로피
+    await page.click("#btnTeams2")
+    await page.wait_for_timeout(400)
+    fin = await page.evaluate("""() => { __G.forceSeasonEnd(); __G.hubTab('season');
+        const s = __G.seasonState(); return { phase: s.phase, champion: s.champion, ks: s.po ? s.po.ks : null }; }""")
+    print(f"[main] season finish {json.dumps(fin, ensure_ascii=False)}", flush=True)
+    tr = await page.evaluate("""() => { __G.trophy();
+        return { open: !document.getElementById('trophy').classList.contains('hidden'),
+          team: document.getElementById('trTeam').textContent,
+          sub: document.getElementById('trSub').innerText.replace(/\\n/g, ' '),
+          confetti: document.querySelectorAll('#confetti i').length,
+          inside: (() => { const r = document.querySelector('.trBox').getBoundingClientRect();
+            return r.left >= -0.6 && r.top >= -0.6 && r.right <= innerWidth + 0.6 && r.bottom <= innerHeight + 0.6; })() }; }""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_trophy.png"))
+    await page.click("#btnTrophyOk")
+    await page.wait_for_timeout(400)
+    trb = await page.evaluate("""() => ({ screen: __G.screen, phase: __G.seasonState().phase,
+        btn: (document.querySelector('#hubBody [data-act=szplay]') || {}).textContent || '' })""")
+    print(f"[main] trophy {json.dumps(tr, ensure_ascii=False)} back={json.dumps(trb, ensure_ascii=False)}", flush=True)
+    ok["trophy"] = (fin["phase"] == "done" and fin["champion"] == "me" and fin["ks"]
+                    and (fin["ks"][2] == 3 or fin["ks"][3] == 3) and fin["ks"][4] is True
+                    and tr["open"] and tr["team"] and "한국시리즈" in tr["sub"]
+                    and tr["confetti"] >= 20 and tr["inside"]
+                    and trb["screen"] == ["hub"] and trb["phase"] == "done" and "시즌 결과" in trb["btn"])
+
+    # 새로고침 후 시즌 유지
+    await page.reload(wait_until="networkidle")
+    await page.wait_for_function("window.__G && window.__G.wizard", timeout=20000)
+    await page.wait_for_timeout(900)
+    rl = await page.evaluate("""() => ({ phase: __G.seasonState() ? __G.seasonState().phase : null,
+        champion: __G.seasonState() ? __G.seasonState().champion : null, screen: __G.screen,
+        round: __G.seasonState() ? __G.seasonState().round : null })""")
+    print(f"[main] reload {json.dumps(rl, ensure_ascii=False)}", flush=True)
+    ok["seasonreload"] = (rl["phase"] == "done" and rl["champion"] == "me" and rl["round"] == 22)
+
+    # ── 21. 폰 세로 390×680 — 시즌 탭
+    await page.set_viewport_size({"width": PHONE_W, "height": PHONE_H})
+    await page.wait_for_timeout(600)
+    await page.click('[data-tab="season"]')
+    await page.wait_for_timeout(400)
+    ph = await page.evaluate("""() => { const a = document.getElementById('app').getBoundingClientRect();
+        const bad = []; for (const el of document.querySelectorAll('#app *')) { const r = el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) continue;
+          if (r.left < a.left - 0.6 || r.right > a.right + 0.6) bad.push(el.id || el.className); }
+        const btn = document.querySelector('#hubBody [data-act=szplay]');
+        return { appW: Math.round(a.width), rows: document.querySelectorAll('#hubBody .sMini:not(.hd)').length,
+          overflow: bad.slice(0, 5), scrollW: document.documentElement.scrollWidth,
+          btn: btn ? btn.textContent : '', tabs: document.querySelectorAll('#hubTabs button').length }; }""")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_season.png"))
+    print(f"[main] phone season {json.dumps(ph, ensure_ascii=False)}", flush=True)
+    ok["phoneseason"] = (ph["rows"] == 11 and not ph["overflow"] and ph["scrollW"] <= PHONE_W
+                         and ph["tabs"] == 4 and "시즌 결과" in ph["btn"])
     await ctx.close()
     return ok
 
@@ -1195,7 +1396,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=10"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=11"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
