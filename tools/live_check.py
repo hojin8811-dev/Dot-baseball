@@ -1,4 +1,5 @@
-"""v14 검수 — 선수 일러스트 320종(270 + 6차 50) · 얼굴 칩↔초상화 1:1 · 65명 전원 고유 · 지연 로딩 · 칩 WebP 경량화.
+"""v15 검수 — 전광판·메탈 베벨 UI 전면 개편(v12 UI 레이어, v14 일러스트 320종 위에 병합) · 선수 일러스트 320종(270 + 6차 50)
+· 얼굴 칩↔초상화 1:1 · 65명 전원 고유 · 지연 로딩 · 칩 WebP 경량화.
 
 v11 추가
   · **지연 로딩**: 부팅에는 얼굴 칩(320, 128px WebP)+로고만 받고 초상화는 0장 → 상세 모달을 열면 그 선수 초상화만 받는다
@@ -32,7 +33,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v14"
+TAG = "v15"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -299,7 +300,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     ctx, page = await new_page(browser, target, VW, VH, errs, failed, bad_resp)
     ok = {}
 
-    # ── 0. v14 지연 로딩 — 부팅에는 얼굴 칩(320, WebP)+로고만 받고 초상화는 0장
+    # ── 0. v15 지연 로딩 — 부팅에는 얼굴 칩(320, WebP)+로고만 받고 초상화는 0장
     #     (Resource Timing 버퍼가 250개에서 잘리므로 칩 로드는 SPRITES 실측 __G.arts.missing으로 본다)
     await page.wait_for_function("() => __G.arts.missing.filter(k => k.indexOf('players/f_') === 0).length === 0", timeout=30000)
     boot = await page.evaluate("""() => {
@@ -1186,7 +1187,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_migrate_locker.png"))
     print(f"[migrate] strip={json.dumps(strip)} → {json.dumps(mig, ensure_ascii=False)}", flush=True)
     ok = (strip["stripped"] == 65 and mig["total"] == 65 and mig["withArt"] == 65
-          and mig["storedArt"] == 65 and mig["stored"] == 14
+          and mig["storedArt"] == 65 and mig["stored"] == 15
           and mig["screens"] == ["hub"] and mig["chips"] == 28 and mig["distinct"] == 28
           and not mig["missing"] and mig["broken"] == 0 and TAG in mig["title"])
     await ctx.close()
@@ -1201,7 +1202,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=14"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=15"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
