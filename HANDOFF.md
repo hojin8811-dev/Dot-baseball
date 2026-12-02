@@ -270,8 +270,13 @@ Dot-baseball/
                            #   v7b_phone_live_def · v7b_phone_live_atk (390×680 — 공수 피아식별 비교)
                            #   v11_season · v11_zone · v11_menu · v11_mvp · v11_box_pit · v11_po · v11_ks_hub · v11_ks · v11_trophy
                            #   v11_phone_season (390×680 시즌 탭)
-                           #   (이전) v10_*, v9_*, v8_*, v7b_*, v7_*, v6_*, v5b_*, v5_*, v4_*, v3_*, v2_*, v1_*
-  tools/live_check.py      # 390×844 + 390×680 헤드리스 검수 (시즌 탭·시즌 경기·스트라이크존·고의사구·병살/희생플라이·MVP/박스·가을야구·트로피 + 일러스트 120종·지연 로딩·피아식별·BGM·이적시장·드래프트)
+                           #   v15_live · v15_live_def/atk · v15_live2 · v15_select · v15_season · v15_po · v15_ks · v15_season_result
+                           #   v15_trophy · v15_mvp · v15_box_pit · v15_end · v15_locker · v15_detail · v15_lineup · v15_swap · v15_dash
+                           #   v15_ops · v15_ops_up · v15_market_* · v15_draft_* · v15_bullpen · v15_bench · v15_standings · v15_replay · v15_migrate_locker
+                           #   v15_phone_* 16장 (390×680 — 라커룸·상세·라인업·시장·드래프트·9이닝 엔드·시즌·트로피)
+                           #   v14_*, v13_*, v12_* (일러스트 배치별 라이브 검수 스크린샷)
+                           #   (이전) v11_*, v10_*, v9_*, v8_*, v7b_*, v7_*, v6_*, v5b_*, v5_*, v4_*, v3_*, v2_*, v1_*
+  tools/live_check.py      # 390×844 + 390×680 헤드리스 검수 (시즌 탭·시즌 경기·스트라이크존·고의사구·병살/희생플라이·MVP/박스·가을야구·트로피 + 일러스트 320종·지연 로딩·피아식별·BGM·이적시장·드래프트·v15 메탈 베벨 UI)
   README.md  HANDOFF.md  .nojekyll
 ```
 
@@ -325,7 +330,11 @@ Dot-baseball/
 - **웹 티 제거** — `overscroll-behavior:none` · `touch-action:manipulation` · `-webkit-touch-callout:none` · `user-select:none`(입력창 예외), `#app::after` LCD 스캔라인+비네트, 데스크톱 메탈 베젤. 폰 세로 390×680에서 감독석 높이를 188px로 조여 **야구장 329px** 확보(짧은 화면 `@media max-height:720px`).
 - **버전 표기** — `<title>`·브랜드 `v15`, `c.v = 15`, 검수 `TAG=v15`. 기능·세이브 키(`kbb5_club_v1`·`kbb5_season_v1`)·일러스트 320종·칩 WebP·지연 로딩은 **v14 그대로**.
 - **로컬 검수 2026-12-02 PASS** — `RESULT PASS · phone=True · main=True · migrate=True`, **46항목 전부 PASS**(콘솔 오류 0 · requestFailed 0 · 4xx/5xx 0 · 한자 0): 부팅 `340장`(`pending 320` · `missChips 0` · 브라우저 계측 1.6MB) · **`bat=170 pit=150 pairs 320 missing=[] loaded 320`** · 칩↔초상화 1:1 6/6 · **내 구단 65명 고유 65/65** · 리그 `batKinds 130 · pitKinds 50 · batMax 1` · 등급·밸런스·리그·상세·1↔2군·라인업·FA·트레이드·드래프트·9이닝·피아식별(iddef/idatk/idback — 금/은 링·배지 색)·BGM·리플레이·전광판 LED 볼카운트·화면 꽉 참·글씨 하한(점수 27 · 구단명 12 · 감독 버튼 13.5 · 카드 13 · 등급 12)·폰 390×680·**구세이브 마이그레이션(`stored 15`)**.
-- **주요 스크린샷** — `preview/v15_live.png`(전광판 HUD×LED 볼카운트) · `preview/v15_live_atk.png` · `preview/v15_locker.png` · `preview/v15_season.png` · `preview/v15_select.png` · `preview/v15_market.png` · `preview/v15_end.png`(MVP·박스) · `preview/v15_trophy.png` · `preview/v15_phone_live.png` · `preview/v15_phone_end.png`.
+- **주요 스크린샷** — 라이브 `?v=15`에서 **62장** 촬영: `preview/v15_live.png`(전광판 HUD×LED 볼카운트) · `v15_live_def/atk` · `v15_live2` · `v15_phone_live`(390×680) · `v15_select` · `v15_season` · `v15_po`(가을야구 대진표) · `v15_ks`(한국시리즈) · `v15_season_result` · `v15_trophy` · `v15_mvp`(오늘의 MVP+박스) · `v15_box_pit` · `v15_end` · `v15_locker` · `v15_detail` · `v15_lineup` · `v15_swap` · `v15_dash` · `v15_ops` · `v15_ops_up` · `v15_market_fa/sign/trade*` · `v15_draft*` · `v15_bullpen` · `v15_bench` · `v15_standings` · `v15_replay` · `v15_migrate_locker` · 폰 세로 `v15_phone_*` 16장(라커룸·상세·라인업·시장·드래프트·9이닝 엔드·시즌·트로피).
+- **라이브 검수 2026-12-02 PASS**(`https://hojin8811-dev.github.io/Dot-baseball/?v=15` · HTTP 200 · 제목 `꼬마베이스볼 · v15` · `RESULT PASS · phone=True · main=True · migrate=True` · **46항목 전부 PASS** · 콘솔 오류 0 · requestFailed 0 · 4xx/5xx 0 · 한자 0):
+  - 부팅 `340장`(칩 320 WebP + 로고 20 · **초상화 0장**) · `pending 320` · `missChips 0` · `bat=170 pit=150 pairs 320 missing=[] loaded 320` · 칩↔초상화 1:1 6/6 · 라커룸 28/28 · **내 구단 65명 고유 65/65** · 리그 `batKinds 130 · pitKinds 50 · batMax 1 · pitMax 1`
+  - 화면 꽉 참(390×844 · **390×680**) · 글씨 하한(점수 27 · 구단명 12 · 카드 13 · 등급 12 · 감독 버튼 13.5) · 구세이브 마이그레이션 `stored 15` · 9이닝 완주(시즌 경기 승리 4:0)
+  - 브라우저 계측 부트 1.61MB는 Resource Timing 250개 상한이라 **하한값**이다(디스크 기준 340장 2.16MB).
 ### v14 — 2026-12-02 · 선수 일러스트 6차 50종(총 320종) (라이브 `?v=14`)
 - **요청(사용자)**: "500장 계속 뽑아" → 6차 50종 배치(v13 보고 뒤 이어서).
 - **신규 50종** — 타자 26종 `p_263~p_288` + 투수 24종 `p_289~p_312`(칩 `f_271~f_320`, `p→f +8` 1:1). 1~5차 270종과 겹치지 않게 16~46세·피부톤·헤어·수염·두피/목 문신·안경/고글·모자·밴드·아이블랙·표정을 새로 조합했다. **글자·한자 0**.
