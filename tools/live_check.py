@@ -728,7 +728,14 @@ async def main_pass(browser, target, errs, failed, bad_resp):
         theme: (document.querySelector('meta[name="theme-color"]')||{}).content||'' } };
     }""")
     C.ck("PWA 14종 200", all(v[0] == 200 and v[1] > 0 for v in assets["res"].values()), json.dumps({k: v for k, v in assets["res"].items() if v[0] != 200}))
-    C.ck("manifest · 아이콘 192/512", assets["man"] and len(assets["man"]["icons"]) == 2 and assets["links"]["manifest"], json.dumps(assets["man"] and assets["man"]["short_name"], ensure_ascii=False))
+    man_ok = False
+    if assets["man"]:
+        ic = assets["man"].get("icons") or []
+        sizes = {i.get("sizes") for i in ic}
+        man_ok = len(ic) >= 2 and "192x192" in sizes and "512x512" in sizes \
+            and any(i.get("purpose") == "maskable" for i in ic) and assets["links"]["manifest"]
+    C.ck("manifest · 아이콘 192/512(+maskable)", man_ok,
+         json.dumps(assets["man"] and [(i.get("sizes"), i.get("purpose")) for i in assets["man"]["icons"]], ensure_ascii=False))
 
     # ── 15. 일러스트 320종 · 지연 로딩 ─────────────────────────
     arts = await page.evaluate("""() => ({bat: __G.arts.bat, pit: __G.arts.pit, boot: __G.arts.bootPortraits,
