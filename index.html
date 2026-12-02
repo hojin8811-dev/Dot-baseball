@@ -4667,6 +4667,7 @@ function facLv(k) { return (CLUB && CLUB.fac && CLUB.fac[k]) || 1; }
 function applyClub() {
   if (!hasClub()) return;
   const c = CLUB;
+  assignClubArts(c);            // 로스터가 바뀔 때마다(영입·트레이드·지명) 65명 고유 얼굴 유지
   const lineup = c.lineup.map(e => {
     const p = findP1(e.pid) || c.r1.bat[0];
     const q = Object.assign({}, p);
@@ -6016,6 +6017,7 @@ function draftPick(did) {
   d.log.push({ t: 'me', txt: `${d.round}라운드 · ${np.name} 지명 (${np.role || np.pos} · ${np.ovr}/${np.pot})` });
   const before = clubTotal();
   trimRoster([np.pid]);
+  assignClubArts(CLUB);         // 지명 직후에도 65명 고유 얼굴 유지
   if (before > ROSTER_CAP) {
     const cut = (CLUB.lastCuts || [])[0];
     if (cut) d.cuts.push(cut.name);

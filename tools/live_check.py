@@ -729,10 +729,11 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_draft_done.png"))
     d_club = await page.evaluate("""() => ({total: __G.rosterTotal(), r2: __G.clubLevel(2).map(p => p.name),
       r2n: __G.clubLevel(2).length, r1n: __G.clubLevel(1).length,
-      all: __G.clubLevel(1).concat(__G.clubLevel(2)).map(p => p.name)})""")
+      all: __G.clubLevel(1).concat(__G.clubLevel(2)).map(p => p.name),
+      keys: __G.clubLevel(1,'all').concat(__G.clubLevel(2,'all')).map(p => (p.pos === 'P' ? 'P:' : 'B:') + p.art)}) """)
     print(f"[main] draft detail={json.dumps(dd, ensure_ascii=False)} back={json.dumps(back_draft, ensure_ascii=False)}", flush=True)
     print(f"[main] draft result {json.dumps(d1, ensure_ascii=False)}", flush=True)
-    print(f"[main] draft club total={d_club['total']} r2={d_club['r2n']} names_ok={[n in d_club['r2'] for n in picked]}", flush=True)
+    print(f"[main] draft club total={d_club['total']} r2={d_club['r2n']} names_ok={[n in d_club['r2'] for n in picked]} 고유 얼굴={len(set(d_club['keys']))}", flush=True)
     # elite(고잠재 85+) 수는 풀 시드에 따라 0일 수도 있다(10%+10%×★) — ★ 연동은 아래 poolPreview로 따로 검사
     ok["draft"] = (intro["title"].startswith("신인 드래프트") and d0["pool"] == 36 and d_rows == 36
                    and d0["elite"] >= 0 and d_badge["n"] >= 36
@@ -741,6 +742,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
                    and "신인" in back_draft["title"] and back_draft["rows"] == 36
                    and d1["done"] and d1["mine"] == 3 and d1["picks"] == 3
                    and all(n in d_club["r2"] for n in picked)
+                   and len(set(d_club["keys"])) == 65
                    and d_club["total"] == 65 and d_club["r1n"] == 28
                    and pick_fa["name"] in d_club["all"]
                    and "드래프트 완료" in draft_txt)
