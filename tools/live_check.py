@@ -858,6 +858,9 @@ async def main():
                 resolved.add(url)
             else:
                 keep.append(item)
+        for u in list(failed):
+            if u not in resolved and resolves(u):
+                resolved.add(u)
         if resolved:
             bad_resp[:] = keep
             failed[:] = [u for u in failed if u not in resolved]
