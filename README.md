@@ -1,10 +1,14 @@
-# ⚾ 꼬마베이스볼 v12 — 선수 일러스트 220종(칩 WebP 경량화) · 22라운드 시즌 · 가을야구 · 우승 트로피 (+ 스트라이크존·MVP·박스스코어)
+# ⚾ 꼬마베이스볼 v13 — 선수 일러스트 270종(칩 WebP 경량화) · 22라운드 시즌 · 가을야구 · 우승 트로피 (+ 스트라이크존·MVP·박스스코어)
 
 100% 오리지널 가상 구단·선수로 만든 **세로형 모바일 야구 웹게임**입니다.
 《삼국지-꼬마영웅 난타전》·《Dot-soccer》와 같은 방식(**정적 HTML 하나 + `assets/`**, 빌드 없음)으로 만들었습니다.
 
-- 라이브: **https://hojin8811-dev.github.io/Dot-baseball/?v=12**
-- **v12 신규 — 선수 일러스트 4차 50종 추가(총 220종) · 얼굴 칩 128px WebP 경량화**:
+- 라이브: **https://hojin8811-dev.github.io/Dot-baseball/?v=13**
+- **v13 신규 — 선수 일러스트 5차 50종 추가(총 270종)**:
+  - 같은 화풍으로 **타자 26종(`p_213~p_238`) + 투수 24종(`p_239~p_262`)** 을 새로 그렸습니다(1~4차 220종과 겹치지 않는 16~46세·헤어·머리색·피부톤·수염·두피/목 문신·안경/선글라스·액세서리·표정). 풀은 **야수 144종 · 투수 126종**이 되어 내 구단 65명 전원 고유 얼굴은 그대로이고, 리그 180명 얼굴 분산도 더 넓어졌습니다.
+  - 얼굴 칩 50장은 각 초상화에서 **0.86W 크롭 + 가장자리 패딩**으로 잘라 **128×128 WebP(q85)** 로 저장했습니다(50장 전수 눈검수). 부팅은 **칩 270 + 로고 20 = 290장(실측 1.61MB)** 입니다.
+  - 일러스트 시트: `preview/v13_batch5_sheet.png` (5차 50종 초상화 + 얼굴 칩)
+- **v12 — 선수 일러스트 4차 50종 추가(총 220종) · 얼굴 칩 128px WebP 경량화**:
   - 같은 화풍으로 **타자 26종(`p_163~p_188`) + 투수 24종(`p_189~p_212`)** 을 새로 그렸습니다(1~3차 170종과 겹치지 않는 17~46세·헤어·머리색·피부톤·수염·안경/고글·액세서리·표정). 풀은 **야수 118종 · 투수 102종**이 되어 내 구단 65명 전원 고유 얼굴은 그대로입니다.
   - **얼굴 칩 220장을 128×128 WebP(q85)로 경량화**했습니다(160px PNG 3.68MB → 1.32MB). 초상화 50장이 늘었는데도 **부팅 페이로드가 3.89MB → 1.60MB(−59%)** 로 줄었습니다. 500종까지 늘려도 부팅이 가볍습니다. 배정·캔버스·지연 로딩 구조는 그대로이고 **경로 해석만** `sprUrl()`/`faceUrl()`이 맡습니다.
   - 일러스트 시트: `preview/v12_batch4_sheet.png` (4차 50종 초상화 + 얼굴 칩)
@@ -270,7 +274,7 @@ assets/
   face_blue_*.png  face_red_*.png         192×192 예전 얼굴 칩 13장 (하위 호환용 · 화면 미사용)
   logos/logo_01~20.png                   192×192 구단 엠블럼 20종 (투명 PNG)
 preview/            # 검수 스크린샷 (v11_season · v11_zone · v11_mvp · v11_po · v11_ks_hub · v11_trophy ·
-                    #   v12_* … 라이브 ?v=12에서 촬영)
+                    #   v12_* · v13_* … 라이브 ?v=12·?v=13에서 촬영)
                     #   (이전) v10_* · v8_create · v8_locker · v8_detail · v8_swap · v8_lineup ·
                     #   v8_dash · v8_ops · v8_ops_up · v8_market_fa · v8_market_fa_detail ·
                     #   v8_market_after_fa · v8_market_sign · v8_market_trade · v8_trade_builder ·
@@ -289,7 +293,7 @@ README.md
 PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers \
 LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu \
 python3 tools/live_check.py                     # 로컬
-… python3 tools/live_check.py https://hojin8811-dev.github.io/Dot-baseball/?v=12
+… python3 tools/live_check.py https://hojin8811-dev.github.io/Dot-baseball/?v=13
 ```
 
 **390×844(기준)** 와 **390×680**(폰 세로 실제 가용 뷰포트) 두 뷰포트에서

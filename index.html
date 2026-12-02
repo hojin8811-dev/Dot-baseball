@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v12</title>
+<title>꼬마베이스볼 · v13</title>
 <style>
   :root{
     --gold:#d9b45e; --gold-lt:#f4dfa2; --gold-dk:#8a6423;
@@ -969,7 +969,7 @@
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v12</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v13</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">구단</button>
@@ -1183,7 +1183,7 @@
 </div>
 <script>
 /* ══════════════════════════════════════════════════════════════
-   꼬마베이스볼 · v12 — 22라운드 시즌·가을야구·우승 + 일러스트 220종(칩 WebP 경량화)·창단·라커룸·이적시장 (정적 HTML 하나)
+   꼬마베이스볼 · v13 — 22라운드 시즌·가을야구·우승 + 일러스트 270종(칩 WebP 경량화)·창단·라커룸·이적시장 (정적 HTML 하나)
    Canvas 2D, 60fps, 외부 라이브러리 없음 (정적 HTML + assets PNG)
    ══════════════════════════════════════════════════════════════ */
 "use strict";
@@ -1747,7 +1747,7 @@ function showTrophy() {
 /* ── 2. 스프라이트 ─────────────────────────────────────── */
 const SPRITES = {};
 const IMG_BASE = 'assets/';
-/* ── v12 선수 일러스트 풀 (220종 = 야수 118 · 투수 102) ─────────
+/* ── v13 선수 일러스트 풀 (270종 = 야수 144 · 투수 126) ─────────
    한 선수의 얼굴 칩(f)과 초상화(p)는 **같은 그림에서 나온 한 쌍**이라
    라커룸·상세·경기 카드·그라운드 토큰 어디서 봐도 같은 얼굴이 뜬다.
    배정은 이름 해시 하나(artIndexOf)만 쓴다 — 이름만 아는 곳(주자·리플레이)에서도
@@ -1875,7 +1875,34 @@ const PLAYER_ARTS = {
     { f: 'players/f_193', p: 'players/p_185' },   // 검은 장발 + 눈 밑 점
     { f: 'players/f_194', p: 'players/p_186' },   // 회녹 언더컷 + 눈썹 피어싱
     { f: 'players/f_195', p: 'players/p_187' },   // 백발 + 눈썹 없음 + 회색 콧수염
-    { f: 'players/f_196', p: 'players/p_188' }    // 갈색 곱슬 + 볼 초록 반창고
+    { f: 'players/f_196', p: 'players/p_188' },   // 갈색 곱슬 + 볼 초록 반창고
+    /* v13 5차 배치 26종 — p_213~p_238 / f_221~f_246 */
+    { f: 'players/f_221', p: 'players/p_213' },   // 16세 흑발 버즈 + 금발 번개 새김 + 풍선껌
+    { f: 'players/f_222', p: 'players/p_214' },   // 짙은 피부 360 웨이브 + 금 코링
+    { f: 'players/f_223', p: 'players/p_215' },   // 진저 장발 포니테일 + 남색 반다나
+    { f: 'players/f_224', p: 'players/p_216' },   // 46세 회색 장발 + 회색 수염 함성
+    { f: 'players/f_225', p: 'players/p_217' },   // 짙은 피부 백금 버즈 + 금목걸이
+    { f: 'players/f_226', p: 'players/p_218' },   // 두피 기하 문신 + 땋은 턱수염
+    { f: 'players/f_227', p: 'players/p_219' },   // 딸기 금발 웨이브 + 빨간 반다나
+    { f: 'players/f_228', p: 'players/p_220' },   // 지그재그 콘로 + 은 코링
+    { f: 'players/f_229', p: 'players/p_221' },   // 밤색 곱슬 언더컷 + 주황 스포츠안경
+    { f: 'players/f_230', p: 'players/p_222' },   // 소금후추 + 볼 흉터 + 짧은 수염
+    { f: 'players/f_231', p: 'players/p_223' },   // 아프로 + 은테 둥근안경
+    { f: 'players/f_232', p: 'players/p_224' },   // 금발 멀릿 + 아비에이터 선글라스
+    { f: 'players/f_233', p: 'players/p_225' },   // 뒤집은 모자 + 긴 흑발 + 이어게이지
+    { f: 'players/f_234', p: 'players/p_226' },   // 보라 염색 버즈 + 다크서클 무표정
+    { f: 'players/f_235', p: 'players/p_227' },   // 흰 머리 낮은 번 + 흰 염소수염 노장
+    { f: 'players/f_236', p: 'players/p_228' },   // 빨간 플랫탑 + 주근깨
+    { f: 'players/f_237', p: 'players/p_229' },   // 비즈 트위스트 락 + 흰 헤드밴드
+    { f: 'players/f_238', p: 'players/p_230' },   // 올백 + 금니 미소
+    { f: 'players/f_239', p: 'players/p_231' },   // 백금 앞머리 + 한쪽 눈 가림
+    { f: 'players/f_240', p: 'players/p_232' },   // 정수리 대머리 + 곱슬 옆머리 + 금 귀걸이
+    { f: 'players/f_241', p: 'players/p_233' },   // 하드파트 + 눈 밑 별 문신
+    { f: 'players/f_242', p: 'players/p_234' },   // 다크그린 맨번 + 파란 렌즈 안경
+    { f: 'players/f_243', p: 'players/p_235' },   // 회색 섞인 땋은머리 + 은 편자수염
+    { f: 'players/f_244', p: 'players/p_236' },   // 백금 스파이크 + 검은 뿌리
+    { f: 'players/f_245', p: 'players/p_237' },   // 민머리 + 목 기하 문신
+    { f: 'players/f_246', p: 'players/p_238' }    // 분홍 스파이크 + 아이라인
   ],
   pit: [
     { f: 'players/f_09', p: 'players/p_09' },   // 금발 에이스
@@ -1983,7 +2010,32 @@ const PLAYER_ARTS = {
     { f: 'players/f_217', p: 'players/p_209' },   // 흰머리 옆가르마 + 은 목걸이
     { f: 'players/f_218', p: 'players/p_210' },   // 연갈색 앞머리 스파이크 + 윙크
     { f: 'players/f_219', p: 'players/p_211' },   // 백금 장발 + 한쪽 눈 앞머리
-    { f: 'players/f_220', p: 'players/p_212' }    // 회색 컴오버 + 네모 안경
+    { f: 'players/f_220', p: 'players/p_212' },   // 회색 컴오버 + 네모 안경
+    /* v13 5차 배치 24종 — p_239~p_262 / f_247~f_270 */
+    { f: 'players/f_247', p: 'players/p_239' },   // 19세 갈색 곱슬 + 흰 헤드밴드
+    { f: 'players/f_248', p: 'players/p_240' },   // 흑수염 + 부스스한 눈썹
+    { f: 'players/f_249', p: 'players/p_241' },   // 금발 바가지 + 윙크
+    { f: 'players/f_250', p: 'players/p_242' },   // 45세 회색 옆머리 + 긴 포니테일
+    { f: 'players/f_251', p: 'players/p_243' },   // 민머리 + 이마 흉터
+    { f: 'players/f_252', p: 'players/p_244' },   // 주황머리 + 곱슬 구레나룻
+    { f: 'players/f_253', p: 'players/p_245' },   // 은발 장발 + 아이라인
+    { f: 'players/f_254', p: 'players/p_246' },   // M자 탈모 + 각진 안경 + 염소수염
+    { f: 'players/f_255', p: 'players/p_247' },   // 하이탑 페이드 + 다이아 귀걸이
+    { f: 'players/f_256', p: 'players/p_248' },   // 갈색 스파이크 + 교정기
+    { f: 'players/f_257', p: 'players/p_249' },   // 빨간머리 + 붉은 구레나룻
+    { f: 'players/f_258', p: 'players/p_250' },   // 민머리 + 금목걸이 + 두꺼운 목
+    { f: 'players/f_259', p: 'players/p_251' },   // 민트 웨이브 + 흰 한올 + 이어커프
+    { f: 'players/f_260', p: 'players/p_252' },   // 짧은 땋은머리 + 파란 헤드밴드
+    { f: 'players/f_261', p: 'players/p_253' },   // 은발 올백 + 둥근 안경 + 콧수염
+    { f: 'players/f_262', p: 'players/p_254' },   // 파란 셰그 + 두꺼운 눈썹
+    { f: 'players/f_263', p: 'players/p_255' },   // 긴 흑발 + 눈썹 흉터
+    { f: 'players/f_264', p: 'players/p_256' },   // 짙은 피부 + 새김 라인 + 큰 링 귀걸이
+    { f: 'players/f_265', p: 'players/p_257' },   // 금발 멀릿 + 비뚤어진 미소
+    { f: 'players/f_266', p: 'players/p_258' },   // 민머리 + 흰 수염 노장
+    { f: 'players/f_267', p: 'players/p_259' },   // 갈색 곱슬 + 빨간 반다나
+    { f: 'players/f_268', p: 'players/p_260' },   // 백발 포니테일 + 보라 눈
+    { f: 'players/f_269', p: 'players/p_261' },   // 아프로 + 사선 새김 + 수염 함성
+    { f: 'players/f_270', p: 'players/p_262' }    // 갈색 + 관자놀이 흰머리 + 턱 흉터
   ]
 };
 const ART_BAT = PLAYER_ARTS.bat, ART_PIT = PLAYER_ARTS.pit;
@@ -5669,7 +5721,7 @@ function ensureStars() {
 }
 
 function migrateClub(c) {
-  c.v = 12;
+  c.v = 13;
   [[c.r1.bat, 1], [c.r1.pit, 1], [c.r2.bat, 2], [c.r2.pit, 2]].forEach(([arr, t]) => arr.forEach(p => decorateP(p, t)));
   assignClubArts(c);
   if (typeof c.funds !== 'number') c.funds = START_FUNDS;
