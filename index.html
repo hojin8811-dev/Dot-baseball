@@ -187,6 +187,8 @@
   .pwrap .pos{position:absolute;right:2px;bottom:2px;font-size:7px;font-weight:800;letter-spacing:.02em;
     color:#fff;background:#a83a30;padding:0 3px;border-radius:2px}
   .pwrap .pos.dh{background:#4a5a2a}
+.pwrap .gr{position:absolute;left:2px;bottom:2px;font-size:7px;font-weight:800;color:#bfe4ff;
+  background:rgba(8,16,28,.88);border-radius:2px;padding:0 2.5px;line-height:1.35;letter-spacing:-.02em}
   .pinfo{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:0}
   /* 선수 카드 상단 피아식별 배지 — 내 팀(골드) / 상대(스틸·네이비) */
   .ctag{flex:0 0 auto;align-self:flex-start;max-width:100%;height:12px;line-height:11px;padding:0 5px;margin-bottom:1px;border-radius:3px;
@@ -2121,7 +2123,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
         </div>
       </div>
       <div class="pcard" id="cardBat">
-        <div class="pwrap"><img id="bPort" loading="lazy" decoding="async" alt=""><span class="num" id="bNum2">4</span><span class="pos" id="bPos">3B</span><span class="grd" id="bGrd">B</span></div>
+        <div class="pwrap"><img id="bPort" loading="lazy" decoding="async" alt=""><span class="num" id="bNum2">4</span><span class="pos" id="bPos">3B</span><span class="gr" id="bGrade">2학년</span><span class="grd" id="bGrd">B</span></div>
         <div class="pinfo">
           <div class="ctag rival" id="bTag">상대</div>
           <div class="prow"><span class="role" id="bOrder">1번</span><span class="nm" id="bName2">김태양</span>
@@ -4462,8 +4464,8 @@ function updateHud() {
   $('pFlag').style.background = fieldTeam().color;
   $('pFlag').style.color = '#fff';
 
-  /* 투수 카드 */
-  $('pRole').textContent = p.role;
+  /* 투수 카드 — 보직 + 학년 */
+  $('pRole').textContent = (p.role || '투수') + (p.grade ? ' ' + p.grade + '학년' : '');
   $('pName2').textContent = p.name; $('pNum2').textContent = p.num;
   $('pOvr').textContent = p.ovr;
   gradeInto($('pGrd'), p.ovr);
@@ -4482,6 +4484,7 @@ function updateHud() {
   $('bNum2').textContent = b.num; $('bPos').textContent = b.isPH ? 'PH' : b.pos;
   $('bPos').className = 'pos' + (b.pos === 'DH' || b.isPH ? ' dh' : '');
   $('bOrder').textContent = order + '번';
+  $('bGrade').textContent = b.grade ? b.grade + '학년' : '';
   $('bOvr').textContent = b.ovr;
   gradeInto($('bGrd'), b.ovr);
   statCells($('bStats'), b.stats);

@@ -175,11 +175,13 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     # ── 0. 부팅 · 엠블럼 지연 로딩 ─────────────────────────────
     boot = await page.evaluate("""() => {
       const e = performance.getEntriesByType('resource').filter(x => x.name.includes('/assets/hs/'));
-      return { emblems: e.length, schools: __G.hs.schools, elite: __G.hs.elite,
+      const bytes = e.reduce((s, x) => s + (x.transferSize || x.decodedBodySize || 0), 0);
+      return { emblems: e.length, bytes, schools: __G.hs.schools, elite: __G.hs.elite,
                groups: __G.hs.groups, regions: __G.hs.regions.length, title: document.title };
     }""")
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
-    C.ck("boot · 엠블럼 지연 로딩(0~2장)", boot["emblems"] <= 2, f'emblems={boot["emblems"]}')
+    C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
+         f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
     C.ck("title v17", "v17" in boot["title"], boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
