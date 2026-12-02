@@ -10073,14 +10073,15 @@ function trDraw() {
     if (p.t < 0) return;
     const k = p.t / p.dur;
     g.globalAlpha = k < .15 ? k / .15 : (1 - k) * .95;
-    g.font = '900 ' + Math.max(9, 10.5 * s).toFixed(1) + 'px "Noto Sans CJK KR",sans-serif';
+    g.font = '900 ' + Math.max(8.6, 9.8 * s).toFixed(1) + 'px "Noto Sans CJK KR",sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 2.6 * s; g.strokeStyle = 'rgba(6,10,8,.8)';
     const tx = clamp(trPX(p.x, P), 34 * s, W - 34 * s);
-    const ty = trPY(p.y, P) - 26 * s - k * 22 * s;
-    g.strokeText(p.txt, tx, ty);
+    const ty = trPY(p.y, P) - (24 + (p.dr || 0)) * s - k * 24 * s;
+    const tw2 = g.measureText(p.txt).width + 9 * s, th2 = 12.4 * s;
+    g.fillStyle = 'rgba(8,14,10,.55)';
+    trRoundRect(g, tx - tw2 / 2, ty - th2 / 2, tw2, th2, 6.2 * s); g.fill();
     g.fillStyle = p.color || '#ffe9a8';
-    g.fillText(p.txt, tx, ty);
+    g.fillText(p.txt, tx, ty + .3 * s);
     g.globalAlpha = 1;
   });
   /* 훈련 중 배지 */
@@ -10149,7 +10150,7 @@ function runTraining() {
       p.trainG = (p.trainG || 0) + 1;
       const e = TRN.ents.find(x => x.p.pid === p.pid);
       gains.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], group: gk, grade: gradeNum(p) });
-      if (e) TRN.pops.push({ x: e.x + rand(-.008, .008), y: e.y, txt: '+1 ' + p.stats[idx][0], color: TRAIN_GROUPS[gk].color, t: -.25 * k - Math.random() * 1.1, dur: 2.3 });
+      if (e) { const gi = gains.length; TRN.pops.push({ x: e.x + rand(-.010, .010), y: e.y, dr: (gi % 3) * 9, txt: '+1 ' + p.stats[idx][0], color: TRAIN_GROUPS[gk].color, t: -Math.min(1.5, gi * .10) - Math.random() * .3, dur: 2.2 }); }
     }
     p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (7 + Math.random() * 6)), 15, 100);
   });
