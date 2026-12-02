@@ -310,7 +310,9 @@ Dot-baseball/
 - **로컬 검수 2026-12-02 PASS**(`RESULT PASS · phone=True · main=True · migrate=True`, 47항목, 콘솔 오류 0 · requestFailed 0 · 4xx/5xx 0 · 한자 0):
   - 부팅 `340장 2.16MB`(칩 320 = 1.92MB · 로고 20 · **초상화 0장**) · `pending 320` · `missChips 0` · `bat=170 pit=150 pairs 320 missing=[] loaded 320`
   - 칩↔초상화 1:1 대조 6/6 · 라커룸 28/28 고유 · 투수 10/10 · **내 구단 65명 고유 65/65**(야수 38·투수 27) · 리그 **`batKinds 130 · pitKinds 50 · batMax 1 · pitMax 1`**
-- **라이브 검수 2026-12-02 PASS**(LIVE_RESULT_PLACEHOLDER)
+- **라이브 검수 2026-12-02 PASS**(`https://hojin8811-dev.github.io/Dot-baseball/?v=14` · HTTP 200 · 제목 `꼬마베이스볼 · v14` · `RESULT PASS · phone=True · main=True · migrate=True` · **47항목 전부 PASS** · 콘솔 오류 0 · requestFailed 0 · 4xx/5xx 0 · 한자 0):
+  - 부팅 `340장` · `pending 320` · `bat=170 pit=150 pairs 320 missing=[] loaded 320` · 라커룸 28/28 · **65/65 고유** · 리그 **`batKinds 130 · pitKinds 50 · batMax 1 · pitMax 1`** (브라우저 계측은 Resource Timing 250개 상한이라 1.64MB는 하한값)
+  - 스크린샷 45장을 라이브 `?v=14`에서 촬영해 `preview/v14_*`로 저장(휴대폰 `v14_phone_*` 포함).
 
 ### v13 — 2026-12-02 · 선수 일러스트 5차 50종(총 270종) (라이브 `?v=13`)
 - **요청(사용자)**: "500장 계속 뽑아" → 5차 50종 배치(v12 보고 뒤 이어서).
