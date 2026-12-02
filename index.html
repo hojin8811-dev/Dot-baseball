@@ -6548,6 +6548,10 @@ function closeModal() {
     return;
   }
   MK.view = 'list';
+  /* v18 — 학창시절 이벤트를 그냥 닫으면 다음 경기까지 다시 띄우지 않는다 */
+  if (hasClub() && CLUB.ev && CLUB.ev.pending != null) {
+    CLUB.ev.shown = v18GamesPlayed(); CLUB.ev.pending = null; saveClub();
+  }
   $('modal').classList.remove('show');
   $('modal').classList.remove('mk');
   if (pausedByModal) { st.paused = false; pausedByModal = false; }
