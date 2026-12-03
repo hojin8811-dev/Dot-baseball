@@ -1,4 +1,4 @@
-"""v21 검수 — 일러스트 420종(8차 50종) · 경기장 본 캐릭터 16비트 치비 스프라이트 · (v19b) 시안 화풍 치비 스프라이트 훈련장 · 2~3프레임 클래식 루프 · (v18) 코치 3인 · 선배의 보은 · 3학년 우선 · 응원전 · 학창시절 이벤트.
+"""v22 검수 — 일러스트 500종(9차 80종 완성) · 경기장 본 캐릭터 16비트 치비 스프라이트 · (v19b) 시안 화풍 치비 스프라이트 훈련장 · 2~3프레임 클래식 루프 · (v18) 코치 3인 · 선배의 보은 · 3학년 우선 · 응원전 · 학창시절 이벤트.
 
 확인 항목
   · 화면 꽉 참: #app 가로가 뷰포트와 같은지(양옆 여백 0), 세로 100dvh, 축소 배율 1
@@ -34,7 +34,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v21"
+TAG = "v22"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -241,7 +241,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
     C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
-    C.ck("title v21", "v21" in boot["title"], boot["title"])
+    C.ck("title v22", "v22" in boot["title"], boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
@@ -479,6 +479,17 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("라커룸 · 학년 표기", lk["grades"] == 24, f'grades={lk["grades"]}')
     C.ck("라커룸 · 등번호 고유", len(set(lk["nums"])) == 24 and len(lk["nums"]) == 24, f'{len(set(lk["nums"]))}/{len(lk["nums"])}')
     C.ck("라커룸 · 얼굴 24장 고유", len(set(lk["chips"])) == 24, f'{len(set(lk["chips"]))}/{len(lk["chips"])}')
+    diver = await page.evaluate("""() => {
+      const bat = __G.clubLevel('all').filter(p => !p.role).map(p => p.art);
+      const pit = __G.clubLevel('all').filter(p => p.role).map(p => p.art);
+      const all = bat.concat(pit).filter(i => typeof i === 'number').sort((a, b) => a - b);
+      return { bat: bat.length, pit: pit.length, uniqBat: [...new Set(bat)].length,
+               uniqPit: [...new Set(pit)].length, uniqAll: [...new Set(all)].length,
+               min: all[0], max: all[all.length - 1], span: all[all.length - 1] - all[0] };
+    }""")
+    C.ck("v22 · 창단 얼굴 500종 풀에 분산(0번부터 순차 배정 아님)",
+         diver["uniqBat"] == diver["bat"] and diver["uniqPit"] == diver["pit"] and diver["span"] >= 100,
+         json.dumps(diver))
     C.ck("라커룸 · 말소/콜업 없음", lk["movers"] == 0)
     f3 = await page.evaluate(FONT_PROBE)
     C.ck("글씨 하한(라커룸)", not font_fail(f3), json.dumps(font_fail(f3)))
@@ -807,17 +818,17 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("manifest · 아이콘 192/512(+maskable)", man_ok,
          json.dumps(assets["man"] and [(i.get("sizes"), i.get("purpose")) for i in assets["man"]["icons"]], ensure_ascii=False))
 
-    # ── 15. 일러스트 420종 · 지연 로딩 ─────────────────────────
+    # ── 15. 일러스트 500종 · 지연 로딩 ─────────────────────────
     arts = await page.evaluate("""() => ({bat: __G.arts.bat, pit: __G.arts.pit, boot: __G.arts.bootPortraits,
       missing: __G.arts.missing.length, pending: __G.arts.pending})""")
-    C.ck("일러스트 풀 420종(야수 222·투수 198)", arts["bat"] == 222 and arts["pit"] == 198, json.dumps(arts))
+    C.ck("일러스트 풀 500종(야수 264·투수 236)", arts["bat"] == 264 and arts["pit"] == 236, json.dumps(arts))
     chips = await page.evaluate("() => __G.arts.pairs.map(x => x[0])")
     keys_all = await page.evaluate("() => __G.arts.pairs.map(x => x[1])")
     pidx = {k: i for i, k in enumerate(keys_all)}
-    need = ["players/p_%d" % n for n in range(313, 413)]
+    need = ["players/p_%d" % n for n in range(313, 493)]
     pair_ok = (all(k in pidx for k in need) and
-               all(chips[pidx["players/p_%d" % n]] == "players/f_%d" % (n + 8) for n in range(313, 413)))
-    C.ck("v21 · 7차(p_313~p_362)+8차(p_363~p_412) 100종 포함 · 칩 f_321~f_420 1:1", pair_ok,
+               all(chips[pidx["players/p_%d" % n]] == "players/f_%d" % (n + 8) for n in range(313, 493)))
+    C.ck("v22 · 7·8·9차(p_313~p_492) 180종 포함 · 칩 f_321~f_500 1:1", pair_ok,
          "missing=" + json.dumps([k for k in need if k not in pidx]))
     keys = await page.evaluate("() => __G.arts.pairs.map(x => x[1])")
     for i in range(0, len(keys), 32):
@@ -828,7 +839,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
         await page.evaluate("() => loadPortraits(__G.arts.missing.filter(k => k.indexOf('players/p_') === 0 || k.indexOf('portrait_') === 0))")
         await page.wait_for_timeout(1500)
     arts2 = await page.evaluate("() => ({missing: __G.arts.missing.length, loaded: __G.arts.loaded, pending: __G.arts.pending})")
-    C.ck("초상화 420장 로드 · missing 0", arts2["missing"] == 0 and arts2["pending"] == 0, json.dumps(arts2))
+    C.ck("초상화 500장 로드 · missing 0", arts2["missing"] == 0 and arts2["pending"] == 0, json.dumps(arts2))
 
     # ── 16. 콘솔 · 404 · 한자 ────────────────────────────────
     scr2 = await page.evaluate(SCREEN_PROBE)
@@ -917,7 +928,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     await page.click('[data-tab="locker"]')
     await page.wait_for_timeout(400)
     mig["chips"] = await page.evaluate("() => document.querySelectorAll('#hubBody .lkRow > img').length")
-    C.ck("v16 세이브 → v21 단일 로스터", mig["v"] == 21 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
+    C.ck("v16 세이브 → v22 단일 로스터", mig["v"] == 22 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
     C.ck("v16 세이브 → v19 코치진·훈련 상태", mig["coach"] and mig["train"] and mig["groups"] and mig["cond"] == 100,
          json.dumps({k: mig[k] for k in ("coach", "train", "groups", "cond")}, ensure_ascii=False))
     C.ck("v16 나이 → 학년 변환", mig["age"] == 0 and sum(mig["grades"]) == 24, json.dumps({k: mig[k] for k in ("age", "grades")}))
@@ -936,7 +947,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     v17 = await page.evaluate("""() => { const c = JSON.parse(localStorage.getItem('kbb5_club_v1'));
       return { v: c.v, coach: !!c.coach, train: c.train, pros: Array.isArray(c.pros), groups: __G.v18.groups,
         cond: __G.v18.trainState.cond }; }""")
-    C.ck("v17 세이브 → v21 마이그레이션", v17["v"] == 21 and v17["coach"] and v17["train"] and v17["pros"]
+    C.ck("v17 세이브 → v22 마이그레이션", v17["v"] == 22 and v17["coach"] and v17["train"] and v17["pros"]
          and sum(v17["groups"].values()) == 24 and v17["cond"] == 100, json.dumps(v17, ensure_ascii=False))
     await ctx.close()
     return C
@@ -950,7 +961,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=21"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=22"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
