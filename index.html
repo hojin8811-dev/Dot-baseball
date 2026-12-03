@@ -6638,9 +6638,10 @@ function saveSpot() {
 function traitMods(b, pitP) {
   const bt = traitOf(b), pt = traitOf(pitP);
   const m = { c: 0, h: 0, g: 0, cch: 0, dp: 0, k: 0, fire: [] };
-  const bh = b.hand || '우', ph = (pitP && pitP.hand) || '우';
+  const ph = (pitP && pitP.hand) || '우';
   const sw = bt.indexOf('switch') >= 0;
-  const eff = sw ? (ph === '좌' ? '우' : '좌') : bh;
+  /* v27 — 좌우 상성도 p.bt 타석 손 기준(우투좌타 투수 타석 등) */
+  const eff = handFromBt(b.bt, b.hand, bt, ph);
   const risp = !!(st.bases[1] || st.bases[2]);
   const late = st.inning >= 8 && Math.abs((st.score[st.away] || 0) - (st.score[st.home] || 0)) <= 1;
   /* 좌우 상성 — 스위치 히터는 패널티 0 */

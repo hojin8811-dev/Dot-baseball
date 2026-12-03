@@ -840,6 +840,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          abs(sl25["cat"]["x"] - sl25["plate"]["x"]) <= .05 and sl25["cat"]["y"] > sl25["plate"]["y"] + .02
          and abs(mitt25["x"] - mitt25["plateX"]) <= 12,
          json.dumps({"slots": sl25, "mitt": mitt25}, ensure_ascii=False))
+    await page.evaluate("""() => { const list = __G.v27.batters;
+      const p = list.find(x => !(x.traits || []).includes('switch')) || list[0];
+      __G.v27.setBatter(p.i); }""")   # v27 - switch hitter 회피 (좌우 타석 검사 고정)
     rh = await page.evaluate("() => { const s = __G.v25.forceHand('우'); const a = __G.v25.slots; return { side: s, x: a.batNow, hand: a.hand }; }")
     lh = await page.evaluate("() => { const s = __G.v25.forceHand('좌'); const a = __G.v25.slots; __G.v25.forceHand(null); return { side: s, x: a.batNow, hand: a.hand }; }")
     C.ck("v25 · 우타자=홈 왼쪽 타석 · 좌타자=홈 오른쪽 타석",
