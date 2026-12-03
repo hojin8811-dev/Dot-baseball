@@ -34,7 +34,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v22"
+TAG = "v23"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -243,7 +243,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
     C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
-    C.ck("title v22", "v22" in boot["title"], boot["title"])
+    C.ck("title v23", "v23" in boot["title"], boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
@@ -514,6 +514,45 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_detail.png"))
     await page.evaluate("() => __G.closeModal()")
 
+    # ── 5b. v23 — 개성 특성 · 숨김 잠재(각성) ────────────────
+    v23 = await page.evaluate("() => __G.v23")
+    C.ck("v23 · 24명 전원 개성 특성 · 성장 기질 · 숨김 잠재",
+         v23["my"] == 24 and v23["noTrait"] == 0 and v23["noTag"] == 0 and v23["noHidden"] == 0,
+         json.dumps({k: v23[k] for k in ("my", "noTrait", "noTag", "noHidden")}))
+    C.ck("v23 · 투수 = 투구폼 + 보직 · 야수 = 타자 스타일",
+         v23["forms"] and v23["styles"] and v23["batStyle"],
+         json.dumps({k: v23[k] for k in ("forms", "styles", "batStyle")}))
+    C.ck("v23 · 내 로스터에 특성 12종 이상 분포", len(v23["traits"]) >= 12, json.dumps(v23["traits"], ensure_ascii=False))
+    diff = (v23["pinchRun"]["spd"] >= 82 and v23["pinchRun"]["con"] <= 58
+            and v23["under"]["kmh"] <= 122 and v23["under"]["vary"] >= v23["under"]["velo"] + 15
+            and v23["fireball"]["velo"] >= v23["fireball"]["ctrl"] + 8
+            and v23["slugger"]["pow"] >= 84 and v23["slugger"]["con"] <= 65
+            and v23["contact"]["con"] >= v23["contact"]["pow"] + 12
+            and v23["atkC"]["pow"] >= v23["atkC"]["def"] + 10)
+    C.ck("v23 · 능력치가 개성대로 갈린다(대주자 주력↑ / 언더 구속↓·변화↑ / 파워히터 장타↑ / 교타자 컨택↑ / 공격형 포수 장타↑)",
+         diff, json.dumps({k: v23[k] for k in ("pinchRun", "under", "fireball", "slugger", "contact", "atkC", "defC")}, ensure_ascii=False))
+    pot_ui = await page.evaluate("""() => {
+      const body = document.getElementById('hubBody');
+      const lockerNums = [...document.querySelectorAll('#hubBody .lkRow .ov i')].map(e => e.textContent.trim()).filter(t => /^[0-9]+$/.test(t));
+      const sorts = [...document.querySelectorAll('#hubBody .lkSort [data-sort]')].map(e => e.textContent.trim());
+      document.querySelectorAll('#hubBody .lkRow .det')[0].click();
+      return { lockerNums, sorts, locker: body.innerText.indexOf('잠재') };
+    }""")
+    await page.wait_for_timeout(300)
+    det2 = await page.evaluate("() => document.getElementById('mBody').innerText")
+    C.ck("v23 · 잠재력 숫자 비노출(라커룸·상세)", pot_ui["locker"] < 0 and not pot_ui["lockerNums"]
+         and "잠재" not in det2 and "성장 기질" in det2 and "코치의 관찰" in det2,
+         json.dumps({"locker": pot_ui["locker"], "nums": pot_ui["lockerNums"][:5]}, ensure_ascii=False))
+    C.ck("v23 · 정렬 = 능력·타격투구·성장세·학년(잠재순 없음)",
+         "잠재순" not in pot_ui["sorts"] and any("성장세" in t for t in pot_ui["sorts"]), json.dumps(pot_ui["sorts"], ensure_ascii=False))
+    C.ck("v23 · 상세에 개성 특성 설명 · 코치 평", det2.count("·") >= 0 and "아직 눈뜨지 않았다" in det2 or "각성" in det2, det2[:160])
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_detail.png"))
+    await page.evaluate("() => __G.closeModal()")
+    awk = await page.evaluate("() => __G.awakenTest()")
+    C.ck("v23 · 훈련을 쌓으면 잠재 개화(각성) — 성장 상한 상승",
+         bool(awk) and awk["after"]["awaken"] >= 1 and awk["after"]["pot"] > awk["before"]["pot"] + 8 and awk["room"] >= 10,
+         json.dumps(awk, ensure_ascii=False))
+
     # 투수 보직 — 선발/중간/마무리
     await page.evaluate("() => { const p = __G.clubLevel('P')[0]; __G.openDetail(p.pid); }")
     await page.wait_for_timeout(300)
@@ -584,6 +623,16 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     ch3 = await page.evaluate("() => __G.v18.cheer")
     C.ck("v18 · 찬스 응원 버스트", ch3["fired"] == f0 + 1, f'{f0} → {ch3["fired"]}')
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_live_cheer.png"))
+    # ── 8a2. v23 — 경기 중 특성 발동 · 배지 강조 ─────────────
+    tp = await page.evaluate("() => __G.traitProbe(400)")
+    C.ck("v23 · 경기 중 특성 발동(좌우 상성·언더·해결사·수비요정·삼진형)",
+         tp["n"] > 100 and len(tp["fire"]) >= 4 and sum(tp["fire"].values()) > 50,
+         json.dumps(tp, ensure_ascii=False))
+    cc = await page.evaluate("() => ({p: document.querySelectorAll('#pTr .tchip').length, b: document.querySelectorAll('#bTr .tchip').length})")
+    C.ck("v23 · 경기 카드에 개성 배지", cc["p"] >= 1 and cc["b"] >= 1, json.dumps(cc))
+    ts = await page.evaluate("() => __G.traitShow()")
+    C.ck("v23 · 발동 시 카드 배지 강조(반짝임)", bool(ts) and (ts["cards"][0] + ts["cards"][1]) >= 1,
+         json.dumps(ts, ensure_ascii=False))
     # ── 8b. v20 — 경기장 본 캐릭터 16비트 치비 스프라이트 ─────────
     sp20 = await page.evaluate("() => __G.v20.sprites")
     nine = [s for s in sp20 if s["name"] in ("pitch_0", "pitch_1", "pitch_2", "bat_0", "bat_1", "bat_2", "field_0", "field_1", "catch_0")]
@@ -869,6 +918,15 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     l = await page.evaluate(SCREEN_PROBE)
     C.ck("390×680 · 라커룸 넘침 0", not l["overflow"], json.dumps(l["overflow"], ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_locker.png"))
+    await page.evaluate("() => { const p = __G.clubLevel('all')[0]; __G.openDetail(p.pid); }")
+    await page.wait_for_timeout(450)
+    dm = await page.evaluate(SCREEN_PROBE)
+    dtxt = await page.evaluate("() => document.getElementById('mBody').innerText")
+    C.ck("390×680 · 선수 상세 넘침 0 · 잠재 숫자 없음",
+         not dm["overflow"] and "잠재" not in dtxt and "성장 기질" in dtxt,
+         json.dumps({"ov": dm["overflow"]}, ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_detail.png"))
+    await page.evaluate("() => __G.closeModal()")
     await page.click('[data-tab="season"]')
     await page.wait_for_timeout(400)
     s = await page.evaluate(SCREEN_PROBE)
@@ -930,7 +988,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     await page.click('[data-tab="locker"]')
     await page.wait_for_timeout(400)
     mig["chips"] = await page.evaluate("() => document.querySelectorAll('#hubBody .lkRow > img').length")
-    C.ck("v16 세이브 → v22 단일 로스터", mig["v"] == 22 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
+    C.ck("v16 세이브 → v23 단일 로스터", mig["v"] == 23 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
     C.ck("v16 세이브 → v19 코치진·훈련 상태", mig["coach"] and mig["train"] and mig["groups"] and mig["cond"] == 100,
          json.dumps({k: mig[k] for k in ("coach", "train", "groups", "cond")}, ensure_ascii=False))
     C.ck("v16 나이 → 학년 변환", mig["age"] == 0 and sum(mig["grades"]) == 24, json.dumps({k: mig[k] for k in ("age", "grades")}))
@@ -949,8 +1007,35 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     v17 = await page.evaluate("""() => { const c = JSON.parse(localStorage.getItem('kbb5_club_v1'));
       return { v: c.v, coach: !!c.coach, train: c.train, pros: Array.isArray(c.pros), groups: __G.v18.groups,
         cond: __G.v18.trainState.cond }; }""")
-    C.ck("v17 세이브 → v22 마이그레이션", v17["v"] == 22 and v17["coach"] and v17["train"] and v17["pros"]
+    C.ck("v17 세이브 → v23 마이그레이션", v17["v"] == 23 and v17["coach"] and v17["train"] and v17["pros"]
          and sum(v17["groups"].values()) == 24 and v17["cond"] == 100, json.dumps(v17, ensure_ascii=False))
+
+    # v22 세이브(특성·숨김 잠재 없음) → v23 개성 특성·스탯 재배치
+    await page.evaluate("""() => { const c = JSON.parse(localStorage.getItem('kbb5_club_v1'));
+      c.v = 22;
+      c.bat.concat(c.pit).forEach(p => { delete p.traits; delete p.growthTag; delete p.hiddenPot;
+        delete p.awk; delete p.awaken; delete p.awakenAt; });
+      localStorage.setItem('kbb5_club_v1', JSON.stringify(c)); localStorage.removeItem('kbb5_season_v1'); }""")
+    await page.reload(wait_until="networkidle")
+    await page.wait_for_function("window.__G && window.__G.wizard", timeout=25000)
+    await page.wait_for_timeout(900)
+    m22 = await page.evaluate("""() => { const c = JSON.parse(localStorage.getItem('kbb5_club_v1'));
+      const all = c.bat.concat(c.pit);
+      const v = __G.v23;
+      return { v: c.v, total: all.length,
+        traits: all.filter(p => Array.isArray(p.traits) && p.traits.length).length,
+        forms: all.filter(p => p.role).filter(p => (p.traits || []).some(k => ['southpaw','under','sidearm','overhand'].indexOf(k) >= 0)).length,
+        pits: all.filter(p => p.role).length,
+        tags: all.filter(p => p.growthTag).length, hidden: all.filter(p => typeof p.hiddenPot === 'number').length,
+        stats: { pinchRun: v.pinchRun, under: v.under } }; }""")
+    C.ck("v22 세이브 → v23 특성·성장 기질·숨김 잠재 채움",
+         m22["v"] == 23 and m22["traits"] == 24 and m22["tags"] == 24 and m22["hidden"] == 24
+         and m22["forms"] == m22["pits"], json.dumps(m22, ensure_ascii=False))
+    await page.evaluate("() => __G.hubTab('locker')")
+    await page.wait_for_timeout(500)
+    lk22 = await page.evaluate("() => document.getElementById('hubBody').innerText")
+    C.ck("v22 세이브 → v23 잠재 숫자 없는 라커룸", "잠재" not in lk22 and len(lk22) > 200, lk22[:80])
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_migrate22.png"))
     await ctx.close()
     return C
 
@@ -963,7 +1048,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=22"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=23"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
