@@ -965,8 +965,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(600)
     pb = await page.evaluate("""() => ({ modal: document.getElementById('modal').classList.contains('show'),
       screens: __G.screen, nav: __G.v24.nav, url: location.href })""")
+    pb_url_ok = pb["url"].split("?")[0].rstrip("/") == target.split("?")[0].rstrip("/")
     C.ck("v24 · 뒤로가기 → 모달 닫힘(페이지 이탈 0)", not pb["modal"] and "standings" not in pb["screens"]
-         and pb["nav"]["stack"] == [] and "index.html" in pb["url"], json.dumps(pb, ensure_ascii=False))
+         and pb["nav"]["stack"] == [] and pb_url_ok, json.dumps(pb, ensure_ascii=False))
 
     # ── 14. PWA · v16 자산 ───────────────────────────────────
     assets = await page.evaluate("""async () => {
@@ -1095,8 +1096,10 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     await page.go_back()
     await page.wait_for_timeout(600)
     tb = await page.evaluate("() => ({ open: __G.v18.trainState.open, hub: __G.screen, nav: __G.v24.nav })")
-    C.ck("v24 · 390×680 뒤로가기 → 훈련장 닫힘", not tb["open"] and "index.html" in await page.evaluate("() => location.href"),
-         json.dumps(tb, ensure_ascii=False))
+    tb_url = await page.evaluate("() => location.href")
+    tb_url_ok = tb_url.split("?")[0].rstrip("/") == target.split("?")[0].rstrip("/")
+    C.ck("v24 · 390×680 뒤로가기 → 훈련장 닫힘", not tb["open"] and tb_url_ok,
+         json.dumps(dict(tb, url=tb_url), ensure_ascii=False))
     await page.wait_for_timeout(200)
     # 경기 화면
     await page.click('[data-act="szplay"]')
