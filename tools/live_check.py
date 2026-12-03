@@ -199,6 +199,18 @@ async def new_page(browser, target, vw, vh, errs, failed, bad_resp):
             await page.wait_for_timeout(250)
     except Exception:
         pass
+    # 스크린샷은 헤드리스 합성기가 간헐적으로 실패한다(Unable to capture screenshot) — 3회 재시도
+    _orig_shot = page.screenshot
+    async def _shot(*a, **k):
+        last = None
+        for _ in range(3):
+            try:
+                return await _orig_shot(*a, **k)
+            except Exception as e:
+                last = e
+                await page.wait_for_timeout(450)
+        raise last
+    page.screenshot = _shot
     return ctx, page
 
 
@@ -229,6 +241,62 @@ class Checks:
 
     def all(self):
         return all(v for _, v, _ in self.items)
+
+
+async def v28b_audio(C, page):
+    """v28b — BGM 두 곡 구조·오프라인 전체 루프 실측·라이브 16초 파형."""
+    # ── v28b — 고교야구 청춘·구장 브라스 BGM (32마디 두 곡 · 오프라인 전체 루프 실측 · 라이브 16초 파형) ──
+    bi = await page.evaluate("() => __G.v28b.info")
+    hb, gb = bi["hub"], bi["game"]
+    C.ck("v28b · BGM 두 곡 32마디 A-B-C-A′ (허브 112 BPM · 경기 134 BPM)",
+         hb["bars"] == 32 and gb["bars"] == 32 and hb["bpm"] == 112 and gb["bpm"] == 134
+         and hb["sections"] == "A(8)-B(8)-C(8)-A′(8)" and gb["sections"] == "A(8)-B(8)-C(8)-A′(8)"
+         and hb["loopSec"] > 60 and gb["loopSec"] > 50,
+         json.dumps({"hub": {k: hb[k] for k in ("bpm", "bars", "sections", "loopSec")},
+                     "game": {k: gb[k] for k in ("bpm", "bars", "sections", "loopSec")}}, ensure_ascii=False))
+    C.ck("v28b · 허브 곡 = 청춘 팝(Cmaj7–Am7–Dm7–G7 · 멜로디·아르페지오·워킹 베이스·퍼커션)",
+         hb["prog"][:4] == ["CM7", "Am7", "FM7", "G7"] and hb["melodyNotes"] >= 100 and hb["arpNotes"] >= 150
+         and hb["bassNotes"] >= 100 and hb["drumHits"] >= 300 and hb["brassHits"] == 0 and hb["organHits"] == 0,
+         json.dumps({k: hb[k] for k in ("prog", "melodyNotes", "arpNotes", "bassNotes", "drumHits")}, ensure_ascii=False))
+    C.ck("v28b · 경기 곡 = 구장 브라스(Bb–Eb–F · 브라스 스탬프·스타디움 오르간·행진 드럼)",
+         gb["prog"][:4] == ["A#", "A#", "D#", "F"] and gb["brassHits"] >= 200 and gb["organHits"] >= 100
+         and gb["drumHits"] >= 500 and gb["melodyNotes"] >= 100,
+         json.dumps({k: gb[k] for k in ("prog", "brassHits", "organHits", "drumHits", "melodyNotes")}, ensure_ascii=False))
+    C.ck("v28b · 마스터 컴프레서 + 리미터(−4dB · 20:1) 체인",
+         bi["chain"]["comp"] and bi["chain"]["limiter"] and bi["chain"]["limThresholdDb"] <= -3 and bi["chain"]["ratio"] >= 20,
+         json.dumps(bi["chain"], ensure_ascii=False))
+
+    rd = {}
+    for m in ("hub", "game"):
+        t0 = time.time()
+        rd[m] = await page.evaluate("(m) => __G.v28b.render(m, 0)", m)
+        print("[v28] render %s %.1fs peak=%s clip=%s" % (m, time.time() - t0, rd[m]["peak"], rd[m]["clip"]), flush=True)
+    for m, label in (("hub", "허브 곡"), ("game", "경기 곡")):
+        r = rd[m]
+        C.ck(f"v28b · {label} 전체 루프({r['loopSec']}s) 실측 — 피크 ≤ 0.95 · 클리핑 0 · 무음 구간 0",
+             r["renderedSec"] >= r["loopSec"] - .2 and r["peak"] <= .95 and r["clip"] == 0
+             and r["rms"] > .05 and r["silentSegs"] == 0 and r["minSeg"] > .05,
+             json.dumps({k: r[k] for k in ("renderedSec", "peak", "clip", "rms", "silentSegs", "minSeg", "maxSeg")}))
+    C.ck("v28b · 후렴으로 갈수록 에너지 상승(도입 → A′ 구간 RMS)",
+         rd["game"]["segRms"][-1] > rd["game"]["segRms"][0] * 1.05 and rd["hub"]["segRms"][-1] > rd["hub"]["segRms"][0] * 1.05,
+         json.dumps({"hub": rd["hub"]["segRms"], "game": rd["game"]["segRms"]}))
+    for m, sls in (("hub", ("arp", "lead", "drums")), ("game", ("brass", "organ", "drums"))):
+        for sl in sls:
+            sr = await page.evaluate("([m,s]) => __G.v28b.render(m, 8, s)", [m, sl])
+            C.ck(f"v28b · {m} 곡 '{sl}' 파트 실제 소리(솔로 렌더)",
+                 sr["peak"] > .02 and sr["rms"] > .001 and sr["clip"] == 0,
+                 json.dumps({k: sr[k] for k in ("peak", "rms", "clip")}))
+    for m, label in (("hub", "허브"), ("game", "경기")):
+        lv = await page.evaluate("(m) => __G.v28b.live(m, 16)", m)
+        tap = lv["tap"] or {}
+        C.ck(f"v28b · {label} 곡 라이브 16초 — AudioContext running · 파형 정상(클리핑 0) · 스텝 진행",
+             tap.get("state") == "running" and tap.get("playing") and tap.get("rms", 0) > .03
+             and tap.get("peak", 0) > .05 and tap.get("clip") == 0 and tap.get("samples", 0) > 400000
+             and abs(lv["advanced"] - lv["expectSteps"]) <= 12,
+             json.dumps({"tap": tap, "advanced": lv["advanced"], "expect": lv["expectSteps"]}, ensure_ascii=False))
+    await page.evaluate("() => __G.v28b.stop()")
+    await page.wait_for_timeout(200)
+
 
 
 async def main_pass(browser, target, errs, failed, bad_resp):
@@ -318,57 +386,12 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("넘침 0(창단)", not scr["overflow"], json.dumps(scr["overflow"], ensure_ascii=False))
     C.ck("창단 화면 표시", scr["screens"] == ["create"], json.dumps(scr["screens"]))
 
-    # ── 0z. v28 — 고교야구 청춘·구장 브라스 BGM (32마디 두 곡 · 오프라인 전체 루프 실측 · 라이브 16초 파형) ──
-    bi = await page.evaluate("() => __G.v28b.info")
-    hb, gb = bi["hub"], bi["game"]
-    C.ck("v28b · BGM 두 곡 32마디 A-B-C-A′ (허브 112 BPM · 경기 134 BPM)",
-         hb["bars"] == 32 and gb["bars"] == 32 and hb["bpm"] == 112 and gb["bpm"] == 134
-         and hb["sections"] == "A(8)-B(8)-C(8)-A′(8)" and gb["sections"] == "A(8)-B(8)-C(8)-A′(8)"
-         and hb["loopSec"] > 60 and gb["loopSec"] > 50,
-         json.dumps({"hub": {k: hb[k] for k in ("bpm", "bars", "sections", "loopSec")},
-                     "game": {k: gb[k] for k in ("bpm", "bars", "sections", "loopSec")}}, ensure_ascii=False))
-    C.ck("v28b · 허브 곡 = 청춘 팝(Cmaj7–Am7–Dm7–G7 · 멜로디·아르페지오·워킹 베이스·퍼커션)",
-         hb["prog"][:4] == ["CM7", "Am7", "FM7", "G7"] and hb["melodyNotes"] >= 100 and hb["arpNotes"] >= 150
-         and hb["bassNotes"] >= 100 and hb["drumHits"] >= 300 and hb["brassHits"] == 0 and hb["organHits"] == 0,
-         json.dumps({k: hb[k] for k in ("prog", "melodyNotes", "arpNotes", "bassNotes", "drumHits")}, ensure_ascii=False))
-    C.ck("v28b · 경기 곡 = 구장 브라스(Bb–Eb–F · 브라스 스탬프·스타디움 오르간·행진 드럼)",
-         gb["prog"][:4] == ["A#", "A#", "D#", "F"] and gb["brassHits"] >= 200 and gb["organHits"] >= 100
-         and gb["drumHits"] >= 500 and gb["melodyNotes"] >= 100,
-         json.dumps({k: gb[k] for k in ("prog", "brassHits", "organHits", "drumHits", "melodyNotes")}, ensure_ascii=False))
-    C.ck("v28b · 마스터 컴프레서 + 리미터(−4dB · 20:1) 체인",
-         bi["chain"]["comp"] and bi["chain"]["limiter"] and bi["chain"]["limThresholdDb"] <= -3 and bi["chain"]["ratio"] >= 20,
-         json.dumps(bi["chain"], ensure_ascii=False))
-
-    rd = {}
-    for m in ("hub", "game"):
-        t0 = time.time()
-        rd[m] = await page.evaluate("(m) => __G.v28b.render(m, 0)", m)
-        print("[v28] render %s %.1fs peak=%s clip=%s" % (m, time.time() - t0, rd[m]["peak"], rd[m]["clip"]), flush=True)
-    for m, label in (("hub", "허브 곡"), ("game", "경기 곡")):
-        r = rd[m]
-        C.ck(f"v28b · {label} 전체 루프({r['loopSec']}s) 실측 — 피크 ≤ 0.95 · 클리핑 0 · 무음 구간 0",
-             r["renderedSec"] >= r["loopSec"] - .2 and r["peak"] <= .95 and r["clip"] == 0
-             and r["rms"] > .05 and r["silentSegs"] == 0 and r["minSeg"] > .05,
-             json.dumps({k: r[k] for k in ("renderedSec", "peak", "clip", "rms", "silentSegs", "minSeg", "maxSeg")}))
-    C.ck("v28b · 후렴으로 갈수록 에너지 상승(도입 → A′ 구간 RMS)",
-         rd["game"]["segRms"][-1] > rd["game"]["segRms"][0] * 1.05 and rd["hub"]["segRms"][-1] > rd["hub"]["segRms"][0] * 1.05,
-         json.dumps({"hub": rd["hub"]["segRms"], "game": rd["game"]["segRms"]}))
-    for m, sls in (("hub", ("arp", "lead", "drums")), ("game", ("brass", "organ", "drums"))):
-        for sl in sls:
-            sr = await page.evaluate("([m,s]) => __G.v28b.render(m, 8, s)", [m, sl])
-            C.ck(f"v28b · {m} 곡 '{sl}' 파트 실제 소리(솔로 렌더)",
-                 sr["peak"] > .02 and sr["rms"] > .001 and sr["clip"] == 0,
-                 json.dumps({k: sr[k] for k in ("peak", "rms", "clip")}))
-    for m, label in (("hub", "허브"), ("game", "경기")):
-        lv = await page.evaluate("(m) => __G.v28b.live(m, 16)", m)
-        tap = lv["tap"] or {}
-        C.ck(f"v28b · {label} 곡 라이브 16초 — AudioContext running · 파형 정상(클리핑 0) · 스텝 진행",
-             tap.get("state") == "running" and tap.get("playing") and tap.get("rms", 0) > .03
-             and tap.get("peak", 0) > .05 and tap.get("clip") == 0 and tap.get("samples", 0) > 400000
-             and abs(lv["advanced"] - lv["expectSteps"]) <= 12,
-             json.dumps({"tap": tap, "advanced": lv["advanced"], "expect": lv["expectSteps"]}, ensure_ascii=False))
-    await page.evaluate("() => __G.v28b.stop()")
-    await page.wait_for_timeout(200)
+    # BGM 검사는 오프라인 렌더 버퍼가 커서 전용 탭에서 돌리고 바로 닫는다(본 검사 메모리 보호).
+    # 오프라인 전체 루프 렌더가 길어(약 2분) `LC_SKIP_AUDIO=1`이면 `--only=audio`로 따로 돌린다.
+    if not os.environ.get("LC_SKIP_AUDIO"):
+        actx, apage = await new_page(browser, target, VW, VH, errs, failed, bad_resp)
+        await v28b_audio(C, apage)
+        await actx.close()
 
     # ── 1. 창단 STEP1 — 128개교 · 권역 필터 · 검색 ──────────────
     w = await page.evaluate("() => __G.wizard")
@@ -1758,7 +1781,12 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
 
 async def main():
     os.makedirs(OUT, exist_ok=True)
-    target = sys.argv[1] if len(sys.argv) > 1 else None
+    only = None
+    for a in sys.argv[1:]:
+        if a.startswith("--only="):
+            only = a.split("=", 1)[1]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    target = args[0] if args else None
     srv = None
     if not target:
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
@@ -1772,9 +1800,19 @@ async def main():
         errs, failed, bad_resp = [], [], []
         async with async_playwright() as p:
             b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
-            mainC = await main_pass(b, target, errs, failed, bad_resp)
-            phoneC = await phone_pass(b, target, errs, failed, bad_resp)
-            migC = await migrate_pass(b, target, errs, failed, bad_resp)
+            if only == "audio":          # BGM만 따로 — 오프라인 전체 루프 렌더가 길어 단독 실행용
+                AC = Checks()
+                actx, apage = await new_page(b, target, VW, VH, errs, failed, bad_resp)
+                await v28b_audio(AC, apage)
+                await actx.close()
+                await b.close()
+                fails = [n for n, v, _ in AC.items if not v]
+                print("RESULT", "PASS" if AC.all() else "FAIL", target,
+                      f"checks={len(AC.items)} fails={len(fails)} {fails[:6]}", flush=True)
+                return 0 if AC.all() else 1
+            mainC = await main_pass(b, target, errs, failed, bad_resp) if only in (None, "main") else Checks()
+            phoneC = await phone_pass(b, target, errs, failed, bad_resp) if only in (None, "phone") else Checks()
+            migC = await migrate_pass(b, target, errs, failed, bad_resp) if only in (None, "mig") else Checks()
             await b.close()
         # GitHub Pages CDN이 순간 503을 돌려주는 경우가 있다 — 같은 URL을 다시 받아 200이면 일시 오류로 본다.
         import urllib.request
