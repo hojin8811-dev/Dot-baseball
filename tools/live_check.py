@@ -1,4 +1,4 @@
-"""v19 검수 — 시안 화풍 치비 스프라이트 훈련장 · 2~3프레임 클래식 루프 · (v18) 코치 3인 · 선배의 보은 · 3학년 우선 · 응원전 · 학창시절 이벤트.
+"""v20 검수 — 경기장 본 캐릭터 16비트 치비 스프라이트 · (v19b) 시안 화풍 치비 스프라이트 훈련장 · 2~3프레임 클래식 루프 · (v18) 코치 3인 · 선배의 보은 · 3학년 우선 · 응원전 · 학창시절 이벤트.
 
 확인 항목
   · 화면 꽉 참: #app 가로가 뷰포트와 같은지(양옆 여백 0), 세로 100dvh, 축소 배율 1
@@ -18,6 +18,7 @@
   · v19: 훈련장 배경 train_stage_v19.webp(1024×1200 WebP, 200) · 배경 cover 투영 · 캔버스=무대 크기
   · v19: 조별 클래식 루프(투수 2.0s · 타자 2.2s · 수비 1.6s · 코치 3.0s, 각 3포즈) · 세 조 3포즈 실측
   · v19b: 시안 화풍 치비 스프라이트 11장(assets/chibi/*.webp 144×144) · 조별 대표 3~4명만 배치 · 코치 이름표 반전 없음
+  · v20: 경기장 #fieldCanvas에 치비 9종(야수7+투수·타자·포수) 실그리기 · 팀 컬러 팔레트 스왑(파란 픽셀 0) · 상태별 포즈(pitch_0/1/2 · bat_0/1/2 · catch_0 · field_0/1) · 주자 2프레임+베이스 표시
   · v18: 프로 배출·명예의전당 프로 선배 명단 · 장학금/야구용품/1일 특훈 보은 이벤트 · 학창시절 선택지 이벤트
   · v18: 3학년 우선 기용 가중 · 학교별 응원전 배너 · v17 세이브 마이그레이션
   · 390×844 + 390×680 두 뷰포트, 콘솔 오류 0 · 404 0 · 넘침 0 · 한자 0 · 글씨 하한
@@ -33,7 +34,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v19"
+TAG = "v20"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -240,7 +241,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
     C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
-    C.ck("title v19", "v19" in boot["title"], boot["title"])
+    C.ck("title v20", "v20" in boot["title"], boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
@@ -570,6 +571,51 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     ch3 = await page.evaluate("() => __G.v18.cheer")
     C.ck("v18 · 찬스 응원 버스트", ch3["fired"] == f0 + 1, f'{f0} → {ch3["fired"]}')
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_live_cheer.png"))
+    # ── 8b. v20 — 경기장 본 캐릭터 16비트 치비 스프라이트 ─────────
+    sp20 = await page.evaluate("() => __G.v20.sprites")
+    nine = [s for s in sp20 if s["name"] in ("pitch_0", "pitch_1", "pitch_2", "bat_0", "bat_1", "bat_2", "field_0", "field_1", "catch_0")]
+    C.ck("v20 · 경기장 치비 9종 로드(144×144 · 훈련장 없이도)",
+         len(nine) == 9 and all(s["ok"] and s["w"] == 144 and s["h"] == 144 for s in nine),
+         json.dumps([s for s in nine if not (s["ok"] and s["w"] == 144)], ensure_ascii=False))
+    fld = await page.evaluate("() => __G.v20.field")
+    C.ck("v20 · 경기장에 치비 그려짐(야수7+투수+타자+포수)", fld["drawn"] >= 10, f'drawn={fld["drawn"]}')
+    C.ck("v20 · 두 팀 유니폼 팀 컬러 캐시(내 팀 금테 · 상대 은테)",
+         fld["mine"] and fld["away"] and fld["tex"] >= 2 and fld["mine"]["uniform"] != fld["away"]["uniform"],
+         json.dumps({k: fld[k] for k in ("tex", "mine", "away")}, ensure_ascii=False))
+    tint = await page.evaluate("() => ({ mine: __G.v20.texInfo('bat_0', __G.state.my), away: __G.v20.texInfo('bat_0', __G.state.away), tex: __G.v20.texIds.length })")
+    C.ck("v20 · 파란 유니폼 → 팀 컬러(내 팀 파란 픽셀 0 · 144×144)",
+         tint["mine"] and tint["mine"]["blue"] == 0 and tint["mine"]["w"] == 144 and tint["away"] and tint["away"]["uniform"] != tint["mine"]["uniform"],
+         json.dumps(tint, ensure_ascii=False))
+    poses = await page.evaluate("""() => {
+      const A = __G.anim, S = __G.state, out = {};
+      const keep = { pit: A.pit, sw: A.swing, bases: S.bases.slice(), stage: S.stage };
+      S.stage = 'idle';
+      const snap = () => { __G.v20.renderNow(); const L = __G.v20.field.last;
+        return { pit: L.pit && L.pit.fr, bat: L.bat && L.bat.fr, cat: L.cat && L.cat.fr, run: L.run && L.run.fr,
+          drawn: __G.v20.field.drawn, h: L.pit ? L.pit.h : 0 }; };
+      A.pit = { a: 'set', b: 'set', k: 0, rot: 0, x: 0, y: 0 }; A.swing = -1; out.set = snap();
+      A.pit = { a: 'set', b: 'windup', k: 1, rot: 0, x: 0, y: 0 }; out.wind = snap();
+      A.pit = { a: 'windup', b: 'release', k: 1, rot: 0, x: 9, y: 0 }; out.rel = snap();
+      A.pit = { a: 'set', b: 'set', k: 0, rot: 0, x: 0, y: 0 };
+      A.swing = .2; out.sw = snap();
+      A.swing = .85; out.after = snap();
+      A.swing = -1;
+      S.bases = ['일', '이', '삼']; out.run = snap();
+      S.bases = keep.bases; S.stage = keep.stage; A.pit = keep.pit; A.swing = keep.sw;
+      return out;
+    }""")
+    C.ck("v20 · 투수 포즈 연동 pitch_0→1→2",
+         poses["set"]["pit"] == "pitch_0" and poses["wind"]["pit"] == "pitch_1" and poses["rel"]["pit"] == "pitch_2",
+         json.dumps({k: poses[k]["pit"] for k in ("set", "wind", "rel")}))
+    C.ck("v20 · 타자 포즈 연동 bat_0→1→2",
+         poses["set"]["bat"] == "bat_0" and poses["sw"]["bat"] == "bat_1" and poses["after"]["bat"] == "bat_2",
+         json.dumps({k: poses[k]["bat"] for k in ("set", "sw", "after")}))
+    C.ck("v20 · 포수 catch_0 · 주자 field_0/1 2프레임",
+         poses["set"]["cat"] == "catch_0" and poses["run"]["run"] in ("field_0", "field_1") and poses["run"]["drawn"] >= 13,
+         json.dumps({k: poses["run"][k] for k in ("cat", "run", "drawn")}, ensure_ascii=False))
+    await page.evaluate("() => __G.sim(5)")
+    await page.wait_for_timeout(400)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_live_field.png"))
     tag = ""
     for _ in range(22):
         await page.evaluate("() => __G.sim(6)")
@@ -824,6 +870,9 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(1200)
     g = await page.evaluate(SCREEN_PROBE)
     C.ck("390×680 · 경기 넘침 0", not g["overflow"], json.dumps(g["overflow"], ensure_ascii=False))
+    gf = await page.evaluate("() => __G.v20.field")
+    C.ck("390×680 · 경기장 치비 그려짐(폰 높이 맞춤)", gf["drawn"] >= 10 and bool(gf["last"].get("pit"))
+         and 18 <= gf["last"]["pit"]["h"] <= 50, json.dumps({"drawn": gf["drawn"], "pit": gf["last"].get("pit")}, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_live.png"))
     await ctx.close()
     return C
@@ -893,7 +942,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=19"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=20"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)

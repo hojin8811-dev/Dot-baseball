@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v19b 고교야구</title>
+<title>꼬마베이스볼 · v20 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2153,7 +2153,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v19b</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v20</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -4958,6 +4958,7 @@ function render() {
   drawCrowdFx();
   drawFlags();
   drawCheer();
+  CHIBI_FIELD.drawn = 0;
   drawFielders();
   drawRunnersTokens();
   drawPitcher();
@@ -5190,13 +5191,22 @@ function drawFielders() {
     const breathe = Math.sin(st.clock * 1.9 + i) * .38;
     const hop = run > 0 ? Math.abs(Math.sin(st.clock * 11 + i)) * 2.4 * run : 0;
     if (!v) drawTrailDots(TRAILS[k], r, 'rgba(226,242,200,ALPHA)');
-    drawCleats(cx, gy, r, run * 1.5);
-    drawToken(cx, gy + breathe, r, key, faceOf(slotPlayer(k)), { dir, lift: hop, sq: run * .85 });
+    /* v20 — 본 캐릭터도 16비트 치비 스프라이트. 공 쪽으로 자연스럽게 좌우 반전 */
+    const ballP = VIEW.on ? VIEW.ball : (A.ball.on ? A.ball : null);
+    const hgt = chibiFieldH(gy);
+    const fr = run > .04 ? chibiRunFrame(i * 1.7) : ((((st.clock * 1.7 + i * .8) % 2) < 1) ? 'field_0' : 'field_1');
+    const face = ballP && ballP.x < cx ? -1 : 1;
+    const ok = drawFieldChibi(fr, key, cx, gy + breathe, { h: hgt, face, bob: hop, tag: 'fld' + i });
+    if (!ok) {
+      drawCleats(cx, gy, r, run * 1.5);
+      drawToken(cx, gy + breathe, r, key, faceOf(slotPlayer(k)), { dir, lift: hop, sq: run * .85 });
+    }
     if (cch > 0) {
       ctx.save();
       ctx.globalAlpha = cch;
       ctx.strokeStyle = 'rgba(255,250,220,.95)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(cx, gy - r * .92, r * 1.35 + (1 - cch) * 12, r * 1.10 + (1 - cch) * 9, 0, 0, 6.283); ctx.stroke();
+      const chh = chibiFieldH(gy) * .46;
+      ctx.beginPath(); ctx.ellipse(cx, gy - chh, chh * 1.25 + (1 - cch) * 12, chh * 1.02 + (1 - cch) * 9, 0, 0, 6.283); ctx.stroke();
       ctx.restore();
     }
   });
@@ -5213,49 +5223,54 @@ function drawPitcher() {
   const PS = VIEW.on && VIEW.pit ? VIEW.pit : A.pit;
   const cx = p.x + PS.x, gy = p.y + r * .92 + PS.y;
   const cy = gy - r * .92;
-  const PA = PPOSE[PS.a] || PPOSE.set, PB = PPOSE[PS.b] || PA;
-  const k = clamp(PS.k, 0, 1);
-  const arm = lerp(PA.arm, PB.arm, k), len = lerp(PA.len, PB.len, k);
-  const foot = lerp(PA.foot, PB.foot, k);
   const bob = Math.sin(st.clock * 1.7) * .45;
-
-  drawCleats(cx, gy, r, foot);
-  const ax = cx + Math.cos(arm) * r * .35, ay = cy + Math.sin(arm) * r * .35;
-  const hx = cx + Math.cos(arm) * r * len, hy = cy + Math.sin(arm) * r * len;
-  ctx.save();
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = T.kit; ctx.lineWidth = r * .30;
-  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(hx, hy); ctx.stroke();
-  ctx.strokeStyle = 'rgba(20,10,4,.30)'; ctx.lineWidth = r * .30;
-  ctx.beginPath(); ctx.moveTo(ax + r * .04, ay + r * .07); ctx.lineTo(hx + r * .04, hy + r * .07); ctx.stroke();
-  ctx.restore();
-
-  drawToken(cx, gy + bob * .3, r, key, faceOf(curPitcher()), { dir: 1.45, rot: PS.rot });
-
-  ctx.save();
-  ctx.beginPath(); ctx.arc(hx, hy, r * .21, 0, 6.283);
-  ctx.fillStyle = '#efc5a0'; ctx.fill();
-  ctx.strokeStyle = 'rgba(70,32,14,.55)'; ctx.lineWidth = .8; ctx.stroke();
+  /* v20 — 투수: 대기 pitch_0 → 와인드업 pitch_1 → 릴리즈 pitch_2 */
+  const hgt = chibiFieldH(gy) * 1.03;
+  const ok = drawFieldChibi(chibiPitFrame(PS), key, cx, gy + bob * .3, { h: hgt, face: 1, tag: 'pit' });
+  if (!ok) {
+    const PA = PPOSE[PS.a] || PPOSE.set, PB = PPOSE[PS.b] || PA;
+    const k = clamp(PS.k, 0, 1);
+    const arm = lerp(PA.arm, PB.arm, k), len = lerp(PA.len, PB.len, k);
+    const foot = lerp(PA.foot, PB.foot, k);
+    drawCleats(cx, gy, r, foot);
+    const ax = cx + Math.cos(arm) * r * .35, ay = cy + Math.sin(arm) * r * .35;
+    const hx = cx + Math.cos(arm) * r * len, hy = cy + Math.sin(arm) * r * len;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = T.kit; ctx.lineWidth = r * .30;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.strokeStyle = 'rgba(20,10,4,.30)'; ctx.lineWidth = r * .30;
+    ctx.beginPath(); ctx.moveTo(ax + r * .04, ay + r * .07); ctx.lineTo(hx + r * .04, hy + r * .07); ctx.stroke();
+    ctx.restore();
+    drawToken(cx, gy + bob * .3, r, key, faceOf(curPitcher()), { dir: 1.45, rot: PS.rot });
+  }
+  /* 던지기 전 손 안의 공 / 릴리즈 잔광 */
+  const hx = cx + hgt * .30, hy = gy + bob * .3 - hgt * .50;
   const ballHidden = VIEW.on ? (VIEW.ball == null) : !A.ball.on;
   if (ballHidden) {
-    ctx.beginPath(); ctx.arc(hx + r * .13, hy - r * .11, r * .18, 0, 6.283);
+    const br = Math.max(2.4, hgt * .075);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(hx, hy, br, 0, 6.283);
     ctx.fillStyle = '#fffdf4'; ctx.fill();
     ctx.strokeStyle = 'rgba(170,50,40,.85)'; ctx.lineWidth = .8; ctx.stroke();
     ctx.strokeStyle = 'rgba(170,50,40,.55)'; ctx.lineWidth = .6;
-    ctx.beginPath(); ctx.arc(hx + r * .13, hy - r * .11, r * .11, -.9, .5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(hx, hy, br * .62, -.9, .5); ctx.stroke();
+    ctx.restore();
   }
   if (!VIEW.on && st.stage === 'release' && A.pit.k > .3) {
+    ctx.save();
     ctx.globalAlpha = clamp((A.ball.on ? .7 : .4) * (1 - Math.abs(.6 - A.pit.k)), 0, .8);
     ctx.strokeStyle = 'rgba(255,244,206,.9)'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.arc(hx, hy, r * .42, 0, 6.283); ctx.stroke();
-    ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(hx, hy, Math.max(4, hgt * .20), 0, 6.283); ctx.stroke();
+    ctx.restore();
   }
-  ctx.restore();
 }
 function drawPitcherTag() {
   const p = tokenPos('pit');
   const bw = 40, bh = 5.4;
-  const bx = p.x - bw / 2, by = p.y - p.r - 15;
+  const feet = p.y + p.r * .92;
+  const bx = p.x - bw / 2;
+  const by = CHIBI.ready.pitch_0 ? feet - chibiFieldH(feet) * 1.03 - 7.5 : p.y - p.r - 15;
   const k = clamp(st.pit[fieldingKey()] ? st.pit[fieldingKey()].stam : 1, 0, 1);
   ctx.save();
   ctx.fillStyle = 'rgba(2,8,16,.62)';
@@ -5389,19 +5404,24 @@ function drawBatter() {
     dx = 3.4 * Math.sin(ph * Math.PI);
   }
   const ang = batAngle();
-  const pv = batPivot(dx, breathe);
   if (!VIEW.on && ['contact', 'flight', 'run', 'result'].includes(stageNow) &&
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
-  drawCleats(cx + dx, gy, r, 0);
-  drawBat(pv, ang);
-  drawToken(cx + dx, gy + breathe, r, key, faceOf(b), { dir: -1.12, sq });
-  ctx.save();
-  const hx = pv.x + Math.cos(ang) * r * .90, hy = pv.y + Math.sin(ang) * r * .90;
-  ctx.fillStyle = '#efc5a0';
-  ctx.beginPath(); ctx.arc(hx, hy, r * .15, 0, 6.283); ctx.fill();
-  ctx.strokeStyle = 'rgba(70,32,14,.55)'; ctx.lineWidth = .7; ctx.stroke();
-  ctx.restore();
-  drawBatArc(pv, ang);
+  /* v20 — 타자: 대기 bat_0 → 스윙 bat_1 → 타격 후 bat_2 */
+  const hgt = chibiFieldH(gy);
+  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: -1, tag: 'bat' });
+  if (!ok) {
+    const pv0 = batPivot(dx, breathe);
+    drawCleats(cx + dx, gy, r, 0);
+    drawBat(pv0, ang);
+    drawToken(cx + dx, gy + breathe, r, key, faceOf(b), { dir: -1.12, sq });
+    ctx.save();
+    const hx = pv0.x + Math.cos(ang) * r * .90, hy = pv0.y + Math.sin(ang) * r * .90;
+    ctx.fillStyle = '#efc5a0';
+    ctx.beginPath(); ctx.arc(hx, hy, r * .15, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,32,14,.55)'; ctx.lineWidth = .7; ctx.stroke();
+    ctx.restore();
+  }
+  drawBatArc({ x: cx + dx, y: gy + breathe - hgt * .52, r: hgt * .37 }, ang);
   if (!VIEW.on) drawNamePlate(cx + dx, gy + 2, b.name, key);
   if (!VIEW.on && sw >= 0 && sw < .30 && Math.random() < .5) {
     burst(cx + r * .8, gy, 1, 'rgba(212,180,140,.6)', 26, .35);
@@ -5409,12 +5429,20 @@ function drawBatter() {
 }
 function pitReleasePt() {
   const s = SLOTS.pit, r = tokenR('pit');
+  if (CHIBI.ready.pitch_2) {
+    const hgt = chibiFieldH(s.y * H) * 1.03;
+    return { x: s.x * W + hgt * .30, y: s.y * H - hgt * .50 };
+  }
   const cy = s.y * H - r * .92;
   const a = PPOSE.release.arm, L = r * PPOSE.release.len;
   return { x: s.x * W + Math.cos(a) * L, y: cy + Math.sin(a) * L };
 }
 function catMittPt() {
   const p = tokenPos('cat');
+  if (CHIBI.ready.catch_0) {
+    const hgt = chibiFieldH(SLOTS.cat.y * H) * .94;
+    return { x: SLOTS.cat.x * W - hgt * .17, y: SLOTS.cat.y * H - hgt * .33 };
+  }
   return { x: p.x - p.r * .70, y: p.y - p.r * .34 };
 }
 function drawCatcher() {
@@ -5427,27 +5455,23 @@ function drawCatcher() {
   let near = 0;
   if (bpt) near = clamp(1 - Math.hypot(bpt.x - mitt.x, bpt.y - mitt.y) / 44, 0, 1);
   const cap = VIEW.on ? VIEW.cat : (A.cat.catch || 0);
-
-  drawCleats(cx, gy, r, 0);
-  drawToken(cx, gy + bob * .3, r, key, faceOf(slotPlayer('cat')), { dir: -1.75 });
-
+  /* v20 — 포수는 catch_0 */
+  const hgt = chibiFieldH(gy) * .94;
+  const ok = drawFieldChibi('catch_0', key, cx, gy + bob * .3, { h: hgt, face: 1, tag: 'cat' });
+  if (!ok) {
+    drawCleats(cx, gy, r, 0);
+    drawToken(cx, gy + bob * .3, r, key, faceOf(slotPlayer('cat')), { dir: -1.75 });
+  }
+  /* 글러브 포구 링 — 스프라이트 글러브 위치에서 톡 */
+  const mr = hgt * .24 + near * hgt * .05 + cap * hgt * .12;
+  const ga = .30 + .42 * Math.max(near, cap);
   ctx.save();
-  const mr = r * .62 + near * r * .12 + cap * r * .30;
-  const ga = .34 + .42 * Math.max(near, cap);
   ctx.strokeStyle = 'rgba(240,205,130,' + ga + ')';
-  ctx.lineWidth = 1.1 + near * 1.2 + cap * 1.8;
+  ctx.lineWidth = 1.0 + near * 1.2 + cap * 1.8;
   ctx.beginPath(); ctx.ellipse(mitt.x, mitt.y, mr, mr * .86, 0, 0, 6.283); ctx.stroke();
   ctx.strokeStyle = 'rgba(255,246,220,' + (ga * .55) + ')';
   ctx.lineWidth = .8 + near * .8 + cap * 1.2;
   ctx.beginPath(); ctx.ellipse(mitt.x, mitt.y, mr * .84, mr * .72, 0, 0, 6.283); ctx.stroke();
-  ctx.beginPath(); ctx.arc(mitt.x, mitt.y, r * .36, 0, 6.283);
-  ctx.fillStyle = '#c9854d'; ctx.fill();
-  ctx.strokeStyle = 'rgba(80,38,12,.75)'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(mitt.x, mitt.y - r * .04, r * .17, r * .14, 0, 0, 6.283);
-  ctx.fillStyle = '#f6e6c8'; ctx.fill();
-  ctx.strokeStyle = 'rgba(120,64,26,.55)'; ctx.lineWidth = .8;
-  ctx.beginPath(); ctx.arc(mitt.x, mitt.y, r * .27, -.5, 2.2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(mitt.x, mitt.y, r * .27, 2.5, 3.5); ctx.stroke();
   ctx.restore();
 }
 function runnerXY(r) {
@@ -5458,9 +5482,32 @@ function runnerXY(r) {
   const a = r.pts[i0], b2 = r.pts[i0 + 1];
   return { x: lerp(a.x, b2.x, f), y: lerp(a.y, b2.y, f) };
 }
+/* v20 — 주자: field_0/field_1 2프레임 달리기 + 머리 위 베이스 다이아몬드 표시 */
+function drawRunnerMark(x, topY) {
+  ctx.save();
+  ctx.fillStyle = '#ffe2a0';
+  ctx.strokeStyle = 'rgba(58,38,10,.72)'; ctx.lineWidth = .8;
+  const r = 2.9;
+  ctx.beginPath();
+  ctx.moveTo(x, topY - r); ctx.lineTo(x + r, topY); ctx.lineTo(x, topY + r); ctx.lineTo(x - r, topY);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function drawRunnerToken(key, name, x, feet, o) {
+  const oo = o || {};
+  const hgt = chibiFieldH(feet) * .88;
+  /* 1·2·3루·진루 중 모두 2프레임 달리기(베이스 리드) */
+  const fr = chibiRunFrame((name || '').length * 1.3 + (oo.seed || 0) + (oo.moving ? 0 : .5));
+  const ok = drawFieldChibi(fr, key, x + 11, feet, { h: hgt, face: oo.face || 1, bob: oo.hop || 0, alpha: oo.alpha, tag: 'run' });
+  if (!ok) {
+    drawToken(x, feet - 2, tokenR('run'), key, faceOf(name), { dir: oo.dir == null ? -1.4 : oo.dir, lift: oo.hop || 0, sq: .5, alpha: oo.alpha });
+  } else if (oo.alpha == null || oo.alpha > .35) {
+    drawRunnerMark(x + 11, feet - hgt - 2.5);
+  }
+  return ok;
+}
 function drawRunnersTokens() {
   const key = VIEW.on ? (VIEW.team || battingKey()) : battingKey();
-  const rr = tokenR('run');
   /* 리플레이: 기록된 주자 좌표 */
   if (VIEW.on) {
     if (VIEW.bases) {
@@ -5472,11 +5519,11 @@ function drawRunnersTokens() {
         ctx.strokeStyle = 'rgba(255,226,150,.72)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.ellipse(b.x + off, b.y + 1, 13, 5, 0, 0, 6.283); ctx.stroke();
         ctx.restore();
-        drawToken(b.x + off, b.y - 1, rr, key, faceOf(nm), { dir: -1.4, lift: 0 });
+        drawRunnerToken(key, nm, b.x + off, b.y + 2, { face: -1, seed: i * 2 });
       });
     }
     (VIEW.rn || []).forEach(r => {
-      drawToken(r[0] + 11, r[1] - 1, rr, key, faceOf(r[3]), { dir: r[4], lift: Math.abs(Math.sin(r[1] * .1)) * 2, sq: .5, alpha: r[2] });
+      drawRunnerToken(key, r[3], r[0], r[1] + 2, { face: r[4] < 0 ? -1 : 1, moving: true, hop: Math.abs(Math.sin(r[1] * .1)) * 2, alpha: r[2] });
     });
     return;
   }
@@ -5490,18 +5537,16 @@ function drawRunnersTokens() {
     ctx.restore();
     const ph = (st.clock * .9 + i * .3) % 1;
     const hop = Math.abs(Math.sin(ph * Math.PI * 2)) * 1.4;
-    drawToken(b.x + off, b.y - 1, rr, key, faceOf(base), { dir: -1.4, lift: hop });
+    drawRunnerToken(key, base, b.x + off, b.y + 2, { face: -1, hop, seed: i * 2 });
   });
   A.runners.forEach(r => {
     if (r.t < 0) return;
     const pos = runnerXY(r);
-    drawTrailDots(r.trail, rr, 'rgba(226,242,200,ALPHA)');
-    const hop = Math.abs(Math.sin(r.run * Math.PI * 3.2)) * rr * .42;
+    drawTrailDots(r.trail, tokenR('run'), 'rgba(226,242,200,ALPHA)');
+    const hop = Math.abs(Math.sin(r.run * Math.PI * 3.2)) * 4.2;
     const fade = r.t > r.dur ? clamp(1 - (r.t - r.dur) / .35, 0, 1) : 1;
-    drawToken(pos.x + 11, pos.y - 1, rr, key, faceOf(r.name), {
-      dir: Math.atan2(r.pts[r.pts.length - 1].y - pos.y, r.pts[r.pts.length - 1].x - pos.x),
-      lift: hop, sq: .5, alpha: fade
-    });
+    const dir = Math.atan2(r.pts[r.pts.length - 1].y - pos.y, r.pts[r.pts.length - 1].x - pos.x);
+    drawRunnerToken(key, r.name, pos.x, pos.y + 2, { face: Math.cos(dir) < 0 ? -1 : 1, moving: true, hop, alpha: fade });
   });
 }
 function drawBall() {
@@ -6902,6 +6947,9 @@ function startGame(mine, rival) {
 }
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 function setupMatch(mine, rival, startAuto) {
+  /* v20 — 경기장 치비 스프라이트를 경기 진입 때 반드시 선로드(훈련장을 안 열었어도) */
+  chibiLoad();
+  fieldChibiReset();
   st.my = mine; st.home = mine; st.away = rival;
   st.inning = 1; st.half = 'top'; st.outs = 0; st.ball = 0; st.strike = 0;
   st.score = {}; st.line = {}; st.hits = {}; st.errors = {};
@@ -9857,6 +9905,151 @@ function trChibi(e, isCoach) {
     g.restore();
   }
 }
+/* ══════════════════════════════════════════════════════════════
+   v20 — 경기장(#fieldCanvas) 본 캐릭터 16비트 치비 스프라이트
+   v19b 훈련장의 11장(assets/chibi/*.webp)을 경기장에도 그대로 쓴다.
+   · 파란 유니폼·모자 픽셀만 팀 컬러(t.color/t.color2)로 오프스크린 1회 변환·캐시
+   · 투수 pitch_0→1→2 · 타자 bat_0→1→2 · 포수 catch_0 · 야수/주자 field_0/1
+   · 발밑 그림자 + 팀 컬러 링 + 내 팀 금테/상대 은테(피아식별) + 이름표
+   ══════════════════════════════════════════════════════════════ */
+const CHIBI_FIELD = { pal: {}, tex: {}, info: {}, seen: {}, drawn: 0, ready: false, last: {} };
+function fieldLum(hex) { const c = hex2rgb(hex); return (c.r * .299 + c.g * .587 + c.b * .114) / 255; }
+function fieldColorDist(a, b) {
+  const x = hex2rgb(a), y = hex2rgb(b);
+  return Math.sqrt((x.r - y.r) * (x.r - y.r) + (x.g - y.g) * (x.g - y.g) + (x.b - y.b) * (x.b - y.b));
+}
+/* 학교 대표색이 거의 흰색이면(서울고 등) 유니폼이 사라지므로 보조색/어두운 톤으로 */
+function fieldUniformHex(key) {
+  const t = teamOf(key);
+  let c = t.color || '#1b4fa0';
+  if (fieldLum(c) > .80) {
+    const c2 = t.color2 || '#f2f4f7';
+    c = fieldLum(c2) < .62 ? c2 : shade(c, -.52);
+  }
+  return c;
+}
+/* 팀 팔레트 — 두 팀 색이 비슷하면 상대(원정/수비) 쪽 명도를 밀어 피아식별을 지킨다 */
+function fieldPalette(key) {
+  if (CHIBI_FIELD.pal[key]) return CHIBI_FIELD.pal[key];
+  let base = fieldUniformHex(key);
+  const other = key === st.my ? (st.away === st.my ? st.home : st.away) : st.my;
+  if (other && other !== key && TEAMS[key] && TEAMS[other]) {
+    if (fieldColorDist(base, fieldUniformHex(other)) < 78) {
+      const mineL = fieldLum(fieldUniformHex(st.my));
+      base = key === st.my ? shade(base, .14) : shade(base, mineL > .42 ? -.30 : .34);
+    }
+  }
+  const d = hex2rgb(shade(base, -.44)), b = hex2rgb(base), l = hex2rgb(shade(base, .40));
+  const pal = { key, hex: base, dark: [d.r, d.g, d.b], base: [b.r, b.g, b.b], light: [l.r, l.g, l.b] };
+  CHIBI_FIELD.pal[key] = pal;
+  return pal;
+}
+/* 파란 유니폼/모자 픽셀을 팀 컬러 3톤으로 바꾼 오프스크린 캔버스(프레임·팀당 1회) */
+function chibiFieldTex(fr, key) {
+  const id = fr + '|' + key;
+  if (CHIBI_FIELD.tex[id]) return CHIBI_FIELD.tex[id];
+  const im = CHIBI.img[fr];
+  if (!im || !im.naturalWidth || !im.complete) return null;
+  const w = im.naturalWidth, h = im.naturalHeight;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(im, 0, 0);
+  const img = g.getImageData(0, 0, w, h), d = img.data;
+  const P = fieldPalette(key);
+  let blue = 0, total = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i + 3]; if (a < 8) continue;
+    total++;
+    const r = d[i], gg = d[i + 1], b = d[i + 2];
+    /* 파란 계열(유니폼·모자)만. 살색·흰 핀스트라이프·검은 외곽선·갈색 장비는 그대로 */
+    if (b > 45 && b - r > 20 && b - gg > 16) {
+      const L = r * .299 + gg * .587 + b * .114;
+      const t = clamp((L - 26) / 86, 0, 1);
+      const c0 = t < .5 ? P.dark : P.base, c1 = t < .5 ? P.base : P.light;
+      const k = t < .5 ? t * 2 : (t - .5) * 2;
+      d[i] = c0[0] + (c1[0] - c0[0]) * k;
+      d[i + 1] = c0[1] + (c1[1] - c0[1]) * k;
+      d[i + 2] = c0[2] + (c1[2] - c0[2]) * k;
+      if (d[i + 2] > 45 && d[i + 2] - d[i] > 20 && d[i + 2] - d[i + 1] > 16) blue++;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  CHIBI_FIELD.tex[id] = c;
+  CHIBI_FIELD.info[id] = { fr, key, w, h, blue, total, uniform: P.hex };
+  CHIBI_FIELD.ready = true;
+  return c;
+}
+/* 경기장 원근 — 가까울수록 크다(외야 27px ~ 홈 52px) */
+function chibiFieldH(gy, mul) {
+  const t = clamp((gy / H - .26) / .64, 0, 1);
+  return clamp(H * (.072 + .046 * t), 24, 60) * (mul == null ? 1 : mul);
+}
+/* 스프라이트 한 장 — 발밑 기준. 그림자·팀 컬러 링은 반전 밖에서 그린다. */
+function drawFieldChibi(fr, key, x, y, o) {
+  const oo = o || {};
+  if (!CHIBI.ready[fr]) return false;
+  const tex = chibiFieldTex(fr, key), bx = CHIBI.box[fr];
+  if (!tex || !bx) return false;
+  const hgt = oo.h || chibiFieldH(y);
+  const k = hgt / bx.h;
+  const face = oo.face === -1 ? -1 : 1;
+  const alpha = oo.alpha == null ? 1 : clamp(oo.alpha, 0, 1);
+  if (alpha <= .01) return true;
+  const bob = oo.bob || 0;
+  const halfW = bx.w * k * .5;
+  const mine = key === st.my;
+  CHIBI_FIELD.seen[fr] = 1;
+  CHIBI_FIELD.drawn++;
+  CHIBI_FIELD.last[oo.tag || fr] = { fr, key, h: Math.round(hgt), face };
+  /* 발밑 타원 그림자 + 팀 컬러 링(내 팀 금테 · 상대 은테) */
+  ctx.save();
+  ctx.globalAlpha = .27 * alpha;
+  ctx.fillStyle = '#07160c';
+  ctx.beginPath(); ctx.ellipse(x, y + .5, Math.max(3.2, halfW * .62), Math.max(1.5, hgt * .052), 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = .95 * alpha;
+  ctx.strokeStyle = mine ? 'rgba(255,214,110,.95)' : 'rgba(228,239,252,.92)';
+  ctx.lineWidth = Math.max(1.2, hgt * .030);
+  ctx.beginPath(); ctx.ellipse(x, y + .4, Math.max(4, halfW * .64), Math.max(2, hgt * .062), 0, 0, 6.283); ctx.stroke();
+  ctx.strokeStyle = hexA(fieldPalette(key).hex, .88);
+  ctx.lineWidth = Math.max(.9, hgt * .020);
+  ctx.beginPath(); ctx.ellipse(x, y + .4, Math.max(3.4, halfW * .53), Math.max(1.6, hgt * .052), 0, 0, 6.283); ctx.stroke();
+  /* 내 팀은 은은한 금빛 후광 */
+  if (mine) {
+    const gs = hgt * 1.30;
+    ctx.globalAlpha = .30 * alpha;
+    ctx.drawImage(mineGlow(), x - gs / 2, y - hgt * .52 - gs / 2, gs, gs);
+  }
+  ctx.restore();
+  /* 치비 스프라이트 — 좌우 반전은 이 안에서만 */
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y - bob);
+  ctx.scale(face * k, k);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(tex, -bx.cx, -bx.y1);
+  ctx.restore();
+  return true;
+}
+/* 경기 상태 → 포즈 */
+function chibiPitFrame(PS) {
+  const b = (PS && PS.b) || 'set';
+  if (b === 'windup') return PS.k > .10 ? 'pitch_1' : 'pitch_0';
+  if (b === 'release') return PS.k > .20 ? 'pitch_2' : 'pitch_1';
+  return 'pitch_0';
+}
+function chibiBatFrame(sw) {
+  if (sw < 0) return 'bat_0';
+  return sw < .52 ? 'bat_1' : 'bat_2';
+}
+function chibiRunFrame(seed) {
+  return (((st.clock * 8.6 + (seed || 0)) | 0) & 1) ? 'field_1' : 'field_0';
+}
+/* 새 경기·팀이 바뀌면 팔레트/캐시를 다시 만든다 */
+function fieldChibiReset() {
+  CHIBI_FIELD.pal = {}; CHIBI_FIELD.tex = {}; CHIBI_FIELD.info = {};
+  CHIBI_FIELD.seen = {}; CHIBI_FIELD.drawn = 0; CHIBI_FIELD.last = {};
+}
 /* 작은 야구공 — 투수는 포수 글러브로, 타자는 배트 끝에서 하늘로 */
 function trBallOf(e, ph) {
   const s = TRN.s, P = TRN.proj;
@@ -10489,6 +10682,38 @@ Object.assign(__G, {
     cards() { return { pRole: $('pRole').textContent, pTag: $('pTag').textContent, bGrade: $('bGrade').textContent, bTag: $('bTag').textContent }; },
     get eventPending() { return CLUB && CLUB.ev ? CLUB.ev.pending : null; },
     get log() { return { pros: (CLUB && CLUB.pros || []).length, ev: CLUB && CLUB.ev ? CLUB.ev : null, sen: CLUB ? CLUB.sen : null }; }
+  },
+  /* v20 — 경기장(#fieldCanvas) 본 캐릭터 치비 스프라이트 검수 훅 */
+  v20: {
+    get sprites() {
+      return CHIBI_FILES.map(k => ({ name: k, ok: !!CHIBI.ready[k], w: CHIBI.img[k] ? CHIBI.img[k].naturalWidth : 0,
+        h: CHIBI.img[k] ? CHIBI.img[k].naturalHeight : 0 }));
+    },
+    get field() {
+      const other = st.away === st.my ? st.home : st.away;
+      const a = TEAMS[st.my] ? fieldPalette(st.my) : null, b = TEAMS[other] ? fieldPalette(other) : null;
+      return {
+        ready: CHIBI_FIELD.ready, tex: Object.keys(CHIBI_FIELD.tex).length,
+        mine: a ? { key: st.my, uniform: a.hex, ring: 'gold' } : null,
+        away: b ? { key: other, uniform: b.hex, ring: 'silver' } : null,
+        sameColors: !!(a && b && a.hex === b.hex),
+        drawn: CHIBI_FIELD.drawn, seen: Object.keys(CHIBI_FIELD.seen).sort(),
+        last: JSON.parse(JSON.stringify(CHIBI_FIELD.last))
+      };
+    },
+    /* 캐시된 팀 컬러 텍스처의 파란 픽셀 잔존 수(0에 가까울수록 유니폼이 팀 색으로 바뀐 것) */
+    texInfo(fr, key) {
+      const k = key || st.my;
+      chibiFieldTex(fr, k);
+      const i = CHIBI_FIELD.info[fr + '|' + k];
+      return i ? Object.assign({}, i) : null;
+    },
+    get texIds() { return Object.keys(CHIBI_FIELD.tex); },
+    get poses() { return { pit: chibiPitFrame(A.pit), bat: chibiBatFrame(A.swing), cat: 'catch_0', fld: 'field_0' }; },
+    renderNow() { render(); return { drawn: CHIBI_FIELD.drawn, seen: Object.keys(CHIBI_FIELD.seen).sort() }; },
+    reset() { fieldChibiReset(); return true; },
+    /* 현재 경기장에서 실제로 그려진 프레임(스프라이트) 목록 */
+    get drawn() { return CHIBI_FIELD.drawn; }
   }
 });
 
