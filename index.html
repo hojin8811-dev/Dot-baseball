@@ -10061,16 +10061,15 @@ function openDetail(pid, pObj) {
   const awkTxt = (p.awaken | 0) >= 2 ? '각성 2단계 — 잠재가 만개했다'
     : (p.awaken | 0) === 1 ? '각성 1단계 — 잠재가 개화했다' : '아직 눈뜨지 않았다';
   const footActs = mine ? acts.join('')
-    : `<div class="mNote">${p.fid ? `지원금 <b>${money((p.fee || 0))}</b> · 특별 영입 탭에서 데려올 수 있습니다.`
-      : p.did ? `성장 기대 <b>${starStr(p)}</b> · 신입생 스카우트에서 지명하면 1학년으로 입학합니다.`
-      : `상대 요구 가치 <b>${money(tradeAsk(p))}</b> · 전학생 트레이드 탭에서 협상할 수 있습니다.`}</div>`;
+    : `<div class="mNote">${p.did ? `중학교 유망주 · 성장 기대 <b>${starStr(p)}</b> — <b>신입생 스카우트</b>에서 지명하면 1학년으로 입학합니다.`
+      : `다른 학교 선수 · 성장 기대 <b>${starStr(p)}</b> — 영입 없이 <b>전국대회</b>에서 만납니다.`}</div>`;   /* v28 — 몸값·이적 표기 제거 */
   openModal(p.name, subTxt, `
     <div class="pdTop">
       <img class="pdPort" src="${port}" loading="lazy" decoding="async" alt="">
       <div class="i">
         <div class="nm">${p.name}${mine ? `<span class="tag ${tg[1]}">${tg[0]}</span>` : ''}</div>
         <div class="mt">${gradeTxt(p)} · #${p.num} · ${isP ? p.role : p.pos} · ${p.bt}</div>
-        <div class="mt">지원금 <b>${money(p.sal)}</b> · ${mine ? '야구부' : (p.grade || 1) + '학년'} · 성장 기대 <b>${starStr(p)}</b></div>
+        <div class="mt">${mine ? '야구부' : (p.grade || 1) + '학년'} · 성장 기대 <b>${starStr(p)}</b> · 개성 <b>${traitShort(p) || '—'}</b></div>
       </div>
     </div>
     <div class="pdOv"><span><i>현재 능력</i><b>${p.ovr}</b>${gradeHtml(p.ovr, 'lg')}</span><span><i>성장 기질</i><b class="pdGt">${gt.n}</b></span></div>
