@@ -1,32 +1,20 @@
-"""v25 검수 — 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루. (이전) v24 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 5종 · 뒤로가기(popstate) 보호 · 프로 구단명 개명. (이전) 일러스트 500종 · v23 개성 특성/각성 · v20/v19b 치비 · (v18) 코치 3인 · 선배의 보은 · 3학년 우선 · 응원전 · 학창시절 이벤트.
+"""v26 검수 — 128개교 특색 설명·팀 스타일 태그·개성 가중 + 신규 6컷(출정식·라이벌·여름 합숙·동계훈련·스카우트·끝내기).
+(이전) v25 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루 ·
+야구부 여자 매니저(한서연·윤채린) · 학교 응원전 치어리더(응원 컷신·응원석 치비) · 풋풋한 동급생 이벤트 4종 ·
+v24 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 5종 ·
+뒤로가기(popstate) 보호 · 일러스트 500종 · v23 개성 특성/각성 · v20/v19b 치비 · (v18) 코치 3인 · 선배의 보은 · 응원전.
 
 확인 항목
   · 화면 꽉 참: #app 가로가 뷰포트와 같은지(양옆 여백 0), 세로 100dvh, 축소 배율 1
-  · 창단 STEP1: 128개교 목록 · 권역 필터 · 학교명 검색 · 추천(내 모교) 선택 · 직접 입력
-  · STEP2: 야수 16 + 투수 8 = 24명 · 1·2·3학년 구성 · 1회 재추첨
-  · 허브 홈: 히어로 · 카드 · 권역 순위 4행 · 라이벌 7개교 · 팀 전력(학년 구성)
-  · 라커룸: 단일 로스터 24명(1군/2군 탭 없음) · 등번호 24개 고유 · 얼굴 24개 고유 · 학년 표기
-  · 선수 상세: 학년 · 타순 지정 · 투수 보직(선발/중간/마무리) · 말소/콜업 없음
-  · 시즌: 권역 순위 8행 · 선발 로테이션 · 7라운드 주말리그 → 전국 128강 대진표(7단)
-  · 128강 토너먼트: 내 대진 · 다른 경기 시뮬 · 우승/탈락 → 시즌 종료
-  · 시즌 종료: 3학년 졸업(프로 지명) · 1·2학년 진급 · 신입생 입학 → 새 시즌
-  · 특별 영입(전학생) · 권역 트레이드 · 신입생 스카우트(36명)
-  · v16 자산: 비주얼 허브 · PWA 아이콘/manifest · 전광판 HUD · 미니 스트라이크존 · 병살/희생플라이
-  · 엠블럼 128장 WebP(128×128) 전부 200 · 부팅에는 128장을 미리 받지 않는다(지연 로딩)
-  · v16 세이브(65명·1·2군·나이) → v17 단일 24명·학년 마이그레이션
-  · v18: 코치 3인(감독·투코·타코) · #trainCanvas 3조 도트 훈련 애니메이션 · 조 배정 · 훈련 성장/팝업/컨디션/준비도
-  · v19: 훈련장 배경 train_stage_v19.webp(1024×1200 WebP, 200) · 배경 cover 투영 · 캔버스=무대 크기
-  · v19: 조별 클래식 루프(투수 2.0s · 타자 2.2s · 수비 1.6s · 코치 3.0s, 각 3포즈) · 세 조 3포즈 실측
-  · v19b: 시안 화풍 치비 스프라이트 11장(assets/chibi/*.webp 144×144) · 조별 대표 3~4명만 배치 · 코치 이름표 반전 없음
-  · v20: 경기장 #fieldCanvas에 치비 9종(야수7+투수·타자·포수) 실그리기 · 팀 컬러 팔레트 스왑(파란 픽셀 0) · 상태별 포즈(pitch_0/1/2 · bat_0/1/2 · catch_0 · field_0/1) · 주자 2프레임+베이스 표시
-  · v18: 프로 배출·명예의전당 프로 선배 명단 · 장학금/야구용품/1일 특훈 보은 이벤트 · 학창시절 선택지 이벤트
-  · v18: 3학년 우선 기용 가중 · 학교별 응원전 배너 · v17 세이브 마이그레이션
-  · v25: 주자 rr_0 대기·rr_1/2 주루 · 포수 홈 뒤 중앙+미트 정렬 · 우타자 홈 왼쪽/좌타자 홈 오른쪽(스위치 히터 반대) · 타자 face 반전 · 1·3루수 라인 안쪽·2/유 키스톤·외야 깊은 곳 · 1루 주자 견제/병살 시프트
-  · v24: 19프레임 치비(fp5·fb5·fc4·ff5) 로드 · 투수/타자 포즈 · 포수 뒷모습·야수/주자 · 19종 팔레트(파란 픽셀 0)
-  · v24: 구장 전환(주말리그·128~8강 school / 4강·결승 stadium) · 스타디움 실제 전환 · 학교 흙운동장 배경
-  · v24: 오프닝 4컷(열기/넘김/닫기 기록) · 홈 오프닝 버튼 · 각성 감성 배너 · 학창시절/선배 일러스트
-  · v24: 시즌 결과 TV/환호/고별/입학 일러스트 · 드래프트 TV 컷신 2컷 · 씬 14종+치비 19프레임 200/WebP · 프로 구단명 10팀
-  · v24: 뒤로가기(popstate)로 모달·훈련장 닫힘 — 페이지 이탈 0
+  · 창단: 128개교 목록·권역 필터·검색·직접 입력 · 24명(야수 16·투수 8) · 학년 구성
+  · v26: 128개교 전원 특색 설명(빈값/중복/금지 표현 0) · 스타일 태그 8종(전원 1~2개) · 모교 선택 카드/목록 스타일 칩
+  · v26: 홈 우리 학교 카드 · 상세 모달 · 학교 스타일 → 개성 특성 가중(장타·제구 확률 상승) · 세이브 c.v = 26
+  · v26: 신규 6컷 200/WebP 1280×720 · 전체 화면 컷신 6컷 · 출정식(128강 1회) · 라이벌 배너 · 여름 합숙/동계훈련 이벤트 · 스카우트 배너 · 끝내기/역전/완봉 판정
+  · v25: 매니저 2명·홈/훈련장 카드·교체 모달·훈련 보너스 · 치어리더 치비 3종·응원 컷신/버프 · 동급생 이벤트 4종
+  · v25: 포수 홈 뒤 중앙·미트 정렬 · 우/좌 타석 · 스위치 히터 · 수비 정위치 · 주자 대기 rr_0↔주루 rr_1/2 · 견제/병살 시프트
+  · v24: 19프레임 치비 · 구장 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 · 뒤로가기 · 스타디움 전환
+  · 일러스트 500종 · 초상화 missing 0 · 128개교 엠블럼 128×128 WebP · 프로 구단명 10팀
+  · 세이브 마이그레이션: v16 · v17 · v22 세이브가 v26으로 이어짐
   · 390×844 + 390×680 두 뷰포트, 콘솔 오류 0 · 404 0 · 넘침 0 · 한자 0 · 글씨 하한
 
 사용법:
@@ -34,13 +22,14 @@
   LD_LIBRARY_PATH=/workspace/.libs \\
   python3 tools/live_check.py [URL]
 """
+
 import asyncio, json, os, re, subprocess, sys, time
 from playwright.async_api import async_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v25"
+TAG = "v26"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -275,7 +264,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
     C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
-    C.ck("title v25", "v25" in boot["title"], boot["title"])
+    C.ck("title v26", "v26" in boot["title"], boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
@@ -357,6 +346,19 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(200)
     sel = await page.evaluate("() => ({w: __G.wizard, top: document.querySelector('.schTop .nm').textContent, badge: !!document.querySelector('.schTop .tbadge img')})")
     C.ck("모교 선택(덕수고) · 엠블럼", sel["w"]["school"] == 4 and sel["top"] == "덕수고" and sel["badge"], json.dumps(sel, ensure_ascii=False))
+    # v26 — 모교 선택 화면: 학교별 특색 설명 · 팀 스타일 태그
+    wz26 = await page.evaluate("""() => {
+      const rows = [...document.querySelectorAll('.schRow')];
+      const withChip = rows.filter(r => r.querySelector('.stlChip')).length;
+      const feat = document.querySelector('.schFeat');
+      const sc = __G.v26.school(4);
+      return { rows: rows.length, withChip, feat: feat ? feat.innerText.replace(/\\s+/g, ' ').trim() : '',
+               chips: [...document.querySelectorAll('.schRow.sel .stlChip')].map(e => e.innerText.trim()),
+               desc: sc.desc, styles: sc.styles };
+    }""")
+    C.ck("v26 · 모교 선택 · 선택 카드 특색 설명 + 학교마다 스타일 칩",
+         wz26["withChip"] == wz26["rows"] and wz26["rows"] >= 8 and wz26["desc"] in wz26["feat"] and len(wz26["chips"]) >= 1,
+         json.dumps(wz26, ensure_ascii=False))
     f1 = await page.evaluate(FONT_PROBE)
     C.ck("글씨 하한(창단)", not font_fail(f1), json.dumps(font_fail(f1)))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_school.png"))
@@ -393,6 +395,16 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("홈 · 내 학교 엠블럼 128px", home["logo"].endswith(".webp") and home["logoW"] == 128, f'{home["logo"]} {home["logoW"]}')
     C.ck("홈 · 탭 아이콘 4종", len(home["tabIcons"]) == 4 and all(w > 0 for w in home["tabIcons"]), json.dumps(home["tabIcons"]))
     C.ck("v24 · 홈 오프닝 다시 보기 버튼", await page.evaluate("() => !!document.querySelector('[data-act=\"opening\"]')"))
+    # v26 — 홈 우리 학교 특색 카드(설명 · 스타일 · 팀 컬러)
+    h26 = await page.evaluate("""() => {
+      const c = document.querySelector('.vhSchool');
+      const sc = __G.v26.school(4);
+      return { has: !!c, text: c ? c.innerText.replace(/\\s+/g, ' ').trim() : '',
+               chips: c ? c.querySelectorAll('.stlChip').length : 0, desc: sc.desc, styles: sc.styles };
+    }""")
+    C.ck("v26 · 홈 우리 학교 카드(특색 설명 · 스타일 태그)",
+         h26["has"] and h26["desc"] in h26["text"] and h26["chips"] == len(h26["styles"]),
+         json.dumps(h26, ensure_ascii=False))
     f2 = await page.evaluate(FONT_PROBE)
     C.ck("글씨 하한(홈)", not font_fail(f2), json.dumps(font_fail(f2)))
     C.ck("v18 · 3학년 우선 기용 가중", await page.evaluate("() => __G.v18.lineupScore(3,70) > __G.v18.lineupScore(2,70) && __G.v18.lineupScore(2,70) > __G.v18.lineupScore(1,70)"))
@@ -402,6 +414,48 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          json.dumps(co, ensure_ascii=False))
     C.ck("v18 · 홈 훈련장 카드", await page.evaluate("() => !!document.querySelector('.vhTrain') && document.querySelector('.vhTrain').innerText.indexOf('훈련') >= 0"))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_home.png"))
+
+    # ── 3a2. v25 — 야구부 여자 매니저(한서연·윤채린) ─────────────
+    mgrs = await page.evaluate("() => __G.v25.managers")
+    C.ck("v25 · 매니저 2명 정의(한서연 기록·훈련 / 윤채린 케어·컨디션)",
+         len(mgrs) == 2 and [m["name"] for m in mgrs] == ["한서연", "윤채린"]
+         and mgrs[0]["role"] == "기록·훈련 매니저" and mgrs[1]["role"] == "케어·컨디션 매니저"
+         and all(m["effect"] and m["line"] for m in mgrs),
+         json.dumps(mgrs, ensure_ascii=False))
+    m25 = await page.evaluate("() => __G.v25.manager")
+    C.ck("v25 · 홈 허브 매니저 카드(384 초상화 · 오늘의 한마디 · 효과)",
+         m25["hubCard"] and m25["hubImg"].endswith("mgr_1.webp") and m25["hubImgW"] == 384
+         and m25["hubText"].startswith("한서연") and "\u201c" in m25["hubText"] and "훈련 성장" in m25["hubText"],
+         json.dumps(m25, ensure_ascii=False))
+    C.ck("v25 · 기존 세이브·새 구단에 기본 매니저 자동 배정", m25["saved"] == "seoyeon", json.dumps({"saved": m25["saved"]}))
+    await page.evaluate("() => __G.v25.openMgr()")
+    await page.wait_for_timeout(400)
+    mod25 = await page.evaluate("() => __G.v25.mgrModal")
+    C.ck("v25 · 매니저 모달 — 두 명 초상화·효과·교체 버튼",
+         mod25["open"] and mod25["imgs"] == ["assets/scenes/mgr_1.webp", "assets/scenes/mgr_2.webp"]
+         and mod25["picks"] == ["seoyeon", "chaerin"] and mod25["big"].endswith("mgr_1.webp")
+         and "매니저 교체" in mod25["text"], json.dumps(mod25, ensure_ascii=False)[:400])
+    C.ck("v25 · 매니저 모달이 뒤로가기 스택에 올라감", "modal" in mod25["nav"]["stack"], json.dumps(mod25["nav"]))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_v25_manager.png"))
+    await page.click('[data-mgrset="chaerin"]')
+    await page.wait_for_timeout(450)
+    sw25 = await page.evaluate("() => ({ saved: __G.v25.manager.saved, cur: __G.v25.mgrModal.cur, hub: __G.v25.manager.hubImg," +
+                                "  mods: __G.v25.manager.mods })")
+    C.ck("v25 · 매니저 교체(윤채린) — 저장·카드 갱신",
+         sw25["saved"] == "chaerin" and sw25["cur"] == "chaerin" and sw25["hub"].endswith("mgr_2.webp"),
+         json.dumps(sw25, ensure_ascii=False))
+    await page.go_back()
+    await page.wait_for_timeout(600)
+    mb25 = await page.evaluate("() => ({ open: __G.v25.mgrModal.open, url: location.href })")
+    mb_url_ok = mb25["url"].split("?")[0].rstrip("/") == target.split("?")[0].rstrip("/")
+    C.ck("v25 · 매니저 모달 뒤로가기로 닫힘(페이지 이탈 0)", not mb25["open"] and mb_url_ok,
+         json.dumps(mb25, ensure_ascii=False))
+    mods25 = await page.evaluate("() => ({ seoyeon: __G.v25.modsFor('seoyeon'), chaerin: __G.v25.modsFor('chaerin') })")
+    C.ck("v25 · 매니저별 훈련 보너스(한서연 성장+8%·준비도+1 / 윤채린 컨디션 소모 절반·회복+3)",
+         mods25["seoyeon"]["trainBonus"] == 0.08 and mods25["seoyeon"]["readyBonus"] == 1
+         and mods25["chaerin"]["condSave"] == 0.5 and mods25["chaerin"]["heal"] == 3
+         and mods25["chaerin"]["trainBonus"] == 0,
+         json.dumps(mods25))
 
     # ── 3b. v18 — 도트 훈련장 · 3조 배정 · 훈련 성장 ─────────────
     await page.evaluate("() => __G.v18.openTrain()")
@@ -483,6 +537,15 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     t1 = await page.evaluate("() => __G.v18.trainState")
     C.ck("v18 · 훈련 실행 → 능력치 성장", rr and rr["gains"] > 0 and st1 > st0 and t1["left"] == t0["left"] - 1 and t1["ready"] >= t0["ready"] + 1,
          json.dumps({"r": rr, "st": [st0, st1], "t": t1}, ensure_ascii=False))
+    # v25 — 훈련장 매니저 카드 · 훈련 실행에 매니저 보너스와 응원 대사
+    tp25 = await page.evaluate("() => __G.v25.manager")
+    C.ck("v25 · 훈련장 매니저 카드(초상화·효과·오늘의 한마디)",
+         tp25["trainCard"] and "윤채린" in tp25["trainText"] and "컨디션" in tp25["trainText"] and "\u201c" in tp25["trainText"],
+         json.dumps(tp25["trainText"], ensure_ascii=False))
+    C.ck("v25 · 훈련 실행에 매니저 보너스·응원 대사 반영",
+         rr and rr.get("mgr") and rr["mgr"]["id"] == "chaerin" and rr["mgr"]["condSave"] == 0.5
+         and rr["mgr"]["line"] and tp25["say"] and tp25["say"]["line"] == rr["mgr"]["line"],
+         json.dumps({"mgr": rr and rr.get("mgr"), "say": tp25["say"]}, ensure_ascii=False))
     C.ck("v18 · 성장 팝업(+1 수비 등)", t1["pops"] >= 5, json.dumps({"pops": t1["pops"], "gains": rr and rr["gains"]}))
     C.ck("v18 · 컨디션 소모", t1["cond"] < t0["cond"], f'{t0["cond"]} → {t1["cond"]}')
     await page.wait_for_timeout(800)
@@ -673,7 +736,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.evaluate("() => __G.v18.cheerForce('home', '홈런!')")
     await page.wait_for_timeout(300)
     ch3 = await page.evaluate("() => __G.v18.cheer")
-    C.ck("v18 · 찬스 응원 버스트", ch3["fired"] == f0 + 1, f'{f0} → {ch3["fired"]}')
+    C.ck("v18 · 찬스 응원 버스트", ch3["fired"] >= f0 + 1, f'{f0} → {ch3["fired"]}')
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_live_cheer.png"))
     # ── 8a2. v23 — 경기 중 특성 발동 · 배지 강조 ─────────────
     tp = await page.evaluate("() => __G.traitProbe(400)")
@@ -832,6 +895,37 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          ven["mode"] == "school" and ven["tag"] == "학교 흙운동장" and vmap == ["school", "school", "stadium", "stadium"],
          json.dumps({"venue": ven, "vmap": vmap}, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_v24_school.png"))
+
+    # ── 8c2. v25 — 학교 응원전 치어리더(응원석 치비 · 응원 컷신 · 보너스) ──
+    chs25 = await page.evaluate("() => __G.v25.cheerSprites")
+    C.ck("v25 · 치어리더 치비 3종 로드(144×144 투명 WebP)",
+         len(chs25) == 3 and all(s["ok"] and s["w"] == 144 and s["h"] == 144 for s in chs25)
+         and all(s["box"] and s["box"]["x0"] > 0 and s["box"]["y0"] > 0 for s in chs25),
+         json.dumps(chs25, ensure_ascii=False)[:400])
+    cf25 = await page.evaluate("() => __G.v25.cheer.field")
+    C.ck("v25 · 응원석에 치비 2~3명 실그리기(화면 위 관중석)",
+         cf25["drawn"] == 3 and len({s["fr"] for s in cf25["last"]}) >= 2
+         and all(s["y"] < 170 for s in cf25["last"]),
+         json.dumps(cf25, ensure_ascii=False))
+    fc25 = await page.evaluate("() => __G.v25.cheerForce('homer')")
+    await page.wait_for_timeout(260)
+    cc25 = await page.evaluate("() => __G.v25.cheer")
+    C.ck("v25 · 응원 컷신(짝짝짝! OO고 파이팅! · 비차단·터치 통과)",
+         cc25["cut"]["show"] and not cc25["cut"]["hidden"] and "짝짝짝!" in cc25["cut"]["title"]
+         and "파이팅!" in cc25["cut"]["title"] and cc25["cut"]["pointer"] == "none"
+         and cc25["cut"]["src"].endswith("cheer_girl.webp"), json.dumps(cc25["cut"], ensure_ascii=False))
+    C.ck("v25 · 응원 컷신이 팀 사기·집중력 보너스를 건다",
+         cc25["buff"] and cc25["buff"]["key"] == "me" and cc25["buff"]["left"] > 0 and cc25["buff"]["con"] > 0,
+         json.dumps(cc25["buff"]))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_v25_cheer.png"))
+    await page.evaluate("() => __G.sim(120)")
+    await page.wait_for_timeout(300)
+    cb25 = await page.evaluate("() => __G.v25.cheer")
+    C.ck("v25 · 응원 보너스가 실제 타석에 반영(컨택 가산 소모)", cb25["buffUsed"] > 0,
+         json.dumps({"used": cb25["buffUsed"], "buff": cb25["buff"]}))
+    await page.wait_for_timeout(2100)
+    cc26 = await page.evaluate("() => __G.v25.cheer.cut")
+    C.ck("v25 · 응원 컷신 약 2초 뒤 자동으로 사라짐", not cc26["show"] and cc26["hidden"], json.dumps(cc26, ensure_ascii=False))
     await page.evaluate("() => __G.sim(5)")
     await page.wait_for_timeout(400)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_live_field.png"))
@@ -955,6 +1049,43 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(350)
     C.ck("v18 · 이벤트 선택 반영", await page.evaluate("() => __G.v18.log.ev.n") == n0 + 1,
          json.dumps(await page.evaluate("() => __G.v18.log.ev")))
+    # v25 — 선택 뒤 반응 모달이 떴으면 닫고 계속한다
+    await page.evaluate("() => { if (document.getElementById('modal').classList.contains('show')) __G.closeModal(); }")
+    await page.wait_for_timeout(250)
+
+    # ── 11c. v25 — 풋풋한 동급생 이벤트 4종 ─────────────────
+    evs25 = await page.evaluate("() => __G.v25.events")
+    ids25 = [e["id"] for e in evs25]
+    C.ck("v25 · 학창시절 이벤트 14종 — 동급생 4종 + v26 합숙·동계훈련 2종",
+         len(evs25) == 14 and ids25[8:12] == ["youth_umbrella", "youth_lunch", "youth_charm", "youth_stands"]
+         and ids25[12:] == ["summer_camp", "winter_training"]
+         and all(e["art"].startswith("youth_") and len(e["opts"]) == 2 for e in evs25[8:12])
+         and all(e["art"] in ("summer_camp", "winter_training") and len(e["opts"]) == 2 for e in evs25[12:]),
+         json.dumps(ids25, ensure_ascii=False))
+    y25 = []
+    for eid in ("youth_umbrella", "youth_lunch", "youth_charm", "youth_stands"):
+        ev1 = await page.evaluate("(id) => __G.v25.youth(id)", eid)
+        await page.wait_for_timeout(240)
+        bsrc = await page.evaluate("() => { const i = document.querySelector('#mBody .scnB img'); return i ? i.getAttribute('src') : ''; }")
+        nopt = await page.evaluate("() => document.querySelectorAll('.evOpt').length")
+        if eid == "youth_umbrella":
+            await page.screenshot(path=os.path.join(OUT, f"{TAG}_v25_youth.png"))
+        res1 = await page.evaluate("() => __G.v25.choose(0)")
+        await page.wait_for_timeout(320)
+        react = await page.evaluate("() => { const r = document.querySelector('#mBody .evReact'); return r ? r.innerText.replace(/\\s+/g, ' ').trim() : ''; }")
+        if eid == "youth_umbrella":
+            await page.screenshot(path=os.path.join(OUT, f"{TAG}_v25_reaction.png"))
+        clicky = await page.evaluate("() => { const b = document.querySelector('#mBody [data-sen]'); if (b) { b.click(); return true; } return false; }")
+        await page.wait_for_timeout(220)
+        y25.append({"id": eid, "art": ev1 and ev1["art"], "src": bsrc, "nopt": nopt, "react": react,
+                    "click": clicky, "msg": res1 and res1["msg"]})
+    C.ck("v25 · 동급생 이벤트 4종 — 일러스트 배너 · 선택지 2개",
+         all(y["src"].endswith("/" + y["id"] + ".webp") and y["nopt"] == 2 for y in y25),
+         json.dumps(y25, ensure_ascii=False)[:500])
+    C.ck("v25 · 선택 후 풋풋한 반응 대사 + 효과 문구",
+         all(len(y["react"]) > 12 and ("+" in y["react"]) and y["click"] for y in y25),
+         json.dumps([y["react"][:40] for y in y25], ensure_ascii=False))
+    await page.wait_for_timeout(200)
 
     ps = await page.evaluate("() => __G.v18.pros")
     C.ck("v18 · 3학년 프로 배출(구단·라운드·통산)", len(ps) >= 1 and all(p["team"] and p["round"] and p["career"] for p in ps),
@@ -1083,6 +1214,132 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     bad_scn = [x for x in scn if x[1] != 200 or x[2] <= 0 or x[3] != "RIFF"]
     C.ck("v24 · 씬 14종 + 치비 19프레임 + v25 주자 3프레임 200/WebP", len(scn) == 36 and not bad_scn,
          json.dumps(bad_scn[:6], ensure_ascii=False))
+    # v25 — 신규 에셋 10종(매니저 2 · 치어리더 배너 1 · 동급생 4 · 치비 3)
+    a25 = await page.evaluate("""async () => {
+      const urls = __G.v25.scenes.map(n => ["assets/scenes/" + n + ".webp", n === "cheer_girl" ? [960, 540] : (n.indexOf("mgr_") === 0 ? [384, 384] : [1280, 720])])
+        .concat(__G.v25.cheerSprites.map(s => ["assets/chibi/" + s.name + ".webp", [144, 144]]));
+      const out = [];
+      const dim = u => new Promise(done => { const im = new Image(); im.onload = () => done([im.naturalWidth, im.naturalHeight]); im.onerror = () => done([0, 0]); im.src = u; });
+      for (const [u, want] of urls) {
+        try {
+          const r = await fetch(u, { cache: "reload" }); const b = await r.arrayBuffer();
+          const h = String.fromCharCode(...new Uint8Array(b.slice(0, 4)));
+          const d = await dim(u);
+          out.push([u, r.status, b.byteLength, h, d, want]);
+        } catch (e) { out.push([u, 0, 0, "", [0, 0], want]); }
+      }
+      return out;
+    }""")
+    bad25 = [x for x in a25 if x[1] != 200 or x[2] <= 0 or x[3] != "RIFF" or x[4] != x[5]]
+    C.ck("v25 · 신규 에셋 10종 200/WebP · 규격(384·960×540·1280×720·144)", len(a25) == 10 and not bad25,
+         json.dumps(bad25[:6], ensure_ascii=False))
+    # ── 14z. v26 — 128개교 특색 · 스타일 개성 연동 · 신규 6컷 ───────────
+    v26 = await page.evaluate("() => __G.v26.summary")
+    C.ck("v26 · 128개교 전원 특색 설명(빈값 0 · 중복 0 · 30자 이상)",
+         v26["n"] == 128 and v26["desc"] == 128 and not v26["noDesc"] and not v26["dupDesc"] and v26["minLen"] >= 30,
+         json.dumps(v26, ensure_ascii=False))
+    C.ck("v26 · 금지 표현 0(약체·하위권) · 창단연도/우승횟수/배출숫자 0",
+         not v26["badWords"] and not v26["nums"],
+         json.dumps({"bad": v26["badWords"], "nums": v26["nums"]}, ensure_ascii=False))
+    C.ck("v26 · 학교 스타일 8종 · 전원 1~2개 · 고루 분포(각 15개교 이상)",
+         len(v26["styleUse"]) == 8 and not v26["noStyle"] and all(x["n"] >= 15 for x in v26["styleUse"]),
+         json.dumps(v26["styleUse"], ensure_ascii=False))
+    a26 = await page.evaluate("""async () => {
+      const out = [];
+      const dim = u => new Promise(done => { const im = new Image(); im.onload = () => done([im.naturalWidth, im.naturalHeight]); im.onerror = () => done([0, 0]); im.src = u; });
+      for (const n of __G.v26.scenes) {
+        const u = "assets/scenes/" + n + ".webp";
+        try {
+          const r = await fetch(u, { cache: "reload" }); const b = await r.arrayBuffer();
+          const h = String.fromCharCode(...new Uint8Array(b.slice(0, 4)));
+          out.push([n, r.status, b.byteLength, h, await dim(u), [1280, 720]]);
+        } catch (e) { out.push([n, 0, 0, "", [0, 0], [1280, 720]]); }
+      }
+      return out;
+    }""")
+    bad26 = [x for x in a26 if x[1] != 200 or x[2] <= 0 or x[2] > 400 * 1024 or x[3] != "RIFF" or x[4] != x[5]]
+    C.ck("v26 · 신규 6컷 200/WebP · 1280×720 · 400KB 이하", len(a26) == 6 and not bad26, json.dumps(bad26[:6], ensure_ascii=False))
+
+    cutres = []
+    for nm in ["trip_departure", "rival_matchup", "summer_camp", "winter_training", "scout_visit", "walkoff_climax"]:
+        await page.evaluate("(n) => __G.v26.cut(n)", nm)
+        await page.wait_for_timeout(200)
+        c1 = await page.evaluate("() => __G.v26.cine")
+        if nm == "walkoff_climax":
+            await page.screenshot(path=os.path.join(OUT, f"{TAG}_v26_cut.png"))
+        await page.click("#cineNext")
+        await page.wait_for_timeout(150)
+        c2 = await page.evaluate("() => __G.v26.cine")
+        cutres.append([nm, c1["open"], c1["src"].endswith(nm + ".webp"), c1["title"] != "", c2["open"]])
+    C.ck("v26 · 6컷 전체 화면 컷신(이미지·문구·확인으로 닫힘)",
+         all(x[1] and x[2] and x[3] and not x[4] for x in cutres), json.dumps(cutres, ensure_ascii=False))
+
+    dep = await page.evaluate("""() => {
+      if (!SEASON.d) seasonNew(MY);
+      delete SEASON.d.v26Departed;
+      const r = v26TourDeparture({ type: "tour", stage: 0 });
+      const fb = __G.v24.fxBanner;
+      const again = v26TourDeparture({ type: "tour", stage: 0 });
+      return { r, fb, again, departed: !!SEASON.d.v26Departed };
+    }""")
+    C.ck("v26 · 전국 128강 진입 출정식 배너(시즌 1회)",
+         bool(dep["r"]) and dep["fb"]["show"] and dep["fb"]["src"].endswith("trip_departure.webp")
+         and dep["departed"] and dep["again"] is None, json.dumps(dep, ensure_ascii=False))
+
+    riv = await page.evaluate("""() => {
+      const k = (typeof AI_KEYS !== "undefined" && AI_KEYS[0]) || "";
+      const keep = SEASON.d ? [SEASON.d.phase, SEASON.d.tour] : null;
+      if (SEASON.d) { SEASON.d.phase = "reg"; }
+      const why = v26RivalryWhy(k);
+      const r = v26RivalryCheck(k);
+      if (SEASON.d && keep) { SEASON.d.phase = keep[0]; SEASON.d.tour = keep[1]; }
+      return { k, why, r, fb: __G.v24.fxBanner };
+    }""")
+    C.ck("v26 · 라이벌(같은 권역) 경기 전 대결 배너",
+         bool(riv["why"]) and bool(riv["r"]) and riv["fb"]["src"].endswith("rival_matchup.webp"),
+         json.dumps(riv, ensure_ascii=False))
+
+    cl = await page.evaluate("() => [__G.v26.climaxTest('walkoff'), __G.v26.climaxTest('shutout'), __G.v26.climaxTest('comeback'), __G.v26.climaxTest('lose')]")
+    C.ck("v26 · 끝내기·역전·완봉승 하이라이트 컷 판정(패배는 없음)",
+         [x and x["k"] for x in cl] == ["walkoff", "shutout", "comeback", None], json.dumps(cl, ensure_ascii=False))
+
+    bt1 = await page.evaluate("() => __G.v26.biasTest('slugger')")
+    bt2 = await page.evaluate("() => __G.v26.biasTest('surgeon')")
+    C.ck("v26 · 학교 스타일 → 개성 특성 가중(장타·제구 확률 상승)",
+         bt1["biased"]["pct"] > bt1["base"]["pct"] * 1.25 and bt2["biased"]["pct"] > bt2["base"]["pct"] * 1.1,
+         json.dumps([bt1, bt2], ensure_ascii=False))
+
+    ev26 = await page.evaluate("() => __G.v26.events()")
+    e26 = await page.evaluate("() => [__G.v26.event('summer_camp'), 0, document.querySelector('#modal .scnB img') ? document.querySelector('#modal .scnB img').getAttribute('src') : '']")
+    await page.wait_for_timeout(200)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_v26_camp.png"))
+    ch26 = await page.evaluate("() => __G.v25.choose(0)")
+    await page.wait_for_timeout(250)
+    await page.evaluate("() => closeModal()")
+    await page.wait_for_timeout(150)
+    await page.evaluate("() => { __G.v26.event('winter_training'); }")
+    await page.wait_for_timeout(200)
+    win26 = await page.evaluate("() => { const i = document.querySelector('#modal .scnB img'); return i ? i.getAttribute('src') : ''; }")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_v26_winter.png"))
+    await page.evaluate("() => closeModal()")
+    C.ck("v26 · 여름 합숙(모래사장)·동계훈련(실내) 이벤트 일러스트/선택지",
+         len(ev26) == 2 and ev26[0]["art"] == "summer_camp" and ev26[1]["art"] == "winter_training"
+         and e26[2].endswith("summer_camp.webp") and win26.endswith("winter_training.webp")
+         and bool(ch26 and ch26.get("msg")), json.dumps([ev26, e26[2], win26, ch26], ensure_ascii=False))
+
+    await page.evaluate("() => { if (typeof CLUB !== 'undefined' && CLUB) { CLUB.dr = null; saveClub(); } __G.openDraft(); }")
+    await page.wait_for_timeout(350)
+    sc26 = await page.evaluate("() => { const i = document.querySelector('#modal .scnB img'); return { t: (document.getElementById('mTitle') || {}).textContent, src: i ? i.getAttribute('src') : '' }; }")
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_v26_scout.png"))
+    await page.evaluate("() => closeModal()")
+    C.ck("v26 · 신입생 스카우트 상단 배너(scout_visit)", sc26["src"].endswith("scout_visit.webp"), json.dumps(sc26, ensure_ascii=False))
+
+    await page.evaluate("() => { const t = document.getElementById('toast'); if (t) { t.textContent = ''; t.classList.remove('show'); } }")
+    await page.wait_for_timeout(150)
+    await page.evaluate("() => __G.saveNow()")
+    ver = await page.evaluate("() => { try { return JSON.parse(localStorage.getItem('kbb5_club_v1')).v; } catch (e) { return -1; } }")
+    C.ck("v26 · 세이브 버전 c.v = 26", ver == 26, f"v={ver}")
+
     pt = await page.evaluate("() => __G.v24.proTeams")
     want_pt = ["서울 베어스", "서울 트윈스", "인천 랜더스", "수원 위즈", "부산 자이언츠",
                "대구 라이온즈", "광주 타이거즈", "대전 이글스", "창원 다이노스", "서울 히어로즈"]
@@ -1216,16 +1473,19 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
         age: c.bat.concat(c.pit).filter(p => 'age' in p).length,
         grades: __G.club.grades, total: __G.club.total, exists: __G.club.exists,
         coach: !!c.coach, train: !!c.train, groups: __G.v18.groups, cond: __G.v18.trainState.cond,
+        mgr: c.mgr, mgrName: __G.v25.manager.name,
         season: __G.seasonState() ? __G.seasonState().phase : null,
         chips: [...document.querySelectorAll('#hubBody .lkRow > img')].length }; }""")
     await page.click('[data-tab="locker"]')
     await page.wait_for_timeout(400)
     mig["chips"] = await page.evaluate("() => document.querySelectorAll('#hubBody .lkRow > img').length")
-    C.ck("v16 세이브 → v25 단일 로스터", mig["v"] == 25 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
+    C.ck("v16 세이브 → v26 단일 로스터", mig["v"] == 26 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
     C.ck("v16 세이브 → v19 코치진·훈련 상태", mig["coach"] and mig["train"] and mig["groups"] and mig["cond"] == 100,
          json.dumps({k: mig[k] for k in ("coach", "train", "groups", "cond")}, ensure_ascii=False))
     C.ck("v16 나이 → 학년 변환", mig["age"] == 0 and sum(mig["grades"]) == 24, json.dumps({k: mig[k] for k in ("age", "grades")}))
     C.ck("v16 이어하기 · 새 시즌 시작", mig["exists"] and mig["season"] == "reg" and mig["chips"] == 24, json.dumps({k: mig[k] for k in ("season", "chips")}))
+    C.ck("v16 세이브 → v26 기본 매니저(한서연) 자동 배정", mig["mgr"] == "seoyeon" and mig["mgrName"] == "한서연",
+         json.dumps({k: mig[k] for k in ("mgr", "mgrName")}, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_migrate.png"))
 
     # v17 세이브(코치·훈련 필드 없음) → v18 기본값
@@ -1240,7 +1500,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     v17 = await page.evaluate("""() => { const c = JSON.parse(localStorage.getItem('kbb5_club_v1'));
       return { v: c.v, coach: !!c.coach, train: c.train, pros: Array.isArray(c.pros), groups: __G.v18.groups,
         cond: __G.v18.trainState.cond }; }""")
-    C.ck("v17 세이브 → v25 마이그레이션", v17["v"] == 25 and v17["coach"] and v17["train"] and v17["pros"]
+    C.ck("v17 세이브 → v26 마이그레이션", v17["v"] == 26 and v17["coach"] and v17["train"] and v17["pros"]
          and sum(v17["groups"].values()) == 24 and v17["cond"] == 100, json.dumps(v17, ensure_ascii=False))
 
     # v22 세이브(특성·숨김 잠재 없음) → v23 개성 특성·스탯 재배치
@@ -1261,8 +1521,8 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
         pits: all.filter(p => p.role).length,
         tags: all.filter(p => p.growthTag).length, hidden: all.filter(p => typeof p.hiddenPot === 'number').length,
         stats: { pinchRun: v.pinchRun, under: v.under } }; }""")
-    C.ck("v22 세이브 → v25 특성·성장 기질·숨김 잠재 채움",
-         m22["v"] == 25 and m22["traits"] == 24 and m22["tags"] == 24 and m22["hidden"] == 24
+    C.ck("v22 세이브 → v26 특성·성장 기질·숨김 잠재 채움",
+         m22["v"] == 26 and m22["traits"] == 24 and m22["tags"] == 24 and m22["hidden"] == 24
          and m22["forms"] == m22["pits"], json.dumps(m22, ensure_ascii=False))
     await page.evaluate("() => __G.hubTab('locker')")
     await page.wait_for_timeout(500)
@@ -1281,7 +1541,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=25"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=26"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)

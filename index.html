@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v25 고교야구</title>
+<title>꼬마베이스볼 · v26 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2216,6 +2216,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .ciStage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#000}
 .ciStage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 34%;
   transition:opacity .28s ease}
+/* v26 — 16:9 단일 컷(출정식·라이벌·합숙·동계·스카우트·끝내기)은 잘리지 않게 통째로 보여 준다 */
+#cine.cut .ciStage{flex:0 0 auto;aspect-ratio:16/9;margin:auto 0 92px;background:#04060a;overflow:visible;
+  box-shadow:0 0 0 1px rgba(217,180,94,.32),0 8px 26px rgba(0,0,0,.6)}
+#cine.cut .ciStage img{object-fit:contain;object-position:center center}
+#cine.cut .ciCap{top:100%;bottom:auto;padding:10px 18px 0}
+#cine.cut .ciCap h3{font-size:19px}
+#cine.cut .ciCap p{max-height:44px;overflow:hidden}
+#cine.cut .ciBar{margin-top:auto}
 .ciStage::after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(3,5,9,.55) 0%,transparent 24%,transparent 58%,rgba(3,5,9,.92) 100%)}
 .ciHead{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;gap:7px;padding:10px 12px}
@@ -2267,13 +2275,123 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .trBox{position:relative;overflow:hidden}
 .trBox .trArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.30;filter:saturate(.95)}
 .trBox>*:not(.trArt){position:relative;z-index:1}
+
+/* ══ v25 — 야구부 매니저 · 응원전 치어리더 · 풋풋한 동급생 이벤트 ══════════ */
+/* 홈 허브 매니저 카드 */
+.vhMgr{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;cursor:pointer;text-align:left;
+  border-radius:3px;border:1px solid #6b4f1c;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 32%),linear-gradient(180deg,#1b2534,#0b1420);
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.18),0 2px 0 rgba(0,0,0,.5)}
+.vhMgr:active{transform:translateY(1px)}
+.vhMgr img{flex:0 0 auto;width:52px;height:52px;object-fit:cover;object-position:center 24%;border-radius:3px;
+  box-shadow:0 0 0 1px #0a1119,0 0 0 2px rgba(217,180,94,.48)}
+.vhMgr .t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.vhMgr .t b{display:flex;align-items:baseline;gap:5px;font-size:11.5px;font-weight:900;color:#ffe9b4;min-width:0}
+.vhMgr .t b em{font-style:normal;font-size:8.5px;font-weight:800;color:#9fb8d4;white-space:nowrap}
+.vhMgr .t i{font-style:normal;font-size:9.5px;color:#cfd8e8;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.vhMgr .t .ef{font-size:8.5px;font-weight:800;color:#8fd6a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vhMgr .go2{flex:0 0 auto;padding:3px 7px;border-radius:2px;font-size:9px;font-weight:900;color:#241503;
+  background:linear-gradient(180deg,#ffe9a8,#d3a748);border:1px solid #4a3410;box-shadow:inset 0 1px 0 #fff8dd}
+/* 훈련장 매니저 줄 */
+.trMgr{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 5px;padding:4px 6px;cursor:pointer;text-align:left;
+  border-radius:2px;border:1px solid rgba(200,162,83,.55);background:linear-gradient(180deg,rgba(255,232,170,.10),rgba(8,14,22,.86))}
+.trMgr:active{transform:translateY(1px)}
+.trMgr img{flex:0 0 auto;width:30px;height:30px;object-fit:cover;object-position:center 24%;border-radius:2px;
+  box-shadow:0 0 0 1px rgba(217,180,94,.55)}
+.trMgr b{flex:0 0 auto;font-size:10.5px;font-weight:900;color:#ffe9b4}
+.trMgr i{flex:0 0 auto;font-style:normal;font-size:8px;font-weight:900;color:#ffd166;border:1px solid rgba(255,210,130,.4);border-radius:2px;padding:0 3px}
+.trMgr em{flex:0 0 auto;font-style:normal;font-size:8.5px;font-weight:800;color:#8fd6a0}
+.trMgr .say{flex:1 1 auto;min-width:0;font-size:9px;color:#cfd8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 매니저 모달 */
+.mgrBig{display:flex;gap:9px;align-items:center;padding:7px 8px;border-radius:3px;
+  border:1px solid rgba(200,162,83,.5);background:linear-gradient(180deg,rgba(255,232,170,.10),rgba(8,12,18,.86))}
+.mgrBig img{flex:0 0 auto;width:74px;height:74px;object-fit:cover;object-position:center 22%;border-radius:3px;
+  box-shadow:0 0 0 1px #0a1119,0 0 0 2px rgba(217,180,94,.5)}
+.mgrBig .w{min-width:0}
+.mgrBig b{display:block;font-size:14px;font-weight:900;color:#ffe9b4}
+.mgrBig em{display:block;font-style:normal;font-size:9px;font-weight:800;color:#9fb8d4;margin-top:1px}
+.mgrBig p{margin:4px 0 0;font-size:10px;line-height:1.55;color:#e2d6bc}
+.mgrToday{margin-top:6px;padding:5px 8px;border-left:2px solid #d9b45e;background:rgba(217,180,94,.09);
+  font-size:10.5px;line-height:1.55;color:#f0e5cc}
+.mgrToday b{display:block;font-size:8.5px;letter-spacing:.06em;color:#a89267;margin-bottom:1px}
+.mgrEff{margin-top:5px;font-size:10px;font-weight:900;color:#8fd6a0}
+.mgrPick{display:flex;align-items:center;gap:8px;width:100%;margin-top:5px;padding:6px 7px;cursor:pointer;text-align:left;
+  border-radius:3px;border:1px solid rgba(150,180,220,.22);background:linear-gradient(180deg,rgba(255,255,255,.05),transparent),#0d131c}
+.mgrPick:active{transform:translateY(1px)}
+.mgrPick.on{border-color:rgba(255,214,110,.72);background:linear-gradient(180deg,rgba(255,225,150,.14),rgba(12,18,26,.9))}
+.mgrPick img{flex:0 0 auto;width:54px;height:54px;object-fit:cover;object-position:center 22%;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.mgrPick .w{flex:1 1 auto;min-width:0}
+.mgrPick .w b{display:block;font-size:12px;font-weight:900;color:#f5ead2}
+.mgrPick .w b em{font-style:normal;font-size:8.5px;font-weight:800;color:#9fb8d4;margin-left:4px}
+.mgrPick .w i{display:block;font-style:normal;font-size:9px;font-weight:800;color:#8fd6a0;margin-top:1px}
+.mgrPick .w .ln{display:block;font-size:9px;color:#c3cfdd;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgrPick .st{flex:0 0 auto;font-size:8.5px;font-weight:900;color:#241503;padding:2px 5px;border-radius:2px;
+  background:linear-gradient(180deg,#ffe9a8,#d3a748);border:1px solid #4a3410}
+.mgrPick:not(.on) .st{color:#cfd8e8;background:#1a2434;border-color:rgba(150,180,220,.3)}
+/* 응원전 치어리더 컷신 (비차단 · 약 2초 · 터치 통과) */
+#cheerCut{position:absolute;left:8px;right:8px;top:6px;z-index:58;pointer-events:none;
+  display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:3px;
+  border:1px solid #c8a253;background:linear-gradient(90deg,rgba(10,16,26,.95),rgba(38,26,8,.93));
+  box-shadow:0 6px 22px rgba(0,0,0,.72),inset 0 0 0 1px rgba(255,230,170,.22);
+  opacity:0;transform:translateY(-9px);transition:opacity .22s,transform .22s}
+#cheerCut.hidden{display:none}
+#cheerCut.show{opacity:1;transform:none}
+#cheerCut img{flex:0 0 auto;width:76px;height:54px;object-fit:cover;object-position:center 30%;border-radius:2px}
+#cheerCut .tx{flex:1 1 auto;min-width:0}
+#cheerCut .tx b{display:block;font-family:var(--serif);font-size:13px;letter-spacing:.02em;color:#ffe9a8;text-shadow:0 1px 4px #000}
+#cheerCut .tx span{display:block;font-size:9px;font-weight:900;color:#cfd8e8;margin-top:1px}
+/* 동급생 이벤트 반응 대사 */
+.evReact{margin-top:6px;padding:6px 8px;border-radius:2px;border-left:2px solid #e0a0a0;
+  background:rgba(224,160,160,.10);font-size:10px;line-height:1.6;color:#f0e0dc}
+
+/* ══ v26 — 128개교 특색 설명 · 스타일 태그 · 우리 학교 카드 ═════════════ */
+.stlRow{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
+.stlChip{display:inline-flex;align-items:center;flex:0 0 auto;padding:1px 5px;border-radius:2px;
+  font-size:8.5px;font-weight:900;letter-spacing:.01em;line-height:1.35;
+  color:var(--sc,#ffe9b4);border:1px solid var(--sc,#d9b45e);
+  background:rgba(8,14,22,.88);white-space:nowrap;text-shadow:0 0 6px rgba(0,0,0,.75)}
+.stlChip.xs{font-size:7.5px;padding:0 4px;line-height:1.3;opacity:.92}
+.schFeat{margin:4px 0 6px;padding:5px 8px;border-radius:3px;border:1px solid rgba(200,162,83,.35);
+  background:linear-gradient(180deg,rgba(255,232,170,.07),rgba(8,12,18,.55))}
+.schFeat p{margin:0;font-size:10px;line-height:1.6;color:#e7dcc4;word-break:keep-all}
+.schFeat .sfT{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:8.5px;font-weight:800;color:#9fb8d4}
+.schFeat .sfT i{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.schFeat.dim p{color:#aeb9c8}
+/* 홈 — 우리 학교 특색 카드 */
+.vhSchool{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;cursor:pointer;text-align:left;
+  border-radius:3px;border:1px solid #3c5064;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 32%),linear-gradient(180deg,#141d2a,#0a121b);
+  box-shadow:inset 0 1px 0 rgba(220,235,255,.14),0 2px 0 rgba(0,0,0,.45)}
+.vhSchool:active{transform:translateY(1px)}
+.vhSchool .tbadge.sm,.vhSchool>img{flex:0 0 auto}
+.vhSchool .t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.vhSchool .t b{display:flex;align-items:baseline;gap:5px;font-size:11.5px;font-weight:900;color:#e8f1ff;min-width:0}
+.vhSchool .t b em{font-style:normal;font-size:8.5px;font-weight:800;color:#9fb8d4;white-space:nowrap}
+.vhSchool .t i{font-style:normal;font-size:9.5px;color:#cfd8e8;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.vhSchool .t .ef{display:flex;gap:3px;flex-wrap:wrap}
+.vhSchool .go2{flex:0 0 auto;padding:3px 7px;border-radius:2px;font-size:9px;font-weight:900;color:#eaf3ff;
+  background:linear-gradient(180deg,#3c5f8a,#1d3450);border:1px solid #0d1a28;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+/* 우리 학교 모달 */
+.siTop{display:flex;gap:9px;align-items:center;padding:7px 8px;border-radius:3px;
+  border:1px solid rgba(200,162,83,.45);background:linear-gradient(180deg,rgba(255,232,170,.08),rgba(8,12,18,.82))}
+.siTop b{display:block;font-size:14px;font-weight:900;color:#ffe9b4}
+.siTop em{display:block;font-style:normal;font-size:9px;font-weight:800;color:#9fb8d4;margin-top:1px}
+.siColor{display:flex;align-items:center;gap:3px;margin-top:3px;font-size:8.5px;font-weight:800;color:#9fb8d4}
+.siColor i{display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.siDesc{margin:5px 0 4px;font-size:10.5px;line-height:1.65;color:#efe3c8;word-break:keep-all}
+.siSt{display:flex;gap:7px;align-items:center;padding:4px 6px;margin-top:3px;border-radius:2px;
+  border:1px solid rgba(120,150,180,.25);background:rgba(10,18,28,.6)}
+.siSt b{display:block;font-size:10.5px;font-weight:900;color:#e8f1ff}
+.siSt em{display:block;font-style:normal;font-size:9px;color:#aeb9c8;margin-top:1px}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v25</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v26</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -2321,6 +2439,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 
   <section id="fieldWrap">
     <canvas id="field"></canvas>
+    <!-- v25 — 학교 응원전 치어리더 컷신(비차단·약 2초·터치 통과) -->
+    <div id="cheerCut" class="hidden" aria-hidden="true">
+      <img id="cheerCutImg" src="assets/scenes/cheer_girl.webp" alt="">
+      <div class="tx"><b id="cheerCutT">짝짝짝!</b><span id="cheerCutS"></span></div>
+    </div>
     <div id="live"><i></i>LIVE</div>
     <div id="idLegend"><span class="dt m"></span>내 팀<span class="sp"></span><span class="dt r"></span>상대</div>
     <div id="camTag">CAM</div>
@@ -2531,7 +2654,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </div>
 <script>
 /* ══════════════════════════════════════════════════════════════
-   꼬마베이스볼 · v25 — 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루 + 19프레임 치비 모션(투수·타자·포수 뒷모습·야수) · 학교 흙운동장/전국대회 스타디움 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 5종 + 뒤로가기(popstate) 보호 (정적 HTML 하나)
+   꼬마베이스볼 · v26 — 128개교 특색 설명·팀 스타일 개성 연동 + 신규 6컷(출정식·라이벌 대결·여름 합숙·동계훈련·스카우트·끝내기) · 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루 + 야구부 여자 매니저 · 응원전 치어리더 · 풋풋한 동급생 이벤트 · 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 5종 + 뒤로가기(popstate) 보호 (정적 HTML 하나)
    Canvas 2D, 60fps, 외부 라이브러리 없음 (정적 HTML + assets PNG)
    ══════════════════════════════════════════════════════════════ */
 "use strict";
@@ -2576,134 +2699,134 @@ function hexA(hex, a) {
    모든 학교가 서로 다른 그림 한 장을 쓰고(128장 전부 1:1 · 중복 0), m은 그 그림의 동물 이름이다.
    부팅 때 128장을 미리 받지 않고 화면에 붙을 때만 지연 로딩한다. */
 const HS_SCHOOLS = [
-  {i:1,n:'경기고',r:'서울',c:'#1f2a52',c2:'#f2f4f7',m:'사자',e:6,k:'현역',lg:8,st:0.63,g:1,gn:'서울 1조'},
-  {i:2,n:'경기상고',r:'서울',c:'#1b4fa0',c2:'#d4a531',m:'매',e:37,k:'현역',lg:15,st:0.52,g:1,gn:'서울 1조'},
-  {i:3,n:'경동고',r:'서울',c:'#14512e',c2:'#f2f4f7',m:'독수리',e:5,k:'현역',lg:2,st:0.65,g:1,gn:'서울 1조'},
-  {i:4,n:'덕수고',r:'서울',c:'#c22a2a',c2:'#16181d',m:'황금독수리',e:8,k:'현역',lg:9,st:0.62,g:1,gn:'서울 1조'},
-  {i:5,n:'명지BC',r:'서울',c:'#59a7d8',c2:'#f2f4f7',m:'백마',e:36,k:'현역',lg:17,st:0.58,g:1,gn:'서울 1조'},
-  {i:6,n:'배명고',r:'서울',c:'#1f2a52',c2:'#c22a2a',m:'불곰',e:18,k:'현역',lg:4,st:0.66,g:1,gn:'서울 1조'},
-  {i:7,n:'배재고',r:'서울',c:'#7b1f2e',c2:'#d4a531',m:'황실호랑이',e:22,k:'현역',lg:11,st:0.44,g:1,gn:'서울 1조'},
-  {i:8,n:'서울고',r:'서울',c:'#f2f4f7',c2:'#1b4fa0',m:'백호',e:7,k:'현역',lg:18,st:0.65,g:1,gn:'서울 1조'},
-  {i:9,n:'서울동산고',r:'서울',c:'#1f7a3e',c2:'#d4a531',m:'청룡',e:4,k:'현역',lg:5,st:0.41,g:2,gn:'서울 2조'},
-  {i:10,n:'서울디자인고',r:'서울',c:'#5b2f86',c2:'#b9c0c9',m:'유니콘',e:10,k:'현역',lg:13,st:0.61,g:2,gn:'서울 2조'},
-  {i:11,n:'서울아이티고BC',r:'서울',c:'#17a9b5',c2:'#1f2a52',m:'기사',e:25,k:'현역',lg:20,st:0.56,g:2,gn:'서울 2조'},
-  {i:12,n:'서울자동차고',r:'서울',c:'#e0731c',c2:'#16181d',m:'표범',e:29,k:'현역',lg:7,st:0.60,g:2,gn:'서울 2조'},
-  {i:13,n:'서울컨벤션고',r:'서울',c:'#167c76',c2:'#f2f4f7',m:'돌고래',e:13,k:'현역',lg:14,st:0.56,g:2,gn:'서울 2조'},
-  {i:14,n:'서울HK야구단',r:'서울',c:'#2059b0',c2:'#e0731c',m:'불사조',e:2,k:'현역',lg:1,st:0.59,g:2,gn:'서울 2조'},
-  {i:15,n:'서울HG야구단',r:'서울',c:'#8a1c22',c2:'#b9c0c9',m:'늑대',e:15,k:'현역',lg:9,st:0.61,g:2,gn:'서울 2조'},
-  {i:16,n:'선린인터넷고',r:'서울',c:'#2059b0',c2:'#f2f4f7',m:'독수리',e:9,k:'현역',lg:16,st:0.49,g:2,gn:'서울 2조'},
-  {i:17,n:'성남고',r:'서울',c:'#16181d',c2:'#e8c53a',m:'흑표범',e:33,k:'현역',lg:3,st:0.63,g:3,gn:'서울 3조'},
-  {i:18,n:'성지고',r:'서울',c:'#a81636',c2:'#f2f4f7',m:'사슴',e:102,k:'현역',lg:10,st:0.47,g:3,gn:'서울 3조'},
-  {i:19,n:'세명컴퓨터고',r:'서울',c:'#33378f',c2:'#17a9b5',m:'매',e:99,k:'현역',lg:17,st:0.62,g:3,gn:'서울 3조'},
-  {i:20,n:'신일고',r:'서울',c:'#6d2033',c2:'#f2f4f7',m:'독수리',e:17,k:'현역',lg:5,st:0.67,g:3,gn:'서울 3조'},
-  {i:21,n:'우신고',r:'서울',c:'#1f7a3e',c2:'#f2f4f7',m:'황소',e:1,k:'현역',lg:12,st:0.64,g:3,gn:'서울 3조'},
-  {i:22,n:'장충고',r:'서울',c:'#e0731c',c2:'#1f2a52',m:'불사조',e:14,k:'현역',lg:19,st:0.62,g:3,gn:'서울 3조'},
-  {i:23,n:'중앙고',r:'서울',c:'#c22a2a',c2:'#1f2a52',m:'호랑이',e:3,k:'현역',lg:6,st:0.40,g:3,gn:'서울 3조'},
-  {i:24,n:'청원고',r:'서울',c:'#2059b0',c2:'#d4a531',m:'청룡',e:19,k:'현역',lg:13,st:0.46,g:3,gn:'서울 3조'},
-  {i:25,n:'충암고',r:'서울',c:'#5b2f86',c2:'#f2f4f7',m:'독수리',e:21,k:'현역',lg:1,st:0.65,g:4,gn:'서울 4조'},
-  {i:26,n:'휘문고',r:'서울',c:'#1f2a52',c2:'#d4a531',m:'백호',e:41,k:'현역',lg:8,st:0.66,g:4,gn:'서울 4조'},
-  {i:27,n:'한광BC',r:'서울',c:'#16181d',c2:'#d4a531',m:'표범',e:12,k:'현역',lg:15,st:0.47,g:4,gn:'서울 4조'},
-  {i:28,n:'경기항공고',r:'경기',c:'#59a7d8',c2:'#b9c0c9',m:'전투기·매',e:11,k:'현역',lg:2,st:0.49,g:5,gn:'서울 5조'},
-  {i:29,n:'경민IT고',r:'경기',c:'#2059b0',c2:'#1f7a3e',m:'사자',e:47,k:'현역',lg:9,st:0.54,g:5,gn:'서울 5조'},
-  {i:30,n:'김포과학기술고',r:'경기',c:'#1f2a52',c2:'#17a9b5',m:'독수리',e:34,k:'현역',lg:17,st:0.44,g:5,gn:'서울 5조'},
-  {i:31,n:'라온고',r:'경기',c:'#e0731c',c2:'#f2f4f7',m:'유니콘',e:86,k:'현역',lg:4,st:0.44,g:6,gn:'경기 1조'},
-  {i:32,n:'백송고',r:'경기',c:'#1a5c34',c2:'#f2f4f7',m:'기사',e:57,k:'현역',lg:11,st:0.58,g:6,gn:'경기 1조'},
-  {i:33,n:'부원고야구단',r:'경기',c:'#c22a2a',c2:'#d4a531',m:'불곰',e:31,k:'현역',lg:18,st:0.60,g:6,gn:'경기 1조'},
-  {i:34,n:'비봉고',r:'경기',c:'#2059b0',c2:'#c22a2a',m:'비상봉황',e:44,k:'현역',lg:5,st:0.62,g:6,gn:'경기 1조'},
-  {i:35,n:'상우고',r:'경기',c:'#1f7a3e',c2:'#e8c53a',m:'황소',e:90,k:'현역',lg:13,st:0.46,g:6,gn:'경기 1조'},
-  {i:36,n:'세원고',r:'경기',c:'#7d2237',c2:'#f2f4f7',m:'백호',e:108,k:'현역',lg:20,st:0.55,g:6,gn:'경기 1조'},
-  {i:37,n:'소래고',r:'경기',c:'#167c76',c2:'#1f2a52',m:'기사',e:68,k:'현역',lg:7,st:0.59,g:6,gn:'경기 1조'},
-  {i:38,n:'수원야구단',r:'경기',c:'#1b4fa0',c2:'#f2f4f7',m:'표범',e:78,k:'현역',lg:14,st:0.40,g:6,gn:'경기 1조'},
-  {i:39,n:'신흥고',r:'경기',c:'#7b1f2e',c2:'#16181d',m:'흑룡',e:46,k:'현역',lg:1,st:0.61,g:7,gn:'경기 2조'},
-  {i:40,n:'안산공고',r:'경기',c:'#e0731c',c2:'#16181d',m:'황소',e:16,k:'현역',lg:9,st:0.46,g:7,gn:'경기 2조'},
-  {i:41,n:'야탑고',r:'경기',c:'#c22a2a',c2:'#16181d',m:'황금독수리',e:72,k:'현역',lg:16,st:0.48,g:7,gn:'경기 2조'},
-  {i:42,n:'유신고',r:'경기',c:'#1b4fa0',c2:'#e8c53a',m:'불사조',e:24,k:'현역',lg:3,st:0.54,g:7,gn:'경기 2조'},
-  {i:43,n:'율곡고야구단',r:'경기',c:'#1f2a52',c2:'#1f7a3e',m:'흑표범',e:67,k:'현역',lg:10,st:0.51,g:7,gn:'경기 2조'},
-  {i:44,n:'의왕BC',r:'경기',c:'#59a7d8',c2:'#f2f4f7',m:'독수리',e:51,k:'현역',lg:17,st:0.64,g:7,gn:'경기 2조'},
-  {i:45,n:'인창고',r:'경기',c:'#1f7a3e',c2:'#16181d',m:'늑대',e:55,k:'현역',lg:5,st:0.40,g:7,gn:'경기 2조'},
-  {i:46,n:'장안고',r:'경기',c:'#d4a531',c2:'#1f2a52',m:'황금용',e:65,k:'현역',lg:12,st:0.59,g:7,gn:'경기 2조'},
-  {i:47,n:'진영고',r:'경기',c:'#c22a2a',c2:'#f2f4f7',m:'황금독수리',e:104,k:'현역',lg:19,st:0.61,g:8,gn:'경기 3조'},
-  {i:48,n:'청담고',r:'경기',c:'#12a06b',c2:'#b9c0c9',m:'청룡',e:26,k:'현역',lg:6,st:0.52,g:8,gn:'경기 3조'},
-  {i:49,n:'충훈고',r:'경기',c:'#2059b0',c2:'#b9c0c9',m:'백호',e:79,k:'현역',lg:13,st:0.54,g:8,gn:'경기 3조'},
-  {i:50,n:'화성동탄BC',r:'경기',c:'#ef6f5a',c2:'#1f2a52',m:'공룡',e:120,k:'현역',lg:1,st:0.49,g:8,gn:'경기 3조'},
-  {i:51,n:'GD챌린저스BC',r:'경기',c:'#16181d',c2:'#d4a531',m:'페가수스',e:105,k:'현역',lg:8,st:0.47,g:8,gn:'경기 3조'},
-  {i:52,n:'동산고',r:'인천',c:'#c22a2a',c2:'#1f2a52',m:'독수리',e:52,k:'현역',lg:15,st:0.66,g:9,gn:'인천·강원 1조'},
-  {i:53,n:'인천고',r:'인천',c:'#167c76',c2:'#f2f4f7',m:'군함',e:60,k:'현역',lg:2,st:0.65,g:9,gn:'인천·강원 1조'},
-  {i:54,n:'제물포고',r:'인천',c:'#2059b0',c2:'#d4a531',m:'상어',e:38,k:'현역',lg:9,st:0.67,g:9,gn:'인천·강원 1조'},
-  {i:55,n:'강릉고',r:'강원',c:'#59a7d8',c2:'#1f2a52',m:'군함',e:80,k:'현역',lg:17,st:0.40,g:9,gn:'인천·강원 1조'},
-  {i:56,n:'강원고',r:'강원',c:'#1f7a3e',c2:'#d4a531',m:'불곰',e:45,k:'현역',lg:4,st:0.50,g:9,gn:'인천·강원 1조'},
-  {i:57,n:'설악고',r:'강원',c:'#f2f4f7',c2:'#2059b0',m:'사슴',e:122,k:'현역',lg:11,st:0.54,g:9,gn:'인천·강원 1조'},
-  {i:58,n:'원주고',r:'강원',c:'#7b1f2e',c2:'#b9c0c9',m:'백랑',e:23,k:'현역',lg:18,st:0.65,g:9,gn:'인천·강원 1조'},
-  {i:59,n:'상동고',r:'강원',c:'#14512e',c2:'#f2f4f7',m:'산독수리',e:59,k:'현역',lg:5,st:0.41,g:10,gn:'충청 1조'},
-  {i:60,n:'공주고',r:'충청',c:'#1f2a52',c2:'#c22a2a',m:'백제봉황',e:63,k:'현역',lg:13,st:0.65,g:10,gn:'충청 1조'},
-  {i:61,n:'북일고',r:'충청',c:'#e0731c',c2:'#16181d',m:'이글스(독수리)',e:61,k:'현역',lg:20,st:0.63,g:10,gn:'충청 1조'},
-  {i:62,n:'대전고',r:'충청',c:'#2059b0',c2:'#e0731c',m:'황금독수리',e:43,k:'현역',lg:7,st:0.51,g:10,gn:'충청 1조'},
-  {i:63,n:'대전제일고',r:'충청',c:'#c22a2a',c2:'#d4a531',m:'사자',e:111,k:'현역',lg:14,st:0.59,g:10,gn:'충청 1조'},
-  {i:64,n:'세광고',r:'충청',c:'#1f2a52',c2:'#d4a531',m:'독수리',e:77,k:'현역',lg:1,st:0.53,g:10,gn:'충청 1조'},
-  {i:65,n:'청주고',r:'충청',c:'#1f7a3e',c2:'#f2f4f7',m:'청룡',e:58,k:'현역',lg:9,st:0.63,g:10,gn:'충청 1조'},
-  {i:66,n:'아산BC',r:'충청',c:'#59a7d8',c2:'#1f2a52',m:'거북선',e:20,k:'현역',lg:16,st:0.47,g:11,gn:'광주·전남 1조'},
-  {i:67,n:'천안CSBC',r:'충청',c:'#16181d',c2:'#c22a2a',m:'불곰',e:64,k:'현역',lg:3,st:0.58,g:11,gn:'광주·전남 1조'},
-  {i:68,n:'세종BC',r:'세종',c:'#d4a531',c2:'#f2f4f7',m:'청룡',e:109,k:'현역',lg:10,st:0.63,g:11,gn:'광주·전남 1조'},
-  {i:69,n:'광주동성고',r:'광주·전남',c:'#c22a2a',c2:'#16181d',m:'코브라',e:110,k:'현역',lg:17,st:0.49,g:11,gn:'광주·전남 1조'},
-  {i:70,n:'광주제일고',r:'광주·전남',c:'#16181d',c2:'#d4a531',m:'무등호랑이',e:53,k:'현역',lg:5,st:0.66,g:11,gn:'광주·전남 1조'},
-  {i:71,n:'광주진흥고',r:'광주·전남',c:'#2059b0',c2:'#f2f4f7',m:'불사조',e:126,k:'현역',lg:12,st:0.45,g:11,gn:'광주·전남 1조'},
-  {i:72,n:'나주광남고',r:'광주·전남',c:'#1f7a3e',c2:'#d4a531',m:'황소',e:28,k:'현역',lg:19,st:0.57,g:11,gn:'광주·전남 1조'},
-  {i:73,n:'순천효천고BC',r:'광주·전남',c:'#167c76',c2:'#b9c0c9',m:'두루미',e:97,k:'현역',lg:6,st:0.63,g:11,gn:'광주·전남 1조'},
-  {i:74,n:'화순고',r:'광주·전남',c:'#e0731c',c2:'#1f7a3e',m:'불사조',e:85,k:'현역',lg:13,st:0.43,g:12,gn:'전북 1조'},
-  {i:75,n:'군산상일고',r:'전북',c:'#6d2033',c2:'#d4a531',m:'역전의 사자',e:87,k:'현역',lg:1,st:0.63,g:12,gn:'전북 1조'},
-  {i:76,n:'인상고',r:'전북',c:'#2059b0',c2:'#f2f4f7',m:'기사',e:94,k:'현역',lg:8,st:0.53,g:12,gn:'전북 1조'},
-  {i:77,n:'전북인공지능고',r:'전북',c:'#17a9b5',c2:'#16181d',m:'사이버늑대',e:75,k:'현역',lg:15,st:0.53,g:12,gn:'전북 1조'},
-  {i:78,n:'전주고',r:'전북',c:'#e8c53a',c2:'#1f2a52',m:'전주호랑이',e:62,k:'현역',lg:2,st:0.62,g:12,gn:'전북 1조'},
-  {i:79,n:'한국마사고BC',r:'전북',c:'#6b4a2b',c2:'#d4a531',m:'백마',e:49,k:'현역',lg:9,st:0.59,g:12,gn:'전북 1조'},
-  {i:80,n:'영선고',r:'전북',c:'#1f7a3e',c2:'#f2f4f7',m:'기사',e:116,k:'현역',lg:17,st:0.52,g:12,gn:'전북 1조'},
-  {i:81,n:'개성고',r:'부산',c:'#1f2a52',c2:'#59a7d8',m:'상어',e:91,k:'현역',lg:4,st:0.61,g:12,gn:'전북 1조'},
-  {i:82,n:'경남고',r:'부산',c:'#f2f4f7',c2:'#1f2a52',m:'용마(백마)',e:66,k:'현역',lg:11,st:0.63,g:13,gn:'부산 1조'},
-  {i:83,n:'부경고',r:'부산',c:'#c22a2a',c2:'#2059b0',m:'해적·상어',e:48,k:'현역',lg:18,st:0.49,g:13,gn:'부산 1조'},
-  {i:84,n:'부산고',r:'부산',c:'#1b4fa0',c2:'#f2f4f7',m:'상어',e:115,k:'현역',lg:5,st:0.64,g:13,gn:'부산 1조'},
-  {i:85,n:'부산공고',r:'부산',c:'#e0731c',c2:'#1f2a52',m:'황소',e:56,k:'현역',lg:13,st:0.42,g:13,gn:'부산 1조'},
-  {i:86,n:'부산정보고SBC',r:'부산',c:'#2059b0',c2:'#b9c0c9',m:'돌고래',e:30,k:'현역',lg:20,st:0.59,g:13,gn:'부산 1조'},
-  {i:87,n:'울산BC',r:'울산',c:'#1f2a52',c2:'#d4a531',m:'돌고래',e:73,k:'현역',lg:7,st:0.56,g:13,gn:'부산 1조'},
-  {i:88,n:'제주고',r:'제주',c:'#e0731c',c2:'#167c76',m:'백마',e:100,k:'현역',lg:14,st:0.60,g:13,gn:'부산 1조'},
-  {i:89,n:'경북고',r:'대구·경북',c:'#1b4fa0',c2:'#f2f4f7',m:'사자',e:32,k:'현역',lg:1,st:0.66,g:14,gn:'대구·경북 1조'},
-  {i:90,n:'대구고',r:'대구·경북',c:'#c22a2a',c2:'#f2f4f7',m:'불새',e:54,k:'현역',lg:9,st:0.65,g:14,gn:'대구·경북 1조'},
-  {i:91,n:'대구상원고',r:'대구·경북',c:'#1f2a52',c2:'#b9c0c9',m:'백사자',e:70,k:'현역',lg:16,st:0.48,g:14,gn:'대구·경북 1조'},
-  {i:92,n:'대구북구SC',r:'대구·경북',c:'#2059b0',c2:'#c22a2a',m:'흑표범',e:81,k:'현역',lg:3,st:0.47,g:14,gn:'대구·경북 1조'},
-  {i:93,n:'경주고',r:'대구·경북',c:'#d4a531',c2:'#7b1f2e',m:'신라봉황',e:74,k:'현역',lg:10,st:0.57,g:14,gn:'대구·경북 1조'},
-  {i:94,n:'도개고',r:'대구·경북',c:'#1f7a3e',c2:'#e8c53a',m:'기사',e:127,k:'현역',lg:17,st:0.54,g:14,gn:'대구·경북 1조'},
-  {i:95,n:'예일메디텍고',r:'대구·경북',c:'#f2f4f7',c2:'#2059b0',m:'독수리',e:82,k:'현역',lg:5,st:0.57,g:14,gn:'대구·경북 1조'},
-  {i:96,n:'포항제철고',r:'대구·경북',c:'#17a9b5',c2:'#16181d',m:'제철용',e:35,k:'현역',lg:12,st:0.63,g:14,gn:'대구·경북 1조'},
-  {i:97,n:'의성고',r:'대구·경북',c:'#c22a2a',c2:'#1f7a3e',m:'불곰',e:89,k:'현역',lg:19,st:0.59,g:15,gn:'경남 1조'},
-  {i:98,n:'거제BC',r:'경남',c:'#167c76',c2:'#f2f4f7',m:'바다상어',e:69,k:'현역',lg:6,st:0.42,g:15,gn:'경남 1조'},
-  {i:99,n:'김해고',r:'경남',c:'#d4a531',c2:'#2059b0',m:'가야용',e:40,k:'현역',lg:13,st:0.43,g:15,gn:'경남 1조'},
-  {i:100,n:'마산고',r:'경남',c:'#2059b0',c2:'#c22a2a',m:'돌고래',e:118,k:'현역',lg:1,st:0.56,g:15,gn:'경남 1조'},
-  {i:101,n:'마산용마고',r:'경남',c:'#1f2a52',c2:'#d4a531',m:'용마',e:96,k:'현역',lg:8,st:0.65,g:15,gn:'경남 1조'},
-  {i:102,n:'물금고',r:'경남',c:'#1f7a3e',c2:'#2059b0',m:'청룡',e:76,k:'현역',lg:15,st:0.47,g:15,gn:'경남 1조'},
-  {i:103,n:'밀양BC',r:'경남',c:'#7b1f2e',c2:'#f2f4f7',m:'독수리',e:93,k:'현역',lg:2,st:0.62,g:15,gn:'경남 1조'},
-  {i:104,n:'창녕SC',r:'경남',c:'#e0731c',c2:'#1f7a3e',m:'불사조',e:119,k:'현역',lg:9,st:0.63,g:15,gn:'경남 1조'},
-  {i:105,n:'창원공고',r:'경남',c:'#16181d',c2:'#c22a2a',m:'황소',e:71,k:'현역',lg:17,st:0.57,g:16,gn:'기타 1조'},
-  {i:106,n:'야로고BC',r:'경남',c:'#5b2f86',c2:'#d4a531',m:'흑표범',e:101,k:'현역',lg:4,st:0.42,g:16,gn:'기타 1조'},
-  {i:107,n:'동대문상고',r:'서울',c:'#6b4a2b',c2:'#d4a531',m:'청룡',e:84,k:'전설/이관',lg:11,st:0.48,g:4,gn:'서울 4조'},
-  {i:108,n:'성동고',r:'서울',c:'#1f2a52',c2:'#f2f4f7',m:'독수리',e:103,k:'전설/해체',lg:18,st:0.41,g:4,gn:'서울 4조'},
-  {i:109,n:'배문고',r:'서울',c:'#7b1f2e',c2:'#f2f4f7',m:'백호',e:95,k:'전설/해체',lg:5,st:0.40,g:4,gn:'서울 4조'},
-  {i:110,n:'경복고',r:'서울',c:'#2059b0',c2:'#d4a531',m:'북악호랑이',e:83,k:'전설/해체',lg:13,st:0.45,g:4,gn:'서울 4조'},
-  {i:111,n:'보성고',r:'서울',c:'#14512e',c2:'#f2f4f7',m:'불독',e:50,k:'전설/해체',lg:20,st:0.44,g:4,gn:'서울 4조'},
-  {i:112,n:'경기공고',r:'서울',c:'#c22a2a',c2:'#b9c0c9',m:'표범',e:92,k:'전설/해체',lg:7,st:0.45,g:5,gn:'서울 5조'},
-  {i:113,n:'대광고',r:'서울',c:'#1f2a52',c2:'#e0731c',m:'독수리',e:113,k:'전설/해체',lg:14,st:0.63,g:5,gn:'서울 5조'},
-  {i:114,n:'상문고',r:'서울',c:'#1f7a3e',c2:'#d4a531',m:'백랑',e:88,k:'전설/해체',lg:1,st:0.47,g:5,gn:'서울 5조'},
-  {i:115,n:'유한공고',r:'서울',c:'#2059b0',c2:'#16181d',m:'불곰',e:106,k:'전설/해체',lg:9,st:0.40,g:5,gn:'서울 5조'},
-  {i:116,n:'춘천고',r:'강원',c:'#f2f4f7',c2:'#14512e',m:'불곰',e:128,k:'전설/해체',lg:16,st:0.59,g:10,gn:'충청 1조'},
-  {i:117,n:'청주기공고',r:'기타',c:'#e0731c',c2:'#16181d',m:'황금용',e:124,k:'전설/이관',lg:3,st:0.40,g:16,gn:'기타 1조'},
-  {i:118,n:'충주성심학교',r:'기타',c:'#59a7d8',c2:'#d4a531',m:'유니콘',e:27,k:'특수/역사',lg:10,st:0.52,g:16,gn:'기타 1조'},
-  {i:119,n:'포철공고',r:'기타',c:'#16181d',c2:'#e0731c',m:'용광로불사조',e:107,k:'전설/이관',lg:17,st:0.61,g:16,gn:'기타 1조'},
-  {i:120,n:'부천고',r:'경기',c:'#1b4fa0',c2:'#f2f4f7',m:'독수리',e:123,k:'전설/이관',lg:5,st:0.42,g:8,gn:'경기 3조'},
-  {i:121,n:'심석종고',r:'경기',c:'#1f7a3e',c2:'#f2f4f7',m:'흑표범',e:121,k:'전설/해체',lg:12,st:0.44,g:8,gn:'경기 3조'},
-  {i:122,n:'분당BC',r:'경기',c:'#17a9b5',c2:'#1f2a52',m:'늑대',e:114,k:'최근/해체',lg:19,st:0.60,g:8,gn:'경기 3조'},
-  {i:123,n:'덕적고',r:'인천',c:'#167c76',c2:'#d4a531',m:'황소',e:112,k:'최근/불참',lg:6,st:0.40,g:9,gn:'인천·강원 1조'},
-  {i:124,n:'EP BC',r:'서울',c:'#5b2f86',c2:'#16181d',m:'흑표범',e:42,k:'최근/불참',lg:13,st:0.50,g:5,gn:'서울 5조'},
-  {i:125,n:'광주BC',r:'기타',c:'#c22a2a',c2:'#f2f4f7',m:'백호',e:125,k:'최근/불참',lg:1,st:0.40,g:16,gn:'기타 1조'},
-  {i:126,n:'글로벌선진학교',r:'기타',c:'#2059b0',c2:'#d4a531',m:'지구·독수리',e:39,k:'역사',lg:8,st:0.62,g:16,gn:'기타 1조'},
-  {i:127,n:'전남고',r:'기타',c:'#6d2033',c2:'#f2f4f7',m:'표범',e:117,k:'전설/해체',lg:15,st:0.40,g:16,gn:'기타 1조'},
-  {i:128,n:'울산공고',r:'울산',c:'#1f2a52',c2:'#b9c0c9',m:'돌고래',e:98,k:'전설/이관',lg:2,st:0.40,g:13,gn:'부산 1조'},];
+  {i:1,n:'경기고',r:'서울',c:'#1f2a52',c2:'#f2f4f7',m:'사자',e:6,k:'현역',lg:8,st:0.63,g:1,gn:'서울 1조',d:'도심 한복판에서 수십 년 전통을 이어 온 명문. 사자처럼 묵직한 장타와 단단한 내야 수비로 승부한다.',sy:['slugger','defense']},
+  {i:2,n:'경기상고',r:'서울',c:'#1b4fa0',c2:'#d4a531',m:'매',e:37,k:'현역',lg:15,st:0.52,g:1,gn:'서울 1조',d:'매처럼 날카롭게 움직이는 기동력의 팀. 짧은 안타와 번트, 도루로 한 점을 짜내는 야구를 즐긴다.',sy:['smallball','fiveTool']},
+  {i:3,n:'경동고',r:'서울',c:'#14512e',c2:'#f2f4f7',m:'독수리',e:5,k:'현역',lg:2,st:0.65,g:1,gn:'서울 1조',d:'독수리처럼 솟구치는 빠른 공이 자랑. 마운드에서 타자를 압도하는 파워 피칭이 트레이드마크다.',sy:['fireball','surgeon']},
+  {i:4,n:'덕수고',r:'서울',c:'#c22a2a',c2:'#16181d',m:'황금독수리',e:8,k:'현역',lg:9,st:0.62,g:1,gn:'서울 1조',d:'황금독수리를 상징으로 내건 화려한 타선. 큰 경기에서 한 방을 터뜨리는 해결사 본능을 갖췄다.',sy:['slugger','clutch']},
+  {i:5,n:'명지BC',r:'서울',c:'#59a7d8',c2:'#f2f4f7',m:'백마',e:36,k:'현역',lg:17,st:0.58,g:1,gn:'서울 1조',d:'백마처럼 시원하게 달리는 주루와 넓은 수비 범위. 공수 양면에서 오감을 쓰는 올라운드 야구를 한다.',sy:['fiveTool','defense']},
+  {i:6,n:'배명고',r:'서울',c:'#1f2a52',c2:'#c22a2a',m:'불곰',e:18,k:'현역',lg:4,st:0.66,g:1,gn:'서울 1조',d:'불곰의 힘을 그대로 닮은 팀. 장타와 강속구로 정면 승부를 즐기는 파워 야구의 대표 주자다.',sy:['slugger','fireball']},
+  {i:7,n:'배재고',r:'서울',c:'#7b1f2e',c2:'#d4a531',m:'황실호랑이',e:22,k:'현역',lg:11,st:0.44,g:1,gn:'서울 1조',d:'고즈넉한 교정에서 이어 온 전통의 팀. 화려함보다 기본기를 앞세우는 차분한 야구를 한다.',sy:['defense','smallball']},
+  {i:8,n:'서울고',r:'서울',c:'#f2f4f7',c2:'#1b4fa0',m:'백호',e:7,k:'현역',lg:18,st:0.65,g:1,gn:'서울 1조',d:'백호의 기세를 앞세운 공격적인 팀. 초구부터 과감하게 방망이를 돌리는 배짱이 강점이다.',sy:['slugger','clutch']},
+  {i:9,n:'서울동산고',r:'서울',c:'#1f7a3e',c2:'#d4a531',m:'청룡',e:4,k:'현역',lg:5,st:0.41,g:2,gn:'서울 2조',d:'푸른 용의 기상을 담은 젊은 팀. 발 빠른 주자들이 그라운드를 휘젓는 스피드 야구를 펼친다.',sy:['fiveTool','smallball']},
+  {i:10,n:'서울디자인고',r:'서울',c:'#5b2f86',c2:'#b9c0c9',m:'유니콘',e:10,k:'현역',lg:13,st:0.61,g:2,gn:'서울 2조',d:'디자인처럼 정교한 플레이를 자랑한다. 각도와 위치를 계산한 수비 배치와 정확한 송구가 돋보인다.',sy:['defense','surgeon']},
+  {i:11,n:'서울아이티고BC',r:'서울',c:'#17a9b5',c2:'#1f2a52',m:'기사',e:25,k:'현역',lg:20,st:0.56,g:2,gn:'서울 2조',d:'데이터를 읽듯 상대를 분석하는 팀. 상대 투수의 습관을 파고드는 선구안과 작전 수행이 강점이다.',sy:['smallball','clutch']},
+  {i:12,n:'서울자동차고',r:'서울',c:'#e0731c',c2:'#16181d',m:'표범',e:29,k:'현역',lg:7,st:0.60,g:2,gn:'서울 2조',d:'표범처럼 순간적으로 튀어나가는 폭발력. 빠른 발과 과감한 주루로 상대 마운드를 흔든다.',sy:['fiveTool','smallball']},
+  {i:13,n:'서울컨벤션고',r:'서울',c:'#167c76',c2:'#f2f4f7',m:'돌고래',e:13,k:'현역',lg:14,st:0.56,g:2,gn:'서울 2조',d:'돌고래처럼 유연한 몸놀림이 자랑. 부드러운 폼에서 나오는 변화구와 섬세한 수비가 강점이다.',sy:['surgeon','defense']},
+  {i:14,n:'서울HK야구단',r:'서울',c:'#2059b0',c2:'#e0731c',m:'불사조',e:2,k:'현역',lg:1,st:0.59,g:2,gn:'서울 2조',d:'불사조의 이름처럼 몇 번의 고비를 넘어 다시 일어난 팀. 끈질긴 승부로 후반에 뒤집는 야구를 한다.',sy:['clutch','grounder']},
+  {i:15,n:'서울HG야구단',r:'서울',c:'#8a1c22',c2:'#b9c0c9',m:'늑대',e:15,k:'현역',lg:9,st:0.61,g:2,gn:'서울 2조',d:'늑대 무리처럼 조직적으로 움직인다. 짜임새 있는 작전과 집요한 견제로 상대를 괴롭힌다.',sy:['smallball','defense']},
+  {i:16,n:'선린인터넷고',r:'서울',c:'#2059b0',c2:'#f2f4f7',m:'독수리',e:9,k:'현역',lg:16,st:0.49,g:2,gn:'서울 2조',d:'오랜 전통 위에 젊은 감각을 얹은 팀. 기본기를 바탕으로 한 끈끈한 수비가 트레이드마크다.',sy:['defense','grounder']},
+  {i:17,n:'성남고',r:'서울',c:'#16181d',c2:'#e8c53a',m:'흑표범',e:33,k:'현역',lg:3,st:0.63,g:3,gn:'서울 3조',d:'흑표범의 민첩함을 닮은 팀. 빠른 발놀림과 강한 어깨로 그라운드를 지배하는 야구를 한다.',sy:['fiveTool','slugger']},
+  {i:18,n:'성지고',r:'서울',c:'#a81636',c2:'#f2f4f7',m:'사슴',e:102,k:'현역',lg:10,st:0.47,g:3,gn:'서울 3조',d:'사슴처럼 조용하지만 부드럽게 흐르는 플레이. 무리하지 않는 정확한 타격과 수비가 강점이다.',sy:['defense','smallball']},
+  {i:19,n:'세명컴퓨터고',r:'서울',c:'#33378f',c2:'#17a9b5',m:'매',e:99,k:'현역',lg:17,st:0.62,g:3,gn:'서울 3조',d:'매처럼 예리하게 상대의 빈틈을 노린다. 정확한 제구와 볼 배합으로 타자를 요리하는 팀이다.',sy:['surgeon','clutch']},
+  {i:20,n:'신일고',r:'서울',c:'#6d2033',c2:'#f2f4f7',m:'독수리',e:17,k:'현역',lg:5,st:0.67,g:3,gn:'서울 3조',d:'독수리처럼 높이 나는 팀. 강한 어깨와 빠른 송구로 주자를 잡아내는 수비 야구가 자랑이다.',sy:['defense','fireball']},
+  {i:21,n:'우신고',r:'서울',c:'#1f7a3e',c2:'#f2f4f7',m:'황소',e:1,k:'현역',lg:12,st:0.64,g:3,gn:'서울 3조',d:'황소처럼 우직하게 밀어붙이는 야구. 힘 있는 타격과 꾸준한 마운드 운영으로 경기를 버틴다.',sy:['slugger','grounder']},
+  {i:22,n:'장충고',r:'서울',c:'#e0731c',c2:'#1f2a52',m:'불사조',e:14,k:'현역',lg:19,st:0.62,g:3,gn:'서울 3조',d:'불사조처럼 뜨거운 공격 본능을 가진 팀. 한 번 흐름을 타면 무섭게 몰아치는 타선이 있다.',sy:['slugger','clutch']},
+  {i:23,n:'중앙고',r:'서울',c:'#c22a2a',c2:'#1f2a52',m:'호랑이',e:3,k:'현역',lg:6,st:0.40,g:3,gn:'서울 3조',d:'도심의 오랜 전통을 지켜 온 팀. 지금은 젊은 선수들이 다시 기반을 쌓아 가는 중이다.',sy:['grounder','defense']},
+  {i:24,n:'청원고',r:'서울',c:'#2059b0',c2:'#d4a531',m:'청룡',e:19,k:'현역',lg:13,st:0.46,g:3,gn:'서울 3조',d:'청룡의 기상을 이어받은 팀. 빠른 발과 과감한 베이스러닝으로 경기 흐름을 만든다.',sy:['fiveTool','smallball']},
+  {i:25,n:'충암고',r:'서울',c:'#5b2f86',c2:'#f2f4f7',m:'독수리',e:21,k:'현역',lg:1,st:0.65,g:4,gn:'서울 4조',d:'독수리처럼 날카로운 승부사 기질. 접전일수록 강해지는 담력과 집중력이 강점이다.',sy:['clutch','fireball']},
+  {i:26,n:'휘문고',r:'서울',c:'#1f2a52',c2:'#d4a531',m:'백호',e:41,k:'현역',lg:8,st:0.66,g:4,gn:'서울 4조',d:'백호의 기세를 간직한 명문. 탄탄한 기본기와 큰 경기 경험이 만들어 낸 안정감이 돋보인다.',sy:['slugger','defense']},
+  {i:27,n:'한광BC',r:'서울',c:'#16181d',c2:'#d4a531',m:'표범',e:12,k:'현역',lg:15,st:0.47,g:4,gn:'서울 4조',d:'표범처럼 가볍고 빠른 팀. 빠른 템포의 공격과 민첩한 수비 전환이 트레이드마크다.',sy:['fiveTool','defense']},
+  {i:28,n:'경기항공고',r:'경기',c:'#59a7d8',c2:'#b9c0c9',m:'전투기·매',e:11,k:'현역',lg:2,st:0.49,g:5,gn:'서울 5조',d:'하늘을 나는 매의 시야를 닮았다. 높은 타구 판단과 빠른 송구로 외야를 지배한다.',sy:['defense','fireball']},
+  {i:29,n:'경민IT고',r:'경기',c:'#2059b0',c2:'#1f7a3e',m:'사자',e:47,k:'현역',lg:9,st:0.54,g:5,gn:'서울 5조',d:'정밀한 계산처럼 짜인 팀 플레이. 번트와 작전, 세밀한 볼 배합으로 상대를 흔든다.',sy:['smallball','surgeon']},
+  {i:30,n:'김포과학기술고',r:'경기',c:'#1f2a52',c2:'#17a9b5',m:'독수리',e:34,k:'현역',lg:17,st:0.44,g:5,gn:'서울 5조',d:'평야 끝자락에서 실험하듯 야구를 파고드는 팀. 새로운 구질과 데이터 분석을 즐긴다.',sy:['surgeon','grounder']},
+  {i:31,n:'라온고',r:'경기',c:'#e0731c',c2:'#f2f4f7',m:'유니콘',e:86,k:'현역',lg:4,st:0.44,g:6,gn:'경기 1조',d:'유니콘처럼 개성 강한 선수들이 모였다. 틀에 박히지 않은 과감한 플레이가 매력이다.',sy:['fiveTool','clutch']},
+  {i:32,n:'백송고',r:'경기',c:'#1a5c34',c2:'#f2f4f7',m:'기사',e:57,k:'현역',lg:11,st:0.58,g:6,gn:'경기 1조',d:'기사처럼 예의와 기본을 지키는 팀. 흔들리지 않는 수비와 안정된 마운드 운영이 강점이다.',sy:['defense','grounder']},
+  {i:33,n:'부원고야구단',r:'경기',c:'#c22a2a',c2:'#d4a531',m:'불곰',e:31,k:'현역',lg:18,st:0.60,g:6,gn:'경기 1조',d:'불곰 같은 힘과 근성을 갖춘 팀. 지고 있어도 끝까지 물고 늘어지는 승부를 한다.',sy:['slugger','clutch']},
+  {i:34,n:'비봉고',r:'경기',c:'#2059b0',c2:'#c22a2a',m:'비상봉황',e:44,k:'현역',lg:5,st:0.62,g:6,gn:'경기 1조',d:'비상하는 봉황의 기상을 담았다. 화려한 장타와 과감한 주루로 경기를 단숨에 뒤집는다.',sy:['slugger','fiveTool']},
+  {i:35,n:'상우고',r:'경기',c:'#1f7a3e',c2:'#e8c53a',m:'황소',e:90,k:'현역',lg:13,st:0.46,g:6,gn:'경기 1조',d:'황소처럼 묵묵히 자기 야구를 한다. 화려하지 않지만 단단한 내야 수비와 꾸준함이 무기다.',sy:['grounder','defense']},
+  {i:36,n:'세원고',r:'경기',c:'#7d2237',c2:'#f2f4f7',m:'백호',e:108,k:'현역',lg:20,st:0.55,g:6,gn:'경기 1조',d:'백호의 강인함을 간직한 팀. 강한 어깨와 힘 있는 스윙으로 정면 승부를 즐긴다.',sy:['slugger','fireball']},
+  {i:37,n:'소래고',r:'경기',c:'#167c76',c2:'#1f2a52',m:'기사',e:68,k:'현역',lg:7,st:0.59,g:6,gn:'경기 1조',d:'갯벌을 배경으로 자란 근성의 팀. 지저분한 플레이를 마다하지 않는 악착같은 승부사들이다.',sy:['smallball','clutch']},
+  {i:38,n:'수원야구단',r:'경기',c:'#1b4fa0',c2:'#f2f4f7',m:'표범',e:78,k:'현역',lg:14,st:0.40,g:6,gn:'경기 1조',d:'성곽 도시의 오랜 자취를 지닌 팀. 지금은 젊은 선수들이 다시 전통을 세우고 있다.',sy:['grounder','smallball']},
+  {i:39,n:'신흥고',r:'경기',c:'#7b1f2e',c2:'#16181d',m:'흑룡',e:46,k:'현역',lg:1,st:0.61,g:7,gn:'경기 2조',d:'흑룡의 기세를 앞세운 팀. 상대 기를 꺾는 강속구와 시원한 장타가 트레이드마크다.',sy:['fireball','slugger']},
+  {i:40,n:'안산공고',r:'경기',c:'#e0731c',c2:'#16181d',m:'황소',e:16,k:'현역',lg:9,st:0.46,g:7,gn:'경기 2조',d:'공단 지대에서 끈기 있게 자란 팀. 묵묵히 버티다 한 번에 몰아치는 근성이 있다.',sy:['grounder','clutch']},
+  {i:41,n:'야탑고',r:'경기',c:'#c22a2a',c2:'#16181d',m:'황금독수리',e:72,k:'현역',lg:16,st:0.48,g:7,gn:'경기 2조',d:'황금독수리처럼 날카로운 승부사. 접전에서 집중력을 발휘하는 마운드와 수비가 강점이다.',sy:['clutch','defense']},
+  {i:42,n:'유신고',r:'경기',c:'#1b4fa0',c2:'#e8c53a',m:'불사조',e:24,k:'현역',lg:3,st:0.54,g:7,gn:'경기 2조',d:'불사조처럼 다시 일어나는 팀. 패배를 되새기며 다음 경기를 준비하는 저력이 있다.',sy:['grounder','clutch']},
+  {i:43,n:'율곡고야구단',r:'경기',c:'#1f2a52',c2:'#1f7a3e',m:'흑표범',e:67,k:'현역',lg:10,st:0.51,g:7,gn:'경기 2조',d:'흑표범처럼 유연하고 빠른 팀. 몸을 사리지 않는 다이빙과 과감한 주루가 돋보인다.',sy:['fiveTool','defense']},
+  {i:44,n:'의왕BC',r:'경기',c:'#59a7d8',c2:'#f2f4f7',m:'독수리',e:51,k:'현역',lg:17,st:0.64,g:7,gn:'경기 2조',d:'숲이 가까운 훈련장에서 자란 팀. 깊은 외야 수비 범위와 정확한 송구가 자랑이다.',sy:['defense','fireball']},
+  {i:45,n:'인창고',r:'경기',c:'#1f7a3e',c2:'#16181d',m:'늑대',e:55,k:'현역',lg:5,st:0.40,g:7,gn:'경기 2조',d:'늑대처럼 무리로 싸우는 팀. 끈질긴 볼 배합과 집단 작전으로 상대를 흔든다.',sy:['smallball','grounder']},
+  {i:46,n:'장안고',r:'경기',c:'#d4a531',c2:'#1f2a52',m:'황금용',e:65,k:'현역',lg:12,st:0.59,g:7,gn:'경기 2조',d:'황금용의 기운을 담았다. 강한 어깨와 시원한 스윙으로 판을 뒤집는 힘을 가졌다.',sy:['slugger','clutch']},
+  {i:47,n:'진영고',r:'경기',c:'#c22a2a',c2:'#f2f4f7',m:'황금독수리',e:104,k:'현역',lg:19,st:0.61,g:8,gn:'경기 3조',d:'황금독수리처럼 예리한 타선이 강점. 기회를 놓치지 않는 집중력이 팀 컬러다.',sy:['clutch','slugger']},
+  {i:48,n:'청담고',r:'경기',c:'#12a06b',c2:'#b9c0c9',m:'청룡',e:26,k:'현역',lg:6,st:0.52,g:8,gn:'경기 3조',d:'청룡의 기상을 품은 세련된 팀. 빠른 발과 감각적인 수비 위치 선정이 색깔이다.',sy:['fiveTool','defense']},
+  {i:49,n:'충훈고',r:'경기',c:'#2059b0',c2:'#b9c0c9',m:'백호',e:79,k:'현역',lg:13,st:0.54,g:8,gn:'경기 3조',d:'백호의 기세를 이어받은 팀. 안정된 내야진과 집요한 승부가 자랑이다.',sy:['grounder','defense']},
+  {i:50,n:'화성동탄BC',r:'경기',c:'#ef6f5a',c2:'#1f2a52',m:'공룡',e:120,k:'현역',lg:1,st:0.49,g:8,gn:'경기 3조',d:'새로 조성된 신도시에서 뭉친 팀. 아직 이름은 낯설지만 거침없는 공격성이 매력이다.',sy:['slugger','fiveTool']},
+  {i:51,n:'GD챌린저스BC',r:'경기',c:'#16181d',c2:'#d4a531',m:'페가수스',e:105,k:'현역',lg:8,st:0.47,g:8,gn:'경기 3조',d:'페가수스처럼 하늘을 달리고 싶은 팀. 속도를 앞세운 공격과 과감한 시도가 강점이다.',sy:['fiveTool','fireball']},
+  {i:52,n:'동산고',r:'인천',c:'#c22a2a',c2:'#1f2a52',m:'독수리',e:52,k:'현역',lg:15,st:0.66,g:9,gn:'인천·강원 1조',d:'오랜 전통의 무게가 여전히 위압적이다. 균형 잡힌 투타와 안정된 수비가 강점이다.',sy:['defense','clutch']},
+  {i:53,n:'인천고',r:'인천',c:'#167c76',c2:'#f2f4f7',m:'군함',e:60,k:'현역',lg:2,st:0.65,g:9,gn:'인천·강원 1조',d:'군함처럼 단단하게 항해하는 팀. 흔들리지 않는 마운드 운영과 정교한 수비가 자랑이다.',sy:['surgeon','defense']},
+  {i:54,n:'제물포고',r:'인천',c:'#2059b0',c2:'#d4a531',m:'상어',e:38,k:'현역',lg:9,st:0.67,g:9,gn:'인천·강원 1조',d:'항구 도시의 거친 공기를 닮은 팀. 강한 어깨와 과감한 몸싸움으로 승부한다.',sy:['fireball','fiveTool']},
+  {i:55,n:'강릉고',r:'강원',c:'#59a7d8',c2:'#1f2a52',m:'군함',e:80,k:'현역',lg:17,st:0.40,g:9,gn:'인천·강원 1조',d:'바다와 맞닿은 훈련장에서 자란 팀. 거친 바람을 견디며 단단해진 기본기가 무기다.',sy:['grounder','defense']},
+  {i:56,n:'강원고',r:'강원',c:'#1f7a3e',c2:'#d4a531',m:'불곰',e:45,k:'현역',lg:4,st:0.50,g:9,gn:'인천·강원 1조',d:'불곰처럼 온몸으로 부딪히는 팀. 전투적인 분위기와 힘 있는 타격이 트레이드마크다.',sy:['slugger','fireball']},
+  {i:57,n:'설악고',r:'강원',c:'#f2f4f7',c2:'#2059b0',m:'사슴',e:122,k:'현역',lg:11,st:0.54,g:9,gn:'인천·강원 1조',d:'사슴처럼 가볍게 뛰노는 팀. 좁은 훈련장에서도 빠른 발을 살리는 주루가 강점이다.',sy:['fiveTool','smallball']},
+  {i:58,n:'원주고',r:'강원',c:'#7b1f2e',c2:'#b9c0c9',m:'백랑',e:23,k:'현역',lg:18,st:0.65,g:9,gn:'인천·강원 1조',d:'백랑의 기세를 이어받은 강호. 끈질긴 볼 배합과 강한 승부 근성이 자랑이다.',sy:['clutch','surgeon']},
+  {i:59,n:'상동고',r:'강원',c:'#14512e',c2:'#f2f4f7',m:'산독수리',e:59,k:'현역',lg:5,st:0.41,g:10,gn:'충청 1조',d:'산속 오지를 배경으로 자란 팀. 작은 야구부를 지키는 선수들의 똘똘한 야구가 있다.',sy:['smallball','grounder']},
+  {i:60,n:'공주고',r:'충청',c:'#1f2a52',c2:'#c22a2a',m:'백제봉황',e:63,k:'현역',lg:13,st:0.65,g:10,gn:'충청 1조',d:'백제의 고도에서 이어 온 자존심. 오랜 전통을 바탕으로 한 안정된 투타가 강점이다.',sy:['defense','clutch']},
+  {i:61,n:'북일고',r:'충청',c:'#e0731c',c2:'#16181d',m:'이글스(독수리)',e:61,k:'현역',lg:20,st:0.63,g:10,gn:'충청 1조',d:'독수리처럼 날카로운 공격력을 갖춘 강호. 거침없이 몰아치는 타선이 팀 컬러다.',sy:['slugger','clutch']},
+  {i:62,n:'대전고',r:'충청',c:'#2059b0',c2:'#e0731c',m:'황금독수리',e:43,k:'현역',lg:7,st:0.51,g:10,gn:'충청 1조',d:'황금독수리처럼 반짝이는 순발력. 빠른 발과 민첩한 수비로 경기 흐름을 잡는다.',sy:['fiveTool','defense']},
+  {i:63,n:'대전제일고',r:'충청',c:'#c22a2a',c2:'#d4a531',m:'사자',e:111,k:'현역',lg:14,st:0.59,g:10,gn:'충청 1조',d:'사자처럼 묵직하게 나아가는 팀. 힘 있는 타격과 안정된 마운드가 자랑이다.',sy:['slugger','grounder']},
+  {i:64,n:'세광고',r:'충청',c:'#1f2a52',c2:'#d4a531',m:'독수리',e:77,k:'현역',lg:1,st:0.53,g:10,gn:'충청 1조',d:'독수리처럼 예리한 시선과 정확한 수비가 강점. 집중력으로 접전을 풀어 간다.',sy:['defense','clutch']},
+  {i:65,n:'청주고',r:'충청',c:'#1f7a3e',c2:'#f2f4f7',m:'청룡',e:58,k:'현역',lg:9,st:0.63,g:10,gn:'충청 1조',d:'청룡처럼 유연하고 힘 있는 팀. 균형 잡힌 투타로 꾸준히 상위권을 지킨다.',sy:['fiveTool','slugger']},
+  {i:66,n:'아산BC',r:'충청',c:'#59a7d8',c2:'#1f2a52',m:'거북선',e:20,k:'현역',lg:16,st:0.47,g:11,gn:'광주·전남 1조',d:'거북선을 상징으로 내건 팀답게 든든한 수비진이 자랑. 지키는 야구로 상대 타선을 막아낸다.',sy:['defense','grounder']},
+  {i:67,n:'천안CSBC',r:'충청',c:'#16181d',c2:'#c22a2a',m:'불곰',e:64,k:'현역',lg:3,st:0.58,g:11,gn:'광주·전남 1조',d:'불곰처럼 육중한 타선을 앞세운 팀. 한 방의 무게로 승부를 가르는 야구를 한다.',sy:['slugger','fireball']},
+  {i:68,n:'세종BC',r:'세종',c:'#d4a531',c2:'#f2f4f7',m:'청룡',e:109,k:'현역',lg:10,st:0.63,g:11,gn:'광주·전남 1조',d:'새 중심지에서 막 시작한 청룡의 팀. 데이터를 곁들인 세밀한 연구가 특징이다.',sy:['surgeon','smallball']},
+  {i:69,n:'광주동성고',r:'광주·전남',c:'#c22a2a',c2:'#16181d',m:'코브라',e:110,k:'현역',lg:17,st:0.49,g:11,gn:'광주·전남 1조',d:'코브라처럼 조용히 때를 노리는 팀. 빠른 순간 동작과 승부사적 감각이 돋보인다.',sy:['clutch','surgeon']},
+  {i:70,n:'광주제일고',r:'광주·전남',c:'#16181d',c2:'#d4a531',m:'무등호랑이',e:53,k:'현역',lg:5,st:0.66,g:11,gn:'광주·전남 1조',d:'무등의 호랑이처럼 호탕한 팀. 광주를 대표하는 힘 있는 타선이 트레이드마크다.',sy:['slugger','clutch']},
+  {i:71,n:'광주진흥고',r:'광주·전남',c:'#2059b0',c2:'#f2f4f7',m:'불사조',e:126,k:'현역',lg:12,st:0.45,g:11,gn:'광주·전남 1조',d:'불사조처럼 다시 일어나는 저력의 팀. 젊은 선수들의 패기 있는 주루가 강점이다.',sy:['fiveTool','smallball']},
+  {i:72,n:'나주광남고',r:'광주·전남',c:'#1f7a3e',c2:'#d4a531',m:'황소',e:28,k:'현역',lg:19,st:0.57,g:11,gn:'광주·전남 1조',d:'황소처럼 우직하게 자기 길을 걷는 팀. 묵묵히 쌓아 올린 기본기가 자랑이다.',sy:['grounder','defense']},
+  {i:73,n:'순천효천고BC',r:'광주·전남',c:'#167c76',c2:'#b9c0c9',m:'두루미',e:97,k:'현역',lg:6,st:0.63,g:11,gn:'광주·전남 1조',d:'두루미처럼 점잖고 정교한 플레이. 정확한 콘택트와 섬세한 수비가 강점이다.',sy:['surgeon','defense']},
+  {i:74,n:'화순고',r:'광주·전남',c:'#e0731c',c2:'#1f7a3e',m:'불사조',e:85,k:'현역',lg:13,st:0.43,g:12,gn:'전북 1조',d:'불사조의 뜨거운 기세를 지닌 팀. 타선이 터지면 누구도 막기 어렵다.',sy:['slugger','fireball']},
+  {i:75,n:'군산상일고',r:'전북',c:'#6d2033',c2:'#d4a531',m:'역전의 사자',e:87,k:'현역',lg:1,st:0.63,g:12,gn:'전북 1조',d:'역전의 사자라는 이름값을 한다. 지고 있어도 끝까지 뒤집는 근성이 팀 컬러다.',sy:['clutch','slugger']},
+  {i:76,n:'인상고',r:'전북',c:'#2059b0',c2:'#f2f4f7',m:'기사',e:94,k:'현역',lg:8,st:0.53,g:12,gn:'전북 1조',d:'기사처럼 원칙을 지키는 팀. 정직한 투구와 반듯한 수비로 정면 승부를 한다.',sy:['surgeon','grounder']},
+  {i:77,n:'전북인공지능고',r:'전북',c:'#17a9b5',c2:'#16181d',m:'사이버늑대',e:75,k:'현역',lg:15,st:0.53,g:12,gn:'전북 1조',d:'사이버 늑대처럼 분석적으로 사냥한다. 상대 데이터를 읽어내는 볼 배합이 강점이다.',sy:['surgeon','smallball']},
+  {i:78,n:'전주고',r:'전북',c:'#e8c53a',c2:'#1f2a52',m:'전주호랑이',e:62,k:'현역',lg:2,st:0.62,g:12,gn:'전북 1조',d:'전주 호랑이의 기세를 이어받은 강호. 묵직한 타격과 승부처 집중력이 자랑이다.',sy:['slugger','clutch']},
+  {i:79,n:'한국마사고BC',r:'전북',c:'#6b4a2b',c2:'#d4a531',m:'백마',e:49,k:'현역',lg:9,st:0.59,g:12,gn:'전북 1조',d:'백마처럼 시원하게 뛰는 팀. 기수와 말의 호흡처럼 맞춘 배터리의 리드가 강점이다.',sy:['fiveTool','surgeon']},
+  {i:80,n:'영선고',r:'전북',c:'#1f7a3e',c2:'#f2f4f7',m:'기사',e:116,k:'현역',lg:17,st:0.52,g:12,gn:'전북 1조',d:'기사의 절제 위에 세련된 감각을 얹었다. 깔끔한 수비와 안정된 제구가 돋보인다.',sy:['defense','surgeon']},
+  {i:81,n:'개성고',r:'부산',c:'#1f2a52',c2:'#59a7d8',m:'상어',e:91,k:'현역',lg:4,st:0.61,g:12,gn:'전북 1조',d:'항구의 상어처럼 거칠게 몰아붙이는 팀. 강한 어깨와 과감한 주루가 특기다.',sy:['fiveTool','fireball']},
+  {i:82,n:'경남고',r:'부산',c:'#f2f4f7',c2:'#1f2a52',m:'용마(백마)',e:66,k:'현역',lg:11,st:0.63,g:13,gn:'부산 1조',d:'용마의 기세를 닮은, 스피드와 힘을 겸비한 전통의 강호. 터지면 시원한 야구를 한다.',sy:['fiveTool','slugger']},
+  {i:83,n:'부경고',r:'부산',c:'#c22a2a',c2:'#2059b0',m:'해적·상어',e:48,k:'현역',lg:18,st:0.49,g:13,gn:'부산 1조',d:'해적처럼 예측 불가한 플레이로 상대를 흔든다. 과감한 작전이 팀 컬러다.',sy:['smallball','fiveTool']},
+  {i:84,n:'부산고',r:'부산',c:'#1b4fa0',c2:'#f2f4f7',m:'상어',e:115,k:'현역',lg:5,st:0.64,g:13,gn:'부산 1조',d:'바다 상어처럼 뜨거운 공격 본능. 언제 터질지 모르는 타선이 공포의 대상이다.',sy:['slugger','clutch']},
+  {i:85,n:'부산공고',r:'부산',c:'#e0731c',c2:'#1f2a52',m:'황소',e:56,k:'현역',lg:13,st:0.42,g:13,gn:'부산 1조',d:'황소처럼 말없이 공을 던지는 팀. 투수진의 꾸준함으로 경기를 버틴다.',sy:['grounder','surgeon']},
+  {i:86,n:'부산정보고SBC',r:'부산',c:'#2059b0',c2:'#b9c0c9',m:'돌고래',e:30,k:'현역',lg:20,st:0.59,g:13,gn:'부산 1조',d:'돌고래처럼 유연하고 빠른 플레이. 넓은 수비 범위와 부드러운 송구가 강점이다.',sy:['defense','fiveTool']},
+  {i:87,n:'울산BC',r:'울산',c:'#1f2a52',c2:'#d4a531',m:'돌고래',e:73,k:'현역',lg:7,st:0.56,g:13,gn:'부산 1조',d:'산업 도시의 기세를 담은 돌고래 팀. 빠른 템포의 공격이 자랑이다.',sy:['fiveTool','smallball']},
+  {i:88,n:'제주고',r:'제주',c:'#e0731c',c2:'#167c76',m:'백마',e:100,k:'현역',lg:14,st:0.60,g:13,gn:'부산 1조',d:'바다 건너에서도 소문난 백마의 팀. 거센 바람을 이기며 자란 강한 어깨가 무기다.',sy:['fireball','slugger']},
+  {i:89,n:'경북고',r:'대구·경북',c:'#1b4fa0',c2:'#f2f4f7',m:'사자',e:32,k:'현역',lg:1,st:0.66,g:14,gn:'대구·경북 1조',d:'대구 경북의 자존심을 지켜 온 사자. 오랜 세월 쌓아 올린 안정감과 짜임새가 강점이다.',sy:['defense','clutch']},
+  {i:90,n:'대구고',r:'대구·경북',c:'#c22a2a',c2:'#f2f4f7',m:'불새',e:54,k:'현역',lg:9,st:0.65,g:14,gn:'대구·경북 1조',d:'불새처럼 뜨거운 타격을 자랑하는 대구의 명문. 한 점 차 승부에 유난히 강하다.',sy:['slugger','clutch']},
+  {i:91,n:'대구상원고',r:'대구·경북',c:'#1f2a52',c2:'#b9c0c9',m:'백사자',e:70,k:'현역',lg:16,st:0.48,g:14,gn:'대구·경북 1조',d:'백사자처럼 조용히 몰아치는 팀. 기본기 위에 쌓은 탄탄한 수비 조직력이 자랑이다.',sy:['defense','grounder']},
+  {i:92,n:'대구북구SC',r:'대구·경북',c:'#2059b0',c2:'#c22a2a',m:'흑표범',e:81,k:'현역',lg:3,st:0.47,g:14,gn:'대구·경북 1조',d:'흑표범처럼 빠르게 치고 빠지는 팀. 번트와 도루로 만드는 작은 야구가 특징이다.',sy:['smallball','fiveTool']},
+  {i:93,n:'경주고',r:'대구·경북',c:'#d4a531',c2:'#7b1f2e',m:'신라봉황',e:74,k:'현역',lg:10,st:0.57,g:14,gn:'대구·경북 1조',d:'신라 봉황의 고장다운 당당한 분위기. 유연한 타격과 세련된 수비가 강점이다.',sy:['surgeon','defense']},
+  {i:94,n:'도개고',r:'대구·경북',c:'#1f7a3e',c2:'#e8c53a',m:'기사',e:127,k:'현역',lg:17,st:0.54,g:14,gn:'대구·경북 1조',d:'기사처럼 예의 바르고 성실한 야구를 한다. 작은 야구부지만 조직력으로 버틴다.',sy:['grounder','smallball']},
+  {i:95,n:'예일메디텍고',r:'대구·경북',c:'#f2f4f7',c2:'#2059b0',m:'독수리',e:82,k:'현역',lg:5,st:0.57,g:14,gn:'대구·경북 1조',d:'독수리처럼 정확하게 날아드는 팀. 상대의 허점을 겨냥한 정밀한 볼 배합이 강점이다.',sy:['surgeon','clutch']},
+  {i:96,n:'포항제철고',r:'대구·경북',c:'#17a9b5',c2:'#16181d',m:'제철용',e:35,k:'현역',lg:12,st:0.63,g:14,gn:'대구·경북 1조',d:'제철 용의 기세처럼 단단한 마운드를 자랑한다. 강철 같은 체력과 강속구가 무기다.',sy:['fireball','grounder']},
+  {i:97,n:'의성고',r:'대구·경북',c:'#c22a2a',c2:'#1f7a3e',m:'불곰',e:89,k:'현역',lg:19,st:0.59,g:15,gn:'경남 1조',d:'불곰처럼 묵직하게 밀어붙이는 팀. 장타와 몸싸움을 두려워하지 않는 승부가 트레이드마크다.',sy:['slugger','fireball']},
+  {i:98,n:'거제BC',r:'경남',c:'#167c76',c2:'#f2f4f7',m:'바다상어',e:69,k:'현역',lg:6,st:0.42,g:15,gn:'경남 1조',d:'바다 상어처럼 거센 물살을 가르는 팀. 탄력 있는 주루와 넓은 수비 범위가 강점이다.',sy:['fiveTool','defense']},
+  {i:99,n:'김해고',r:'경남',c:'#d4a531',c2:'#2059b0',m:'가야용',e:40,k:'현역',lg:13,st:0.43,g:15,gn:'경남 1조',d:'가야 용의 기상을 담은 팀. 유연한 어깨와 정교한 송구가 자랑이다.',sy:['defense','surgeon']},
+  {i:100,n:'마산고',r:'경남',c:'#2059b0',c2:'#c22a2a',m:'돌고래',e:118,k:'현역',lg:1,st:0.56,g:15,gn:'경남 1조',d:'돌고래처럼 재치 있는 플레이의 명문. 섬세한 수비와 작전 수행이 팀 컬러다.',sy:['smallball','defense']},
+  {i:101,n:'마산용마고',r:'경남',c:'#1f2a52',c2:'#d4a531',m:'용마',e:96,k:'현역',lg:8,st:0.65,g:15,gn:'경남 1조',d:'용마처럼 거침없이 달리는 전통의 강호. 빠른 발과 강한 타격을 겸비한 야구를 한다.',sy:['fiveTool','slugger']},
+  {i:102,n:'물금고',r:'경남',c:'#1f7a3e',c2:'#2059b0',m:'청룡',e:76,k:'현역',lg:15,st:0.47,g:15,gn:'경남 1조',d:'청룡처럼 유연하고 탄력 있는 팀. 강변에서 다진 체력으로 후반 승부에 강하다.',sy:['grounder','clutch']},
+  {i:103,n:'밀양BC',r:'경남',c:'#7b1f2e',c2:'#f2f4f7',m:'독수리',e:93,k:'현역',lg:2,st:0.62,g:15,gn:'경남 1조',d:'독수리처럼 예리한 승부감각. 한 점 차 승부를 끝까지 집중력으로 끌어간다.',sy:['clutch','defense']},
+  {i:104,n:'창녕SC',r:'경남',c:'#e0731c',c2:'#1f7a3e',m:'불사조',e:119,k:'현역',lg:9,st:0.63,g:15,gn:'경남 1조',d:'불사조처럼 뜨거운 투혼의 팀. 젊은 선수들이 넘치는 기세로 상대를 밀어붙인다.',sy:['fireball','fiveTool']},
+  {i:105,n:'창원공고',r:'경남',c:'#16181d',c2:'#c22a2a',m:'황소',e:71,k:'현역',lg:17,st:0.57,g:16,gn:'기타 1조',d:'황소처럼 묵묵히 버티는 팀. 안정된 내야 수비와 꾸준한 타격이 자랑이다.',sy:['grounder','defense']},
+  {i:106,n:'야로고BC',r:'경남',c:'#5b2f86',c2:'#d4a531',m:'흑표범',e:101,k:'현역',lg:4,st:0.42,g:16,gn:'기타 1조',d:'흑표범처럼 빠르고 영리한 팀. 좁은 구장에서 다진 센스 있는 주루가 강점이다.',sy:['smallball','fiveTool']},
+  {i:107,n:'동대문상고',r:'서울',c:'#6b4a2b',c2:'#d4a531',m:'청룡',e:84,k:'전설/이관',lg:11,st:0.48,g:4,gn:'서울 4조',d:'시장 골목의 활기를 품은 청룡. 오래전 이름을 떨친 뒤 다시 야구의 명맥을 이어 가고 있다.',sy:['clutch','grounder']},
+  {i:108,n:'성동고',r:'서울',c:'#1f2a52',c2:'#f2f4f7',m:'독수리',e:103,k:'전설/해체',lg:18,st:0.41,g:4,gn:'서울 4조',d:'독수리처럼 야무진 기본기를 자랑하는 팀. 오랜 전통의 자존심이 팀을 지탱한다.',sy:['defense','grounder']},
+  {i:109,n:'배문고',r:'서울',c:'#7b1f2e',c2:'#f2f4f7',m:'백호',e:95,k:'전설/해체',lg:5,st:0.40,g:4,gn:'서울 4조',d:'백호처럼 당당했던 팀의 명맥을 잇는다. 꼼꼼한 수비와 성실함이 오늘을 지킨다.',sy:['defense','smallball']},
+  {i:110,n:'경복고',r:'서울',c:'#2059b0',c2:'#d4a531',m:'북악호랑이',e:83,k:'전설/해체',lg:13,st:0.45,g:4,gn:'서울 4조',d:'북악의 호랑이를 상징으로 삼았던 명문. 오랜 전통의 무게를 안고 묵묵히 훈련한다.',sy:['slugger','grounder']},
+  {i:111,n:'보성고',r:'서울',c:'#14512e',c2:'#f2f4f7',m:'불독',e:50,k:'전설/해체',lg:20,st:0.44,g:4,gn:'서울 4조',d:'불독처럼 물고 늘어지는 승부를 펼쳤던 팀. 지금도 끈질긴 근성을 이어 가고 있다.',sy:['clutch','surgeon']},
+  {i:112,n:'경기공고',r:'서울',c:'#c22a2a',c2:'#b9c0c9',m:'표범',e:92,k:'전설/해체',lg:7,st:0.45,g:5,gn:'서울 5조',d:'표범처럼 날렵한 플레이의 기억을 지닌 팀. 탄탄한 수비 기본기를 다시 세우고 있다.',sy:['defense','grounder']},
+  {i:113,n:'대광고',r:'서울',c:'#1f2a52',c2:'#e0731c',m:'독수리',e:113,k:'전설/해체',lg:14,st:0.63,g:5,gn:'서울 5조',d:'독수리처럼 높이 나는 야구를 꿈꾼다. 균형 잡힌 투타와 좋은 팀워크가 자랑이다.',sy:['fireball','clutch']},
+  {i:114,n:'상문고',r:'서울',c:'#1f7a3e',c2:'#d4a531',m:'백랑',e:88,k:'전설/해체',lg:1,st:0.47,g:5,gn:'서울 5조',d:'백랑처럼 무리 지어 달리는 팀. 조직적인 작전과 빠른 주루로 점수를 짜낸다.',sy:['smallball','fiveTool']},
+  {i:115,n:'유한공고',r:'서울',c:'#2059b0',c2:'#16181d',m:'불곰',e:106,k:'전설/해체',lg:9,st:0.40,g:5,gn:'서울 5조',d:'불곰처럼 야무진 힘을 지닌 팀. 견고한 수비와 과감한 승부로 이름을 알린다.',sy:['slugger','defense']},
+  {i:116,n:'춘천고',r:'강원',c:'#f2f4f7',c2:'#14512e',m:'불곰',e:128,k:'전설/해체',lg:16,st:0.59,g:10,gn:'충청 1조',d:'불곰처럼 추위에 강한 팀. 호수 바람 속에서 다진 근력으로 겨울 훈련을 견딘다.',sy:['slugger','grounder']},
+  {i:117,n:'청주기공고',r:'기타',c:'#e0731c',c2:'#16181d',m:'황금용',e:124,k:'전설/이관',lg:3,st:0.40,g:16,gn:'기타 1조',d:'황금용처럼 조용히 때를 기다리는 팀. 섬세한 제구와 꼼꼼한 플레이가 강점이다.',sy:['surgeon','defense']},
+  {i:118,n:'충주성심학교',r:'기타',c:'#59a7d8',c2:'#d4a531',m:'유니콘',e:27,k:'특수/역사',lg:10,st:0.52,g:16,gn:'기타 1조',d:'유니콘처럼 유일한 팀. 저마다 다른 개성과 사연을 담아 천천히 야구로 성장해 왔다.',sy:['fiveTool','grounder']},
+  {i:119,n:'포철공고',r:'기타',c:'#16181d',c2:'#e0731c',m:'용광로불사조',e:107,k:'전설/이관',lg:17,st:0.61,g:16,gn:'기타 1조',d:'용광로의 열기 같은 팀. 강철을 두드리듯 단련한 타격과 근성이 자랑이다.',sy:['slugger','fireball']},
+  {i:120,n:'부천고',r:'경기',c:'#1b4fa0',c2:'#f2f4f7',m:'독수리',e:123,k:'전설/이관',lg:5,st:0.42,g:8,gn:'경기 3조',d:'독수리처럼 날렵했던 전통을 지닌 팀. 명맥을 이어 기본기를 다시 쌓는 중이다.',sy:['defense','smallball']},
+  {i:121,n:'심석종고',r:'경기',c:'#1f7a3e',c2:'#f2f4f7',m:'흑표범',e:121,k:'전설/해체',lg:12,st:0.44,g:8,gn:'경기 3조',d:'흑표범처럼 영리한 플레이를 하는 팀. 좁은 운동장에서 익힌 센스가 강점이다.',sy:['smallball','fiveTool']},
+  {i:122,n:'분당BC',r:'경기',c:'#17a9b5',c2:'#1f2a52',m:'늑대',e:114,k:'최근/해체',lg:19,st:0.60,g:8,gn:'경기 3조',d:'늑대처럼 조직적으로 움직이는 신생 팀. 빠르게 뭉쳐 짜임새 있는 야구를 만들어 가고 있다.',sy:['grounder','smallball']},
+  {i:123,n:'덕적고',r:'인천',c:'#167c76',c2:'#d4a531',m:'황소',e:112,k:'최근/불참',lg:6,st:0.40,g:9,gn:'인천·강원 1조',d:'섬에서 야구를 하는 황소의 팀. 좁은 땅에서도 포기하지 않는 근성이 무기다.',sy:['slugger','grounder']},
+  {i:124,n:'EP BC',r:'서울',c:'#5b2f86',c2:'#16181d',m:'흑표범',e:42,k:'최근/불참',lg:13,st:0.50,g:5,gn:'서울 5조',d:'흑표범처럼 민첩하게 움직이는 신생 팀. 아직 낯설지만 날카로운 시도들이 있다.',sy:['fiveTool','defense']},
+  {i:125,n:'광주BC',r:'기타',c:'#c22a2a',c2:'#f2f4f7',m:'백호',e:125,k:'최근/불참',lg:1,st:0.40,g:16,gn:'기타 1조',d:'백호의 기세로 시작한 신생 팀. 거친 공격력을 앞세워 이름을 알리고 있다.',sy:['slugger','fireball']},
+  {i:126,n:'글로벌선진학교',r:'기타',c:'#2059b0',c2:'#d4a531',m:'지구·독수리',e:39,k:'역사',lg:8,st:0.62,g:16,gn:'기타 1조',d:'지구를 품은 독수리의 팀. 여러 고장에서 모인 선수들이 넓은 시야의 야구를 한다.',sy:['fiveTool','clutch']},
+  {i:127,n:'전남고',r:'기타',c:'#6d2033',c2:'#f2f4f7',m:'표범',e:117,k:'전설/해체',lg:15,st:0.40,g:16,gn:'기타 1조',d:'표범처럼 빠르게 움직였던 전통의 팀. 지금도 민첩한 수비 조직력을 이어 가고 있다.',sy:['fiveTool','smallball']},
+  {i:128,n:'울산공고',r:'울산',c:'#1f2a52',c2:'#b9c0c9',m:'돌고래',e:98,k:'전설/이관',lg:2,st:0.40,g:13,gn:'부산 1조',d:'돌고래처럼 유연했던 팀. 지금은 젊은 선수들이 다시 수면 위로 올라오려 한다.',sy:['defense','grounder']},];
 const HS_BY_ID = {};
 HS_SCHOOLS.forEach(s => { HS_BY_ID[s.i] = s; });
 const HS_REGIONS = [];
@@ -2716,6 +2839,37 @@ GROUP_NAMES[15] = '전국 와일드카드조';
 const CUSTOM_SLOT = HS_GROUPS[15][HS_GROUPS[15].length - 1];
 const hsPad = i => String(i).padStart(3, '0');
 const shortSchool = n => n.replace(/야구단|야구부|BC$|SC$|SBC$/, '') || n;
+
+/* ══ v26 — 128개교 특색 설명 · 팀 스타일 태그 ══════════════════════════
+   학교마다 `d`(지역 색채 + 전통/위상 + 팀 별명이 담긴 설명)와 `sy`(대표 스타일 1~2개)가 있다.
+   `sy`의 키는 v23 개성 특성(TRAITS) 키와 같아서, 그 학교 출신 선수는 해당 개성이 조금 더 자주 나온다. */
+const V26_STYLES = {
+  slugger:   { n: '장타',   t: 'slugger',   c: '#e0731c', d: '한 방으로 점수를 뽑는 장타 야구' },
+  smallball: { n: '작전',   t: 'smallball', c: '#8fd6a0', d: '번트·도루로 한 점을 짜내는 야구' },
+  surgeon:   { n: '제구',   t: 'surgeon',   c: '#9fd6ff', d: '정교한 제구와 볼 배합의 마운드' },
+  fireball:  { n: '강속구', t: 'fireball',  c: '#ff8069', d: '빠른 공으로 압도하는 파워 피칭' },
+  fiveTool:  { n: '주루',   t: 'fiveTool',  c: '#ffd166', d: '빠른 발과 넓은 수비 범위' },
+  defense:   { n: '수비',   t: 'defense',   c: '#b9c0c9', d: '탄탄한 수비로 실점을 줄이는 팀' },
+  grounder:  { n: '땅볼',   t: 'grounder',  c: '#c2a37a', d: '땅볼로 범타를 유도하는 마운드' },
+  clutch:    { n: '승부사', t: 'clutch',    c: '#f2b8e6', d: '접전에서 강해지는 집중력' }
+};
+const V26_STYLE_KEYS = Object.keys(V26_STYLES);
+function schoolStyles(id) {
+  const s = HS_BY_ID[id];
+  return (s && Array.isArray(s.sy)) ? s.sy.filter(k => !!V26_STYLES[k]) : [];
+}
+function schoolDesc(id) { const s = HS_BY_ID[id]; return s ? (s.d || '') : ''; }
+function styleTags(id) {
+  return schoolStyles(id).map(k => V26_STYLES[k].t).concat(schoolStyles(id).map(k => V26_STYLES[k].n));
+}
+function styleChipsHtml(id, cls) {
+  const ks = schoolStyles(id);
+  if (!ks.length) return '';
+  return ks.map(k => {
+    const v = V26_STYLES[k];
+    return `<span class="stlChip ${cls || ''}" style="--sc:${v.c}">${v.n}</span>`;
+  }).join('');
+}
 
 /* 128개교 고유 엠블럼 — assets/hs/hs_001.webp ~ hs_128.webp (128×128 투명 WebP).
    학교의 `e`(엠블럼 그림 번호)를 쓴다. `e`가 없는 옛 세이브·임시 학교는 학교 번호로 떨어진다.
@@ -3303,6 +3457,17 @@ function startSeasonGame() {
   if (opSt) seasonPutStarter(m.opp, opSt.name);
   startGame(MY, m.opp, venueFor(m));
   st.season = { type: m.type, round: m.round, stage: m.stage, opp: m.opp, label: m.label };
+  v26TourDeparture(m);
+}
+/* v26 — 전국대회 128강 첫 경기에 출정식 컷(시즌당 1회) */
+function v26TourDeparture(m) {
+  const d = SEASON.d;
+  if (!d || !m || m.type !== 'tour' || m.stage !== 0) return null;
+  if (d.v26Departed) return null;
+  d.v26Departed = 1;
+  try { seasonSave(); } catch (e) {}
+  showSceneFx('trip_departure', '전국대회 출정!', `${TOUR_LABEL[0]} · 첫 경기`);
+  return { stage: 0, label: TOUR_LABEL[0] };
 }
 let trophyShown = false;
 function showTrophy() {
@@ -5564,6 +5729,7 @@ function render() {
   camApply();
   if (bgCache) ctx.drawImage(bgCache, 0, 0, W, H);
   drawCrowdFx();
+  drawFieldCheer();
   drawFlags();
   drawCheer();
   CHIBI_FIELD.drawn = 0;
@@ -6488,7 +6654,7 @@ function planPlay(pt) {
 
   if (Math.random() > swingChance) { traitFire(MK.fire); return { kind: 'take', strike: Math.random() < zoneP, pt }; }
 
-  const contactP = clamp(TUNE.contactBase + (contact - 70) * .0045 + (pt.contact || 0) - (P_.stuff - 70) * TUNE.stuffW + (agg ? -.04 : 0) + MK.c, .30, .94);
+  const contactP = clamp(TUNE.contactBase + (contact - 70) * .0045 + (pt.contact || 0) - (P_.stuff - 70) * TUNE.stuffW + (agg ? -.04 : 0) + MK.c + cheerBuffFor(bk), .30, .94);
   if (Math.random() > contactP) {
     const foul = Math.random() < .30 && st.strike < 2;
     return { kind: foul ? 'foul' : 'miss', pt };
@@ -6943,6 +7109,14 @@ function computeRuns(plan) {
 }
 function addScore(bk, n, plan, scorers) {
   st.score[bk] = (st.score[bk] || 0) + n;
+  /* v26 — 끝내기/역전승 판정용: 우리 팀이 몇 점 차까지 뒤졌었는지 기록 */
+  try {
+    if (st.my) {
+      const opp = st.my === st.away ? st.home : st.away;
+      const def = (st.score[opp] || 0) - (st.score[st.my] || 0);
+      if (!st.v26Def || def > st.v26Def) st.v26Def = def;
+    }
+  } catch (e) {}
   st.halfRuns += n;
   if (!st.line[bk]) st.line[bk] = [];
   while (st.line[bk].length < st.inning) st.line[bk].push(null);
@@ -6961,6 +7135,8 @@ function addScore(bk, n, plan, scorers) {
   sfx.cheer(.9, 2.2);
   crowdBurst(.95, 2.8);
   v18Cheer(bk, plan && plan.type === 'homer' ? '홈런!' : '득점!');
+  /* v25 — 우리 학교 응원전 치어리더 컷신(득점·홈런) */
+  if (bk === st.my) cheerBurst(plan && plan.type === 'homer' ? 'homer' : 'score', bk);
   updateHud();
 }
 
@@ -6991,6 +7167,8 @@ function strikeout() {
   sfx.call('out');
   crowdBurst(.62, 1.6);
   v18Cheer(fieldingKey(), '삼진!');
+  /* v25 — 득점권 주자를 남긴 채 이닝을 끊은 삼진 = 위기 탈출 응원 */
+  if (fieldingKey() === st.my && st.outs >= 3 && (st.bases[1] || st.bases[2])) cheerBurst('escape', st.my);
   st.ball = 0; st.strike = 0;
   updateHud();
   /* 주요 장면만 — 득점권 주자가 있거나 이닝을 끝낸 삼진 */
@@ -7276,10 +7454,29 @@ function showOverlay() {
     if (d.champion === MY) ovArt = sceneBanner('event_2_championship', '전국 우승!', '마지막 여름의 정상', 'sm');
     else if (CLUB && CLUB.bat.concat(CLUB.pit).some(p => gradeNum(p) === 3)) ovArt = sceneBanner('event_1_farewell', '3학년과의 마지막 경기', '고마워요, 선배', 'sm');
   }
+  /* v26 — 끝내기/역전/완봉승이면 하이라이트 컷인 */
+  const cl = v26ClimaxInfo();
+  if (cl) {
+    st.v26.cut = 'walkoff_climax';
+    ovArt += sceneBanner('walkoff_climax', cl.t, cl.s, 'sm');
+    showSceneFx('walkoff_climax', cl.t, cl.s);
+  }
   if ($('ovArt')) $('ovArt').innerHTML = ovArt;
   $('btnRestart').textContent = (d && d.phase === 'done') ? '시즌 결과' : (st.season ? '다음 경기' : '다시 경기');
   $('overlay').classList.remove('hidden');
   navPush('overlay');
+}
+
+/* v26 — 끝내기 / 역전승 / 완봉승 판정 (경기 종료 하이라이트 컷) */
+function v26ClimaxInfo() {
+  const r = st.result;
+  if (!r || !r.winner || r.winner !== st.my) return null;
+  const oppK = st.my === st.away ? st.home : st.away;
+  const my = st.score[st.my] || 0, op = st.score[oppK] || 0;
+  if (r.reason === '끝내기') return { k: 'walkoff', t: '끝내기 승리!', s: `${my}:${op} · 마지막 타석에서 끝냈다` };
+  if (op === 0) return { k: 'shutout', t: '완봉승!', s: `${my}:0 · 상대 타선을 잠재웠다` };
+  if ((st.v26Def || 0) >= 2) return { k: 'comeback', t: '역전승!', s: `${st.v26Def}점 차를 뒤집었다` };
+  return null;
 }
 
 /* ── 20. 권역 순위 ─────────────────────────────────────── */
@@ -7768,6 +7965,11 @@ function setupMatch(mine, rival, startAuto, venue) {
   /* v20 — 경기장 치비 스프라이트를 경기 진입 때 반드시 선로드(훈련장을 안 열었어도) */
   chibiLoad();
   fieldChibiReset();
+  /* v25 — 새 경기에는 응원 보너스·컷신을 초기화 */
+  CHEER.buff = null; CHEER_BUFF_USED = 0;
+  CHEERCUT.on = false;
+  const ccEl = $('cheerCut');
+  if (ccEl) { ccEl.classList.remove('show'); ccEl.classList.add('hidden'); }
   /* v24 — 주말리그·128~8강은 학교 흙운동장, 4강·결승(그리고 친선경기)은 스타디움 */
   setVenue(venue || 'stadium', !!startAuto);
   st.my = mine; st.home = mine; st.away = rival;
@@ -7812,6 +8014,7 @@ function setupMatch(mine, rival, startAuto, venue) {
   st.result = null; st.speed = 0; st.delivered = 0; st.pendingUI = null;
   st.cnt = { pa: 0, k: 0, bb: 0, bip: 0, hit: 0, hr: 0 };
   st.season = null; st.zone = null;
+  st.v26Def = 0; st.v26 = { rival: false, cut: '' };
   boxInit();
   st.batterStam = 1;
   A.runners.length = 0; A.particles.length = 0;
@@ -7835,6 +8038,32 @@ function setupMatch(mine, rival, startAuto, venue) {
     ? `${st.inning}회초 · ${awayTeam().name} 공격 — 감독 모드 자동 중계`
     : '학교를 고르고 플레이 볼을 누르세요',
     startAuto ? '2026 전국고교야구, 9이닝 승부입니다. 중계 시작합니다.' : '127개 학교 중에서 고르세요.', 3);
+  /* v26 — 라이벌(같은 권역 상위 팀·같은 지역 토너먼트) 경기 전 대결 컷 */
+  if (mine === MY) v26RivalryCheck(rival);
+}
+/* v26 — 라이벌 판정(순수 함수): 리그에서는 같은 권역 상위 팀·전력 0.6 이상,
+   토너먼트 16강부터는 같은 지역 출신끼리 붙으면 라이벌전으로 본다. */
+function v26RivalryWhy(rival) {
+  if (!rival || rival === MY || !TEAMS[rival]) return '';
+  const s = TEAMS[rival].school ? HS_BY_ID[TEAMS[rival].school] : null;
+  const me = (CLUB && HS_BY_ID[CLUB.school]) || null;
+  if (!s || !me) return '';
+  const d = SEASON.d;
+  if (d && d.phase === 'tour') {
+    const stage = d.tour ? d.tour.r : 0;
+    return (stage >= 3 && s.r === me.r) ? `${s.r} 출신 대진 · ${TOUR_LABEL[stage]}` : '';
+  }
+  if (s.g !== me.g) return '';
+  const rank = groupStanding(myGroupIdx()).findIndex(r => r.key === rival) + 1;
+  if ((rank > 0 && rank <= 3) || s.st >= 0.6) return `${s.n} · ${s.gn} 라이벌`;
+  return '';
+}
+function v26RivalryCheck(rival) {
+  const why = v26RivalryWhy(rival);
+  if (!why) return null;
+  st.v26.rival = true; st.v26.cut = 'rival_matchup';
+  showSceneFx('rival_matchup', '라이벌 대결', why);
+  return { opp: rival, why };
 }
 
 /* ── 26. 입력 ─────────────────────────────────────────── */
@@ -8155,9 +8384,26 @@ function traitShort(p) {
 }
 
 /* 특성 배분 — 이름·pid 해시로 항상 같은 결과(새로고침·재현성 유지) */
+/* v26 — 학교 스타일 편향. 그 학교의 스타일(sy)과 같은 개성은 가중치를 3배로 두어 조금 더 자주 나오게 한다. */
+let TRAIT_BIAS = null;
+const V26_BIAS_W = 3;
+function withTraitBias(sid, fn) {
+  const prev = TRAIT_BIAS;
+  TRAIT_BIAS = schoolStyles(sid);
+  try { return fn(); } finally { TRAIT_BIAS = prev; }
+}
+function v26BiasPick(arr, h, sh) {
+  const bias = TRAIT_BIAS;
+  if (!bias || !bias.length) return arr[(h >> sh) % arr.length];
+  const w = arr.map(k => bias.indexOf(k) >= 0 ? V26_BIAS_W : 1);
+  const tot = w.reduce((a, b) => a + b, 0);
+  let x = (((h >>> (sh % 24)) % 10000) / 10000) * tot;
+  for (let i = 0; i < arr.length; i++) { x -= w[i]; if (x < 0) return arr[i]; }
+  return arr[arr.length - 1];
+}
 function v23PickTraits(p) {
   const h = (hashStr(String(p.name) + '|v23|' + (p.pid || '') + (p.role ? 'P' : 'B')) >>> 0);
-  const pick = (arr, sh) => arr[(h >> sh) % arr.length];
+  const pick = (arr, sh) => v26BiasPick(arr, h, sh);
   if (p.role) {
     const form = p.hand === '좌' ? 'southpaw' : (h % 100) < 62 ? 'overhand' : (h % 100) < 84 ? 'sidearm' : 'under';
     const pool = p.role === '선발' ? ['ace', 'fireball', 'surgeon', 'grounder', 'strikeout', 'ace']
@@ -8408,7 +8654,7 @@ function migrateClub(c) {
     if (!Array.isArray(c.grads)) c.grads = [];
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
-  c.v = 25;
+  c.v = 26;
   c.bat.forEach(p => decorateP(p));
   c.pit.forEach(p => decorateP(p));
   renumberClub(c);
@@ -8513,14 +8759,18 @@ function drawGrade16() {
 function drawStage16() {
   const nums = new Set(), out = [], grades = drawGrade16();
   let k = 0;
-  POS8.forEach(pos => { for (let i = 0; i < 2; i++) out.push(freshPlayer(tagP(mkBatter(pos, .50, nums)), grades[k++])); });
+  withTraitBias(wz.school, () => {
+    POS8.forEach(pos => { for (let i = 0; i < 2; i++) out.push(freshPlayer(tagP(mkBatter(pos, .50, nums)), grades[k++])); });
+  });
   return out;
 }
 function drawPit8() {
   const nums = new Set(), out = [];
   const grades = [1, 1, 2, 2, 2, 3, 3, 3];
   const plan = ['선발', '선발', '선발', '선발', '중간', '중간', '중간', '마무리'];
-  plan.forEach((role, i) => out.push(freshPlayer(tagP(mkPitcher(role, .48, nums)), grades[i])));
+  withTraitBias(wz.school, () => {
+    plan.forEach((role, i) => out.push(freshPlayer(tagP(mkPitcher(role, .48, nums)), grades[i])));
+  });
   return out;
 }
 
@@ -8608,7 +8858,7 @@ function schoolRowsHtml() {
   }
   return list.map(s => `<button class="schRow${wz.school === s.i ? ' sel' : ''}" data-school="${s.i}">
       ${hsBadge(s.i)}
-      <span class="w"><b>${s.n}</b><i>${s.r} · ${s.m}</i></span>
+      <span class="w"><b>${s.n}</b><i>${s.r} · ${s.m}</i><span class="stlRow">${styleChipsHtml(s.i, 'xs')}</span></span>
       <span class="km">${s.k.indexOf('현역') === 0 ? '현역' : '전설'}</span>
     </button>`).join('') +
     (!wz.all && HS_SCHOOLS.filter(s => (wz.reg === '전체' || s.r === wz.reg) && (!q || s.n.indexOf(q) >= 0)).length > 40
@@ -8626,8 +8876,11 @@ function renderWz1() {
         <div class="nm">${s ? s.n : '모교를 선택하세요'}</div>
         <div class="ab">${s ? s.r + ' · ' + s.m + ' · ' + (s.k.indexOf('현역') === 0 ? '2026 주말리그' : s.k) : '전국 128개 고교야구부'}</div>
         <div class="lgn">${s ? s.gn : '128개교 중 한 곳'}</div>
+        <div class="stlRow">${s ? styleChipsHtml(s.i) : ''}</div>
       </div>
     </div>
+    ${s ? `<div class="schFeat"><p>${schoolDesc(s.i)}</p>
+      <span class="sfT">팀 컬러 <i style="background:${s.c}"></i><i style="background:${s.c2}"></i> · 스타일 ${schoolStyles(s.i).map(k => V26_STYLES[k].n).join(' · ') || '—'}</span></div>` : `<div class="schFeat dim"><p>학교를 고르면 그 학교의 전통과 야구 스타일, 팀 컬러가 함께 표시됩니다. 같은 학교 출신 선수는 그 학교의 개성 특성이 조금 더 자주 나옵니다.</p></div>`}
     <div class="schSearch"><input class="fIn" id="schQ" maxlength="10" placeholder="학교명 · 마스코트 검색" value="${wz.q}">
       <span class="cnt">${HS_SCHOOLS.length}개교</span></div>
     <div class="schRegions">${regions.map(r => `<span class="chip${wz.reg === r ? ' sel' : ''}" data-reg="${r}">${r}</span>`).join('')}</div>
@@ -8955,6 +9208,8 @@ function hubDash() {
         <span>이번 주 훈련 ${CLUB.train.left}/2 · 준비도 +${Math.min(3, CLUB.ready)} · 컨디션 ${condAvg()}</span></span>
       <span class="go2">훈련하기</span>
     </button>
+    ${mgrCardHtml()}
+    ${schoolCardHtml()}
     <div style="display:flex;gap:6px">
       <button class="vhOpen" data-act="opening" style="flex:1 1 0">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16v16H4z" opacity=".25"/><path d="M8 4.5v15l11-7.5z"/></svg>오프닝 다시 보기<em>4컷</em>
@@ -9142,6 +9397,8 @@ function hubSeason() {
       <div class="rk">${rec.w}승 ${rec.l}패 (${pctStr(rec.w / Math.max(1, gp))})<b>${rank}위</b></div>
     </div>
     ${match}
+    ${d.tour ? `<div class="szCut">${sceneBanner('trip_departure', '전국대회 출정식', TOUR_LABEL[d.tour.r] + ' · 우리의 여름', 'sm')}
+      <button class="mini" data-cut="trip_departure">출정식 컷신 다시 보기</button></div>` : ''}
     <button class="go" data-act="${seasonDone ? 'szresult' : 'szplay'}">${seasonDone ? '대회 결과 · 졸업식' : playLabel}</button>
     <div class="lbSum"><div class="t">선발 로테이션 · 휴식</div><div class="rotRow" style="grid-template-columns:repeat(${Math.max(1, Math.min(5, (d.rotList[MY] || []).length))},1fr)">${arms}</div></div>
     <div class="lbSum"><div class="t">${myGroupName()} 순위 · 8개교 <i>1위가 권역 우승</i></div>
@@ -9276,6 +9533,10 @@ function newFreshman(pos, role) {
   return p;
 }
 function fillFreshmen(minBat, minPit) {
+  /* v26 — 신입생도 우리 학교 스타일 성향을 타고 들어온다 */
+  const prevBias = TRAIT_BIAS;
+  TRAIT_BIAS = schoolStyles(CLUB && CLUB.school || 0);
+  try {
   const added = [];
   const haveB = {}, haveP = {};
   CLUB.bat.forEach(p => { haveB[p.pos] = (haveB[p.pos] || 0) + 1; });
@@ -9303,6 +9564,7 @@ function fillFreshmen(minBat, minPit) {
     CLUB.bat.splice(CLUB.bat.indexOf(cut), 1);
   }
   return added;
+  } finally { TRAIT_BIAS = prevBias; }
 }
 function seasonOffseason() {
   const d = SEASON.d;
@@ -9481,9 +9743,10 @@ $('create').addEventListener('input', e => {
   if (list) list.innerHTML = schoolRowsHtml();
 });
 $('hub').addEventListener('click', e => {
-  const el = e.target.closest('[data-tab],[data-lsub],[data-f],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-act],[data-szarm]');
+  const el = e.target.closest('[data-tab],[data-lsub],[data-f],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-act],[data-szarm],[data-mgr]');
   if (!el) return;
   const d = el.dataset;
+  if (d.mgr) { openMgrModal(); sfx.ui(); return; }
   if (d.tab) { HUB.tab = d.tab; renderHub(); sfx.ui(); return; }
   if (d.lsub) { HUB.sub = Number(d.lsub); HUB.filter = 'all'; renderHub(); return; }
   if (d.f) { HUB.filter = d.f; renderHub(); return; }
@@ -9508,6 +9771,7 @@ $('hub').addEventListener('click', e => {
   if (a === 'play') { sfxUnlock(); if (sel.rival && hasClub()) startGame(MY, sel.rival); }
   else if (a === 'opening') openIntro(false);
   else if (a === 'draftcine') openDraftCine();
+  else if (a === 'schoolinfo') openSchoolInfo();
   else if (a === 'homeplay') {
     sfxUnlock();
     if (SEASON.d && SEASON.d.phase === 'done') { showHub('season'); return; }
@@ -9542,6 +9806,16 @@ $('pick').addEventListener('click', e => {
 $('mBody').addEventListener('click', e => {
   const ev = e.target.closest('[data-ev]');
   if (ev) { v18EventChoose(Number(ev.dataset.ev)); return; }
+  /* v25 — 매니저 교체 */
+  const ms = e.target.closest('[data-mgrset]');
+  if (ms) {
+    const id = setManager(ms.dataset.mgrset);
+    if (id == null) { toast('매니저를 교체하지 못했습니다'); return; }
+    openMgrModal();
+    toast('매니저 교체 · ' + myMgr().name);
+    sfx.ui();
+    return;
+  }
   const sn = e.target.closest('[data-sen]');
   if (sn) { closeModal(); renderHub(); return; }
   const ci = e.target.closest('[data-cine]');
@@ -9640,7 +9914,8 @@ function genFA() {
     .forEach(role => plan.push({ role }));
   POS8.forEach(pos => { plan.push({ pos }); plan.push({ pos }); });
   const out = [], takenBat = [], takenPit = [];
-  plan.forEach((o, i) => {
+  /* v26 — 전학생 영입도 우리 학교 스타일 성향을 따른다 */
+  withTraitBias(c.school || 0, () => plan.forEach((o, i) => {
     const star = r() < .18;
     const grade = r() < .45 ? 1 : r() < .80 ? 2 : 3;
     const ovr = star ? 58 + R2(r() * 8) : 44 + R2(r() * 12);
@@ -9651,7 +9926,7 @@ function genFA() {
     p.fid = 'fa' + (i + 1);
     p.fee = faFee(p);
     out.push(p);
-  });
+  }));
   return out;
 }
 function ensureFA() {
@@ -9676,7 +9951,8 @@ function genDraftPool(lvIn) {
   ['선발', '선발', '선발', '선발', '선발', '중간', '중간', '중간', '중간', '중간', '중간', '마무리', '마무리', '마무리']
     .forEach(role => plan.push({ role }));
   const takenBat = [], takenPit = [];
-  return plan.map((o, i) => {
+  /* v26 — 우리 학교 스타일 성향을 그대로 이어받은 유망주가 모인다 */
+  return withTraitBias(c.school || 0, () => plan.map((o, i) => {
     const u = r();
     const isElite = u < elite;
     const ovr = 34 + R2(r() * 15);
@@ -9687,7 +9963,7 @@ function genDraftPool(lvIn) {
     p.did = 'dr' + (i + 1);
     p.elite = isElite;
     return p;
-  });
+  }));
 }
 /* v23 — 잠재 숫자 대신 스카우트 별(★1~5). 스카우트 ★가 낮으면 흐리게 보인다. */
 function potText(p) { return starStr(p); }
@@ -10098,11 +10374,13 @@ function draftIntro(d) {
   const lv = facLv('scout');
   const rate = R2((.10 + .10 * (lv - 1)) * 100);
   openModal('신입생 스카우트', '중학교 유망주 · 3라운드', `
+    ${sceneBanner('scout_visit', '신입생 스카우트', '중학교 유망주 · 3라운드 지명', 'sm')}
     <div class="drHead"><div><div class="rd">3라운드 지명</div>
       <div class="mt">중학교 3학년 <b>36</b>명 풀 · 내 지명 <b>최대 3</b>명</div></div>
       <div class="rn">스카우트<br>${starsHtml(lv, 1)}</div></div>
     <div class="mNote">지명한 유망주는 <b>1학년</b>으로 입학합니다. 스카우트 <b>★${lv}</b> · 원석 적중률 <b>${rate}%</b> · 성장 기대는 ${lv >= 3 ? '코치 평과 별로 자세히' : '별로만'} 보여 줍니다.</div>
     <div class="mNote">스카우트를 시작하면 이번 풀이 고정됩니다. 좋은 원석을 원하면 시작 전에 스카우트 시설을 강화하세요.</div>
+    <div class="mNote">우리 학교 스타일(${(schoolStyles(CLUB.school || 0).map(k => V26_STYLES[k].n).join(' · ') || '균형')}) 성향의 유망주가 조금 더 자주 보입니다.</div>
     <button class="mkGo" data-drstart="1" style="margin-top:4px">스카우트 시작</button>`);
   $('modal').classList.add('mk');
 }
@@ -10370,9 +10648,33 @@ function navBack() {
 window.addEventListener('popstate', navBack);
 
 /* ── 오프닝 4컷 서사 ─────────────────────────────────── */
-const SCENE_FILES = ['school_ground', 'intro_1', 'intro_2', 'intro_3', 'intro_4',
+const SCENE_V24 = ['school_ground', 'intro_1', 'intro_2', 'intro_3', 'intro_4',
   'draft_tv_family', 'draft_tv_friends', 'draft_cheer', 'draft_sad',
   'event_1_farewell', 'event_2_championship', 'event_3_awakening', 'event_4_senior', 'event_5_entrance'];
+/* v25 — 매니저 초상화 2종 · 응원전 치어리더 배너 · 풋풋한 동급생 일러스트 4종 */
+const SCENE_V25 = ['mgr_1', 'mgr_2', 'cheer_girl', 'youth_umbrella', 'youth_lunch', 'youth_charm', 'youth_stands'];
+/* v26 — 신규 6컷: 출정식 · 라이벌 대결 · 여름 합숙 · 동계훈련 · 스카우트 · 끝내기 */
+const SCENE_V26 = ['trip_departure', 'rival_matchup', 'summer_camp', 'winter_training', 'scout_visit', 'walkoff_climax'];
+const SCENE_FILES = SCENE_V24.concat(SCENE_V25).concat(SCENE_V26);
+/* v26 컷신 문구 — 전체 화면 컷(#cine)과 배너에 같이 쓴다 */
+const V26_CUTS = {
+  trip_departure: { t: '전국대회 출정식', p: '버스 앞에 선 선수들. 권역 주말리그를 넘어 전국 128강, 이제 진짜 여름이 시작된다.' },
+  rival_matchup: { t: '라이벌 대결', p: '같은 권역에서 서로를 가장 잘 아는 두 팀. 경기 전부터 마운드 위 공기가 무겁다.' },
+  summer_camp: { t: '여름 합숙 · 모래사장 특훈', p: '뜨거운 모래 위에서 달리고 또 달린다. 여름방학 첫날, 팀이 한 단계 단단해진다.' },
+  winter_training: { t: '동계훈련 · 실내연습장', p: '창밖엔 눈보라, 안쪽엔 방망이 소리. 겨울에 갈고닦은 기본기가 다음 시즌을 만든다.' },
+  scout_visit: { t: '신입생 스카우트', p: '클립보드를 든 스카우트 앞에서 힘껏 공을 던진다. 3년 뒤를 함께할 원석을 찾는 시간.' },
+  walkoff_climax: { t: '끝내기!', p: '방망이가 공을 밀어낸 순간, 관중석이 터졌다. 마지막 타석에서 끝난 경기, 잊지 못할 여름의 한 컷.' }
+};
+function openSceneCut(src, title, sub) {
+  const info = V26_CUTS[src] || {};
+  CINE.d = { cut: { src, t: title || info.t || '', p: sub || info.p || '', top: '2026 전국고교야구 · ' + (title || info.t || '') } };
+  CINE.i = 0; CINE.open = true;
+  $('cine').classList.add('cut');
+  $('cine').classList.remove('hidden');
+  renderCine(); navPush('cine');
+  try { sfxUnlock(); sfx.ui(); } catch (e) {}
+  return { src, title: CINE.d.cut.t };
+}
 const INTRO_KEY = 'kbb5_intro_v1';
 const INTRO_CUTS = [
   { src: 'intro_1', t: '첫 만남', p: '봄. 낯선 교정, 낡은 글러브 하나를 든 아이가 야구부 문을 두드린다. “야구부에 들어가고 싶습니다.”' },
@@ -10472,6 +10774,7 @@ function draftTvHtml() {
 }
 function cineSlides() {
   const d = CINE.d || draftCineData();
+  if (d && d.cut) return [d.cut];
   const yrs = 2026 + Math.max(0, d.season - 1);
   const tvWho = d.tv === 'draft_tv_family' ? 'TV 앞에 모인 가족' : '친구들과 함께 본 중계';
   const resT = d.cheer ? '이름이 불렸다!' : '아쉬운 하루, 그러나 끝이 아니다';
@@ -10486,6 +10789,7 @@ function cineSlides() {
 function renderCine() {
   const sl = cineSlides(), s = sl[CINE.i] || sl[0];
   $('cineImg').src = 'assets/scenes/' + s.src + '.webp';
+  $('cineTop').textContent = s.top || '프로야구 신인 드래프트 · TV 중계';
   $('cineT').textContent = s.t;
   $('cineP').textContent = s.p;
   $('cineStep').textContent = (CINE.i + 1) + ' / ' + sl.length;
@@ -10493,7 +10797,7 @@ function renderCine() {
   $('cinePrev').disabled = CINE.i === 0;
   $('cineNext').textContent = CINE.i === sl.length - 1 ? '확인' : '다음';
   const l = $('cineList');
-  if (s.list) {
+  if (s.list && CINE.d && CINE.d.drafted) {
     l.style.display = '';
     l.innerHTML = CINE.d.drafted.length ? CINE.d.drafted.map(p => `<div class="dtvRow"><span class="tm">${p.round || '지명'}</span><b>${p.name}</b><span>${p.team || ''}</span></div>`).join('')
       : `<div class="dtvNone">지명 없음 — 그래도 3학년들의 여름은 남았다.</div>`;
@@ -10501,6 +10805,7 @@ function renderCine() {
 }
 function openDraftCine() {
   CINE.d = draftCineData(); CINE.i = 0; CINE.open = true;
+  $('cine').classList.remove('cut');
   $('cine').classList.remove('hidden');
   renderCine(); navPush('cine');
   try { sfxUnlock(); sfx.ui(); } catch (e) {}
@@ -10510,6 +10815,7 @@ function closeCine() {
   if (!CINE.open) return;
   CINE.open = false;
   $('cine').classList.add('hidden');
+  $('cine').classList.remove('cut');
 }
 function cineGo(d) {
   const sl = cineSlides();
@@ -10520,6 +10826,13 @@ function cineGo(d) {
 $('cineSkip').addEventListener('click', closeCine);
 $('cinePrev').addEventListener('click', () => cineGo(-1));
 $('cineNext').addEventListener('click', () => cineGo(1));
+/* v26 — 어느 화면에서든 [data-cut] 버튼이면 6컷 중 하나를 전체 화면 컷신으로 연다 */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-cut]');
+  if (!b) return;
+  e.preventDefault();
+  openSceneCut(b.dataset.cut);
+}, true);
 (function cineSwipe() {
   const stg = document.querySelector('#cine .ciStage');
   if (!stg) return;
@@ -10964,6 +11277,8 @@ function ensureV18(c) {
   if (!c.train || typeof c.train.left !== 'number') c.train = { left: 2, round: -1, sess: 0 };
   if (!c.sen || typeof c.sen.n !== 'number') c.sen = { n: 0, last: -1 };
   if (!c.ev || typeof c.ev.shown !== 'number') c.ev = { shown: 0, n: 0, pending: null };
+  /* v25 — 야구부 여자 매니저. 기존 세이브에는 기본 매니저(한서연)를 배정 */
+  if (!c.mgr || !MANAGERS.some(m => m.id === c.mgr)) c.mgr = MGR_DEFAULT;
   if (typeof c.ready !== 'number') c.ready = 0;
   if (typeof c.gear !== 'number') c.gear = 0;
   if (!c.coach) {
@@ -10976,7 +11291,7 @@ function ensureV18(c) {
   }
   if (c.bat) c.bat.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
   if (c.pit) c.pit.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
-  c.v = 25;
+  c.v = 26;
   return c;
 }
 function groupMembers() {
@@ -11084,7 +11399,9 @@ const CHIBI_FIELD19 = [];
 ['fp', 'fb', 'fc', 'ff'].forEach(pre => { for (let i = 0; i < (pre === 'fc' ? 4 : 5); i++) CHIBI_FIELD19.push(pre + '_' + i); });
 /* v25 — 주자 3프레임(rr_0 리드 대기 · rr_1/rr_2 주루) */
 const CHIBI_RUN25 = ['rr_0', 'rr_1', 'rr_2'];
-const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25);
+/* v25 — 응원석 치비 치어리더 3포즈 */
+const CHIBI_CHEER = ['cheer_0', 'cheer_1', 'cheer_2'];
+const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
@@ -11680,7 +11997,7 @@ function renderTrainPanel() {
     </div>`;
   }).join('');
   const left = CLUB.train.left;
-  el.innerHTML = `<div class="trCols">${cols}</div>
+  el.innerHTML = `${mgrTrainHtml()}<div class="trCols">${cols}</div>
     <div class="trGo">
       <button class="trRun" data-trainrun ${left > 0 ? '' : 'disabled'}>${left > 0 ? '훈련 실행' : '이번 주 훈련 완료'} <em>${left}/2</em></button>
       <div class="trMeta">경기 전 이번 주 2회 · 선수 칩을 누르면 다음 조로 · 준비도 +${Math.min(3, CLUB.ready)}${CLUB.gear > 0 ? ' · 용품 지원 ' + CLUB.gear + '회' : ''}</div>
@@ -11705,6 +12022,7 @@ function runTraining() {
   if (!hasClub()) return null;
   if (!CLUB.train || CLUB.train.left <= 0) { toast('이번 주 훈련을 모두 마쳤습니다'); return null; }
   const gear = CLUB.gear > 0;
+  const mgr = myMgr(), mmod = mgrMods(mgr.id);
   const gains = [];
   Object.keys(POPQ).forEach(k => delete POPQ[k]);
   CLUB.bat.concat(CLUB.pit).forEach(p => {
@@ -11712,7 +12030,7 @@ function runTraining() {
     const info = coachInfo(gk);
     const pool = (GRP_STATS[gk] || GRP_STATS.bat)[p.role ? 'pit' : 'bat'] || [5];
     const fav = (info.style.fav || []).filter(i => pool.indexOf(i) >= 0);
-    let chance = .40 + facLv('train') * .02 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0);
+    let chance = .40 + facLv('train') * .02 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus;
     if (gradeNum(p) === 3) chance -= .03;
     chance = clamp(chance, .12, .92);
     let got = 0;
@@ -11735,18 +12053,24 @@ function runTraining() {
           txt: '+1 ' + p.stats[idx][0], color: TRAIN_GROUPS[gk].color, t: -(lane - 1) * .52 - Math.random() * .08, dur: .98 });
       }
     }
-    p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (7 + Math.random() * 6)), 15, 100);
+    p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (7 + Math.random() * 6) * (1 - mmod.condSave)), 15, 100);
   });
+  if (mmod.heal) condAll(mmod.heal);
   CLUB.train.left--;
   CLUB.train.sess = (CLUB.train.sess || 0) + 1;
-  CLUB.ready = clamp((CLUB.ready || 0) + 1, 0, 3);
+  CLUB.ready = clamp((CLUB.ready || 0) + 1 + mmod.readyBonus, 0, 3);
   if (gear) CLUB.gear--;
   saveClub(); applyClub();
   TRN.gains = gains;
+  const mline = mgrLine(mgr.id);
+  CLUB.mgrSay = { id: mgr.id, line: mline, sess: CLUB.train.sess };
+  saveClub();
   renderTrainPanel(); trSubUpdate();
   sfx.cheer(.4, 1.4); crowdBurst(.35, 1.2);
-  toast(gains.length ? `훈련 완료 · ${gains.length}명 성장 · 준비도 +${CLUB.ready}` : '훈련 완료 · 이번엔 성장이 없었습니다');
-  return { gains: gains.length, labels: gains.map(x => x.label), left: CLUB.train.left, ready: CLUB.ready, cond: condAvg() };
+  toast(gains.length ? `훈련 완료 · ${gains.length}명 성장 · 준비도 +${CLUB.ready} · ${mgr.name} “오늘도 수고했어요!”`
+    : `훈련 완료 · 이번엔 성장이 없었습니다 · ${mgr.name} “괜찮아요, 내일 또 하죠!”`);
+  return { gains: gains.length, labels: gains.map(x => x.label), left: CLUB.train.left, ready: CLUB.ready, cond: condAvg(),
+    mgr: { id: mgr.id, name: mgr.name, role: mgr.role, line: mline, trainBonus: mmod.trainBonus, condSave: mmod.condSave, readyBonus: mmod.readyBonus } };
 }
 function v18RoundTick() {
   if (!hasClub()) return;
@@ -11899,25 +12223,108 @@ const SCHOOL_EVENTS = [
     opts: [
       { label: '맛있게 먹기', hint: '전 선수 컨디션 +12 · 자금 +1억', fn: () => { condAll(12); CLUB.funds = R2((CLUB.funds + 1) * 10) / 10; return '든든한 한 끼. 컨디션 +12 · 자금 +1억'; } },
       { label: '경기 후에 먹기', hint: '투수조 제구 +1', fn: () => { grpBump('pit', ['제구'], 1); return '경기 먼저. 투수조 제구 +1'; } }
+    ] },
+  /* v25 — 풋풋한 동급생 이벤트 4종 */
+  { id: 'youth_umbrella', title: '비 오는 날 한 우산', when: '6월 · 우천 하굣길', who: '교문 앞', icon: '한 우산', art: 'youth_umbrella',
+    desc: '“비 엄청 쏟아지는데… 같이 들어갈래?” 동급생이 우산을 살짝 기울여 건넵니다. 두 사람의 어깨가 반 뼘쯤 가까워집니다.',
+    opts: [
+      { label: '같이 우산 쓰고 걸어가기', hint: '전 선수 사기 +1 · 컨디션 +6 · 각성 포인트',
+        fn: () => { CLUB.bat.concat(CLUB.pit).forEach(p => { bumpStat(p, '멘탈', 1); awakenAdd(p, 'train', .5); }); condAll(6);
+          return '“다음엔… 우산 두 개 가져올게.” 빗소리 사이로 웃음이 번졌습니다. 사기 +1 · 컨디션 +6 · 각성 포인트'; } },
+      { label: '후배들 먼저 챙겨 보내기', hint: '집중력(준비도) +1 · 전 선수 사기 +1',
+        fn: () => { CLUB.ready = clamp((CLUB.ready || 0) + 1, 0, 3); CLUB.bat.concat(CLUB.pit).forEach(p => bumpStat(p, '멘탈', 1));
+          return '“역시 주장은 달라.” 우산을 후배들에게 넘기고 감독과 나란히 걸었습니다. 준비도 +1 · 사기 +1'; } }
+    ] },
+  { id: 'youth_lunch', title: '옥상 도시락 시간', when: '9월 · 점심시간', who: '학교 옥상', icon: '도시락', art: 'youth_lunch',
+    desc: '“이거 내가 만든 건데… 별로면 말고.” 도시락 뚜껑을 열자 계란말이가 반으로 갈라져 있습니다. 딸기우유도 두 개입니다.',
+    opts: [
+      { label: '도시락 나눠 먹기', hint: '전 선수 컨디션 +10 · 사기 +1',
+        fn: () => { condAll(10); CLUB.bat.concat(CLUB.pit).forEach(p => bumpStat(p, '멘탈', 1));
+          return '“맛있다”는 한마디에 동급생이 활짝 웃었습니다. 컨디션 +10 · 사기 +1'; } },
+      { label: '딸기우유만 받고 특타', hint: '집중력(준비도) +1 · 타격초 컨택 +1',
+        fn: () => { CLUB.ready = clamp((CLUB.ready || 0) + 1, 0, 3); grpBump('bat', ['컨택'], 1);
+          return '“경기 이기고 나서 먹자!” 딸기우유를 들고 케이지로 달려갔습니다. 준비도 +1 · 타격초 컨택 +1'; } }
+    ] },
+  { id: 'youth_charm', title: '손수 만든 필승 부적', when: '10월 · 대회 전날 노을', who: '운동장', icon: '필승 부적', art: 'youth_charm',
+    desc: '“내일 대회라서… 이거, 나름 만든 거야.” 작은 주머니에 팀 컬러 색 시를 꿰어 두었습니다. 손바닥이 조금 떨립니다.',
+    opts: [
+      { label: '부적을 배트 가방에 넣기', hint: '전 선수 사기 +1 · 각성 포인트',
+        fn: () => { CLUB.bat.concat(CLUB.pit).forEach(p => { bumpStat(p, '멘탈', 1); awakenAdd(p, 'train', .5); });
+          return '“네가 손으로 만든 거니까, 이런 경기.” 배트 가방 맨 위에 부적을 넣었습니다. 사기 +1 · 각성 포인트'; } },
+      { label: '선수단 전원에게 나눠 주기', hint: '집중력(준비도) +1 · 컨디션 +5',
+        fn: () => { CLUB.ready = clamp((CLUB.ready || 0) + 1, 0, 3); condAll(5);
+          return '“나도 하나!” “나도!” 라커가 순식간에 부적으로 가득 찼습니다. 준비도 +1 · 컨디션 +5'; } }
+    ] },
+  { id: 'youth_stands', title: '관중석의 뜨거운 응원', when: '경기 중 · 7회', who: '야구장 관중석', icon: '응원', art: 'youth_stands',
+    desc: '“OO고! 파이팅!” 관중석에서 동급생들과 치어리더들이 플래카드와 폼폼을 흔들고 있습니다. 소리가 그라운드까지 내려옵니다.',
+    opts: [
+      { label: '관중석에 손 흔들어 주기', hint: '전 선수 사기 +1 · 컨디션 +8',
+        fn: () => { CLUB.bat.concat(CLUB.pit).forEach(p => bumpStat(p, '멘탈', 1)); condAll(8);
+          return '더그아웃 가득 손이 프었고, 관중석 함성이 하나가 되었습니다. 사기 +1 · 컨디션 +8'; } },
+      { label: '그 함성에 특타로 답하기', hint: '집중력(준비도) +1 · 타격초 컨택 +1',
+        fn: () => { CLUB.ready = clamp((CLUB.ready || 0) + 1, 0, 3); grpBump('bat', ['컨택'], 1);
+          return '“저거 들리게 이기는 모습 보여 줘야지!” 타격초 컨택 +1 · 준비도 +1'; } }
+    ] },
+  /* v26 — 여름 합숙(모래사장 특훈) · 동계훈련(실내연습장) */
+  { id: 'summer_camp', title: '여름 합숙 · 모래사장 특훈', when: '여름방학 · 파도 소리', who: '바닷가 모래사장', icon: '모래 특훈', art: 'summer_camp',
+    desc: '“모래 위에서 뛰면 다리가 두 배로 무거워진다!” 파도 소리보다 큰 함성. 발목까지 빠지는 모래를 닫고 달리는 특훈이 시작됐습니다.',
+    opts: [
+      { label: '모래 언덕 달리기', hint: '전 선수 주력 +1 · 투수 체력 +1 · 컨디션 -10',
+        fn: () => { CLUB.bat.forEach(p => bumpStat(p, '주력', 1)); CLUB.pit.forEach(p => bumpStat(p, '체력', 1)); condAll(-10);
+          return '모래를 차며 굴렷습니다. 전 선수 주력 +1 · 투수 체력 +1 · 컨디션 -10'; } },
+      { label: '파도 속에서 회복하기', hint: '전 선수 컨디션 +14 · 사기 +1',
+        fn: () => { condAll(14); CLUB.bat.concat(CLUB.pit).forEach(p => bumpStat(p, '멘탈', 1));
+          return '파도에 발을 담그고 웃음이 터졌습니다. 컨디션 +14 · 사기 +1'; } }
+    ] },
+  { id: 'winter_training', title: '동계훈련 · 실내연습장', when: '겨울 · 오프시즌', who: '실내연습장', icon: '동계훈련', art: 'winter_training',
+    desc: '창박에는 눈보라, 안쪽에는 방망이 소리와 입김만 가득합니다. “겨울에 만든 기본기가 여름에 이긴다.”',
+    opts: [
+      { label: '기본기 반복 훈련', hint: '감독조 수비 +1 · 투수조 제구 +1 · 컨디션 -8',
+        fn: () => { const a = grpBump('def', ['수비'], 1), b = grpBump('pit', ['제구'], 1); condAll(-8);
+          return `눈보라 속 실내훈련. 수비 +1(${a}명) · 제구 +1(${b}명) · 컨디션 -8`; } },
+      { label: '체력 훈련 위주', hint: '전 선수 멘탈 +1 · 컨디션 +6',
+        fn: () => { CLUB.bat.concat(CLUB.pit).forEach(p => bumpStat(p, '멘탈', 1)); condAll(6);
+          return '지친 다리로도 웃으며 달렸습니다. 멘탈 +1 · 컨디션 +6'; } }
     ] }
 ];
 const EV_ART = { exam: 'event_1_farewell', camp: 'event_3_awakening', melon: 'event_2_championship', rain: 'event_1_farewell',
-  alumni: 'event_4_senior', clean: 'event_1_farewell', welcome: 'event_5_entrance', lunch: 'event_2_championship' };
-function v18SchoolEvent(force) {
+  alumni: 'event_4_senior', clean: 'event_1_farewell', welcome: 'event_5_entrance', lunch: 'event_2_championship',
+  youth_umbrella: 'youth_umbrella', youth_lunch: 'youth_lunch', youth_charm: 'youth_charm', youth_stands: 'youth_stands',
+  summer_camp: 'summer_camp', winter_training: 'winter_training' };
+function openSchoolEventModal(idx) {
   if (!hasClub()) return null;
-  if (!force && v18GamesPlayed() - (CLUB.ev.shown || 0) < 2) return null;
-  const idx = (hashStr((CLUB.name || '') + '|ev|' + (CLUB.ev.n || 0) + '|' + v18GamesPlayed()) >>> 0) % SCHOOL_EVENTS.length;
   const ev = SCHOOL_EVENTS[idx];
+  if (!ev) return null;
   CLUB.ev.pending = idx;
   saveClub();
   openModal('학창시절 · ' + ev.title, ev.when, `
-    ${sceneBanner(EV_ART[ev.id] || 'event_5_entrance', ev.title, ev.when, 'sm')}
+    ${sceneBanner(ev.art || EV_ART[ev.id] || 'event_5_entrance', ev.title, ev.when, 'sm')}
     <div class="evCard"><div class="evArt">${ev.icon}</div><div class="evWho">${ev.who}</div>
       <p class="evDesc">${ev.desc}</p></div>
     <div class="evOpts">${ev.opts.map((o, i) => `<button class="evOpt" data-ev="${i}"><b>${o.label}</b><em>${o.hint}</em></button>`).join('')}</div>
     <div class="mNote">선택하면 바로 선수단에 반영됩니다.</div>`);
   $('modal').classList.add('mk');
-  return { id: ev.id, title: ev.title, opts: ev.opts.map(o => o.label) };
+  return { id: ev.id, title: ev.title, art: ev.art || EV_ART[ev.id] || '', opts: ev.opts.map(o => o.label) };
+}
+function v18OpenEventById(id) {
+  if (!hasClub()) return null;
+  const idx = SCHOOL_EVENTS.findIndex(e => e.id === id);
+  return idx < 0 ? null : openSchoolEventModal(idx);
+}
+function v18SchoolEvent(force) {
+  if (!hasClub()) return null;
+  if (!force && v18GamesPlayed() - (CLUB.ev.shown || 0) < 2) return null;
+  /* v26 — 계절 가중: 오프시즌에는 동계훈련, 리그 중반에는 여름 합숙이 더 자주 나온다 */
+  const d = SEASON.d;
+  let pool = SCHOOL_EVENTS.map((e, i) => i);
+  const widx = SCHOOL_EVENTS.findIndex(e => e.id === 'winter_training');
+  const sidx = SCHOOL_EVENTS.findIndex(e => e.id === 'summer_camp');
+  const isOff = !!(d && d.phase === 'done');
+  const isSummer = !!(d && d.phase === 'reg' && d.round >= 2);
+  if (isOff && widx >= 0) pool = pool.concat([widx, widx, widx]);
+  if (isSummer && sidx >= 0) pool = pool.concat([sidx, sidx]);
+  const idx = pool[(hashStr((CLUB.name || '') + '|ev|' + (CLUB.ev.n || 0) + '|' + v18GamesPlayed()) >>> 0) % pool.length];
+  return openSchoolEventModal(idx);
 }
 function v18EventChoose(i) {
   if (!hasClub()) return null;
@@ -11934,7 +12341,15 @@ function v18EventChoose(i) {
   saveClub(); applyClub();
   closeModal(); renderHub();
   toast(msg);
-  return { id: ev.id, choice: opt.label, msg };
+  /* v25 — 풋풋한 동급생 이벤트는 일러스트와 함께 반응 대사를 한 장 더 보여 준다 */
+  if (ev.art && ev.art.indexOf('youth_') === 0) {
+    openModal('동급생 · ' + ev.title, opt.label, `
+      ${sceneBanner(ev.art, ev.title, ev.when)}
+      <div class="evReact">${msg}</div>
+      <button class="mkGo" data-sen="ok" style="margin-top:6px">좋아요!</button>`);
+    $('modal').classList.add('mk');
+  }
+  return { id: ev.id, choice: opt.label, msg, art: ev.art || '', react: ev.art ? true : false };
 }
 let V18_AUTO = true;
 function v18AfterHub() {
@@ -11949,7 +12364,7 @@ function v18AfterHub() {
 }
 
 /* ══ 응원전 (학교별 고유 응원 문구) ═══════════════════════ */
-const CHEER = { lastKey: '', lastLine: '', fired: 0, drawn: 0, fire: null };
+const CHEER = { lastKey: '', lastLine: '', fired: 0, drawn: 0, fire: null, buff: null };
 function cheerLines(key) {
   const t = TEAMS[key] || {};
   const s = t.school ? HS_BY_ID[t.school] : null;
@@ -11968,6 +12383,8 @@ function v18Cheer(key, txt) {
 }
 function drawCheer() {
   if (!st || !st.started) return;
+  /* v25 — 응원 컷신(#cheerCut)이 떠 있는 2초 동안은 캔버스 응원 띠를 겹치지 않게 쉰다 */
+  if (CHEERCUT.on) return;
   const t = st.clock, W = W_PX(), H = H_PX();
   if (CHEER.fire) { CHEER.fire.t = (CHEER.fire.t || 0) + 1 / 60; if (CHEER.fire.t > 2.8) CHEER.fire = null; }
   const period = 4.4;
@@ -12022,9 +12439,10 @@ function H_PX() { return H; }
 
 /* ══ 코치/훈련/이벤트 입력 연결 ═══════════════════════════ */
 document.getElementById('train').addEventListener('click', e => {
-  const el = e.target.closest('[data-trg],[data-trp],[data-trainrun],[data-trc]');
+  const el = e.target.closest('[data-trg],[data-trp],[data-trainrun],[data-trc],[data-mgr]');
   if (!el) return;
   const d = el.dataset;
+  if (d.mgr) { openMgrModal(); return; }
   if (d.trc != null) { closeTrain(); return; }
   if (d.trp) { assignTrainGroup(d.trp); return; }
   if (d.trainrun != null) { runTraining(); return; }
@@ -12082,6 +12500,211 @@ function v18HudSenior() {
   }
 }
 const V18_SAID = { key: '' };
+
+/* ══════════════════════════════════════════════════════════
+   v25 — 야구부 여자 매니저 · 학교 응원전 치어리더 · 풋풋한 동급생 이벤트
+   · 매니저 2명(한서연 기록·훈련 / 윤채린 케어·컨디션) 중 한 명과 함께한다
+   · 경기 하이라이트에 응원 컷신(#cheerCut)과 응원석 치비(cheer_0~2)
+   · SCHOOL_EVENTS에 풋풋한 동급생 이벤트 4종 추가(youth_*.webp)
+   ══════════════════════════════════════════════════════════ */
+const MGR_DEFAULT = 'seoyeon';
+const MANAGERS = [
+  { id: 'seoyeon', name: '한서연', role: '기록·훈련 매니저', short: '기록·훈련', art: 'mgr_1',
+    effect: '훈련 성장 확률 +8% · 준비도 +1',
+    intro: '“훈련 일지, 제가 다 정리해 뒀어요. 감독님은 선수들만 봐 주세요!”',
+    lines: [
+      '“오늘 스톱워치 기록이 지난주보다 0.2초 빨라졌어요. 다들 신났어요!”',
+      '“타격조 스윙 횟수 세다가 손가락이 아파요… 그래도 재밌어요!”',
+      '“선배들 훈련 일지에 ‘오늘 최고’라고 적어 뒀어요. 봐 주실래요?”',
+      '“비 안 오길 바랐는데… 체육관 기록도 제가 다 챙길게요!”',
+      '“감독님, 오늘 준비도 만점이에요. 이대로만 가요!”'
+    ] },
+  { id: 'chaerin', name: '윤채린', role: '케어·컨디션 매니저', short: '케어·컨디션', art: 'mgr_2',
+    effect: '훈련 후 컨디션 소모 절반 · 전 선수 회복 +3',
+    intro: '“물 챙겨 드세요. 다치지 않는 게 제일 중요한 거 알죠?”',
+    lines: [
+      '“수건 새로 빨았어요. 땀 닦고 물 한 모금씩 마셔요.”',
+      '“어제 다리 뭉친 선수, 제가 스트레칭 봐 줬어요. 오늘 괜찮대요.”',
+      '“컨디션 떨어진 선수는 제가 따로 표시해 뒀어요. 무리시키지 마세요!”',
+      '“도시락에 달걀 삶아 왔어요. 남는 사람 손 들어요!”',
+      '“다들 웃는 얼굴로 운동장 나오는 게 제일 좋아요.”'
+    ] }
+];
+function mgrDef(id) {
+  const k = id && typeof id === 'object' ? id.id : id;
+  return MANAGERS.find(m => m.id === (k || MGR_DEFAULT)) || MANAGERS[0];
+}
+function myMgr() { return mgrDef(hasClub() ? CLUB.mgr : MGR_DEFAULT); }
+function mgrMods(id) {
+  const d = mgrDef(id || (hasClub() ? CLUB.mgr : MGR_DEFAULT));
+  return d.id === 'seoyeon'
+    ? { id: d.id, trainBonus: .08, readyBonus: 1, condSave: 0, heal: 0 }
+    : { id: d.id, trainBonus: 0, readyBonus: 0, condSave: .5, heal: 3 };
+}
+/* 오늘의 풋풋한 한마디 — 시즌·훈련 횟수·경기 수로 정해져 새로고침해도 같다 */
+function mgrLine(id) {
+  const d = mgrDef(id);
+  const key = (hasClub() ? (CLUB.name || '') : '') + '|mgr|' + d.id + '|' + (hasClub() ? seasonNo() : 1) + '|'
+    + (hasClub() && CLUB.train ? (CLUB.train.sess || 0) : 0) + '|' + (hasClub() ? v18GamesPlayed() : 0);
+  return d.lines[(hashStr(key) >>> 0) % d.lines.length];
+}
+function setManager(id) {
+  if (!hasClub()) return null;
+  const d = MANAGERS.find(m => m.id === id);
+  if (!d) return null;
+  CLUB.mgr = d.id;
+  saveClub();
+  if (TRN.open) renderTrainPanel();
+  renderHub();
+  return d.id;
+}
+function mgrCardHtml() {
+  const d = myMgr();
+  return `<button class="vhMgr" data-mgr="1">
+    <img src="assets/scenes/${d.art}.webp" alt="">
+    <span class="t"><b>${d.name}<em>${d.role}</em></b>
+      <i>${mgrLine(d)}</i>
+      <span class="ef">${d.effect}</span></span>
+    <span class="go2">교체</span></button>`;
+}
+/* v26 — 홈의 우리 학교 특색 카드(설명 + 팀 컬러 + 스타일 태그) */
+function schoolCardHtml() {
+  if (!CLUB) return '';
+  const id = CLUB.school || 0, s = HS_BY_ID[id];
+  const styles = schoolStyles(id);
+  return `<button class="vhSchool" data-act="schoolinfo">
+    ${s ? hsBadge(id, 'sm') : `<span class="tbadge sm empty"><img src="assets/logos/logo_01.png" alt=""></span>`}
+    <span class="t"><b>${s ? s.n : CLUB.name}<em>${s ? s.r + ' · ' + s.m : '직접 입력 학교'}</em></b>
+      <i>${s ? schoolDesc(id) : '직접 만든 학교입니다. 팀 컬러와 별명으로 나만의 야구부를 꾸려 보세요.'}</i>
+      <span class="ef">${styles.map(k => `<span class="stlChip xs" style="--sc:${V26_STYLES[k].c}">${V26_STYLES[k].n}</span>`).join('')}</span></span>
+    <span class="go2">정보</span></button>`;
+}
+function openSchoolInfo() {
+  if (!hasClub()) return null;
+  const id = CLUB.school || 0, s = HS_BY_ID[id];
+  const styles = schoolStyles(id);
+  const list = styles.map(k => {
+    const v = V26_STYLES[k], t = TRAITS[v.t];
+    return `<div class="siSt"><span class="stlChip" style="--sc:${v.c}">${v.n}</span>
+      <span><b>${t ? t.s : v.t}</b><em>${v.d}</em></span></div>`;
+  }).join('');
+  const res = styles.length
+    ? `이 학교 출신 선수는 <b>${styles.map(k => TRAITS[V26_STYLES[k].t] ? TRAITS[V26_STYLES[k].t].s : k).join(' · ')}</b> 개성이 조금 더 자주 나옵니다. 창단·신입생 스카우트·전학생 영입이 모두 이 성향을 따릅니다.`
+    : '이 학교는 특정 스타일에 치우치지 않는 균형형입니다.';
+  const rivals = HS_GROUPS[(s ? s.g : 16) - 1].filter(x => x !== id).slice(0, 7);
+  openModal('우리 학교', s ? `${s.n} · ${s.r} · ${s.gn}` : CLUB.name, `
+    ${s ? sceneBanner('trip_departure', s.n, '팀 컬러 · 스타일 · 권역 라이벌', 'sm') : ''}
+    <div class="siTop">${s ? hsBadge(id, 'big') : ''}
+      <div><b>${s ? s.n : CLUB.name}</b><em>${s ? s.r + ' · ' + s.m : ''}</em>
+      <span class="siColor">팀 컬러 <i style="background:${CLUB.color}"></i><i style="background:${CLUB.color2}"></i></span></div></div>
+    <p class="siDesc">${s ? schoolDesc(id) : '직접 만든 학교입니다. 팀 컬러와 별명으로 나만의 야구부를 꾸려 보세요.'}</p>
+    ${list}
+    <div class="mNote">${res}</div>
+    <div class="mNote">권역 라이벌 · ${rivals.map(x => (HS_BY_ID[x] || {}).n || '').join(', ')}</div>`);
+  $('modal').classList.add('mk');
+  return { school: id, styles, desc: schoolDesc(id), rivals };
+}
+function mgrTrainHtml() {
+  const d = myMgr();
+  return `<button class="trMgr" data-mgr="1">
+    <img src="assets/scenes/${d.art}.webp" alt="">
+    <b>${d.name}</b><i>${d.short}</i><em>${d.effect}</em>
+    <span class="say">${mgrLine(d)}</span></button>`;
+}
+function openMgrModal() {
+  if (!hasClub()) return null;
+  const cur = myMgr();
+  const picks = MANAGERS.map(m => `<button class="mgrPick${m.id === cur.id ? ' on' : ''}" data-mgrset="${m.id}">
+      <img src="assets/scenes/${m.art}.webp" alt="">
+      <span class="w"><b>${m.name}<em>${m.role}</em></b><i>${m.effect}</i><span class="ln">${mgrLine(m)}</span></span>
+      <span class="st">${m.id === cur.id ? '함께하는 중' : '교체'}</span></button>`).join('');
+  openModal('야구부 매니저', `${cur.name} · ${cur.role}`, `
+    <div class="mgrBig"><img src="assets/scenes/${cur.art}.webp" alt="">
+      <div class="w"><b>${cur.name}</b><em>${cur.role}</em><p>${cur.intro}</p></div></div>
+    <div class="mgrToday"><b>오늘의 한마디</b>${mgrLine(cur)}</div>
+    <div class="mgrEff">${cur.effect}</div>
+    <div class="vhSecT" style="margin:10px 0 3px">매니저 교체<em>한 명만 함께합니다</em></div>
+    ${picks}
+    <div class="mNote">매니저는 훈련과 컨디션을 도와줍니다. 언제든 교체할 수 있어요.</div>`);
+  $('modal').classList.add('mk');
+  return { id: cur.id, name: cur.name, role: cur.role, line: mgrLine(cur), effect: cur.effect,
+    picks: [...document.querySelectorAll('.mgrPick')].map(b => b.dataset.mgrset) };
+}
+
+/* ── 응원전 치어리더: 응원 컷신(#cheerCut) + 응원석 치비 ───────── */
+const CHEERCUT = { on: false, fired: 0, last: null, timer: 0, showAt: 0 };
+let CHEER_BUFF_USED = 0;
+function cheerBurst(kind, key) {
+  if (!st || !st.started || st.over) return null;
+  const k = key || st.my;
+  const t = teamOf(k);
+  const name = shortSchool(t.name);
+  const label = kind === 'homer' ? '홈런 응원' : kind === 'escape' ? '위기 탈출 응원' : '득점 응원';
+  const bonus = kind === 'homer' ? '사기 +3 · 집중력 +2' : kind === 'escape' ? '집중력 +2' : '사기 +2';
+  const txt = `짝짝짝! ${name} 파이팅!`;
+  const el = $('cheerCut');
+  if (el) {
+    $('cheerCutImg').src = 'assets/scenes/cheer_girl.webp';
+    $('cheerCutT').textContent = txt;
+    $('cheerCutS').textContent = `${label} · ${bonus}`;
+    el.classList.remove('hidden');
+    void el.offsetWidth;
+    el.classList.add('show');
+  }
+  CHEER.fire = { key: k, txt: '파이팅!', t: 0, color: t.color };
+  CHEERCUT.on = true; CHEERCUT.fired++; CHEERCUT.showAt = Date.now();
+  CHEERCUT.last = { kind, key: k, text: txt, label, bonus, color: t.color };
+  CHEER.buff = { key: k, con: kind === 'homer' ? .03 : .02, left: 4, kind };
+  clearTimeout(CHEERCUT.timer);
+  CHEERCUT.timer = setTimeout(() => {
+    CHEERCUT.on = false;
+    const e2 = $('cheerCut');
+    if (e2) { e2.classList.remove('show'); setTimeout(() => { if (!CHEERCUT.on && e2) e2.classList.add('hidden'); }, 260); }
+  }, 2000);
+  return { kind, key: k, text: txt, label, bonus, ms: 2000,
+    pointer: el ? getComputedStyle(el).pointerEvents : '' };
+}
+/* 응원 보너스 — 컷신 직후 우리 팀 타자의 컨택을 잠깐 끌어올린다 */
+function cheerBuffFor(bk) {
+  const b = CHEER.buff;
+  if (!b || b.key !== bk || b.left <= 0) return 0;
+  b.left--; CHEER_BUFF_USED++;
+  return b.con;
+}
+/* 응원석 치비 — 관중석 위에서 리듬에 맞춰 3포즈를 되풀이한다 */
+const CHEER_SLOTS = [
+  { x: .082, sc: .96, ph: 0, face: 1 },
+  { x: .152, sc: .84, ph: 1, face: 1 },
+  { x: .916, sc: .90, ph: 2, face: -1 }
+];
+const CHEER_FIELD = { drawn: 0, last: [], frames: 0 };
+function drawFieldCheer() {
+  CHEER_FIELD.drawn = 0; CHEER_FIELD.last = [];
+  if (!st || !st.started) return;
+  const e = clamp(CROWD.energy, 0, 1);
+  const rate = .80 - e * .34;
+  for (let i = 0; i < CHEER_SLOTS.length; i++) {
+    const s = CHEER_SLOTS[i];
+    const fr = 'cheer_' + (((Math.floor(st.clock / rate) + s.ph) % 3 + 3) % 3);
+    const im = CHIBI.img[fr], bx = CHIBI.box[fr];
+    if (!im || !bx || !CHIBI.ready[fr]) continue;
+    const x = s.x * W, gy = fenceY(x) - 1.5;
+    const hgt = clamp(chibiFieldH(gy) * s.sc, 16, 40);
+    const k = hgt / bx.h;
+    const bob = fr === 'cheer_2' ? Math.abs(Math.sin(st.clock * 7 + i)) * hgt * .16 : 0;
+    ctx.save();
+    ctx.globalAlpha = .26; ctx.fillStyle = '#07160c';
+    ctx.beginPath(); ctx.ellipse(x, gy + .5, Math.max(3, hgt * .22), Math.max(1.3, hgt * .05), 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.translate(x, gy - bob); ctx.scale(s.face * k, k);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(im, -bx.cx, -bx.y1);
+    ctx.restore();
+    CHEER_FIELD.drawn++;
+    CHEER_FIELD.last.push({ fr, x: Math.round(x), y: Math.round(gy), h: Math.round(hgt) });
+  }
+  CHEER_FIELD.frames++;
+}
 
 /* ══ 검수 훅 ═══════════════════════════════════════════════ */
 Object.assign(__G, {
@@ -12260,7 +12883,7 @@ Object.assign(__G, {
     get lastAwaken() { return LAST_AWAKEN; },
     get nav() { return { stack: NAV.stack.slice(), guard: NAV.guard }; },
     get proTeams() { return PRO_TEAMS.map(t => t[0]); },
-    get scenes() { return SCENE_FILES.slice(); },
+    get scenes() { return SCENE_V24.slice(); },
     get overlayArt() { return $('ovArt') ? $('ovArt').innerHTML.length : 0; },
     get fxBanner() { const el = $('fxbanner'); return { show: !!el && el.classList.contains('show'), src: $('fxbannerImg') ? $('fxbannerImg').getAttribute('src') : '' }; },
     sceneBanner(src, label) { return sceneBanner(src, label || '테스트', 'preview', 'sm'); }
@@ -12297,7 +12920,134 @@ Object.assign(__G, {
     setBases(arr) { st.bases = arr; applyShift(); return st.bases.map(x => x ? x.name : null); },
     forceHand(hand) { FORCE_HAND = hand || null; return batSide(); },
     get seen() { return Object.keys(CHIBI_FIELD.seen).sort(); },
-    get refs() { return CHIBI_FILES.length; }
+    get refs() { return CHIBI_FILES.length; },
+    get managers() { return MANAGERS.map(m => ({ id: m.id, name: m.name, role: m.role, art: m.art, effect: m.effect, line: mgrLine(m.id) })); },
+    get manager() {
+      const d = myMgr(), mods = mgrMods(d.id);
+      const hubCard = document.querySelector('#hubBody [data-mgr]');
+      const trCard = document.querySelector('#trPanel [data-mgr]');
+      const img = hubCard ? hubCard.querySelector('img') : null;
+      return { id: d.id, name: d.name, role: d.role, art: d.art, effect: d.effect, line: mgrLine(d.id), mods,
+        saved: CLUB ? CLUB.mgr : null, count: MANAGERS.length,
+        hubCard: !!hubCard, hubImg: img ? img.getAttribute('src') : '', hubImgW: img ? img.naturalWidth : 0,
+        hubText: hubCard ? hubCard.innerText.replace(/\s+/g, ' ').trim() : '',
+        trainCard: !!trCard, trainText: trCard ? trCard.innerText.replace(/\s+/g, ' ').trim() : '',
+        say: CLUB ? (CLUB.mgrSay || null) : null };
+    },
+    setManager(id) { return setManager(id); },
+    modsFor(id) { return mgrMods(id); },
+    openMgr() { return openMgrModal(); },
+    get mgrModal() {
+      const m = $('modal');
+      const body = m.querySelector('.mBody');
+      return { open: m.classList.contains('show'), title: $('mTitle').textContent,
+        imgs: [...m.querySelectorAll('.mgrPick img')].map(i => i.getAttribute('src')),
+        big: (() => { const b = m.querySelector('.mgrBig img'); return b ? b.getAttribute('src') : ''; })(),
+        banner: [...m.querySelectorAll('.scnB img')].map(i => i.getAttribute('src')),
+        picks: [...m.querySelectorAll('.mgrPick')].map(b => b.dataset.mgrset),
+        cur: (() => { const b = m.querySelector('.mgrPick.on'); return b ? b.dataset.mgrset : ''; })(),
+        nav: __G.v24.nav,
+        text: body ? body.innerText.replace(/\s+/g, ' ').trim() : '' };
+    },
+    get cheer() {
+      const el = $('cheerCut');
+      return { fired: CHEERCUT.fired, on: CHEERCUT.on, last: CHEERCUT.last,
+        cut: { exists: !!el, show: el ? el.classList.contains('show') : false,
+          hidden: el ? el.classList.contains('hidden') : true,
+          pointer: el ? getComputedStyle(el).pointerEvents : '',
+          src: $('cheerCutImg') ? $('cheerCutImg').getAttribute('src') : '',
+          title: $('cheerCutT') ? $('cheerCutT').textContent : '',
+          sub: $('cheerCutS') ? $('cheerCutS').textContent : '' },
+        field: { drawn: CHEER_FIELD.drawn, frames: CHEER_FIELD.frames, last: CHEER_FIELD.last.slice(0, 4) },
+        buff: CHEER.buff ? { key: CHEER.buff.key, con: CHEER.buff.con, left: CHEER.buff.left } : null,
+        buffUsed: CHEER_BUFF_USED };
+    },
+    get cheerSprites() {
+      return CHIBI_CHEER.map(k => ({ name: k, ok: !!CHIBI.ready[k],
+        w: CHIBI.img[k] ? CHIBI.img[k].naturalWidth : 0, h: CHIBI.img[k] ? CHIBI.img[k].naturalHeight : 0,
+        box: CHIBI.box[k] || null }));
+    },
+    cheerForce(kind) { return cheerBurst(kind || 'score', st.my); },
+    get scenes() { return SCENE_V25.slice(); },
+    get events() { return SCHOOL_EVENTS.map(e => ({ id: e.id, title: e.title, art: e.art || EV_ART[e.id] || '',
+      opts: e.opts.map(o => o.label), hints: e.opts.map(o => o.hint) })); },
+    youth(id) { return v18OpenEventById(id); },
+    choose(i) { return v18EventChoose(i == null ? 0 : i); },
+    get lastEvent() { return { pending: CLUB && CLUB.ev ? CLUB.ev.pending : null, last: CLUB && CLUB.ev ? CLUB.ev.last : null,
+      n: CLUB && CLUB.ev ? CLUB.ev.n : 0 }; },
+    /* v26 — 128개교 특색 · 스타일 태그 · 6컷 · 개성 편향 검수 훅 */
+  },
+  v26: {
+    get scenes() { return SCENE_V26.slice(); },
+    get cutInfo() { return Object.keys(V26_CUTS).map(k => ({ k, t: V26_CUTS[k].t, p: V26_CUTS[k].p })); },
+    cut(src) { return openSceneCut(src); },
+    get cine() { return { open: CINE.open, src: $('cineImg') ? $('cineImg').getAttribute('src') : '',
+      title: $('cineT') ? $('cineT').textContent : '', step: $('cineStep') ? $('cineStep').textContent : '' }; },
+    flash(src, t, s) { showSceneFx(src, t || 'v26', s || ''); return { src, show: $('fxbanner').classList.contains('show') }; },
+    get styles() { return V26_STYLE_KEYS.map(k => ({ k, n: V26_STYLES[k].n, trait: V26_STYLES[k].t })); },
+    get schools() {
+      return HS_SCHOOLS.map(s => ({ i: s.i, n: s.n, r: s.r, m: s.m, desc: s.d || '',
+        styles: schoolStyles(s.i), traits: styleTags(s.i) }));
+    },
+    school(id) {
+      const s = HS_BY_ID[id];
+      if (!s) return null;
+      return { i: s.i, n: s.n, r: s.r, m: s.m, desc: s.d || '', styles: schoolStyles(s.i),
+        traits: styleTags(s.i), color: s.c, color2: s.c2 };
+    },
+    get summary() {
+      const dup = {}, noDesc = [], badWords = [], nums = [];
+      HS_SCHOOLS.forEach(s => {
+        const d = s.d || '';
+        if (!d) noDesc.push(s.i);
+        dup[d] = (dup[d] || 0) + 1;
+        if (/약체|하위권|최약|꼴찌/.test(d)) badWords.push(s.i);
+        if (/\d{4}년|\d+회\s*우승|\d+명\s*배출|\d+년\s*연속/.test(d)) nums.push(s.i);
+      });
+      const lens = HS_SCHOOLS.map(s => (s.d || '').length);
+      return { n: HS_SCHOOLS.length, desc: HS_SCHOOLS.filter(s => (s.d || '').length > 0).length,
+        noDesc, dupDesc: Object.keys(dup).filter(k => k && dup[k] > 1), badWords, nums,
+        styleUse: V26_STYLE_KEYS.map(k => ({ k, n: HS_SCHOOLS.filter(s => schoolStyles(s.i).indexOf(k) >= 0).length })),
+        noStyle: HS_SCHOOLS.filter(s => !schoolStyles(s.i).length).map(s => s.i),
+        minLen: Math.min(...lens), maxLen: Math.max(...lens) };
+    },
+    events() {
+      return SCHOOL_EVENTS.filter(e => e.id === 'summer_camp' || e.id === 'winter_training')
+        .map(e => ({ id: e.id, title: e.title, art: e.art, when: e.when, opts: e.opts.map(o => o.label) }));
+    },
+    event(id) { return v18OpenEventById(id); },
+    climaxTest(kind) {
+      const keep = { r: st.result, s: st.score, a: st.my, h: st.home, w: st.away, d: st.v26Def };
+      st.my = 'h1'; st.home = 'h1'; st.away = 'h2';
+      st.score = { h1: 4, h2: 3 }; st.v26Def = 2;
+      st.result = { winner: 'h1', reason: kind === 'walkoff' ? '끝내기' : '' };
+      let out = v26ClimaxInfo();
+      if (kind === 'shutout') { st.score = { h1: 3, h2: 0 }; st.result.reason = ''; out = v26ClimaxInfo(); }
+      if (kind === 'lose') { st.result = { winner: 'h2', reason: '끝내기' }; out = v26ClimaxInfo(); }
+      st.result = keep.r; st.score = keep.s; st.my = keep.a; st.home = keep.h; st.away = keep.w; st.v26Def = keep.d;
+      return out;
+    },
+    biasTest(style) {
+      const v = V26_STYLES[style];
+      if (!v) return null;
+      const run = biased => {
+        const prev = TRAIT_BIAS;
+        if (biased) TRAIT_BIAS = [style];
+        let hit = 0; const n = 120;
+        for (let i = 0; i < n; i++) {
+          const isP = i % 3 === 0;
+          const p = { name: 'BIAS' + i, pid: 'b' + i, role: isP ? '중간' : null, pos: isP ? null : POS8[i % 8],
+            hand: '우', ovr: 60, stats: [], traits: [] };
+          const tr = v23PickTraits(p);
+          if (tr.indexOf(v.t) >= 0) hit++;
+        }
+        TRAIT_BIAS = prev;
+        return { hit, n, pct: Math.round(hit / n * 1000) / 10 };
+      };
+      return { style, trait: v.t, base: run(false), biased: run(true) };
+    },
+    schoolInfo() { return openSchoolInfo(); },
+    get done() { return true; }
   }
 });
 
