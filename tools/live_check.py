@@ -29,7 +29,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v27"
+TAG = "v28"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -264,7 +264,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
     C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
-    C.ck("title v27", "v27" in boot["title"], boot["title"])
+    C.ck("title v28", "v28" in boot["title"], boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
@@ -561,6 +561,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
 
     # ── 4. 라커룸 — 단일 로스터 · 학년 ──────────────────────────
     await page.click('[data-tab="locker"]')
+    await page.wait_for_timeout(300)
+    # v28 — 라커룸은 다이아몬드 포메이션(3)이 기본 → 로스터(1) 탭으로 전환해 검사
+    await page.click('[data-lsub="1"]')
     await page.wait_for_timeout(400)
     lk = await page.evaluate("""() => {
       const rows = [...document.querySelectorAll('#hubBody .lkRow')];
@@ -573,7 +576,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
         movers: document.querySelectorAll('[data-mv2]').length };
     }""")
     C.ck("라커룸 · 단일 로스터 24행", lk["rows"] == 24, f'rows={lk["rows"]}')
-    C.ck("라커룸 · 1군/2군 탭 없음", len(lk["subTabs"]) == 2 and not any("군" in t for t in lk["subTabs"]) and not lk["tiers"], json.dumps(lk["subTabs"], ensure_ascii=False))
+    C.ck("라커룸 · 탭 = 다이아몬드/타순/로스터 · 1·2군 탭 없음", len(lk["subTabs"]) == 3 and "다이아몬드" in lk["subTabs"] and not any("군" in t for t in lk["subTabs"]) and not lk["tiers"], json.dumps(lk["subTabs"], ensure_ascii=False))
     C.ck("라커룸 · 학년 표기", lk["grades"] == 24, f'grades={lk["grades"]}')
     C.ck("라커룸 · 등번호 고유", len(set(lk["nums"])) == 24 and len(lk["nums"]) == 24, f'{len(set(lk["nums"]))}/{len(lk["nums"])}')
     C.ck("라커룸 · 얼굴 24장 고유", len(set(lk["chips"])) == 24, f'{len(set(lk["chips"]))}/{len(lk["chips"])}')
@@ -859,12 +862,15 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     in1 = await page.evaluate("() => __G.v25.insideLine('f1B')")
     in3 = await page.evaluate("() => __G.v25.insideLine('f3B')")
     fs = {f["k"]: f for f in fm25}
-    keystone = (fs["f2B"]["x"] > .5 and fs["fSS"]["x"] < .5
-                and all(fs[k]["y"] < .50 and fs[k]["y"] > .44 for k in ("f2B", "fSS"))
-                and min(abs(fs["f2B"]["x"] - .5), abs(fs["fSS"]["x"] - .5)) > .05)
-    deep = all(fs[k]["y"] < .36 for k in ("fLF", "fCF", "fRF"))
-    corners = (0.03 < abs(fs["f1B"]["x"] - .744) < .09 and 0.03 < abs(fs["f3B"]["x"] - .256) < .09
-               and fs["f1B"]["y"] < .60 and fs["f3B"]["y"] < .60)
+    G = await page.evaluate("() => __G.v28.geom")
+    cx = (G["b1"]["x"] + G["b3"]["x"]) / 2
+    keystone = (fs["f2B"]["x"] > cx and fs["fSS"]["x"] < cx
+                and all(G["b2"]["y"] - .02 < fs[k]["y"] < G["b1"]["y"] for k in ("f2B", "fSS"))
+                and min(abs(fs["f2B"]["x"] - cx), abs(fs["fSS"]["x"] - cx)) > .04)
+    deep = all(fs[k]["y"] < G["b2"]["y"] - .02 for k in ("fLF", "fCF", "fRF"))
+    corners = (fs["f1B"]["x"] < G["b1"]["x"] and fs["f3B"]["x"] > G["b3"]["x"]
+               and fs["f1B"]["y"] < G["b1"]["y"] and fs["f3B"]["y"] < G["b3"]["y"]
+               and min(abs(fs["f1B"]["x"] - G["b1"]["x"]), abs(fs["f3B"]["x"] - G["b3"]["x"])) > .02)
     C.ck("v25 · 수비 정위치 — 1·3루수 라인 안쪽 · 2·유 키스톤 · 외야 깊은 곳",
          bool(in1) and bool(in3) and keystone and deep and corners,
          json.dumps({"in1": in1, "in3": in3, "keystone": keystone, "deep": deep, "fm": fm25}, ensure_ascii=False))
@@ -932,9 +938,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          o1["f1B"] != n1["f1B"] and int(o1["f2B"].split(",")[1]) < int(n1["f2B"].split(",")[1]),
          json.dumps(sh25, ensure_ascii=False))
     ven = await page.evaluate("() => __G.v24.venue")
-    vmap = await page.evaluate('() => [__G.v24.venueFor("reg", null), __G.v24.venueFor("tour", 4), __G.v24.venueFor("tour", 5), __G.v24.venueFor("tour", 6)]')
-    C.ck("v24 · 구장 전환 — 주말리그·128~8강 school / 4강·결승 stadium",
-         ven["mode"] == "school" and ven["tag"] == "학교 흙운동장" and vmap == ["school", "school", "stadium", "stadium"],
+    vmap = await page.evaluate('() => [__G.v24.venueFor("reg", null), __G.v24.venueFor("tour", 2), __G.v24.venueFor("tour", 3), __G.v24.venueFor("tour", 4), __G.v24.venueFor("tour", 5), __G.v24.venueFor("tour", 6)]')
+    C.ck("v28 · 구장 전환 — 주말·128~32강 school / 16~8강 local / 4강 sunset / 결승 stadium",
+         ven["mode"] == "school" and ven["tag"] == "학교 흙운동장" and vmap == ["school", "school", "local", "local", "sunset", "stadium"],
          json.dumps({"venue": ven, "vmap": vmap}, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_v24_school.png"))
 
@@ -1157,24 +1163,45 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     ops = await page.evaluate("""() => ({fac: document.querySelectorAll('.fac').length,
       btns: [...document.querySelectorAll('.opsGo .big b')].map(b => b.textContent),
       funds: document.getElementById('hubFunds').textContent})""")
-    C.ck("운영 · 시설 6종 · 스카우트/영입", ops["fac"] == 6 and len(ops["btns"]) == 2, json.dumps(ops, ensure_ascii=False))
+    C.ck("운영 · 시설 6종 · 입부/스카우트/코치 초빙", ops["fac"] == 6 and len(ops["btns"]) == 3, json.dumps(ops, ensure_ascii=False))
+    C.ck("v28 · 운영비(만원)·명성 표시 · '억' 단위 0", "만원" in ops["funds"] and "명성" in ops["funds"], ops["funds"])
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_ops.png"))
-    await page.click('[data-act="market"]')
+    # v28 — 코치 초빙 센터(감독·투코·타코 × 후보 3명) → 선임 → 운영비 차감 · 훈련 보너스
+    fund0 = await page.evaluate("() => __G.hub.funds")
+    await page.click('[data-act="coach"]')
+    await page.wait_for_timeout(450)
+    co = await page.evaluate("""() => ({rows: document.querySelectorAll('[data-hire]').length,
+      title: document.getElementById('mTitle').textContent,
+      txt: document.getElementById('mBody').innerText.replace(/\\s+/g, ' ')})""")
+    C.ck("v28 · 코치 초빙 센터 — 보직 3 × 후보 3명", co["rows"] == 9 and "코치 초빙" in co["title"], json.dumps(co, ensure_ascii=False)[:200])
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_coach.png"))
+    hired = await page.evaluate("""() => { const b = [...document.querySelectorAll('[data-hire]')].find(x => x.dataset.hire.indexOf('mgr:') === 0 && !x.disabled);
+      b.click(); return b.dataset.hire; }""")
     await page.wait_for_timeout(500)
-    mk = await page.evaluate("""() => ({tabs: [...document.querySelectorAll('.mkTb')].map(b => b.textContent.trim()),
-      rows: document.querySelectorAll('#mkList .mkRow').length, total: __G.club.total,
-      pool: __G.market.fa, funds: __G.market.funds})""")
-    C.ck("특별 영입 · 전학생 풀 28", mk["rows"] > 0 and mk["pool"] == 28 and mk["tabs"][0] == "전학생 영입", json.dumps(mk, ensure_ascii=False))
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_market.png"))
-    # 권역 트레이드 — 내 조 라이벌만
-    await page.click('[data-mk="trade"]')
-    await page.wait_for_timeout(400)
-    tr = await page.evaluate("""() => ({rows: document.querySelectorAll('#mkList .mkRow').length,
-      teams: [...new Set([...document.querySelectorAll('#mkList .lg2')].map(e => e.textContent))].length,
-      group: __G.hs.groupTeams.length})""")
-    C.ck("권역 트레이드 · 라이벌 7개교", tr["teams"] <= 7 and tr["group"] == 8, json.dumps(tr))
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_trade.png"))
+    ch = await page.evaluate("() => ({coach: __G.club.coach.mgr, funds: __G.hub.funds, coaches: __G.v18.coaches, perk: __G.v28.coachPerk})")
+    C.ck("v28 · 감독 선임 → 운영비 차감 · 코치 카드 반영 · 훈련 특기",
+         ch["coach"].get("id") == hired.split(":")[1] and ch["funds"] < fund0 and ch["perk"]["def"]["train"] > 0,
+         json.dumps({"hired": hired, "coach": ch["coach"], "funds": ch["funds"], "perk": ch["perk"]}, ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_coach_done.png"))
     await page.evaluate("() => __G.closeModal()")
+    # v28 — 교내 입부 테스트 → 합격 → 1학년 합류
+    n0 = await page.evaluate("() => __G.club.total")
+    await page.click('[data-act="admit"]')
+    await page.wait_for_timeout(400)
+    ad = await page.evaluate("""() => ({rows: document.querySelectorAll('[data-admit]').length,
+      title: document.getElementById('mTitle').textContent})""")
+    C.ck("v28 · 교내 입부 테스트 후보 3명", ad["rows"] == 3 and "입부" in ad["title"], json.dumps(ad, ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_admit.png"))
+    await page.evaluate("() => document.querySelector('[data-admit]').click()")
+    await page.wait_for_timeout(450)
+    n1 = await page.evaluate("() => __G.club.total")
+    C.ck("v28 · 입부 합격 → 야구부 1명 합류", n1 == n0 + 1, f"{n0} → {n1}")
+    # v28 — 이적시장(FA·트레이드·전학) 진입로 제거
+    mk = await page.evaluate("""() => ({market: !!document.querySelector('[data-act="market"]'),
+      trade: !!document.querySelector('[data-mk="trade"]'),
+      txt: document.querySelector('#hubBody').innerText})""")
+    C.ck("v28 · 선수 이적시장(FA·트레이드·전학) 없음", not mk["market"] and not mk["trade"] and "트레이드" not in mk["txt"],
+         json.dumps({"market": mk["market"], "trade": mk["trade"]}, ensure_ascii=False))
     # 신입생 스카우트
     await page.click('[data-act="draft"]')
     await page.wait_for_timeout(300)
@@ -1380,7 +1407,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(150)
     await page.evaluate("() => __G.saveNow()")
     ver = await page.evaluate("() => { try { return JSON.parse(localStorage.getItem('kbb5_club_v1')).v; } catch (e) { return -1; } }")
-    C.ck("v27 · 세이브 버전 c.v = 27", ver == 27, f"v={ver}")
+    C.ck("v28 · 세이브 버전 c.v = 28", ver == 28, f"v={ver}")
 
     pt = await page.evaluate("() => __G.v24.proTeams")
     want_pt = ["서울 베어스", "서울 트윈스", "인천 랜더스", "수원 위즈", "부산 자이언츠",
@@ -1410,6 +1437,68 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     arts2 = await page.evaluate("() => ({missing: __G.arts.missing.length, loaded: __G.arts.loaded, pending: __G.arts.pending})")
     C.ck("초상화 500장 로드 · missing 0", arts2["missing"] == 0 and arts2["pending"] == 0, json.dumps(arts2))
 
+    # ── 15z. v28 — 도트 픽셀 구장 4종 · 콜/이닝 배너 · 주자 태그 · 다이아몬드 포메이션 · 운영비/코치 ──
+    vn = await page.evaluate("() => __G.v28.venues")
+    vn_ok = len(vn) == 4 and all(v["ok"] and v["w"] >= 700 and v["h"] >= 1000 for v in vn)
+    sizes = []
+    for v in vn:
+        try:
+            r = await page.request.get(target.split("/index.html")[0] + "/" + v["src"])
+            body = await r.body()
+            sizes.append((v["k"], r.status, ("WEBP" if b"WEBP" in body[:16] else body[:4].decode("latin-1"))))
+        except Exception as e:
+            sizes.append((v["k"], 0, str(e)))
+    C.ck("v28 · 도트 구장 4종 로드(학교·지역·노을·야간)", vn_ok, json.dumps(vn, ensure_ascii=False)[:260])
+    C.ck("v28 · 구장 4종 200 · WebP(RIFF/WEBP)", all(st == 200 and ct == "WEBP" for _, st, ct in sizes), json.dumps(sizes, ensure_ascii=False))
+    vf = await page.evaluate("""() => ({reg: __G.v28.venueFor('reg'), r128: __G.v28.venueFor('tour', 0), r32: __G.v28.venueFor('tour', 2),
+      r16: __G.v28.venueFor('tour', 3), r8: __G.v28.venueFor('tour', 4), r4: __G.v28.venueFor('tour', 5), fin: __G.v28.venueFor('tour', 6)})""")
+    C.ck("v28 · 대회 단계별 구장 (주말·128~32강 학교 / 16~8강 지역 / 4강 노을 / 결승 야간)",
+         vf["reg"] == "school" and vf["r128"] == "school" and vf["r32"] == "school" and vf["r16"] == "local"
+         and vf["r8"] == "local" and vf["r4"] == "sunset" and vf["fin"] == "stadium", json.dumps(vf))
+    geo_ok, geo_dump = True, []
+    for k in ["school", "local", "sunset", "stadium"]:
+        await page.evaluate("(k) => __G.v28.setVenue(k)", k)
+        await page.wait_for_timeout(260)
+        g = await page.evaluate("() => __G.v28.geom")
+        ok = (g["mode"] == k and 0.6 < g["plate"]["y"] < 1.0 and g["plate"]["y"] > g["b1"]["y"] > g["b2"]["y"]
+              and 0.6 < g["b1"]["x"] < 0.98 and 0.02 < g["b3"]["x"] < 0.4
+              and g["b2"]["y"] < g["mound"]["y"] < g["plate"]["y"]
+              and all(s["x"] > 0 and s["x"] < 1 and s["y"] > 0 and s["y"] < 1 for s in g["slots"].values()))
+        bg = await page.evaluate("() => __G.v28.venue.bg")
+        geo_ok = geo_ok and ok and bg
+        geo_dump.append({"k": k, "plate": round(g["plate"]["y"], 3), "b2": round(g["b2"]["y"], 3), "bg": bg})
+    C.ck("v28 · 구장 그림 위에 GEO·SLOTS 정합(홈>1루>2루 · 마운드 사이 · 그림 배경)", geo_ok, json.dumps(geo_dump, ensure_ascii=False))
+    await page.evaluate("() => __G.v28.startVenue('stadium')")
+    await page.wait_for_timeout(900)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_v28_stadium.png"))
+    await page.evaluate("() => __G.v28.setVenue('sunset')")
+    await page.wait_for_timeout(400)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_v28_sunset.png"))
+    calls = await page.evaluate("() => __G.v28.callLog")
+    inns = await page.evaluate("() => __G.v28.inningLog")
+    C.ck("v28 · 콜 배너(HIT! · OUT! · STRIKE OUT! 등) 중계 중 발화", any(x in calls for x in ["HIT!", "OUT!", "STRIKE OUT!", "DOUBLE!", "HOME RUN!"]) and len(calls) >= 4,
+         json.dumps(calls[-10:], ensure_ascii=False))
+    C.ck("v28 · 이닝 전환 슬라이드 배너(1회 초 …)", len(inns) >= 1 and inns[0].endswith("초"), json.dumps(inns[-6:], ensure_ascii=False))
+    bt = await page.evaluate("""() => { const keep = __G.state.bases.slice();
+      __G.state.bases = [{ name: '검수주자', spd: 86 }, null, null];
+      const t = __G.v28.runnerTags; __G.state.bases = keep; return t; }""")
+    C.ck("v28 · 주자 머리 위 주력 태그 데이터(이름·주력)", bt and bt[0]["spd"] == 86 and bt[0]["name"] == "검수주자", json.dumps(bt, ensure_ascii=False))
+    await page.evaluate("() => __G.showHub('locker')")
+    await page.wait_for_timeout(300)
+    await page.click('[data-lsub="3"]')
+    await page.wait_for_timeout(450)
+    dia = await page.evaluate("""() => ({cards: document.querySelectorAll('.diaCard').length, bench: document.querySelectorAll('.diaBn').length,
+      pos: [...document.querySelectorAll('.diaCard .diaPos')].map(e => e.textContent), sub: __G.hub.sub})""")
+    C.ck("v28 · 라커룸 다이아몬드 포메이션 9포지션 + 교체 5명",
+         dia["cards"] == 9 and dia["bench"] == 5 and all(p in dia["pos"] for p in ["중견", "좌익", "우익", "유격", "2루", "3루", "1루", "지명", "포수"]),
+         json.dumps(dia, ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_v28_diamond.png"))
+    ops2 = await page.evaluate("""() => { const t = document.querySelector('#hubBody') ? document.querySelector('#hubBody').innerText : '';
+      return { txt: t, funds: document.getElementById('hubFunds').textContent }; }""")
+    src = await page.content()
+    won = len(re.findall(r"\d+(?:\.\d+)?\s*억", src))
+    C.ck("v28 · '억' 단위 0건(소스) · 운영비(만원)/명성 표기", won == 0 and "만원" in ops2["funds"], f"억={won} · {ops2['funds']}")
+
     # ── 16. 콘솔 · 404 · 한자 ────────────────────────────────
     scr2 = await page.evaluate(SCREEN_PROBE)
     C.ck("넘침 0(최종)", not scr2["overflow"], json.dumps(scr2["overflow"], ensure_ascii=False))
@@ -1419,7 +1508,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.evaluate("() => __G.v24.startVenue('stadium')")
     await page.wait_for_timeout(1500)
     stv = await page.evaluate("() => __G.v24.venue")
-    C.ck("v24 · 스타디움 경기 전환(4강·결승)", stv["mode"] == "stadium" and stv["tag"] == "전국대회 스타디움",
+    C.ck("v28 · 야간 결승 스타디움 전환(결승)", stv["mode"] == "stadium" and stv["tag"] == "야간 결승 스타디움" and stv.get("bg") is not False,
          json.dumps(stv, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_v24_stadium.png"))
     await ctx.close()
@@ -1519,9 +1608,11 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
         season: __G.seasonState() ? __G.seasonState().phase : null,
         chips: [...document.querySelectorAll('#hubBody .lkRow > img')].length }; }""")
     await page.click('[data-tab="locker"]')
+    await page.wait_for_timeout(300)
+    await page.click('[data-lsub="1"]')
     await page.wait_for_timeout(400)
     mig["chips"] = await page.evaluate("() => document.querySelectorAll('#hubBody .lkRow > img').length")
-    C.ck("v16 세이브 → v27 단일 로스터", mig["v"] == 27 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
+    C.ck("v16 세이브 → v28 단일 로스터", mig["v"] == 28 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
     C.ck("v16 세이브 → v19 코치진·훈련 상태", mig["coach"] and mig["train"] and mig["groups"] and mig["cond"] == 100,
          json.dumps({k: mig[k] for k in ("coach", "train", "groups", "cond")}, ensure_ascii=False))
     C.ck("v16 나이 → 학년 변환", mig["age"] == 0 and sum(mig["grades"]) == 24, json.dumps({k: mig[k] for k in ("age", "grades")}))
@@ -1542,7 +1633,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     v17 = await page.evaluate("""() => { const c = JSON.parse(localStorage.getItem('kbb5_club_v1'));
       return { v: c.v, coach: !!c.coach, train: c.train, pros: Array.isArray(c.pros), groups: __G.v18.groups,
         cond: __G.v18.trainState.cond }; }""")
-    C.ck("v17 세이브 → v27 마이그레이션", v17["v"] == 27 and v17["coach"] and v17["train"] and v17["pros"]
+    C.ck("v17 세이브 → v28 마이그레이션", v17["v"] == 28 and v17["coach"] and v17["train"] and v17["pros"]
          and sum(v17["groups"].values()) == 24 and v17["cond"] == 100, json.dumps(v17, ensure_ascii=False))
 
     # v22 세이브(특성·숨김 잠재 없음) → v23 개성 특성·스탯 재배치
@@ -1564,7 +1655,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
         tags: all.filter(p => p.growthTag).length, hidden: all.filter(p => typeof p.hiddenPot === 'number').length,
         stats: { pinchRun: v.pinchRun, under: v.under } }; }""")
     C.ck("v22 세이브 → v27 특성·성장 기질·숨김 잠재 채움",
-         m22["v"] == 27 and m22["traits"] == 24 and m22["tags"] == 24 and m22["hidden"] == 24
+         m22["v"] == 28 and m22["traits"] == 24 and m22["tags"] == 24 and m22["hidden"] == 24
          and m22["forms"] == m22["pits"], json.dumps(m22, ensure_ascii=False))
     await page.evaluate("() => __G.hubTab('locker')")
     await page.wait_for_timeout(500)
@@ -1583,7 +1674,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=27"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=28"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
