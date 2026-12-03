@@ -29,7 +29,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v28"
+TAG = "v28b"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -264,7 +264,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
     C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
-    C.ck("title v28", "v28" in boot["title"], boot["title"])
+    C.ck("title v28b", "v28b" in boot["title"], boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
@@ -317,6 +317,58 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("화면 꽉 참 390×844", scr["gapL"] == 0 and scr["gapR"] == 0 and scr["appW"] == VW and scr["scale"] == 1 and scr["appInside"], json.dumps(scr))
     C.ck("넘침 0(창단)", not scr["overflow"], json.dumps(scr["overflow"], ensure_ascii=False))
     C.ck("창단 화면 표시", scr["screens"] == ["create"], json.dumps(scr["screens"]))
+
+    # ── 0z. v28 — 고교야구 청춘·구장 브라스 BGM (32마디 두 곡 · 오프라인 전체 루프 실측 · 라이브 16초 파형) ──
+    bi = await page.evaluate("() => __G.v28b.info")
+    hb, gb = bi["hub"], bi["game"]
+    C.ck("v28b · BGM 두 곡 32마디 A-B-C-A′ (허브 112 BPM · 경기 134 BPM)",
+         hb["bars"] == 32 and gb["bars"] == 32 and hb["bpm"] == 112 and gb["bpm"] == 134
+         and hb["sections"] == "A(8)-B(8)-C(8)-A′(8)" and gb["sections"] == "A(8)-B(8)-C(8)-A′(8)"
+         and hb["loopSec"] > 60 and gb["loopSec"] > 50,
+         json.dumps({"hub": {k: hb[k] for k in ("bpm", "bars", "sections", "loopSec")},
+                     "game": {k: gb[k] for k in ("bpm", "bars", "sections", "loopSec")}}, ensure_ascii=False))
+    C.ck("v28b · 허브 곡 = 청춘 팝(Cmaj7–Am7–Dm7–G7 · 멜로디·아르페지오·워킹 베이스·퍼커션)",
+         hb["prog"][:4] == ["CM7", "Am7", "FM7", "G7"] and hb["melodyNotes"] >= 100 and hb["arpNotes"] >= 150
+         and hb["bassNotes"] >= 100 and hb["drumHits"] >= 300 and hb["brassHits"] == 0 and hb["organHits"] == 0,
+         json.dumps({k: hb[k] for k in ("prog", "melodyNotes", "arpNotes", "bassNotes", "drumHits")}, ensure_ascii=False))
+    C.ck("v28b · 경기 곡 = 구장 브라스(Bb–Eb–F · 브라스 스탬프·스타디움 오르간·행진 드럼)",
+         gb["prog"][:4] == ["A#", "A#", "D#", "F"] and gb["brassHits"] >= 200 and gb["organHits"] >= 100
+         and gb["drumHits"] >= 500 and gb["melodyNotes"] >= 100,
+         json.dumps({k: gb[k] for k in ("prog", "brassHits", "organHits", "drumHits", "melodyNotes")}, ensure_ascii=False))
+    C.ck("v28b · 마스터 컴프레서 + 리미터(−4dB · 20:1) 체인",
+         bi["chain"]["comp"] and bi["chain"]["limiter"] and bi["chain"]["limThresholdDb"] <= -3 and bi["chain"]["ratio"] >= 20,
+         json.dumps(bi["chain"], ensure_ascii=False))
+
+    rd = {}
+    for m in ("hub", "game"):
+        t0 = time.time()
+        rd[m] = await page.evaluate("(m) => __G.v28b.render(m, 0)", m)
+        print("[v28] render %s %.1fs peak=%s clip=%s" % (m, time.time() - t0, rd[m]["peak"], rd[m]["clip"]), flush=True)
+    for m, label in (("hub", "허브 곡"), ("game", "경기 곡")):
+        r = rd[m]
+        C.ck(f"v28b · {label} 전체 루프({r['loopSec']}s) 실측 — 피크 ≤ 0.95 · 클리핑 0 · 무음 구간 0",
+             r["renderedSec"] >= r["loopSec"] - .2 and r["peak"] <= .95 and r["clip"] == 0
+             and r["rms"] > .05 and r["silentSegs"] == 0 and r["minSeg"] > .05,
+             json.dumps({k: r[k] for k in ("renderedSec", "peak", "clip", "rms", "silentSegs", "minSeg", "maxSeg")}))
+    C.ck("v28b · 후렴으로 갈수록 에너지 상승(도입 → A′ 구간 RMS)",
+         rd["game"]["segRms"][-1] > rd["game"]["segRms"][0] * 1.05 and rd["hub"]["segRms"][-1] > rd["hub"]["segRms"][0] * 1.05,
+         json.dumps({"hub": rd["hub"]["segRms"], "game": rd["game"]["segRms"]}))
+    for m, sls in (("hub", ("arp", "lead", "drums")), ("game", ("brass", "organ", "drums"))):
+        for sl in sls:
+            sr = await page.evaluate("([m,s]) => __G.v28b.render(m, 8, s)", [m, sl])
+            C.ck(f"v28b · {m} 곡 '{sl}' 파트 실제 소리(솔로 렌더)",
+                 sr["peak"] > .02 and sr["rms"] > .001 and sr["clip"] == 0,
+                 json.dumps({k: sr[k] for k in ("peak", "rms", "clip")}))
+    for m, label in (("hub", "허브"), ("game", "경기")):
+        lv = await page.evaluate("(m) => __G.v28b.live(m, 16)", m)
+        tap = lv["tap"] or {}
+        C.ck(f"v28b · {label} 곡 라이브 16초 — AudioContext running · 파형 정상(클리핑 0) · 스텝 진행",
+             tap.get("state") == "running" and tap.get("playing") and tap.get("rms", 0) > .03
+             and tap.get("peak", 0) > .05 and tap.get("clip") == 0 and tap.get("samples", 0) > 400000
+             and abs(lv["advanced"] - lv["expectSteps"]) <= 12,
+             json.dumps({"tap": tap, "advanced": lv["advanced"], "expect": lv["expectSteps"]}, ensure_ascii=False))
+    await page.evaluate("() => __G.v28b.stop()")
+    await page.wait_for_timeout(200)
 
     # ── 1. 창단 STEP1 — 128개교 · 권역 필터 · 검색 ──────────────
     w = await page.evaluate("() => __G.wizard")
@@ -698,6 +750,10 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(1200)
     g0 = await page.evaluate("() => ({started: __G.state.started, my: __G.state.my, stage: __G.state.stage})")
     C.ck("경기 시작 · 시즌 경기", g0["started"] and g0["my"] == "me", json.dumps(g0))
+    bm0 = await page.evaluate("() => ({ st: __G.v28b.state, mode: __G.v28b.mode })")
+    C.ck("v28b · 경기 화면 진입 시 BGM이 경기 곡(game)으로 자동 전환",
+         bm0["st"]["playing"] and bm0["st"]["mode"] == "game" and bm0["mode"]["want"] == "game",
+         json.dumps(bm0, ensure_ascii=False))
     # v24 — 경기 중 뒤로가기는 페이지를 떠나지 않고 일시정지 확인 모달을 연다
     await page.go_back()
     await page.wait_for_timeout(600)
@@ -926,6 +982,31 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          cc27[0] and cc27[1] and round(cc27[0]["ctrl"] - cc27[1]["ctrl"], 2) == 6
          and cc27[0]["bonus"] == 3 and cc27[1]["bonus"] == -3 and cc27[2] == 0,
          json.dumps(cc27, ensure_ascii=False))
+    # ── 8d3. v28b — 🔊 음소거 · ♪ 배경음 토글(경기 중) ──
+    async def _bgsnap():
+        return await page.evaluate("""() => ({ s: __G.v28b.state, aud: __G.audio,
+          mute: document.getElementById('btnMute').className, bgm: document.getElementById('btnBgm').className })""")
+    b0 = await _bgsnap()
+    await page.click("#btnMute")
+    await page.wait_for_timeout(450)
+    b1 = await _bgsnap()
+    await page.click("#btnMute")
+    await page.wait_for_timeout(700)
+    b2 = await _bgsnap()
+    await page.click("#btnBgm")
+    await page.wait_for_timeout(400)
+    b3 = await _bgsnap()
+    await page.click("#btnBgm")
+    await page.wait_for_timeout(800)
+    b4 = await _bgsnap()
+    C.ck("v28b · 🔊 음소거 — BGM 루프 정지 + 마스터 0, 해제 시 재생·0.5 복귀",
+         b0["s"]["playing"] and b1["s"]["playing"] is False and b1["aud"]["muted"] and b1["aud"]["master"] == 0
+         and "off" in b1["mute"] and b2["s"]["playing"] and not b2["aud"]["muted"] and b2["aud"]["master"] == 0.5,
+         json.dumps({"b0": b0, "b1": b1, "b2": b2}, ensure_ascii=False))
+    C.ck("v28b · ♪ 배경음 토글 — BGM만 정지/재개(효과음 설정 유지)",
+         b3["s"]["on"] is False and b3["s"]["playing"] is False and "off" in b3["bgm"] and not b3["aud"]["muted"]
+         and b4["s"]["on"] is True and b4["s"]["playing"] and "off" not in b4["bgm"],
+         json.dumps({"b3": b3, "b4": b4}, ensure_ascii=False))
     sh25 = await page.evaluate("""() => { const S = __G.state, keep = S.bases.slice(), out = {};
       S.bases = [{ name: 'a', spd: 70 }, null, null]; applyShift();
       out.on1 = __G.v25.formation.map(f => f.k + ':' + f.sx + ',' + f.sy).join(' ');
@@ -1532,6 +1613,8 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     h = await page.evaluate(SCREEN_PROBE)
     C.ck("390×680 · 홈 넘침 0", not h["overflow"] and h["screens"] == ["hub"], json.dumps(h["overflow"], ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_home.png"))
+    bh = await page.evaluate("() => __G.v28b.state")
+    C.ck("390×680 · 홈 BGM = 허브 곡 재생", bh["playing"] and bh["mode"] == "hub", json.dumps(bh, ensure_ascii=False))
     await page.click('[data-tab="locker"]')
     await page.wait_for_timeout(400)
     l = await page.evaluate(SCREEN_PROBE)
@@ -1579,6 +1662,8 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     C.ck("390×680 · 경기장 치비 그려짐(폰 높이 맞춤)", gf["drawn"] >= 10 and bool(gf["last"].get("pit"))
          and 18 <= gf["last"]["pit"]["h"] <= 50, json.dumps({"drawn": gf["drawn"], "pit": gf["last"].get("pit")}, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_live.png"))
+    bg2 = await page.evaluate("() => __G.v28b.state")
+    C.ck("390×680 · 경기 BGM = 경기 곡 재생", bg2["playing"] and bg2["mode"] == "game", json.dumps(bg2, ensure_ascii=False))
     await ctx.close()
     return C
 
@@ -1679,14 +1764,14 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=28"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=28b"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
     try:
         errs, failed, bad_resp = [], [], []
         async with async_playwright() as p:
-            b = await p.chromium.launch()
+            b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
             mainC = await main_pass(b, target, errs, failed, bad_resp)
             phoneC = await phone_pass(b, target, errs, failed, bad_resp)
             migC = await migrate_pass(b, target, errs, failed, bad_resp)

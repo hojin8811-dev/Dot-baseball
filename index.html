@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v28 고교야구</title>
+<title>꼬마베이스볼 · v28b 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2429,7 +2429,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v28</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v28b</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -2692,7 +2692,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </div>
 <script>
 /* ══════════════════════════════════════════════════════════════
-   꼬마베이스볼 · v28 — 도트 픽셀 구장 4종(학교·지역·노을·야간) · 경기 콜 배너·이닝 전환 배너 · 주자 주력 태그 · 라커룸 다이아몬드 포메이션 · 고교야구부 운영비(만 원)/명성 · 감독·코치 영입 · v27 투수 정면 투구(포수를 바라보고 던진다 · 좌완은 좌우반전) · 타석 손을 p.bt(우투좌타/양타) 기준으로 정합 · 포수 수비가 투수 제구를 보정 · 128개교 특색 설명·팀 스타일 개성 연동 + 신규 6컷(출정식·라이벌 대결·여름 합숙·동계훈련·스카우트·끝내기) · 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루 + 야구부 여자 매니저 · 응원전 치어리더 · 풋풋한 동급생 이벤트 · 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 5종 + 뒤로가기(popstate) 보호 (정적 HTML 하나)
+   꼬마베이스볼 · v28b — 고교야구 청춘·구장 브라스 BGM 전면 개편(32마디 두 곡 · 112/134 BPM · 컴프레서·리미터) · v28 그대로 — 도트 픽셀 구장 4종(학교·지역·노을·야간) · 경기 콜 배너·이닝 전환 배너 · 주자 주력 태그 · 라커룸 다이아몬드 포메이션 · 고교야구부 운영비(만 원)/명성 · 감독·코치 영입 · v27 투수 정면 투구(포수를 바라보고 던진다 · 좌완은 좌우반전) · 타석 손을 p.bt(우투좌타/양타) 기준으로 정합 · 포수 수비가 투수 제구를 보정 · 128개교 특색 설명·팀 스타일 개성 연동 + 신규 6컷(출정식·라이벌 대결·여름 합숙·동계훈련·스카우트·끝내기) · 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루 + 야구부 여자 매니저 · 응원전 치어리더 · 풋풋한 동급생 이벤트 · 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 5종 + 뒤로가기(popstate) 보호 (정적 HTML 하나)
    Canvas 2D, 60fps, 외부 라이브러리 없음 (정적 HTML + assets PNG)
    ══════════════════════════════════════════════════════════════ */
 "use strict";
@@ -5134,37 +5134,316 @@ const sfx = {
   ui() { sTone(880, .05, 'square', .03, 700); }
 };
 
-/* ── 4d. BGM 루프 엔진 (Web Audio 합성 · 외부 음원 0) ─────────
-   구단 허브·창단 = 밝은 라커룸 멜로디(hub) / 경기 중 = 8비트 야구 응원 테마(game).
-   8분음표 시퀀서를 90ms마다 0.3초 앞까지 예약한다(타이머 지연에 강함).
-   🔊 음소거(master gain 0 + 루프 정지)면 BGM과 효과음이 함께 멈추고, ♪ 는 BGM만 끈다.
+/* ── 4d. BGM 루프 엔진 (v28b · Web Audio 합성 · 외부 음원 0) ─────────────
+   v28 — 32스텝(4마디) 단음 8비트 루프를 **두 곡 32마디 편곡**으로 전면 개편했다.
+     hub  : 고교야구 청춘 팝 — 112 BPM · 32마디 A-B-C-A′ · C major
+            (Cmaj7–Am7–Dm7–G7 / Fmaj7–Em7–Am7–G / G7sus4) 전기피아노 패드 + 16분 아르페지오
+            + 워킹 베이스 + 멜로디 리드 + 셰이커·림·킥 + 딜레이 (방과 후 노을 흙운동장)
+     game : 구장 브라스 밴드 — 134 BPM · 32마디 A-B-C-A′ · Bb major
+            (Bb–Eb–F / Gm–Cm–Dm–F7) 브라스 섹션(디튠 톱니 + 로우패스) + 스타디움 오르간
+            + 드라이빙 베이스 + 행진 스네어·킥 + 크래시·클랩 (전국대회 응원석)
+   신호 경로: 악기 → BGM.in → 톤 보정 → 컴프레서(−16dB · 3:1) → 리미터(−4dB · 20:1)
+              → BGM.g(페이드 · 0.78) → SFX.master → destination
+   클리핑: 리미터가 BGM 버스 피크를 0.95 아래로 붙잡는다(__G.v28.render로 실측 · game은 2.2kHz를 −2.5dB 덜어
+   배트 타격음·미트음·함성이 묻히지 않게 한다).
+   🔊 음소거(master 0 + 루프 정지) = BGM·효과음 함께 정지, ♪ = BGM만 정지.
    브라우저 자동재생 정책: 첫 터치(sfxUnlock)에서 AudioContext를 깨운 뒤 시작한다. */
-const BGM = { on: true, mode: null, playing: false, g: null, step: 0, next: 0, timer: null, retry: false, an: null, buf: null, lvl: 0 };
+const BGM = { on: true, mode: null, playing: false, g: null, bus: null, dly: null, tone: null, shelf: null,
+  comp: null, lim: null, an: null, buf: null, lvl: 0,
+  step: 0, next: 0, timer: null, retry: false, beganAt: 0 };
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-const BGM_TRACKS = {
-  hub: {
-    bpm: 112, leadType: 'triangle', leadGain: .060, bassGain: .072, hat: 'light',
-    lead: [72, 0, 76, 0, 79, 0, 76, 74, 72, 0, 76, 0, 79, 0, 81, 0,
-      79, 0, 76, 74, 72, 0, 69, 0, 71, 0, 72, 74, 76, 0, 0, 0],
-    bass: [48, 0, 55, 0, 48, 0, 55, 0, 45, 0, 52, 0, 45, 0, 52, 0,
-      41, 0, 48, 0, 41, 0, 48, 0, 43, 0, 50, 0, 43, 0, 55, 0]
-  },
-  game: {
-    bpm: 146, leadType: 'square', leadGain: .050, bassGain: .078, hat: 'beat',
-    lead: [67, 0, 67, 0, 69, 0, 67, 0, 72, 0, 0, 71, 69, 0, 0, 0,
-      67, 0, 67, 0, 69, 0, 67, 0, 74, 0, 0, 72, 71, 0, 69, 0,
-      72, 0, 72, 0, 74, 0, 72, 0, 76, 0, 0, 74, 72, 0, 71, 0,
-      69, 0, 71, 0, 72, 0, 74, 0, 76, 0, 72, 0, 67, 0, 0, 0],
-    bass: [48, 48, 0, 48, 43, 43, 0, 43, 41, 41, 0, 41, 43, 43, 0, 43,
-      48, 48, 0, 48, 45, 45, 0, 45, 41, 41, 0, 41, 43, 43, 0, 43]
-  }
+
+/* ── 화음 사전 (루트 기준 반음 간격) ─────────────────────────── */
+const BGM_CHORDS = {
+  maj: [0, 4, 7], maj7: [0, 4, 7, 11], maj9: [0, 4, 7, 11, 14], '6': [0, 4, 7, 9], add9: [0, 4, 7, 14],
+  m: [0, 3, 7], m7: [0, 3, 7, 10], m9: [0, 3, 7, 10, 14], m6: [0, 3, 7, 9],
+  '7': [0, 4, 7, 10], '9': [0, 4, 7, 10, 14], '7b9': [0, 4, 7, 10, 13],
+  sus: [0, 5, 7], '7sus': [0, 5, 7, 10], dim: [0, 3, 6], dim7: [0, 3, 6, 9], m7b5: [0, 3, 6, 10]
 };
+/* 기타 코드 표기용(검수·보고) */
+const BGM_CHORD_NAME = { maj: '', m: 'm', maj7: 'M7', maj9: 'M9', '6': '6', add9: 'add9', m7: 'm7', m9: 'm9',
+  m6: 'm6', '7': '7', '9': '9', '7b9': '7♭9', sus: 'sus4', '7sus': '7sus4', dim: 'dim', dim7: 'dim7', m7b5: 'm7♭5' };
+
+/* ── 두 곡의 화음 진행 (32마디) · 멜로디(마디마다 8분음표 8칸, 0=쉼) ── */
+const HUB_PROG = [
+  [48, 'maj7'], [45, 'm7'], [41, 'maj7'], [43, '7'],      /* Cmaj7 Am7 Fmaj7 G7 */
+  [48, 'maj7'], [45, 'm7'], [38, 'm7'], [43, '7'],        /* Cmaj7 Am7 Dm7 G7 */
+  [41, 'maj7'], [43, 'maj'], [40, 'm7'], [45, 'm7'],      /* Fmaj7 G Em7 Am7 */
+  [38, 'm7'], [43, '7'], [48, 'maj7'], [48, '7'],         /* Dm7 G7 Cmaj7 C7 */
+  [45, 'm7'], [40, 'm7'], [41, 'maj7'], [48, 'maj7'],     /* Am7 Em7 Fmaj7 Cmaj7 */
+  [38, 'm7'], [40, 'm7'], [41, 'maj7'], [43, '7sus'],     /* Dm7 Em7 Fmaj7 G7sus4 */
+  [48, 'maj7'], [45, 'm7'], [41, 'maj7'], [43, 'maj'],    /* Cmaj7 Am7 Fmaj7 G */
+  [48, 'maj7'], [45, 'm7'], [38, 'm7'], [48, 'maj9']      /* Cmaj7 Am7 Dm7 Cmaj9 */
+];
+const HUB_MEL = [
+  [76, 0, 79, 0, 81, 0, 79, 0], [76, 0, 72, 0, 76, 0, 0, 0],
+  [77, 0, 81, 0, 84, 0, 81, 0], [79, 0, 74, 0, 71, 0, 74, 0],
+  [76, 0, 79, 0, 83, 0, 79, 0], [84, 0, 81, 0, 76, 0, 72, 0],
+  [74, 0, 77, 0, 81, 0, 77, 0], [79, 0, 0, 0, 74, 0, 71, 0],
+  [81, 0, 84, 0, 86, 0, 84, 0], [83, 0, 79, 0, 74, 0, 79, 0],
+  [79, 0, 83, 0, 86, 0, 83, 0], [84, 0, 81, 0, 79, 0, 76, 0],
+  [77, 0, 81, 0, 84, 0, 81, 0], [83, 0, 81, 0, 79, 0, 74, 0],
+  [76, 0, 79, 0, 84, 0, 79, 0], [82, 0, 79, 0, 76, 0, 0, 0],
+  [76, 0, 72, 0, 76, 0, 81, 0], [79, 0, 76, 0, 71, 0, 76, 0],
+  [77, 0, 81, 0, 84, 0, 81, 0], [79, 0, 76, 0, 72, 0, 0, 0],
+  [74, 0, 77, 0, 81, 0, 84, 0], [83, 0, 79, 0, 76, 0, 74, 0],
+  [77, 0, 79, 0, 81, 0, 84, 0], [86, 0, 84, 0, 81, 0, 79, 0],
+  [88, 0, 84, 0, 79, 0, 84, 0], [84, 0, 81, 0, 76, 0, 81, 0],
+  [81, 0, 84, 0, 86, 0, 84, 0], [83, 0, 79, 0, 74, 0, 79, 0],
+  [84, 0, 79, 0, 76, 0, 79, 0], [81, 0, 76, 0, 72, 0, 76, 0],
+  [74, 0, 77, 0, 81, 0, 83, 0], [84, 0, 0, 0, 0, 0, 0, 0]
+];
+const GAME_PROG = [
+  [46, 'maj'], [46, 'maj'], [51, 'maj'], [53, 'maj'],     /* Bb Bb Eb F */
+  [46, 'maj'], [43, 'm7'], [48, 'm7'], [53, '7'],         /* Bb Gm Cm F7 */
+  [51, 'maj7'], [53, 'maj'], [50, 'm7'], [43, 'm7'],      /* Eb F Dm Gm */
+  [48, 'm7'], [53, '7'], [46, 'maj'], [46, '7'],          /* Cm F7 Bb Bb7 */
+  [43, 'm7'], [50, 'm7'], [51, 'maj'], [46, 'maj'],       /* Gm Dm Eb Bb */
+  [48, 'm7'], [50, 'm7'], [51, 'maj'], [53, '7'],         /* Cm Dm Eb F7 */
+  [46, 'maj'], [46, 'maj'], [51, 'maj'], [53, 'maj'],     /* Bb Bb Eb F */
+  [46, 'maj'], [43, 'm7'], [48, 'm7'], [46, 'maj9']       /* Bb Gm Cm BbM9 */
+];
+const GAME_MEL = [
+  [70, 0, 74, 0, 77, 0, 74, 0], [77, 0, 75, 0, 74, 0, 70, 0],
+  [75, 0, 79, 0, 82, 0, 79, 0], [77, 0, 81, 0, 79, 0, 77, 0],
+  [74, 0, 77, 0, 82, 0, 79, 0], [79, 0, 82, 0, 86, 0, 82, 0],
+  [84, 0, 82, 0, 79, 0, 75, 0], [77, 0, 74, 0, 70, 0, 0, 0],
+  [75, 0, 79, 0, 82, 0, 84, 0], [86, 0, 84, 0, 81, 0, 77, 0],
+  [81, 0, 77, 0, 74, 0, 77, 0], [79, 0, 82, 0, 86, 0, 84, 0],
+  [84, 0, 82, 0, 79, 0, 75, 0], [77, 0, 81, 0, 84, 0, 79, 0],
+  [82, 0, 79, 0, 77, 0, 74, 0], [75, 0, 77, 0, 79, 0, 82, 0],
+  [79, 0, 77, 0, 79, 0, 82, 0], [81, 0, 79, 0, 77, 0, 74, 0],
+  [75, 0, 79, 0, 84, 0, 82, 0], [86, 0, 82, 0, 79, 0, 82, 0],
+  [84, 0, 82, 0, 79, 0, 75, 0], [77, 0, 81, 0, 84, 0, 81, 0],
+  [86, 0, 84, 0, 82, 0, 79, 0], [81, 0, 79, 0, 77, 0, 81, 0],
+  [82, 0, 86, 0, 82, 0, 79, 0], [86, 0, 84, 0, 82, 0, 79, 0],
+  [84, 0, 82, 0, 79, 0, 82, 0], [81, 0, 84, 0, 82, 0, 77, 0],
+  [82, 0, 79, 0, 82, 0, 86, 0], [84, 0, 82, 0, 79, 0, 74, 0],
+  [75, 0, 79, 0, 82, 0, 84, 0], [82, 0, 0, 0, 0, 0, 0, 0]
+];
+
+/* ── 아르페지오 패턴(16칸 · 값은 화음 톤 번호, -1=쉼) ─────────── */
+const BGM_ARP = {
+  A: [0, -1, -1, -1, 2, -1, -1, -1, 1, -1, -1, -1, 3, -1, -1, -1],
+  B: [0, -1, 1, -1, 2, -1, 3, -1, 2, -1, 1, -1, 0, -1, 1, -1],
+  C: [0, -1, -1, 2, -1, -1, 3, -1, 2, -1, -1, 1, -1, -1, 0, -1]
+};
+/* ── 브라스 · 오르간 스탬프 리듬(16칸 · 값은 길이(박), 0=쉼) ───── */
+const BGM_STAB = {
+  A: [0.24, 0, 0, 0.18, 0, 0, 0.24, 0, 0, 0.18, 0, 0, 0.26, 0, 0, 0.16],
+  B: [0.3, 0, 0.16, 0.16, 0, 0.2, 0.24, 0, 0.3, 0, 0.16, 0.16, 0, 0.2, 0.24, 0.16],
+  C: [0.22, 0, 0.22, 0, 0.22, 0, 0.22, 0, 0.26, 0, 0.26, 0, 0.3, 0, 0.3, 0.3],
+  D: [0.42, 0, 0, 0.2, 0, 0, 0.24, 0, 0.28, 0, 0, 0.2, 0, 0, 0.26, 0.3]
+};
+const BGM_ORGAN = {
+  A: [0.2, 0, 0.2, 0, 0.2, 0, 0.2, 0, 0.2, 0, 0.2, 0, 0.2, 0, 0.2, 0],
+  B: [1.9, 0, 0, 0, 0, 0, 0, 0, 1.9, 0, 0, 0, 0, 0, 0, 0]
+};
+
+/* ── 악기 기본 음량 ────────────────────────────────────────── */
+const BGM_MIX = { pad: .032, arp: .058, bass: .098, lead: .105, harm: .050, brass: .055, organ: .032, send: .30 };
+
+/* ── 화음 보이싱: 루트·화음 간격을 [lo, hi] 옥타브 안으로 접어 정렬 ── */
+function bgmVoice(root, q, lo, hi, maxN) {
+  const iv = BGM_CHORDS[q] || BGM_CHORDS.maj;
+  const out = iv.map(i => { let x = root + i; while (x < lo) x += 12; while (x > hi) x -= 12; return x; })
+    .sort((a, b) => a - b);
+  while (maxN && out.length > maxN) out.splice(2, 1);   /* 5음 화음은 5도를 먼저 덜어 4성부로 */
+  return out;
+}
+/* 멜로디 아래 화음 톤(2~6반음 아래) — 3도/6도 화성 */
+function bgmHarmony(n, tones) {
+  let best = n - 4, bd = 99;
+  tones.forEach(t => {
+    for (let o = -24; o <= 12; o += 12) {
+      const d = n - (t + o);
+      if (d >= 2 && d <= 6 && d < bd) { bd = d; best = t + o; }
+    }
+  });
+  return best;
+}
+
+/* ── 마디별 이벤트 그리드로 곡을 굽는다 ───────────────────────── */
+function bgmBuildTrack(spec) {
+  const tr = Object.assign({}, spec);
+  tr.steps = tr.bars * 16;
+  tr.spb = 60 / tr.bpm / 4;                /* 16분음표 길이 */
+  tr.beat = 60 / tr.bpm;
+  tr.chords = tr.prog.map(([r, q]) => {
+    const iv = BGM_CHORDS[q] || BGM_CHORDS.maj;
+    return { root: r, q, name: '?' , tones: iv.map(i => r + i) };
+  });
+  tr.arr = [];
+  tr.sections.forEach(sec => {
+    for (let i = 0; i < sec.bars; i++) tr.arr.push(Object.assign({}, sec, { i, first: i === 0, last: i === sec.bars - 1 }));
+  });
+  tr.grid = [];
+  for (let b = 0; b < tr.bars; b++) {
+    const sec = tr.arr[b], ch = tr.chords[b];
+    const nextRoot = tr.chords[(b + 1) % tr.bars].root;
+    const slot = [];
+    for (let s = 0; s < 16; s++) slot.push({ drums: [] });
+    /* 패드 — 마디 머리에서 4박 지속 */
+    slot[0].pad = { notes: bgmVoice(ch.root, ch.q, 55, 79, 4) };
+    /* 아르페지오 — 마디마다 살짝 다른 옥타브 배치 */
+    if (sec.arp) {
+      const ap = bgmVoice(ch.root, ch.q, 64, 88, 4);
+      sec.arp.forEach((idx, s) => {
+        if (idx < 0) return;
+        slot[s].arp = { n: ap[idx % ap.length] };
+      });
+    }
+    /* 베이스 — walk(4분 워킹) / drive(8분 드라이브) */
+    const rt = ch.root;
+    if (sec.bass === 'drive') {
+      [[0, rt], [2, rt], [4, rt + 7], [6, rt], [8, rt], [10, rt + 7], [12, rt + 12], [14, rt + 7]]
+        .forEach(([s, n]) => { slot[s].bass = { n, d: tr.beat * .46 }; });
+    } else {
+      const appr = Math.abs(nextRoot - 1 - rt) <= 2 ? nextRoot - 1 : nextRoot + 1;
+      const walk = [[0, rt], [4, rt + 7], [8, rt + 12], [12, appr]];
+      walk.forEach(([s, n]) => { slot[s].bass = { n, d: tr.beat * .82 }; });
+      if (sec.bassBusy && b % 2 === 1) slot[14].bass = { n: nextRoot, d: tr.beat * .34 };
+    }
+    /* 멜로디 — 8분 칸, 다음 음까지 길이를 잇는다 */
+    const mel = tr.mel[b] || [];
+    for (let i = 0; i < 8; i++) {
+      const n = mel[i]; if (!n) continue;
+      let j = i + 1; while (j < 8 && !mel[j]) j++;
+      let d = (j < 8 ? j - i : 8 - i) * tr.beat * .5;
+      if (j >= 8) d += tr.beat * .45;         /* 마디 끝 음은 조금 더 울린다 */
+      slot[i * 2].mel = { n, d };
+      if (sec.harmony) slot[i * 2].harm = { n: bgmHarmony(n, ch.tones), d };
+    }
+    /* 브라스 섹션 스탬프 */
+    if (sec.brass) {
+      const rh = BGM_STAB[sec.brass];
+      const notes = bgmVoice(ch.root, ch.q, 53, 74, 4);
+      rh.forEach((len, s) => {
+        if (!len) return;
+        slot[s].brass = { notes, d: len * tr.beat, accent: s === 0 || s === 8 ? 1.2 : 1 };
+      });
+    }
+    /* 스타디움 오르간 */
+    if (sec.organ) {
+      const rh = BGM_ORGAN[sec.organ];
+      const notes = bgmVoice(ch.root, ch.q, 60, 84, 4);
+      rh.forEach((len, s) => { if (len) slot[s].organ = { notes, d: len * tr.beat }; });
+    }
+    /* 드럼 — 스타일별 행진/그루브 + 마디 끝 필 */
+    const hits = bgmDrumHits(sec.drums, tr, b, sec);
+    hits.forEach(([s, k, g]) => slot[s].drums.push([k, g]));
+    tr.grid.push(slot);
+  }
+  return tr;
+}
+
+/* ── 드럼 패턴 ─────────────────────────────────────────────── */
+function bgmDrumHits(style, tr, b, sec) {
+  const out = [];
+  const add = (s, k, g) => { if (s >= 0 && s < 16) out.push([s, k, g]); };
+  const last = sec.last, lastBar = b;
+  if (style === 'hubA') {
+    add(0, 'kick', .52); add(8, 'kick', .46);
+    add(4, 'rim', .40); add(12, 'rim', .36);
+    for (let s = 0; s < 16; s += 2) add(s, 'shaker', s % 4 === 2 ? .30 : .20);
+  } else if (style === 'hubB') {
+    add(0, 'kick', .56); add(6, 'kick', .40); add(8, 'kick', .5); add(14, 'kick', .38);
+    add(4, 'rim', .44); add(12, 'rim', .42);
+    for (let s = 0; s < 16; s += 2) add(s, 'shaker', s % 4 === 0 ? .26 : .36);
+    add(15, 'hatO', .16);
+  } else if (style === 'hubC') {
+    for (let s = 0; s < 16; s += 2) add(s, 'shaker', .22);
+    if (last) for (let s = 10; s < 16; s++) add(s, 'snare', .16 + (s - 10) * .035);
+  } else if (style === 'hubD') {
+    add(0, 'kick', .60); add(6, 'kick', .42); add(8, 'kick', .54); add(14, 'kick', .42);
+    add(4, 'snare', .40); add(12, 'snare', .38);
+    for (let s = 0; s < 16; s += 2) add(s, 'hat', s % 4 === 0 ? .22 : .12);
+    if (last) for (let s = 12; s < 16; s++) add(s, 'tom1', .18 + (s - 12) * .03);
+  } else if (style === 'gameA') {
+    add(0, 'kick', .72); add(8, 'kick', .66); add(11, 'kick', .4);
+    add(4, 'snare', .48); add(12, 'snare', .46);
+    add(2, 'snare', .26); add(6, 'snare', .24); add(10, 'snare', .26); add(14, 'snare', .24);
+    for (let s = 0; s < 16; s += 2) add(s, 'hat', .18);
+    add(7, 'hatO', .18); add(15, 'hatO', .20);
+  } else if (style === 'gameB') {
+    add(0, 'kick', .74); add(8, 'kick', .7); add(11, 'kick', .38); add(14, 'kick', .34);
+    add(4, 'snare', .52); add(12, 'snare', .5);
+    add(2, 'snare', .24); add(6, 'snare', .22); add(10, 'snare', .24); add(14, 'snare', .22);
+    for (let s = 0; s < 16; s += 2) add(s, 'hat', .2);
+    add(4, 'clap', .38); add(12, 'clap', .36);
+    add(15, 'hatO', .2);
+  } else if (style === 'gameC') {
+    add(0, 'kick', .76); add(4, 'kick', .6); add(8, 'kick', .72); add(12, 'kick', .6);
+    add(4, 'snare', .54); add(12, 'snare', .54);
+    for (let s = 2; s < 16; s += 4) add(s, 'snare', .18 + b % 8 * .012);
+    for (let s = 0; s < 16; s += 2) add(s, 'hat', .19);
+    if (last) for (let s = 8; s < 16; s++) add(s, s < 12 ? 'tom1' : 'tom2', .2 + (s - 8) * .02);
+  } else if (style === 'gameD') {
+    add(0, 'kick', .80); add(4, 'kick', .62); add(8, 'kick', .76); add(12, 'kick', .62); add(14, 'kick', .4);
+    add(4, 'snare', .58); add(12, 'snare', .56);
+    add(2, 'snare', .22); add(6, 'snare', .24); add(10, 'snare', .22); add(14, 'snare', .24);
+    for (let s = 0; s < 16; s += 2) add(s, 'hat', s % 4 === 0 ? .21 : .14);
+    add(6, 'hatO', .22); add(14, 'hatO', .24);
+    add(4, 'clap', .42); add(12, 'clap', .40);
+  }
+  if (sec.crash && sec.first) add(0, 'crash', .46);
+  return out;
+}
+
+/* ── 두 곡 ─────────────────────────────────────────────────── */
+const BGM_TRACKS = {
+  hub: bgmBuildTrack({
+    id: 'hub', title: '방과 후 흙운동장', bpm: 112, bars: 32, lead: 'piano',
+    prog: HUB_PROG, mel: HUB_MEL,
+    sections: [
+      { name: 'A', bars: 8, drums: 'hubA', arp: BGM_ARP.A, arpGain: .85, padGain: .82, bassGain: .88, melGain: .92, bass: 'walk' },
+      { name: 'B', bars: 8, drums: 'hubB', arp: BGM_ARP.B, arpGain: 1.0, padGain: .84, bassGain: .95, melGain: 1.0, bass: 'walk' },
+      { name: 'C', bars: 8, drums: 'hubC', arp: BGM_ARP.C, arpGain: 1.05, padGain: .95, bassGain: .8, melGain: .86, bass: 'walk', harmony: 1 },
+      { name: 'A′', bars: 8, drums: 'hubD', arp: BGM_ARP.B, arpGain: 1.1, padGain: .9, bassGain: 1.0, melGain: 1.05, bass: 'walk', bassBusy: 1, harmony: 1, crash: 1 }
+    ]
+  }),
+  game: bgmBuildTrack({
+    id: 'game', title: '구장 브라스 응원', bpm: 134, bars: 32, lead: 'brass',
+    prog: GAME_PROG, mel: GAME_MEL,
+    sections: [
+      { name: 'A', bars: 8, drums: 'gameA', brass: 'A', brassGain: .9, padGain: .7, bassGain: .95, melGain: .95, bass: 'drive', crash: 1 },
+      { name: 'B', bars: 8, drums: 'gameB', brass: 'B', brassGain: 1.0, organ: 'A', organGain: .9, padGain: .62, bassGain: 1.0, melGain: 1.0, bass: 'drive' },
+      { name: 'C', bars: 8, drums: 'gameC', brass: 'C', brassGain: 1.1, organ: 'B', organGain: 1.0, padGain: .7, bassGain: 1.02, melGain: 1.05, bass: 'drive' },
+      { name: 'A′', bars: 8, drums: 'gameD', brass: 'D', brassGain: 1.2, organ: 'A', organGain: .95, padGain: .66, bassGain: 1.05, melGain: 1.12, bass: 'drive', crash: 1, harmony: 1 }
+    ]
+  })
+};
+
+/* ── 신호 경로: 버스 → 톤 → 컴프레서 → 리미터 → 출력 (라이브·오프라인 공용) ── */
+function bgmNet(ctx, sloppy) {
+  const bus = ctx.createGain(); bus.gain.value = 1;
+  const tone = ctx.createBiquadFilter(); tone.type = 'peaking'; tone.frequency.value = 2200; tone.Q.value = 1.1; tone.gain.value = 0;
+  const shelf = ctx.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 6000; shelf.gain.value = 1.5;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 14; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .25;
+  const lim = ctx.createDynamicsCompressor();
+  lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .0012; lim.release.value = .09;
+  const out = ctx.createGain(); out.gain.value = 1;
+  bus.connect(tone); tone.connect(shelf); shelf.connect(comp); comp.connect(lim); lim.connect(out);
+  /* 딜레이 센드 — 허브 아르페지오·멜로디에 잔향 (game은 센드 0) */
+  const dlyIn = ctx.createGain(); dlyIn.gain.value = 1;
+  const dly = ctx.createDelay(1); dly.delayTime.value = .335;
+  const fb = ctx.createGain(); fb.gain.value = .26;
+  const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 2300;
+  const dOut = ctx.createGain(); dOut.gain.value = .55;
+  dlyIn.connect(dly); dly.connect(dlp); dlp.connect(fb); fb.connect(dly); dlp.connect(dOut); dOut.connect(bus);
+  return { ctx, bus, tone, shelf, comp, lim, out, dlyIn, sloppy: !!sloppy };
+}
 function bgmInit() {
   if (BGM.g) return true;
   if (!SFX.ok || !SFX.ctx) return false;   // 첫 터치(sfxUnlock) 전에는 AudioContext를 만들지 않는다
   const c = SFX.ctx;
+  const net = bgmNet(c);
+  BGM.bus = net.bus; BGM.tone = net.tone; BGM.shelf = net.shelf;
+  BGM.comp = net.comp; BGM.lim = net.lim; BGM.dly = net.dlyIn;
   BGM.g = c.createGain();
   BGM.g.gain.value = .0001;
+  net.out.connect(BGM.g);
   BGM.g.connect(SFX.master);
   try {
     BGM.an = c.createAnalyser(); BGM.an.fftSize = 512;
@@ -5174,70 +5453,248 @@ function bgmInit() {
   } catch (e) { BGM.an = null; }
   return true;
 }
-function bgmVoice(f, t, dur, type, gain, detune) {
-  const c = SFX.ctx;
-  const o = c.createOscillator(); o.type = type;
-  o.frequency.setValueAtTime(f, t);
-  if (detune) o.detune.setValueAtTime(detune, t);
+/* ── 악기 ─────────────────────────────────────────────────── */
+function bgmPan(ctx, v) {
+  if (!ctx.createStereoPanner) { const g = ctx.createGain(); return g; }
+  const p = ctx.createStereoPanner(); p.pan.value = v || 0; return p;
+}
+/* 패드 — 전기피아노/현악 느낌의 두 겹 톱니 + 로우패스 */
+function bgmPad(net, t, notes, dur, gain) {
+  const c = net.ctx;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1750; lp.Q.value = .55;
   const g = c.createGain();
   g.gain.setValueAtTime(.0001, t);
-  g.gain.exponentialRampToValueAtTime(gain, t + .014);
-  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  o.connect(g); g.connect(BGM.g);
-  o.start(t); o.stop(t + dur + .03);
+  g.gain.exponentialRampToValueAtTime(gain, t + .10);
+  g.gain.setValueAtTime(gain, t + Math.max(.14, dur * .72));
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur + .16);
+  const p = bgmPan(c, -.12);
+  lp.connect(g); g.connect(p); p.connect(net.bus);
+  notes.forEach(n => {
+    [-7, 6].forEach(dt => {
+      const o = c.createOscillator(); o.type = 'sawtooth';
+      o.frequency.value = hz(n); o.detune.value = dt;
+      o.connect(lp); o.start(t); o.stop(t + dur + .2);
+    });
+    const o2 = c.createOscillator(); o2.type = 'triangle';
+    o2.frequency.value = hz(n - 12);
+    const g2 = c.createGain(); g2.gain.value = .55;
+    o2.connect(g2); g2.connect(lp); o2.start(t); o2.stop(t + dur + .2);
+  });
 }
-function bgmDrum(t, kind, gain) {
-  const c = SFX.ctx;
+/* 아르페지오 — 짧은 삼각파 + 딜레이 */
+function bgmArp(net, t, n, gain) {
+  const c = net.ctx;
+  const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(n);
+  const o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.value = hz(n + 12);
+  const g = c.createGain(), g2 = c.createGain(); g2.gain.value = .30;
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + .008);
+  g.gain.exponentialRampToValueAtTime(.0001, t + .30);
+  const p = bgmPan(c, .22);
+  o.connect(g); o2.connect(g2); g2.connect(g);
+  g.connect(p); p.connect(net.bus);
+  if (net.dly) {
+    const s = c.createGain(); s.gain.value = .55;
+    g.connect(s); s.connect(net.dly);
+  }
+  o.start(t); o.stop(t + .34); o2.start(t); o2.stop(t + .34);
+}
+/* 베이스 — 둥근 삼각파 + 살짝 각진 2차 */
+function bgmBass(net, t, n, dur, gain) {
+  const c = net.ctx;
+  const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(n);
+  const o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.value = hz(n);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+  const g = c.createGain(), g2 = c.createGain(); g2.gain.value = .55;
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + .012);
+  g.gain.setValueAtTime(gain, t + Math.max(.02, dur * .7));
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur + .06);
+  o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g);
+  g.connect(net.bus);
+  o.start(t); o.stop(t + dur + .1); o2.start(t); o2.stop(t + dur + .1);
+}
+/* 멜로디 — piano(부드러운 삼각) / brass(따뜻한 톱니 + 로우패스) */
+function bgmLead(net, t, n, dur, gain, kind) {
+  const c = net.ctx;
+  const g = c.createGain();
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + (kind === 'brass' ? .022 : .014));
+  g.gain.setValueAtTime(gain * .82, t + Math.max(.03, dur * .6));
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur + .07);
+  const p = bgmPan(c, kind === 'brass' ? .06 : -.06);
+  let head = g;
+  if (kind === 'brass') {
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(1750, t + Math.min(.3, dur + .05));
+    lp.Q.value = .8; lp.connect(g); head = lp;
+  }
+  const o = c.createOscillator(); o.type = kind === 'brass' ? 'sawtooth' : 'triangle';
+  o.frequency.value = hz(n); o.connect(head);
+  const o2 = c.createOscillator(); o2.type = kind === 'brass' ? 'triangle' : 'sine';
+  o2.frequency.value = hz(n); o2.detune.value = kind === 'brass' ? 7 : 4;
+  const g2 = c.createGain(); g2.gain.value = kind === 'brass' ? .6 : .35;
+  o2.connect(g2); g2.connect(head);
+  g.connect(p); p.connect(net.bus);
+  if (net.dly && kind !== 'brass') {
+    const s = c.createGain(); s.gain.value = .30; g.connect(s); s.connect(net.dly);
+  }
+  o.start(t); o.stop(t + dur + .12); o2.start(t); o2.stop(t + dur + .12);
+}
+/* 브라스 섹션 — 디튠 톱니 두 겹 + 삼각 서브, 로우패스로 따뜻하게(귀 따가운 날것의 square 금지) */
+function bgmBrass(net, t, notes, dur, gain, accent) {
+  const c = net.ctx;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(2350, t);
+  lp.frequency.exponentialRampToValueAtTime(1250, t + Math.min(.34, dur + .08));
+  lp.Q.value = .9;
+  const g = c.createGain();
+  const peak = gain * (accent || 1);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + .020);
+  g.gain.setValueAtTime(peak * .8, t + Math.max(.03, dur * .55));
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur + .09);
+  lp.connect(g);
+  const p = bgmPan(c, .05);
+  g.connect(p); p.connect(net.bus);
+  notes.forEach((n, i) => {
+    [-6, 7].forEach(dt => {
+      const o = c.createOscillator(); o.type = 'sawtooth';
+      o.frequency.value = hz(n); o.detune.value = dt + (i - notes.length / 2) * 2;
+      o.connect(lp); o.start(t); o.stop(t + dur + .14);
+    });
+    const sub = c.createOscillator(); sub.type = 'triangle'; sub.frequency.value = hz(n - 12);
+    const sg = c.createGain(); sg.gain.value = .30; sub.connect(sg); sg.connect(lp);
+    sub.start(t); sub.stop(t + dur + .14);
+  });
+}
+/* 스타디움 오르간 — 사인 3배음(드로바) + 살짝 비브라토 */
+function bgmOrgan(net, t, notes, dur, gain) {
+  const c = net.ctx;
+  const g = c.createGain();
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + .025);
+  g.gain.setValueAtTime(gain * .9, t + Math.max(.04, dur * .7));
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur + .10);
+  const p = bgmPan(c, .16);
+  g.connect(p); p.connect(net.bus);
+  notes.forEach(n => {
+    [[1, 1], [2, .42], [3, .20]].forEach(([mul, amp]) => {
+      const o = c.createOscillator(); o.type = 'sine';
+      o.frequency.value = hz(n) * mul;
+      const og = c.createGain(); og.gain.value = amp;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + .14);
+    });
+  });
+}
+/* 드럼 */
+function bgmDrum(net, t, kind, gain) {
+  const c = net.ctx;
   if (kind === 'kick') {
     const o = c.createOscillator(); o.type = 'sine';
-    o.frequency.setValueAtTime(152, t); o.frequency.exponentialRampToValueAtTime(46, t + .13);
+    o.frequency.setValueAtTime(148, t); o.frequency.exponentialRampToValueAtTime(46, t + .11);
     const g = c.createGain();
-    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
-    o.connect(g); g.connect(BGM.g); o.start(t); o.stop(t + .18);
+    g.gain.setValueAtTime(Math.max(.0001, gain * .30), t);
+    g.gain.exponentialRampToValueAtTime(.0001, t + .17);
+    o.connect(g); g.connect(net.bus); o.start(t); o.stop(t + .19);
     return;
   }
-  const s = c.createBufferSource(); s.buffer = SFX.noise;
-  const f = c.createBiquadFilter(); const g = c.createGain();
-  if (kind === 'hat') {
-    f.type = 'highpass'; f.frequency.value = 6800;
-    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + .045);
-    s.start(t); s.stop(t + .06);
-  } else {
-    f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = .9;
-    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + .09);
-    s.start(t); s.stop(t + .11);
+  if (kind === 'tom1' || kind === 'tom2') {
+    const o = c.createOscillator(); o.type = 'sine';
+    const f = kind === 'tom1' ? 230 : 165;
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .55, t + .16);
+    const g = c.createGain();
+    g.gain.setValueAtTime(Math.max(.0001, gain * .34), t);
+    g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+    const p = bgmPan(c, kind === 'tom1' ? -.22 : .22);
+    o.connect(g); g.connect(p); p.connect(net.bus); o.start(t); o.stop(t + .22);
+    return;
   }
-  s.connect(f); f.connect(g); g.connect(BGM.g);
+  /* 노이즈 계열 */
+  const src = c.createBufferSource(); src.buffer = bgmNoise(c);
+  const f = c.createBiquadFilter(); const g = c.createGain();
+  let dur = .1, amp = gain * .16;
+  if (kind === 'snare') { f.type = 'bandpass'; f.frequency.value = 1850; f.Q.value = .8; dur = .11; amp = gain * .20; }
+  else if (kind === 'rim') { f.type = 'bandpass'; f.frequency.value = 3100; f.Q.value = 2.4; dur = .035; amp = gain * .20; }
+  else if (kind === 'hat') { f.type = 'highpass'; f.frequency.value = 7600; dur = .038; amp = gain * .11; }
+  else if (kind === 'hatO') { f.type = 'highpass'; f.frequency.value = 6800; dur = .24; amp = gain * .10; }
+  else if (kind === 'shaker') { f.type = 'bandpass'; f.frequency.value = 5600; f.Q.value = 1.5; dur = .055; amp = gain * .16; }
+  else if (kind === 'clap') { f.type = 'bandpass'; f.frequency.value = 1250; f.Q.value = 1.1; dur = .14; amp = gain * .17; }
+  else if (kind === 'crash') { f.type = 'highpass'; f.frequency.value = 4200; dur = 1.25; amp = gain * .19; }
+  else { f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 3; dur = .02; amp = gain * .14; }
+  g.gain.setValueAtTime(Math.max(.0001, amp), t);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(f); f.connect(g);
+  if (kind === 'snare' || kind === 'clap') { const p = bgmPan(c, .12); g.connect(p); p.connect(net.bus); }
+  else g.connect(net.bus);
+  src.start(t); src.stop(t + dur + .02);
+  if (kind === 'snare') {   /* 스네어 몸통 */
+    const o = c.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(150, t + .07);
+    const og = c.createGain();
+    og.gain.setValueAtTime(Math.max(.0001, gain * .10), t);
+    og.gain.exponentialRampToValueAtTime(.0001, t + .09);
+    o.connect(og); og.connect(net.bus); o.start(t); o.stop(t + .1);
+  }
+  if (kind === 'clap') {    /* 박수 3연타 */
+    [0, .013, .028].forEach((d, i) => {
+      const s2 = c.createBufferSource(); s2.buffer = bgmNoise(c);
+      const f2 = c.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1400 + i * 120; f2.Q.value = 1.2;
+      const g2 = c.createGain();
+      g2.gain.setValueAtTime(Math.max(.0001, gain * .12), t + d);
+      g2.gain.exponentialRampToValueAtTime(.0001, t + d + .05);
+      s2.connect(f2); f2.connect(g2); g2.connect(net.bus);
+      s2.start(t + d); s2.stop(t + d + .07);
+    });
+  }
 }
+/* 컨텍스트별 노이즈 버퍼 캐시(라이브 44.1k / 오프라인 48k 모두 대응) */
+const BGM_NOISE = new WeakMap();
+function bgmNoise(ctx) {
+  let b = BGM_NOISE.get(ctx);
+  if (b) return b;
+  const len = Math.floor(ctx.sampleRate * 1.2);
+  b = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  BGM_NOISE.set(ctx, b);
+  return b;
+}
+
+/* ── 한 스텝(16분음표) 예약 — 라이브·오프라인 공용 ───────────── */
+function bgmStep(tr, step, t, net) {
+  const b = (step / 16) | 0, s = step % 16;
+  const g = tr.grid[b] && tr.grid[b][s];
+  if (!g) return;
+  const sec = tr.arr[b];
+  const solo = net.solo;
+  const on = k => !solo || solo === k;
+  if (g.pad && on('pad')) bgmPad(net, t, g.pad.notes, tr.spb * 15.4, BGM_MIX.pad * (sec.padGain || 1));
+  if (g.arp && on('arp')) bgmArp(net, t, g.arp.n, BGM_MIX.arp * (sec.arpGain || 1));
+  if (g.bass && on('bass')) bgmBass(net, t, g.bass.n, g.bass.d, BGM_MIX.bass * (sec.bassGain || 1));
+  if (g.mel && on('lead')) bgmLead(net, t, g.mel.n, g.mel.d, BGM_MIX.lead * (sec.melGain || 1), tr.lead);
+  if (g.harm && on('lead')) bgmLead(net, t, g.harm.n, g.harm.d, BGM_MIX.harm * (sec.melGain || 1), tr.lead === 'brass' ? 'brass' : 'piano');
+  if (g.brass && on('brass')) bgmBrass(net, t, g.brass.notes, g.brass.d, BGM_MIX.brass * (sec.brassGain || 1), g.brass.accent);
+  if (g.organ && on('organ')) bgmOrgan(net, t, g.organ.notes, g.organ.d, BGM_MIX.organ * (sec.organGain || 1));
+  if (g.drums.length && on('drums')) g.drums.forEach(([k, v]) => bgmDrum(net, t, k, v));
+}
+const bgmTrack = mode => BGM_TRACKS[mode] || BGM_TRACKS.hub;
+
+/* ── 라이브 스케줄러 ──────────────────────────────────────── */
 function bgmSchedule(until) {
-  const tr = BGM_TRACKS[BGM.mode] || BGM_TRACKS.hub;
-  const spb = 60 / tr.bpm / 2;                    // 8분음표 길이
-  while (BGM.next < until) {
-    const s = BGM.step % 32, t = BGM.next, beat = s % 8;
-    const lead = tr.lead[s];
-    if (lead) {
-      bgmVoice(hz(lead), t, spb * .92, tr.leadType, tr.leadGain);
-      if (BGM.mode === 'game') bgmVoice(hz(lead - 12), t, spb * .88, 'square', tr.leadGain * .34, 7);
-    }
-    const bass = tr.bass[s];
-    if (bass) bgmVoice(hz(bass), t, spb * 1.55, 'triangle', tr.bassGain);
-    if (tr.hat === 'beat') {
-      bgmDrum(t, 'hat', beat % 2 ? .014 : .008);
-      if (beat === 0 || beat === 4) bgmDrum(t, 'kick', .082);
-      if (beat === 2 || beat === 6) bgmDrum(t, 'snare', .046);
-    } else {
-      bgmDrum(t, 'hat', beat % 2 ? .011 : .006);
-      if (s === 0 || s === 16) bgmDrum(t, 'kick', .052);
-      if (s === 8 || s === 24) bgmDrum(t, 'snare', .030);
-    }
-    BGM.step++; BGM.next += spb;
+  const tr = bgmTrack(BGM.mode);
+  let guard = 0;
+  while (BGM.next < until && guard++ < 400) {
+    bgmStep(tr, BGM.step, BGM.next, { ctx: SFX.ctx, bus: BGM.bus, dly: BGM.mode === 'hub' ? BGM.dly : null, solo: BGM.solo || null });
+    BGM.step = (BGM.step + 1) % tr.steps;
+    BGM.next += tr.spb;
   }
 }
 function bgmTick() {
   if (!BGM.playing || !SFX.ctx) return;
   const now = SFX.ctx.currentTime;
   if (BGM.next < now - .3) BGM.next = now + .03;   // 탭이 밀려 백로그가 생기면 몰아치지 않게
-  bgmSchedule(now + .30);
+  bgmSchedule(now + .35);
 }
 function bgmMode() {
   const hub = document.getElementById('hub'), create = document.getElementById('create');
@@ -5246,17 +5703,26 @@ function bgmMode() {
   return 'game';
 }
 function bgmStart(mode) {
+  const tr = bgmTrack(mode);
   BGM.mode = mode;
   BGM.playing = true;
   BGM.step = 0;
   BGM.next = SFX.ctx.currentTime + .06;
+  BGM.beganAt = BGM.next;
+  /* 곡별 톤 보정 — game은 2.2kHz를 덜어 배트·미트·함성 자리를 비운다 */
+  try {
+    if (BGM.tone) { BGM.tone.frequency.value = 2200; BGM.tone.gain.value = mode === 'game' ? -2.5 : 0; }
+    if (BGM.shelf) { BGM.shelf.frequency.value = 6000; BGM.shelf.gain.value = mode === 'hub' ? 2 : .8; }
+  } catch (e) {}
   const g = BGM.g.gain, t = SFX.ctx.currentTime;
   g.cancelScheduledValues(t);
   g.setValueAtTime(Math.max(.0001, g.value), t);
-  g.exponentialRampToValueAtTime(.9, t + .5);
+  g.exponentialRampToValueAtTime(BGM_VOL, t + .55);
   if (!BGM.timer) BGM.timer = setInterval(bgmTick, 90);
   bgmTick();
+  try { BGM.lastStart = { mode, bpm: tr.bpm, bars: tr.bars, at: Math.round(t * 1000) / 1000 }; } catch (e) {}
 }
+const BGM_VOL = .78;
 function bgmStop() {
   BGM.playing = false;
   if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; }
@@ -5301,10 +5767,110 @@ function bgmLevel() {
   BGM.lvl = Math.sqrt(s / BGM.buf.length);
   return BGM.lvl;
 }
+/* 라이브 파형 측정 — BGM 버스(BGM.g 출력)를 2048프레임씩 받아 피크·RMS·클리핑을 센다 */
+function bgmTap(ms) {
+  return new Promise(resolve => {
+    const c = SFX.ctx;
+    if (!c || !BGM.g) { resolve(null); return; }
+    let sp = null, sink = null, peak = 0, clip = 0, sum = 0, n = 0, frames = 0;
+    try {
+      sp = c.createScriptProcessor(2048, 1, 1);
+      sink = c.createGain(); sink.gain.value = 0;
+      BGM.g.connect(sp); sp.connect(sink); sink.connect(c.destination);
+      sp.onaudioprocess = e => {
+        const d = e.inputBuffer.getChannelData(0);
+        frames++;
+        for (let i = 0; i < d.length; i++) {
+          const v = Math.abs(d[i]);
+          if (v > peak) peak = v;
+          if (v > .95) clip++;
+          sum += d[i] * d[i]; n++;
+        }
+      };
+    } catch (e) { resolve(null); return; }
+    setTimeout(() => {
+      try { if (sp) { sp.onaudioprocess = null; sp.disconnect(); } if (sink) sink.disconnect(); } catch (e) {}
+      resolve({ ms, peak: Math.round(peak * 10000) / 10000, rms: Math.round(Math.sqrt(sum / Math.max(1, n)) * 10000) / 10000,
+        clip, frames, samples: n, mode: BGM.mode, playing: BGM.playing, state: c.state });
+    }, ms);
+  });
+}
+/* 오프라인 렌더 — 라이브와 같은 bgmStep을 OfflineAudioContext에서 그대로 돌려 실측한다.
+   solo: 'pad'|'arp'|'bass'|'lead'|'brass'|'organ'|'drums' 로 악기 하나만 렌더해 존재·음량을 확인. */
+async function bgmRender(mode, seconds, solo) {
+  const tr = bgmTrack(mode);
+  const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!AC) return null;
+  const sr = 44100;
+  const loop = tr.steps * tr.spb;
+  const want = Math.max(seconds || 0, loop);
+  const len = Math.ceil(want * sr);
+  const c = new AC(2, len, sr);
+  const net = bgmNet(c); net.solo = solo || null;
+  net.out.gain.value = 1;
+  net.out.connect(c.destination);
+  const nSteps = Math.ceil(len / sr / tr.spb) + 1;
+  for (let i = 0; i < nSteps; i++) bgmStep(tr, i % tr.steps, .02 + i * tr.spb, net);
+  const buf = await c.startRendering();
+  const L = buf.getChannelData(0), R = buf.getChannelData(1);
+  let peak = 0, pi = 0, clip = 0, sum = 0, dc = 0;
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i], r = R[i];
+    const v = Math.max(Math.abs(l), Math.abs(r));
+    if (v > peak) { peak = v; pi = i; }
+    if (v > .95) clip++;
+    sum += l * l + r * r; dc += (l + r) * .5;
+  }
+  /* 4마디(초) 구간별 RMS — 곡이 중간에 비지 않는지 */
+  const segLen = Math.max(1, Math.round(tr.spb * 16 * 4 * sr));
+  const segs = [];
+  for (let s = 0; s + segLen <= L.length; s += segLen) {
+    let q = 0;
+    for (let i = s; i < s + segLen; i++) q += L[i] * L[i] + R[i] * R[i];
+    segs.push(Math.round(Math.sqrt(q / (segLen * 2)) * 10000) / 10000);
+  }
+  const silent = segs.filter(v => v < .0005).length;
+  return {
+    mode, solo: solo || 'all', bpm: tr.bpm, bars: tr.bars, loopSec: Math.round(loop * 100) / 100,
+    renderedSec: Math.round((L.length / sr) * 100) / 100,
+    peak: Math.round(peak * 10000) / 10000, peakAt: Math.round((pi / sr) * 100) / 100,
+    clip, rms: Math.round(Math.sqrt(sum / (L.length * 2)) * 10000) / 10000,
+    dc: Math.round((dc / L.length) * 100000) / 100000,
+    segRms: segs, silentSegs: silent, minSeg: Math.min.apply(null, segs), maxSeg: Math.max.apply(null, segs)
+  };
+}
+function bgmInfo() {
+  const tr = bgmTrack(BGM.mode || 'hub');
+  const meta = m => {
+    const t = BGM_TRACKS[m];
+    const chName = (r, q) => {
+      const nm = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][((r % 12) + 12) % 12];
+      return nm + (BGM_CHORD_NAME[q] || '');
+    };
+    const prog = t.chords.map(c => chName(c.root, c.q));
+    let mel = 0, arp = 0, brass = 0, organ = 0, drum = 0, bass = 0;
+    t.grid.forEach(sl => sl.forEach(g => {
+      if (g.mel) mel++; if (g.arp) arp++; if (g.brass) brass++; if (g.organ) organ++; if (g.bass) bass++;
+      drum += g.drums.length;
+    }));
+    return {
+      id: t.id, title: t.title, bpm: t.bpm, bars: t.bars, steps: t.steps, loopSec: Math.round(t.steps * t.spb * 100) / 100,
+      lead: t.lead, sections: t.sections.map(s => `${s.name}(${s.bars})`).join('-'),
+      chords: prog.length, prog, melodyNotes: mel, arpNotes: arp, brassHits: brass, organHits: organ, bassNotes: bass, drumHits: drum,
+      instruments: ['pad', 'arp', 'bass', 'lead'].concat(t.lead === 'brass' ? ['brass', 'organ'] : ['harmony']).concat(['drums'])
+    };
+  };
+  return { mode: BGM.mode, playing: BGM.playing, on: BGM.on, vol: BGM_VOL, solo: BGM.solo || null,
+    hub: meta('hub'), game: meta('game'),
+    chain: { bus: !!BGM.bus, comp: !!BGM.comp, limiter: !!BGM.lim, delay: !!BGM.dly, tone: !!BGM.tone,
+      limThresholdDb: BGM.lim ? BGM.lim.threshold.value : null, ratio: BGM.lim ? BGM.lim.ratio.value : null },
+    lastStart: BGM.lastStart || null };
+}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (BGM.playing) bgmStop(); }
   else bgmSync();
 });
+
 /* ── 29. 반응형 스테이지 (폰 화면 껍 채우기 · 축소 배율 없음) ──
    #app은 CSS로 가로 100%(최대 430px) × 세로 100dvh를 채운다. 예전처럼 무대를
    통째로 축소(scale)하지 않고 1:1로 그리므로 글씨·버튼·카드가 그대로 보인다.
@@ -13269,6 +13835,49 @@ Object.assign(__G, {
     startAt(k) { if (!hasClub()) return null; startGame(MY, (AI_KEYS[0] || TEAM_KEYS[0]), FIELD_ART[k] ? k : 'stadium'); return this.venue; },
     get battle() { return { stage: st.stage, inning: st.inning, half: st.half, outs: st.outs, bases: st.bases.map(b => !!b) }; },
     get coachPerk() { const o = {}; ['def', 'pit', 'bat'].forEach(g => { const p = coachPerk(g); o[g] = { train: p.train || 0, awk: p.awk || 0, heal: p.heal || 0, ready: p.ready || 0, ef: p.ef || '' }; }); return o; }
+  },
+
+  /* v28b — 고교야구 청춘·구장 브라스 BGM (32마디 두 곡 · 컴프레서/리미터 · 오프라인 실측) */
+  v28b: {
+    get info() { return bgmInfo(); },
+    /* 곡 하나를 오프라인 렌더해 피크·클리핑·구간 RMS를 실측(solo로 악기별 확인) */
+    render(mode, seconds, solo) { return bgmRender(mode || 'hub', seconds, solo); },
+    async renderAll(seconds, solos) {
+      const out = { hub: {}, game: {} };
+      const list = solos || ['all', 'pad', 'arp', 'bass', 'lead', 'brass', 'organ', 'drums'];
+      for (const m of ['hub', 'game']) {
+        for (const sl of list) {
+          out[m][sl] = await bgmRender(m, seconds, sl === 'all' ? null : sl);
+        }
+      }
+      return out;
+    },
+    /* 라이브: 곡을 실제로 재생하며 BGM 버스 파형(피크·RMS·클리핑)을 seconds초 동안 받는다 */
+    async live(mode, seconds) {
+      const sec = Math.max(1, Math.min(40, seconds || 16));
+      BGM.force = mode;
+      try { if (SFX.ctx && SFX.ctx.state !== 'running') { await SFX.ctx.resume().catch(() => {}); } } catch (e) {}
+      BGM.on = true;
+      if (SFX.muted) sfxMute(false);
+      bgmStart(mode);
+      const tr = bgmTrack(mode);
+      const step0 = BGM.step;
+      const tap = await bgmTap(sec * 1000);
+      const advanced = (BGM.step - step0 + tr.steps) % tr.steps;
+      return { mode: BGM.mode, bpm: tr.bpm, spb: Math.round(tr.spb * 100000) / 100000,
+        expectSteps: Math.floor(sec / tr.spb) - 2, advanced,
+        tap, ctx: SFX.ctx ? SFX.ctx.state : 'none', muted: SFX.muted, on: BGM.on };
+    },
+    stop() { BGM.force = null; bgmStop(); return { playing: BGM.playing, mode: BGM.mode }; },
+    /* 현재 화면이 고른 곡(bgmMode) · 곡 전환 확인용 */
+    get mode() { return { playing: BGM.mode, want: bgmMode(), force: BGM.force }; },
+    /* 버튼 토글 시뮬레이션 없이 상태만 읽기 */
+    get state() { return { on: BGM.on, playing: BGM.playing, mode: BGM.mode, timer: !!BGM.timer,
+      step: BGM.step, vol: BGM_VOL, ctx: SFX.ctx ? SFX.ctx.state : 'none', muted: SFX.muted }; },
+    track(mode) {
+      const t = bgmTrack(mode); return { id: t.id, bpm: t.bpm, bars: t.bars, steps: t.steps, spb: t.spb,
+        sections: t.sections.map(s => ({ name: s.name, bars: s.bars, drums: s.drums })) };
+    }
   },
   v18: {
     get coaches() {
