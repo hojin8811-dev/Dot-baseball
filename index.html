@@ -7457,6 +7457,7 @@ function showOverlay() {
   /* v26 — 끝내기/역전/완봉승이면 하이라이트 컷인 */
   const cl = v26ClimaxInfo();
   if (cl) {
+    st.v26 = st.v26 || {};
     st.v26.cut = 'walkoff_climax';
     ovArt += sceneBanner('walkoff_climax', cl.t, cl.s, 'sm');
     showSceneFx('walkoff_climax', cl.t, cl.s);
@@ -8061,6 +8062,7 @@ function v26RivalryWhy(rival) {
 function v26RivalryCheck(rival) {
   const why = v26RivalryWhy(rival);
   if (!why) return null;
+  st.v26 = st.v26 || {};
   st.v26.rival = true; st.v26.cut = 'rival_matchup';
   showSceneFx('rival_matchup', '라이벌 대결', why);
   return { opp: rival, why };
