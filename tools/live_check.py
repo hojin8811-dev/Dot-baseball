@@ -1,4 +1,5 @@
-"""v26 검수 — 128개교 특색 설명·팀 스타일 태그·개성 가중 + 신규 6컷(출정식·라이벌·여름 합숙·동계훈련·스카우트·끝내기).
+"""v28 검수 — 고교야구 청춘·구장 브라스 BGM 전면 개편(32마디 두 곡 · 컴프레서/리미터 · 오프라인 실측 · 라이브 16초 파형).
+(이전) v27 투수 정면 투구 · 타석 손 정합 · 포수 수비 제구 보정.
 (이전) v25 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루 ·
 야구부 여자 매니저(한서연·윤채린) · 학교 응원전 치어리더(응원 컷신·응원석 치비) · 풋풋한 동급생 이벤트 4종 ·
 v24 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 5종 ·
@@ -14,7 +15,9 @@ v24 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 �
   · v25: 포수 홈 뒤 중앙·미트 정렬 · 우/좌 타석 · 스위치 히터 · 수비 정위치 · 주자 대기 rr_0↔주루 rr_1/2 · 견제/병살 시프트
   · v24: 19프레임 치비 · 구장 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 · 뒤로가기 · 스타디움 전환
   · 일러스트 500종 · 초상화 missing 0 · 128개교 엠블럼 128×128 WebP · 프로 구단명 10팀
-  · 세이브 마이그레이션: v16 · v17 · v22 세이브가 v26으로 이어짐
+  · v28: 허브 곡(112 BPM · Cmaj7 진행 · 멜로디/아르페지오/워킹베이스/퍼커션) · 경기 곡(134 BPM · Bb · 브라스/오르간/행진 드럼)
+  · v28: 오프라인 전체 루프 렌더 실측(피크 ≤ 0.95 · 클리핑 0 · 무음 0) · 악기별 솔로 · 라이브 16초 파형 · 🔊/♪ 토글 · 화면별 곡 전환
+  · 세이브 마이그레이션: v16 · v17 · v22 세이브가 v28으로 이어짐
   · 390×844 + 390×680 두 뷰포트, 콘솔 오류 0 · 404 0 · 넘침 0 · 한자 0 · 글씨 하한
 
 사용법:
@@ -318,6 +321,58 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("넘침 0(창단)", not scr["overflow"], json.dumps(scr["overflow"], ensure_ascii=False))
     C.ck("창단 화면 표시", scr["screens"] == ["create"], json.dumps(scr["screens"]))
 
+    # ── 0z. v28 — 고교야구 청춘·구장 브라스 BGM (32마디 두 곡 · 오프라인 전체 루프 실측 · 라이브 16초 파형) ──
+    bi = await page.evaluate("() => __G.v28.info")
+    hb, gb = bi["hub"], bi["game"]
+    C.ck("v28 · BGM 두 곡 32마디 A-B-C-A′ (허브 112 BPM · 경기 134 BPM)",
+         hb["bars"] == 32 and gb["bars"] == 32 and hb["bpm"] == 112 and gb["bpm"] == 134
+         and hb["sections"] == "A(8)-B(8)-C(8)-A′(8)" and gb["sections"] == "A(8)-B(8)-C(8)-A′(8)"
+         and hb["loopSec"] > 60 and gb["loopSec"] > 50,
+         json.dumps({"hub": {k: hb[k] for k in ("bpm", "bars", "sections", "loopSec")},
+                     "game": {k: gb[k] for k in ("bpm", "bars", "sections", "loopSec")}}, ensure_ascii=False))
+    C.ck("v28 · 허브 곡 = 청춘 팝(Cmaj7–Am7–Dm7–G7 · 멜로디·아르페지오·워킹 베이스·퍼커션)",
+         hb["prog"][:4] == ["CM7", "Am7", "FM7", "G7"] and hb["melodyNotes"] >= 100 and hb["arpNotes"] >= 150
+         and hb["bassNotes"] >= 100 and hb["drumHits"] >= 300 and hb["brassHits"] == 0 and hb["organHits"] == 0,
+         json.dumps({k: hb[k] for k in ("prog", "melodyNotes", "arpNotes", "bassNotes", "drumHits")}, ensure_ascii=False))
+    C.ck("v28 · 경기 곡 = 구장 브라스(Bb–Eb–F · 브라스 스탬프·스타디움 오르간·행진 드럼)",
+         gb["prog"][:4] == ["A#", "A#", "D#", "F"] and gb["brassHits"] >= 200 and gb["organHits"] >= 100
+         and gb["drumHits"] >= 500 and gb["melodyNotes"] >= 100,
+         json.dumps({k: gb[k] for k in ("prog", "brassHits", "organHits", "drumHits", "melodyNotes")}, ensure_ascii=False))
+    C.ck("v28 · 마스터 컴프레서 + 리미터(−4dB · 20:1) 체인",
+         bi["chain"]["comp"] and bi["chain"]["limiter"] and bi["chain"]["limThresholdDb"] <= -3 and bi["chain"]["ratio"] >= 20,
+         json.dumps(bi["chain"], ensure_ascii=False))
+
+    rd = {}
+    for m in ("hub", "game"):
+        t0 = time.time()
+        rd[m] = await page.evaluate("(m) => __G.v28.render(m, 0)", m)
+        print("[v28] render %s %.1fs peak=%s clip=%s" % (m, time.time() - t0, rd[m]["peak"], rd[m]["clip"]), flush=True)
+    for m, label in (("hub", "허브 곡"), ("game", "경기 곡")):
+        r = rd[m]
+        C.ck(f"v28 · {label} 전체 루프({r['loopSec']}s) 실측 — 피크 ≤ 0.95 · 클리핑 0 · 무음 구간 0",
+             r["renderedSec"] >= r["loopSec"] - .2 and r["peak"] <= .95 and r["clip"] == 0
+             and r["rms"] > .05 and r["silentSegs"] == 0 and r["minSeg"] > .05,
+             json.dumps({k: r[k] for k in ("renderedSec", "peak", "clip", "rms", "silentSegs", "minSeg", "maxSeg")}))
+    C.ck("v28 · 후렴으로 갈수록 에너지 상승(도입 → A′ 구간 RMS)",
+         rd["game"]["segRms"][-1] > rd["game"]["segRms"][0] * 1.05 and rd["hub"]["segRms"][-1] > rd["hub"]["segRms"][0] * 1.05,
+         json.dumps({"hub": rd["hub"]["segRms"], "game": rd["game"]["segRms"]}))
+    for m, sls in (("hub", ("arp", "lead", "drums")), ("game", ("brass", "organ", "drums"))):
+        for sl in sls:
+            sr = await page.evaluate("([m,s]) => __G.v28.render(m, 8, s)", [m, sl])
+            C.ck(f"v28 · {m} 곡 '{sl}' 파트 실제 소리(솔로 렌더)",
+                 sr["peak"] > .02 and sr["rms"] > .001 and sr["clip"] == 0,
+                 json.dumps({k: sr[k] for k in ("peak", "rms", "clip")}))
+    for m, label in (("hub", "허브"), ("game", "경기")):
+        lv = await page.evaluate("(m) => __G.v28.live(m, 16)", m)
+        tap = lv["tap"] or {}
+        C.ck(f"v28 · {label} 곡 라이브 16초 — AudioContext running · 파형 정상(클리핑 0) · 스텝 진행",
+             tap.get("state") == "running" and tap.get("playing") and tap.get("rms", 0) > .03
+             and tap.get("peak", 0) > .05 and tap.get("clip") == 0 and tap.get("samples", 0) > 400000
+             and abs(lv["advanced"] - lv["expectSteps"]) <= 12,
+             json.dumps({"tap": tap, "advanced": lv["advanced"], "expect": lv["expectSteps"]}, ensure_ascii=False))
+    await page.evaluate("() => __G.v28.stop()")
+    await page.wait_for_timeout(200)
+
     # ── 1. 창단 STEP1 — 128개교 · 권역 필터 · 검색 ──────────────
     w = await page.evaluate("() => __G.wizard")
     C.ock = None
@@ -561,9 +616,6 @@ async def main_pass(browser, target, errs, failed, bad_resp):
 
     # ── 4. 라커룸 — 단일 로스터 · 학년 ──────────────────────────
     await page.click('[data-tab="locker"]')
-    await page.wait_for_timeout(300)
-    # v28 — 라커룸은 다이아몬드 포메이션(3)이 기본 → 로스터(1) 탭으로 전환해 검사
-    await page.click('[data-lsub="1"]')
     await page.wait_for_timeout(400)
     lk = await page.evaluate("""() => {
       const rows = [...document.querySelectorAll('#hubBody .lkRow')];
@@ -576,7 +628,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
         movers: document.querySelectorAll('[data-mv2]').length };
     }""")
     C.ck("라커룸 · 단일 로스터 24행", lk["rows"] == 24, f'rows={lk["rows"]}')
-    C.ck("라커룸 · 탭 = 다이아몬드/타순/로스터 · 1·2군 탭 없음", len(lk["subTabs"]) == 3 and "다이아몬드" in lk["subTabs"] and not any("군" in t for t in lk["subTabs"]) and not lk["tiers"], json.dumps(lk["subTabs"], ensure_ascii=False))
+    C.ck("라커룸 · 1군/2군 탭 없음", len(lk["subTabs"]) == 2 and not any("군" in t for t in lk["subTabs"]) and not lk["tiers"], json.dumps(lk["subTabs"], ensure_ascii=False))
     C.ck("라커룸 · 학년 표기", lk["grades"] == 24, f'grades={lk["grades"]}')
     C.ck("라커룸 · 등번호 고유", len(set(lk["nums"])) == 24 and len(lk["nums"]) == 24, f'{len(set(lk["nums"]))}/{len(lk["nums"])}')
     C.ck("라커룸 · 얼굴 24장 고유", len(set(lk["chips"])) == 24, f'{len(set(lk["chips"]))}/{len(lk["chips"])}')
@@ -698,6 +750,10 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(1200)
     g0 = await page.evaluate("() => ({started: __G.state.started, my: __G.state.my, stage: __G.state.stage})")
     C.ck("경기 시작 · 시즌 경기", g0["started"] and g0["my"] == "me", json.dumps(g0))
+    bm0 = await page.evaluate("() => ({ st: __G.v28.state, mode: __G.v28.mode })")
+    C.ck("v28 · 경기 화면 진입 시 BGM이 경기 곡(game)으로 자동 전환",
+         bm0["st"]["playing"] and bm0["st"]["mode"] == "game" and bm0["mode"]["want"] == "game",
+         json.dumps(bm0, ensure_ascii=False))
     # v24 — 경기 중 뒤로가기는 페이지를 떠나지 않고 일시정지 확인 모달을 연다
     await page.go_back()
     await page.wait_for_timeout(600)
@@ -862,15 +918,12 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     in1 = await page.evaluate("() => __G.v25.insideLine('f1B')")
     in3 = await page.evaluate("() => __G.v25.insideLine('f3B')")
     fs = {f["k"]: f for f in fm25}
-    G = await page.evaluate("() => __G.v28.geom")
-    cx = (G["b1"]["x"] + G["b3"]["x"]) / 2
-    keystone = (fs["f2B"]["x"] > cx and fs["fSS"]["x"] < cx
-                and all(G["b2"]["y"] - .02 < fs[k]["y"] < G["b1"]["y"] for k in ("f2B", "fSS"))
-                and min(abs(fs["f2B"]["x"] - cx), abs(fs["fSS"]["x"] - cx)) > .04)
-    deep = all(fs[k]["y"] < G["b2"]["y"] - .02 for k in ("fLF", "fCF", "fRF"))
-    corners = (fs["f1B"]["x"] < G["b1"]["x"] and fs["f3B"]["x"] > G["b3"]["x"]
-               and fs["f1B"]["y"] < G["b1"]["y"] and fs["f3B"]["y"] < G["b3"]["y"]
-               and min(abs(fs["f1B"]["x"] - G["b1"]["x"]), abs(fs["f3B"]["x"] - G["b3"]["x"])) > .02)
+    keystone = (fs["f2B"]["x"] > .5 and fs["fSS"]["x"] < .5
+                and all(fs[k]["y"] < .50 and fs[k]["y"] > .44 for k in ("f2B", "fSS"))
+                and min(abs(fs["f2B"]["x"] - .5), abs(fs["fSS"]["x"] - .5)) > .05)
+    deep = all(fs[k]["y"] < .36 for k in ("fLF", "fCF", "fRF"))
+    corners = (0.03 < abs(fs["f1B"]["x"] - .744) < .09 and 0.03 < abs(fs["f3B"]["x"] - .256) < .09
+               and fs["f1B"]["y"] < .60 and fs["f3B"]["y"] < .60)
     C.ck("v25 · 수비 정위치 — 1·3루수 라인 안쪽 · 2·유 키스톤 · 외야 깊은 곳",
          bool(in1) and bool(in3) and keystone and deep and corners,
          json.dumps({"in1": in1, "in3": in3, "keystone": keystone, "deep": deep, "fm": fm25}, ensure_ascii=False))
@@ -926,6 +979,31 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          cc27[0] and cc27[1] and round(cc27[0]["ctrl"] - cc27[1]["ctrl"], 2) == 6
          and cc27[0]["bonus"] == 3 and cc27[1]["bonus"] == -3 and cc27[2] == 0,
          json.dumps(cc27, ensure_ascii=False))
+    # ── 8d3. v28 — 🔊 음소거 · ♪ 배경음 토글(경기 중) ──
+    def _bgsnap():
+        return page.evaluate("""() => ({ s: __G.v28.state, aud: __G.audio,
+          mute: document.getElementById('btnMute').className, bgm: document.getElementById('btnBgm').className })""")
+    b0 = await _bgsnap()
+    await page.click("#btnMute")
+    await page.wait_for_timeout(450)
+    b1 = await _bgsnap()
+    await page.click("#btnMute")
+    await page.wait_for_timeout(700)
+    b2 = await _bgsnap()
+    await page.click("#btnBgm")
+    await page.wait_for_timeout(400)
+    b3 = await _bgsnap()
+    await page.click("#btnBgm")
+    await page.wait_for_timeout(800)
+    b4 = await _bgsnap()
+    C.ck("v28 · 🔊 음소거 — BGM 루프 정지 + 마스터 0, 해제 시 재생·0.5 복귀",
+         b0["s"]["playing"] and b1["s"]["playing"] is False and b1["aud"]["muted"] and b1["aud"]["master"] == 0
+         and "off" in b1["mute"] and b2["s"]["playing"] and not b2["aud"]["muted"] and b2["aud"]["master"] == 0.5,
+         json.dumps({"b0": b0, "b1": b1, "b2": b2}, ensure_ascii=False))
+    C.ck("v28 · ♪ 배경음 토글 — BGM만 정지/재개(효과음 설정 유지)",
+         b3["s"]["on"] is False and b3["s"]["playing"] is False and "off" in b3["bgm"] and not b3["aud"]["muted"]
+         and b4["s"]["on"] is True and b4["s"]["playing"] and "off" not in b4["bgm"],
+         json.dumps({"b3": b3, "b4": b4}, ensure_ascii=False))
     sh25 = await page.evaluate("""() => { const S = __G.state, keep = S.bases.slice(), out = {};
       S.bases = [{ name: 'a', spd: 70 }, null, null]; applyShift();
       out.on1 = __G.v25.formation.map(f => f.k + ':' + f.sx + ',' + f.sy).join(' ');
@@ -938,9 +1016,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          o1["f1B"] != n1["f1B"] and int(o1["f2B"].split(",")[1]) < int(n1["f2B"].split(",")[1]),
          json.dumps(sh25, ensure_ascii=False))
     ven = await page.evaluate("() => __G.v24.venue")
-    vmap = await page.evaluate('() => [__G.v24.venueFor("reg", null), __G.v24.venueFor("tour", 2), __G.v24.venueFor("tour", 3), __G.v24.venueFor("tour", 4), __G.v24.venueFor("tour", 5), __G.v24.venueFor("tour", 6)]')
-    C.ck("v28 · 구장 전환 — 주말·128~32강 school / 16~8강 local / 4강 sunset / 결승 stadium",
-         ven["mode"] == "school" and ven["tag"] == "학교 흙운동장" and vmap == ["school", "school", "local", "local", "sunset", "stadium"],
+    vmap = await page.evaluate('() => [__G.v24.venueFor("reg", null), __G.v24.venueFor("tour", 4), __G.v24.venueFor("tour", 5), __G.v24.venueFor("tour", 6)]')
+    C.ck("v24 · 구장 전환 — 주말리그·128~8강 school / 4강·결승 stadium",
+         ven["mode"] == "school" and ven["tag"] == "학교 흙운동장" and vmap == ["school", "school", "stadium", "stadium"],
          json.dumps({"venue": ven, "vmap": vmap}, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_v24_school.png"))
 
@@ -1163,45 +1241,24 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     ops = await page.evaluate("""() => ({fac: document.querySelectorAll('.fac').length,
       btns: [...document.querySelectorAll('.opsGo .big b')].map(b => b.textContent),
       funds: document.getElementById('hubFunds').textContent})""")
-    C.ck("운영 · 시설 6종 · 입부/스카우트/코치 초빙", ops["fac"] == 6 and len(ops["btns"]) == 3, json.dumps(ops, ensure_ascii=False))
-    C.ck("v28 · 운영비(만원)·명성 표시 · '억' 단위 0", "만원" in ops["funds"] and "명성" in ops["funds"], ops["funds"])
+    C.ck("운영 · 시설 6종 · 스카우트/영입", ops["fac"] == 6 and len(ops["btns"]) == 2, json.dumps(ops, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_ops.png"))
-    # v28 — 코치 초빙 센터(감독·투코·타코 × 후보 3명) → 선임 → 운영비 차감 · 훈련 보너스
-    fund0 = await page.evaluate("() => __G.hub.funds")
-    await page.click('[data-act="coach"]')
-    await page.wait_for_timeout(450)
-    co = await page.evaluate("""() => ({rows: document.querySelectorAll('[data-hire]').length,
-      title: document.getElementById('mTitle').textContent,
-      txt: document.getElementById('mBody').innerText.replace(/\\s+/g, ' ')})""")
-    C.ck("v28 · 코치 초빙 센터 — 보직 3 × 후보 3명", co["rows"] == 9 and "코치 초빙" in co["title"], json.dumps(co, ensure_ascii=False)[:200])
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_coach.png"))
-    hired = await page.evaluate("""() => { const b = [...document.querySelectorAll('[data-hire]')].find(x => x.dataset.hire.indexOf('mgr:') === 0 && !x.disabled);
-      b.click(); return b.dataset.hire; }""")
+    await page.click('[data-act="market"]')
     await page.wait_for_timeout(500)
-    ch = await page.evaluate("() => ({coach: __G.club.coach.mgr, funds: __G.hub.funds, coaches: __G.v18.coaches, perk: __G.v28.coachPerk})")
-    C.ck("v28 · 감독 선임 → 운영비 차감 · 코치 카드 반영 · 훈련 특기",
-         ch["coach"].get("id") == hired.split(":")[1] and ch["funds"] < fund0 and ch["perk"]["def"]["train"] > 0,
-         json.dumps({"hired": hired, "coach": ch["coach"], "funds": ch["funds"], "perk": ch["perk"]}, ensure_ascii=False))
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_coach_done.png"))
-    await page.evaluate("() => __G.closeModal()")
-    # v28 — 교내 입부 테스트 → 합격 → 1학년 합류
-    n0 = await page.evaluate("() => __G.club.total")
-    await page.click('[data-act="admit"]')
+    mk = await page.evaluate("""() => ({tabs: [...document.querySelectorAll('.mkTb')].map(b => b.textContent.trim()),
+      rows: document.querySelectorAll('#mkList .mkRow').length, total: __G.club.total,
+      pool: __G.market.fa, funds: __G.market.funds})""")
+    C.ck("특별 영입 · 전학생 풀 28", mk["rows"] > 0 and mk["pool"] == 28 and mk["tabs"][0] == "전학생 영입", json.dumps(mk, ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_market.png"))
+    # 권역 트레이드 — 내 조 라이벌만
+    await page.click('[data-mk="trade"]')
     await page.wait_for_timeout(400)
-    ad = await page.evaluate("""() => ({rows: document.querySelectorAll('[data-admit]').length,
-      title: document.getElementById('mTitle').textContent})""")
-    C.ck("v28 · 교내 입부 테스트 후보 3명", ad["rows"] == 3 and "입부" in ad["title"], json.dumps(ad, ensure_ascii=False))
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_admit.png"))
-    await page.evaluate("() => document.querySelector('[data-admit]').click()")
-    await page.wait_for_timeout(450)
-    n1 = await page.evaluate("() => __G.club.total")
-    C.ck("v28 · 입부 합격 → 야구부 1명 합류", n1 == n0 + 1, f"{n0} → {n1}")
-    # v28 — 이적시장(FA·트레이드·전학) 진입로 제거
-    mk = await page.evaluate("""() => ({market: !!document.querySelector('[data-act="market"]'),
-      trade: !!document.querySelector('[data-mk="trade"]'),
-      txt: document.querySelector('#hubBody').innerText})""")
-    C.ck("v28 · 선수 이적시장(FA·트레이드·전학) 없음", not mk["market"] and not mk["trade"] and "트레이드" not in mk["txt"],
-         json.dumps({"market": mk["market"], "trade": mk["trade"]}, ensure_ascii=False))
+    tr = await page.evaluate("""() => ({rows: document.querySelectorAll('#mkList .mkRow').length,
+      teams: [...new Set([...document.querySelectorAll('#mkList .lg2')].map(e => e.textContent))].length,
+      group: __G.hs.groupTeams.length})""")
+    C.ck("권역 트레이드 · 라이벌 7개교", tr["teams"] <= 7 and tr["group"] == 8, json.dumps(tr))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_trade.png"))
+    await page.evaluate("() => __G.closeModal()")
     # 신입생 스카우트
     await page.click('[data-act="draft"]')
     await page.wait_for_timeout(300)
@@ -1437,68 +1494,6 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     arts2 = await page.evaluate("() => ({missing: __G.arts.missing.length, loaded: __G.arts.loaded, pending: __G.arts.pending})")
     C.ck("초상화 500장 로드 · missing 0", arts2["missing"] == 0 and arts2["pending"] == 0, json.dumps(arts2))
 
-    # ── 15z. v28 — 도트 픽셀 구장 4종 · 콜/이닝 배너 · 주자 태그 · 다이아몬드 포메이션 · 운영비/코치 ──
-    vn = await page.evaluate("() => __G.v28.venues")
-    vn_ok = len(vn) == 4 and all(v["ok"] and v["w"] >= 700 and v["h"] >= 1000 for v in vn)
-    sizes = []
-    for v in vn:
-        try:
-            r = await page.request.get(target.split("/index.html")[0] + "/" + v["src"])
-            body = await r.body()
-            sizes.append((v["k"], r.status, ("WEBP" if b"WEBP" in body[:16] else body[:4].decode("latin-1"))))
-        except Exception as e:
-            sizes.append((v["k"], 0, str(e)))
-    C.ck("v28 · 도트 구장 4종 로드(학교·지역·노을·야간)", vn_ok, json.dumps(vn, ensure_ascii=False)[:260])
-    C.ck("v28 · 구장 4종 200 · WebP(RIFF/WEBP)", all(st == 200 and ct == "WEBP" for _, st, ct in sizes), json.dumps(sizes, ensure_ascii=False))
-    vf = await page.evaluate("""() => ({reg: __G.v28.venueFor('reg'), r128: __G.v28.venueFor('tour', 0), r32: __G.v28.venueFor('tour', 2),
-      r16: __G.v28.venueFor('tour', 3), r8: __G.v28.venueFor('tour', 4), r4: __G.v28.venueFor('tour', 5), fin: __G.v28.venueFor('tour', 6)})""")
-    C.ck("v28 · 대회 단계별 구장 (주말·128~32강 학교 / 16~8강 지역 / 4강 노을 / 결승 야간)",
-         vf["reg"] == "school" and vf["r128"] == "school" and vf["r32"] == "school" and vf["r16"] == "local"
-         and vf["r8"] == "local" and vf["r4"] == "sunset" and vf["fin"] == "stadium", json.dumps(vf))
-    geo_ok, geo_dump = True, []
-    for k in ["school", "local", "sunset", "stadium"]:
-        await page.evaluate("(k) => __G.v28.setVenue(k)", k)
-        await page.wait_for_timeout(260)
-        g = await page.evaluate("() => __G.v28.geom")
-        ok = (g["mode"] == k and 0.6 < g["plate"]["y"] < 1.0 and g["plate"]["y"] > g["b1"]["y"] > g["b2"]["y"]
-              and 0.6 < g["b1"]["x"] < 0.98 and 0.02 < g["b3"]["x"] < 0.4
-              and g["b2"]["y"] < g["mound"]["y"] < g["plate"]["y"]
-              and all(s["x"] > 0 and s["x"] < 1 and s["y"] > 0 and s["y"] < 1 for s in g["slots"].values()))
-        bg = await page.evaluate("() => __G.v28.venue.bg")
-        geo_ok = geo_ok and ok and bg
-        geo_dump.append({"k": k, "plate": round(g["plate"]["y"], 3), "b2": round(g["b2"]["y"], 3), "bg": bg})
-    C.ck("v28 · 구장 그림 위에 GEO·SLOTS 정합(홈>1루>2루 · 마운드 사이 · 그림 배경)", geo_ok, json.dumps(geo_dump, ensure_ascii=False))
-    await page.evaluate("() => __G.v28.startVenue('stadium')")
-    await page.wait_for_timeout(900)
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_v28_stadium.png"))
-    await page.evaluate("() => __G.v28.setVenue('sunset')")
-    await page.wait_for_timeout(400)
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_v28_sunset.png"))
-    calls = await page.evaluate("() => __G.v28.callLog")
-    inns = await page.evaluate("() => __G.v28.inningLog")
-    C.ck("v28 · 콜 배너(HIT! · OUT! · STRIKE OUT! 등) 중계 중 발화", any(x in calls for x in ["HIT!", "OUT!", "STRIKE OUT!", "DOUBLE!", "HOME RUN!"]) and len(calls) >= 4,
-         json.dumps(calls[-10:], ensure_ascii=False))
-    C.ck("v28 · 이닝 전환 슬라이드 배너(1회 초 …)", len(inns) >= 1 and inns[0].endswith("초"), json.dumps(inns[-6:], ensure_ascii=False))
-    bt = await page.evaluate("""() => { const keep = __G.state.bases.slice();
-      __G.state.bases = [{ name: '검수주자', spd: 86 }, null, null];
-      const t = __G.v28.runnerTags; __G.state.bases = keep; return t; }""")
-    C.ck("v28 · 주자 머리 위 주력 태그 데이터(이름·주력)", bt and bt[0]["spd"] == 86 and bt[0]["name"] == "검수주자", json.dumps(bt, ensure_ascii=False))
-    await page.evaluate("() => __G.showHub('locker')")
-    await page.wait_for_timeout(300)
-    await page.click('[data-lsub="3"]')
-    await page.wait_for_timeout(450)
-    dia = await page.evaluate("""() => ({cards: document.querySelectorAll('.diaCard').length, bench: document.querySelectorAll('.diaBn').length,
-      pos: [...document.querySelectorAll('.diaCard .diaPos')].map(e => e.textContent), sub: __G.hub.sub})""")
-    C.ck("v28 · 라커룸 다이아몬드 포메이션 9포지션 + 교체 5명",
-         dia["cards"] == 9 and dia["bench"] == 5 and all(p in dia["pos"] for p in ["중견", "좌익", "우익", "유격", "2루", "3루", "1루", "지명", "포수"]),
-         json.dumps(dia, ensure_ascii=False))
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_v28_diamond.png"))
-    ops2 = await page.evaluate("""() => { const t = document.querySelector('#hubBody') ? document.querySelector('#hubBody').innerText : '';
-      return { txt: t, funds: document.getElementById('hubFunds').textContent }; }""")
-    src = await page.content()
-    won = len(re.findall(r"\d+(?:\.\d+)?\s*억", src))
-    C.ck("v28 · '억' 단위 0건(소스) · 운영비(만원)/명성 표기", won == 0 and "만원" in ops2["funds"], f"억={won} · {ops2['funds']}")
-
     # ── 16. 콘솔 · 404 · 한자 ────────────────────────────────
     scr2 = await page.evaluate(SCREEN_PROBE)
     C.ck("넘침 0(최종)", not scr2["overflow"], json.dumps(scr2["overflow"], ensure_ascii=False))
@@ -1508,7 +1503,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.evaluate("() => __G.v24.startVenue('stadium')")
     await page.wait_for_timeout(1500)
     stv = await page.evaluate("() => __G.v24.venue")
-    C.ck("v28 · 야간 결승 스타디움 전환(결승)", stv["mode"] == "stadium" and stv["tag"] == "야간 결승 스타디움" and stv.get("bg") is not False,
+    C.ck("v24 · 스타디움 경기 전환(4강·결승)", stv["mode"] == "stadium" and stv["tag"] == "전국대회 스타디움",
          json.dumps(stv, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_v24_stadium.png"))
     await ctx.close()
@@ -1527,6 +1522,8 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     h = await page.evaluate(SCREEN_PROBE)
     C.ck("390×680 · 홈 넘침 0", not h["overflow"] and h["screens"] == ["hub"], json.dumps(h["overflow"], ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_home.png"))
+    bh = await page.evaluate("() => __G.v28.state")
+    C.ck("390×680 · 홈 BGM = 허브 곡 재생", bh["playing"] and bh["mode"] == "hub", json.dumps(bh, ensure_ascii=False))
     await page.click('[data-tab="locker"]')
     await page.wait_for_timeout(400)
     l = await page.evaluate(SCREEN_PROBE)
@@ -1574,6 +1571,8 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     C.ck("390×680 · 경기장 치비 그려짐(폰 높이 맞춤)", gf["drawn"] >= 10 and bool(gf["last"].get("pit"))
          and 18 <= gf["last"]["pit"]["h"] <= 50, json.dumps({"drawn": gf["drawn"], "pit": gf["last"].get("pit")}, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_live.png"))
+    bg2 = await page.evaluate("() => __G.v28.state")
+    C.ck("390×680 · 경기 BGM = 경기 곡 재생", bg2["playing"] and bg2["mode"] == "game", json.dumps(bg2, ensure_ascii=False))
     await ctx.close()
     return C
 
@@ -1608,8 +1607,6 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
         season: __G.seasonState() ? __G.seasonState().phase : null,
         chips: [...document.querySelectorAll('#hubBody .lkRow > img')].length }; }""")
     await page.click('[data-tab="locker"]')
-    await page.wait_for_timeout(300)
-    await page.click('[data-lsub="1"]')
     await page.wait_for_timeout(400)
     mig["chips"] = await page.evaluate("() => document.querySelectorAll('#hubBody .lkRow > img').length")
     C.ck("v16 세이브 → v28 단일 로스터", mig["v"] == 28 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
@@ -1654,7 +1651,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
         pits: all.filter(p => p.role).length,
         tags: all.filter(p => p.growthTag).length, hidden: all.filter(p => typeof p.hiddenPot === 'number').length,
         stats: { pinchRun: v.pinchRun, under: v.under } }; }""")
-    C.ck("v22 세이브 → v27 특성·성장 기질·숨김 잠재 채움",
+    C.ck("v22 세이브 → v28 특성·성장 기질·숨김 잠재 채움",
          m22["v"] == 28 and m22["traits"] == 24 and m22["tags"] == 24 and m22["hidden"] == 24
          and m22["forms"] == m22["pits"], json.dumps(m22, ensure_ascii=False))
     await page.evaluate("() => __G.hubTab('locker')")
@@ -1681,7 +1678,7 @@ async def main():
     try:
         errs, failed, bad_resp = [], [], []
         async with async_playwright() as p:
-            b = await p.chromium.launch()
+            b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
             mainC = await main_pass(b, target, errs, failed, bad_resp)
             phoneC = await phone_pass(b, target, errs, failed, bad_resp)
             migC = await migrate_pass(b, target, errs, failed, bad_resp)
