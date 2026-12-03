@@ -270,7 +270,7 @@ async def v28b_audio(C, page):
     for m in ("hub", "game"):
         t0 = time.time()
         rd[m] = await page.evaluate("(m) => __G.v28b.render(m, 0)", m)
-        print("[v28] render %s %.1fs peak=%s clip=%s" % (m, time.time() - t0, rd[m]["peak"], rd[m]["clip"]), flush=True)
+        print("[v28] render %s %.1fs peak=%s clip=%s rms=%s segs=%s" % (m, time.time() - t0, rd[m]["peak"], rd[m]["clip"], rd[m]["rms"], rd[m]["segRms"]), flush=True)
     for m, label in (("hub", "허브 곡"), ("game", "경기 곡")):
         r = rd[m]
         C.ck(f"v28b · {label} 전체 루프({r['loopSec']}s) 실측 — 피크 ≤ 0.95 · 클리핑 0 · 무음 구간 0",

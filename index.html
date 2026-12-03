@@ -5241,7 +5241,7 @@ const BGM_ORGAN = {
 };
 
 /* ── 악기 기본 음량 ────────────────────────────────────────── */
-const BGM_MIX = { pad: .032, arp: .058, bass: .098, lead: .105, harm: .050, brass: .055, organ: .032, send: .30 };
+const BGM_MIX = { pad: .026, arp: .078, bass: .086, lead: .175, harm: .066, brass: .074, organ: .038, send: .30 };
 
 /* ── 화음 보이싱: 루트·화음 간격을 [lo, hi] 옥타브 안으로 접어 정렬 ── */
 function bgmVoice(root, q, lo, hi, maxN) {
@@ -5417,14 +5417,15 @@ const BGM_TRACKS = {
 /* ── 신호 경로: 버스 → 톤 → 컴프레서 → 리미터 → 출력 (라이브·오프라인 공용) ── */
 function bgmNet(ctx, sloppy) {
   const bus = ctx.createGain(); bus.gain.value = 1;
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 48; hp.Q.value = .7;
   const tone = ctx.createBiquadFilter(); tone.type = 'peaking'; tone.frequency.value = 2200; tone.Q.value = 1.1; tone.gain.value = 0;
-  const shelf = ctx.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 6000; shelf.gain.value = 1.5;
+  const shelf = ctx.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 4000; shelf.gain.value = 2.5;
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -16; comp.knee.value = 14; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .25;
   const lim = ctx.createDynamicsCompressor();
   lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .0012; lim.release.value = .09;
   const out = ctx.createGain(); out.gain.value = 1;
-  bus.connect(tone); tone.connect(shelf); shelf.connect(comp); comp.connect(lim); lim.connect(out);
+  bus.connect(hp); hp.connect(tone); tone.connect(shelf); shelf.connect(comp); comp.connect(lim); lim.connect(out);
   /* 딜레이 센드 — 허브 아르페지오·멜로디에 잔향 (game은 센드 0) */
   const dlyIn = ctx.createGain(); dlyIn.gain.value = 1;
   const dly = ctx.createDelay(1); dly.delayTime.value = .335;
@@ -5461,24 +5462,25 @@ function bgmPan(ctx, v) {
 /* 패드 — 전기피아노/현악 느낌의 두 겹 톱니 + 로우패스 */
 function bgmPad(net, t, notes, dur, gain) {
   const c = net.ctx;
-  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1750; lp.Q.value = .55;
+  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 150; hp.Q.value = .7;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = .55;
   const g = c.createGain();
   g.gain.setValueAtTime(.0001, t);
   g.gain.exponentialRampToValueAtTime(gain, t + .10);
   g.gain.setValueAtTime(gain, t + Math.max(.14, dur * .72));
   g.gain.exponentialRampToValueAtTime(.0001, t + dur + .16);
   const p = bgmPan(c, -.12);
-  lp.connect(g); g.connect(p); p.connect(net.bus);
+  hp.connect(lp); lp.connect(g); g.connect(p); p.connect(net.bus);
   notes.forEach(n => {
     [-7, 6].forEach(dt => {
       const o = c.createOscillator(); o.type = 'sawtooth';
       o.frequency.value = hz(n); o.detune.value = dt;
-      o.connect(lp); o.start(t); o.stop(t + dur + .2);
+      o.connect(hp); o.start(t); o.stop(t + dur + .2);
     });
     const o2 = c.createOscillator(); o2.type = 'triangle';
     o2.frequency.value = hz(n - 12);
-    const g2 = c.createGain(); g2.gain.value = .55;
-    o2.connect(g2); g2.connect(lp); o2.start(t); o2.stop(t + dur + .2);
+    const g2 = c.createGain(); g2.gain.value = .30;
+    o2.connect(g2); g2.connect(hp); o2.start(t); o2.stop(t + dur + .2);
   });
 }
 /* 아르페지오 — 짧은 삼각파 + 딜레이 */
@@ -5535,6 +5537,13 @@ function bgmLead(net, t, n, dur, gain, kind) {
   o2.frequency.value = hz(n); o2.detune.value = kind === 'brass' ? 7 : 4;
   const g2 = c.createGain(); g2.gain.value = kind === 'brass' ? .6 : .35;
   o2.connect(g2); g2.connect(head);
+  if (kind !== 'brass') {   /* 존재감 — 2·3배음을 조금 섞어 작은 스피커에서도 멜로디가 들리게 */
+    [[2, .26], [3, .11]].forEach(([mul, amp]) => {
+      const h = c.createOscillator(); h.type = 'sine'; h.frequency.value = hz(n) * mul;
+      const hg = c.createGain(); hg.gain.value = amp;
+      h.connect(hg); hg.connect(head); h.start(t); h.stop(t + dur + .12);
+    });
+  }
   g.connect(p); p.connect(net.bus);
   if (net.dly && kind !== 'brass') {
     const s = c.createGain(); s.gain.value = .30; g.connect(s); s.connect(net.dly);
@@ -5712,7 +5721,7 @@ function bgmStart(mode) {
   /* 곡별 톤 보정 — game은 2.2kHz를 덜어 배트·미트·함성 자리를 비운다 */
   try {
     if (BGM.tone) { BGM.tone.frequency.value = 2200; BGM.tone.gain.value = mode === 'game' ? -2.5 : 0; }
-    if (BGM.shelf) { BGM.shelf.frequency.value = 6000; BGM.shelf.gain.value = mode === 'hub' ? 2 : .8; }
+    if (BGM.shelf) { BGM.shelf.frequency.value = 4000; BGM.shelf.gain.value = mode === 'hub' ? 3 : 2; }
   } catch (e) {}
   const g = BGM.g.gain, t = SFX.ctx.currentTime;
   g.cancelScheduledValues(t);
@@ -5838,6 +5847,36 @@ async function bgmRender(mode, seconds, solo) {
     dc: Math.round((dc / L.length) * 100000) / 100000,
     segRms: segs, silentSegs: silent, minSeg: Math.min.apply(null, segs), maxSeg: Math.max.apply(null, segs)
   };
+}
+/* 오프라인 렌더 → 16bit WAV(base64) — 편곡을 귀로 확인할 샘플 파일용 */
+async function bgmRenderWav(mode, seconds) {
+  const tr = bgmTrack(mode);
+  const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!AC) return null;
+  const sr = 44100, len = Math.ceil(Math.max(1, seconds || 20) * sr);
+  const c = new AC(2, len, sr);
+  const net = bgmNet(c);
+  net.out.gain.value = .9;                  /* 마스터 0.5 앞 · 실제 감상과 비슷한 레벨 */
+  net.out.connect(c.destination);
+  const nSteps = Math.ceil(len / sr / tr.spb) + 1;
+  for (let i = 0; i < nSteps; i++) bgmStep(tr, i % tr.steps, .02 + i * tr.spb, net);
+  const buf = await c.startRendering();
+  const L = buf.getChannelData(0), R = buf.getChannelData(1);
+  const n = L.length, ab = new ArrayBuffer(44 + n * 4), dv = new DataView(ab);
+  const tag = (o, t) => { for (let i = 0; i < t.length; i++) dv.setUint8(o + i, t.charCodeAt(i)); };
+  tag(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); tag(8, 'WAVE');
+  tag(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true);
+  tag(36, 'data'); dv.setUint32(40, n * 4, true);
+  for (let i = 0, o = 44; i < n; i++, o += 4) {
+    const l = Math.max(-1, Math.min(1, L[i])), r = Math.max(-1, Math.min(1, R[i]));
+    dv.setInt16(o, l < 0 ? l * 32768 : l * 32767, true);
+    dv.setInt16(o + 2, r < 0 ? r * 32768 : r * 32767, true);
+  }
+  const u8 = new Uint8Array(ab);
+  let bin = '';
+  for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+  return { name: 'bgm-' + mode + '.wav', bytes: u8.length, b64: btoa(bin) };
 }
 function bgmInfo() {
   const tr = bgmTrack(BGM.mode || 'hub');
@@ -13869,6 +13908,7 @@ Object.assign(__G, {
         tap, ctx: SFX.ctx ? SFX.ctx.state : 'none', muted: SFX.muted, on: BGM.on };
     },
     stop() { BGM.force = null; bgmStop(); return { playing: BGM.playing, mode: BGM.mode }; },
+    wav(mode, seconds) { return bgmRenderWav(mode || 'hub', seconds || 20); },
     /* 현재 화면이 고른 곡(bgmMode) · 곡 전환 확인용 */
     get mode() { return { playing: BGM.mode, want: bgmMode(), force: BGM.force }; },
     /* 버튼 토글 시뮬레이션 없이 상태만 읽기 */
