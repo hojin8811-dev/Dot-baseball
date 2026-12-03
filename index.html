@@ -11463,6 +11463,7 @@ const CHIBI_CHEER = ['cheer_0', 'cheer_1', 'cheer_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
+const ASSET_V = 27;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -11541,7 +11542,8 @@ function chibiLoad() {
       if (TRN.open) trDraw();
     };
     im.onerror = () => { CHIBI.img[n] = null; };
-    im.src = CHIBI.dir + n + '.webp';
+    /* v27 — 정면 투구 스프라이트 교체가 CDN 캐시에 묻히지 않게 버전 쿼리를 붙인다 */
+    im.src = CHIBI.dir + n + '.webp?v=' + (typeof ASSET_V !== 'undefined' ? ASSET_V : 27);
   });
 }
 function trBgLoad() {
