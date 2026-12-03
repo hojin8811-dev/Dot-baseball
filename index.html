@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v26 고교야구</title>
+<title>꼬마베이스볼 · v27 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2391,7 +2391,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v26</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v27</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -2654,7 +2654,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </div>
 <script>
 /* ══════════════════════════════════════════════════════════════
-   꼬마베이스볼 · v26 — 128개교 특색 설명·팀 스타일 개성 연동 + 신규 6컷(출정식·라이벌 대결·여름 합숙·동계훈련·스카우트·끝내기) · 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루 + 야구부 여자 매니저 · 응원전 치어리더 · 풋풋한 동급생 이벤트 · 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 5종 + 뒤로가기(popstate) 보호 (정적 HTML 하나)
+   꼬마베이스볼 · v27 — 투수 정면 투구(포수를 바라보고 던진다 · 좌완은 좌우반전) · 타석 손을 p.bt(우투좌타/양타) 기준으로 정합 · 포수 수비가 투수 제구를 보정 · 128개교 특색 설명·팀 스타일 개성 연동 + 신규 6컷(출정식·라이벌 대결·여름 합숙·동계훈련·스카우트·끝내기) · 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루 + 야구부 여자 매니저 · 응원전 치어리더 · 풋풋한 동급생 이벤트 · 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 5종 + 뒤로가기(popstate) 보호 (정적 HTML 하나)
    Canvas 2D, 60fps, 외부 라이브러리 없음 (정적 HTML + assets PNG)
    ══════════════════════════════════════════════════════════════ */
 "use strict";
@@ -4163,9 +4163,23 @@ const SLOTS = {
 /* v25 — 타석 좌우. 우타자는 홈 왼쪽, 좌타자는 홈 오른쪽 타석에 선다.
    스위치 히터는 상대 투수 손에 맞춰 반대 타석(v23 상성 로직과 같은 규칙). */
 let FORCE_HAND = null;   /* 검수용 — 타자 손 강제 */
+let FORCE_PIT_HAND = null;   /* v27 검수용 — 투수 투구손 강제 */
 function v25HandOf(hand, traits, pitHand) {
   if ((traits || []).indexOf('switch') >= 0) return pitHand === '좌' ? '우' : '좌';
   return hand === '좌' ? '좌' : '우';
+}
+/* v27 — 타석 손은 p.bt(우투좌타 · 좌투양타 …)의 타석 정보를 최우선으로 읽는다.
+   v25까지는 p.hand(투구손)만 봐서, '우투좌타' 투수가 타석에 들어오면 좌타인데도
+   우타석(홈 왼쪽)에 서는 버그가 있었다. p.bt 가 없을 때만 p.hand 로 돌아간다. */
+function handFromBt(bt, hand, traits, pitHand) {
+  const tr = traits || [], ph = pitHand === '좌' ? '좌' : '우';
+  if (tr.indexOf('switch') >= 0) return ph === '좌' ? '우' : '좌';   /* 스위치 히터 = 양타 */
+  const m = String(bt || '').match(/(양|좌|우)\s*타\s*$/);
+  if (m) {
+    if (m[1] === '양') return ph === '좌' ? '우' : '좌';             /* 양타 — 상대 투수 반대 */
+    return m[1];                                                    /* 좌타 / 우타 */
+  }
+  return v25HandOf(hand, tr, ph);
 }
 function batterHandEff() {
   let b = null;
@@ -4173,8 +4187,8 @@ function batterHandEff() {
   if (!b) return '우';
   let ph = '우';
   try { ph = (curPitcher() && curPitcher().hand) || '우'; } catch (e) {}
-  const h = FORCE_HAND || b.hand;
-  return v25HandOf(h, traitOf(b), ph);
+  if (FORCE_HAND) return v25HandOf(FORCE_HAND, traitOf(b), ph);
+  return handFromBt(b.bt, b.hand, traitOf(b), ph);
 }
 /* +1 = 화면 왼쪽 타석(우타자) · -1 = 오른쪽 타석(좌타자) */
 function batSide() { return batterHandEff() === '우' ? 1 : -1; }
@@ -5993,6 +6007,24 @@ const PPOSE = {
   windup:  { arm: -1.32, len: 1.04, hip: 1.8, rot: -.075, foot: -1.6 },
   release: { arm:  0.62, len: 1.36, hip: 1.1, rot: .085,  foot: 2.2 }
 };
+/* ── v27 — 투수 정면 투구 ────────────────────────────────
+   v26까지의 fp_0~4는 오른쪽(1루 쪽) 옆모습이라 포수를 보지 않고 던지는 것처럼 보였다.
+   v27은 마운드에서 홈플레이트/포수(카메라 정면)를 바라보는 정면 스프라이트로 교체.
+   좌완(hand==='좌' 또는 southpaw)은 face:-1 좌우반전으로 왼팔 투구. */
+function pitFace(pl) {
+  if (FORCE_PIT_HAND) return FORCE_PIT_HAND === '좌' ? -1 : 1;
+  const p = pl || (() => { try { return curPitcher(); } catch (e) { return null; } })();
+  if (!p) return 1;
+  if (p.hand === '좌') return -1;
+  try { if (traitOf(p).indexOf('southpaw') >= 0) return -1; } catch (e) {}
+  return 1;
+}
+/* 프레임별 공(=던지는 손) 위치 — 스프라이트 실측. x는 발밑 중심 기준(우완=화면 왼쪽), y는 발밑에서 위로. 스프라이트 높이 1 기준 */
+const PIT_BALL = { fp_0: [.012, .555], fp_1: [.052, .638], fp_2: [-.128, .689], fp_3: [-.139, .544] };
+function pitBallPt(face, cx, gy, hgt, fr) {
+  const b = PIT_BALL[fr] || PIT_BALL.fp_0;
+  return { x: cx + (face < 0 ? -1 : 1) * b[0] * hgt, y: gy - b[1] * hgt };
+}
 function drawPitcher() {
   const key = fieldingKey(), T = tcol(key);
   const p = tokenPos('pit');
@@ -6001,9 +6033,11 @@ function drawPitcher() {
   const cx = p.x + PS.x, gy = p.y + r * .92 + PS.y;
   const cy = gy - r * .92;
   const bob = Math.sin(st.clock * 1.7) * .45;
-  /* v20 — 투수: 대기 pitch_0 → 와인드업 pitch_1 → 릴리즈 pitch_2 */
+  /* v27 — 투수: 정면에서 세트 fp_0 → 다리들기 fp_1 → 스트라이드 fp_2 → 릴리즈 fp_3 → 팔로스루 fp_4 (좌완은 좌우반전) */
+  const face = pitFace();
   const hgt = chibiFieldH(gy) * 1.03;
-  const ok = drawFieldChibi(chibiPitFrame(PS), key, cx, gy + bob * .3, { h: hgt, face: 1, tag: 'pit' });
+  const fr = chibiPitFrame(PS);
+  const ok = drawFieldChibi(fr, key, cx, gy + bob * .3, { h: hgt, face: face, tag: 'pit' });
   if (!ok) {
     const PA = PPOSE[PS.a] || PPOSE.set, PB = PPOSE[PS.b] || PA;
     const k = clamp(PS.k, 0, 1);
@@ -6021,10 +6055,13 @@ function drawPitcher() {
     ctx.restore();
     drawToken(cx, gy + bob * .3, r, key, faceOf(curPitcher()), { dir: 1.45, rot: PS.rot });
   }
-  /* 던지기 전 손 안의 공 / 릴리즈 잔광 */
-  const hx = cx + hgt * .30, hy = gy + bob * .3 - hgt * .50;
+  /* 던지기 전 손 안의 공 / 릴리즈 잔광 — v27 정면 릴리즈 손 위치(좌/우완 반영) */
+  const bp = pitBallPt(face, cx, gy + bob * .3, hgt, fr);
+  const hx = bp.x, hy = bp.y;
   const ballHidden = VIEW.on ? (VIEW.ball == null) : !A.ball.on;
-  if (ballHidden) {
+  /* v27 — 새 정면 스프라이트는 손에 공이 그려져 있다(공 위치 실측). 중복으로 그리지 않는다. */
+  const sprBall = CHIBI.ready[fr] && !!PIT_BALL[fr];
+  if (ballHidden && !sprBall) {
     const br = Math.max(2.4, hgt * .075);
     ctx.save();
     ctx.beginPath(); ctx.arc(hx, hy, br, 0, 6.283);
@@ -6047,7 +6084,7 @@ function drawPitcherTag() {
   const bw = 40, bh = 5.4;
   const feet = p.y + p.r * .92;
   const bx = p.x - bw / 2;
-  const by = CHIBI.ready.pitch_0 ? feet - chibiFieldH(feet) * 1.03 - 7.5 : p.y - p.r - 15;
+  const by = CHIBI.ready.fp_0 ? feet - chibiFieldH(feet) * 1.03 - 7.5 : p.y - p.r - 15;
   const k = clamp(st.pit[fieldingKey()] ? st.pit[fieldingKey()].stam : 1, 0, 1);
   ctx.save();
   ctx.fillStyle = 'rgba(2,8,16,.62)';
@@ -6207,13 +6244,18 @@ function drawBatter() {
 }
 function pitReleasePt() {
   const s = SLOTS.pit, r = tokenR('pit');
-  if (CHIBI.ready.pitch_2) {
-    const hgt = chibiFieldH(s.y * H) * 1.03;
-    return { x: s.x * W + hgt * .30, y: s.y * H - hgt * .50 };
+  const PS = VIEW.on && VIEW.pit ? VIEW.pit : A.pit;
+  const face = pitFace();
+  /* v27 — 정면 릴리즈: 스프라이트 fp_3의 던지는 손 위치(좌/우완 반영) */
+  if (CHIBI.ready.fp_3) {
+    const cx = s.x * W + (PS.x || 0);
+    const gy = s.y * H + (PS.y || 0);
+    const hgt = chibiFieldH(gy) * 1.03;
+    return pitBallPt(face, cx, gy, hgt, 'fp_3');
   }
   const cy = s.y * H - r * .92;
   const a = PPOSE.release.arm, L = r * PPOSE.release.len;
-  return { x: s.x * W + Math.cos(a) * L, y: cy + Math.sin(a) * L };
+  return { x: s.x * W + face * Math.cos(a) * L, y: cy + Math.sin(a) * L };
 }
 /* v25 — 포수 미트 위치(스프라이트 실측). 발밑 기준 비율 x · y (스프라이트 높이 1 기준) */
 const CAT_MITT = { fc_0: [-.214, -.347], fc_1: [-.277, -.523], fc_2: [-.214, -.463], fc_3: [-.248, -.539] };
@@ -6563,13 +6605,27 @@ function pitchStuff(key) {
   if (tr.indexOf('grounder') >= 0) ctrl += 1;
   /* 안방마님 — 투수 리드로 제구를 끌어올린다 */
   if (hasT(slotPlayer('cat'), 'defC')) ctrl += 3;
+  /* v27 — 포수 수비 — 기본 '수비' 능력치가 투수 제구를 보정한다(70 기준 · 0.15/점 · 최대 ±6)
+     수비 90 포수면 +3, 수비 50 포수면 −3. 안방마님(+3)은 여기에 더해진다. */
+  const catP = (() => { try { return slotPlayer('cat'); } catch (e) { return null; } })();
+  const catDef = catP && catP.stats && catP.stats[4] ? catP.stats[4][1] : 70;
+  const catCtrl = catCtrlBonus(catDef);
+  ctrl += catCtrl;
   return {
     stuff: clamp(stuff, 10, 99),
     ctrl: clamp(ctrl, 10, 99),
+    catCtrl,
+    catDef,
     vary: s[2][1],
     kmh: pit.p.kmh + (tr.indexOf('closer') >= 0 && saveSpot() ? 3 : 0),
     stam
   };
+}
+/* v27 — 포수 수비 → 투수 제구 보정치 */
+function catCtrlBonus(def) {
+  const d = Number(def);
+  if (!isFinite(d)) return 0;
+  return clamp((d - 70) * .15, -6, 6);
 }
 /* 8~9회 3점 이내 접전 — 마무리·셋업맨이 오르는 상황 */
 function saveSpot() {
@@ -6637,6 +6693,7 @@ function planPlay(pt) {
   const contact = b.stats[0][1], power = b.stats[1][1], eye = b.stats[2][1];
   const ord = st.ord[bk] || '';
   const agg = ord === 'aggro';
+  const effHand = batterHandEff();   /* v27 — p.bt 기준 타석 손 */
   /* v23 — 개성 특성 보정 */
   const MK = traitMods(b, st.pit[fk] && st.pit[fk].p);
 
@@ -6644,8 +6701,8 @@ function planPlay(pt) {
   if (ord === 'bunt' && st.outs < 2) {
     const r = Math.random();
     const bs = hasT(b, 'smallball') ? .26 : .17;
-    if (r < bs) return { kind: 'hit', type: 'ground', willCatch: false, buntSingle: true, hitSign: b.hand === '우' ? -1 : 1, pt, dist: Math.round(rand(4, 12)), ev: Math.round(rand(40, 70)) };
-    if (r < .82) return { kind: 'hit', type: 'ground', willCatch: true, bunt: true, hitSign: b.hand === '우' ? -1 : 1, pt, dist: Math.round(rand(3, 9)), ev: Math.round(rand(35, 55)) };
+    if (r < bs) return { kind: 'hit', type: 'ground', willCatch: false, buntSingle: true, hitSign: effHand === '우' ? -1 : 1, pt, dist: Math.round(rand(4, 12)), ev: Math.round(rand(40, 70)) };
+    if (r < .82) return { kind: 'hit', type: 'ground', willCatch: true, bunt: true, hitSign: effHand === '우' ? -1 : 1, pt, dist: Math.round(rand(3, 9)), ev: Math.round(rand(35, 55)) };
     return r < .91 ? { kind: 'foul', pt } : { kind: 'miss', pt };
   }
 
@@ -6671,7 +6728,7 @@ function planPlay(pt) {
   if (type !== 'homer' && MK.g > 0 && Math.random() < MK.g) type = 'ground';
   traitFire(MK.fire);
 
-  const pullSign = b.hand === '우' ? -1 : 1;          // 우타의 당겨치는 방향 = 3루 쪽(화면 왼쪽)
+  const pullSign = effHand === '우' ? -1 : 1;         // 우타의 당겨치는 방향 = 3루 쪽(화면 왼쪽) · v27 타석 손 기준
   const hitSign = Math.random() < .70 ? pullSign : -pullSign;
   const shift = st.shift[fk] || 'normal';
   let shiftAdj = 0;
@@ -6753,8 +6810,8 @@ function throwPitch(key) {
     onStart() { A.pit.a = 'windup'; A.pit.b = 'release'; A.pit.k = 0; },
     onUpdate(p) {
       A.pit.k = easeOut(p);
-      A.pit.rot = lerp(-.06, .10, p);
-      A.pit.x = lerp(0, 9, p);
+      A.pit.rot = lerp(-.06, .10, p) * pitFace();
+      A.pit.x = lerp(0, 7 * pitFace(), p);   /* v27 — 정면 투구: 던지는 팔 쪽으로 살짝 실린다 */
       A.pit.y = lerp(-3, 1, p);
       if (p > .28 && !A.ball.on) {
         A.ball.on = true; A.ball.big = 0;
@@ -8656,7 +8713,7 @@ function migrateClub(c) {
     if (!Array.isArray(c.grads)) c.grads = [];
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
-  c.v = 26;
+  c.v = 27;
   c.bat.forEach(p => decorateP(p));
   c.pit.forEach(p => decorateP(p));
   renumberClub(c);
@@ -11293,7 +11350,7 @@ function ensureV18(c) {
   }
   if (c.bat) c.bat.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
   if (c.pit) c.pit.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
-  c.v = 26;
+  c.v = 27;
   return c;
 }
 function groupMembers() {
@@ -13050,6 +13107,83 @@ Object.assign(__G, {
     },
     schoolInfo() { return openSchoolInfo(); },
     get done() { return true; }
+  },
+  /* v27 — 투수 정면 투구(fp_) · 좌타석 정합(p.bt) · 포수 수비 제구 보정 */
+  v27: {
+    get frames() {
+      return ['fp_0', 'fp_1', 'fp_2', 'fp_3', 'fp_4'].map(k => ({ name: k, ok: !!CHIBI.ready[k],
+        w: CHIBI.img[k] ? CHIBI.img[k].naturalWidth : 0, h: CHIBI.img[k] ? CHIBI.img[k].naturalHeight : 0,
+        box: CHIBI.box[k] || null }));
+    },
+    get pitch() {
+      let hand = '우';
+      try { hand = curPitcher().hand || '우'; } catch (e) {}
+      const p = tokenPos('pit');
+      const PS = VIEW.on && VIEW.pit ? VIEW.pit : A.pit;
+      const cx = p.x + (PS.x || 0), gy = p.y + p.r * .92 + (PS.y || 0);
+      const hgt = chibiFieldH(gy) * 1.03;
+      const face = pitFace();
+      const fr = chibiPitFrame(PS);
+      const ball = pitBallPt(face, cx, gy, hgt, fr);
+      const rel = pitBallPt(face, cx, gy, hgt, 'fp_3');
+      return { hand, face, frame: fr, centerX: Math.round(cx), hgt: Math.round(hgt),
+        ballX: Math.round(ball.x), ballY: Math.round(ball.y), ballSide: ball.x < cx ? 'left' : 'right',
+        releaseX: Math.round(rel.x), releaseY: Math.round(rel.y), releaseSide: rel.x < cx ? 'left' : 'right' };
+    },
+    forcePitHand(h) { FORCE_PIT_HAND = h || null; return { face: pitFace(), p: this.pitch }; },
+    /* 검수·촬영용 — 현재 타자의 타석 표기를 바꾸고 실제 타석을 돌려준다 */
+    forceBt(bt) {
+      let b = null; try { b = curBatter(); } catch (e) {}
+      if (!b) return null;
+      if (bt) b.bt = bt;
+      return { name: b.name, bt: b.bt, hand: b.hand, eff: batterHandEff(), side: batSide(), x: batSlotX() };
+    },
+    /* 검수·촬영용 — 공격 팀 타순 목록과 타순 지정 */
+    get batters() {
+      const r = rosterOf(battingKey());
+      return r.lineup.map((p, i) => ({ i, name: p.name, bt: p.bt, hand: p.hand, traits: traitOf(p) }));
+    },
+    setBatter(i) { st.batIdx[battingKey()] = i | 0; return this.forceBt(null); },
+    /* p.bt 타석 정보 → 타석 손 (순수 함수) */
+    handFor(bt, hand, traits, pitHand) { return handFromBt(bt, hand, traits || [], pitHand || '우'); },
+    /* 좌타·양타 전수 검사 — 상대 우완이면 좌타자는 모두 홈 오른쪽(batSide -1) */
+    get leftyBoxes() {
+      const seen = {}, list = [];
+      const push = a => (a || []).forEach(p => { if (p && p.pid != null && !seen[p.pid]) { seen[p.pid] = 1; list.push(p); } });
+      try { if (typeof CLUB !== 'undefined' && CLUB) { push(CLUB.bat); push(CLUB.pit); } } catch (e) {}
+      try { if (st && st.roster) Object.keys(st.roster).forEach(k => { const r = st.roster[k]; if (r) { push(r.lineup); push(r.bench); push(r.bullpen); } }); } catch (e) {}
+      const res = { total: 0, lefty: 0, switchH: 0, pitLeftBt: 0, wrong: [] };
+      list.forEach(p => {
+        const m = String(p.bt || '').match(/(양|좌|우)\s*타\s*$/);
+        if (!m || m[1] === '우') return;
+        res.total++;
+        if (m[1] === '양') res.switchH++; else res.lefty++;
+        if (p.role && m[1] === '좌' && p.hand === '우') res.pitLeftBt++;
+        const hR = handFromBt(p.bt, p.hand, traitOf(p), '우');
+        const hL = handFromBt(p.bt, p.hand, traitOf(p), '좌');
+        const xR = GEO.plate.x - (hR === '우' ? 1 : -1) * .058;
+        let ok;
+        if (m[1] === '양') ok = hR === '좌' && hL === '우';
+        else ok = hR === m[1] && hL === m[1] && xR > GEO.plate.x;
+        if (!ok) res.wrong.push({ name: p.name, pid: p.pid, bt: p.bt, hand: p.hand, hR, hL, xR: Math.round(xR * 1000) / 1000 });
+      });
+      const syn = ['우투좌타', '좌투좌타', '우투양타'].map(bt => ({ bt,
+        R: handFromBt(bt, '우', [], '우'), L: handFromBt(bt, '우', [], '좌') }));
+      res.synthetic = syn;
+      return res;
+    },
+    /* 포수 수비 → 투수 제구 보정 */
+    catCtrl(def) { return catCtrlBonus(def); },
+    catCtrlProbe(def) {
+      let cat = null;
+      try { cat = slotPlayer('cat'); } catch (e) {}
+      if (!cat || !cat.stats || !cat.stats[4]) return null;
+      const old = cat.stats[4][1];
+      cat.stats[4][1] = Number(def);
+      const o = pitchStuff(fieldingKey());
+      cat.stats[4][1] = old;
+      return { def: Number(def), ctrl: o.ctrl, bonus: o.catCtrl, base: old, trait: hasT(cat, 'defC') };
+    }
   }
 });
 

@@ -29,7 +29,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v26"
+TAG = "v27"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -264,7 +264,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
     C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
-    C.ck("title v26", "v26" in boot["title"], boot["title"])
+    C.ck("title v27", "v27" in boot["title"], boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
@@ -878,6 +878,45 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("v25 · 주자는 베이스 대기(rr_0) → 진루 시 주루(rr_1/rr_2)",
          rr25["idle"] == "rr_0" and rr25["run"] in ("rr_1", "rr_2") and len(set(rr25["frames"])) == 2,
          json.dumps(rr25))
+    # ── 8d2. v27 — 투수 정면 투구 · 좌/우완 손 반전 · 좌타석 정합 · 포수 수비 제구 보정 ──
+    fp27 = await page.evaluate("() => __G.v27.frames")
+    C.ck("v27 · 투수 정면 투구 5프레임(fp_0~4) 144×144 로드",
+         len(fp27) == 5 and all(f["ok"] and f["w"] == 144 and f["h"] == 144 for f in fp27)
+         and all(f["box"] and f["box"]["x0"] > 0 and f["box"]["y0"] > 0 for f in fp27),
+         json.dumps(fp27, ensure_ascii=False)[:400])
+    pr27 = await page.evaluate("""() => { const out = {};
+      __G.v27.forcePitHand('우'); out.r = __G.v27.pitch;
+      __G.v27.forcePitHand('좌'); out.l = __G.v27.pitch;
+      __G.v27.forcePitHand(null); out.d = __G.v27.pitch; return out; }""")
+    C.ck("v27 · 투수 정면(face 1) — 우완은 오른팔(화면 왼쪽)·좌완은 face -1 반전해 왼팔",
+         pr27["r"]["face"] == 1 and pr27["l"]["face"] == -1
+         and pr27["r"]["releaseSide"] == "left" and pr27["l"]["releaseSide"] == "right"
+         and abs(abs(pr27["r"]["releaseX"] - pr27["r"]["centerX"])
+                 - abs(pr27["l"]["releaseX"] - pr27["l"]["centerX"])) <= 1
+         and pr27["d"]["face"] in (1, -1),
+         json.dumps(pr27, ensure_ascii=False))
+    pf27 = await page.evaluate("""() => { const out = {};
+      __G.v27.forcePitHand('우'); __G.v20.renderNow(); out.r = (__G.v24.field.last.pit || {});
+      __G.v27.forcePitHand('좌'); __G.v20.renderNow(); out.l = (__G.v24.field.last.pit || {});
+      __G.v27.forcePitHand(null); __G.v20.renderNow(); return out; }""")
+    C.ck("v27 · 경기장 투수 스프라이트가 손에 따라 좌우 반전(우완 face 1 · 좌완 face -1)",
+         pf27["r"].get("face") == 1 and pf27["l"].get("face") == -1
+         and str(pf27["r"].get("fr", "")).startswith("fp_"),
+         json.dumps(pf27, ensure_ascii=False))
+    lb27 = await page.evaluate("() => __G.v27.leftyBoxes")
+    C.ck("v27 · 좌·양타 전원이 홈 오른쪽 타석(우투좌타 포함) — 타석 표기와 실제 타석 100% 일치",
+         lb27["total"] > 0 and not lb27["wrong"]
+         and lb27["synthetic"] == [{"bt": "우투좌타", "R": "좌", "L": "좌"},
+                                   {"bt": "좌투좌타", "R": "좌", "L": "좌"},
+                                   {"bt": "우투양타", "R": "좌", "L": "우"}],
+         json.dumps({"total": lb27["total"], "lefty": lb27["lefty"], "switch": lb27["switchH"],
+                     "pitLeftBt": lb27["pitLeftBt"], "wrong": lb27["wrong"][:4],
+                     "synthetic": lb27["synthetic"]}, ensure_ascii=False))
+    cc27 = await page.evaluate("() => [__G.v27.catCtrlProbe(90), __G.v27.catCtrlProbe(50), __G.v27.catCtrl(70)]")
+    C.ck("v27 · 포수 수비가 투수 제구를 보정(수비 90 +3 · 50 −3 → 제구 차이 6)",
+         cc27[0] and cc27[1] and round(cc27[0]["ctrl"] - cc27[1]["ctrl"], 2) == 6
+         and cc27[0]["bonus"] == 3 and cc27[1]["bonus"] == -3 and cc27[2] == 0,
+         json.dumps(cc27, ensure_ascii=False))
     sh25 = await page.evaluate("""() => { const S = __G.state, keep = S.bases.slice(), out = {};
       S.bases = [{ name: 'a', spd: 70 }, null, null]; applyShift();
       out.on1 = __G.v25.formation.map(f => f.k + ':' + f.sx + ',' + f.sy).join(' ');
@@ -1338,7 +1377,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(150)
     await page.evaluate("() => __G.saveNow()")
     ver = await page.evaluate("() => { try { return JSON.parse(localStorage.getItem('kbb5_club_v1')).v; } catch (e) { return -1; } }")
-    C.ck("v26 · 세이브 버전 c.v = 26", ver == 26, f"v={ver}")
+    C.ck("v27 · 세이브 버전 c.v = 27", ver == 27, f"v={ver}")
 
     pt = await page.evaluate("() => __G.v24.proTeams")
     want_pt = ["서울 베어스", "서울 트윈스", "인천 랜더스", "수원 위즈", "부산 자이언츠",
@@ -1479,7 +1518,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     await page.click('[data-tab="locker"]')
     await page.wait_for_timeout(400)
     mig["chips"] = await page.evaluate("() => document.querySelectorAll('#hubBody .lkRow > img').length")
-    C.ck("v16 세이브 → v26 단일 로스터", mig["v"] == 26 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
+    C.ck("v16 세이브 → v27 단일 로스터", mig["v"] == 27 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
     C.ck("v16 세이브 → v19 코치진·훈련 상태", mig["coach"] and mig["train"] and mig["groups"] and mig["cond"] == 100,
          json.dumps({k: mig[k] for k in ("coach", "train", "groups", "cond")}, ensure_ascii=False))
     C.ck("v16 나이 → 학년 변환", mig["age"] == 0 and sum(mig["grades"]) == 24, json.dumps({k: mig[k] for k in ("age", "grades")}))
@@ -1500,7 +1539,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     v17 = await page.evaluate("""() => { const c = JSON.parse(localStorage.getItem('kbb5_club_v1'));
       return { v: c.v, coach: !!c.coach, train: c.train, pros: Array.isArray(c.pros), groups: __G.v18.groups,
         cond: __G.v18.trainState.cond }; }""")
-    C.ck("v17 세이브 → v26 마이그레이션", v17["v"] == 26 and v17["coach"] and v17["train"] and v17["pros"]
+    C.ck("v17 세이브 → v27 마이그레이션", v17["v"] == 27 and v17["coach"] and v17["train"] and v17["pros"]
          and sum(v17["groups"].values()) == 24 and v17["cond"] == 100, json.dumps(v17, ensure_ascii=False))
 
     # v22 세이브(특성·숨김 잠재 없음) → v23 개성 특성·스탯 재배치
@@ -1521,8 +1560,8 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
         pits: all.filter(p => p.role).length,
         tags: all.filter(p => p.growthTag).length, hidden: all.filter(p => typeof p.hiddenPot === 'number').length,
         stats: { pinchRun: v.pinchRun, under: v.under } }; }""")
-    C.ck("v22 세이브 → v26 특성·성장 기질·숨김 잠재 채움",
-         m22["v"] == 26 and m22["traits"] == 24 and m22["tags"] == 24 and m22["hidden"] == 24
+    C.ck("v22 세이브 → v27 특성·성장 기질·숨김 잠재 채움",
+         m22["v"] == 27 and m22["traits"] == 24 and m22["tags"] == 24 and m22["hidden"] == 24
          and m22["forms"] == m22["pits"], json.dumps(m22, ensure_ascii=False))
     await page.evaluate("() => __G.hubTab('locker')")
     await page.wait_for_timeout(500)
@@ -1541,7 +1580,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=26"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=27"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
