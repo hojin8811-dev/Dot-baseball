@@ -1441,9 +1441,14 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     vn = await page.evaluate("() => __G.v28.venues")
     vn_ok = len(vn) == 4 and all(v["ok"] and v["w"] >= 700 and v["h"] >= 1000 for v in vn)
     sizes = []
+    _base = target.split("?")[0]
+    if _base.endswith(".html"):
+        _base = _base.rsplit("/", 1)[0]
+    if not _base.endswith("/"):
+        _base += "/"
     for v in vn:
         try:
-            r = await page.request.get(target.split("/index.html")[0] + "/" + v["src"])
+            r = await page.request.get(_base + v["src"])
             body = await r.body()
             sizes.append((v["k"], r.status, ("WEBP" if b"WEBP" in body[:16] else body[:4].decode("latin-1"))))
         except Exception as e:
