@@ -190,7 +190,9 @@ async def new_page(browser, target, vw, vh, errs, failed, bad_resp):
     page = await ctx.new_page()
     page.on("console", lambda m: errs.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
     page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
-    page.on("requestfailed", lambda r: failed.append(r.url))
+    # net::ERR_ABORTED 는 화면을 다시 그리며 브라우저가 스스로 끊은 요청이다(서버 오류 아님).
+    # 실제 서빙 실패는 아래 http>=400 · 초상화 missing 0 · 404 검사가 잡는다.
+    page.on("requestfailed", lambda r: failed.append(r.url) if (r.failure or "") != "net::ERR_ABORTED" else None)
     page.on("response", lambda r: bad_resp.append(f"{r.status} {r.url}") if r.status >= 400 else None)
     await page.goto(target, wait_until="networkidle")
     await page.wait_for_function("window.__G && window.__G.wizard", timeout=30000)
