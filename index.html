@@ -7655,6 +7655,7 @@ function startGame(mine, rival, venue) {
   $('hub').classList.add('hidden');
   setupMatch(MY, rival, true, venue);
   closeModal(); closeMenu();
+  navPush('game');
   updateHud();
   bgmSync();
 }
@@ -8676,7 +8677,7 @@ function openRoster() { showHub('locker'); HUB.sub = 1; renderHub(); }
 function openLineup() { showHub('locker'); HUB.sub = 2; renderHub(); }
 function resumeGame() {
   $('hub').classList.add('hidden');
-  if (st.started && !st.over) { st.paused = false; $('overlay').classList.add('hidden'); }
+  if (st.started && !st.over) { st.paused = false; $('overlay').classList.add('hidden'); navPush('game'); }
   syncButtons();
   bgmSync();
 }
@@ -9441,6 +9442,13 @@ $('mBody').addEventListener('click', e => {
   if (sn) { closeModal(); renderHub(); return; }
   const ci = e.target.closest('[data-cine]');
   if (ci) { closeModal(); openDraftCine(); return; }
+  const gr = e.target.closest('[data-gresume]');
+  if (gr) { closeModal(); st.paused = false; syncButtons(); return; }
+  const gq = e.target.closest('[data-gquit]');
+  if (gq) {
+    closeModal(); st.paused = false; st.started = false; st.over = true; st.auto = false;
+    showHub('dash'); toast('경기를 나갔습니다 · 같은 상대와 다시 시작할 수 있습니다'); return;
+  }
   const b = e.target.closest('[data-pd]');
   if (!b) return;
   const [act, val] = b.dataset.pd.split(':');
@@ -10197,16 +10205,22 @@ function decorateLeague() {
    ══════════════════════════════════════════════════════════ */
 /* ── 뒤로가기: 페이지 이탈 대신 열린 오버레이/서브화면을 하나씩 닫는다 ── */
 const NAV = { guard: false, busy: false, stack: [] };
+function gameVisible() {
+  return !!(st.started && !st.over && $('hub').classList.contains('hidden') &&
+    $('select').classList.contains('hidden') && $('overlay').classList.contains('hidden'));
+}
 function layerOpen(id) {
+  if (id === 'game') return gameVisible();
   const el = $(id);
   if (!el) return false;
   if (id === 'modal') return el.classList.contains('show');
   return !el.classList.contains('hidden');
 }
 function navPush(id) {
-  if (!$(id)) return;
+  if (id !== 'game' && !$(id)) return;
   NAV.stack = NAV.stack.filter(x => x !== id);
   NAV.stack.push(id);
+  if (NAV.busy) return;
   try {
     if (!NAV.guard) { NAV.guard = true; history.pushState({ kbb: 1, layer: id }, ''); }
     else history.replaceState({ kbb: 1, layer: id }, '');
@@ -10214,6 +10228,7 @@ function navPush(id) {
 }
 function navSync() { NAV.stack = NAV.stack.filter(layerOpen); }
 function closeLayer(id) {
+  if (id === 'game') return pauseGameForBack();
   if (id === 'modal') return closeModal();
   if (id === 'menu') return closeMenu();
   if (id === 'pick') return closePick();
@@ -10224,6 +10239,16 @@ function closeLayer(id) {
   if (id === 'trophy') { $('trophy').classList.add('hidden'); if (hasClub()) showHub('season'); return; }
   if (id === 'intro') return closeIntro(true);
   if (id === 'cine') return closeCine();
+}
+function pauseGameForBack() {
+  if (!gameVisible()) return;
+  st.paused = true;
+  syncButtons();
+  openModal('경기 일시정지', '뒤로가기 — 경기를 나갈까요?', `
+    <div class="mNote">경기는 자동으로 일시정지되었습니다. 계속하거나 야구부 홈으로 돌아갈 수 있습니다.<br>홈으로 나가면 이 경기는 기록되지 않고, 같은 상대와 다시 시작할 수 있습니다.</div>
+    <button class="mkGo" data-gresume="1" style="margin-top:4px">경기 계속하기</button>
+    <button class="mkGo alt" data-gquit="1" style="margin-top:2px">야구부 홈으로</button>`);
+  $('modal').classList.add('mk');
 }
 function navBack() {
   if (NAV.busy) return;

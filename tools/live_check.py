@@ -631,6 +631,19 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(1200)
     g0 = await page.evaluate("() => ({started: __G.state.started, my: __G.state.my, stage: __G.state.stage})")
     C.ck("경기 시작 · 시즌 경기", g0["started"] and g0["my"] == "me", json.dumps(g0))
+    # v24 — 경기 중 뒤로가기는 페이지를 떠나지 않고 일시정지 확인 모달을 연다
+    await page.go_back()
+    await page.wait_for_timeout(600)
+    gb = await page.evaluate("""() => ({ modal: document.getElementById('modal').classList.contains('show'),
+      title: document.getElementById('mTitle').textContent, paused: __G.dbg.paused, url: location.href,
+      resume: !!document.querySelector('[data-gresume]'), quit: !!document.querySelector('[data-gquit]') })""")
+    gb_ok = (gb["modal"] and gb["title"] == "경기 일시정지" and gb["resume"] and gb["quit"]
+             and gb["url"].split("?")[0].rstrip("/") == target.split("?")[0].rstrip("/"))
+    C.ck("v24 · 경기 중 뒤로가기 → 일시정지 모달(페이지 이탈 0)", gb_ok, json.dumps(gb, ensure_ascii=False))
+    await page.click("[data-gresume]")
+    await page.wait_for_timeout(500)
+    gr = await page.evaluate("() => ({ modal: document.getElementById('modal').classList.contains('show'), paused: __G.dbg.paused, started: __G.state.started })")
+    C.ck("v24 · '경기 계속하기'로 복귀", not gr["modal"] and not gr["paused"] and gr["started"], json.dumps(gr))
     C.ck("v18 · 훈련 준비도가 경기에 반영", await page.evaluate("() => __G.v18.prep()") > 0, f'prep={await page.evaluate("() => __G.v18.prep()")}')
     await page.wait_for_timeout(300)
     # v17 핫픽스 — 중계 스코어보드(away/home)·상단 브랜드가 학교 방패 엠블럼인지
