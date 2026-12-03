@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v20b 고교야구</title>
+<title>꼬마베이스볼 · v21 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2153,7 +2153,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v20b</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v21</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -2379,7 +2379,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </div>
 <script>
 /* ══════════════════════════════════════════════════════════════
-   꼬마베이스볼 · v15 — 전광판·메탈 베벨 네이티브 UI + 22라운드 시즌·가을야구·우승 + 일러스트 370종(칩 WebP 경량화)·창단·라커룸·이적시장 (정적 HTML 하나)
+   꼬마베이스볼 · v21 — 전광판·메탈 베벨 네이티브 UI + 22라운드 시즌·가을야구·우승 + 일러스트 420종(칩 WebP 경량화)·창단·라커룸·이적시장 (정적 HTML 하나)
    Canvas 2D, 60fps, 외부 라이브러리 없음 (정적 HTML + assets PNG)
    ══════════════════════════════════════════════════════════════ */
 "use strict";
@@ -3180,7 +3180,7 @@ function showTrophy() {
 /* ── 2. 스프라이트 ─────────────────────────────────────── */
 const SPRITES = {};
 const IMG_BASE = 'assets/';
-/* ── v20b 선수 일러스트 풀 (370종 = 야수 196 · 투수 174 · 전원 16~18세 고교생) ─────────
+/* ── v21 선수 일러스트 풀 (420종 = 야수 222 · 투수 198 · 전원 16~18세 고교생) ─────────
    한 선수의 얼굴 칩(f)과 초상화(p)는 **같은 그림에서 나온 한 쌍**이라
    라커룸·상세·경기 카드·그라운드 토큰 어디서 봐도 같은 얼굴이 뜬다.
    배정은 이름 해시 하나(artIndexOf)만 쓴다 — 이름만 아는 곳(주자·리플레이)에서도
@@ -3389,7 +3389,34 @@ const PLAYER_ARTS = {
     { f: 'players/f_343', p: 'players/p_335' },   // 7차 · 긴 얼굴 · 드레드 · 모자
     { f: 'players/f_344', p: 'players/p_336' },   // 7차 · 살찐 · 흑갈색 · 모자
     { f: 'players/f_345', p: 'players/p_337' },   // 7차 · 살찐 · 주황머리 · 모자
-    { f: 'players/f_346', p: 'players/p_338' }   // 7차 · 살찐 · 앞머리 · 밴드
+    { f: 'players/f_346', p: 'players/p_338' },   // 7차 · 살찐 · 앞머리 · 밴드
+    /* v21 8차 배치 26종 — p_363~p_388 / f_371~f_396 (16~18세 고교생) */
+	{ f: 'players/f_371', p: 'players/p_363' },   // 8차 · 안경 · 밝은갈색 · 밴드
+	{ f: 'players/f_372', p: 'players/p_364' },   // 8차 · 개성 · 흑발
+	{ f: 'players/f_373', p: 'players/p_365' },   // 8차 · 양아치 · 밤색 · 모자
+	{ f: 'players/f_374', p: 'players/p_366' },   // 8차 · 긴 얼굴 · 흑발 · 모자
+	{ f: 'players/f_375', p: 'players/p_367' },   // 8차 · 살찐 · 앞머리 · 모자
+	{ f: 'players/f_376', p: 'players/p_368' },   // 8차 · 안경 · 앞머리 · 모자
+	{ f: 'players/f_377', p: 'players/p_369' },   // 8차 · 껌 · 크림플랫 · 모자
+	{ f: 'players/f_378', p: 'players/p_370' },   // 8차 · 양아치 · 흑갈색
+	{ f: 'players/f_379', p: 'players/p_371' },   // 8차 · 긴 얼굴 · 드레드
+	{ f: 'players/f_380', p: 'players/p_372' },   // 8차 · 살찐 · 밝은갈색 · 밴드
+	{ f: 'players/f_381', p: 'players/p_373' },   // 8차 · 안경 · 주황머리 · 모자
+	{ f: 'players/f_382', p: 'players/p_374' },   // 8차 · 개성 · 표백다리 · 모자
+	{ f: 'players/f_383', p: 'players/p_375' },   // 8차 · 양아치 · 멀릿 · 모자
+	{ f: 'players/f_384', p: 'players/p_376' },   // 8차 · 안경 · 애시 · 밴드
+	{ f: 'players/f_385', p: 'players/p_377' },   // 8차 · 긴 얼굴 · 땋은머리 · 밴드
+	{ f: 'players/f_386', p: 'players/p_378' },   // 8차 · 살찐 · 언더컷
+	{ f: 'players/f_387', p: 'players/p_379' },   // 8차 · 껌 · 리젠트 · 밴드
+	{ f: 'players/f_388', p: 'players/p_380' },   // 8차 · 양아치 · 청흑발 · 모자
+	{ f: 'players/f_389', p: 'players/p_381' },   // 8차 · 안경 · 펌웨이브 · 모자
+	{ f: 'players/f_390', p: 'players/p_382' },   // 8차 · 개성 · 금발 · 모자
+	{ f: 'players/f_391', p: 'players/p_383' },   // 8차 · 긴 얼굴 · 빨간머리 · 모자
+	{ f: 'players/f_392', p: 'players/p_384' },   // 8차 · 살찐 · 곱슬흑발
+	{ f: 'players/f_393', p: 'players/p_385' },   // 8차 · 안경 · 바가지 · 밴드
+	{ f: 'players/f_394', p: 'players/p_386' },   // 8차 · 양아치 · 백금발 · 밴드
+	{ f: 'players/f_395', p: 'players/p_387' },   // 8차 · 개성 · 청록끝 · 모자
+	{ f: 'players/f_396', p: 'players/p_388' },   // 8차 · 안경 · 밤색 · 밴드
   ],
   pit: [
     { f: 'players/f_09', p: 'players/p_09' },   // 금발 에이스
@@ -3572,7 +3599,32 @@ const PLAYER_ARTS = {
     { f: 'players/f_367', p: 'players/p_359' },   // 7차 · 개성 · 주황머리 · 모자
     { f: 'players/f_368', p: 'players/p_360' },   // 7차 · 개성 · 앞머리 · 모자
     { f: 'players/f_369', p: 'players/p_361' },   // 7차 · 개성 · 흑발 · 모자
-    { f: 'players/f_370', p: 'players/p_362' }   // 7차 · 개성 · 빨간머리 · 밴드
+    { f: 'players/f_370', p: 'players/p_362' },   // 7차 · 개성 · 빨간머리 · 밴드
+    /* v21 8차 배치 24종 — p_389~p_412 / f_397~f_420 (16~18세 고교생) */
+	{ f: 'players/f_397', p: 'players/p_389' },   // 8차 · 껌 · 펌웨이브 · 모자
+	{ f: 'players/f_398', p: 'players/p_390' },   // 8차 · 양아치 · 흑갈색 · 밴드
+	{ f: 'players/f_399', p: 'players/p_391' },   // 8차 · 긴 얼굴 · 표백다리 · 모자
+	{ f: 'players/f_400', p: 'players/p_392' },   // 8차 · 안경 · 주황머리
+	{ f: 'players/f_401', p: 'players/p_393' },   // 8차 · 살찐 · 밝은갈색 · 모자
+	{ f: 'players/f_402', p: 'players/p_394' },   // 8차 · 개성 · 땋은머리 · 모자
+	{ f: 'players/f_403', p: 'players/p_395' },   // 8차 · 양아치 · 애시
+	{ f: 'players/f_404', p: 'players/p_396' },   // 8차 · 안경 · 금발 · 밴드
+	{ f: 'players/f_405', p: 'players/p_397' },   // 8차 · 긴 얼굴 · 흑발 · 밴드
+	{ f: 'players/f_406', p: 'players/p_398' },   // 8차 · 껌 · 언더컷 · 모자
+	{ f: 'players/f_407', p: 'players/p_399' },   // 8차 · 살찐 · 청흑발 · 밴드
+	{ f: 'players/f_408', p: 'players/p_400' },   // 8차 · 양아치 · 크림플랫 · 밴드
+	{ f: 'players/f_409', p: 'players/p_401' },   // 8차 · 안경 · 백금발 · 모자
+	{ f: 'players/f_410', p: 'players/p_402' },   // 8차 · 개성 · 리젠트 · 모자
+	{ f: 'players/f_411', p: 'players/p_403' },   // 8차 · 긴 얼굴 · 곱슬흑발
+	{ f: 'players/f_412', p: 'players/p_404' },   // 8차 · 살찐 · 밤색 · 모자
+	{ f: 'players/f_413', p: 'players/p_405' },   // 8차 · 양아치 · 드레드 · 모자
+	{ f: 'players/f_414', p: 'players/p_406' },   // 8차 · 안경 · 빨간머리 · 밴드
+	{ f: 'players/f_415', p: 'players/p_407' },   // 8차 · 껌 · 바가지
+	{ f: 'players/f_416', p: 'players/p_408' },   // 8차 · 개성 · 흑발 · 밴드
+	{ f: 'players/f_417', p: 'players/p_409' },   // 8차 · 살찐 · 펌웨이브 · 밴드
+	{ f: 'players/f_418', p: 'players/p_410' },   // 8차 · 양아치 · 청록끝 · 모자
+	{ f: 'players/f_419', p: 'players/p_411' },   // 8차 · 긴 얼굴 · 멀릿 · 모자
+	{ f: 'players/f_420', p: 'players/p_412' }   // 8차 · 안경 · 흑갈색 · 모자
   ]
 };
 const ART_BAT = PLAYER_ARTS.bat, ART_PIT = PLAYER_ARTS.pit;
@@ -7220,7 +7272,7 @@ function ovrGrade(ovr) {
 function gradeHtml(ovr, cls) { const g = ovrGrade(ovr); return `<span class="grd ${g}${cls ? ' ' + cls : ''}">${g}</span>`; }
 function gradeInto(el, ovr) { if (!el) return; const g = ovrGrade(ovr); el.textContent = g; el.className = 'grd ' + g; }
 
-/* 리그 전체 얼굴 사용량 — 128개교 2,300여 명의 얼굴을 370종 풀에 골고루 뿌린다. */
+/* 리그 전체 얼굴 사용량 — 128개교 2,300여 명의 얼굴을 420종 풀에 골고루 뿌린다. */
 const ART_SEEN = { bat: new Array(PLAYER_ARTS.bat.length).fill(0),
                    pit: new Array(PLAYER_ARTS.pit.length).fill(0) };
 function spreadArts(list, isP) {
@@ -7385,7 +7437,7 @@ function migrateClub(c) {
     if (!Array.isArray(c.grads)) c.grads = [];
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
-  c.v = 20;
+  c.v = 21;
   c.bat.forEach(p => decorateP(p));
   c.pit.forEach(p => decorateP(p));
   renumberClub(c);
@@ -9615,7 +9667,7 @@ function ensureV18(c) {
   }
   if (c.bat) c.bat.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
   if (c.pit) c.pit.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
-  c.v = 20;
+  c.v = 21;
   return c;
 }
 function groupMembers() {
