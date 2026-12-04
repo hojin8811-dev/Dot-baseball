@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v31 고교야구</title>
+<title>꼬마베이스볼 · v32 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2535,7 +2535,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v31</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v32</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -4664,10 +4664,11 @@ function batterHandEff() {
 }
 /* +1 = 화면 왼쪽 타석(우타자) · -1 = 오른쪽 타석(좌타자) */
 function batSide() { return batterHandEff() === '우' ? 1 : -1; }
-/* v30 — 타자 스프라이트를 bat_0~2(3/4 앞·측면 스탠스)로 교체했다. 원화는 우타자 기준이다
-   (방망이를 오른쪽 어깨 뒤로 들고 얼굴·눈이 투수 쪽을 본다). 그래서 우타석(홈 왼쪽)은 그대로(face +1),
-   좌타석(홈 오른쪽)만 좌우반전(face −1)해 둘 다 투수를 처다 보며 홈을 향해 스윕한다. */
-function batFaceDir() { return batSide(); }
+/* v32 — 타자 스프라이트를 **투수를 바라보는 3/4 반측면 3컷**(bat_up_0 대기 · bat_up_1 스윙 ·
+   bat_up_2 팔로우스루)으로 교체했다. 원화는 **오른쪽 타석(좌타자)**에 서서 왼쪽·위(투수)를 보는 자세다.
+   그래서 좌타석(홈 오른쪽)은 원본 그대로(face +1), 우타석(홈 왼쪽)만 좌우반전(face −1)해
+   둘 다 투수를 바라보며 홈 쪽으로 스윙한다. */
+function batFaceDir() { return -batSide(); }
 function batSlotX() { return GEO.plate.x - batSide() * .064; }   /* v31 — 타석 안쪽(홈에서 6.4%) · 포수와 겹치지 않게 */
 const FIELDER_SLOTS = ['f1B', 'f2B', 'fSS', 'f3B', 'fLF', 'fCF', 'fRF'];
 const SLOT_POS = { cat: 'C', f1B: '1B', f2B: '2B', fSS: 'SS', f3B: '3B', fLF: 'LF', fCF: 'CF', fRF: 'RF' };
@@ -4716,9 +4717,12 @@ function camApply() {
    투영해 화면 비율이 달라도 베이스가 정확히 제자리에 온다. GEO·SLOTS는 이 그림 좌표에서
    계산한 값으로 구장마다 갈아 끼운다(투수·타자·야수·주자가 모두 그림의 베이스 위에 선다). */
 const FIELD_ART = {
-  school: { label: '학교 흙운동장', sub: 'SCHOOL GROUND', hor: .315, hout: .300,
-    plate: [.500, .864], b1: [.833, .575], b2: [.500, .455], b3: [.165, .575], mound: [.500, .557],
-    grass: .405, grassX: .34, tone: 'day' },
+  /* v32 — 학교 흙운동장 = 넓은 하이 앵글 새 그림(900×960). 홈·베이스·마운드·외야 잔디를
+     실제 픽셀에서 다시 쟀다: 홈(.499,.868) · 1루(.940,.602) · 2루(.499,.478) · 3루(.058,.602)
+     · 마운드(.499,.621) · 펜스/잔디 경계 .128 · 외야 잔디 .250. */
+  school: { label: '학교 흙운동장', sub: 'SCHOOL GROUND', hor: .128, hout: .300,
+    plate: [.499, .868], b1: [.940, .602], b2: [.499, .478], b3: [.058, .602], mound: [.499, .621],
+    grass: .278, grassX: .34, tone: 'day' },
   local: { label: '지역 시립 야구장', sub: 'LOCAL BALLPARK', hor: .365, hout: .300,
     plate: [.500, .795], b1: [.873, .583], b2: [.500, .478], b3: [.125, .583], mound: [.500, .565],
     grass: .420, grassX: .34, tone: 'dusk' },
@@ -4751,6 +4755,16 @@ function venueFor(m) {
   return 'stadium';
 }
 /* 그림 좌표에서 구장 GEO·SLOTS 계산 */
+/* v32 — 1·3루수 자리. 베이스에서 바깥으로 `wantX`만큼 비키되 화면 한계(`limit`)에 닿으면
+   남은 만큼을 세로(깊이)로 돌려 준다. 베이스가 화면 가장자리인 넓은 학교 구장에서도
+   1루 주자(2루 방향 리드)와 겹치지 않고 스프라이트가 화면 밖으로 나가지 않는다. */
+function cornerSlot(bx0, by0, wantX, offY, limit, dir) {
+  const d = dir == null ? (wantX >= 0 ? 1 : -1) : dir;
+  const room = d > 0 ? limit - bx0 : bx0 - limit;
+  const dx = Math.max(.006, Math.min(Math.abs(wantX), Math.max(.006, room)));
+  const extra = Math.max(0, Math.abs(wantX) - dx);
+  return { x: bx0 + d * dx, y: by0 + offY - extra, h: .146 };
+}
 function venueGeom(key) {
   const A = FIELD_ART[key] || FIELD_ART.stadium;
   const P = { x: A.plate[0], y: fieldY(A.plate[1]) };
@@ -4764,8 +4778,11 @@ function venueGeom(key) {
       bat: { x: .455, y: P.y + .017, h: .190 },
       cat: { x: .512, y: P.y + .052, h: .150 },
       pit: { x: mp.x, y: mp.y, h: .180 },
-      f1B: { x: b1.x + Math.min(V31.f1B.x, .94 - b1.x), y: b1.y + V31.f1B.y, h: .146 },
-      f3B: { x: b3.x - Math.min(-V31.f3B.x, b3.x - .06), y: b3.y + V31.f3B.y, h: .146 },
+      /* v32 — 넓은 학교 구장은 1·3루 베이스가 화면 가장자리(.94/.058)에 있다. 야수가 화면 밖으로
+         나가지 않게 바깥쪽 여유(.950/.050)만큼만 비켜 세우고, 못 쓴 만큼은 **2루·중견 쪽 깊이**로 돌린다
+         (1·3루수가 베이스 뒤쪽으로 물러서는 실제 수비 위치). */
+      f1B: cornerSlot(b1.x, b1.y, V31.f1B.x, V31.f1B.y, .950, 1),
+      f3B: cornerSlot(b3.x, b3.y, -V31.f3B.x, V31.f3B.y, .050, -1),
       f2B: { x: cx + V31.f2B.x, y: b2.y + V31.f2B.y, h: .138 },
       fSS: { x: cx + V31.fSS.x, y: b2.y + V31.fSS.y, h: .138 },
       fLF: { x: V31.ofX, y: gy + V31.ofY, h: .120 },
@@ -7411,19 +7428,19 @@ function batAngle() {
   if (sw < 0) return BAT_IDLE;
   return lerp(BAT_START, BAT_END, easeOut(clamp(sw / .52, 0, 1)));
 }
-/* v30 — bat_1(임팩트) 스프라이트에서 실측한 배트 끝 좌표(그림 좌표). 접점이 배트 끝에 오게 한다.
-   우타석은 그대로, 좌타석은 face −1로 뒤집으므로 x를 반전한다. */
-const BAT_TIP = { x: 120, y: 107 };
+/* v32 — bat_up_1(스윙) 스프라이트에서 실측한 배트 끝 좌표(그림 좌표). 접점이 배트 끝에 오게 한다.
+   좌타석(원본)은 그대로, 우타석은 face −1로 뒤집으므로 x를 반전한다.
+   타자는 프레임마다 발 무게중심이 달라(ax 65·121·65) 몸이 튀지 않게 고정 기준(BAT_AX)을 쓴다. */
+const BAT_TIP = { x: 17, y: 91 };
+const BAT_AX = 70;
 function batContactPt() {
   const p = tokenPos('bat');
   const gy = p.y + p.r * .92;
   const hgt = chibiFieldH(gy);
-  const bx = CHIBI.box['bat_1'];
-  const k = hgt / (chibiRefH('bat_1') || 126);
-  const ax = bx ? (bx.ax == null ? bx.cx : bx.ax) : 72;
-  const y1 = bx ? bx.y1 : 138;
+  const k = hgt / (chibiRefH('bat_up_1') || 130);
+  const y1 = 138;
   const f = batFaceDir();
-  return { x: p.x + f * (BAT_TIP.x - ax) * k, y: gy - (y1 - BAT_TIP.y) * k };
+  return { x: p.x + f * (BAT_TIP.x - BAT_AX) * k, y: gy - (y1 - BAT_TIP.y) * k };
 }
 function drawBat(pv, ang) {
   const r = pv.r, L = r * 2.55;
@@ -7514,12 +7531,12 @@ function drawBatter() {
   const ang = batAngle();
   if (!VIEW.on && ['contact', 'flight', 'run', 'result'].includes(stageNow) &&
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
-  /* v25 — 타자: 투수를 바라보는 3/4 앞·측면 스탠스(원화는 우타자 기준 · v30 좌타자는 face 반전) */
+  /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
-  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: face, tag: 'bat' });
+  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: face, tag: 'bat', ax: BAT_AX });
   if (!ok) {
     const pv0 = batPivot(dx, breathe);
-    const angF = side === -1 ? Math.PI - ang : ang;
+    const angF = face === -1 ? Math.PI - ang : ang;
     drawCleats(cx + dx, gy, r, 0);
     drawBat(pv0, angF);
     drawToken(cx + dx, gy + breathe, r, key, faceOf(b), { dir: side === -1 ? -2.02 : -1.12, sq });
@@ -8180,7 +8197,10 @@ function throwPitch(key) {
         BALLTRACE.pitch.scEnd = A.ball.sc;
         BALLTRACE.pitch.shadow = A.ball.groundY == null ? 0 : 1;
         BALLTRACE.pitch.curved = Math.max(BALLTRACE.pitch.curved, Math.abs(A.ball.x - lerp(handPt.x, glovePt.x, e)));
-        if (p > .92) BALLTRACE.pitch.endGap = Math.hypot(A.ball.x - cp.x, A.ball.y - cp.y);
+        if (p > .92) {
+          const gap = Math.hypot(A.ball.x - cp.x, A.ball.y - cp.y);
+          BALLTRACE.pitch.endGap = BALLTRACE.pitch.endGap == null ? gap : Math.min(BALLTRACE.pitch.endGap, gap);
+        }
       }
       A.ball.trail.push({ x: A.ball.x, y: A.ball.y, a: .85 });
       if (A.ball.trail.length > 12) A.ball.trail.shift();
@@ -10153,7 +10173,7 @@ function migrateClub(c) {
     if (!Array.isArray(c.grads)) c.grads = [];
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
-  c.v = 31;
+  c.v = 32;
   /* v28 — 화폐 개편: 프로야구 '억' → 고교야구부 운영비(만 원). 기존 세이브는 1회 환산 */
   if (!c.cur2) {
     c.funds = clamp(Math.round((typeof c.funds === 'number' ? c.funds : 50) * 30), 400, 3000);
@@ -13246,7 +13266,7 @@ function ensureV18(c) {
   }
   if (c.bat) c.bat.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
   if (c.pit) c.pit.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
-  c.v = 31;
+  c.v = 32;
   return c;
 }
 function groupMembers() {
@@ -13357,10 +13377,12 @@ const CHIBI_FIELD19 = [];
 const CHIBI_RUN25 = ['rr_0', 'rr_1', 'rr_2'];
 /* v25 — 응원석 치비 치어리더 3포즈 */
 const CHIBI_CHEER = ['cheer_0', 'cheer_1', 'cheer_2'];
-const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER);
+/* v32 — 투수 응시 3/4 반측면 타자 3컷(144×144 투명 WebP) */
+const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
+const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 31;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다) */
+const ASSET_V = 32;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v32 bat_up) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -13732,13 +13754,19 @@ const CH_REF = {};
    원화 몸 높이 132px를 세트 최대값(ff_ 세트도 132)으로 나눠 야수와 똑같은 1.0 배율로 그린다.
    주루는 ff_2·ff_3를 그대로 쓰므로(rr_ 세트 기준값 불필요) 세 프레임이 모두 1.0이다. */
 const CH_REF_FIX = { rr_0: 132 };
+/* v32 — bat_up_0~2는 같은 세트로 묶는다(bat_0~2 훈련장 원화와 섞지 않는다). */
+function chibiGroup(fr) {
+  const k = fr || '';
+  if (k.indexOf('bat_up_') === 0) return 'bat_up_';
+  return k.slice(0, 3);
+}
 function chibiRefH(fr) {
   if (CH_REF_FIX[fr]) return CH_REF_FIX[fr];
-  const pre = (fr || '').slice(0, 3);
+  const pre = chibiGroup(fr);
   if (CH_REF[pre]) return CH_REF[pre];
   let h = 0, any = false;
   for (const k of CHIBI_FILES) {
-    if (k.slice(0, 3) !== pre) continue;
+    if (chibiGroup(k) !== pre) continue;
     const b = CHIBI.box[k];
     if (b) { any = true; h = Math.max(h, b.h); }
   }
@@ -13809,7 +13837,7 @@ function chibiGazeInfo(k) {
     return { x0: bb.x0, y0: bb.y0, x1: bb.x1, y1: bb.y1, w: bb.x1 - bb.x0 + 1, h: hh,
       whiteTop: wTop, whiteBottom: wBot, topDark, botDark };
   });
-  return { key: k, faceBox: [sx0, sy0, sx1, sy1], eyes: rows,
+  return { key: k, faceBox: [sx0, sy0, sx1, sy1], skin: nSkin, eyes: rows,
     lookUp: rows.length >= 2 && rows.every(e => e.whiteBottom > e.whiteTop) };
 }
 /* 스프라이트 한 장 — 발밑 기준. 그림자·팀 컬러 링은 반전 밖에서 그린다. */
@@ -13872,11 +13900,11 @@ function chibiPitFrame(PS) {
   return 'fp_0';
 }
 function chibiBatFrame(sw) {
-  /* v30 — 등만 보이던 fb_0~4 대신 3/4 앞·측면 스탠스 bat_0~2(훈련장과 같은 원화).
-     bat_0 준비/테이크백 · bat_1 임팩트 · bat_2 팔로스루 */
-  if (sw < 0) return 'bat_0';
-  if (sw < .26) return 'bat_1';
-  return 'bat_2';
+  /* v32 — 투수를 바라보는 3/4 반측면 3컷. bat_up_0 대기(배트 어깨 뒤) → bat_up_1 스윙(배트가
+     홈 위를 지나가는 접점 프레임) → bat_up_2 팔로우스루. 접점(sw .70~.96)이 항상 bat_up_1에 떨어진다. */
+  if (sw < 0) return 'bat_up_0';
+  if (sw < 1.0) return 'bat_up_1';
+  return 'bat_up_2';
 }
 function chibiRunFrame(seed) {
   return (((st.clock * 8.6 + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2';
@@ -13911,7 +13939,7 @@ function chibiRunFrameLegacy(seed) {
 }
 function v20FrameOf(fr, tag) {
   if (/^fp_/.test(fr)) return chibiPitFrameLegacy(A.pit);
-  if (/^fb_/.test(fr)) return chibiBatFrameLegacy(A.swing);
+  if (/^(fb_|bat_up_)/.test(fr)) return chibiBatFrameLegacy(A.swing);
   if (/^fc_/.test(fr)) return 'catch_0';
   if (/^ff_/.test(fr)) return (/^ff_[23]$/.test(fr)) ? chibiRunFrameLegacy(0) : 'field_0';
   return fr;
@@ -15434,7 +15462,7 @@ Object.assign(__G, {
           w: CHIBI.img[k] ? CHIBI.img[k].naturalWidth : 0, h: CHIBI.img[k] ? CHIBI.img[k].naturalHeight : 0 })) };
     },
     get runnerFrames() { return [chibiRunnerRunFrame(0), chibiRunnerRunFrame(1), chibiRunnerRunFrame(2), chibiRunnerRunFrame(3)]; },
-    /* 타자 — bat_0~2 · 타석 · 반전 · 접점 */
+    /* 타자 — bat_up_0~2(투수 응시) · 타석 · 반전 · 접점 */
     get bat() {
       const side = batSide(), face = batFaceDir(), p = tokenPos('bat');
       const c = batContactPt();
@@ -15442,8 +15470,9 @@ Object.assign(__G, {
         leftOfPlate: batSlotX() < GEO.plate.x, faceSide: face === side ? 'same' : 'opposite',
         contactDx: Math.round(c.x - p.x), contactDy: Math.round(c.y - (p.y + p.r * .92)),
         contactLeft: c.x < p.x,
-        frames: [chibiBatFrame(-1), chibiBatFrame(.1), chibiBatFrame(.6)],
-        load: ['bat_0', 'bat_1', 'bat_2'].map(k => ({ k, ok: !!CHIBI.ready[k],
+        frames: [chibiBatFrame(-1), chibiBatFrame(.3), chibiBatFrame(1.2)],
+        refH: chibiRefH('bat_up_1'),
+        load: CHIBI_BAT32.map(k => ({ k, ok: !!CHIBI.ready[k],
           w: CHIBI.img[k] ? CHIBI.img[k].naturalWidth : 0, h: CHIBI.img[k] ? CHIBI.img[k].naturalHeight : 0 })) };
     },
     setHand(h) { FORCE_HAND = h || null; return this.bat; },
@@ -15560,6 +15589,47 @@ Object.assign(__G, {
       catchPt: { x: Math.round(catCatchPt().x * 10) / 10, y: Math.round(catCatchPt().y * 10) / 10 },
       mitt: { x: Math.round(catMittPt().x * 10) / 10, y: Math.round(catMittPt().y * 10) / 10 } }; },
     clearTrace() { BALLTRACE.pitch = null; BALLTRACE.hit = null; BALLTRACE.hits = {}; return true; }
+  },
+
+  /* ══ v32 — 투수 응시 3/4 반측면 타자 · 넓은 하이 앵글 학교 구장 ══ */
+  v32: {
+    /* 타자 3컷 · 좌우 타석 · 접점 */
+    get bat() {
+      const bs = [], hands = ['우', '좌'], keep = FORCE_HAND;
+      hands.forEach(h => { FORCE_HAND = h; bs.push(this._one()); });
+      FORCE_HAND = keep;
+      return { right: bs[0], left: bs[1], force: keep };
+    },
+    _one() {
+      const p = tokenPos('bat'), c = batContactPt();
+      return { hand: batterHandEff(), side: batSide(), face: batFaceDir(),
+        x: Math.round(batSlotX() * 1000) / 1000, plateX: GEO.plate.x,
+        leftOfPlate: batSlotX() < GEO.plate.x,
+        contactDx: Math.round(c.x - p.x), contactDy: Math.round(c.y - (p.y + p.r * .92)),
+        frames: [chibiBatFrame(-1), chibiBatFrame(.3), chibiBatFrame(1.2)],
+        load: CHIBI_BAT32.map(k => ({ k, ok: !!CHIBI.ready[k],
+          w: CHIBI.img[k] ? CHIBI.img[k].naturalWidth : 0, h: CHIBI.img[k] ? CHIBI.img[k].naturalHeight : 0 })),
+        ax: BAT_AX, tip: BAT_TIP, refH: chibiRefH('bat_up_1') };
+    },
+    /* 학교 구장 — 그림 실측값과 캔버스에 앉힌 자리 */
+    get school() {
+      const A = FIELD_ART.school, im = FIELD_IMG.school, g = venueGeom('school'), fld = FIELD_VENUE.mode;
+      const ch = chibiFieldH(g.slots.fCF.y * H);
+      return { mode: fld, art: { hor: A.hor, hout: A.hout, plate: A.plate, b1: A.b1, b2: A.b2, b3: A.b3,
+          mound: A.mound, grass: A.grass, src: 'assets/scenes/field_school.webp' },
+        img: im && im.el ? { w: im.el.naturalWidth, h: im.el.naturalHeight, ok: !!im.ok } : null,
+        canvas: { W, H, plate: g.plate, b1: g.b1, b2: g.b2, b3: g.b3, mound: g.mound,
+          grassY: Math.round(fieldY(A.grass) * 1000) / 1000, cfY: g.slots.fCF.y },
+        of: ['fLF', 'fCF', 'fRF'].map(k => ({ k, x: Math.round(g.slots[k].x * 1000) / 1000, y: Math.round(g.slots[k].y * 1000) / 1000 })),
+        infield: ['f1B', 'f3B', 'f2B', 'fSS'].map(k => ({ k, x: Math.round(g.slots[k].x * 1000) / 1000, y: Math.round(g.slots[k].y * 1000) / 1000 })),
+        width: Math.round((g.slots.fRF.x - g.slots.fLF.x) * 1000) / 1000, outfieldH: ch,
+        batCat: Math.round(Math.hypot(batSlotX() * W - SLOTS.cat.x * W, (SLOTS.bat.y - SLOTS.cat.y) * H) * 10) / 10,
+        bat: { x: Math.round(batSlotX() * 1000) / 1000, y: Math.round(SLOTS.bat.y * 1000) / 1000 },
+        cat: { x: Math.round(SLOTS.cat.x * 1000) / 1000, y: Math.round(SLOTS.cat.y * 1000) / 1000 } };
+    },
+    faceInfo() { return { bat_up_0: chibiGazeInfo('bat_up_0'), bat_up_1: chibiGazeInfo('bat_up_1'),
+      bat_up_2: chibiGazeInfo('bat_up_2'), fb_0: chibiGazeInfo('fb_0') }; },
+    setVenue(k) { setVenue(k, false); return this.school; }
   }
 });
 

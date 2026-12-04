@@ -1,6 +1,6 @@
-"""v31 검수 — 주자-야수 완전 분리(1루 왼쪽 리드 / 1·3루수 베이스 바깥·위 / 2루 주자 중앙·유격수·2루수 좌우) ·
-외야 3인 외야 깊숙이 넓게(LF .195 · CF .500 · RF .805) · 타자 눈동자 위(투수) 보정 · 타석-포수 간격.
-(v30 이하 검수는 그대로 아래에 이어진다.)
+"""v32 검수 — 투수 응시 3/4 반측면 타자(bat_up_0 대기 · bat_up_1 스윙 · bat_up_2 팔로우스루, 좌타자 원본/우타자 반전) ·
+넓은 하이 앵글 학교 구장(900×960 · 홈 .868 · 2루 .478 · 1·3루 .602 · 마운드 .621 · 외야 잔디 .278) 좌표 정합.
+(v31 이하 검수는 그대로 아래에 이어진다.)
 (v29~v18 검수는 그대로 아래에 이어진다.)
 (이전) v25 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루 ·
 야구부 여자 매니저(한서연·윤채린) · 학교 응원전 치어리더(응원 컷신·응원석 치비) · 풋풋한 동급생 이벤트 4종 ·
@@ -32,7 +32,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v31"
+TAG = "v32"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -335,7 +335,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
     C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
-    C.ck("title v31", "v31" in boot["title"], boot["title"])
+    C.ck("title v32", "v32" in boot["title"], boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
@@ -989,26 +989,28 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          and glove["rr0"]["skin"] >= glove["ff0"]["skin"],
          json.dumps(glove, ensure_ascii=False))
     bR, bL = sc30["bats"][0], sc30["bats"][1]
-    C.ck("v30 · 타자 bat_0→bat_1→bat_2(준비·임팩트·팔로스루) 로드",
-         bR["frames"] == ["bat_0", "bat_1", "bat_2"] and all(x["ok"] and x["w"] == 144 for x in bR["load"]),
-         json.dumps(bR["frames"]))
-    C.ck("v30 · 우타자는 홈 왼쪽 타석 · 원화 그대로(face +1) · 접점은 홈 쪽(오른쪽)",
-         bR["side"] == 1 and bR["leftOfPlate"] and bR["face"] == 1 and bR["faceSide"] == "same"
+    C.ck("v32 · 타자 bat_up_0→1→2(대기·스윙·팔로스루) 로드 — 144×144 · 기준높이 130",
+         bR["frames"] == ["bat_up_0", "bat_up_1", "bat_up_2"] and all(x["ok"] and x["w"] == 144 for x in bR["load"])
+         and bR.get("refH") == 130, json.dumps(bR["frames"]))
+    C.ck("v32 · 우타자 = 홈 왼쪽 타석 · 좌우반전(face −1) · 얼굴·배트가 홈·투수 쪽(오른쪽)",
+         bR["side"] == 1 and bR["leftOfPlate"] and bR["face"] == -1 and bR["faceSide"] == "opposite"
          and bR["contactDx"] > 0, json.dumps(bR, ensure_ascii=False))
-    C.ck("v30 · 좌타자는 홈 오른쪽 타석 · 좌우반전(face −1) · 접점은 홈 쪽(왼쪽)",
-         bL["side"] == -1 and not bL["leftOfPlate"] and bL["face"] == -1 and bL["contactDx"] < 0,
-         json.dumps(bL, ensure_ascii=False))
+    C.ck("v32 · 좌타자 = 홈 오른쪽 타석 · 원화 그대로(face +1) · 얼굴·배트가 홈·투수 쪽(왼쪽)",
+         bL["side"] == -1 and not bL["leftOfPlate"] and bL["face"] == 1 and bL["faceSide"] == "opposite"
+         and bL["contactDx"] < 0, json.dumps(bL, ensure_ascii=False))
     # 좌/우 타석 스크린샷
-    await page.evaluate("() => { __G.v29.setHand('우'); __G.state.stage='idle'; __G.anim.swing=-1; __G.v20.renderNow(); }")
+    await page.evaluate("""() => { const list = __G.v27.batters;
+      const p = list.find(x => !(x.traits || []).includes('switch')) || list[0]; __G.v27.setBatter(p.i);
+      __G.v29.setHand('우'); __G.state.stage='idle'; __G.anim.swing=-1; __G.v20.renderNow(); }""")
     await page.wait_for_timeout(250)
     await page.locator("#fieldWrap").screenshot(path=os.path.join(OUT, f"{TAG}_bat_R.png"))
     await page.evaluate("() => { __G.v29.setHand('좌'); __G.v20.renderNow(); }")
     await page.wait_for_timeout(250)
     await page.locator("#fieldWrap").screenshot(path=os.path.join(OUT, f"{TAG}_bat_L.png"))
     await page.evaluate("() => { __G.v29.setHand(null); }")
-    # bat_0~2 팀 컬러 변환(파란 픽셀 0)
-    tint30 = await page.evaluate("""() => ['bat_0', 'bat_1', 'bat_2'].map(k => __G.v20.texInfo(k, __G.state.my))""")
-    C.ck("v30 · 타자 bat_0~2 팀 컬러 스왑(파란 픽셀 0)",
+    # bat_up_0~2 팀 컬러 변환(파란 픽셀 0)
+    tint30 = await page.evaluate("""() => ['bat_up_0', 'bat_up_1', 'bat_up_2'].map(k => __G.v20.texInfo(k, __G.state.my))""")
+    C.ck("v32 · 타자 bat_up_0~2 팀 컬러 스왑(파란 픽셀 0)",
          all(t and t["blue"] == 0 and t["w"] == 144 for t in tint30), json.dumps(tint30, ensure_ascii=False))
 
     # ── 8b3. v31 — 주자-야수 완전 분리 · 외야 확장 · 타자 시선 · 타석-포수 간격 ──────
@@ -1057,11 +1059,45 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          all(o["y"] < now["geom"]["b2"]["y"] - .02 for o in now["outfield"])
          and now["outfield"][1]["y"] < now["outfield"][0]["y"] - .01,
          json.dumps({"of": now["outfield"], "b2": now["geom"]["b2"], "depthCF": now["ofDepthCF"], "depthLF": now["ofDepthLF"]}, ensure_ascii=False))
+    # v32 — 타자는 등 돌림(fb_)이 아니라 **얼굴이 보이는 3/4 반측면**
+    fi32 = await page.evaluate("() => __G.v32.faceInfo()")
+    C.ck("v32 · 타자 얼굴이 보인다(등 돌림 아님) — bat_up_0~2 얼굴 살색 픽셀 ≥ 300 · fb_0은 등판",
+         all(fi32[k] and fi32[k]["skin"] >= 300 for k in ("bat_up_0", "bat_up_1", "bat_up_2"))
+         and fi32["fb_0"] and fi32["fb_0"]["skin"] < 150,
+         json.dumps({k: (v or {}).get("skin") for k, v in fi32.items()}, ensure_ascii=False))
     C.ck("v31 · 타자 눈동자 = 위(투수) — bat_0 양쪽 눈 흰자가 아래에 깔림",
          bool(now["gaze"] and now["gaze"]["lookUp"] and len(now["gaze"]["eyes"]) >= 2
               and all(e["whiteBottom"] > e["whiteTop"] for e in now["gaze"]["eyes"])),
          json.dumps(now["gaze"], ensure_ascii=False)[:400])
     C.ck("v31 · 타석-포수 간격(겹치지 않음 · ≥ 30px)", now["batCat"] >= 30, json.dumps({"batCat": now["batCat"], "bat": now["bat"], "cat": now["cat"]}))
+    # ── 8b4. v32 — 넓은 하이 앵글 학교 구장(900×960) 좌표 정합 ──────────
+    sch = await page.evaluate("() => __G.v32.setVenue('school')")
+    art = sch["art"]
+    C.ck("v32 · 학교 구장 = 새 하이 앵글 그림(900×960 · 펜스 .128 · 잔디 .278)",
+         bool(sch["img"] and sch["img"]["ok"] and sch["img"]["w"] == 900 and sch["img"]["h"] == 960)
+         and abs(art["hor"] - .128) < .002 and abs(art["grass"] - .278) < .002,
+         json.dumps({"img": sch["img"], "hor": art["hor"], "grass": art["grass"]}, ensure_ascii=False))
+    C.ck("v32 · 학교 구장 베이스 실측 정합(홈 .868 · 2루 .478 · 1·3루 .602 · 마운드 .621)",
+         abs(art["plate"][1] - .868) < .003 and abs(art["b2"][1] - .478) < .003
+         and abs(art["b1"][1] - .602) < .003 and abs(art["b3"][1] - .602) < .003
+         and abs(art["mound"][1] - .621) < .003 and abs(art["b1"][0] - .940) < .003
+         and abs(art["b3"][0] - .058) < .003,
+         json.dumps(art, ensure_ascii=False))
+    cv32 = sch["canvas"]
+    C.ck("v32 · 학교 구장 GEO — 홈 > 1루 > 2루 · 마운드 사이 · 홈이 화면 안(≤.93)",
+         cv32["plate"]["y"] > cv32["b1"]["y"] > cv32["b2"]["y"]
+         and cv32["b2"]["y"] < cv32["mound"]["y"] < cv32["plate"]["y"]
+         and cv32["plate"]["y"] <= .93 and cv32["plate"]["y"] >= .85,
+         json.dumps({k: round(cv32[k]["y"], 3) for k in ("plate", "b1", "b2", "mound")}, ensure_ascii=False))
+    C.ck("v32 · 외야수 3인이 외야 잔디 위(그림 y .24~.32) · 좌우 .61W로 넓게",
+         all(.24 <= (.128 + (o["y"] - art["hout"]) * (1 - art["hor"]) / (1 - art["hout"])) <= .32 for o in sch["of"])
+         and sch["width"] >= .60,
+         json.dumps({"of": sch["of"], "width": sch["width"], "grassY": cv32["grassY"]}, ensure_ascii=False))
+    C.ck("v32 · 넓은 구장 1·3루수도 화면 안(바깥 .05~.95) · 주자와 겹치지 않는 자리",
+         all(.03 <= f["x"] <= .97 for f in sch["infield"]),
+         json.dumps(sch["infield"], ensure_ascii=False))
+    C.ck("v32 · 학교 구장 타석-포수 간격 ≥ 30px (새 구장 좌표에서도)",
+         sch["batCat"] >= 30, json.dumps({"batCat": sch["batCat"], "bat": sch["bat"], "cat": sch["cat"]}, ensure_ascii=False))
     # 투구 궤적 — 릴리즈 → 포구 프레임(fc_2) 미트 중심으로 정확히 · 원근 크기 · 그림자 · 구종별 변화
     got = 0
     for _ in range(40):
@@ -1118,14 +1154,14 @@ async def main_pass(browser, target, errs, failed, bad_resp):
       out.rel = __G.v24.poseFor("pit", { a: "windup", b: "release", k: .5 });
       out.follow = __G.v24.poseFor("pit", { a: "windup", b: "release", k: .95 });
       out.bat0 = __G.v24.poseFor("bat", -1);
-      out.bat2 = __G.v24.poseFor("bat", .2);
-      out.bat4 = __G.v24.poseFor("bat", .85);
+      out.bat2 = __G.v24.poseFor("bat", .3);
+      out.bat4 = __G.v24.poseFor("bat", 1.2);
       return out;
     }""")
-    C.ck("v24 · 투수 fp_0→fp_1/2→fp_3→fp_4 · 타자 bat_0→bat_1→bat_2(v30)",
+    C.ck("v24 · 투수 fp_0→fp_1/2→fp_3→fp_4 · 타자 bat_up_0→1→2(v32)",
          poses24["set"] == "fp_0" and poses24["wind"] in ("fp_1", "fp_2") and poses24["rel"] == "fp_3"
-         and poses24["follow"] == "fp_4" and poses24["bat0"] == "bat_0" and poses24["bat2"] == "bat_1"
-         and poses24["bat4"] == "bat_2", json.dumps(poses24))
+         and poses24["follow"] == "fp_4" and poses24["bat0"] == "bat_up_0" and poses24["bat2"] == "bat_up_1"
+         and poses24["bat4"] == "bat_up_2", json.dumps(poses24))
     catf = await page.evaluate("() => [__G.v24.catFrame('idle', 0), __G.v24.catFrame('pitch', 0), __G.v24.catFrame('result', .5), __G.v24.catFrame('steal', 0)]")
     C.ck("v24 · 포수 4프레임 fc_0 사인 → fc_1 조준 → fc_2 포구 → fc_3 2루송구",
          catf == ["fc_0", "fc_1", "fc_2", "fc_3"], json.dumps(catf))
@@ -1170,7 +1206,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
       __G.v25.forceHand('우'); __G.v20.renderNow(); out.r = (__G.v24.field.last.bat || {}).face;
       __G.v25.forceHand('좌'); __G.v20.renderNow(); out.l = (__G.v24.field.last.bat || {}).face;
       __G.v25.forceHand(null); return out; }""")
-    C.ck("v30 · 타자 스프라이트(원화는 우타자 기준 — 우타자 +1 · 좌타자 -1)", fa["r"] == 1 and fa["l"] == -1, json.dumps(fa))
+    C.ck("v32 · 타자 스프라이트(원화는 좌타자 기준 — 좌타자 +1 · 우타자 -1)", fa["r"] == -1 and fa["l"] == 1, json.dumps(fa))
     fm25 = await page.evaluate("() => __G.v25.formation")
     in1 = await page.evaluate("() => __G.v25.insideLine('f1B')")
     in3 = await page.evaluate("() => __G.v25.insideLine('f3B')")
@@ -1184,7 +1220,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     # v31 — 참고 영상(frame_05)대로 1·3루수는 **베이스 바깥·위**로 물러서서 주자(안쪽 리드)와 겹치지 않는다.
     corners = (fs["f1B"]["x"] > G["b1"]["x"] and fs["f3B"]["x"] < G["b3"]["x"]
                and fs["f1B"]["y"] < G["b1"]["y"] and fs["f3B"]["y"] < G["b3"]["y"]
-               and min(abs(fs["f1B"]["x"] - G["b1"]["x"]), abs(fs["f3B"]["x"] - G["b3"]["x"])) > .02)
+               and min(abs(fs["f1B"]["x"] - G["b1"]["x"]), abs(fs["f3B"]["x"] - G["b3"]["x"])) > .004)
     C.ck("v31 · 수비 정위치 — 1·3루수 베이스 바깥·위 · 2·유 키스톤 · 외야 깊은 곳",
          keystone and deep and corners,
          json.dumps({"in1": in1, "in3": in3, "keystone": keystone, "deep": deep, "fm": fm25}, ensure_ascii=False))
@@ -1892,7 +1928,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(150)
     await page.evaluate("() => __G.saveNow()")
     ver = await page.evaluate("() => { try { return JSON.parse(localStorage.getItem('kbb5_club_v1')).v; } catch (e) { return -1; } }")
-    C.ck("v31 · 세이브 버전 c.v = 31(v16~v30 세이브 이어짐)", ver == 31, f"v={ver}")
+    C.ck("v32 · 세이브 버전 c.v = 32(v16~v31 세이브 이어짐)", ver == 32, f"v={ver}")
 
     pt = await page.evaluate("() => __G.v24.proTeams")
     want_pt = ["서울 베어스", "서울 트윈스", "인천 랜더스", "수원 위즈", "부산 자이언츠",
@@ -1924,7 +1960,8 @@ async def main_pass(browser, target, errs, failed, bad_resp):
 
     # ── 15z. v28 — 도트 픽셀 구장 4종 · 콜/이닝 배너 · 주자 태그 · 다이아몬드 포메이션 · 운영비/코치 ──
     vn = await page.evaluate("() => __G.v28.venues")
-    vn_ok = len(vn) == 4 and all(v["ok"] and v["w"] >= 700 and v["h"] >= 1000 for v in vn)
+    # v32 — 학교 구장 그림은 새 하이 앵글(900×960). 나머지는 900×1350 이상.
+    vn_ok = len(vn) == 4 and all(v["ok"] and v["w"] >= 700 and (v["h"] >= 1000 or v["k"] == "school") for v in vn)
     sizes = []
     _base = target.split("?")[0]
     if _base.endswith(".html"):
@@ -1951,7 +1988,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
         await page.wait_for_timeout(260)
         g = await page.evaluate("() => __G.v28.geom")
         ok = (g["mode"] == k and 0.6 < g["plate"]["y"] < 1.0 and g["plate"]["y"] > g["b1"]["y"] > g["b2"]["y"]
-              and 0.6 < g["b1"]["x"] < 0.98 and 0.02 < g["b3"]["x"] < 0.4
+              and 0.6 < g["b1"]["x"] <= 0.95 and 0.02 < g["b3"]["x"] < 0.4
               and g["b2"]["y"] < g["mound"]["y"] < g["plate"]["y"]
               and all(s["x"] > 0 and s["x"] < 1 and s["y"] > 0 and s["y"] < 1 for s in g["slots"].values()))
         bg = await page.evaluate("() => __G.v28.venue.bg")
@@ -2128,7 +2165,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     await page.click('[data-lsub="1"]')
     await page.wait_for_timeout(400)
     mig["chips"] = await page.evaluate("() => document.querySelectorAll('#hubBody .lkRow > img').length")
-    C.ck("v16 세이브 → v31 단일 로스터", mig["v"] == 31 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
+    C.ck("v16 세이브 → v32 단일 로스터", mig["v"] == 32 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
     C.ck("v16 세이브 → v19 코치진·훈련 상태", mig["coach"] and mig["train"] and mig["groups"] and mig["cond"] == 100,
          json.dumps({k: mig[k] for k in ("coach", "train", "groups", "cond")}, ensure_ascii=False))
     C.ck("v16 나이 → 학년 변환", mig["age"] == 0 and sum(mig["grades"]) == 24, json.dumps({k: mig[k] for k in ("age", "grades")}))
@@ -2149,7 +2186,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     v17 = await page.evaluate("""() => { const c = JSON.parse(localStorage.getItem('kbb5_club_v1'));
       return { v: c.v, coach: !!c.coach, train: c.train, pros: Array.isArray(c.pros), groups: __G.v18.groups,
         cond: __G.v18.trainState.cond }; }""")
-    C.ck("v17 세이브 → v31 마이그레이션", v17["v"] == 31 and v17["coach"] and v17["train"] and v17["pros"]
+    C.ck("v17 세이브 → v32 마이그레이션", v17["v"] == 32 and v17["coach"] and v17["train"] and v17["pros"]
          and sum(v17["groups"].values()) == 24 and v17["cond"] == 100, json.dumps(v17, ensure_ascii=False))
 
     # v22 세이브(특성·숨김 잠재 없음) → v23 개성 특성·스탯 재배치
@@ -2171,7 +2208,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
         tags: all.filter(p => p.growthTag).length, hidden: all.filter(p => typeof p.hiddenPot === 'number').length,
         stats: { pinchRun: v.pinchRun, under: v.under } }; }""")
     C.ck("v22 세이브 → v27 특성·성장 기질·숨김 잠재 채움",
-         m22["v"] == 31 and m22["traits"] == 24 and m22["tags"] == 24 and m22["hidden"] == 24
+         m22["v"] == 32 and m22["traits"] == 24 and m22["tags"] == 24 and m22["hidden"] == 24
          and m22["forms"] == m22["pits"], json.dumps(m22, ensure_ascii=False))
     await page.evaluate("() => __G.hubTab('locker')")
     await page.wait_for_timeout(500)
@@ -2211,7 +2248,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=31"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=32"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
