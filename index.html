@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v34 고교야구</title>
+<title>꼬마베이스볼 · v35 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2544,6 +2544,28 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .scAdmin .go.adm{border-color:#ff9a3c}
 #adminBar{padding:0 5px 4px}
 #adminBar.hidden{display:none}
+/* ══ v35 — 관리자 모드(좌상단 5연타) · 경기 스킵 ══ */
+#hud .brand,#hubLogo,#hubName{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.brand .admTag{display:none;flex:0 0 auto;font-style:normal;font-size:7.5px;font-weight:900;letter-spacing:.08em;
+  color:#1a0f04;background:linear-gradient(180deg,#ffd08a,#ff9a3c);border-radius:2px;padding:0 3px;line-height:9px}
+body.adminOn .brand .admTag{display:inline-block}
+#adminSkipFab{position:absolute;right:6px;top:6px;z-index:12;display:flex;flex-direction:column;align-items:flex-end;gap:0;
+  min-width:74px;padding:4px 7px 5px;border-radius:5px;border:1px solid #ffb25e;cursor:pointer;
+  background:linear-gradient(180deg,rgba(78,42,12,.94),rgba(28,14,4,.94));box-shadow:0 3px 10px rgba(0,0,0,.5);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#adminSkipFab.hidden{display:none}
+#adminSkipFab b{font-size:12px;font-weight:900;color:#ffe0ae;letter-spacing:.01em;line-height:14px}
+#adminSkipFab span{font-size:8px;font-weight:800;color:#e0a768;letter-spacing:-.01em;line-height:10px}
+#adminSkipFab:active{transform:translateY(1px)}
+/* 관리자 모드에서는 중계 줌·구장 태그를 스킵 버튼 왼쪽으로 밀어 겹치지 않게 한다 */
+body.adminOn #camTag{right:96px}
+body.adminOn #venueTag{right:96px}
+.admPanel{margin:8px 0 0;padding:6px 7px 7px;border-radius:5px;border:1px solid #ff9a3c;
+  background:linear-gradient(180deg,rgba(58,34,14,.92),rgba(22,14,6,.92))}
+.admPanelT{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:900;color:#ffcf8a;margin-bottom:5px}
+.admPanelT i{font-style:normal;font-size:7.5px;letter-spacing:.08em;color:#1a0f04;background:#ffb25e;border-radius:2px;padding:0 3px}
+.admPanelT span{margin-left:auto;font-size:8px;font-weight:700;color:#b08a5c;letter-spacing:-.01em}
+.admPanel .scAdmin .go.adm{height:30px;font-size:11px;border-color:#ffb25e;background:linear-gradient(180deg,#4a2a0e,#1e1105);color:#ffdcaa}
 #adminBar button{width:100%;height:26px;border-radius:3px;border:1px solid #ff9a3c;
   background:linear-gradient(180deg,#3a2410,#170d05);color:#ffcf8a;font-weight:900;font-size:11px;cursor:pointer}
 /* ══ v34 — 승부처 1타석 직접 타격 · 황금사자배/청룡대기 ══ */
@@ -2639,7 +2661,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v34</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v35</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -2722,6 +2744,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
       <div class="cuGauge"><i class="cuSweet" id="cuSweet"></i><b class="cuNeedle" id="cuNeedle"></b></div>
       <div class="cuRow"><button class="cuSwing" id="cuSwing">지금 스윙!</button><span class="cuQ" id="cuQ">대기</span></div>
     </div>
+    <div id="adminSkipFab" class="hidden" role="button" aria-label="관리자 경기 스킵"><b>⚡ 스킵</b><span>남은 이닝 즉시 종료</span></div>
     <div id="flash"></div>
     <div id="replay">
       <div class="rpBarT"></div><div class="rpBarB"></div>
@@ -2767,7 +2790,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
     </div>
 
     <div id="adminBar" class="hidden"><button id="btnAdminSkip">[관리자] 경기 스킵 · 남은 이닝 즉시 종료</button></div>
-
     <section id="actions">
       <button class="mbtn" id="mPitch"><span class="dot"></span><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M6.6 7.5c2.3 2.2 2.3 6.8 0 9"/><path d="M17.4 7.5c-2.3 2.2-2.3 6.8 0 9"/><path d="M6.9 10.4h1.3M6.7 13.6h1.4M17.1 10.4h-1.3M17.3 13.6h-1.4"/></svg></span><span class="lb">투수교체</span><span class="sub" id="sPitch">불펜 4명</span></button>
       <button class="mbtn" id="mOrder"><span class="dot"></span><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 21V3.4"/><path d="M6.4 4.4h11l-2.4 3.9 2.4 3.9h-11z"/></svg></span><span class="lb">작전</span><span class="sub" id="sOrder">강공·번트·도루</span></button>
@@ -4986,7 +5008,7 @@ const SLOT_POS = { cat: 'C', f1B: '1B', f2B: '2B', fSS: 'SS', f3B: '3B', fLF: 'L
 
 const P = {}; // 실시간 토큰 상태
 function initPlayers() {
-  for (const k in SLOTS) P[k] = { bx: SLOTS[k].x, by: SLOTS[k].y, ox: 0, oy: 0, shiftX: 0, shiftY: 0, bob: Math.random() * 6.28, run: 0, catch: 0, thr: 0 };
+  for (const k in SLOTS) P[k] = { bx: SLOTS[k].x, by: SLOTS[k].y, ox: 0, oy: 0, shiftX: 0, shiftY: 0, bob: Math.random() * 6.28, run: 0, catch: 0, dive: 0, diveDir: 1, thr: 0 };
 }
 const px = (x, y) => ({ x: x * W, y: y * H });
 
@@ -7907,6 +7929,8 @@ function drawFielders() {
     const s = SLOTS[k], p = P[k], r = tokenR(k);
     const v = VIEW.on && VIEW.fd ? VIEW.fd[i] : null;
     const ox = v ? v[0] : p.ox, oy = v ? v[1] : p.oy, run = v ? v[2] : p.run, cch = v ? v[3] : p.catch;
+    const dv = (v ? (v[4] || 0) : (p.dive || 0));
+    const ddir = (v ? (v[5] || 1) : (p.diveDir || 1)) < 0 ? -1 : 1;
     const cx = s.x * W + ox, gy = s.y * H + oy;
     const dir = Math.atan2(home.y - gy, home.x - cx);
     const breathe = Math.sin(st.clock * 1.9 + i) * .38;
@@ -7916,13 +7940,14 @@ function drawFielders() {
     const ballP = VIEW.on ? VIEW.ball : (A.ball.on ? A.ball : null);
     const hgt = chibiFieldH(gy);
     /* v24 — 다이빙캐치 → 헤저드 뒤 송구(ff_4)까지 이어서 보여 준다 */
-    if (cch > .22) P[k].thr = st.clock;
-    const fr = chibiFldFrame(k, run, cch);
-    const face = ballP && ballP.x < cx ? -1 : 1;
-    /* v33 — 다이빙 순간(ff_1)에 공 쪽으로 한 걸음 더 내미는 런지 */
-    const lunge = cch > .22 ? clamp((cch - .22) / .55, 0, 1) : 0;
-    const lx = lunge ? (ballP && ballP.x < cx ? -1 : 1) * 3.0 * lunge : 0;
-    const ok = drawFieldChibi(fr, key, cx + lx, gy + breathe + lunge * 1.8, { h: hgt, face, bob: hop, tag: 'fld' + i });
+    if (dv > .22) P[k].thr = st.clock;
+    const fr = chibiFldFrame(k, run, cch, dv);
+    const face = dv > .05 ? ddir : (ballP && ballP.x < cx ? -1 : 1);
+    /* v33 — 다이빙 순간(ff_1)에 글러브 쪽으로 한 걸음 더 내미는 런지 */
+    const lunge = dv > .22 ? clamp((dv - .22) / .55, 0, 1) : 0;
+    const lx = lunge ? face * 3.0 * lunge : 0;
+    const ok = drawFieldChibi(fr, key, cx + lx, gy + breathe + lunge * 1.8,
+      { h: hgt, face, bob: hop, tag: 'fld' + i, ax: fr === 'ff_1' ? DIVE_AX : undefined });
     if (!ok) {
       drawCleats(cx, gy, r, run * 1.5);
       drawToken(cx, gy + breathe, r, key, faceOf(slotPlayer(k)), { dir, lift: hop, sq: run * .85 });
@@ -8580,7 +8605,8 @@ function makeFrame() {
     fd: FIELDER_SLOTS.map(k => {
       const p = P[k];
       return [Math.round(p.ox * 10) / 10, Math.round(p.oy * 10) / 10,
-              Math.round(p.run * 100) / 100, Math.round(p.catch * 100) / 100];
+              Math.round(p.run * 100) / 100, Math.round(p.catch * 100) / 100,
+              Math.round((p.dive || 0) * 100) / 100, (p.diveDir || 1) < 0 ? -1 : 1];
     }),
     rn: A.runners.filter(r => r.t > 0).map(r => {
       const q = runnerXY(r);
@@ -8600,7 +8626,8 @@ function snapshotLive() {
     ball: { on: A.ball.on, x: A.ball.x, y: A.ball.y, groundY: A.ball.groundY, big: A.ball.big,
             trail: A.ball.trail.map(p => ({ x: p.x, y: p.y, a: p.a })) },
     pit: Object.assign({}, A.pit), swing: A.swing, cat: A.cat.catch,
-    fd: FIELDER_SLOTS.map(k => ({ ox: P[k].ox, oy: P[k].oy, run: P[k].run, catch: P[k].catch }))
+    fd: FIELDER_SLOTS.map(k => ({ ox: P[k].ox, oy: P[k].oy, run: P[k].run, catch: P[k].catch,
+      dive: P[k].dive || 0, diveDir: P[k].diveDir || 1 }))
   };
 }
 function restoreLive(s) {
@@ -8612,6 +8639,7 @@ function restoreLive(s) {
   FIELDER_SLOTS.forEach((k, i) => {
     const d = s.fd[i], p = P[k];
     p.ox = d.ox; p.oy = d.oy; p.run = d.run; p.catch = d.catch;
+    p.dive = d.dive || 0; p.diveDir = d.diveDir || 1;
   });
 }
 function startReplay(kind, label) {
@@ -8817,12 +8845,17 @@ function planPlay(pt) {
 
   const q = Math.random() - (power - 70) * .0022 - MK.h;
   let type;
+  /* v35 — 인플레이 타구 분포를 실제 야구에 가깝게(땅볼 43% · 뜬공 35% · 라인드라이브 21% · 홈런 1%).
+     v34까지는 땅볼이 53%로 지나치게 많아 외야로 뻗는 타구가 거의 나오지 않았다. */
   if (q < TUNE.homer) type = 'homer';
-  else if (q < .27) type = 'fly';
-  else if (q < .47) type = 'liner';
+  else if (q < .36) type = 'fly';
+  else if (q < .57) type = 'liner';
   else type = 'ground';
   /* 땅볼 유도(언더핸드·땅볼형) — 타구가 땅으로 떨어진다 */
   if (type !== 'homer' && MK.g > 0 && Math.random() < MK.g) type = 'ground';
+  /* v35 — 타구가 향하는 곳(내야/외야). 뜬공·홈런은 항상 외야, 라인드라이브는 55%가 외야로 뻗는다. */
+  const zone = type === 'homer' ? 'homer' : type === 'fly' ? 'out'
+    : type === 'liner' ? (Math.random() < .55 ? 'out' : 'in') : 'in';
   traitFire(MK.fire);
 
   const pullSign = effHand === '우' ? -1 : 1;         // 우타의 당겨치는 방향 = 3루 쪽(화면 왼쪽) · v27 타석 손 기준
@@ -8857,7 +8890,7 @@ function planPlay(pt) {
   else if (type === 'liner') { dist = Math.round(rand(55, 100)); ev = Math.round(120 + power * .18 + rand(-6, 8)); }
   else { dist = Math.round(rand(12, 48)); ev = Math.round(80 + power * .16 + rand(-6, 8)); }
 
-  return { kind: 'hit', type, willCatch, error, hitSign, pt, doublePlay, sacFly, dist, ev };
+  return { kind: 'hit', type, zone, willCatch, error, hitSign, pt, doublePlay, sacFly, dist, ev };
 }
 
 /* ── 14. 투구 실행 ─────────────────────────────────────── */
@@ -9062,6 +9095,61 @@ function resolvePitch(plan, glovePt) {
 }
 
 /* ── 15. 타격 · 타구 비행 · 수비 · 주루 ───────────────── */
+/* v35 — 타구의 착지점·수비수·다이빙 여부를 한 곳에서 정한다(경기·검수 훅이 같은 식을 쓴다).
+   · 외야 좌표는 지금 구장의 외야수(ofD)·펜스(fenceD)에서 잡는다(고정 숫자 아님)
+   · 다이빙(ff_1)은 옆으로 달려가 잡는 호수비만 — 평범한 땅볼·제자리 포구는 서서 잡는다(ff_0). */
+function hitAim(plan) {
+  const s = plan.hitSign || 1;
+  const hY = (a, b) => H * lerp(fieldPY(a), fieldPY(b), Math.random());   /* v28 — 구장별 세로 환산 */
+  const ofD = SLOTS.fCF.y;                       /* 외야수 깊이(캔버스 비율) */
+  const fenceD = (fieldArt().hout || .30);       /* 펜스(그림 경계) 캔버스 비율 */
+  const oy = (a, b) => H * lerp(a, b, Math.random());
+  const outZone = plan.zone === 'out';
+  let target, apex, dur;
+  if (plan.bunt || plan.buntSingle) {
+    target = { x: W * (.5 + s * rand(.16, .26)), y: hY(.645, .70) };
+    apex = rand(10, 18); dur = .42;
+  } else if (plan.type === 'ground') {
+    target = plan.willCatch
+      ? { x: W * (.5 + s * rand(.10, .22)), y: hY(.615, .695) }
+      : { x: W * (.5 + s * rand(.16, .28)), y: hY(.545, .625) };
+    apex = rand(20, 34); dur = .55;
+  } else if (plan.type === 'liner') {
+    /* v35 — 좌·중·우로 퍼진다(당겨치기 쏠림만 조금 남긴다) */
+    const gx = (bias, wide) => W * clamp(.5 + s * rand(0, bias) + rand(-wide, wide), .14, .86);
+    target = !outZone
+      ? (plan.willCatch
+        ? { x: W * (.5 + s * rand(.09, .20)), y: hY(.55, .62) }
+        : { x: W * (.5 + s * rand(.16, .28)), y: hY(.52, .60) })
+      : (plan.willCatch
+        ? { x: gx(.05, .26), y: oy(ofD - .012, ofD + .022) }
+        : { x: gx(.08, .30), y: oy(ofD - .060, ofD + .005) });
+    apex = rand(48, 70); dur = .78;
+  } else if (plan.type === 'fly') {
+    /* v35 — 좌중우로 고르게 퍼진다(당겨치기 쏠림을 줄인다) */
+    target = plan.willCatch
+      ? { x: W * clamp(.5 + s * rand(.01, .06) + rand(-.30, .30), .14, .86), y: oy(ofD - .035, ofD + .015) }
+      : { x: W * clamp(.5 + s * rand(.02, .09) + rand(-.32, .32), .14, .86), y: oy(ofD - .075, ofD - .005) };
+    apex = rand(84, 118); dur = 1.25;
+  } else {
+    /* 홈런 — 펜스를 넘어간다 */
+    target = { x: W * (.5 + s * rand(.08, .30)), y: oy(fenceD * .52, fenceD * .95) };
+    apex = rand(130, 175); dur = 1.5;
+  }
+  plan.field = plan.type === 'homer' ? 'homer' : outZone ? 'out' : 'in';
+  /* v35 — 잡히는 외야 타구는 '가장 가까운 야수'가 아니라 **좌·중·우 구역 담당**(x 40%·60% 경계)이 잡는다.
+     (가까운 순으로 고르면 중견수가 좌우 끝까지 다 잡아 버려 좌익수·우익수 장면이 사라진다) */
+  let chaseKey = (plan.type === 'homer' || plan.buntSingle) ? null : nearestFielder(target);
+  if (plan.willCatch && plan.field === 'out') chaseKey = target.x < W * .40 ? 'fLF' : target.x > W * .60 ? 'fRF' : 'fCF';
+  const fielderKey = plan.willCatch ? chaseKey : null;
+  const lat = fielderKey ? Math.abs(target.x - (SLOTS[fielderKey].x * W + (P[fielderKey].ox || 0))) : 0;
+  const diveP = plan.type === 'ground' ? (lat > 26 ? .45 : 0)
+    : plan.type === 'liner' ? (lat > 18 ? .55 : .15)
+    : (lat > 24 ? .50 : .12);
+  plan.diveLat = Math.round(lat);
+  plan.dive = !!fielderKey && (plan.forceDive != null ? !!plan.forceDive : (lat > 16 && Math.random() < diveP));
+  return { target, apex, dur, chaseKey, fielderKey, lat, dive: plan.dive };
+}
 function startHit(plan, contactPt) {
   st.lastPlan = plan;
   A.swing = Math.max(A.swing, .58);
@@ -9076,35 +9164,10 @@ function startHit(plan, contactPt) {
   if (plan.type === 'homer') { sfx.horn(); crowdBurst(1, 3.2); }
   else crowdBurst(plan.willCatch ? .3 : .6, 1.6);
 
-  let target, apex, dur;
-  const s = plan.hitSign || 1;
-  const hY = (a, b) => H * lerp(fieldPY(a), fieldPY(b), Math.random());   /* v28 — 구장별 세로 환산 */
-  if (plan.bunt || plan.buntSingle) {
-    target = { x: W * (.5 + s * rand(.16, .26)), y: hY(.645, .70) };
-    apex = rand(10, 18); dur = .42;
-  } else if (plan.type === 'ground') {
-    target = plan.willCatch
-      ? { x: W * (.5 + s * rand(.10, .22)), y: hY(.615, .695) }
-      : { x: W * (.5 + s * rand(.16, .28)), y: hY(.545, .625) };
-    apex = rand(20, 34); dur = .55;
-  } else if (plan.type === 'liner') {
-    target = plan.willCatch
-      ? { x: W * (.5 + s * rand(.09, .20)), y: hY(.49, .57) }
-      : { x: W * (.5 + s * rand(.18, .32)), y: hY(.46, .54) };
-    apex = rand(48, 70); dur = .72;
-  } else if (plan.type === 'fly') {
-    target = plan.willCatch
-      ? { x: W * (.5 + s * rand(.16, .28)), y: hY(.40, .48) }
-      : { x: W * (.5 + s * rand(.22, .34)), y: hY(.42, .49) };
-    apex = rand(84, 118); dur = 1.25;
-  } else {
-    target = { x: W * (.5 + s * rand(.08, .30)), y: hY(.13, .24) };
-    apex = rand(130, 175); dur = 1.5;
-  }
-
+  const aim = hitAim(plan);
+  const target = aim.target, apex = aim.apex, dur = aim.dur;
+  const chaseKey = aim.chaseKey, fielderKey = aim.fielderKey;
   const start = { x: contactPt.x, y: contactPt.y };
-  const chaseKey = (plan.type === 'homer' || plan.buntSingle) ? null : nearestFielder(target);
-  const fielderKey = plan.willCatch ? chaseKey : null;
   if (chaseKey) A.fielders[chaseKey] = { tx: target.x, ty: target.y };
   /* v31 — 잡히는 타구는 땅이 아니라 **야수 글러브 높이**로 빨려 들어가고, 떨어지는 타구는
      바운드(땅볼 2~3회 · 뜬공 1회) 후에 멈춘다. 공은 멀어질수록 작아진다. */
@@ -9201,7 +9264,18 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
   if (chaseKey) A.fielders[chaseKey] = null;
   if (out) {
     A.ball.on = false;
-    if (P[fielderKey]) P[fielderKey].catch = 1;
+    if (P[fielderKey]) {
+      P[fielderKey].catch = 1;
+      /* v35 — 다이빙 포구는 마지막 한 걸음만 몸을 날린다(글러브가 타구 자리에 닿는다) */
+      P[fielderKey].dive = plan.dive ? 1 : 0;
+      if (plan.dive) {
+        const px0 = P[fielderKey];
+        const sx0 = SLOTS[fielderKey].x * W + (px0.ox || 0);
+        px0.diveDir = (target.x - sx0) < -1 ? -1 : 1;
+        px0.ox = target.x - SLOTS[fielderKey].x * W;
+        px0.oy = target.y - SLOTS[fielderKey].y * H;
+      }
+    }
     const cp = fielderKey ? { x: target.x, y: SLOTS[fielderKey].y * H - chibiFieldH(SLOTS[fielderKey].y * H) * .52 } : target;
     burst(cp.x, cp.y, 8, 'rgba(255,250,220,.9)', 60, .35);
     impactRing(cp.x, cp.y, .8);
@@ -10112,6 +10186,7 @@ function update(dt) {
       p.run = Math.max(0, p.run - dt * 2.2);
     }
     if (p.catch > 0) p.catch = Math.max(0, p.catch - dt * 1.8);
+    if (p.dive > 0) p.dive = Math.max(0, p.dive - dt * 1.8);
     const fx = s.x * W + p.ox, fy = s.y * H + p.oy;
     if (p.run > .30) {
       pushTrail(k, fx, fy);
@@ -10342,7 +10417,7 @@ function setupMatch(mine, rival, startAuto, venue) {
   A.fielders = {};
   for (const k in TRAILS) delete TRAILS[k];
   P.cat.bob = 0; P.bat.bob = 0;
-  FIELDER_SLOTS.forEach(k => { P[k].ox = 0; P[k].oy = 0; P[k].run = 0; P[k].catch = 0; });
+  FIELDER_SLOTS.forEach(k => { P[k].ox = 0; P[k].oy = 0; P[k].run = 0; P[k].catch = 0; P[k].dive = 0; });
   $('overlay').classList.add('hidden');
   REC.buf.length = 0;
   CROWD.energy = 0; CROWD.base = 0;
@@ -10471,19 +10546,33 @@ $('modal').addEventListener('click', e => {
 });
 $('btnStandings').addEventListener('click', () => { closeMenu(); openStandings(); });
 $('btnTeams').addEventListener('click', () => { closeMenu(); closeModal(); showLobby(); });
-/* v30 — 관리자 모드 5연타(브랜드/버전 배지 · 홈 학교 엠블럼) + 경기 스킵 버튼 */
+/* v30 — 관리자 모드 5연타(브랜드/버전 배지 · 홈 학교 엠블럼) + 경기 스킵 버튼
+   v35 — 좌측 상단 **넉넉한 히트박스**(로고·제목·버전 배지 일대)를 2초 안에 5회 터치하면 토글.
+   홈(허브) 화면과 경기 화면 모두 같은 방식으로 동작한다(터치 지연 없는 pointerdown). */
 (function adminTaps() {
-  const brand = document.querySelector('#hud .brand');
-  if (brand) brand.addEventListener('click', () => adminTap());
-  const hlogo = $('hubLogo');
-  if (hlogo) hlogo.addEventListener('click', () => adminTap());
+  const zoneEls = () => {
+    const out = [];
+    const b = document.querySelector('#hud .brand');
+    if (b && b.offsetParent !== null) out.push(b);
+    const l = $('hubLogo');
+    if (l && l.offsetParent !== null) out.push(l);
+    const hn = $('hubName');
+    if (hn && hn.offsetParent !== null) out.push(hn);
+    return out;
+  };
+  document.addEventListener('pointerdown', e => {
+    const PAD = 16;
+    const hit = zoneEls().some(el => {
+      const r = el.getBoundingClientRect();
+      return e.clientX >= r.left - PAD && e.clientX <= r.right + PAD
+        && e.clientY >= r.top - PAD && e.clientY <= r.bottom + PAD;
+    });
+    if (hit) adminTap();
+  }, true);
   const sk = $('btnAdminSkip');
-  if (sk) sk.addEventListener('click', () => {
-    if (!ADMIN_MODE) return;
-    if (!st.started || st.over) return toast('진행 중인 경기가 없습니다');
-    const r = adminSkipGame();
-    toast(r ? `관리자 스킵 · ${r.to.inning}회${r.to.half === 'top' ? '초' : '말'} ${r.to.away}:${r.to.home} 종료` : '스킵할 경기가 없습니다');
-  });
+  if (sk) sk.addEventListener('click', adminSkipNow);
+  const fab = $('adminSkipFab');
+  if (fab) fab.addEventListener('click', adminSkipNow);
 })();
 $('btnTrophyOk').addEventListener('click', () => { $('trophy').classList.add('hidden'); showHub('season'); });
 $('btnTeams2').addEventListener('click', () => { closeModal(); showLobby(); });
@@ -11009,7 +11098,7 @@ function migrateClub(c) {
     if (!Array.isArray(c.grads)) c.grads = [];
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
-  c.v = 34;
+  c.v = 35;
   /* v28 — 화폐 개편: 프로야구 '억' → 고교야구부 운영비(만 원). 기존 세이브는 1회 환산 */
   if (!c.cur2) {
     c.funds = clamp(Math.round((typeof c.funds === 'number' ? c.funds : 50) * 30), 400, 3000);
@@ -11384,8 +11473,12 @@ let ADMIN_MODE = (() => { try { return localStorage.getItem(ADMIN_KEY) === '1'; 
 const ADMIN_TAP = { n: 0, t: 0 };
 function adminSave() { try { localStorage.setItem(ADMIN_KEY, ADMIN_MODE ? '1' : '0'); } catch (e) {} }
 function adminPaintBar() {
+  const on = ADMIN_MODE && st.started && !st.over;
   const b = $('adminBar');
-  if (b) b.classList.toggle('hidden', !ADMIN_MODE || !st.started || st.over);
+  if (b) b.classList.toggle('hidden', !on);
+  const fab = $('adminSkipFab');
+  if (fab) fab.classList.toggle('hidden', !on);
+  if (document.body) document.body.classList.toggle('adminOn', !!ADMIN_MODE);
 }
 function adminPaint() {
   adminPaintBar();
@@ -11400,17 +11493,27 @@ function adminSet(v, quiet) {
   return ADMIN_MODE;
 }
 function adminToggle() { return adminSet(!ADMIN_MODE); }
-/* 엠블럼·버전 배지 5연타 */
+/* 엠블럼·버전 배지 5연타(2초 이내) */
 function adminTap() {
   const now = Date.now();
-  if (now - ADMIN_TAP.t > 1400) ADMIN_TAP.n = 0;
+  if (now - ADMIN_TAP.t > 2000) ADMIN_TAP.n = 0;
   ADMIN_TAP.t = now; ADMIN_TAP.n++;
   if (ADMIN_TAP.n >= 5) { ADMIN_TAP.n = 0; return adminToggle(); }
   return ADMIN_MODE;
 }
+/* 경기 중 스킵 버튼(플로팅 ⚡스킵 · 하단 [관리자] 버튼 공통) */
+function adminSkipNow() {
+  if (!ADMIN_MODE) return;
+  if (!st.started || st.over) return toast('진행 중인 경기가 없습니다');
+  const r = adminSkipGame();
+  toast(r ? `관리자 스킵 · ${r.to.inning}회${r.to.half === 'top' ? '초' : '말'} ${r.to.away}:${r.to.home} 종료` : '스킵할 경기가 없습니다');
+}
 /* 경기 중 스킵 — 남은 이닝/공수를 즉시 시뮬해 정상 종료(결과 모달 · 스탯 · 시즌 반영) */
 function adminSkipGame() {
   if (!st.started || st.over) return null;
+  /* v35 — 일시정지·승부처·리플레이 중에 눌러도 바로 끝난다 */
+  st.paused = false; st.manual = null;
+  if (typeof REP !== 'undefined' && REP.on) endReplay();
   const from = { inning: st.inning, half: st.half, away: st.score[st.away] || 0, home: st.score[st.home] || 0 };
   st.seq = []; st.step = null; st.pendingUI = null; st.auto = false;
   clutchAbort();
@@ -11691,6 +11794,19 @@ function hubDiamond() {
 }
 
 /* 홈 — 히어로 · 카드 · 권역 순위 · 팀 전력 */
+/* v35 — 관리자 모드일 때 홈·시즌 탭에 스킵 버튼을 눈에 띄게 둔다 */
+function adminHubBar() {
+  if (!ADMIN_MODE) return '';
+  const d = SEASON.d;
+  if (!d || d.phase === 'done') return '';
+  const blk = seasonBlock(d) || { short: '단계' };
+  return `<div class="admPanel">
+    <div class="admPanelT"><i>ADMIN</i>관리자 모드<span>결과·기록은 그대로 반영됩니다</span></div>
+    <div class="scAdmin">
+      <button class="go alt adm" data-act="adm1">⚡ 1경기 스킵</button>
+      <button class="go alt adm" data-act="admblk">⏩ ${blk.short} 끝까지 스킵</button>
+    </div></div>`;
+}
 function hubDash() {
   const t = TEAMS[MY] || {};
   const rows = leagueRanks();
@@ -11728,6 +11844,7 @@ function hubDash() {
       ${teamBadge(k, 'sm')}<b>${r.abbr || '—'}</b><i>${r.name || ''}</i></button>`;
   }).join('');
   return `
+    ${adminHubBar()}
     ${(st.started && !st.over) ? `<button class="vhResume" data-act="resume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>진행 중인 경기로 돌아가기<span>${st.inning}회 · ${st.half === 'top' ? '초' : '말'}</span></button>` : ''}
     <section class="vhHero">
       <div class="vhHeroIn">
@@ -11946,8 +12063,8 @@ function hubSeason() {
           <button class="go alt" data-act="szsim">빠른 시뮬</button></div>`
       : `<button class="go" data-act="szplay">플레이 볼</button>`;
   const admBtns = (ADMIN_MODE && !seasonDone) ? `<div class="scAdmin">
-      <button class="go alt adm" data-act="adm1">[관리자] 1경기 스킵</button>
-      <button class="go alt adm" data-act="admblk">[관리자] ${blk.short} 끝까지</button>
+      <button class="go alt adm" data-act="adm1">⚡ 1경기 스킵</button>
+      <button class="go alt adm" data-act="admblk">⏩ ${blk.short} 끝까지 스킵</button>
     </div>` : '';
   return `
     <div class="szTop">
@@ -14176,7 +14293,7 @@ function ensureV18(c) {
   }
   if (c.bat) c.bat.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
   if (c.pit) c.pit.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
-  c.v = 34;
+  c.v = 35;
   return c;
 }
 function groupMembers() {
@@ -14292,7 +14409,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 34;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v34) */
+const ASSET_V = 35;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v35) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -14833,13 +14950,18 @@ function chibiBatFrame(sw) {
 function chibiRunFrame(seed) {
   return (((st.clock * 8.6 + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2';
 }
-function chibiFldFrame(seed, run, cch) {
-  /* v33 — 다이빙 포즈 ff_1을 **ff_0/2/3과 같은 16비트 도트 화풍·팔레트로 다시 그려** 쓴다.
-     (v24의 ff_1은 납작한 채색·다른 모자·작은 머리로 따로 놀았다 → tools/v33_build_slide.py)
-     포구 순간(cch>.22)은 이 다이빙 자세, 그 위에 drawFielders의 lunge가 공 쪽으로 한 걸음 더 내민다. */
-  if (cch > .22) return 'ff_1';
-  if (run > .04) return (((st.clock * 8.6 + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2';
+/* v35 — 다이빙 ff_1의 기준점(글러브 끝). 이 점이 타구 자리에 놓여야 글러브가 공을 잡은 것처럼 보인다.
+   (원화 216×120 · 머리 67px = ff_0 68px와 동일 배율 · tools/v35_build_slide.py) */
+const DIVE_AX = 196;
+function chibiFldFrame(seed, run, cch, dive) {
+  /* v35 — ff_1(다이빙)은 **진짜 호수비에서만**. v34까지는 포구 순간(cch>.22)마다 ff_1이 나와
+     평범한 땅볼·제자리 포구까지 누워 버렸다. 이제 수비수가 옆으로 달려가 잡는 dive 플래그일 때만.
+     (ff_1은 v35에서 ff_0/2/3과 같은 머리·몸 크기로 다시 맞췄다 — chibiRefH 주석 참고) */
+  if (dive > .22) return 'ff_1';
   if (P[seed] && P[seed].thr && st.clock - P[seed].thr < .62) return 'ff_4';
+  /* v35 — 서서/몸을 숙여 잡는 일반 포구(땅볼·뜬공·제자리 포구) */
+  if (cch > .22) return 'ff_0';
+  if (run > .04) return (((st.clock * 8.6 + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2';
   return 'ff_0';
 }
 function chibiCatFrame() {
@@ -16668,14 +16790,15 @@ Object.assign(__G, {
       st.stage = keep.st; A.swing = keep.sw; FORCE_HAND = keep.hand; VIEW.on = keep.view;
       return out;
     },
-    /* 야수 포즈 — 다이빙은 다시 그린 ff_1 · 주루는 ff_2/ff_3 · 송구는 ff_4 */
+    /* 야수 포즈 — 다이빙은 다시 그린 ff_1(호수비만) · 주루는 ff_2/ff_3 · 송구는 ff_4 */
     get fldFrames() {
       const cs = [-1, 0, .1, .25, .4, .7, 1];
       return { catch: cs.map(c => chibiFldFrame('f1B', 0, c)),
+        diveCatch: cs.map(c => chibiFldFrame('f1B', 0, c, c)),
         run: [chibiFldFrame('f1B', 1, 0), chibiFldFrame('f1B', 1, 0)],
         dive: (typeof __G === 'object' ? this._diveFrame() : 'ff_1') };
     },
-    _diveFrame() { return chibiFldFrame('f1B', 0, .8); },
+    _diveFrame() { return chibiFldFrame('f1B', 0, .8, .8); },
     /* v33 — 코치 등급·전문 분야가 훈련에 넣는 값(감독·투코·타코) */
     get trainMods() {
       const o = {};
@@ -16684,15 +16807,15 @@ Object.assign(__G, {
     },
     /* v33 — 다시 그린 다이빙 포즈 ff_1을 경기장에 실제로 그려 본다(검수·시안 공용) */
     diveShot() {
-      const keep = FIELDER_SLOTS.map(k => P[k] ? { c: P[k].catch, oy: P[k].oy, ox: P[k].ox } : null);
+      const keep = FIELDER_SLOTS.map(k => P[k] ? { c: P[k].catch, d: P[k].dive, oy: P[k].oy, ox: P[k].ox } : null);
       const b = CHIBI.box.ff_1;
       /* 리플레이(VIEW) 중이면 포즈가 VIEW 값으로 덮인다 — 잠시 끈다 */
       const v0 = VIEW.on, s0 = st.stage;
       VIEW.on = false; st.stage = 'idle';
-      P.f1B.catch = 1; P.f1B.ox = 0; P.f1B.oy = 0;
+      P.f1B.catch = 1; P.f1B.dive = 1; P.f1B.ox = 0; P.f1B.oy = 0;
       render();
       const last = CHIBI_FIELD.last.fld0 || null;
-      FIELDER_SLOTS.forEach((k, i) => { if (P[k] && keep[i]) { P[k].catch = keep[i].c; P[k].ox = keep[i].ox; P[k].oy = keep[i].oy; } });
+      FIELDER_SLOTS.forEach((k, i) => { if (P[k] && keep[i]) { P[k].catch = keep[i].c; P[k].dive = keep[i].d; P[k].ox = keep[i].ox; P[k].oy = keep[i].oy; } });
       VIEW.on = v0; st.stage = s0;
       render();
       return { fr: last ? last.fr : null, h: last ? last.h : 0,
@@ -16959,6 +17082,161 @@ Object.assign(__G, {
         score: { away: st.score[st.away] | 0, home: st.score[st.home] | 0 },
         hits: st.hits[st.my] | 0, zone: st.zone ? { inZone: !!st.zone.inZone, res: st.zone.res } : null };
     }
+  },
+
+  /* ══ v35 — 좌상단 5연타 관리자 모드 · 다이빙(ff_1) 스케일/조건 · 외야 타구 ══ */
+  v35: {
+    /* 좌상단 히트박스 — 검수는 이 좌표를 실제로 5번 누른다(로고·제목·버전 배지 일대) */
+    get admin() {
+      const rects = [];
+      const push = (el, tag) => {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) rects.push({ tag, x: Math.round(r.left), y: Math.round(r.top),
+          w: Math.round(r.width), h: Math.round(r.height),
+          cx: Math.round(r.left + Math.min(r.width, 56) / 2), cy: Math.round(r.top + r.height / 2) });
+      };
+      push(document.querySelector('#hud .brand'), 'brand');
+      push($('hubLogo'), 'hubLogo');
+      push($('hubName'), 'hubName');
+      const hubEl = $('hub');
+      const fab = $('adminSkipFab'), bar = $('adminBar');
+      return { on: ADMIN_MODE, screen: (hubEl && !hubEl.classList.contains('hidden')) ? 'hub' : 'game',
+        rects, taps: ADMIN_TAP.n, window: 2000,
+        fab: !!fab && !fab.classList.contains('hidden'),
+        fabText: fab ? fab.innerText.replace(/\s+/g, ' ').trim() : '',
+        bar: !!bar && !bar.classList.contains('hidden'),
+        tag: (() => { const t = document.querySelector('.brand .admTag'); if (!t) return null;
+          const cs = getComputedStyle(t); return { txt: t.textContent, shown: cs.display !== 'none' }; })(),
+        hubBtns: [...document.querySelectorAll('[data-act="adm1"],[data-act="admblk"]')].map(b => b.innerText.replace(/\s+/g, ' ').trim()) };
+    },
+    /* 브랜드·허브 로고를 실제로 눌러 5연타 토글 */
+    tap(x, y) {
+      const el = document.elementFromPoint(x, y);
+      if (!el) return null;
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: 'touch' }));
+      return this.admin;
+    },
+    /* 스프라이트 배율 — ff_1 머리(모자)가 ff_0과 같은지 실측 */
+    head(k) {
+      const im = CHIBI.img[k];
+      if (!im || !im.naturalWidth) return null;
+      const w = im.naturalWidth, h = im.naturalHeight;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, w, h).data;
+      const isBlue = i => d[i + 3] > 60 && d[i + 2] > 90 && d[i + 2] - d[i] > 40 && d[i + 2] - d[i + 1] > 30;
+      const seen = new Uint8Array(w * h);
+      let best = null;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const id = y * w + x;
+        if (seen[id] || !isBlue(id * 4)) continue;
+        const stack = [id]; seen[id] = 1;
+        let n = 0, x0 = w, x1 = -1, y0 = h, y1 = -1;
+        while (stack.length) {
+          const cur = stack.pop();
+          const cx = cur % w, cy = (cur / w) | 0;
+          n++; if (cx < x0) x0 = cx; if (cx > x1) x1 = cx; if (cy < y0) y0 = cy; if (cy > y1) y1 = cy;
+          for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) {
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+            const nid = ny * w + nx;
+            if (!seen[nid] && isBlue(nid * 4)) { seen[nid] = 1; stack.push(nid); }
+          }
+        }
+        if (!best || n > best.n) best = { n, w: x1 - x0 + 1, h: y1 - y0 + 1, x0, x1, y0, y1 };
+      }
+      const bx = CHIBI.box[k], ref = chibiRefH(k);
+      return { key: k, img: [w, h], box: bx ? { w: bx.w, h: bx.h } : null, ref,
+        head: best ? best.w : 0, headBox: best, drawnHead40: best ? Math.round(best.w * 40 / (ref || 1) * 10) / 10 : 0 };
+    },
+    get diveArt() {
+      const a = this.head('ff_1'), b = this.head('ff_0');
+      return { ff_1: a, ff_0: b, refH: chibiRefH('ff_1'), ref0: chibiRefH('ff_0'),
+        sameHead: !!(a && b && Math.abs(a.drawnHead40 - b.drawnHead40) <= 2.5),
+        ax: DIVE_AX, widths: { ff_1: a ? a.img[0] : 0 } };
+    },
+    /* 야수 프레임 — 평범한 포구는 ff_0 · 다이빙(호수비)만 ff_1 */
+    get frames() {
+      return { idle: chibiFldFrame('f1B', 0, 0), catch: chibiFldFrame('f1B', 0, 1),
+        dive: chibiFldFrame('f1B', 0, 1, 1), run: chibiFldFrame('f1B', 1, 0),
+        throw: (() => { const t0 = P.f1B.thr; P.f1B.thr = st.clock; const r = chibiFldFrame('f1B', 0, 0); P.f1B.thr = t0; return r; })() };
+    },
+    /* 지금 그려지는 야수 9명의 프레임·위치 */
+    get fd() {
+      return FIELDER_SLOTS.map(k => ({ k, frame: chibiFldFrame(k, P[k].run, P[k].catch, P[k].dive),
+        dive: Math.round((P[k].dive || 0) * 100) / 100, catch: Math.round((P[k].catch || 0) * 100) / 100,
+        ox: Math.round(P[k].ox), oy: Math.round(P[k].oy),
+        x: Math.round(SLOTS[k].x * W + P[k].ox), y: Math.round(SLOTS[k].y * H + P[k].oy) }));
+    },
+    get ofZone() { return { cf: Math.round(SLOTS.fCF.y * H), lf: Math.round(SLOTS.fLF.y * H), rf: Math.round(SLOTS.fRF.y * H),
+      spike: Math.round(W * .5), fence: Math.round((fieldArt().hout || .30) * H), H }; },
+    /* 타구 분포 실측 — 인플레이 타구 중 외야 비율·다이빙 비율·수비 위치 */
+    sim(n) {
+      const N = Math.max(1, n || 3000);
+      const types = {}, fields = {}, byType = {}, ofCatchBy = {};
+      let bip = 0, outN = 0, catchN = 0, diveN = 0, groundCatch = 0, groundDive = 0;
+      const OFS = { fLF: 1, fCF: 1, fRF: 1 };
+      const keep = FIELDER_SLOTS.map(k => ({ ox: P[k].ox, oy: P[k].oy }));
+      for (let i = 0; i < N; i++) {
+        const p = planPlay(PITCHES.fast);
+        if (p.kind !== 'hit') continue;
+        bip++;
+        types[p.type] = (types[p.type] || 0) + 1;
+        const aim = hitAim(p);
+        const f = p.field || 'in';
+        fields[f] = (fields[f] || 0) + 1;
+        if (f === 'out') outN++;
+        const t = byType[p.type] = byType[p.type] || { n: 0, catch: 0, dive: 0, field: {} };
+        t.n++;
+        t.field[f] = (t.field[f] || 0) + 1;
+        if (p.willCatch) {
+          catchN++; t.catch++;
+          if (aim.dive) { diveN++; t.dive++; }
+          if (p.type === 'ground') { groundCatch++; if (aim.dive) groundDive++; }
+          if (OFS[aim.fielderKey]) ofCatchBy[aim.fielderKey] = (ofCatchBy[aim.fielderKey] || 0) + 1;
+        }
+      }
+      FIELDER_SLOTS.forEach((k, i) => { P[k].ox = keep[i].ox; P[k].oy = keep[i].oy; });
+      const r3 = v => Math.round(v * 1000) / 1000;
+      return { n: bip, types, fields, byType, ofCatchBy,
+        outShare: bip ? r3(outN / bip) : 0, catchShare: bip ? r3(catchN / bip) : 0,
+        diveShare: catchN ? r3(diveN / catchN) : 0,
+        groundCatch: groundCatch, groundDive: groundDive,
+        groundDiveShare: groundCatch ? r3(groundDive / groundCatch) : 0,
+        ofD: Math.round(SLOTS.fCF.y * 1000) / 1000, fence: fieldArt().hout, venue: FIELD_VENUE.mode };
+    },
+    get lastPlan() {
+      const p = st.lastPlan;
+      if (!p) return null;
+      return { type: p.type, field: p.field || null, catch: !!p.willCatch, dive: !!p.dive,
+        diveLat: p.diveLat | 0, dist: p.dist, ev: p.ev };
+    },
+    /* 검수용 — 원하는 타구를 실제로 만들어 그 장면을 본다(외야 플라이 · 다이빙 캐치) */
+    forceHit(o) {
+      const opt = o || {};
+      const plan = { kind: 'hit', type: opt.type || 'fly', zone: opt.zone || 'out',
+        willCatch: opt.catch !== false, error: false, hitSign: opt.sign || 1, pt: PITCHES.fast,
+        dist: opt.dist || 96, ev: opt.ev || 128 };
+      if (opt.dive != null) plan.forceDive = !!opt.dive;
+      st.lastPlan = plan;
+      startHit(plan, batContactPt());
+      return { type: plan.type, field: plan.field, dive: !!plan.dive, stage: st.stage };
+    },
+    /* 다이빙 상태 그대로 정지 컷(검수·스크린샷) — 외야수가 실제로 그려진 크기까지 돌려준다 */
+    pose(kind) {
+      const k = kind || 'dive';
+      const key = k === 'dive' ? 'f1B' : k === 'catch' ? 'f2B' : 'f3B';
+      P[key].dive = k === 'dive' ? 1 : 0;
+      P[key].diveDir = k === 'dive' ? 1 : 1;
+      P[key].catch = 1;
+      st.paused = false;
+      render();
+      return { key, dive: P[key].dive, frame: chibiFldFrame(key, 0, 1, P[key].dive) };
+    },
+    clear() { FIELDER_SLOTS.forEach(k => { P[k].dive = 0; P[k].catch = 0; }); render(); return true; },
+    skip() { return adminSkipGame(); },
+    setAdmin(v) { return adminSet(v, false); }
   }
 });
 
