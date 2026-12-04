@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v30 고교야구</title>
+<title>꼬마베이스볼 · v31 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2535,7 +2535,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v30</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v31</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -4609,15 +4609,28 @@ const GEO = {
    1·3루수 = 베이스 안쪽 라인 · 2·유 = 2루 베이스 양옆 키스톤(외야 쪽 깊은 위치) · 외야 3인 = 잔디 깊은 곳 */
 const SLOTS = {
   bat: { x: .455, y: .912, h: .190 },
-  cat: { x: .515, y: .949, h: .150 },
+  cat: { x: .518, y: .949, h: .150 },
   pit: { x: .500, y: .666, h: .180 },
-  f1B: { x: .712, y: .578, h: .145 },
-  f2B: { x: .580, y: .482, h: .134 },
-  fSS: { x: .420, y: .482, h: .134 },
-  f3B: { x: .288, y: .578, h: .145 },
-  fLF: { x: .158, y: .318, h: .115 },
-  fCF: { x: .500, y: .258, h: .112 },
-  fRF: { x: .842, y: .318, h: .115 }
+  f1B: { x: .774, y: .522, h: .145 },
+  f2B: { x: .620, y: .492, h: .134 },
+  fSS: { x: .380, y: .492, h: .134 },
+  f3B: { x: .226, y: .522, h: .145 },
+  fLF: { x: .195, y: .388, h: .115 },
+  fCF: { x: .500, y: .362, h: .112 },
+  fRF: { x: .805, y: .388, h: .115 }
+};
+/* v31 — 주자-야수 분리표(캔버스 비율). 참고 영상(frame_05)처럼 주자는 베이스 안쪽 리드,
+   야수는 베이스 바깥·깊은 쪽으로 물러서서 **한 명도 겹치지 않는다**.
+   · 1루수 = 베이스 오른쪽(파울 쪽)·위 / 1루 주자 = 왼쪽(2루 방향) 리드
+   · 3루수 = 베이스 왼쪽·위 / 3루 주자 = 오른쪽(홈 방향) 리드
+   · 2루 주자 = 베이스 중앙·약간 앞 / 유격수 = 왼쪽 아래 · 2루수 = 오른쪽 아래 (넉넉히)
+   · 외야 3인 = 좌 .195 · 중 .500 · 우 .805, 펜스 앞 잔디 깊숙이 */
+const V31 = {
+  ofX: .195, ofY: -.004, ofCF: -.030,        /* 외야 좌/우 폭 · 깊이(잔디 띠 기준) */
+  f1B: { x: .060, y: -.050 }, f3B: { x: -.060, y: -.050 },
+  f2B: { x: .120, y: .062 }, fSS: { x: -.120, y: .062 },
+  hold1: { x: .066, y: -.058 },               /* 1루 견제 — 주자 리드(안쪽)와 반대인 바깥·위 */
+  run: [{ x: -.030, y: -.020 }, { x: .000, y: .010 }, { x: .030, y: .012 }]
 };
 /* v25 — 타석 좌우. 우타자는 홈 왼쪽, 좌타자는 홈 오른쪽 타석에 선다.
    스위치 히터는 상대 투수 손에 맞춰 반대 타석(v23 상성 로직과 같은 규칙). */
@@ -4655,7 +4668,7 @@ function batSide() { return batterHandEff() === '우' ? 1 : -1; }
    (방망이를 오른쪽 어깨 뒤로 들고 얼굴·눈이 투수 쪽을 본다). 그래서 우타석(홈 왼쪽)은 그대로(face +1),
    좌타석(홈 오른쪽)만 좌우반전(face −1)해 둘 다 투수를 처다 보며 홈을 향해 스윕한다. */
 function batFaceDir() { return batSide(); }
-function batSlotX() { return GEO.plate.x - batSide() * .058; }   /* 타석 안쪽(홈에서 5.8%) */
+function batSlotX() { return GEO.plate.x - batSide() * .064; }   /* v31 — 타석 안쪽(홈에서 6.4%) · 포수와 겹치지 않게 */
 const FIELDER_SLOTS = ['f1B', 'f2B', 'fSS', 'f3B', 'fLF', 'fCF', 'fRF'];
 const SLOT_POS = { cat: 'C', f1B: '1B', f2B: '2B', fSS: 'SS', f3B: '3B', fLF: 'LF', fCF: 'CF', fRF: 'RF' };
 
@@ -4751,13 +4764,13 @@ function venueGeom(key) {
       bat: { x: .455, y: P.y + .017, h: .190 },
       cat: { x: .512, y: P.y + .052, h: .150 },
       pit: { x: mp.x, y: mp.y, h: .180 },
-      f1B: { x: b1.x - .070 * BW, y: b1.y - .050 * DH, h: .146 },
-      f3B: { x: b3.x + .070 * BW, y: b3.y - .050 * DH, h: .146 },
-      f2B: { x: cx + .150 * BW, y: b2.y + .105 * DH, h: .138 },
-      fSS: { x: cx - .150 * BW, y: b2.y + .105 * DH, h: .138 },
-      fLF: { x: cx - A.grassX * BW, y: gy, h: .120 },
-      fCF: { x: cx, y: gy - .022, h: .118 },
-      fRF: { x: cx + A.grassX * BW, y: gy, h: .120 }
+      f1B: { x: b1.x + Math.min(V31.f1B.x, .94 - b1.x), y: b1.y + V31.f1B.y, h: .146 },
+      f3B: { x: b3.x - Math.min(-V31.f3B.x, b3.x - .06), y: b3.y + V31.f3B.y, h: .146 },
+      f2B: { x: cx + V31.f2B.x, y: b2.y + V31.f2B.y, h: .138 },
+      fSS: { x: cx + V31.fSS.x, y: b2.y + V31.fSS.y, h: .138 },
+      fLF: { x: V31.ofX, y: gy + V31.ofY, h: .120 },
+      fCF: { x: cx, y: gy + V31.ofCF, h: .118 },
+      fRF: { x: 1 - V31.ofX, y: gy + V31.ofY, h: .120 }
     }
   };
 }
@@ -6399,10 +6412,12 @@ const A = {
   shake: 0, flash: 0,
   runners: [],
   cat: { catch: 0 },
-  ball: { on: false, x: 0, y: 0, z: 0, sx: 0, sy: 0, trail: [], spin: 0, glow: 0, big: 0, groundY: null },
+  ball: { on: false, x: 0, y: 0, z: 0, sx: 0, sy: 0, trail: [], spin: 0, glow: 0, big: 0, groundY: null, sc: 1 },
   fielders: {},
   captionHold: 0
 };
+/* v31 — 공 궤적 실측(검수·시안용). 투구 도착 오차·크기 변화·타구 종류별 탄높이/바운드/포구 높이를 남긴다. */
+const BALLTRACE = { pitch: null, hit: null, hits: {} };
 
 const TCC = {};
 function tcol(key) {
@@ -7549,6 +7564,21 @@ function catMittPt() {
   const p = tokenPos('cat');
   return { x: p.x - p.r * .70, y: p.y - p.r * .34 };
 }
+/* v31 — 투구의 도착점 = **포구 프레임(fc_2)의 미트 중앙** + 스트라이크존 위치 보정(±4px).
+   투수 공이 글러브 속으로 들어가고, 포구 링도 같은 자리에 그려진다. */
+function catCatchPt() {
+  const feetY = SLOTS.cat.y * H;
+  const zx = (st.zone && isFinite(st.zone.zx)) ? clamp(st.zone.zx, -1.6, 1.6) : 0;
+  const zy = (st.zone && isFinite(st.zone.zy)) ? clamp(st.zone.zy, -1.6, 1.6) : 0;
+  if (CHIBI.ready.fc_2) {
+    const hgt = chibiFieldH(feetY) * .94;
+    const m = CAT_MITT.fc_2;
+    return { x: SLOTS.cat.x * W + hgt * m[0] + zx * hgt * .085,
+             y: feetY + hgt * m[1] + zy * hgt * .075 };
+  }
+  const p = tokenPos('cat');
+  return { x: p.x - p.r * .62, y: p.y - p.r * .40 };
+}
 function drawCatcher() {
   const key = fieldingKey();
   const p = tokenPos('cat');
@@ -7636,14 +7666,13 @@ function drawRunnerToken(key, name, x, feet, o) {
   }
   return ok;
 }
-/* v25 — 베이스 주자 자리: 베이스에서 다음 베이스 쪽으로 리드를 잡은 위치 */
+/* v31 — 베이스 주자 자리: 베이스 안쪽으로 리드를 잡은 자리(참고 영상 frame_05).
+   1루 = 왼쪽(2루 방향) · 2루 = 베이스 중앙/약간 앞 · 3루 = 오른쪽(홈 방향).
+   야수는 V31 표대로 베이스 바깥·깊은 쪽에 서므로 주자와 겹치지 않는다. */
 function runnerLeadPt(i) {
-  const b = basePoint(i + 1), nb = basePoint(i + 2);
-  let dx = nb.x - b.x, dy = nb.y - b.y;
-  const L = Math.hypot(dx, dy) || 1;
-  dx /= L; dy /= L;
-  const lead = Math.max(13, W * .040);
-  return { x: b.x + dx * lead, y: b.y + dy * lead * .52 + 1, base: b, face: dx < 0 ? -1 : 1 };
+  const b = basePoint(i + 1);
+  const o = V31.run[i] || V31.run[0];
+  return { x: b.x + o.x * W, y: b.y + o.y * H, base: b, face: o.x < 0 ? -1 : 1 };
 }
 function drawRunnersTokens() {
   const key = VIEW.on ? (VIEW.team || battingKey()) : battingKey();
@@ -7676,7 +7705,8 @@ function drawRunnersTokens() {
     /* v28 — 리드 위치 주자: 머리 위 주력 태그 · 발밑 이름표 */
     const hgt = chibiFieldH(q.y + 1);
     drawRunnerTag(q.x, q.y + 1 - hgt - 3, base.spd);
-    drawNamePlate(q.x, q.y + 6, base.name || base, key);
+    /* v31 — 2루 주자 이름표는 마운드(투수)와 겹치지 않게 오른쪽으로 비켜 둔다 */
+    drawNamePlate(q.x + (i === 1 ? 30 : 0), q.y + 6, base.name || base, key);
   });
   A.runners.forEach(r => {
     if (r.t < 0) return;
@@ -7713,13 +7743,15 @@ function drawBall() {
   if (flying) {
     const hgt = Math.max(0, b.groundY - b.y);
     const zf = clamp(1 - hgt / 150, .18, 1);
+    const sc = b.sc == null ? 1 : b.sc;
     ctx.save();
     ctx.globalAlpha = .26 * zf;
     ctx.fillStyle = '#1b1008';
-    ctx.beginPath(); ctx.ellipse(b.x + 3, b.groundY + 3, 9 * zf + 3, 4 * zf + 1.5, 0, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(b.x + 3, b.groundY + 3, (9 * zf + 3) * sc, (4 * zf + 1.5) * sc, 0, 0, 6.283); ctx.fill();
     ctx.restore();
   }
-  const r = b.big ? 6.2 : 4.0;
+  /* v31 — 원근: 가까이(홈) 올수록 커지고, 멀리(외야) 날아갈수록 작아진다 */
+  const r = (b.big ? 6.2 : 4.0) * (b.sc == null ? 1 : b.sc);
   const halo = ctx.createRadialGradient(b.x, b.y, r * .6, b.x, b.y, r * 4.2);
   halo.addColorStop(0, 'rgba(255,246,214,.55)');
   halo.addColorStop(.45, 'rgba(255,240,190,.18)');
@@ -8088,8 +8120,10 @@ function throwPitch(key) {
   setZoneRes('—', '');
 
   const handPt = pitReleasePt();
-  const glovePt = catMittPt();
-  A.ball.on = false; A.ball.trail.length = 0; A.ball.groundY = null;
+  /* v31 — 포구 순간의 미트 중심(fc_2)으로 꽂힌다. v30까지는 fc_0 미트로 계산해
+     포수가 글러브를 올린 뒤(fc_1) 공이 그 아래로 지나가는 것처럼 보였다. */
+  const glovePt = catCatchPt();
+  A.ball.on = false; A.ball.trail.length = 0; A.ball.groundY = null; A.ball.sc = 1;
   A.bat.a = A.bat.b = 'idle'; A.bat.k = 0; A.bat.rot = 0;
   A.swing = -1; A.ring = null; A.particles.length = 0;
 
@@ -8118,7 +8152,7 @@ function throwPitch(key) {
       A.pit.x = lerp(0, 7 * pitFace(), p);   /* v27 — 정면 투구: 던지는 팔 쪽으로 살짝 실린다 */
       A.pit.y = lerp(-3, 1, p);
       if (p > .28 && !A.ball.on) {
-        A.ball.on = true; A.ball.big = 0;
+        A.ball.on = true; A.ball.big = 0; A.ball.sc = .60; A.ball.groundY = SLOTS.pit.y * H + 4;
         A.ball.x = handPt.x; A.ball.y = handPt.y;
         A.ball.trail.length = 0;
         burst(handPt.x, handPt.y, 5, 'rgba(255,240,210,.85)', 45, .3);
@@ -8127,12 +8161,27 @@ function throwPitch(key) {
   });
   steps.push({
     name: 'pitch', dur: pt.dur,
-    onStart() { A.pit.a = 'release'; A.pit.b = 'release'; A.pit.k = 0; A.pit.rot = .10; A.pit.x = 9; A.bat.swingStarted = false; },
+    onStart() {
+      A.pit.a = 'release'; A.pit.b = 'release'; A.pit.k = 0; A.pit.rot = .10; A.pit.x = 9; A.bat.swingStarted = false;
+      BALLTRACE.pitch = { key: pt.key, label: pt.label, sc0: A.ball.sc, scEnd: 0, endGap: null, shadow: 0, curved: 0, catchPt: glovePt };
+    },
     onUpdate(p, dt) {
       const e = easeOut(p);
-      A.ball.x = lerp(handPt.x, glovePt.x, e) + Math.sin(p * Math.PI * 1.6) * pt.bx * .35 + pt.bx * p * p;
-      A.ball.y = lerp(handPt.y, glovePt.y, e) + pt.drop * p * p * .55;
+      /* v31 — 구종별 궤적: 좌우 변화(pt.bx)와 낙차(pt.drop)가 **도착 순간 0**이 되어 미트 중심에 정확히 꽂힌다.
+         원근으로 가까울수록 공이 커지고, 발밑 지면 그림자도 마운드→홈으로 따라 내려온다. */
+      const bend = Math.sin(p * Math.PI) * (1 - p * .35);
+      A.ball.x = lerp(handPt.x, glovePt.x, e) + pt.bx * bend;
+      A.ball.y = lerp(handPt.y, glovePt.y, e) + pt.drop * Math.sin(p * Math.PI) * .55;
+      A.ball.groundY = lerp(SLOTS.pit.y * H + 4, SLOTS.cat.y * H + 3, e) + 14 * Math.sin(p * Math.PI);
+      A.ball.sc = .60 + .46 * e;
       A.ball.spin += dt * 14;
+      if (BALLTRACE.pitch) {
+        const cp = catCatchPt();
+        BALLTRACE.pitch.scEnd = A.ball.sc;
+        BALLTRACE.pitch.shadow = A.ball.groundY == null ? 0 : 1;
+        BALLTRACE.pitch.curved = Math.max(BALLTRACE.pitch.curved, Math.abs(A.ball.x - lerp(handPt.x, glovePt.x, e)));
+        if (p > .92) BALLTRACE.pitch.endGap = Math.hypot(A.ball.x - cp.x, A.ball.y - cp.y);
+      }
       A.ball.trail.push({ x: A.ball.x, y: A.ball.y, a: .85 });
       if (A.ball.trail.length > 12) A.ball.trail.shift();
       if (st.zone) st.zone.prog = p;
@@ -8252,14 +8301,22 @@ function startHit(plan, contactPt) {
   const chaseKey = (plan.type === 'homer' || plan.buntSingle) ? null : nearestFielder(target);
   const fielderKey = plan.willCatch ? chaseKey : null;
   if (chaseKey) A.fielders[chaseKey] = { tx: target.x, ty: target.y };
+  /* v31 — 잡히는 타구는 땅이 아니라 **야수 글러브 높이**로 빨려 들어가고, 떨어지는 타구는
+     바운드(땅볼 2~3회 · 뜬공 1회) 후에 멈춘다. 공은 멀어질수록 작아진다. */
+  const fh = fielderKey ? chibiFieldH(SLOTS[fielderKey].y * H) : 0;
+  const catchPt = fielderKey ? { x: target.x, y: SLOTS[fielderKey].y * H - fh * .52 } : null;
+  const hops = plan.bunt || plan.buntSingle ? 2 : plan.type === 'ground' ? (plan.willCatch ? 2 : 3)
+             : plan.type === 'liner' ? (plan.willCatch ? 1 : 2) : plan.type === 'fly' ? 1 : 0;
 
   const runs = computeRuns(plan);
   const steps = [];
   steps.push({
     name: 'contact', dur: .17,
     onStart() {
-      A.ball.on = true; A.ball.big = 1; A.ball.x = start.x; A.ball.y = start.y;
+      A.ball.on = true; A.ball.big = 1; A.ball.sc = 1.05; A.ball.x = start.x; A.ball.y = start.y;
       A.ball.trail.length = 0; A.ball.groundY = null;
+      BALLTRACE.hit = { type: plan.type, catch: !!(plan.willCatch && fielderKey), hops, liftMax: 0, bounces: 0, prevLift: 0, endGap: null,
+        catchPt: catchPt ? { x: Math.round(catchPt.x), y: Math.round(catchPt.y) } : null, sc0: 1.05, scEnd: 0 };
       const bm = runs.moves.find(m => m.from === 0);
       if (bm) spawnRunner(battingKey(), 0, bm.to, 0, bm.name);
     }
@@ -8270,10 +8327,23 @@ function startHit(plan, contactPt) {
       const e = easeOut(p);
       A.ball.x = lerp(start.x, target.x, e);
       const gy = lerp(start.y + 18, target.y, e);
-      A.ball.y = gy - Math.sin(p * Math.PI) * apex;
-      A.ball.z = Math.sin(p * Math.PI) * apex;
+      const ty = catchPt ? lerp(gy, catchPt.y, e * e) : gy;
+      const lift = hops ? Math.abs(Math.sin((p * hops % 1) * Math.PI)) * apex * Math.pow(.42, Math.floor(p * hops))
+                        : Math.sin(p * Math.PI) * apex;
+      A.ball.y = ty - lift;
+      A.ball.z = lift;
       A.ball.groundY = gy;
+      A.ball.sc = 1.05 - .34 * e;
       A.ball.spin += .22;
+      if (BALLTRACE.hit) {
+        const bt = BALLTRACE.hit;
+        bt.liftMax = Math.max(bt.liftMax, lift);
+        if (bt.prevLift < 1.5 && lift >= 1.5) bt.bounces++;
+        bt.prevLift = lift;
+        bt.scEnd = A.ball.sc;
+        if (p > .98) bt.endGap = catchPt ? Math.round(Math.hypot(A.ball.x - catchPt.x, A.ball.y - catchPt.y) * 10) / 10
+                                         : Math.round(Math.hypot(A.ball.x - target.x, A.ball.y - target.y) * 10) / 10;
+      }
       A.ball.trail.push({ x: A.ball.x, y: A.ball.y, a: .7 });
       if (A.ball.trail.length > 10) A.ball.trail.shift();
       camFocus(A.ball.x, A.ball.y + (A.ball.groundY - A.ball.y) * .35, plan.type === 'homer' ? 1.10 : 1.13, .60);
@@ -8282,7 +8352,18 @@ function startHit(plan, contactPt) {
         st.stageT = 99;
       }
     },
-    onEnd() { arrival(plan, target, fielderKey, runs, chaseKey); }
+    onEnd() {
+      const bt = BALLTRACE.hit;
+      if (bt) {
+        const k = bt.type + (bt.catch ? '_catch' : '');
+        const cur = BALLTRACE.hits[k] || { n: 0, liftMax: 0, bounces: 0, endGap: 0, sc0: 1.05, scEnd: 0, catchPt: null };
+        cur.n++; cur.liftMax = Math.max(cur.liftMax, Math.round(bt.liftMax)); cur.bounces = Math.max(cur.bounces, bt.bounces);
+        cur.endGap = Math.max(cur.endGap, bt.endGap || 0); cur.scEnd = Math.round(bt.scEnd * 100) / 100;
+        cur.catchPt = bt.catchPt;
+        BALLTRACE.hits[k] = cur;
+      }
+      arrival(plan, target, fielderKey, runs, chaseKey);
+    }
   });
   runSeq(steps);
 }
@@ -8316,8 +8397,9 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
   if (out) {
     A.ball.on = false;
     if (P[fielderKey]) P[fielderKey].catch = 1;
-    burst(target.x, target.y, 8, 'rgba(255,250,220,.9)', 60, .35);
-    impactRing(target.x, target.y, .8);
+    const cp = fielderKey ? { x: target.x, y: SLOTS[fielderKey].y * H - chibiFieldH(SLOTS[fielderKey].y * H) * .52 } : target;
+    burst(cp.x, cp.y, 8, 'rgba(255,250,220,.9)', 60, .35);
+    impactRing(cp.x, cp.y, .8);
     say(plan.doublePlay ? '병살타! 두 명이 한 번에 물러납니다.'
       : plan.sacFly ? '희생플라이! 3루 주자가 홈을 빨습니다.'
       : plan.bunt ? '번트 아웃! 주자는 진루합니다.'
@@ -8386,25 +8468,30 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
     const fp = { x: SLOTS[fielderKey].x * W + P[fielderKey].ox, y: SLOTS[fielderKey].y * H + P[fielderKey].oy };
     const tb = basePoint(plan.type === 'ground' && !plan.doublePlay ? 1 : 2);
     const th = { x: fp.x, y: fp.y - chibiFieldH(fp.y) * .52 };
+    /* v31 — 송구는 베이스 바닥이 아니라 **받는 야수의 가슴 높이**로 날아가고, 공은 거리에 따라 작아진다 */
+    const rcKey = plan.type === 'ground' && !plan.doublePlay ? 'f1B' : (Math.abs(tb.x - SLOTS.fSS.x * W) < Math.abs(tb.x - SLOTS.f2B.x * W) ? 'fSS' : 'f2B');
+    const rcH = chibiFieldH(SLOTS[rcKey].y * H);
+    const te = { x: tb.x, y: SLOTS[rcKey].y * H - rcH * .56 };
     const fk2 = fielderKey;
     throwStep = {
       name: 'throw', dur: .52,
       onStart() {
         P[fk2].thr = st.clock;
-        A.ball.on = true; A.ball.big = 0;
+        A.ball.on = true; A.ball.big = 0; A.ball.sc = 1.02;
         A.ball.x = th.x; A.ball.y = th.y; A.ball.trail.length = 0; A.ball.groundY = null;
       },
       onUpdate(p2) {
         const e = p2 * p2;
-        A.ball.x = lerp(th.x, tb.x, e);
-        A.ball.y = lerp(th.y, tb.y - 6, e) - Math.sin(p2 * Math.PI) * 12;
+        A.ball.x = lerp(th.x, te.x, e);
+        A.ball.y = lerp(th.y, te.y, e) - Math.sin(p2 * Math.PI) * 12;
+        A.ball.sc = 1.02 - .24 * e;
         A.ball.trail.push({ x: A.ball.x, y: A.ball.y, a: .6 });
         if (A.ball.trail.length > 8) A.ball.trail.shift();
       },
       onEnd() {
         A.ball.on = false;
         P[fk2].catch = .8;
-        burst(tb.x, tb.y - 4, 5, 'rgba(255,250,220,.85)', 40, .3);
+        burst(te.x, te.y, 5, 'rgba(255,250,220,.85)', 40, .3);
       }
     };
   }
@@ -8605,7 +8692,7 @@ function doSteal(key, quiet) {
       if (p > .62) { A.ball.on = false; return; }
       const m = catMittPt(), tb = basePoint(to);
       const e = p / .62;
-      A.ball.on = true; A.ball.big = 0; A.ball.groundY = null;
+      A.ball.on = true; A.ball.big = 0; A.ball.sc = 1; A.ball.groundY = null;
       if (p < .08) { A.ball.trail.length = 0; A.ball.x = m.x; A.ball.y = m.y; }
       A.ball.x = lerp(m.x, tb.x, e * e);
       A.ball.y = lerp(m.y, tb.y - 8, e * e) - Math.sin(e * Math.PI) * 10;
@@ -8658,8 +8745,8 @@ function applyShift() {
   if (on1) {
     /* 1루 주자 견제 — 1루수는 베이스 옆에 붙고, 2루·유격수는 병살 위치로 깊게 */
     {
-      /* v28 — 구장 좌표 기준: 1루 베이스 바깥(파울 쪽)으로 비켜 서서 주자를 견제한다 */
-      const holdX = GEO.b1.x + .030, holdY = GEO.b1.y + .012;
+      /* v31 — 1루 주자는 왼쪽(2루 방향) 리드, 1루수는 오른쪽·위(바깥)에서 견제한다 */
+      const holdX = GEO.b1.x + Math.min(V31.hold1.x, .955 - GEO.b1.x), holdY = GEO.b1.y + V31.hold1.y;
       sx.f1B += (holdX - SLOTS.f1B.x) * W;
       sy.f1B += (holdY - SLOTS.f1B.y) * H;
     }
@@ -10066,7 +10153,7 @@ function migrateClub(c) {
     if (!Array.isArray(c.grads)) c.grads = [];
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
-  c.v = 30;
+  c.v = 31;
   /* v28 — 화폐 개편: 프로야구 '억' → 고교야구부 운영비(만 원). 기존 세이브는 1회 환산 */
   if (!c.cur2) {
     c.funds = clamp(Math.round((typeof c.funds === 'number' ? c.funds : 50) * 30), 400, 3000);
@@ -13159,7 +13246,7 @@ function ensureV18(c) {
   }
   if (c.bat) c.bat.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
   if (c.pit) c.pit.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
-  c.v = 30;
+  c.v = 31;
   return c;
 }
 function groupMembers() {
@@ -13273,7 +13360,7 @@ const CHIBI_CHEER = ['cheer_0', 'cheer_1', 'cheer_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 30;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다) */
+const ASSET_V = 31;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -13662,6 +13749,68 @@ function chibiRefH(fr) {
 function chibiFieldH(gy, mul) {
   const t = clamp((gy / H - .26) / .64, 0, 1);
   return clamp(H * (.072 + .046 * t), 24, 60) * (mul == null ? 1 : mul);
+}
+/* v31 — 스프라이트의 눈 픽셀 검사. 얼굴(살색) 안쪽에 완전히 들어온 검은 덩어리 2개를 눈으로 보고,
+   각 눈의 위/아래 3분할에서 흰자(밝은 픽셀)가 어디에 있는지 센다.
+   흰자가 아래쪽에 깔려 있으면 "눈동자가 위(투수)를 본다"로 판정한다(검수·시안 공용). */
+function chibiGazeInfo(k) {
+  const im = CHIBI.img[k];
+  if (!im || !im.naturalWidth) return null;
+  const w = im.naturalWidth, h = im.naturalHeight;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, w, h).data;
+  const at = (x, y) => { const i = (y * w + x) * 4; return [d[i], d[i + 1], d[i + 2], d[i + 3]]; };
+  const isSkin = p => p[3] > 60 && p[0] > 185 && p[1] > 140 && p[2] > 105 && p[0] - p[2] > 45;
+  const isDark = p => p[3] > 60 && p[0] < 80 && p[1] < 80 && p[2] < 95;
+  const isWhite = p => p[3] > 60 && p[0] > 200 && p[1] > 190 && p[2] > 175;
+  let sx0 = w, sy0 = h, sx1 = 0, sy1 = 0, nSkin = 0, top = h, bot = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = at(x, y);
+    if (p[3] > 60) { top = Math.min(top, y); bot = Math.max(bot, y); }
+    if (isSkin(p)) { nSkin++; sx0 = Math.min(sx0, x); sx1 = Math.max(sx1, x); sy0 = Math.min(sy0, y); sy1 = Math.max(sy1, y); }
+  }
+  if (!nSkin) return null;
+  const headBot = top + (bot - top) * .45;      /* 눈은 머리(위 45%) 안에 있다 */
+  const seen = new Uint8Array(w * h), cand = [];
+  for (let y = sy0 + 1; y < sy1; y++) for (let x = sx0 + 1; x < sx1; x++) {
+    if (seen[y * w + x] || !isDark(at(x, y))) continue;
+    const stack = [[x, y]], bb = { x0: x, y0: y, x1: x, y1: y, n: 0 };
+    while (stack.length) {
+      const [px2, py2] = stack.pop();
+      if (px2 < 0 || py2 < 0 || px2 >= w || py2 >= h) continue;
+      const id = py2 * w + px2;
+      if (seen[id] || !isDark(at(px2, py2))) continue;
+      seen[id] = 1; bb.n++;
+      bb.x0 = Math.min(bb.x0, px2); bb.y0 = Math.min(bb.y0, py2);
+      bb.x1 = Math.max(bb.x1, px2); bb.y1 = Math.max(bb.y1, py2);
+      stack.push([px2 + 1, py2], [px2 - 1, py2], [px2, py2 + 1], [px2, py2 - 1]);
+    }
+    const bw = bb.x1 - bb.x0 + 1, bh = bb.y1 - bb.y0 + 1;
+    if (bb.n >= 12 && bb.x0 > sx0 && bb.x1 < sx1 && bb.y0 > sy0 && bb.y1 < sy1
+        && bw >= 3 && bw <= 12 && bh >= 6 && bh <= 14 && bb.y1 <= headBot) cand.push(bb);
+  }
+  cand.sort((a2, b2) => b2.n - a2.n);
+  let eyes = cand.slice(0, 2);
+  if (eyes.length === 2) {
+    const ov = Math.min(eyes[0].y1, eyes[1].y1) - Math.max(eyes[0].y0, eyes[1].y0);
+    if (ov < Math.min(eyes[0].y1 - eyes[0].y0, eyes[1].y1 - eyes[1].y0) * .3) eyes = [];   /* 세로로 나란하지 않으면 눈이 아니다 */
+  }
+  eyes.sort((a2, b2) => a2.x0 - b2.x0);
+  const rows = eyes.map(bb => {
+    const hh = bb.y1 - bb.y0 + 1, third = Math.max(1, Math.round(hh / 3));
+    let wTop = 0, wBot = 0, topDark = 0, botDark = 0;
+    for (let y = bb.y0; y <= bb.y1; y++) for (let x = bb.x0; x <= bb.x1; x++) {
+      const p = at(x, y);
+      if (isWhite(p)) { if (y < bb.y0 + third) wTop++; if (y > bb.y1 - third) wBot++; }
+      if (isDark(p)) { if (y === bb.y0) topDark++; if (y === bb.y1) botDark++; }
+    }
+    return { x0: bb.x0, y0: bb.y0, x1: bb.x1, y1: bb.y1, w: bb.x1 - bb.x0 + 1, h: hh,
+      whiteTop: wTop, whiteBottom: wBot, topDark, botDark };
+  });
+  return { key: k, faceBox: [sx0, sy0, sx1, sy1], eyes: rows,
+    lookUp: rows.length >= 2 && rows.every(e => e.whiteBottom > e.whiteTop) };
 }
 /* 스프라이트 한 장 — 발밑 기준. 그림자·팀 컬러 링은 반전 밖에서 그린다. */
 function drawFieldChibi(fr, key, x, y, o) {
@@ -15345,6 +15494,72 @@ Object.assign(__G, {
       return v;
     },
     openOffice() { showHub('office'); return this.scout; }
+  },
+
+  /* ══ v31 — 주자-야수 분리 · 외야 확장 · 타자 시선 ══ */
+  v31: {
+    /* 그려지는 자리(캔버스 CSS px) — 주자·야수·투수·타자·포수 */
+    get field() {
+      const pts = t => ({ x: Math.round(t.x * 10) / 10, y: Math.round(t.y * 10) / 10 });
+      const out = { W, H, runners: [], fielders: [], geom: { plate: GEO.plate, b1: GEO.b1, b2: GEO.b2, b3: GEO.b3 } };
+      for (let i = 0; i < 3; i++) {
+        const q = runnerLeadPt(i);
+        out.runners.push({ base: i + 1, x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10, face: q.face });
+      }
+      FIELDER_SLOTS.forEach(k => {
+        const s = SLOTS[k], p = P[k];
+        out.fielders.push({ k, x: Math.round((s.x * W + (p ? p.ox : 0)) * 10) / 10, y: Math.round((s.y * H + (p ? p.oy : 0)) * 10) / 10 });
+      });
+      out.bat = { x: Math.round(batSlotX() * W * 10) / 10, y: Math.round(SLOTS.bat.y * H * 10) / 10, face: batFaceDir() };
+      out.cat = { x: Math.round(SLOTS.cat.x * W * 10) / 10, y: Math.round(SLOTS.cat.y * H * 10) / 10 };
+      out.pit = { x: Math.round(SLOTS.pit.x * W * 10) / 10, y: Math.round(SLOTS.pit.y * H * 10) / 10 };
+      /* 주자 ↔ 야수 최소 거리(몸 폭 반영) — 겹칩 판정 */
+      const halfW = k => { const b = CHIBI.box[k]; return b ? b.w * (chibiFieldH(.5 * H) / (chibiRefH(k) || b.h)) * .5 : 14; };
+      let best = null;
+      out.runners.forEach(r => out.fielders.forEach(f => {
+        const d = Math.hypot(r.x - f.x, r.y - f.y);
+        const need = halfW('rr_0') + halfW('ff_0') - 2;
+        if (!best || d < best.d) best = { d: Math.round(d * 10) / 10, need: Math.round(need * 10) / 10, base: r.base, k: f.k, gap: Math.round((d - need) * 10) / 10 };
+      }));
+      out.separation = best;
+      out.outfield = FIELDER_SLOTS.filter(k => /L|CF|RF/.test(k)).map(k => ({ k, x: Math.round(SLOTS[k].x * 1000) / 1000, y: Math.round(SLOTS[k].y * 1000) / 1000 }));
+      out.ofWidth = Math.round((SLOTS.fRF.x - SLOTS.fLF.x) * 1000) / 1000;
+      out.ofDepthCF = Math.round((GEO.b2.y - SLOTS.fCF.y) * 1000) / 1000;
+      out.ofDepthLF = Math.round((GEO.b2.y - SLOTS.fLF.y) * 1000) / 1000;
+      out.batCat = Math.round(Math.hypot(batSlotX() * W - SLOTS.cat.x * W, (SLOTS.bat.y - SLOTS.cat.y) * H) * 10) / 10;
+      /* 시선 — bat_0 눈 픽셀(흰자/검은자) 분포 */
+      out.gaze = chibiGazeInfo('bat_0');
+      return out;
+    },
+    /* 만루 세팅 + 한 프레임 렌더(검수·시안 공용) */
+    loaded(nm) {
+      const S = st;
+      S.stage = 'idle'; A.swing = -1; A.runners.length = 0;
+      S.bases = (nm || [{ name: '김민재', spd: 77 }, { name: '박준우', spd: 85 }, { name: '이정현', spd: 92 }]).map(x => x);
+      render();
+      return this.field;
+    },
+    clearBases() { st.bases = [null, null, null]; A.runners.length = 0; render(); return this.field; },
+    /* ── 공 궤적(투구 · 타구) ── */
+    pitch(key) {
+      if (st.stage !== 'idle') return null;
+      const cp = catCatchPt();
+      BALLTRACE.pitch = null;
+      throwPitch(key || 'fast');
+      const m = catMittPt();
+      return { catchPt: { x: Math.round(cp.x * 10) / 10, y: Math.round(cp.y * 10) / 10 },
+        mitt: { x: Math.round(m.x * 10) / 10, y: Math.round(m.y * 10) / 10 },
+        stage: st.stage, zone: st.zone ? { zx: Math.round(st.zone.zx * 100) / 100, zy: Math.round(st.zone.zy * 100) / 100 } : null };
+    },
+    get ball() {
+      return { on: A.ball.on, x: Math.round(A.ball.x * 10) / 10, y: Math.round(A.ball.y * 10) / 10,
+        sc: Math.round((A.ball.sc == null ? 1 : A.ball.sc) * 1000) / 1000,
+        groundY: A.ball.groundY == null ? null : Math.round(A.ball.groundY), stage: st.stage };
+    },
+    get trace() { return { pitch: BALLTRACE.pitch, hit: BALLTRACE.hit, hits: BALLTRACE.hits,
+      catchPt: { x: Math.round(catCatchPt().x * 10) / 10, y: Math.round(catCatchPt().y * 10) / 10 },
+      mitt: { x: Math.round(catMittPt().x * 10) / 10, y: Math.round(catMittPt().y * 10) / 10 } }; },
+    clearTrace() { BALLTRACE.pitch = null; BALLTRACE.hit = null; BALLTRACE.hits = {}; return true; }
   }
 });
 
