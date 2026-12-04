@@ -1,5 +1,5 @@
 """v33 검수 — ① 투수 크기 정합(fp_ 기준높이 133 · PIT_MUL 1.26) ② 타자-포수 완전 분리(겹침 0px · 타석 .095 · 포수 .074) ·
-③ ff_1(누운 다이빙) 사용 중지 ④ 구종별 공 궤적·잔상(직구 일직선 / 슬라이더 후반 횡꺾임 / 커브 포물선 / 체인지·포크 낙차) ·
+③ 다이빙 포즈 ff_1 재제작(ff_0/2/3과 같은 화풍·팔레트 · 팀 컬러 스왑) ④ 구종별 공 궤적·잔상(직구 일직선 / 슬라이더 후반 횡꺾임 / 커브 포물선 / 체인지·포크 낙차) ·
 ⑤ 훈련 상승치 랜덤 범위 + 코치 가중치 ⑥ 라커룸 학년 표시 ⑦ 고교야구부 시설 6종 개편 ⑧ 홈 진행 현황 4열 컴팩트 타일.
 (v32 이하 검수는 그대로 이어진다.)
 (v31 이하 검수는 그대로 아래에 이어진다.)
@@ -1188,10 +1188,12 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     catY = (batcat33["cat"]["y"] - batcat33["canvas"]["plate"]["y"])
     C.ck("v33 · 포수는 홈플레이트 바로 뒤·아래(.065~.085)로 내려왔다", .060 <= catY <= .090, round(catY, 3))
     fl33 = await page.evaluate("() => __G.v33.fldFrames")
-    C.ck("v33 · ff_1(누운 다이빙) 사용 0 — 포구는 ff_3 · 주루는 ff_2/ff_3 · 다이빙 요청도 ff_3",
-         "ff_1" not in fl33["catch"] and "ff_1" not in fl33["run"] and fl33["dive"] == "ff_3"
-         and "ff_3" in fl33["catch"],
-         json.dumps(fl33, ensure_ascii=False))
+    dive33 = await page.evaluate("() => __G.v33.diveShot()")
+    C.ck("v33 · 다이빙 포즈 ff_1 — 다시 그린 원화로 경기장에 그려진다(포구 순간 ff_1 · 주루 ff_2/ff_3)",
+         fl33["dive"] == "ff_1" and "ff_1" in fl33["catch"] and fl33["run"] == ["ff_2", "ff_2"]
+         and dive33["fr"] == "ff_1" and dive33["box"]["w"] == 140 and dive33["box"]["h"] == 71
+         and 24 <= dive33["h"] <= 66,
+         json.dumps({"fld": fl33, "dive": dive33}, ensure_ascii=False))
     tr33 = await page.evaluate("() => __G.v33.traj")
     C.ck("v33 · 직구 = 마운드→미트 일직선(횡변화 0 · 잔상 6~8점 흰색)",
          tr33["fast"]["maxX"] == 0 and 6 <= tr33["fast"]["vis"]["n"] <= 8 and tr33["fast"]["vis"]["c"] == "255,255,255",
@@ -1281,8 +1283,8 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("v24 · 포수 4프레임 fc_0 사인 → fc_1 조준 → fc_2 포구 → fc_3 2루송구",
          catf == ["fc_0", "fc_1", "fc_2", "fc_3"], json.dumps(catf))
     fldf = await page.evaluate("() => [__G.v24.fldFrame('idle'), __G.v24.fldFrame('dive'), __G.v24.fldFrame('run'), __G.v24.fldFrame('throw')]")
-    C.ck("v24 · 야수 동작 ff_0 대기 → ff_3 포구(v33: ff_1 다이빙 폐기) → ff_2/3 달리기 → ff_4 송구",
-         fldf[0] == "ff_0" and fldf[1] == "ff_3" and fldf[2] in ("ff_2", "ff_3") and fldf[3] == "ff_4",
+    C.ck("v24 · 야수 동작 ff_0 대기 → ff_1 다이빙 포구(v33 재제작) → ff_2/3 달리기 → ff_4 송구",
+         fldf[0] == "ff_0" and fldf[1] == "ff_1" and fldf[2] in ("ff_2", "ff_3") and fldf[3] == "ff_4",
          json.dumps(fldf))
     f24 = await page.evaluate("() => __G.v24.field")
     seen24 = f24["seen"]
@@ -2140,6 +2142,12 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("v33 · 라커룸 다이아몬드 9장에 등급·OVR·학년(예: D 55 · 2학년)",
          len(d33["cards"]) == 9 and all(re.search(r"\d학년", c["ov"]) for c in d33["cards"]),
          json.dumps([c["ov"] for c in d33["cards"]], ensure_ascii=False))
+    mound33 = await page.evaluate("""() => { const m = document.querySelector('.diaMound');
+      return m ? { txt: m.innerText.replace(/\\s+/g, ' ').trim(), w: Math.round(m.getBoundingClientRect().width),
+        h: Math.round(m.getBoundingClientRect().height) } : null; }""")
+    C.ck("v33 · 투수(마운드) 카드에도 학년 — 선발 · 이름 · OVR · N학년",
+         bool(mound33) and "선발" in mound33["txt"] and re.search(r"\d학년", mound33["txt"]),
+         json.dumps(mound33, ensure_ascii=False))
     C.ck("v33 · 벤치 5명 카드에 포지션·OVR·학년(잘림 0)",
          len(d33["bench"]) == 5 and all(re.search(r"\d학년", b["txt"]) for b in d33["bench"])
          and all(not b["over"] for b in d33["bench"]),
