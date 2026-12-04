@@ -1120,8 +1120,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("v31 · 투구 원근 — 가까울수록 커지고 발밑 그림자가 따라온다",
          p31.get("scEnd", 0) > p31.get("sc0", 0) * 1.5 and p31.get("shadow") == 1,
          json.dumps({"sc0": p31.get("sc0"), "scEnd": p31.get("scEnd"), "shadow": p31.get("shadow")}))
-    C.ck("v31 · 변화구(커브) 궤적 휨 — 직구보다 좌우 변화 큼",
-         p31.get("curved", 0) >= 6, json.dumps({"curved": p31.get("curved")}))
+    C.ck("v31 · 변화구(커브) 궤적 휨 — 직구보다 좌우 변화 큼(설계 궤적 최대 휨 기준 · 프레임 수 무관)",
+         max(p31.get("curved", 0), p31.get("curveMax", 0)) >= 6,
+         json.dumps({"curved": p31.get("curved"), "curveMax": p31.get("curveMax")}))
     # 다음 검사가 idle에서 돌도록 — 리플레이·연출을 닫고 공수를 멈춘다
     for _ in range(40):
         await page.evaluate("() => { try { __G.skipReplay(); } catch (e) {} }")

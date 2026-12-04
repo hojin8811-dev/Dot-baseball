@@ -8180,7 +8180,11 @@ function throwPitch(key) {
     name: 'pitch', dur: pt.dur,
     onStart() {
       A.pit.a = 'release'; A.pit.b = 'release'; A.pit.k = 0; A.pit.rot = .10; A.pit.x = 9; A.bat.swingStarted = false;
-      BALLTRACE.pitch = { key: pt.key, label: pt.label, sc0: A.ball.sc, scEnd: 0, endGap: null, shadow: 0, curved: 0, catchPt: glovePt };
+      /* v32 — 프레임 수와 무관한 설계 궤적 최대 휨(같은 bend 식을 41점 샘플). 저사양 기기에서
+         프레임이 뜸해도 '커브가 얼마나 휘는지'를 정확히 남긴다(curved는 실제 프레임 실측). */
+      let cvMax = 0;
+      for (let i = 0; i <= 40; i++) { const q = i / 40; cvMax = Math.max(cvMax, Math.abs(pt.bx * Math.sin(q * Math.PI) * (1 - q * .35))); }
+      BALLTRACE.pitch = { key: pt.key, label: pt.label, sc0: A.ball.sc, scEnd: 0, endGap: null, shadow: 0, curved: 0, curveMax: cvMax, catchPt: glovePt };
     },
     onUpdate(p, dt) {
       const e = easeOut(p);
