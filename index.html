@@ -13324,6 +13324,23 @@ function bumpStatRand(p, idx, amt) {
   for (let a = amt; a >= 1; a--) if (bumpStatIdx(p, idx, a)) return a;
   return 0;
 }
+/* v33 — 코치 등급·전문 분야가 훈련 한 번에 실제로 넣는 값(검수·표시 공용) */
+function trainModsOf(gk) {
+  const key = COACH_OF[gk] || 'mgr';
+  const h = coachHired(key);
+  const tier = h ? h.tier : '기본', w = trainWeight(gk);
+  const info = coachInfo(gk);
+  const pool = (GRP_STATS[gk] || GRP_STATS.bat);
+  const NAMES = { bat: ['컨택', '파워', '선구', '주력', '수비', '멘탈'], pit: ['구위', '제구', '변화', '멘탈', '구속', '체력'] };
+  const specBat = (info.style.fav || []).filter(i => (pool.bat || []).indexOf(i) >= 0).map(i => NAMES.bat[i]);
+  const specPit = (info.style.fav || []).filter(i => (pool.pit || []).indexOf(i) >= 0).map(i => NAMES.pit[i]);
+  const specIn = specBat.length > 0 || specPit.length > 0;
+  return { gk, key, name: h ? h.name : info.person.name, style: info.style.n, tier,
+    w: Math.round(w * 100) / 100, specBat, specPit, specIn,
+    chanceBonus: Math.round((w * .05 + (specIn ? .02 + w * .03 : 0)) * 1000) / 1000,
+    specBonus: specIn ? 1 : 0, condSave: Math.round(.05 * w * 1000) / 1000,
+    ready: tier === 'S' ? 1 : 0, cap: trainCap(w, 0) };
+}
 function trainCoachInfo() {
   const out = {};
   Object.keys(COACH_OF).forEach(gk => {
@@ -14435,7 +14452,9 @@ function runTraining() {
     /* v33 — 조 코치 가중치: 등급(S/A/B)·훈련 특기가 성장 확률과 상승치 상한을 함께 올린다 */
     const w = trainWeight(gk), wBonus = (gear ? 1 : 0) + (lucky ? 1 : 0);
     const capNow = trainCap(w, wBonus);
-    let chance = .40 + facLv('train') * .03 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + w * .05 + luckyBonus;
+    /* v33 — 코치 **전문 분야**가 이 조 훈련 풀에 걸리면(예: 투코 '제구 장인' → 제구) 확률도 더 오른다 */
+    const specInPool = fav.length > 0;
+    let chance = .40 + facLv('train') * .03 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + w * .05 + (specInPool ? .02 + w * .03 : 0) + luckyBonus;
     if (gradeNum(p) === 3) chance -= .03;
     chance = clamp(chance, .12, .92);
     /* 이번 훈련에서 이 선수가 받는 몫 — 특훈 > 대성공 > 평범 성장.
@@ -14451,6 +14470,8 @@ function runTraining() {
       let idx = pool[(Math.random() * pool.length) | 0];
       if (fav.length && Math.random() < .42) idx = fav[(Math.random() * fav.length) | 0];
       if (Math.random() < .06) idx = (Math.random() * 6) | 0;
+      /* v33 — 코치 전문 분야를 맞춰 훈련하면 **한 칸 더**(특기 지도). 상한은 cap+1까지 */
+      if (specInPool && fav.indexOf(idx) >= 0) got = Math.min(capNow + 1, got + 1);
       /* POT 상한에 걸리면 +2 → +1처럼 낮춰서라도 성장시킨다(성장 0 방지) */
       const gotOk = bumpStatRand(p, idx, got);
       if (gotOk) {
@@ -14468,9 +14489,9 @@ function runTraining() {
         RES.statKinds[p.stats[idx][0]] = (RES.statKinds[p.stats[idx][0]] || 0) + 1;
       }
     }
-    /* v33 — 합숙소·식당: 훈련 피로 감소 */
-    const farmSave = .03 * facLv('farm');
-    p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (7 + Math.random() * 6) * (1 - mmod.condSave) * (1 - farmSave)), 15, 100);
+    /* v33 — 합숙소·식당(시설) · 코치 등급(지도)이 훈련 피로를 함께 줄인다 */
+    const farmSave = .03 * facLv('farm'), coachSave = .05 * w;
+    p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (7 + Math.random() * 6) * (1 - mmod.condSave) * (1 - farmSave) * (1 - coachSave)), 15, 100);
   });
   /* 개성 각성 — 고른 선수 한 명에게 각성 포인트를 몰아 준다 */
   if (awkPid != null) {
@@ -14487,7 +14508,9 @@ function runTraining() {
   if (perkHeal) condAll(perkHeal);
   CLUB.train.left--;
   CLUB.train.sess = (CLUB.train.sess || 0) + 1;
-  CLUB.ready = clamp((CLUB.ready || 0) + 1 + mmod.readyBonus + Math.max(perkMgr.ready || 0, perkBat.ready || 0), 0, 3);
+  /* v33 — 감독 등급 S면 준비도 +1 더 */
+  const tierReady = trainWeight('def') >= 1 ? 1 : 0;
+  CLUB.ready = clamp((CLUB.ready || 0) + 1 + mmod.readyBonus + Math.max(perkMgr.ready || 0, perkBat.ready || 0) + tierReady, 0, 4);
   if (gear) CLUB.gear--;
   saveClub(); applyClub();
   TRN.gains = gains;
@@ -15978,14 +16001,24 @@ Object.assign(__G, {
         dive: (typeof __G === 'object' ? this._diveFrame() : 'ff_1') };
     },
     _diveFrame() { return chibiFldFrame('f1B', 0, .8); },
+    /* v33 — 코치 등급·전문 분야가 훈련에 넣는 값(감독·투코·타코) */
+    get trainMods() {
+      const o = {};
+      Object.keys(COACH_OF).forEach(gk => { o[gk] = trainModsOf(gk); });
+      return o;
+    },
     /* v33 — 다시 그린 다이빙 포즈 ff_1을 경기장에 실제로 그려 본다(검수·시안 공용) */
     diveShot() {
       const keep = FIELDER_SLOTS.map(k => P[k] ? { c: P[k].catch, oy: P[k].oy, ox: P[k].ox } : null);
       const b = CHIBI.box.ff_1;
+      /* 리플레이(VIEW) 중이면 포즈가 VIEW 값으로 덮인다 — 잠시 끈다 */
+      const v0 = VIEW.on, s0 = st.stage;
+      VIEW.on = false; st.stage = 'idle';
       P.f1B.catch = 1; P.f1B.ox = 0; P.f1B.oy = 0;
       render();
       const last = CHIBI_FIELD.last.fld0 || null;
       FIELDER_SLOTS.forEach((k, i) => { if (P[k] && keep[i]) { P[k].catch = keep[i].c; P[k].ox = keep[i].ox; P[k].oy = keep[i].oy; } });
+      VIEW.on = v0; st.stage = s0;
       render();
       return { fr: last ? last.fr : null, h: last ? last.h : 0,
         box: b ? { w: b.w, h: b.h } : null, ref: chibiRefH('ff_1'),

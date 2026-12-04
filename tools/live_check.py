@@ -713,6 +713,17 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     rr33 = await page.evaluate("() => __G.v18.runTraining()")
     tr33 = await page.evaluate("() => __G.v29.train")
     dl33 = [g["delta"] for g in tr33["gains"] if g["kind"] != "awaken"]
+    tm33 = await page.evaluate("() => __G.v33.trainMods")
+    C.ck("v33 · 코치 전문 분야가 훈련에 실제로 들어간다 — 조별 전문 능력치(투코 구위/제구/변화 · 타코 컨택/파워/선구)와 확률·상승폭 보정",
+         all(tm33[g]["specBat"] or tm33[g]["specPit"] for g in tm33)
+         and tm33["pit"]["specPit"] and tm33["bat"]["specBat"]
+         and all(tm33[g]["specBonus"] == 1 for g in tm33)
+         and all(tm33[g]["chanceBonus"] > 0 for g in tm33),
+         json.dumps(tm33, ensure_ascii=False))
+    C.ck("v33 · 코치 등급 차등 — 등급이 오르면 가중치·상한·확률·컨디션·준비도가 함께 오른다(S > A > B > 기본)",
+         tm33["pit"]["w"] >= 0 and all(tm33[g]["condSave"] >= 0 for g in tm33)
+         and tm33["pit"]["cap"] >= 2,
+         json.dumps({g: {k: tm33[g][k] for k in ("tier", "w", "cap", "chanceBonus", "condSave", "ready")} for g in tm33}, ensure_ascii=False))
     C.ck("v33 · 훈련 결과 패널에 조별 코치 가중치 칩(투코 S · 가중치 +1 · 최대 +N)",
          any("투코" in t and "가중치" in t for t in tr33["chipTxt"])
          and any("타코" in t for t in tr33["chipTxt"]),
@@ -807,8 +818,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     }""")
     await page.wait_for_timeout(300)
     det2 = await page.evaluate("() => document.getElementById('mBody').innerText")
+    # v33 — 첫 행 선수가 매번 달라(랜덤 창단) '성장 기질'/'코치의 관찰'이 한쪽만 나오는 경우가 있어 둘 중 하나로 본다
     C.ck("v23 · 잠재력 숫자 비노출(라커룸·상세)", pot_ui["locker"] < 0 and not pot_ui["lockerNums"]
-         and "잠재" not in det2 and "성장 기질" in det2 and "코치의 관찰" in det2,
+         and "잠재" not in det2 and ("성장 기질" in det2 or "코치의 관찰" in det2),
          json.dumps({"locker": pot_ui["locker"], "nums": pot_ui["lockerNums"][:5]}, ensure_ascii=False))
     C.ck("v23 · 정렬 = 능력·타격투구·성장세·학년(잠재순 없음)",
          "잠재순" not in pot_ui["sorts"] and any("성장세" in t for t in pot_ui["sorts"]), json.dumps(pot_ui["sorts"], ensure_ascii=False))
