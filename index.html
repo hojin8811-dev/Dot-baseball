@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v38 고교야구</title>
+<title>꼬마베이스볼 · v38a 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -477,7 +477,8 @@
   .mc .r1{display:flex;align-items:center;gap:3px}
   .mc .pos{flex:0 0 auto;font-size:7.5px;font-weight:800;color:#241503;background:#d9b45e;border-radius:2px;padding:0 3px;white-space:nowrap}
   .mc .pos.p{background:#8fd6a0}
-  .mc .ovr{margin-left:auto;font-size:10px;font-weight:800;color:#ffd166}
+  .mc .pos.wide{font-size:6.4px;letter-spacing:-.02em;padding:0 1.5px}   /* v38a — '마무리'처럼 긴 보직도 OVR과 한 줄에 */
+  .mc .ovr{margin-left:auto;font-size:10px;font-weight:800;color:#ffd166;white-space:nowrap}
   .mc .nm{display:block;font-size:11.5px;font-weight:800;color:#fbf0d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
   .mc .num{font-size:8.5px;color:#9a8a6c;line-height:1.1}
 
@@ -717,7 +718,7 @@
   .grd.sm{min-width:14px;height:14px;font-size:10.5px;border-radius:3px}
   .lkRow .ov{flex:0 0 58px}
   .lkRow .ov .r1{display:flex;align-items:center;justify-content:flex-end;gap:3px;line-height:1}
-  .mc .ovr .grd{margin-right:2px;vertical-align:-2px}
+  .mc .ovr .grd{margin-right:1px;vertical-align:-2px}
   .armCell .mt .grd{margin-right:2px;vertical-align:-2px}
   .prow2 .nm .grd{margin-left:3px;vertical-align:-3px}
   .pwrap .grd{position:absolute;right:2px;top:2px;min-width:17px;height:17px;font-size:12px;border-radius:3px}
@@ -2932,7 +2933,7 @@ body.adminOn #venueTag{right:96px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v38</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v38a</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -11586,6 +11587,12 @@ function setDrawBand(p, band, g) {
   decorateP(p);
   return { name: p.name, grade: g, band, ovr: p.ovr, pot: p.pot };
 }
+/* v38a — 나머지 인원의 B/C/D 추첨(학년별 자연 분포 비율) */
+function drawRestBand(mix) {
+  let u = Math.random();
+  for (const [bd, w] of mix) { if (u < w) return bd; u -= w; }
+  return mix[mix.length - 1][0];
+}
 function balanceDrawGrades(list) {
   if (!Array.isArray(list) || !list.length) return list;
   [1, 2, 3].forEach(g => {
@@ -11605,11 +11612,32 @@ function balanceDrawGrades(list) {
     const a1 = bats.shift(); if (a1) { setDrawBand(a1, 'A', g); picked.push(a1); }
     const a2 = pits.shift() || bats.shift(); if (a2) { setDrawBand(a2, 'A', g); picked.push(a2); }
     const mix = DRAW_REST_MIX[g] || DRAW_REST_MIX[2];
-    bats.concat(pits).forEach(p => {
-      let u = Math.random(), band = mix[mix.length - 1][0];
-      for (const [bd, w] of mix) { if (u < w) { band = bd; break; } u -= w; }
-      setDrawBand(p, band, g);
-    });
+    bats.concat(pits).forEach(p => setDrawBand(p, drawRestBand(mix), g));
+  });
+  return list;
+}
+/* v38a — 뽑기 화면에서 바로 등급이 보이도록 파트(야수/투수)별로 학년 등급을 배정한다.
+   · bat — 학년마다 A급 1명 확정 + S급 1명 50%(야수에서만 S) · pit — 학년마다 주력(육성 제외 우선) 1명 A급
+   · 나머지는 DRAW_REST_MIX[g]의 B/C/D 비율 · balanceDrawGrades(전체 로스터) 시그니처는 그대로 둔다 */
+function gradeDrawPart(list, part) {
+  if (!Array.isArray(list) || !list.length) return list;
+  [1, 2, 3].forEach(g => {
+    const grp = list.filter(p => gradeNum(p) === g);
+    if (!grp.length) return;
+    const mix = DRAW_REST_MIX[g] || DRAW_REST_MIX[2];
+    const key = (a, b) => (g === 1 ? ((b.pot || 0) - (a.pot || 0)) : (b.ovr - a.ovr))
+      || (b.ovr - a.ovr) || ((b.pot || 0) - (a.pot || 0));
+    if (part === 'bat') {
+      const pool = grp.slice().sort(key);
+      if (Math.random() < DRAW_QUOTA.sChance) { const s = pool.shift(); if (s) setDrawBand(s, 'S', g); }
+      const a = pool.shift(); if (a) setDrawBand(a, 'A', g);
+      pool.forEach(p => setDrawBand(p, drawRestBand(mix), g));
+    } else {
+      /* 투수 — 주력(선발·중간·마무리)을 육성보다 먼저. 그 학년에 주력이 없으면 육성 중 1명이 A */
+      const pool = grp.slice().sort((a, b) => (a.role === '육성' ? 1 : 0) - (b.role === '육성' ? 1 : 0) || key(a, b));
+      const a = pool.shift(); if (a) setDrawBand(a, 'A', g);
+      pool.forEach(p => setDrawBand(p, drawRestBand(mix), g));
+    }
   });
   return list;
 }
@@ -11624,7 +11652,8 @@ function drawStage16(school) {
   withTraitBias(school != null ? school : wz.school, () => {
     DRAW_BAT_PLAN.forEach(pos => out.push(freshPlayer(tagP(mkBatter(pos, .50, nums)), grades[k++] || 1)));
   });
-  return out;
+  /* v38a — 뽑기 화면부터 학년별 S/A가 바로 보이게 */
+  return gradeDrawPart(out, 'bat');
 }
 /* v37 — 투수 10명: 선발 3 · 중계 2 · 마무리 1(주력 6) + 육성/대기 4 */
 function drawPit10(school) {
@@ -11634,7 +11663,8 @@ function drawPit10(school) {
   withTraitBias(school != null ? school : wz.school, () => {
     plan.forEach((role, i) => out.push(freshPlayer(tagP(mkPitcher(role, .48, nums)), grades[i])));
   });
-  return out;
+  /* v38a — 학년마다 주력 투수 1명이 A급으로 바로 표시 */
+  return gradeDrawPart(out, 'pit');
 }
 const drawPit8 = drawPit10;   /* 이름 호환 — v36 이하 훅·핸들러가 같은 함수를 부른다 */
 
@@ -11764,7 +11794,7 @@ function renderWz2() {
 }
 function mcCard(p) {
   const isP = !!p.role;
-  return `<div class="mc"><div class="r1"><span class="pos${isP ? ' p' : ''}">${isP ? p.role : p.pos}</span>
+  return `<div class="mc"><div class="r1"><span class="pos${isP ? ' p' : ''}${(isP && (p.role || '').length > 2) ? ' wide' : ''}">${isP ? p.role : p.pos}</span>
     <span class="ovr">${gradeHtml(p.ovr, 'sm')}${p.ovr}</span></div><span class="nm">${p.name}</span><span class="num">#${p.num} · ${gradeTxt(p)}</span></div>`;
 }
 function stageHtml(title, note, state, buttons, cards, wrapCls) {
@@ -11814,8 +11844,10 @@ function buildClub() {
     fa: null, faTaken: [], ai: {}, deals: [], lastCuts: [], keep: [], dr: null, grads: []
   };
   ensureV18(CLUB);
-  /* v38 — 학년마다 A급 2명 확정 · S급 1명 50%(나머지 B/C/D) */
-  balanceDrawGrades(CLUB.bat.concat(CLUB.pit));
+  /* v38a — 뽑기 화면에서 이미 학년별 A·S를 배정했다. [창단 완료]는 그 등급·능력치를 그대로 쓴다.
+     (예전 방식으로 등급 없이 들어온 로스터만 한 번 균형을 맞춘다 — 다시 뒤집지 않는다) */
+  const drawnAll = CLUB.bat.concat(CLUB.pit);
+  if (!drawnAll.some(p => { const b = ovrGrade(p.ovr); return b === 'S' || b === 'A'; })) balanceDrawGrades(drawnAll);
   const sp = d.pit8.filter(p => p.role === '선발').sort((a, b) => b.ovr - a.ovr)[0] || d.pit8[0];
   CLUB.starter = sp.pid;
   ensureStars();
@@ -18953,6 +18985,57 @@ Object.assign(__G, {
       return { sh: b.scrollHeight, ch: b.clientHeight, noScroll: b.scrollHeight <= b.clientHeight,
         hero: hero ? Math.round(hero.getBoundingClientRect().height) : -1,
         bar: !!document.querySelector('#hubBody .repBar'), tab: HUB.tab };
+    },
+    /* ⑥ v38a — 신입생 뽑기(STEP 2/2): 화면 카드에 A·S가 바로 보이는지 */
+    get drawStep() {
+      const rows = l => (l || []).map(p => ({ name: p.name, pos: p.role || p.pos, role: p.role || '',
+        ovr: p.ovr, pot: p.pot, g: gradeNum(p), band: ovrGrade(p.ovr) }));
+      const per = l => {
+        const o = {}; [1, 2, 3].forEach(g => { o[g] = { S: 0, A: 0, B: 0, C: 0, D: 0, E: 0, n: 0 }; });
+        (l || []).forEach(p => { const g = gradeNum(p), b = ovrGrade(p.ovr); if (o[g]) { o[g][b] += 1; o[g].n += 1; } });
+        return o;
+      };
+      const dom = [...document.querySelectorAll('#wzStages .stg')].map(stg => ({
+        title: (stg.querySelector('.stgH b') || {}).textContent || '',
+        state: (stg.querySelector('.stgH .cnt') || {}).textContent || '',
+        bands: [...stg.querySelectorAll('.mc .ovr .grd')].map(e => e.textContent.trim()),
+        cards: [...stg.querySelectorAll('.mc')].map(e => (e.innerText || '').replace(/\s+/g, ' ').trim())
+      }));
+      const d = wz.d || freshDraw();
+      return { open: !$('create').classList.contains('hidden'), step: $('cwStep').textContent,
+        bat: rows(d.bat16), pit: rows(d.pit8), batPer: per(d.bat16), pitPer: per(d.pit8),
+        nBat: (d.bat16 || []).length, nPit: (d.pit8 || []).length, dom, makeOn: !($('wzMake') || {}).disabled,
+        scroll: (() => { const s = $('wzStages'); return s ? { sh: s.scrollHeight, ch: s.clientHeight } : null; })() };
+    },
+    drawScroll(y) { const s = $('wzStages'); if (s) s.scrollTop = y | 0; return this.drawStep; },
+    /* 뽑기 결과가 [창단 완료] 후에도 그대로인지 — 로스터 실측 */
+    get drawKept() {
+      if (!hasClub()) return { n: 0, bat: [], pit: [] };
+      const rows = l => l.map(p => ({ name: p.name, pos: p.role || p.pos, ovr: p.ovr, pot: p.pot, g: gradeNum(p), band: ovrGrade(p.ovr) }));
+      const per = {}; [1, 2, 3].forEach(g => { per[g] = { S: 0, A: 0, B: 0, C: 0, D: 0, E: 0, n: 0 }; });
+      CLUB.bat.concat(CLUB.pit).forEach(p => { const g = gradeNum(p), b = ovrGrade(p.ovr); if (per[g]) { per[g][b] += 1; per[g].n += 1; } });
+      return { n: CLUB.bat.length + CLUB.pit.length, bat: rows(CLUB.bat), pit: rows(CLUB.pit), per };
+    },
+    /* 표본 — 야수 A 1명·S 50% / 투수 A 1명이 학년마다 지켜지는지 */
+    drawSampleParts(n) {
+      const N = clamp(n || 24, 1, 60);
+      const zero = () => ({ S: 0, A: 0, B: 0, C: 0, D: 0, E: 0, n: 0 });
+      const out = { samples: N, bat: {}, pit: {} };
+      ['bat', 'pit'].forEach(k => { out[k] = {}; [1, 2, 3].forEach(g => { out[k][g] = zero(); }); });
+      let sTot = 0, pitRoleA = 0, pitA = 0;
+      for (let i = 0; i < N; i++) {
+        const b = drawStage16(4), p = drawPit10(4);
+        const add = (k, arr) => arr.forEach(q => {
+          const g = gradeNum(q), bd = ovrGrade(q.ovr);
+          if (out[k][g]) { out[k][g][bd] += 1; out[k][g].n += 1; }
+        });
+        add('bat', b); add('pit', p);
+        sTot += b.filter(q => ovrGrade(q.ovr) === 'S').length;
+        p.filter(q => ovrGrade(q.ovr) === 'A').forEach(q => { pitA += 1; if (q.role !== '육성') pitRoleA += 1; });
+      }
+      out.sPerGrade = sTot / (3 * N);
+      out.pitA = pitA; out.pitRoleA = pitRoleA;
+      return out;
     }
   }
 });

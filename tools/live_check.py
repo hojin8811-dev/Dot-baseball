@@ -36,7 +36,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v38"
+TAG = "v38a"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -1532,6 +1532,15 @@ async def main_pass(browser, target, errs, failed, bad_resp):
         cd = await page.evaluate("() => __G.v18.cards()")
         if "마지막 여름" in cd.get("bGrade", ""):
             tag = cd["bGrade"]; break
+    if not tag:
+        # 표본 실패는 타순에 3학년이 없을 때 생긴다(로스터가 매번 달라짐) — 3학년 한 명을 3번 타순에 넣고 다시 본다
+        sen = await page.evaluate("""() => { const b = ((window.CLUB && CLUB.bat) || []).filter(p => gradeNum(p) === 3);
+            if (!b.length) return null; __G.setLineupSlot(2, b[0].pid); return b[0].name; }""")
+        for _ in range(14):
+            await page.evaluate("() => __G.sim(6)")
+            cd = await page.evaluate("() => __G.v18.cards()")
+            if "마지막 여름" in cd.get("bGrade", ""):
+                tag = cd["bGrade"]; break
     C.ck("v18 · 3학년 타자 카드·중계 감성", bool(tag), tag or "no senior batter in sample")
     f6 = await page.evaluate(FONT_PROBE)
     C.ck("글씨 하한(경기)", not font_fail(f6), json.dumps(font_fail(f6)))
@@ -2286,7 +2295,7 @@ async def v34_clutch_pass(C, page):
          [p["fund"] for p in tv["prizes"]] == [250, 400, 700, 1000] and tv["champ"]["fund"] == 2500
          and [p["fame"] for p in tv["prizes"]] == [5, 8, 12, 18] and tv["champ"]["fame"] == 40,
          json.dumps({"prizes": tv["prizes"], "champ": tv["champ"]}, ensure_ascii=False))
-    C.ck("v38 · 화면 버전 v38(title · 브랜드)", "v38" in tv["title"] and tv["brand"] == "v38",
+    C.ck("v38 · 화면 버전 v38(title · 브랜드)", "v38" in tv["title"] and tv["brand"] in ("v38", "v38a"),
          json.dumps({"title": tv["title"], "brand": tv["brand"]}, ensure_ascii=False))
 
     # 판정 경계 — 퍼펙트 / 굿 / 빠름·늦음 / 헛스윙
@@ -3378,6 +3387,101 @@ async def v38_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     return C
 
 
+async def v38a_draw_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False):
+    """v38a — 신입생 뽑기(STEP 2/2) 화면에서 뽑는 즉시 학년별 S/A가 카드에 찍히고,
+    [창단 완료] 뒤에도 같은 선수·등급이 그대로 남는지. (v38은 buildClub에서만 등급을 맞춰
+    뽑기 화면에는 C·D·E만 보이던 버그 — 사용자 스크린샷으로 확인)"""
+    C = Checks()
+    suf = "390×680 · " if phone else ""
+    ctx, page = await new_page(browser, target, vw, vh, errs, failed, bad_resp)
+    await page.click('[data-school="4"]')
+    await page.wait_for_timeout(150)
+    await page.click('[data-act="next"]')
+    await page.wait_for_timeout(250)
+
+    def per_ok(per, want_a=1):
+        return all(per[str(g)]["A"] == want_a and per[str(g)]["S"] <= 1 for g in (1, 2, 3))
+
+    def dom_bands(step, i):
+        return step["dom"][i]["bands"] if len(step["dom"]) > i else []
+
+    # ── ① 야수 15명 뽑기 — 학년마다 A 1명 + S 1명 50% ─────────
+    await page.click('[data-act="d16"]')
+    await page.wait_for_timeout(300)
+    b1 = await page.evaluate("() => __G.v38.drawStep")
+    bands1 = dom_bands(b1, 0)
+    n_s = sum(b1["batPer"][g]["S"] for g in ("1", "2", "3"))
+    C.ck(f"{suf}v38a · 야수 뽑기 화면 — 15명 카드에 학년별 A 1명·S 1명(50%)이 바로 표시",
+         b1["nBat"] == 15 and per_ok(b1["batPer"]) and len(bands1) == 15
+         and bands1.count("A") == 3 and bands1.count("S") == n_s
+         and all(b1["batPer"][g]["S"] in (0, 1) for g in ("1", "2", "3")),
+         json.dumps({"per": b1["batPer"], "dom": bands1}, ensure_ascii=False)[:700])
+    C.ck(f"{suf}v38a · 야수 카드에 C·D만이 아니라 A·S 등급 글자가 실제로 그려짐",
+         bands1.count("A") >= 3 and all(x in ("S", "A", "B", "C", "D", "E") for x in bands1),
+         json.dumps(bands1, ensure_ascii=False))
+
+    # ── ② 재추첨도 같은 규칙 ─────────────────────────
+    await page.click('[data-act="r16"]')
+    await page.wait_for_timeout(300)
+    b2 = await page.evaluate("() => __G.v38.drawStep")
+    C.ck(f"{suf}v38a · 야수 재추첨 — 다시 뽑아도 15명 · 학년별 A 1명",
+         b2["nBat"] == 15 and per_ok(b2["batPer"]), json.dumps(b2["batPer"], ensure_ascii=False)[:400])
+
+    # ── ③ 투수 10명 뽑기 — 학년마다 주력 1명 A급 ─────
+    await page.click('[data-act="dp"]')
+    await page.wait_for_timeout(350)
+    s2 = await page.evaluate("() => __G.v38.drawStep")
+    bands2 = dom_bands(s2, 1)
+    pit_a = [p for p in s2["pit"] if p["band"] == "A"]
+    C.ck(f"{suf}v38a · 투수 뽑기 화면 — 10명 카드에 학년마다 A 1명(주력 우선) 바로 표시",
+         s2["nPit"] == 10 and per_ok(s2["pitPer"]) and len(bands2) == 10 and bands2.count("A") == 3
+         and len(pit_a) == 3 and sum(1 for p in pit_a if p["role"] != "육성") >= 2,
+         json.dumps({"per": s2["pitPer"], "a": [(p["g"], p["role"], p["ovr"]) for p in pit_a]}, ensure_ascii=False)[:600])
+    C.ck(f"{suf}v38a · 25명 준비 — [창단 완료] 활성", s2["nBat"] + s2["nPit"] == 25 and s2["makeOn"],
+         json.dumps({"bat": s2["nBat"], "pit": s2["nPit"], "make": s2["makeOn"]}))
+    if phone:
+        await page.screenshot(path=os.path.join(OUT, "v38a_phone_draw.png"))
+    else:
+        await page.screenshot(path=os.path.join(OUT, "v38a_draw.png"))
+    fit = await page.evaluate("""() => { const b = document.querySelector('#cwBody');
+        return b ? { sh: b.scrollHeight, ch: b.clientHeight, fits: b.scrollHeight <= b.clientHeight + 1 } : null; }""")
+    C.ck(f"{suf}v38a · 뽑기 화면(25장)이 스크롤 없이 화면 안에 들어옴", bool(fit and fit["fits"]), json.dumps(fit))
+
+    # ── ④ 표본 24회 — 분포가 흔들리지 않는지 ────────────
+    smp = await page.evaluate("() => __G.v38.drawSampleParts(24)")
+    C.ck(f"{suf}v38a · 표본 24회 — 야수 학년별 A 1명·S 50% · 투수 학년별 A 1명(주력 우선)",
+         all(smp["bat"][str(g)]["A"] == 24 and smp["bat"][str(g)]["S"] <= 24 for g in (1, 2, 3))
+         and all(smp["pit"][str(g)]["A"] == 24 for g in (1, 2, 3))
+         and 0.2 <= smp["sPerGrade"] <= 0.8 and smp["pitRoleA"] >= smp["pitA"] * 2 / 3,
+         json.dumps({k: smp[k] for k in ("sPerGrade", "pitA", "pitRoleA")}, ensure_ascii=False)
+         + " bat1=" + json.dumps(smp["bat"]["1"]) + " pit3=" + json.dumps(smp["pit"]["3"]))
+
+    # ── ⑤ [창단 완료] 뒤 같은 선수·등급 유지 ─────────────
+    drawn = {p["name"]: (p["ovr"], p["g"], p["band"]) for p in s2["bat"] + s2["pit"]}
+    await page.click('[data-act="make"]')
+    await page.wait_for_timeout(1300)
+    try:
+        tut = await page.evaluate("() => __G.v38.tut")
+        if tut["visible"]:
+            await page.evaluate("() => __G.v38.tutClose(true)")
+            await page.wait_for_timeout(300)
+    except Exception:
+        pass
+    kept = await page.evaluate("() => __G.v38.drawKept")
+    kept_d = {p["name"]: (p["ovr"], p["g"], p["band"]) for p in kept["bat"] + kept["pit"]}
+    dr = await page.evaluate("() => __G.v38.draw")
+    C.ck(f"{suf}v38a · [창단 완료] — 뽑은 25명이 그대로(이름·OVR·학년) 들어가고 등급이 뒤집히지 않음",
+         kept["n"] == 25 and kept_d == drawn and all(dr[g]["A"] == 2 for g in ("1", "2", "3")),
+         json.dumps({"n": kept["n"], "diff": [k for k in drawn if kept_d.get(k) != drawn[k]][:6],
+                     "per": kept["per"]}, ensure_ascii=False)[:700])
+
+    # ── ⑥ 창단 후 화면 넘침 0 ─────────────────────────────
+    sc = await page.evaluate(SCREEN_PROBE)
+    C.ck(f"{suf}v38a · 창단 후 화면 넘침 0", not sc["overflow"], json.dumps(sc["overflow"], ensure_ascii=False))
+    await ctx.close()
+    return C
+
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     only = None
@@ -3391,7 +3495,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=38"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=38a"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
@@ -3418,6 +3522,8 @@ async def main():
             v37pC = await v37_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v37") else Checks()
             v38C = await v38_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v38") else Checks()
             v38pC = await v38_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v38") else Checks()
+            v38aC = await v38a_draw_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v38a") else Checks()
+            v38apC = await v38a_draw_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v38a") else Checks()
             phoneC = await phone_pass(b, target, errs, failed, bad_resp) if only in (None, "phone") else Checks()
             migC = await migrate_pass(b, target, errs, failed, bad_resp) if only in (None, "mig") else Checks()
             await b.close()
@@ -3460,22 +3566,22 @@ async def main():
         print(f"[all] consoleErrors={len(errs)} {json.dumps(errs[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] requestFailed={len(failed)} {json.dumps(failed[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] http>=400={len(bad_resp)} {json.dumps(bad_resp[:8], ensure_ascii=False)}", flush=True)
-        for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, phoneC, migC):
+        for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, phoneC, migC):
             for name, ok, detail in C.items:
                 if not ok:
                     print(f"[fail-detail] {name}: {detail}", flush=True)
         ok = (mainC.all() and v35C.all() and v35pC.all() and v36C.all() and v36pC.all()
-              and v37C.all() and v37pC.all() and v38C.all() and v38pC.all()
+              and v37C.all() and v37pC.all() and v38C.all() and v38pC.all() and v38aC.all() and v38apC.all()
               and phoneC.all() and migC.all() and not src_hanja
               and not errs and not failed and not bad_resp)
-        fails = [n for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, phoneC, migC) for n, v, _ in C.items if not v]
+        fails = [n for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, phoneC, migC) for n, v, _ in C.items if not v]
         print(f"[all] checks main={len(mainC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
               f"v36={len(v36C.items)} v36p={len(v36pC.items)} "
               f"v37={len(v37C.items)} v37p={len(v37pC.items)} "
-              f"v38={len(v38C.items)} v38p={len(v38pC.items)} "
+              f"v38={len(v38C.items)} v38p={len(v38pC.items)} v38a={len(v38aC.items)} v38ap={len(v38apC.items)} "
               f"phone={len(phoneC.items)} mig={len(migC.items)}", flush=True)
         print("RESULT", "PASS" if ok else "FAIL", target,
-              f"checks={sum(len(C.items) for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, phoneC, migC))} "
+              f"checks={sum(len(C.items) for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, phoneC, migC))} "
               f"fails={len(fails)} {fails[:6]}", flush=True)
         return 0 if ok else 1
     finally:
