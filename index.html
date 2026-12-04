@@ -7840,6 +7840,30 @@ function drawBall() {
       }
     }
   }
+  /* v33 — 점만 찍으면 빠른 공에서 끊겨 보인다. 점들을 **이어 붙인 꼬리(코멧)** 를 먼저 깔고,
+     그 위에 잔상 점을 얹어 모양(꺾임)과 색이 한 번에 읽히게 한다. */
+  if (pv && trail.length > 2) {
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let i = 1; i < trail.length; i++) {
+      const q = i / (trail.length - 1), a0 = trail[i - 1], a1 = trail[i];
+      ctx.strokeStyle = `rgba(10,24,16,${(.14 + .18 * q).toFixed(3)})`;
+      ctx.lineWidth = Math.max(1.6, (2.6 + 6.6 * q) * pv.w);
+      ctx.beginPath(); ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y); ctx.stroke();
+      ctx.strokeStyle = `rgba(${tint},${(.20 + .62 * q * q).toFixed(3)})`;
+      ctx.lineWidth = Math.max(1.0, (1.8 + 5.4 * q) * pv.w);
+      ctx.beginPath(); ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y); ctx.stroke();
+    }
+    ctx.restore();
+    /* 공 둘레도 구종 색으로 물들여 꼬리와 같은 색으로 읽힌다 */
+    const r0 = (b.big ? 6.2 : 4.0) * (b.sc == null ? 1 : b.sc);
+    const g0 = ctx.createRadialGradient(b.x, b.y, r0 * .7, b.x, b.y, r0 * 5.2);
+    g0.addColorStop(0, `rgba(${tint},.42)`);
+    g0.addColorStop(.55, `rgba(${tint},.14)`);
+    g0.addColorStop(1, `rgba(${tint},0)`);
+    ctx.fillStyle = g0;
+    ctx.beginPath(); ctx.arc(b.x, b.y, r0 * 5.2, 0, 6.283); ctx.fill();
+  }
   for (let i = 0; i < trail.length; i++) {
     const t = trail[i], k = i / Math.max(1, trail.length - 1);
     const rr = pv ? (2.1 + k * k * 6.4) * pv.w : 1.8 + k * k * 5.4;
