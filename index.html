@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v37 고교야구</title>
+<title>꼬마베이스볼 · v38 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2800,13 +2800,136 @@ body.adminOn #venueTag{right:96px}
 .pdNav button:active{transform:translateY(1px)}
 .pdNav span{flex:1 1 auto;text-align:center;font:700 9.5px var(--sans);color:#a9c0dd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+/* ══ v38 — 첫 매니저 안내(1학년에게 설명하듯) · 경기 후 매니저 보고 · 스페셜 매니저 잠금 ══ */
+/* ① 첫 매니저 안내 — 전체 화면 4컷(말풍선 · 건너뛰기 · 다시 보기) */
+#mgrTut{position:absolute;inset:0;z-index:74;display:flex;flex-direction:column;
+  background:radial-gradient(ellipse at 50% 6%,#22324a 0%,#0d1622 44%,#04070b 100%)}
+#mgrTut.hidden{display:none}
+#mgrTut .mtTop{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:9px 11px 6px}
+#mgrTut .mtTop b{font-family:var(--serif);font-size:13.5px;letter-spacing:.08em;color:#ffe9b4}
+#mgrTut .mtTop span{font-size:9px;font-weight:900;letter-spacing:.08em;color:#9fb8d4;white-space:nowrap}
+#mgrTut .mtSkip{margin-left:auto;height:25px;padding:0 10px;border-radius:3px;cursor:pointer;
+  border:1px solid rgba(217,180,94,.46);background:rgba(9,15,23,.82);color:#d5c7a6;
+  font:800 9.5px var(--sans);letter-spacing:.02em;touch-action:manipulation}
+#mgrTut .mtSkip:active{transform:translateY(1px)}
+#mgrTut .mtStage{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+  justify-content:flex-end;padding:0 12px 5px;overflow:hidden}
+#mgrTut .mtArt{position:absolute;left:50%;top:50%;transform:translate(-50%,-56%);height:64%;max-height:400px;width:auto;
+  max-width:94%;aspect-ratio:1/1;object-fit:cover;object-position:center 16%;border-radius:5px;
+  box-shadow:0 0 0 1px rgba(217,180,94,.42),0 14px 32px rgba(0,0,0,.7),0 0 60px rgba(120,170,255,.18);
+  -webkit-mask-image:linear-gradient(180deg,#000 82%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,#000 82%,rgba(0,0,0,0) 100%)}
+#mgrTut .mtName{position:absolute;left:12px;top:2px;z-index:2;display:flex;align-items:center;gap:5px;
+  padding:2px 7px;border-radius:2px;border:1px solid rgba(217,180,94,.52);background:rgba(7,12,19,.9);
+  font:900 10px var(--sans);color:#ffe9b4;letter-spacing:-.01em}
+#mgrTut .mtName em{font-style:normal;font-size:8.5px;font-weight:800;color:#9fb8d4;white-space:nowrap}
+#mgrTut .mtBubble{position:relative;z-index:3;margin:0 0 7px;padding:10px 12px 11px;border-radius:5px;
+  border:1px solid #d9b45e;background:linear-gradient(180deg,rgba(255,251,238,.98),rgba(246,236,212,.97));
+  color:#1d2430;box-shadow:0 10px 26px rgba(0,0,0,.62)}
+#mgrTut .mtBubble:after{content:'';position:absolute;left:32px;bottom:-8px;width:14px;height:14px;transform:rotate(45deg);
+  background:#f6ecd4;border-right:1px solid #d9b45e;border-bottom:1px solid #d9b45e}
+#mgrTut .mtBubble b{display:block;font-size:9.5px;font-weight:900;color:#8a6418;letter-spacing:.05em}
+#mgrTut .mtBubble h4{margin:2px 0 4px;font-size:14px;font-weight:900;letter-spacing:-.02em;color:#221a0c;line-height:1.25}
+#mgrTut .mtBubble p{margin:0;font-size:11.5px;line-height:1.6;color:#2b3341;word-break:keep-all}
+#mgrTut .mtBubble .tip{margin-top:6px;padding:4px 7px;border-left:2px solid #c08a1e;background:rgba(217,180,94,.2);
+  font-size:9.5px;font-weight:800;color:#5b4a22;line-height:1.5;word-break:keep-all}
+#mgrTut .ciBar{gap:6px}
+#mgrTut .ciBar button{flex:0 0 auto;min-width:86px;padding:0 14px}
+#mgrTut .ciBar .ciDots{flex:1 1 auto;justify-content:center;margin-top:0}
+/* ② 홈 — 경기 후 매니저 보고 바(한 화면 유지용 콤팩트 1줄) */
+.repBar{display:flex;align-items:center;gap:7px;width:100%;padding:4px 7px;cursor:pointer;text-align:left;
+  border-radius:3px;border:1px solid rgba(255,214,110,.58);
+  background:linear-gradient(180deg,rgba(255,225,150,.15),rgba(9,14,22,.94)),#0b1119;
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.18),0 2px 0 rgba(0,0,0,.45);
+  font-family:var(--sans);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.repBar:active{transform:translateY(1px)}
+.repBar img{flex:0 0 auto;width:29px;height:29px;object-fit:cover;object-position:center 22%;border-radius:2px;
+  box-shadow:0 0 0 1px rgba(8,12,18,.9),0 0 0 2px rgba(217,180,94,.5)}
+.repBar .w{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:0}
+.repBar b{font-size:10px;font-weight:900;color:#ffe9b4;letter-spacing:.02em;white-space:nowrap}
+.repBar b i{font-style:normal;margin-left:4px;font-size:8px;font-weight:900;color:#241503;background:#ffd166;
+  border-radius:2px;padding:0 3px}
+.repBar span{font-size:9px;font-weight:800;color:#cfd8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repBar em{flex:0 0 auto;font-style:normal;font-size:8.5px;font-weight:900;color:#241503;
+  background:linear-gradient(180deg,#ffe9a8,#d3a748);border:1px solid #4a3410;border-radius:2px;padding:3px 6px}
+/* ② 매니저 보고 모달 */
+.repTop{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:3px;
+  border:1px solid rgba(217,180,94,.46);background:linear-gradient(180deg,rgba(255,232,170,.12),rgba(8,12,18,.9))}
+.repTop img{flex:0 0 auto;width:44px;height:44px;object-fit:cover;object-position:center 20%;border-radius:3px;
+  box-shadow:0 0 0 1px #0a1119,0 0 0 2px rgba(217,180,94,.5)}
+.repTop .w{min-width:0}
+.repTop b{display:block;font-size:12px;font-weight:900;color:#ffe9b4}
+.repTop span{display:block;margin-top:1px;font-size:9.5px;line-height:1.45;color:#dfd3ba;word-break:keep-all}
+.repScore{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:3px;
+  border:1px solid rgba(150,180,220,.26);background:linear-gradient(180deg,#141d29,#0a1017)}
+.repScore .tag{flex:0 0 auto;font-size:9px;font-weight:900;letter-spacing:.04em;color:#241503;
+  background:linear-gradient(180deg,#ffe9a8,#d3a748);border-radius:2px;padding:2px 6px}
+.repScore.lose .tag{color:#ffe6e0;background:linear-gradient(180deg,#8c3a33,#5a221d);border:1px solid rgba(255,160,150,.4)}
+.repScore.draw .tag{color:#e8eef6;background:linear-gradient(180deg,#5a6a7e,#37424f)}
+.repScore b{font-family:var(--num);font-size:22px;font-weight:900;color:#fff4d8;line-height:1;letter-spacing:.02em}
+.repScore .vs{flex:1 1 auto;min-width:0;font-size:9.5px;font-weight:800;color:#b9cde4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repGrid{display:flex;flex-direction:column;gap:3px}
+.repRow{display:flex;align-items:flex-start;gap:6px;padding:5px 7px;border-radius:2px;
+  border-left:2px solid rgba(217,180,94,.55);background:rgba(255,240,200,.05);font-size:10px;line-height:1.5;color:#e6dcc6}
+.repRow i{flex:0 0 44px;font-style:normal;font-size:8.5px;font-weight:900;color:#c8a55f;letter-spacing:.02em;padding-top:2px}
+.repRow span{flex:1 1 auto;min-width:0;word-break:keep-all}
+.repRow span b{color:#ffe9b4;font-weight:900}
+.repRow .mvpArt{flex:0 0 auto;width:30px;height:30px;border-radius:2px;object-fit:cover;object-position:center 20%;
+  box-shadow:0 0 0 1px rgba(217,180,94,.5)}
+.repEv{padding:7px 8px;border-radius:3px;border:1px solid rgba(255,190,120,.55);
+  background:linear-gradient(180deg,rgba(120,70,20,.28),rgba(12,10,8,.92))}
+.repEv .et{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:900;color:#ffd98a;letter-spacing:.02em}
+.repEv .et i{font-style:normal;font-size:8px;font-weight:900;color:#241503;background:#ffbe6a;border-radius:2px;padding:1px 4px}
+.repEv p{margin:3px 0 0;font-size:10px;line-height:1.55;color:#eddfc6;word-break:keep-all}
+.repEv .ef{margin-top:3px;font-size:9px;font-weight:900;color:#8fd6a0}
+.repEv .ch{display:flex;gap:5px;margin-top:6px}
+.repEv .ch button{flex:1 1 0;height:31px;border-radius:3px;cursor:pointer;font:800 10.5px var(--sans);
+  border:1px solid rgba(217,180,94,.6);background:linear-gradient(180deg,#1c2836,#0a1119);color:#f2e6c8;
+  touch-action:manipulation}
+.repEv .ch button.main{border-color:#4a3410;color:#241503;background:linear-gradient(180deg,#ffe9b0,#d3a748 64%,#a87d2c)}
+.repEv .ch button:active{transform:translateY(1px)}
+.repEv .rs{margin-top:4px;padding:4px 6px;border-radius:2px;background:rgba(140,220,160,.12);
+  font-size:9.5px;font-weight:900;color:#a8e8bc}
+.repNext{display:flex;align-items:center;gap:5px;padding:5px 7px;border-radius:2px;background:rgba(120,170,255,.1);
+  border-left:2px solid rgba(120,170,255,.6);font-size:9.5px;font-weight:800;color:#cfe0f5;line-height:1.45;word-break:keep-all}
+.repActs{display:flex;gap:5px;margin-top:2px}
+.repActs button{flex:1 1 0;height:36px;border-radius:3px;cursor:pointer;font:900 12px var(--sans);
+  border:1px solid #4a3410;color:#241503;background:linear-gradient(180deg,#ffe9b0,#d3a748 64%,#a87d2c);
+  box-shadow:inset 0 1px 0 #fff8dd;touch-action:manipulation}
+.repActs button.g{color:#e8dcc0;border-color:rgba(217,180,94,.45);background:linear-gradient(180deg,#1b2836,#0a1119);box-shadow:none}
+.repActs button:active{transform:translateY(1px)}
+/* ③ 스페셜 매니저 잠금 슬롯(추후 일러스트·해금) */
+.mgrSp{display:flex;align-items:center;gap:8px;width:100%;margin-top:5px;padding:6px 7px;border-radius:3px;text-align:left;
+  border:1px dashed rgba(196,150,220,.5);background:linear-gradient(180deg,rgba(120,80,160,.18),rgba(9,10,16,.9))}
+.mgrSp .ph{flex:0 0 auto;position:relative;width:52px;height:52px;border-radius:3px;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 38% 28%,var(--sc,#c78be0),#1c1428 74%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.mgrSp .ph b{font:900 17px var(--sans);color:#fff;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.mgrSp .ph .lk{position:absolute;right:2px;bottom:2px;font-size:8.5px;line-height:1.5;padding:0 3px;border-radius:2px;
+  background:rgba(4,6,10,.72);color:#ffe6b0}
+.mgrSp .w{flex:1 1 auto;min-width:0}
+.mgrSp .w b{display:block;font-size:11.5px;font-weight:900;color:#ecdcff}
+.mgrSp .w b em{font-style:normal;font-size:8.5px;font-weight:800;color:#b9a6d8;margin-left:4px}
+.mgrSp .w i{display:block;font-style:normal;font-size:8.5px;font-weight:800;color:#ffb4d0;margin-top:1px}
+.mgrSp .w span{display:block;font-size:8.5px;color:#b9c6da;margin-top:2px;line-height:1.4;word-break:keep-all}
+.mgrSp .st{flex:0 0 auto;font-size:8.5px;font-weight:900;color:#e6d6ff;padding:2px 5px;border-radius:2px;
+  background:rgba(70,50,100,.7);border:1px solid rgba(200,170,240,.45)}
+.mgrSpNote{margin-top:5px;padding:5px 7px;border-radius:2px;border-left:2px solid rgba(196,150,220,.65);
+  background:rgba(140,100,190,.12);font-size:9px;line-height:1.55;color:#d9cdee;word-break:keep-all}
+.mgrBaseT{margin:10px 0 3px}
+.mgTutBtn{display:flex;align-items:center;gap:5px;width:100%;height:28px;margin-top:4px;padding:0 8px;cursor:pointer;
+  border-radius:2px;border:1px solid rgba(217,180,94,.36);background:linear-gradient(180deg,#16222f,#0a1119);
+  color:#e8dcc0;font:800 9.5px var(--sans);touch-action:manipulation}
+.mgTutBtn em{margin-left:auto;font-style:normal;font-size:8.5px;font-weight:900;color:#8fb2e8}
+.mgTutBtn:active{transform:translateY(1px)}
+/* 홈 한 화면 유지 — 보고 바가 붙어도 히어로가 흡수 */
+.homeOne.hasRep>.vhHero{min-height:206px}
+
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v37</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v38</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -3054,6 +3177,27 @@ body.adminOn #venueTag{right:96px}
       <button class="ghost" id="cineSkip">건너뛰기</button>
       <button class="ghost" id="cinePrev">이전</button>
       <button class="main" id="cineNext">다음</button>
+    </div>
+  </div>
+
+  <!-- v38 — 첫 매니저 안내: 야구부에 막 들어온 1학년에게 설명하듯 4컷 말풍선 · 건너뛰기 · 다시 보기 -->
+  <div id="mgrTut" class="hidden" aria-label="야구부 첫 안내">
+    <div class="mtTop"><b>야구부 첫걸음</b><span id="mtStep">1 / 4</span>
+      <button class="mtSkip" id="mtSkip">건너뛰기</button></div>
+    <div class="mtStage" id="mtStage">
+      <img class="mtArt" id="mtArt" src="assets/scenes/mgr_1.webp" alt="">
+      <div class="mtName" id="mtName">한서연<em>기록·훈련 매니저</em></div>
+      <div class="mtBubble">
+        <b id="mtKicker">라커룸</b>
+        <h4 id="mtTitle">—</h4>
+        <p id="mtText">—</p>
+        <div class="tip" id="mtTip">—</div>
+      </div>
+    </div>
+    <div class="ciBar">
+      <button class="ghost" id="mtPrev">이전</button>
+      <div class="ciDots" id="mtDots"></div>
+      <button class="main" id="mtNext">다음</button>
     </div>
   </div>
 
@@ -9916,6 +10060,8 @@ function finishGame(reason) {
     CLUB.form = TEAMS[MY].form.slice(-10);
     saveClub();
   }
+  /* v38 — 경기 후 홈 복귀 보고 + 돌발 이벤트(결과는 보고에서 선택할 때 반영) */
+  try { buildGameReport(); } catch (e) {}
   camReset();
   say('경기 종료! 오늘의 승부가 끝났습니다.', '양 팀 모두 최선을 다했습니다.', 3);
   updateHud();
@@ -10757,7 +10903,7 @@ $('btnTeams').addEventListener('click', () => { closeMenu(); closeModal(); showL
   if (fab) fab.addEventListener('click', adminSkipNow);
 })();
 $('btnTrophyOk').addEventListener('click', () => { $('trophy').classList.add('hidden'); showHub('season'); });
-$('btnTeams2').addEventListener('click', () => { closeModal(); showLobby(); });
+$('btnTeams2').addEventListener('click', () => { closeModal(); REP38.auto = true; showLobby(); });
 $('btnOvStand').addEventListener('click', () => { openStandings(); });
 $('btnRestart').addEventListener('click', () => {
   $('overlay').classList.add('hidden');
@@ -11296,7 +11442,10 @@ function migrateClub(c) {
     if (!Array.isArray(c.grads)) c.grads = [];
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
-  c.v = 37;
+  c.v = 38;
+  /* v38 — 첫 매니저 안내는 기존 세이브에서는 ‘이미 본 것’으로 둔다(갑자기 뜨지 않게) */
+  if (!c.tut || typeof c.tut !== 'object') c.tut = { mgr: 1 };
+  if (c.tut.mgr == null) c.tut.mgr = 1;
   /* v28 — 화폐 개편: 프로야구 '억' → 고교야구부 운영비(만 원). 기존 세이브는 1회 환산 */
   if (!c.cur2) {
     c.funds = clamp(Math.round((typeof c.funds === 'number' ? c.funds : 50) * 30), 400, 3000);
@@ -11406,25 +11555,80 @@ function applyClub() {
 /* v37 — 타자 15명: 8포지션 1명씩 + 지명 1명(주전 9) + 백업/육성 6명 */
 const DRAW_GRADES = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3];
 const DRAW_BAT_PLAN = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'C', 'SS', 'CF', '1B', 'LF', 'DH'];
+/* v38 — 창단 로스터 학년별 등급 분포
+   · 학년(1·2·3)마다 A급(OVR 80~85) 2명 확정 · S급(OVR 90~93) 1명은 50% 확률
+   · 나머지는 B/C/D로 자연 분포 — 3학년은 즉시전력(B↑) · 1학년은 성장 여지(C·D + 높은 잠재력) */
+const DRAW_QUOTA = { aPerGrade: 2, sChance: .5 };
+const OVR_BAND = { S: [90, 93], A: [80, 85], B: [70, 77], C: [61, 69], D: [52, 59] };
+const DRAW_REST_MIX = {
+  1: [['C', .52], ['D', .36], ['B', .12]],
+  2: [['B', .34], ['C', .50], ['D', .16]],
+  3: [['B', .72], ['C', .28], ['D', .00]]
+};
+function setDrawBand(p, band, g) {
+  const b = OVR_BAND[band] || OVR_BAND.C;
+  let tgt = b[0] + R2(Math.random() * (b[1] - b[0]));
+  retune(p, tgt);
+  let guard = 0;
+  while (ovrGrade(p.ovr) !== band && guard++ < 8) {
+    tgt = clamp(tgt + (p.ovr < b[0] ? (b[0] - p.ovr) : (b[1] - p.ovr)), 20, 97);
+    retune(p, tgt);
+  }
+  if (ovrGrade(p.ovr) !== band) retune(p, band === 'S' ? 90 : band === 'A' ? 81 : band === 'B' ? 72 : band === 'C' ? 64 : 55);
+  const room = band === 'S' ? (g === 1 ? 3 : 1)
+    : band === 'A' ? (g === 1 ? 6 : g === 2 ? 4 : 2)
+    : (g === 1 ? 16 : g === 2 ? 9 : 3);
+  delete p.sal;
+  p.pot = clamp(p.ovr + room, p.ovr, band === 'S' ? 96 : band === 'A' ? 92 : 90);
+  decorateP(p);
+  return { name: p.name, grade: g, band, ovr: p.ovr, pot: p.pot };
+}
+function balanceDrawGrades(list) {
+  if (!Array.isArray(list) || !list.length) return list;
+  [1, 2, 3].forEach(g => {
+    const grp = list.filter(p => gradeNum(p) === g);
+    if (!grp.length) return;
+    const key = (a, b) => (g === 1 ? ((b.pot || 0) - (a.pot || 0)) : (b.ovr - a.ovr))
+      || (b.ovr - a.ovr) || ((b.pot || 0) - (a.pot || 0));
+    /* 야수를 먼저 — 팀의 얼굴(S)과 중심 타선(A)이 야수에 서고, 투수는 주력 1명이 A를 받는다 */
+    const bats = grp.filter(p => !p.role).sort(key);
+    const pits = grp.filter(p => p.role)
+      .sort((a, b) => (a.role === '육성' ? 1 : 0) - (b.role === '육성' ? 1 : 0) || key(a, b));
+    const picked = [];
+    if (Math.random() < DRAW_QUOTA.sChance) {
+      const t = bats.shift() || pits.shift();
+      if (t) { setDrawBand(t, 'S', g); picked.push(t); }
+    }
+    const a1 = bats.shift(); if (a1) { setDrawBand(a1, 'A', g); picked.push(a1); }
+    const a2 = pits.shift() || bats.shift(); if (a2) { setDrawBand(a2, 'A', g); picked.push(a2); }
+    const mix = DRAW_REST_MIX[g] || DRAW_REST_MIX[2];
+    bats.concat(pits).forEach(p => {
+      let u = Math.random(), band = mix[mix.length - 1][0];
+      for (const [bd, w] of mix) { if (u < w) { band = bd; break; } u -= w; }
+      setDrawBand(p, band, g);
+    });
+  });
+  return list;
+}
 function drawGrade16() {
   const g = DRAW_GRADES.slice(), out = [];
   while (g.length) out.push(g.splice((genRng() * g.length) | 0, 1)[0]);
   return out;
 }
-function drawStage16() {
+function drawStage16(school) {
   const nums = new Set(), out = [], grades = drawGrade16();
   let k = 0;
-  withTraitBias(wz.school, () => {
+  withTraitBias(school != null ? school : wz.school, () => {
     DRAW_BAT_PLAN.forEach(pos => out.push(freshPlayer(tagP(mkBatter(pos, .50, nums)), grades[k++] || 1)));
   });
   return out;
 }
 /* v37 — 투수 10명: 선발 3 · 중계 2 · 마무리 1(주력 6) + 육성/대기 4 */
-function drawPit10() {
+function drawPit10(school) {
   const nums = new Set(), out = [];
   const grades = [1, 1, 1, 2, 2, 2, 2, 3, 3, 3];
   const plan = ['선발', '선발', '선발', '중간', '중간', '마무리', '육성', '육성', '육성', '육성'];
-  withTraitBias(wz.school, () => {
+  withTraitBias(school != null ? school : wz.school, () => {
     plan.forEach((role, i) => out.push(freshPlayer(tagP(mkPitcher(role, .48, nums)), grades[i])));
   });
   return out;
@@ -11598,7 +11802,7 @@ function buildClub() {
   const d = wz.d;
   const s = HS_BY_ID[wz.school];
   CLUB = {
-    v: 17, school: wz.school, name: wz.name.trim() || (s ? s.n : '고교야구부'),
+    v: 38, school: wz.school, name: wz.name.trim() || (s ? s.n : '고교야구부'), tut: { mgr: 0 },
     city: s ? s.r : '전국', nick: s ? s.n : wz.name.trim(), abbr: wz.abbr.toUpperCase() || 'HS',
     color: wz.color, color2: wz.color2, logo: wz.logo, mascot: s ? s.m : '',
     bat: d.bat16, pit: d.pit8,
@@ -11607,6 +11811,8 @@ function buildClub() {
     fa: null, faTaken: [], ai: {}, deals: [], lastCuts: [], keep: [], dr: null, grads: []
   };
   ensureV18(CLUB);
+  /* v38 — 학년마다 A급 2명 확정 · S급 1명 50%(나머지 B/C/D) */
+  balanceDrawGrades(CLUB.bat.concat(CLUB.pit));
   const sp = d.pit8.filter(p => p.role === '선발').sort((a, b) => b.ovr - a.ovr)[0] || d.pit8[0];
   CLUB.starter = sp.pid;
   ensureStars();
@@ -12089,6 +12295,9 @@ function showHub(tab) {
   v18AfterHub();
   syncButtons();
   bgmSync();
+  /* v38 — 첫 매니저 안내(최초 1회) · 경기 후 매니저 보고 자동 열기 */
+  maybeAutoMgrTut();
+  if (REP38.auto) { REP38.auto = false; maybeAutoReport(); }
 }
 function hideHub() { $('hub').classList.add('hidden'); }
 function showLobby() { showHub(); }
@@ -12460,10 +12669,12 @@ function hubDash() {
     : m ? `${m.type === 'tour' ? (SEASON.d && SEASON.d.tour ? SEASON.d.tour.name : '전국대회') : m.type === 'pr' ? '연습경기' : '주말리그'} · ${opp.name || m.opp}`
     : '다음 경기 없음';
   const tleft = CLUB.train && typeof CLUB.train.left === 'number' ? CLUB.train.left : 0;
+  const repBar = repBarHtml();
   return `
     ${adminHubBar()}
     ${(st.started && !st.over) ? `<button class="vhResume" data-act="resume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>진행 중인 경기로 돌아가기<span>${st.inning}회 · ${st.half === 'top' ? '초' : '말'}</span></button>` : ''}
-    <div class="homeOne">
+    <div class="homeOne${repBar ? ' hasRep' : ''}">
+      ${repBar}
       <section class="vhHero">
         <button class="vhInfoBtn" data-act="schoolinfo" aria-label="학교 정보">ⓘ 학교 정보</button>
         <div class="vhHeroIn">
@@ -13301,6 +13512,7 @@ $('hub').addEventListener('click', e => {
   else if (a === 'market') openAdmit();
   else if (a === 'draft') openDraft();
   else if (a === 'szstand') openStandings();
+  else if (a === 'rep38open') openGameReport();
 });
 $('pick').addEventListener('click', e => {
   const asg = e.target.closest('[data-assign]');
@@ -13310,6 +13522,18 @@ $('pick').addEventListener('click', e => {
 $('mBody').addEventListener('click', e => {
   /* v36 — 학교 정보 모달에서 오프닝 다시 보기 */
   if (e.target.closest('[data-openintro]')) { closeModal(); openIntro(false); return; }
+  /* v38 — 첫 매니저 안내 다시 보기 */
+  if (e.target.closest('[data-mgrtut]')) { closeModal(); openMgrTut(false); return; }
+  /* v38 — 매니저 보고: 이벤트 선택 · 닫기 · 바로 훈련 */
+  const pev = e.target.closest('[data-repev]');
+  if (pev) { reportEventApply(pev.dataset.repev === 'ok'); openGameReport(); sfx.ui(); return; }
+  if (e.target.closest('[data-repclose]')) { closeModal(); return; }
+  if (e.target.closest('[data-reptrain]')) {
+    closeModal();
+    HUB.tab = 'dash'; renderHub();
+    openTrain();
+    return;
+  }
   const ev = e.target.closest('[data-ev]');
   if (ev) { v18EventChoose(Number(ev.dataset.ev)); return; }
   /* v25 — 매니저 교체 */
@@ -14135,6 +14359,7 @@ function closeLayer(id) {
   if (id === 'trophy') { $('trophy').classList.add('hidden'); if (hasClub()) showHub('season'); return; }
   if (id === 'intro') return closeIntro(true);
   if (id === 'cine') return closeCine();
+  if (id === 'mgrTut') { closeMgrTut(true); return; }
 }
 function pauseGameForBack() {
   if (!gameVisible()) return;
@@ -15047,7 +15272,7 @@ function ensureV18(c) {
       if (sp) c.starter = sp.pid;
     }
   }
-  c.v = 37;
+  c.v = 38;
   return c;
 }
 function groupMembers() {
@@ -15163,7 +15388,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 37;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v37) */
+const ASSET_V = 38;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v38) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -16132,14 +16357,16 @@ function v18ProDraft(grads) {
   ranked.forEach((p, i) => {
     /* v30 — 스카우터가 다녀간 유망주는 관심 구단이 우선 지명하고, 지명 범위도 한 단계 넓다 */
     const fit = p.interest ? PRO_TEAMS.find(t => t[0] === p.interest) : null;
+    /* v38 — 지명 컷을 등급표(S 90+ · A 80~89)에 맞춘다 → B급(79 이하)은 원칙적으로 미지명,
+       스카우터 관심(fit)이 있는 77+만 육성선수 막차. 한 해 최대 4명. */
     let round = '';
-    if (i < 1 && p.ovr >= 60) round = '1라운드';
-    else if (i < 2 && p.ovr >= 56) round = '2라운드';
-    else if (i < 3 && p.ovr >= 53) round = '3라운드';
-    else if (i < 4 && p.ovr >= 50) round = '4라운드';
-    else if (i < 5 && p.ovr >= 47) round = '5라운드';
-    else if (i < 6 && p.ovr >= 44) round = '육성선수';
-    if (!round && fit && p.ovr >= 40) round = '육성선수';
+    if (i < 1 && p.ovr >= 90) round = '1라운드';
+    else if (i < 2 && p.ovr >= 87) round = '2라운드';
+    else if (i < 3 && p.ovr >= 85) round = '3라운드';
+    else if (i < 3 && p.ovr >= 83) round = '4라운드';
+    else if (i < 4 && p.ovr >= 81) round = '5라운드';
+    else if (i < 4 && p.ovr >= 80) round = '육성선수';
+    if (!round && fit && i < 4 && p.ovr >= 77) round = '육성선수';
     if (!round) return;
     const tm = fit || PRO_TEAMS[(hashStr(p.name) + i) % PRO_TEAMS.length];
     p.proRound = round; p.proTeam = tm[0];
@@ -16563,11 +16790,16 @@ const MANAGERS = [
 ];
 function mgrDef(id) {
   const k = id && typeof id === 'object' ? id.id : id;
+  /* v38 — 스페셜 매니저(추후 해금)까지 탐색. 잠금 상태에선 선택할 수 없다. */
+  const sp = (typeof SP_MGR !== 'undefined' ? SP_MGR : []).find(m => m.id === k);
+  if (sp) return sp;
   return MANAGERS.find(m => m.id === (k || MGR_DEFAULT)) || MANAGERS[0];
 }
 function myMgr() { return mgrDef(hasClub() ? CLUB.mgr : MGR_DEFAULT); }
 function mgrMods(id) {
   const d = mgrDef(id || (hasClub() ? CLUB.mgr : MGR_DEFAULT));
+  const sp = (typeof SP_MGR !== 'undefined' ? SP_MGR : []).find(m => m.id === d.id);
+  if (sp) return Object.assign({ id: d.id, trainBonus: 0, readyBonus: 0, condSave: 0, heal: 0 }, sp.mod);
   return d.id === 'seoyeon'
     ? { id: d.id, trainBonus: .08, readyBonus: 1, condSave: 0, heal: 0 }
     : { id: d.id, trainBonus: 0, readyBonus: 0, condSave: .5, heal: 3 };
@@ -16635,6 +16867,7 @@ function openSchoolInfo() {
     <!-- v36 — 학교 설명과 함께 오프닝·드래프트 컷신 다시 보기(홈에서 옮겨 옴) -->
     <div class="siCuts">
       <button data-openintro="1">▶ 오프닝 다시 보기<em>4컷</em></button>
+      <button data-mgrtut="1">매니저 안내<em>4컷</em></button>
       ${(CLUB.pros || []).length ? `<button data-cine>드래프트 TV<em>컷신</em></button>` : ''}
     </div>`);
   $('modal').classList.add('mk');
@@ -16659,13 +16892,372 @@ function openMgrModal() {
       <div class="w"><b>${cur.name}</b><em>${cur.role}</em><p>${cur.intro}</p></div></div>
     <div class="mgrToday"><b>오늘의 한마디</b>${mgrLine(cur)}</div>
     <div class="mgrEff">${cur.effect}</div>
-    <div class="vhSecT" style="margin:10px 0 3px">매니저 교체<em>한 명만 함께합니다</em></div>
+    <div class="vhSecT mgrBaseT">매니저 교체<em>기본 매니저 · 단정하고 수수함</em></div>
     ${picks}
+    <div class="vhSecT" style="margin:12px 0 3px">스페셜 매니저<em>프리미엄 슬롯 · 잠김</em></div>
+    ${spMgrCardsHtml()}
+    <div class="mgrSpNote">스페셜 매니저는 특별 보상 · 스페셜 패스로 열리는 프리미엄 슬롯입니다. 지금은 기본 매니저 두 명 중 한 명과 함께하고, 해금되면 이 자리에서 바로 교체할 수 있습니다.</div>
+    <div class="mgTutBtn" data-mgrtut="1">야구부 첫 안내 다시 보기<em>4컷</em></div>
     <div class="mNote">매니저는 훈련과 컨디션을 도와줍니다. 언제든 교체할 수 있어요.</div>`);
   $('modal').classList.add('mk');
   return { id: cur.id, name: cur.name, role: cur.role, line: mgrLine(cur), effect: cur.effect,
     picks: [...document.querySelectorAll('.mgrPick')].map(b => b.dataset.mgrset) };
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v38 — ① 첫 매니저 안내(야구부에 막 들어온 1학년에게 설명하듯 4컷)
+        ② 경기 후 홈 복귀 매니저 보고 + 돌발 이벤트(스카우트 · 중학 유망주 · 동문회)
+        ③ 기본 매니저(수수) vs 스페셜 매니저(프리미엄 해금 · 잠금 슬롯 3종)
+   ══════════════════════════════════════════════════════════════════════ */
+const MGR_TUT_KEY = 'kbb5_mgrtut_v1';
+const MGR_TUT_CUTS = [
+  { k: '라커룸', t: '야구는 9명, 마운드는 3·2·1',
+    p: '타순 9명이 공격하고, 투수는 선발 3 · 중계 2 · 마무리 1로 나눠 써요. 라커룸에서 카드를 한 번만 톡 누르면 그 자리에서 바로 바꿀 수 있어요.',
+    tip: '라커룸 › 다이아몬드 — 카드 톡 = 1탭 교체 · ✨ 추천 라인업 = 자동 베스트 9' },
+  { k: '훈련', t: '경기 전엔 훈련 두 번',
+    p: '주에 두 번까지 훈련할 수 있어요. 컨디션을 쓰는 대신 준비도가 쌓이고, 그 준비도가 경기 집중력으로 이어집니다.',
+    tip: '홈의 🏋️ 훈련하기 — 잔여 2/2 · 준비도가 높을수록 경기력이 올라가요' },
+  { k: '시즌 목표', t: '주말리그 50경기, 그리고 여름',
+    p: '한 시즌은 50경기예요. 주말리그를 치르고 황금사자배 · 청룡대기 전국대회에 나갑니다. 3학년에게는 마지막 여름이니까요.',
+    tip: '홈의 진행 현황 — 권역 순위 · 시즌 경기 수 · 다음 상대를 항상 확인' },
+  { k: '매니저', t: '기록은 저, 컨디션은 채린 언니가',
+    p: '저는 훈련 일지를 쓰고, 채린 언니는 선수들 컨디션을 봐요. 마음에 드는 한 명과 함께할 수 있고, 감독실에서 언제든 바꿀 수 있어요. 더 이쁘고 상큼발랄한 스페셜 매니저는 나중에 특별 보상으로 열려요!',
+    tip: '감독실 › 매니저 카드 — 교체 · 이 안내는 ⓘ 학교 정보에서 다시 볼 수 있어요' }
+];
+const MTUT = { i: 0, open: false, auto: false };
+function mgrTutSeen() {
+  if (hasClub()) return !!(CLUB.tut && CLUB.tut.mgr);
+  try { return localStorage.getItem(MGR_TUT_KEY) === '1'; } catch (e) { return false; }
+}
+function mgrTutDone(skipped) {
+  if (hasClub()) {
+    CLUB.tut = Object.assign({}, CLUB.tut || {}, { mgr: 1, at: Date.now(), skip: skipped ? 1 : 0 });
+    saveClub();
+  }
+  if (!skipped) { try { localStorage.setItem(MGR_TUT_KEY, '1'); } catch (e) {} }
+}
+function renderMgrTut() {
+  const c = MGR_TUT_CUTS[clamp(MTUT.i, 0, MGR_TUT_CUTS.length - 1)];
+  const d = myMgr();
+  const art = $('mtArt');
+  if (art) art.src = 'assets/scenes/' + (d.art || 'mgr_1') + '.webp';
+  $('mtStep').textContent = (MTUT.i + 1) + ' / ' + MGR_TUT_CUTS.length;
+  $('mtName').innerHTML = `${d.name}<em>${d.role}</em>`;
+  $('mtKicker').textContent = c.k;
+  $('mtTitle').textContent = c.t;
+  $('mtText').textContent = c.p;
+  $('mtTip').textContent = c.tip;
+  $('mtDots').innerHTML = MGR_TUT_CUTS.map((_, i) => `<i class="${i === MTUT.i ? 'on' : ''}"></i>`).join('');
+  $('mtPrev').disabled = MTUT.i === 0;
+  $('mtNext').textContent = MTUT.i === MGR_TUT_CUTS.length - 1 ? '시작하기' : '다음';
+  return { i: MTUT.i, kicker: c.k, title: c.t, text: c.p, tip: c.tip, mgr: d.name, art: d.art };
+}
+function openMgrTut(auto) {
+  MTUT.i = 0; MTUT.open = true; MTUT.auto = !!auto;
+  $('mgrTut').classList.remove('hidden');
+  renderMgrTut();
+  navPush('mgrTut');
+  try { sfxUnlock(); sfx.ui(); } catch (e) {}
+  return true;
+}
+function mgrTutGo(d) {
+  if (d > 0 && MTUT.i >= MGR_TUT_CUTS.length - 1) { closeMgrTut(false); return MTUT.i; }
+  MTUT.i = clamp(MTUT.i + d, 0, MGR_TUT_CUTS.length - 1);
+  renderMgrTut();
+  try { sfx.ui(); } catch (e) {}
+  return MTUT.i;
+}
+function closeMgrTut(skipped) {
+  if (!MTUT.open) return false;
+  MTUT.open = false; MTUT.auto = false;
+  $('mgrTut').classList.add('hidden');
+  try { NAV.stack = NAV.stack.filter(x => x !== 'mgrTut'); } catch (e) {}
+  mgrTutDone(!!skipped);
+  if (skipped) toast('첫 안내는 ⓘ 학교 정보에서 다시 볼 수 있어요');
+  return true;
+}
+function maybeAutoMgrTut() {
+  if (!hasClub() || mgrTutSeen() || MTUT.open) return false;
+  if (!$('intro').classList.contains('hidden') || !$('cine').classList.contains('hidden')) return false;
+  if ($('modal').classList.contains('show')) return false;
+  setTimeout(() => {
+    if (MTUT.open || mgrTutSeen()) return;
+    if (!$('intro').classList.contains('hidden') || !$('cine').classList.contains('hidden')) return;
+    if ($('modal').classList.contains('show')) return;
+    openMgrTut(true);
+  }, 460);
+  return true;
+}
+
+/* ── ③ 스페셜 매니저 — 추후 과금·특별 보상으로 열 잠금 슬롯(일러스트·보너스는 데이터로 분리) ── */
+const SP_MGR = [
+  { id: 'sp1', name: '유하린', tag: '상큼발랄', art: 'mgr_sp1', artReady: false, color: '#f08ab8',
+    bonus: '훈련 성장 +12% · 준비도 +2', unlock: '시즌 첫 우승 또는 스페셜 패스',
+    mod: { trainBonus: .12, readyBonus: 2 } },
+  { id: 'sp2', name: '서아린', tag: '이쁘고 당찬', art: 'mgr_sp2', artReady: false, color: '#7fb8f0',
+    bonus: '전 선수 컨디션 회복 +6 · 부상 위험 감소', unlock: '황금사자배 4강 진출 기념',
+    mod: { condSave: .6, heal: 6 } },
+  { id: 'sp3', name: '문세라', tag: '청순·차분', art: 'mgr_sp3', artReady: false, color: '#9fd0b8',
+    bonus: '경기 후 각성 포인트 +20% · 명성 +1', unlock: '청룡대기 우승 기념',
+    mod: { trainBonus: .04, readyBonus: 1 } }
+];
+function spUnlocked(id) {
+  return !!(hasClub() && Array.isArray(CLUB.mgrSp) && CLUB.mgrSp.indexOf(id) >= 0);
+}
+function spMgrCardsHtml() {
+  return SP_MGR.map(m => `<div class="mgrSp" style="--sc:${m.color}">
+      <span class="ph">${m.artReady ? `<img src="assets/scenes/${m.art}.webp" alt="" style="width:100%;height:100%;object-fit:cover">` : `<b>${m.name.slice(-2)}</b>`}<span class="lk">🔒</span></span>
+      <span class="w"><b>${m.name}<em>${m.tag}</em></b><i>${m.bonus}</i><span>해금 — ${m.unlock}</span></span>
+      <span class="st">${spUnlocked(m.id) ? '해금' : '잠금'}</span></div>`).join('');
+}
+
+/* ── ② 경기 후 매니저 보고 ─────────────────────────────── */
+const REP38 = { auto: false, evRate: .55 };
+function findPN(nm) {
+  if (!hasClub() || !nm) return null;
+  return CLUB.bat.find(p => p.name === nm) || CLUB.pit.find(p => p.name === nm) || null;
+}
+function myGameMvp() {
+  if (!st || !st.bbox) return null;
+  const bb = st.bbox[MY] || {};
+  const cands = [];
+  for (const nm in bb) {
+    const l = bb[nm] || {};
+    if (!l.ab && !l.bb) continue;
+    cands.push({ kind: 'bat', name: nm, sc: l.h * 2 + l.hr * 3 + l.rbi * 1.5 + l.r * .8,
+      text: `${l.ab}타수 ${l.h}안타 ${l.hr ? l.hr + '홈런 ' : ''}${l.rbi}타점 ${l.r}득점` });
+  }
+  ((st.pbox && st.pbox[MY]) || []).forEach(pl => {
+    if (!pl.outs && !pl.started) return;
+    cands.push({ kind: 'pit', name: pl.name, sc: pl.k * .8 + pl.outs * .22 - pl.er * 1.3 + (pl.win ? 4 : 0) + (pl.sv ? 2.5 : 0),
+      text: `${ipText(pl.outs)}이닝 ${pl.h}피안타 ${pl.k}탈삼진 ${pl.er}자책${pl.win ? ' · 승리투수' : pl.sv ? ' · 세이브' : ''}` });
+  });
+  cands.sort((a, b) => b.sc - a.sc);
+  const best = cands[0] || null;
+  if (best) best.pid = (findPN(best.name) || {}).pid || '';
+  return best;
+}
+function repSkeleton() {
+  const d = SEASON.d;
+  const nm = nextMatchup();
+  const opp = (nm && nm.opp) || AI_KEYS[0] || TEAM_KEYS[0];
+  return { at: Date.now(), season: seasonNo(), gp: d ? (d.gp | 0) : 0, win: 1, draw: 0, reason: '',
+    my: MY, opp, myName: (TEAMS[MY] || {}).name || (CLUB ? CLUB.name : ''), oppName: (TEAMS[opp] || {}).name || opp,
+    myScore: 5, opScore: 3, home: true, mvp: null, grow: [], bench: [], awoken: 0,
+    next: nm ? { type: nm.type, label: nm.label, opp: (TEAMS[nm.opp] || {}).name || nm.opp,
+      gp: d ? (d.gp | 0) : 0, tour: d && d.tour ? d.tour.name : '' } : null,
+    train: { left: CLUB && CLUB.train ? (CLUB.train.left | 0) : 0, ready: CLUB ? (CLUB.ready | 0) : 0 },
+    ev: null, seen: 0 };
+}
+function buildGameReport() {
+  if (!hasClub() || !st || !st.result) return null;
+  const r = st.result, my = st.my, oppK = my === st.away ? st.home : st.away;
+  const mvp = myGameMvp();
+  const xp = st.xp || { play: [], bench: [], awoken: 0 };
+  const d = SEASON.d;
+  let rep;
+  try { rep = repSkeleton(); } catch (e) { rep = null; }
+  if (!rep) return null;
+  Object.assign(rep, {
+    at: Date.now(), season: seasonNo(), gp: d ? (d.gp | 0) : 0,
+    win: r.winner === my ? 1 : 0, draw: !r.winner ? 1 : 0, reason: r.reason || '',
+    my, opp: oppK,
+    myName: (TEAMS[my] || {}).name || CLUB.name || '', oppName: (TEAMS[oppK] || {}).name || oppK,
+    myScore: st.score[my] | 0, opScore: st.score[oppK] | 0, home: st.home === my,
+    mvp: mvp ? { name: mvp.name, kind: mvp.kind, text: mvp.text, pid: mvp.pid } : null,
+    grow: (xp.play || []).slice(0, 4), bench: (xp.bench || []).slice(0, 4), awoken: xp.awoken | 0,
+    ev: rollReportEvent(), seen: 0
+  });
+  CLUB.rep = rep;
+  saveClub();
+  return rep;
+}
+function rollReportEvent() {
+  if (!hasClub() || Math.random() >= REP38.evRate) return null;
+  const kinds = [];
+  if (CLUB.bat.concat(CLUB.pit).some(p => gradeNum(p) === 3)) kinds.push('scout');
+  kinds.push('prospect');
+  kinds.push('alumni');
+  return makeReportEvent(kinds[(Math.random() * kinds.length) | 0]);
+}
+function makeReportEvent(kind) {
+  if (!hasClub()) return null;
+  if (kind === 'scout') {
+    const g3 = CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 3)
+      .sort((a, b) => (b.ovr + (b.hiddenPot || 0)) - (a.ovr + (a.hiddenPot || 0)));
+    const p = g3[0];
+    if (!p) return null;
+    const club = PRO_TEAMS[(hashStr(p.name + '|scout38') >>> 0) % PRO_TEAMS.length][0];
+    return { kind, tag: '스카우트', title: '프로 스카우터 방문', who: p.name, pid: p.pid, club,
+      p: `관중석 맨 뒤, 낯선 양복이 앉아 있었습니다. ${club} 스카우터가 3학년 ${p.name}을 보러 왔어요.`,
+      eff: '관심도 상승 · 각성 +14 · 컨디션 +8 · 명성 +2',
+      ok: '마음껏 던져 보라고 하기', no: '조용히 넘기기', done: 0 };
+  }
+  if (kind === 'prospect') {
+    const seed = 'r' + (CLUB.admitN || 0) + '_' + (SEASON.d ? (SEASON.d.gp | 0) : 0);
+    const pool = admitPool(seed);
+    const one = pool.slice().sort((a, b) => (b.ovr + b.pot) - (a.ovr + a.pot))[0];
+    if (!one) return null;
+    const isP = !!one.role;
+    return { kind, tag: '입부', title: '중학교 유망주 입부 테스트', seed, who: one.name, ovr: one.ovr,
+      meta: `${isP ? pitRoleLabel(one.role) : one.pos} · 1학년 · OVR ${one.ovr} · 성장 기대 ${starStr(one)}`,
+      p: `중학교 3학년 유망주 ${one.name}. 우리 야구부 문을 두드렸습니다. 테스트를 보고 데려올 수 있어요.`,
+      eff: roomFor(isP) > 0 ? '입부비 면제 · 1학년 1명 바로 합류 (정원 여유)'
+        : '입부비 면제 · 정원이 가득 차면 같은 유형에서 가장 약한 1명과 자리 교체',
+      ok: '입부 수락', no: '다음에', done: 0 };
+  }
+  const fund = 90 + 10 * ((Math.random() * 8) | 0);
+  return { kind: 'alumni', tag: '동문회', title: '동문회 선배님 후원', fund,
+    p: '동문회 선배님들이 야구부 소식을 듣고 간식비와 발전기금 봉투를 두고 가셨습니다.',
+    eff: `운영비 +${money(fund)} · 전 선수 컨디션 +6 · 명성 +1`, ok: '감사 인사 올리기', no: '괜찮다고 전하기', done: 0 };
+}
+function reportEventApply(ok) {
+  const r = CLUB && CLUB.rep, ev = r && r.ev;
+  if (!ev || ev.done) return null;
+  ev.done = 1;
+  ev.accepted = ok ? 1 : 0;
+  ev.rs = '';
+  if (ok) {
+    if (ev.kind === 'scout') {
+      const p = findP1(ev.pid) || findPN(ev.who);
+      if (p) {
+        p.interest = ev.club; p.interestAt = Date.now();
+        p.cond = clamp((p.cond || 100) + 8, 0, 100);
+        const stage = awakenAdd(p, 'scout', 14);
+        CLUB.fame = (CLUB.fame | 0) + 2;
+        if (!Array.isArray(CLUB.scout)) CLUB.scout = [];
+        CLUB.scout.push({ name: p.name, club: ev.club, at: Date.now(), season: seasonNo() });
+        if (CLUB.scout.length > 12) CLUB.scout = CLUB.scout.slice(-12);
+        ev.rs = `${p.name} — ${ev.club} 관심 · 컨디션 +8 · 명성 +2${stage ? ` · 각성 ${stage}단계!` : ' · 각성 +14'}`;
+      } else ev.rs = '해당 선수가 이미 야구부를 떠나 효과를 받지 못했습니다.';
+    } else if (ev.kind === 'prospect') {
+      const pool = admitPool(ev.seed);
+      const one = pool.slice().sort((a, b) => (b.ovr + b.pot) - (a.ovr + a.pot))[0];
+      const isPit = !!(one && one.role);
+      if (!one) ev.rs = '유망주가 다른 학교로 진학했습니다.';
+      else {
+        delete one.fee; delete one.src;
+        const grp = isPit ? CLUB.pit : CLUB.bat;
+        let outName = '';
+        /* 정원이 가득 찼으면 같은 유형에서 가장 약한 선수 1명과 자리 교체 */
+        if (roomFor(isPit) <= 0) {
+          const out = (signCandidates(isPit)[0] || grp.slice().sort((a, b) => a.ovr - b.ovr)[0]);
+          if (out) { const oi = grp.indexOf(out); if (oi >= 0) { grp.splice(oi, 1); outName = out.name; } }
+        }
+        grp.push(one);
+        CLUB.admitN = (CLUB.admitN || 0) + 1;
+        fixLineup(); applyClub();
+        ev.rs = `${one.name} 입부 완료 · 1학년 ${isPit ? pitRoleLabel(one.role) : one.pos} · OVR ${one.ovr} · 입부비 0원`
+          + (outName ? ` — ${outName}과(와) 자리 교체` : '');
+        try { sfx.cheer(.32, 1.1); } catch (e) {}
+      }
+    } else {
+      CLUB.funds = R2((CLUB.funds | 0) + ev.fund);
+      CLUB.bat.concat(CLUB.pit).forEach(p => { p.cond = clamp((p.cond || 100) + 6, 0, 100); });
+      CLUB.fame = (CLUB.fame | 0) + 1;
+      ev.rs = `운영비 +${money(ev.fund)} · 전 선수 컨디션 +6 · 명성 +1 — 지금 ${money(CLUB.funds)}`;
+    }
+  } else {
+    ev.rs = ev.kind === 'prospect' ? '이번엔 넘겼습니다. 다음에 다시 찾아올 수 있어요.' : '조용히 넘겼습니다. 다음 기회를 노려 봐요.';
+  }
+  saveClub();
+  applyClub();
+  return ev;
+}
+function repBarHtml() {
+  if (!hasClub() || !CLUB.rep || CLUB.rep.seen) return '';
+  const r = CLUB.rep, d = myMgr();
+  const res = r.draw ? '무승부' : r.win ? '승리' : '패배';
+  const tag = r.ev ? (r.ev.done ? '완료' : 'NEW') : '';
+  return `<button class="repBar" data-act="rep38open" aria-label="매니저 보고 보기">
+    <img src="assets/scenes/${d.art}.webp" alt="">
+    <span class="w"><b>매니저 보고${tag ? `<i>${tag}</i>` : ''}</b>
+      <span>${res} ${r.myScore}:${r.opScore} ${r.oppName}${r.mvp ? ' · MVP ' + r.mvp.name : ''}</span></span>
+    <em>보기</em></button>`;
+}
+function repMgrLine(r) {
+  if (r.draw) return '무승부로 끝났어요. 양 팀 다 못 이긴 하루도 기록해 둘게요.';
+  if (r.win) return '이겼어요, 감독님! 오늘 경기 스코어북에 크게 적어 뒀어요.';
+  return '졌지만 끝까지 마운드를 지켰어요. 내일 훈련 일지에 그 장면 꼭 적어 둘게요.';
+}
+function openGameReport() {
+  if (!hasClub() || !CLUB.rep) return null;
+  const r = CLUB.rep, d = myMgr();
+  const res = r.draw ? '무승부' : r.win ? '승리' : '패배';
+  const cls = r.draw ? 'draw' : r.win ? '' : 'lose';
+  const mvpP = r.mvp ? (findP1(r.mvp.pid) || findPN(r.mvp.name)) : null;
+  const mvpArt = mvpP ? `<img class="mvpArt" src="${faceUrl(faceOf(mvpP))}" alt="">` : '';
+  const mvpHtml = r.mvp ? `<div class="repRow">${mvpArt}<i>오늘의 MVP</i>
+      <span><b>${r.mvp.name}</b> ${r.mvp.kind === 'pit' ? '투수' : '타자'} — ${r.mvp.text}</span></div>` : '';
+  const nmOf = x => (typeof x === 'string' ? x : (x && x.name) || '');
+  const nmList = arr => {
+    const names = [];
+    (arr || []).forEach(x => { const n = nmOf(x); if (n && names.indexOf(n) < 0) names.push(n); });
+    return { names, more: Math.max(0, names.length - 3) };
+  };
+  const gl = nmList(r.grow), bl = nmList(r.bench);
+  const growTxt = gl.names.length ? `${gl.names.slice(0, 3).join(', ')}${gl.more ? ` 외 ${gl.more}명` : ''}` : '';
+  const benchTxt = bl.names.length ? `${bl.names.slice(0, 3).join(', ')}${bl.more ? ` 외 ${bl.more}명` : ''}` : '';
+  const youngRows = [];
+  if (growTxt) youngRows.push(`<div class="repRow"><i>출장 성장</i><span>${growTxt}</span></div>`);
+  if (benchTxt || (r.awoken | 0)) {
+    const bits = [];
+    if (benchTxt) bits.push(`${benchTxt} — 2군 연습에서 성장`);
+    if (r.awoken | 0) bits.push(`각성 ${r.awoken}명`);
+    youngRows.push(`<div class="repRow"><i>1·2학년</i><span>${bits.join(' · ')}</span></div>`);
+  }
+  if (!youngRows.length) youngRows.push(`<div class="repRow"><i>1·2학년</i><span>이번 경기엔 눈에 띄는 성장은 없었어요. 다음 훈련에서 노려 봐요.</span></div>`);
+  const nextTxt = r.next
+    ? `${r.next.type === 'tour' ? '전국대회 ' + (r.next.tour || '') + (r.next.label ? ' ' + r.next.label : '') : r.next.type === 'pr' ? '연습경기' : '주말리그'} · vs ${r.next.opp} · 시즌 ${r.next.gp} / ${SEASON_MAX_GAMES}경기`
+    : '시즌 종료 — 결산 화면에서 확인하세요';
+  const trainTxt = `훈련 잔여 ${r.train.left}/2 · 준비도 +${r.train.ready}`;
+  const ev = r.ev;
+  const evHtml = ev ? `<div class="repEv">
+      <div class="et"><i>${ev.tag}</i>${ev.title}</div>
+      <p>${ev.p}</p>
+      ${ev.meta ? `<div class="ef">${ev.meta}</div>` : `<div class="ef">${ev.eff}</div>`}
+      ${ev.done ? `<div class="rs">${ev.rs || ''}</div>`
+        : `<div class="ch"><button class="main" data-repev="ok">${ev.ok}</button><button data-repev="no">${ev.no}</button></div>`}
+    </div>` : '';
+  openModal('매니저 보고', `시즌${r.season} · ${r.gp} / ${SEASON_MAX_GAMES}경기`, `
+    <div class="repTop"><img src="assets/scenes/${d.art}.webp" alt="">
+      <div class="w"><b>${d.name} · ${d.role}</b><span>“${repMgrLine(r)}”</span></div></div>
+    <div class="repGrid">
+      <div class="repScore ${cls}"><span class="tag">${res}</span><b>${r.myScore} : ${r.opScore}</b>
+        <span class="vs">${r.home ? '홈' : '원정'} · vs ${r.oppName}${r.reason ? ' · ' + r.reason : ''}</span></div>
+      ${mvpHtml}
+      ${youngRows.join('')}
+      <div class="repNext">다음 — ${nextTxt}<br>${trainTxt}</div>
+    </div>
+    ${evHtml}
+    <div class="repActs"><button class="g" data-repclose="1">닫기</button><button data-reptrain="1">🏋️ 훈련하기</button></div>`);
+  r.seen = 1;
+  saveClub();
+  return { seen: 1, ev: ev ? { kind: ev.kind, done: ev.done | 0 } : null, res };
+}
+function maybeAutoReport() {
+  if (!hasClub() || !CLUB.rep || CLUB.rep.seen) return false;
+  setTimeout(() => {
+    if (!hasClub() || !CLUB.rep || CLUB.rep.seen) return;
+    if (!$('modal').classList.contains('show') && $('mgrTut').classList.contains('hidden')) openGameReport();
+  }, 420);
+  return true;
+}
+
+$('mtSkip').addEventListener('click', () => closeMgrTut(true));
+$('mtPrev').addEventListener('click', () => mgrTutGo(-1));
+$('mtNext').addEventListener('click', () => mgrTutGo(1));
+(function mgrTutSwipe() {
+  const stg = document.getElementById('mtStage');
+  if (!stg) return;
+  let x0 = null;
+  stg.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  stg.addEventListener('pointerup', e => {
+    if (x0 == null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 42) mgrTutGo(dx < 0 ? 1 : -1);
+  });
+})();
 
 /* ── 응원전 치어리더: 응원 컷신(#cheerCut) + 응원석 치비 ───────── */
 const CHEERCUT = { on: false, fired: 0, last: null, timer: 0, showAt: 0 };
@@ -18213,6 +18805,132 @@ Object.assign(__G, {
       return { r: r, coach: TRN_RESULT.coach, caps: TRN_RESULT.caps, gains: TRN_RESULT.gains.length };
     },
     get lastTrain() { return { coach: TRN_RESULT.coach, gains: TRN_RESULT.gains, caps: TRN_RESULT.caps }; }
+  },
+  /* ══ v38 — 첫 매니저 안내 · 경기 후 보고 + 돌발 이벤트 · 스페셜 매니저 잠금 · 창단 등급 분포 ══ */
+  v38: {
+    /* ① 첫 매니저 안내 */
+    get tut() {
+      return { open: MTUT.open, visible: !$('mgrTut').classList.contains('hidden'), i: MTUT.i, auto: MTUT.auto,
+        cuts: MGR_TUT_CUTS.length, seen: mgrTutSeen(), step: $('mtStep').textContent,
+        next: $('mtNext').textContent, prevOff: $('mtPrev').disabled,
+        kicker: $('mtKicker').textContent, title: $('mtTitle').textContent,
+        text: $('mtText').textContent, tip: $('mtTip').textContent,
+        mgr: ($('mtName').innerText || '').replace(/\s+/g, ' ').trim(), art: $('mtArt').getAttribute('src'),
+        dots: document.querySelectorAll('#mtDots i').length, dotOn: document.querySelectorAll('#mtDots i.on').length };
+    },
+    tutOpen() { openMgrTut(false); return this.tut; },
+    tutGo(d) { mgrTutGo(d); return this.tut; },
+    tutClose(skipped) { closeMgrTut(skipped !== false); return this.tut; },
+    infoBtn() {
+      return { hub: !!document.querySelector('#hubBody [data-mgrtut]'), school: !!document.querySelector('#mBody [data-mgrtut]'),
+        mgr: !!document.querySelector('#mBody .mgTutBtn') };
+    },
+    /* ② 경기 후 매니저 보고 + 돌발 이벤트 */
+    get report() {
+      const r = CLUB ? CLUB.rep : null;
+      if (!r) return { exists: false, bar: !!document.querySelector('#hubBody .repBar') };
+      return { exists: true, seen: r.seen | 0, win: r.win | 0, draw: r.draw | 0, myScore: r.myScore, opScore: r.opScore,
+        opp: r.oppName, reason: r.reason || '', mvp: r.mvp ? r.mvp.name : '', grow: r.grow || [], bench: r.bench || [],
+        awoken: r.awoken | 0, next: r.next, train: r.train,
+        ev: r.ev ? { kind: r.ev.kind, title: r.ev.title, done: r.ev.done | 0, rs: r.ev.rs || '', accepted: r.ev.accepted | 0 } : null,
+        bar: !!document.querySelector('#hubBody .repBar'),
+        barTxt: (document.querySelector('#hubBody .repBar') || {}).innerText || '',
+        modal: $('modal').classList.contains('show') && $('mTitle').textContent === '매니저 보고',
+        body: ($('mBody').innerText || '').replace(/\s+/g, ' ').trim().slice(0, 420) };
+    },
+    reportOpen() { openGameReport(); return this.report; },
+    reportClose() { closeModal(); return this.report; },
+    force(kind) {
+      if (!hasClub()) return null;
+      if (!CLUB.rep) CLUB.rep = repSkeleton();
+      CLUB.rep.ev = kind ? makeReportEvent(kind) : rollReportEvent();
+      CLUB.rep.seen = 0;
+      saveClub();
+      if (HUB.tab === 'dash') renderHub();
+      return this.report;
+    },
+    accept() { return this.evState(reportEventApply(true)); },
+    decline() { return this.evState(reportEventApply(false)); },
+    evState(ev) {
+      return { ev: ev ? { kind: ev.kind, done: ev.done | 0, accepted: ev.accepted | 0, rs: ev.rs || '' } : null,
+        funds: CLUB ? CLUB.funds : 0, fame: CLUB ? (CLUB.fame | 0) : 0,
+        roster: clubTotal(), cond: CLUB ? Math.round(CLUB.bat.concat(CLUB.pit).reduce((s, p) => s + (p.cond || 0), 0) / Math.max(1, clubTotal())) : 0,
+        interest: CLUB ? CLUB.bat.concat(CLUB.pit).filter(p => p.interest).map(p => ({ name: p.name, club: p.interest })) : [] };
+    },
+    clean() { if (CLUB) { CLUB.rep = null; saveClub(); if (HUB.tab === 'dash') renderHub(); } return true; },
+    /* 프로 드래프트 지명 컷 단위 검사(S 90+ · A 80+) */
+    draftCases() {
+      if (!hasClub()) return null;
+      const keep = (CLUB.pros || []).slice();
+      const P0 = PRO_TEAMS[0][0];
+      const grads = [
+        { name: '테스트S91', pos: 'CF', ovr: 91, pot: 93, art: null, interest: '' },
+        { name: '테스트A85', pos: 'SS', ovr: 85, pot: 88, art: null, interest: '' },
+        { name: '테스트A81', pos: 'LF', ovr: 81, pot: 85, art: null, interest: '' },
+        { name: '테스트B75', pos: '1B', ovr: 75, pot: 79, art: null, interest: '' },
+        { name: '테스트관심78', pos: 'RF', ovr: 78, pot: 82, art: null, interest: P0 }
+      ];
+      const out = v18ProDraft(grads);
+      CLUB.pros = keep;
+      const map = {};
+      grads.forEach(g => { map[g.name] = g.proRound || ''; });
+      return { rounds: map, n: out.length,
+        rows: out.map(o => ({ name: o.name, round: o.round, team: o.team, interest: o.interest })) };
+    },
+    /* ③ 기본 매니저 vs 스페셜 매니저 잠금 슬롯 */
+    get special() {
+      return { base: MANAGERS.map(m => m.id), sp: SP_MGR.map(m => ({ id: m.id, name: m.name, tag: m.tag,
+        art: m.art, artReady: !!m.artReady, bonus: m.bonus, unlock: m.unlock, locked: !spUnlocked(m.id) })) };
+    },
+    get mgrModal() {
+      const m = $('modal');
+      return { open: m.classList.contains('show'), title: $('mTitle').textContent,
+        picks: document.querySelectorAll('#modal .mgrPick').length,
+        sp: document.querySelectorAll('#modal .mgrSp').length,
+        spLocked: document.querySelectorAll('#modal .mgrSp .st').length,
+        note: (document.querySelector('#modal .mgrSpNote') || {}).innerText || '',
+        baseHead: (document.querySelector('#modal .mgrBaseT') || {}).innerText || '',
+        tutBtn: !!document.querySelector('#modal .mgTutBtn') };
+    },
+    openMgr() { openMgrModal(); return this.mgrModal; },
+    /* ④ 창단 로스터 학년별 등급 분포(S 50% · A 2명 확정) */
+    get draw() {
+      const out = { 1: { S: 0, A: 0, B: 0, C: 0, D: 0, n: 0 }, 2: { S: 0, A: 0, B: 0, C: 0, D: 0, n: 0 }, 3: { S: 0, A: 0, B: 0, C: 0, D: 0, n: 0 } };
+      if (!hasClub()) return out;
+      CLUB.bat.concat(CLUB.pit).forEach(p => {
+        const g = gradeNum(p), b = ovrGrade(p.ovr);
+        if (out[g]) { out[g][b] += 1; out[g].n += 1; }
+      });
+      return out;
+    },
+    drawSample(n) {
+      const N = clamp(n || 20, 1, 40), all = [];
+      for (let i = 0; i < N; i++) {
+        const bats = drawStage16(4), pits = drawPit10(4);
+        balanceDrawGrades(bats.concat(pits));
+        const per = {};
+        [1, 2, 3].forEach(g => { per[g] = { S: 0, A: 0, B: 0, C: 0, D: 0, n: 0 }; });
+        bats.concat(pits).forEach(p => { const g = gradeNum(p), b = ovrGrade(p.ovr); per[g][b] += 1; per[g].n += 1; });
+        per.total = bats.length + pits.length;
+        all.push(per);
+      }
+      const agg = {};
+      [1, 2, 3].forEach(g => {
+        agg[g] = { n: all[0][g].n, sSamples: all.filter(x => x[g].S >= 1).length,
+          aMin: Math.min(...all.map(x => x[g].A)), aMax: Math.max(...all.map(x => x[g].A)),
+          sMin: Math.min(...all.map(x => x[g].S)), sMax: Math.max(...all.map(x => x[g].S)) };
+        ['B', 'C', 'D'].forEach(b => { agg[g][b] = all.reduce((s, x) => s + x[g][b], 0); });
+      });
+      return { samples: N, total: all[0].total, per: agg };
+    },
+    /* ⑤ 홈 한 화면(스크롤 0) 실측 */
+    get home() {
+      const b = $('hubBody');
+      const hero = document.querySelector('#hubBody .vhHero');
+      return { sh: b.scrollHeight, ch: b.clientHeight, noScroll: b.scrollHeight <= b.clientHeight,
+        hero: hero ? Math.round(hero.getBoundingClientRect().height) : -1,
+        bar: !!document.querySelector('#hubBody .repBar'), tab: HUB.tab };
+    }
   }
 });
 
