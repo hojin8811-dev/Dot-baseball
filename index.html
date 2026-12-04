@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v36 고교야구</title>
+<title>꼬마베이스볼 · v37 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -266,7 +266,8 @@
 
   #toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);padding:7px 16px;border-radius:9px;
     background:rgba(8,6,4,.9);border:1px solid #c8a253;color:#ffe9a8;font-size:13px;font-weight:700;
-    opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:22}
+    opacity:0;pointer-events:none;transition:opacity .2s;white-space:normal;max-width:calc(100% - 28px);
+    text-align:center;line-height:1.35;z-index:22}
   #toast.show{opacity:1}
 
   /* 모달 (불펜 · 벤치 · 순위) */
@@ -2742,13 +2743,70 @@ body.adminOn #venueTag{right:96px}
 .siCuts button em{margin-left:auto;font-style:normal;font-size:9px;font-weight:900;color:#8fb2e8}
 .siCuts button:active{transform:translateY(1px)}
 
+/* ══ v37 — 라커룸 원탭 교체 · 추천 라인업 · 타순 두 번 탭 · 투수 3/2/1 슬롯 · 상세 ◀▶ ══ */
+.lkActs{display:flex;align-items:center;gap:6px;margin:0 0 6px}
+.lkReco{flex:0 0 auto;height:30px;padding:0 10px;border-radius:3px;border:1px solid #ffd166;
+  background:linear-gradient(180deg,#ffe9b0,#d3a748);color:#231502;font:900 12px var(--sans);
+  cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #6d4b12;touch-action:manipulation}
+.lkReco:active{transform:translateY(1px);filter:brightness(1.06)}
+.lkCap{flex:1 1 auto;min-width:0;text-align:right;font:700 9.5px var(--sans);color:#8fa6c2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diaCard.pick{border-color:#ffd166;box-shadow:0 0 0 2px rgba(255,209,102,.55),0 3px 8px rgba(0,0,0,.5)}
+.diaCard .diaInfo{position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;
+  display:grid;place-items:center;font:900 10px var(--sans);font-style:normal;color:#241703;
+  background:linear-gradient(180deg,#ffe9b0,#d7a52f);border:1px solid #8a6423;cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent}
+.diaMound.pick{box-shadow:0 0 0 2px rgba(255,209,102,.7),0 2px 6px rgba(0,0,0,.5)}
+.diaSwap{margin:6px 0 2px;border:1px solid rgba(255,209,102,.45);border-radius:3px;
+  background:linear-gradient(160deg,#1b2434,#080d15);box-shadow:inset 0 1px 0 rgba(255,230,170,.12)}
+.dsHead{display:flex;align-items:center;gap:5px;padding:5px 7px;border-bottom:1px solid rgba(255,209,102,.22)}
+.dsHead b{font:900 11.5px var(--sans);color:#ffd166;white-space:nowrap}
+.dsHead span{flex:1 1 auto;min-width:0;font:700 9.5px var(--sans);color:#c9d8ea;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsHead .dsDet{flex:0 0 auto;height:22px;padding:0 6px;border-radius:2px;border:1px solid rgba(143,178,232,.55);
+  background:linear-gradient(180deg,#1d2b3c,#0a1119);color:#cfe0f5;font:800 9px var(--sans);cursor:pointer}
+.dsHead .dsX{flex:0 0 auto;height:22px;padding:0 6px;border-radius:2px;border:1px solid rgba(200,120,110,.55);
+  background:linear-gradient(180deg,#2a1a1a,#120b0b);color:#ffd0c8;font:800 9px var(--sans);cursor:pointer}
+.dsList{max-height:190px;overflow-y:auto;padding:4px 5px;display:flex;flex-direction:column;gap:3px}
+.dsRow{display:flex;align-items:center;gap:6px;width:100%;padding:4px 6px;border-radius:2px;cursor:pointer;
+  border:1px solid rgba(140,170,205,.22);background:linear-gradient(180deg,#16222f,#0a1119);text-align:left;
+  -webkit-tap-highlight-color:transparent}
+.dsRow.fit{border-color:rgba(255,209,102,.55);background:linear-gradient(180deg,#2a2415,#12100a)}
+.dsRow.on{border-color:#8fd6a0;background:linear-gradient(180deg,#16261c,#0a130d)}
+.dsRow img{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,209,102,.6);object-fit:cover}
+.dsRow .w{flex:1 1 auto;min-width:0;display:block}
+.dsRow .w b{display:block;font:800 11px var(--sans);color:#fff3d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsRow .w i{display:flex;align-items:center;gap:2px;font:600 9px var(--sans);font-style:normal;color:#a9c0dd;white-space:nowrap}
+.dsRow .w{display:block;flex:1 1 auto;min-width:0;text-align:left}
+.dsRow .dsGo{flex:0 0 auto;width:auto;height:20px;min-width:34px;padding:0 7px;display:grid;place-items:center;border-radius:2px;
+  border:1px solid rgba(255,209,102,.8);background:linear-gradient(180deg,#f6d98a,#c9992f);
+  color:#231703;font:900 9.5px var(--sans);margin:0}
+.dsRow.on .dsGo{border-color:#8fd6a0;background:linear-gradient(180deg,#a8e8bc,#4b9c66);color:#08160c}
+.lnRow.lnOn{border-color:#ffd166;background:linear-gradient(160deg,#3a2c12,#171006)}
+.lnHint{margin-left:5px;font:800 8px var(--sans);color:#241703;background:#ffd166;border-radius:2px;padding:1px 3px}
+.lnInfo{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1px solid rgba(160,190,230,.45);
+  background:linear-gradient(180deg,#1d2b3c,#0a1119);color:#cfe0f5;font:900 11px var(--sans);cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.lnInfo:active{transform:translateY(1px)}
+.armGrp{margin-bottom:5px}
+.armGrpH{display:flex;align-items:baseline;gap:5px;margin:2px 0 3px}
+.armGrpH b{font:800 10px var(--sans);color:#ffd166}
+.armGrpH i{font:600 8.5px var(--sans);font-style:normal;color:#7d8fa8}
+.armGrpH span{margin-left:auto;font:700 8.5px var(--sans);color:#8fa6c2}
+.armEmpty{display:grid;place-items:center;height:34px;border-radius:2px;border:1px dashed rgba(140,170,205,.3);color:#5f7288;font:800 10px var(--sans)}
+.pdNav{display:flex;align-items:center;gap:5px;margin:0 0 6px}
+.pdNav button{flex:0 0 auto;height:26px;padding:0 8px;border-radius:2px;border:1px solid rgba(217,180,94,.55);
+  background:linear-gradient(180deg,#1d2b3c,#0a1119);color:#f2e6c8;font:800 10px var(--sans);cursor:pointer}
+.pdNav button:active{transform:translateY(1px)}
+.pdNav span{flex:1 1 auto;text-align:center;font:700 9.5px var(--sans);color:#a9c0dd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v36</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v37</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -3015,7 +3073,7 @@ body.adminOn #venueTag{right:96px}
           <span class="badge mine" id="badgeMine"><i></i>내 팀 <b>—</b></span>
           <span class="badge rival" id="badgeRival"><i></i>상대 <b>—</b></span>
         </div>
-        <div class="feat">128개교 · 24명 야구부 · 128강 토너먼트 · 카메라 · 리플레이</div>
+        <div class="feat">128개교 · 25명 야구부 · 128강 토너먼트 · 카메라 · 리플레이</div>
       </div>
       <div class="teams" id="teamGrid"></div>
       <div class="vsRow" id="vsStrip"></div>
@@ -9835,18 +9893,17 @@ function finishGame(reason) {
     }
   }
   st.result = { winner, loser, reason, aw, hm };
-  st.income = null; st.growth = [];
+  st.income = null; st.growth = []; st.xp = null;
   if (hasClub()) {
-    /* v23 — 출장한 선수는 경기 경험으로 각성 포인트를 받는다 */
+    /* v23 — 출장한 선수는 경기 경험으로 각성 포인트를 받는다
+       v37 — 출장 선수는 **활약에 따른 스탯 성장**, 나가지 못한 1·2학년은 **2군/자체 연습 경험치**를 따로 받는다 */
     if (st.bbox) {
       const seen = {};
       const bb0 = st.bbox[MY] || {};
       Object.keys(bb0).forEach(n => { const l = bb0[n]; if (l.ab || l.bb) seen[n] = 1; });
       (st.pbox[MY] || []).forEach(pl => { if (pl.outs) seen[pl.name] = 1; });
-      const all = CLUB.bat.concat(CLUB.pit);
-      let aw = 0;
-      Object.keys(seen).forEach(n => { const p = all.find(x => x.name === n); if (p && awakenAdd(p, 'game', 1)) aw++; });
-      if (aw) st.awoken = aw;
+      st.xp = gameXpGrowth(seen);
+      if (st.xp.awoken) st.awoken = st.xp.awoken;
     }
     st.income = clubIncome(winner === MY);          /* 관중 수입 + 승리 보너스 */
     st.growth = clubGrowth();                       /* 훈련센터 · 라이징 리그 성장 */
@@ -9900,6 +9957,12 @@ function showOverlay() {
   bits.push(`내 학교 ${t.w}승 ${t.l}패 (${pctStr(pct)}) · ${myGroupName()} ${rank}위`);
   if (st.income) bits.push(`야구부 운영비 +${money(st.income.total)} (동문 후원금 ${money(st.income.gate)} · 보너스 ${money(st.income.bonus)})${st.income.fame ? ` · 명성 +${st.income.fame}` : ''}`);
   if (st.growth && st.growth.length) bits.push(`선수 성장 ${st.growth.length}명`);
+  /* v37 — 출장 활약 성장 · 비출장 1·2학년 연습 성장 */
+  if (st.xp) {
+    const pl = st.xp.play.length, bn = st.xp.bench.length;
+    if (pl || bn) bits.push(`경기 경험 — 출장 성장 ${pl}명 · 비출장 1·2학년 성장 ${bn}명`);
+    if (st.xp.awoken) bits.push(`각성 ${st.xp.awoken}명`);
+  }
   if (st.prep) bits.push(`훈련 준비 +${st.prep} 적용`);
   if (st.tourPrize) bits.push(`${st.tourPrize.tour} ${st.tourPrize.name} · 발전기금 +${money(st.tourPrize.fund)} · 명성 +${st.tourPrize.fame}`);
   if (st.season && SEASON.d) {
@@ -10725,7 +10788,22 @@ $('btnBack').addEventListener('click', showLobby);
 /* ── 26b. 내 학교 야구부 — 창단 · 허브(홈 · 라커룸 · 시즌 · 운영) · 선수 상세 (v17) ─── */
 const CLUB_KEY = 'kbb5_club_v1';
 const POS8 = POS_LIST.slice(0, 8);
-const ROSTER_TARGET = 24, ROSTER_CAP = 26;
+/* v37 — 야구부 정원 25명 = 타자 최대 15(주전 9 + 벤치/육성 6) + 투수 최대 10(주력 6 + 육성/대기 4).
+   고교야구 실정에 맞춘 상한이다. 기존 세이브(24~26명)는 그대로 열리고, 새 영입만 상한을 본다. */
+const ROSTER_TARGET = 25, ROSTER_CAP = 25;
+const BAT_CAP = 15, PIT_CAP = 10;
+const PIT_SLOTS = { '선발': 3, '중간': 2, '마무리': 1 };          /* 주력 6인 — 선발 3 · 중계 2 · 마무리 1 */
+const PIT_ROLES = ['선발', '중간', '마무리', '육성'];
+const PIT_ROLE_LABEL = { '선발': '선발', '중간': '중계', '마무리': '마무리', '육성': '육성' };
+function pitRoleLabel(r) { return PIT_ROLE_LABEL[r] || (r || '투수'); }
+function pitSlotOf(p) { return p && p.role ? (PIT_SLOTS[p.role] != null ? p.role : '육성') : null; }
+function rosterRoomArr() { return hasClub() ? { bat: CLUB.bat.length, pit: CLUB.pit.length, total: clubTotal() } : { bat: 0, pit: 0, total: 0 }; }
+function roomFor(isPit) { const n = rosterRoomArr(); return isPit ? PIT_CAP - n.pit : BAT_CAP - n.bat; }
+function capTxt() { const n = rosterRoomArr(); return `야구부 ${n.total}/${ROSTER_CAP}명 · 투수 ${n.pit}/${PIT_CAP} · 타자 ${n.bat}/${BAT_CAP}`; }
+function capFullMsg(isPit) {
+  return isPit ? `투수 정원이 가득 찼습니다 — 투수 최대 ${PIT_CAP}명(주력 6 + 육성 4)`
+               : `타자 정원이 가득 찼습니다 — 타자 최대 ${BAT_CAP}명(주전 9 + 벤치/육성 6)`;
+}
 const PALETTE = ['#22418c', '#1170b8', '#0d7a6a', '#2b7a33', '#5c6b21',
   '#8d7716', '#b8661a', '#a82430', '#9c2f6e', '#5b3f96'];
 
@@ -11200,10 +11278,11 @@ function migrateClub(c) {
     const batAll = (r1.bat || []).concat(r2.bat || []);
     const pitAll = (r1.pit || []).concat(r2.pit || []);
     const lineupPids = (c.lineup || []).map(e => e.pid);
-    c.bat = pickRoster(batAll, 16, lineupPids).map(p => { decorateP(p); return p; });
-    c.pit = pickRoster(pitAll, 8, [c.starter]).map(p => { decorateP(p); return p; });
+    /* v37 — v16 65명 → 타자 15 · 투수 10 = 25명 */
+    c.bat = pickRoster(batAll, BAT_CAP, lineupPids).map(p => { decorateP(p); return p; });
+    c.pit = pickRoster(pitAll, PIT_CAP, [c.starter]).map(p => { decorateP(p); return p; });
     delete c.r1; delete c.r2;
-    /* 65명이 24명으로 줄면서 3학년 비중을 맞춘다 */
+    /* 65명이 25명으로 줄면서 3학년 비중을 맞춘다 */
     let g3 = c.bat.concat(c.pit).filter(p => p.grade === 3).length;
     c.bat.concat(c.pit).sort((a, b) => b.ovr - a.ovr).forEach(p => {
       if (g3 > 9 && p.grade === 3) { p.grade = 2; g3--; }
@@ -11217,7 +11296,7 @@ function migrateClub(c) {
     if (!Array.isArray(c.grads)) c.grads = [];
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
-  c.v = 36;
+  c.v = 37;
   /* v28 — 화폐 개편: 프로야구 '억' → 고교야구부 운영비(만 원). 기존 세이브는 1회 환산 */
   if (!c.cur2) {
     c.funds = clamp(Math.round((typeof c.funds === 'number' ? c.funds : 50) * 30), 400, 3000);
@@ -11285,7 +11364,7 @@ function statusOf(p) {
   if (!p || !CLUB) return ['—', ''];
   if (p.role) {
     if (p.pid === CLUB.starter) return ['선발', 'start'];
-    return [p.role === '마무리' ? '마무리' : p.role === '중간' ? '불펜' : '선발', 'bench'];
+    return [p.role === '마무리' ? '마무리' : p.role === '중간' ? '불펜' : p.role === '육성' ? '육성' : '선발', 'bench'];
   }
   return CLUB.lineup.some(e => e.pid === p.pid) ? ['주전', 'main'] : ['벤치', 'bench'];
 }
@@ -11306,7 +11385,11 @@ function applyClub() {
   c.lineup.forEach(e => { inL[e.pid] = 1; });
   const bench = c.bat.filter(p => !inL[p.pid]).map(p => Object.assign({}, p));
   const starter = findP1(c.starter) || c.pit[0];
-  const bullpen = c.pit.filter(p => starter && p.pid !== starter.pid).map(p => Object.assign({}, p));
+  /* v37 — 불펜은 주력(선발/중계/마무리) 먼저, 육성·대기는 뒤에 */
+  const armRank = p => (p.role === '육성' ? 3 : p.role === '마무리' ? 2 : p.role === '중간' ? 1 : 0);
+  const bullpen = c.pit.filter(p => starter && p.pid !== starter.pid)
+    .sort((a, b) => armRank(a) - armRank(b) || b.ovr - a.ovr)
+    .map(p => Object.assign({}, p));
   TEAMS[MY] = {
     key: MY, school: c.school, city: (HS_BY_ID[c.school] || {}).r || '전국', nick: c.name,
     name: c.name, abbr: c.abbr, color: c.color, color2: c.color2, logo: c.logo, mascot: (HS_BY_ID[c.school] || {}).m || '',
@@ -11319,8 +11402,10 @@ function applyClub() {
   refreshKeys();
 }
 
-/* ── 창단 뽑기 (야수 16 · 투수 8 = 24명) ─────────────── */
-const DRAW_GRADES = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3];
+/* ── 창단 뽑기 (야수 15 · 투수 10 = 25명) ─────────────── */
+/* v37 — 타자 15명: 8포지션 1명씩 + 지명 1명(주전 9) + 백업/육성 6명 */
+const DRAW_GRADES = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3];
+const DRAW_BAT_PLAN = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'C', 'SS', 'CF', '1B', 'LF', 'DH'];
 function drawGrade16() {
   const g = DRAW_GRADES.slice(), out = [];
   while (g.length) out.push(g.splice((genRng() * g.length) | 0, 1)[0]);
@@ -11330,19 +11415,21 @@ function drawStage16() {
   const nums = new Set(), out = [], grades = drawGrade16();
   let k = 0;
   withTraitBias(wz.school, () => {
-    POS8.forEach(pos => { for (let i = 0; i < 2; i++) out.push(freshPlayer(tagP(mkBatter(pos, .50, nums)), grades[k++])); });
+    DRAW_BAT_PLAN.forEach(pos => out.push(freshPlayer(tagP(mkBatter(pos, .50, nums)), grades[k++] || 1)));
   });
   return out;
 }
-function drawPit8() {
+/* v37 — 투수 10명: 선발 3 · 중계 2 · 마무리 1(주력 6) + 육성/대기 4 */
+function drawPit10() {
   const nums = new Set(), out = [];
-  const grades = [1, 1, 2, 2, 2, 3, 3, 3];
-  const plan = ['선발', '선발', '선발', '선발', '중간', '중간', '중간', '마무리'];
+  const grades = [1, 1, 1, 2, 2, 2, 2, 3, 3, 3];
+  const plan = ['선발', '선발', '선발', '중간', '중간', '마무리', '육성', '육성', '육성', '육성'];
   withTraitBias(wz.school, () => {
     plan.forEach((role, i) => out.push(freshPlayer(tagP(mkPitcher(role, .48, nums)), grades[i])));
   });
   return out;
 }
+const drawPit8 = drawPit10;   /* 이름 호환 — v36 이하 훅·핸들러가 같은 함수를 부른다 */
 
 /* 기본 라인업 — 8포지션 최고 능력치 + DH, 타순은 능력치 순(포수 8번) */
 function autoLineup() {
@@ -11464,7 +11551,7 @@ function renderWz2() {
   $('cwBody').innerHTML = `<div class="prog"><i id="wzProg"></i></div><div id="wzStages" style="display:flex;flex-direction:column;gap:7px"></div>`;
   renderStages();
   $('cwFoot').innerHTML = `<button class="ghost2" data-act="back">← 학교 선택</button>
-    <span class="hint">야수 <b>16</b> + 투수 <b>8</b> = <b>24</b>명</span>
+    <span class="hint">야수 <b>15</b> + 투수 <b>10</b> = <b>25</b>명</span>
     <button class="go" id="wzMake" data-act="make" disabled>창단 완료</button>`;
   updateWzProg();
 }
@@ -11482,11 +11569,11 @@ function stageHtml(title, note, state, buttons, cards, wrapCls) {
 function renderStages() {
   const d = wz.d;
   let h = '';
-  h += stageHtml('① 야수 16명', '8포지션 × 2명 · 1~3학년', d.bat16 ? '16명 완료' : '대기',
+  h += stageHtml('① 야수 15명', '8포지션 + 지명 · 주전 9 + 백업/육성 6', d.bat16 ? '15명 완료' : '대기',
     `<button class="bt" data-act="d16" ${d.bat16 ? 'disabled' : ''}>뽑기</button>
      <button class="bt" data-act="r16" ${(!d.bat16 || d.rr.bat16 >= 1) ? 'disabled' : ''}>재추첨 ${1 - d.rr.bat16}회</button>`,
     d.bat16 ? d.bat16.map(mcCard).join('') : '');
-  h += stageHtml('② 투수 8명', '선발 4 · 중간 3 · 마무리 1', d.pit8 ? '8명 완료' : '대기',
+  h += stageHtml('② 투수 10명', '선발 3 · 중계 2 · 마무리 1 + 육성 4', d.pit8 ? '10명 완료' : '대기',
     `<button class="bt" data-act="dp" ${d.pit8 ? 'disabled' : ''}>뽑기</button>
      <button class="bt" data-act="rp" ${(!d.pit8 || d.rr.pit8 >= 1) ? 'disabled' : ''}>재추첨 ${1 - d.rr.pit8}회</button>`,
     d.pit8 ? d.pit8.map(mcCard).join('') : '', 'p5');
@@ -11496,16 +11583,16 @@ function renderStages() {
 function wzCount() {
   const d = wz.d;
   if (!d) return 0;
-  return (d.bat16 ? 16 : 0) + (d.pit8 ? 8 : 0);
+  return (d.bat16 ? 15 : 0) + (d.pit8 ? 10 : 0);
 }
 function updateWzProg() {
   const n = wzCount();
   const bar = $('wzProg');
-  if (bar) bar.style.width = Math.round(n / 24 * 100) + '%';
+  if (bar) bar.style.width = Math.round(n / 25 * 100) + '%';
   const mk = $('wzMake');
-  if (mk) mk.disabled = n < 24;
+  if (mk) mk.disabled = n < 25;
   const step = $('cwStep');
-  if (step) step.textContent = 'STEP 2 / 2 · ' + n + ' / 24명';
+  if (step) step.textContent = 'STEP 2 / 2 · ' + n + ' / 25명';
 }
 function buildClub() {
   const d = wz.d;
@@ -11535,7 +11622,7 @@ function buildClub() {
 }
 
 /* ── 구단 허브 ─────────────────────────────── */
-const HUB = { tab: 'dash', sub: 3, filter: 'all', sort: 'ovr', ofGroup: 'all' };   /* v28 — 라커룸은 다이아몬드 포메이션이 기본 */
+const HUB = { tab: 'dash', sub: 3, filter: 'all', sort: 'ovr', ofGroup: 'all', pick: null, lnSel: null };   /* v28 — 라커룸은 다이아몬드 포메이션이 기본 · v37 원탭 교체·타순 두 번 탭 */
 const SORTS = [['ovr', '능력순'], ['hit', '타격·투구순'], ['rise', '성장세순'], ['grade', '학년순']];
 
 function orderSummary() {
@@ -12091,29 +12178,44 @@ function lockerRow(p) {
     <div class="bt2"><button class="det" data-det="${p.pid}">상세</button></div></div>`;
 }
 function hubLineup() {
+  const sel = HUB.lnSel;
   const rows = CLUB.lineup.map((e, i) => {
     const p = findP1(e.pid);
     const nm = p ? p.name : '—';
-    return `<div class="lkRow ln">
+    const on = sel === i;
+    return `<div class="lkRow ln${on ? ' lnOn' : ''}" data-lnsel="${i}">
       <span class="od">${i + 1}</span>
       <span class="pos${e.pos === 'DH' ? ' dh' : ''}">${e.pos}</span>
       <img src="${faceUrl(faceOf(p || nm))}" alt="">
       <div class="w">
-        <div class="l1"><b data-pick="${i}">${nm}</b></div>
+        <div class="l1"><b>${nm}</b>${on ? '<span class="lnHint">바꿀 타자를 누르세요</span>' : ''}</div>
         <div class="l2">${p ? `${gradeTxt(p)} · #${p.num} · ${p.bt} · <span class="lnTr">${traitShort(p)}</span>` : ''}</div>
       </div>
       <div class="ov"><div class="r1">${gradeHtml(p ? p.ovr : 0)}<b>${p ? p.ovr : 0}</b></div></div>
-      <div class="bt2"><button class="mv3" data-mv="${i}:-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button><button class="mv3" data-mv="${i}:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div>
+      <div class="bt2">${p ? `<button class="lnInfo" data-det="${p.pid}" aria-label="상세">ⓘ</button>` : ''}</div>
     </div>`;
   }).join('');
-  const rank = p => p.role === '선발' ? 0 : p.role === '중간' ? 1 : 2;
-  const arms = CLUB.pit.slice().sort((a, b) => rank(a) - rank(b) || b.ovr - a.ovr)
-    .map(p => `<div class="armCell${p.pid === CLUB.starter ? ' on' : ''}" data-starter="${p.pid}">
-      <img src="${faceUrl(faceOf(p))}" alt="">
-      <div class="w"><div class="nm">${p.name}</div><div class="mt">${p.role} · ${gradeHtml(p.ovr, 'sm')}${p.ovr}</div></div></div>`).join('');
   const stp = findP1(CLUB.starter);
-  return `<div class="lnSec">타순 1~9 <i>이름을 누르면 교체 · 화살표로 순서</i></div>${rows}
-    <div class="lnSec">투수진 <i>누르면 선발로 지정 — ${stp ? stp.name : '—'}</i></div><div class="lnArms">${arms}</div>
+  /* v37 — 투수진을 보직 슬롯(선발 3 · 중계 2 · 마무리 1) + 육성/대기 4로 나눠 보여 준다 */
+  const grp = (role, label, hint, tapStarter) => {
+    const arr = CLUB.pit.filter(p => (pitSlotOf(p) === role))
+      .sort((a, b) => (a.pid === CLUB.starter ? -1 : 0) - (b.pid === CLUB.starter ? -1 : 0) || b.ovr - a.ovr);
+    const cells = arr.map(p => {
+      const main = tapStarter && p.role !== '육성';
+      return `<div class="armCell${p.pid === CLUB.starter ? ' on' : ''}" ${main ? `data-starter="${p.pid}"` : `data-det="${p.pid}"`}>
+      <img src="${faceUrl(faceOf(p))}" alt="">
+      <div class="w"><div class="nm">${p.name}</div><div class="mt">${pitRoleLabel(p.role)} · ${gradeHtml(p.ovr, 'sm')}${p.ovr}</div></div></div>`;
+    }).join('');
+    const empty = arr.length ? '' : `<div class="armEmpty">—</div>`;
+    return `<div class="armGrp"><div class="armGrpH"><b>${label}</b><i>${hint}</i><span>${arr.length}/${PIT_SLOTS[role] || 4}</span></div>
+      <div class="lnArms">${cells}${empty}</div></div>`;
+  };
+  return `<div class="lnSec">타순 1~9 <i>타자를 두 번 누르면 자리 교체 — ${sel != null ? (sel + 1) + '번 선택됨' : '1번→4번처럼 두 명을 연속 탭'}</i></div>${rows}
+    <div class="lnSec">투수진 <i>선발 3 · 중계 2 · 마무리 1 (주력 6) — 선발 카드를 누르면 오늘 선발 ${stp ? '· ' + stp.name : ''}</i></div>
+    ${grp('선발', '선발 3', '누르면 오늘 선발', true)}
+    ${grp('중간', '중계 2', '불펜', true)}
+    ${grp('마무리', '마무리 1', '8~9회 접전', true)}
+    ${grp('육성', '육성·대기 4', '상세에서 보직 변경', false)}
     <div class="lbSum"><div class="t">경기 엔트리${(st.started && !st.over) ? ' · 경기 중 변경은 다음 경기부터' : ''}</div>
       <div class="lbOrder">${orderSummary()}</div></div>`;
 }
@@ -12121,7 +12223,11 @@ function hubLocker() {
   const n = clubTotal();
   const rows = rosterPlayers(HUB.filter, HUB.sort);
   const awN = CLUB.bat.concat(CLUB.pit).filter(p => (p.awaken | 0) > 0).length;
-  let h = `<div class="lkTabs">
+  let h = `<div class="lkActs">
+      <button class="lkReco" data-act="reco">✨ 추천 라인업</button>
+      <span class="lkCap">${capTxt()}</span>
+    </div>
+    <div class="lkTabs">
     <button class="lkTb${HUB.sub === 3 ? ' on' : ''}" data-lsub="3">다이아몬드</button>
     <button class="lkTb${HUB.sub === 2 ? ' on' : ''}" data-lsub="2">타순 9+선발</button>
     <button class="lkTb${HUB.sub === 1 ? ' on' : ''}" data-lsub="1">로스터 ${n}</button>
@@ -12138,24 +12244,86 @@ function hubLocker() {
   return h;
 }
 
-/* v28 — 다이아몬드 포메이션 뷰: 야구장 다이아몬드 위에 9명 + 아래 교체(벤치) */
+/* v28 — 다이아몬드 포메이션 뷰: 야구장 다이아몬드 위에 9명 + 아래 교체(벤치)
+   v37 — 카드를 누르면 **바로 아래 후보 목록**이 열려 한 번에 교체(돋보기 ⓘ는 상세) */
 const DIA_POS = [
   ['CF', '중견', 50, 12], ['LF', '좌익', 13, 27], ['RF', '우익', 87, 27],
   ['SS', '유격', 33, 43], ['2B', '2루', 67, 43],
   ['3B', '3루', 17, 62], ['1B', '1루', 83, 62],
   ['DH', '지명', 33, 84], ['C', '포수', 67, 84]
 ];
+const DIA_LABEL = DIA_POS.reduce((m, [pos, lb]) => { m[pos] = lb; return m; }, {});
 function diaCard(p, pos, label, no, x, y) {
-  const isP = !!(p && p.role);
   const nm = p ? p.name : '공석';
   const ovr = p ? p.ovr : 0;
-  /* v33 — 다이아몬드 카드에 **학년**을 한눈에(등급·OVR 옆), 타순은 포지션 옆 작은 배지로 */
-  return `<button class="diaCard" data-det="${p ? p.pid : ''}" style="left:${x}%;top:${y}%">
+  const pick = HUB.pick && HUB.pick.kind === 'pos' && HUB.pick.pos === pos;
+  /* v33 — 다이아몬드 카드에 **학년**을 한눈에(등급·OVR 염), 타순은 포지션 염 작은 배지로 */
+  return `<button class="diaCard${pick ? ' pick' : ''}" data-dia="${pos}" style="left:${x}%;top:${y}%">
     <span class="diaPos">${label}</span>${p && no ? `<em class="diaNo">${no}</em>` : ''}
+    ${p ? `<span class="diaInfo" data-det="${p.pid}" role="button" aria-label="상세">ⓘ</span>` : ''}
     <img src="${p ? faceUrl(faceOf(p)) : IMG_BASE + 'players/f_01.webp'}" alt="">
     <span class="diaNm">${nm}</span>
     <span class="diaOv">${p ? gradeHtml(ovr, 'sm') + ovr + ' · <b class="diaGr">' + gradeTxt(p) + '</b>' : '—'}</span>
   </button>`;
+}
+/* v37 — 다이아몬드·마운드 원탭 교체 — 바로 아래 후보 목록(적합 포지션 → OVR 순) */
+function diaSwapPanel() {
+  const pk = HUB.pick;
+  if (!pk) return '';
+  if (pk.kind === 'sp') {
+    const cur = findP1(CLUB.starter);
+    const list = CLUB.pit.slice().sort((a, b) =>
+      (a.role === '선발' ? 0 : 1) - (b.role === '선발' ? 0 : 1) || b.ovr - a.ovr);
+    const rows = list.map(p => {
+      const on = cur && p.pid === cur.pid;
+      return `<button class="dsRow${on ? ' on' : ''}" data-swap="${p.pid}" data-ovr="${p.ovr}" data-fit="0">
+        <img src="${faceUrl(faceOf(p))}" alt="">
+        <span class="w"><b>${p.name}</b><i>${pitRoleLabel(p.role)} · ${gradeHtml(p.ovr, 'sm')}${p.ovr} · ${gradeTxt(p)} · 컨디션 ${Math.round(p.cond == null ? 100 : p.cond)}</i></span>
+        <span class="dsGo">${on ? '선발' : '지정'}</span></button>`;
+    }).join('');
+    return `<div class="diaSwap"><div class="dsHead"><b>오늘의 선발 투수</b>
+      <span>${cur ? cur.name + ' · ' + cur.ovr : '미정'}</span>
+      ${cur ? `<button class="dsDet" data-det="${cur.pid}">상세 보기</button>` : ''}
+      <button class="dsX" data-dia="">닫기</button></div><div class="dsList">${rows}</div></div>`;
+  }
+  const i = CLUB.lineup.findIndex(e => e.pos === pk.pos);
+  const cur = i >= 0 ? findP1(CLUB.lineup[i].pid) : null;
+  const inL = {}; CLUB.lineup.forEach(e => { inL[e.pid] = 1; });
+  const list = CLUB.bat.filter(p => !inL[p.pid]).sort((a, b) => {
+    const af = a.pos === pk.pos ? 0 : 1, bf = b.pos === pk.pos ? 0 : 1;
+    return af - bf || b.ovr - a.ovr;
+  });
+  const rows = list.slice(0, 12).map(p => `<button class="dsRow${p.pos === pk.pos ? ' fit' : ''}" data-swap="${p.pid}" data-ovr="${p.ovr}" data-fit="${p.pos === pk.pos ? 1 : 0}">
+      <img src="${faceUrl(faceOf(p))}" alt="">
+      <span class="w"><b>${p.name}</b><i>${p.pos} · ${gradeHtml(p.ovr, 'sm')}${p.ovr} · ${gradeTxt(p)} · 컨디션 ${Math.round(p.cond == null ? 100 : p.cond)}</i></span>
+      <span class="dsGo">교체</span></button>`).join('');
+  return `<div class="diaSwap"><div class="dsHead"><b>${DIA_LABEL[pk.pos] || pk.pos} 교체</b>
+    <span>지금 ${cur ? cur.name + ' · ' + cur.ovr + ' · ' + gradeTxt(cur) : '공석'}</span>
+    ${cur ? `<button class="dsDet" data-det="${cur.pid}">상세 보기</button>` : ''}
+    <button class="dsX" data-dia="">닫기</button></div>
+    <div class="dsList">${rows || '<div class="mNote">바꿀 야수가 없습니다 · 벤치가 비었습니다</div>'}</div></div>`;
+}
+function doDiaSwap(pid) {
+  const pk = HUB.pick; if (!pk) return;
+  const p = findP1(pid); if (!p) return;
+  if (pk.kind === 'sp') {
+    if (!p.role) return toast('투수만 선발로 지정할 수 있습니다');
+    CLUB.starter = p.pid;
+    if (p.role !== '선발') p.role = '선발';
+    HUB.pick = null; fixLineup(); saveClub(); applyClub(); renderHub();
+    toast('오늘 선발 · ' + p.name);
+    return;
+  }
+  const i = CLUB.lineup.findIndex(e => e.pos === pk.pos);
+  if (i < 0) {
+    CLUB.lineup.push({ pid: p.pid, pos: pk.pos });
+  } else {
+    const j = CLUB.lineup.findIndex(e => e.pid === p.pid);
+    if (j >= 0 && j !== i) CLUB.lineup[j].pid = CLUB.lineup[i].pid;
+    CLUB.lineup[i].pid = p.pid;
+  }
+  HUB.pick = null; fixLineup(); saveClub(); applyClub(); renderHub();
+  toast(`${DIA_LABEL[pk.pos] || pk.pos} · ${p.name} 기용`);
 }
 function hubDiamond() {
   const byPos = {};
@@ -12166,28 +12334,91 @@ function hubDiamond() {
     return diaCard(p, pos, label, hit ? hit.no : 0, x, y);
   }).join('');
   const inL = {}; (CLUB.lineup || []).forEach(e => { inL[e.pid] = 1; });
-  const bench = CLUB.bat.filter(p => !inL[p.pid]).sort((a, b) => b.ovr - a.ovr).slice(0, 5);
+  const bench = CLUB.bat.filter(p => !inL[p.pid]).sort((a, b) => b.ovr - a.ovr).slice(0, 6);
   /* v33 — 벤치 카드에도 학년(RF · 53 · 3학년) */
   const benchHtml = bench.map(p => `<button class="diaBn" data-det="${p.pid}">
       <img src="${faceUrl(faceOf(p))}" alt=""><b>${p.name}</b><i>${p.pos} · ${p.ovr} · ${gradeTxt(p)}</i></button>`).join('');
   const stp = findP1(CLUB.starter);
+  const spPick = HUB.pick && HUB.pick.kind === 'sp';
   return `<div class="diaWrap">
       <div class="diaDiamond"></div>
       <div class="diaHome"></div>
       ${cards}
-      <button class="diaMound" data-det="${stp ? stp.pid : ''}">
+      <button class="diaMound${spPick ? ' pick' : ''}" data-dia="SP">
         <span class="diaMl">선발</span><b>${stp ? stp.name : '미정'}</b>
         <span class="diaMo">${stp ? gradeHtml(stp.ovr, 'sm') + stp.ovr + ' · ' + gradeTxt(stp) : '—'}</span>
       </button>
     </div>
-    <div class="diaSec">교체 · 벤치 5명 <i>카드를 누르면 선수 상세</i></div>
+    ${diaSwapPanel()}
+    <div class="diaSec">교체 · 벤치 ${bench.length}명 <i>카드를 누르면 바로 교체 · ⓘ 상세</i></div>
     <div class="diaBench">${benchHtml || '<div class="mNote">벤치에 야수가 없습니다</div>'}</div>
-    <div class="diaSec">타순 <i>바꾸려면 타순 탭</i></div>
+    <div class="diaSec">타순 <i>바꾸려면 타순 탭 또는 두 번 탭</i></div>
     <div class="diaOrder">${(CLUB.lineup || []).map((e, i) => {
       const p = findP1(e.pid);
       return `<span class="diaOd"><b>${i + 1}</b>${e.pos} ${p ? p.name : '—'}</span>`;
     }).join('')}</div>`;
 }
+
+/* v37 — ✨ 추천 라인업: 능력치 · 포지션 · 2~3학년 주축 · 컨디션으로 베스트 9 + 투수진 자동 세팅 */
+function recoScore(p) {
+  if (!p) return -999;
+  const g = gradeNum(p);
+  const cond = p.cond == null ? 100 : p.cond;
+  /* 2·3학년 주축 — 학년 가산을 크게, 컨디션은 ± */
+  return (p.ovr || 0) + (g === 3 ? 4.5 : g === 2 ? 2.2 : 0) + (cond - 70) * .12;
+}
+function recoLineup() {
+  if (!hasClub()) return null;
+  const bat = CLUB.bat.slice();
+  const used = {};
+  const entries = [];
+  /* ① 포지션별 자연 적임자(같은 포지션 중 최고 점수) */
+  POS8.forEach(pos => {
+    const c = bat.filter(p => p.pos === pos && !used[p.pid]).sort((a, b) => recoScore(b) - recoScore(a))[0];
+    if (c) { used[c.pid] = 1; entries.push({ pid: c.pid, pos }); }
+  });
+  /* ② 빈 포지션은 남은 야수 중 수비가 좋은 순으로 */
+  POS8.forEach(pos => {
+    if (entries.some(e => e.pos === pos)) return;
+    const c = bat.filter(p => !used[p.pid]).sort((a, b) =>
+      (recoScore(b) + b.stats[4][1] * .25) - (recoScore(a) + a.stats[4][1] * .25))[0];
+    if (c) { used[c.pid] = 1; entries.push({ pid: c.pid, pos }); }
+  });
+  /* ③ 지명타자 — 남은 야수 중 최고 */
+  const dh = bat.filter(p => !used[p.pid]).sort((a, b) => recoScore(b) - recoScore(a))[0];
+  if (dh) { used[dh.pid] = 1; entries.push({ pid: dh.pid, pos: 'DH' }); }
+  /* ④ 타순 — 점수 순 · 포수는 8번 */
+  const val = e => { const p = findP1(e.pid) || bat.find(x => x.pid === e.pid); return recoScore(p); };
+  entries.sort((a, b) => val(b) - val(a));
+  const ci = entries.findIndex(e => e.pos === 'C');
+  if (ci >= 0 && ci !== 7 && entries.length === 9) {
+    const [c] = entries.splice(ci, 1);
+    entries.splice(7, 0, c);
+  }
+  CLUB.lineup = entries;
+  /* ⑤ 투수진 — 선발 3 · 중계 2 · 마무리 1 + 육성/대기 4 */
+  const pit = CLUB.pit.slice().sort((a, b) => {
+    const ar = a.role === '마무리' ? 1.5 : 0, br = b.role === '마무리' ? 1.5 : 0;
+    return (recoScore(b) + br) - (recoScore(a) + ar);
+  });
+  const slots = [['선발', 3], ['중간', 2], ['마무리', 1]];
+  let k = 0;
+  slots.forEach(([role, n]) => { for (let i = 0; i < n && k < pit.length; i++, k++) pit[k].role = role; });
+  while (k < pit.length) pit[k++].role = '육성';
+  const sp = pit.filter(p => p.role === '선발').sort((a, b) => recoScore(b) - recoScore(a))
+    .sort((a, b) => (seasonRestOf(a.name) > 0 ? 1 : 0) - (seasonRestOf(b.name) > 0 ? 1 : 0))[0]
+    || pit.filter(p => p.role === '선발')[0] || pit[0];
+  if (sp) CLUB.starter = sp.pid;
+  /* ⑥ 포지션 중복 0 · 9명 보장 */
+  const seen = {};
+  CLUB.lineup = CLUB.lineup.filter(e => { if (seen[e.pid]) return false; seen[e.pid] = 1; return true; }).slice(0, 9);
+  fixLineup();
+  saveClub(); applyClub(); renderHub();
+  const grades = CLUB.lineup.map(e => gradeNum(findP1(e.pid)));
+  return { n: CLUB.lineup.length, starter: sp ? sp.name : '', top: grades.filter(g => g >= 2).length,
+    roles: cloneJson(CLUB.pit.map(p => p.role)), pids: CLUB.lineup.map(e => e.pid), pos: CLUB.lineup.map(e => e.pos) };
+}
+function cloneJson(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; } }
 
 /* 홈 — 히어로 · 카드 · 권역 순위 · 팀 전력 */
 /* v35 — 관리자 모드일 때 홈·시즌 탭에 스킵 버튼을 눈에 띄게 둔다 */
@@ -12510,7 +12741,7 @@ function hubOps() {
         <button class="big" data-act="admit"><b>교내 입부 테스트</b><span>숨은 인재 발굴</span></button>
         <button class="big" data-act="coach"><b>코치 초빙</b><span>감독·투코·타코 선임</span></button>
       </div>
-      <div class="mkBar">신입생 풀 <b style="color:#ffd166">${(CLUB.dr ? CLUB.dr.pool.length : 36)}</b>명 · 야구부 <b style="color:#ffd166">${clubTotal()}</b>/${ROSTER_CAP}명${CLUB.dr && CLUB.dr.done ? ' · 이번 시즌 스카우트 완료' : ''}</div>
+      <div class="mkBar">신입생 풀 <b style="color:#ffd166">${(CLUB.dr ? CLUB.dr.pool.length : 36)}</b>명 · <b style="color:#ffd166">${capTxt()}</b>${CLUB.dr && CLUB.dr.done ? ' · 이번 시즌 스카우트 완료' : ''}</div>
     </div>
     <div class="opsSec"><div class="t">코치진 · 훈련 담당</div>${coachStripHtml()}</div>`;
 }
@@ -12525,10 +12756,14 @@ function officeCoachCards() {
     const info = coachInfo(c.group);
     const perk = coachPerk(c.group) || {};
     const chips = [];
-    if (perk.train) chips.push(['훈련 성장', '+' + Math.round(perk.train * 100) + '%']);
-    if (perk.awk) chips.push(['각성', '+' + Math.round(perk.awk * 100) + '%']);
+    const pctTxt = v => '+' + ((v * 100) % 1 ? (v * 100).toFixed(1) : Math.round(v * 100)) + '%';
+    if (perk.train) chips.push(['훈련 성장', pctTxt(perk.train)]);
+    if (perk.awk) chips.push(['각성', pctTxt(perk.awk)]);
     if (perk.heal) chips.push(['컨디션', '+' + perk.heal]);
     if (perk.ready) chips.push(['준비도', '+' + perk.ready]);
+    /* v37 — 역할별 전용 보너스(감독 멘탈·준비도 / 투코 구위·제구·변화 / 타코 컨택·파워·선구) */
+    const fc = COACH_FOCUS[c.k];
+    if (hired && fc) chips.push(['전용', fc.label]);
     return `<div class="ofCard" style="--oc:${c.color}">
       <div class="ofTop">
         <span class="ofCv">${c.short}</span>
@@ -12630,9 +12865,61 @@ function clubGrowth() {
   return out;
 }
 
+/* ══ v37 — 학년별 성장: 2·3학년 주축은 실전, 비출장 1·2학년은 2군/연습 경험치 ══
+   · 출장한 타자는 안타·홈런·타점·볼넷이 많을수록 성장 확률과 각성 포인트가 크다
+   · 출장한 투수는 아웃카운트·탈삼진으로 성장한다
+   · 경기에 나가지 못한 1·2학년도 경기 종료 시 자체 연습 경험치(각성 + 성장 기회)를 받는다
+   · 3학년 비출장은 성장하지 않는다(졸업반) */
+function xpRoll(p, chance, idx, tag, out) {
+  if (Math.random() >= chance) return 0;
+  const got = bumpStatRand(p, idx, 1);
+  if (!got) return 0;
+  out.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], delta: got, why: tag, grade: gradeNum(p) });
+  return got;
+}
+function gameXpGrowth(seen) {
+  const res = { play: [], bench: [], awoken: 0 };
+  if (!hasClub()) return res;
+  const bb = (st.bbox && st.bbox[MY]) || {};
+  const pb = (st.pbox && st.pbox[MY]) || [];
+  const inGame = {};
+  Object.keys(bb).forEach(n => { const l = bb[n] || {}; if (l.ab || l.bb) inGame[n] = 1; });
+  pb.forEach(pl => { if (pl.outs || pl.started) inGame[pl.name] = 1; });
+  /* ① 출장 타자 — 활약 성장 + 각성 */
+  CLUB.bat.forEach(p => {
+    const l = bb[p.name];
+    if (!l || !inGame[p.name]) return;
+    const h = l.h | 0, hr = l.hr | 0, bbw = l.bb | 0, so = l.so | 0, rbi = l.rbi | 0;
+    const perf = h * 1.0 + hr * 1.6 + bbw * .3 + rbi * .35;
+    /* 안타 → 컨택 · 홈런/장타 → 파워 · 볼넷 → 선구 (삼진이 많으면 선구) */
+    const idx = hr ? 1 : (h ? 0 : (bbw ? 2 : (so >= 2 ? 2 : 0)));
+    xpRoll(p, clamp(.40 + perf * .07, .40, .88), idx, '출장', res.play);
+    if (awakenAdd(p, 'game', 1 + Math.min(2, perf * .5))) res.awoken++;
+  });
+  /* ② 출장 투수 — 아웃카운트·탈삼진 성장 + 각성 */
+  pb.forEach(pl => {
+    const p = CLUB.pit.find(x => x.name === pl.name);
+    if (!p) return;
+    const outs = pl.outs | 0, k = pl.k | 0, bbw = pl.bb | 0;
+    const idx = k >= 4 ? 0 : (bbw >= 2 ? 1 : 2);      /* 탈삼진 → 구위 · 볼넷 → 제구 · 그 밖 → 변화 */
+    xpRoll(p, clamp(.30 + outs * .014 + k * .05, .30, .88), idx, '출장', res.play);
+    if (outs > 0 || pl.started) { if (awakenAdd(p, 'game', 1 + Math.min(2, outs * .02))) res.awoken++; }
+  });
+  /* ③ 비출장 1·2학년 — 2군/자체 연습 경험치(각성 + 성장 기회) */
+  CLUB.bat.concat(CLUB.pit).forEach(p => {
+    if (inGame[p.name]) return;
+    const g = gradeNum(p);
+    if (g > 2) return;
+    if (awakenAdd(p, 'train', g === 1 ? 1.8 : 1.4)) res.awoken++;
+    xpRoll(p, g === 1 ? .30 : .22, (Math.random() * 6) | 0, '2군 연습', res.bench);
+  });
+  return res;
+}
+
 /* ── 학년 진급 · 졸업 · 신입생 (시즌 종료) ─────────────── */
-const COMP_BAT = { C: 2, '1B': 2, '2B': 2, '3B': 2, 'SS': 2, LF: 2, CF: 2, RF: 2 };
-const COMP_PIT = { '선발': 4, '중간': 3, '마무리': 1 };
+/* v37 — 정원: 타자 15(포지션별 1~2명 + 지명/백업) · 투수 10(선발 3 · 중계 2 · 마무리 1 + 육성 4) */
+const COMP_BAT = { C: 2, '1B': 2, '2B': 2, '3B': 1, SS: 2, LF: 2, CF: 2, RF: 2 };
+const COMP_PIT = { '선발': 3, '중간': 2, '마무리': 1, '육성': 4 };
 function newFreshman(pos, role) {
   const nums = new Set();
   const base = role ? mkPitcher(role, .46, nums) : mkBatter(pos, .48, nums);
@@ -12667,13 +12954,13 @@ function fillFreshmen(minBat, minPit) {
   });
   let guard = 0;
   while (clubTotal() < ROSTER_TARGET && guard++ < 12) {
-    const bat = CLUB.bat.length <= CLUB.pit.length * 2;
-    const p = bat ? newFreshman(POS8[guard % 8]) : newFreshman('DH', guard % 3 === 2 ? '마무리' : '중간');
+    const bat = CLUB.bat.length <= CLUB.pit.length * 1.5;
+    const p = bat ? newFreshman(POS8[guard % 8]) : newFreshman('DH', ['선발', '중간', '마무리', '육성'][guard % 4]);
     (p.role ? CLUB.pit : CLUB.bat).push(p); added.push(p);
   }
   while (clubTotal() > ROSTER_CAP) {
     const pool = CLUB.bat.slice().sort((a, b) => a.pot - b.pot);
-    if (pool.length <= 10) break;
+    if (pool.length <= 9) break;
     const cut = pool[0];
     CLUB.bat.splice(CLUB.bat.indexOf(cut), 1);
   }
@@ -12743,11 +13030,39 @@ function moveLineup(i, dir) {
 
 /* ── 선수 상세 모달 ─────────────────────────── */
 let PD = null;
-function openDetail(pid, pObj) {
+let PD_LIST = [], PD_IDX = -1;
+/* v37 — 상세 창에서 ◀ ▶로 선수들을 연속해서 넘겨보기 — 현재 화면(로스터/다이아몬드/라인업) 순서를 쓴다 */
+function gradeSumTxt() {
+  const n = { 1: 0, 2: 0, 3: 0 };
+  PD_LIST.forEach(pid => { const p = findP1(pid); if (p) n[gradeNum(p)] += 1; });
+  return `2·3학년 ${n[2] + n[3]}명`;
+}
+function detListFor(pid) {
+  if (!hasClub() || !pid) return [];
+  const mine = CLUB.bat.concat(CLUB.pit);
+  if (!mine.some(p => p.pid === pid)) return [];
+  let list;
+  if (HUB.tab === 'locker' && (HUB.sub === 2 || HUB.sub === 3)) {
+    /* 라인업·다이아몬드 — 타순 → 나머지 야수(OVR) → 투수진(보직 순) 순서로 25명을 넘겨 본다 */
+    const inL = {}; CLUB.lineup.forEach(e => { inL[e.pid] = 1; });
+    const rk = p => (p.role === '육성' ? 3 : p.role === '마무리' ? 2 : p.role === '중간' ? 1 : 0);
+    list = CLUB.lineup.map(e => e.pid).filter(x => findP1(x))
+      .concat(CLUB.bat.filter(p => !inL[p.pid]).sort((a, b) => b.ovr - a.ovr).map(p => p.pid))
+      .concat(CLUB.pit.slice().sort((a, b) => rk(a) - rk(b) || b.ovr - a.ovr).map(p => p.pid));
+  } else list = rosterPlayers(HUB.filter, HUB.sort).map(p => p.pid);
+  if (list.indexOf(pid) < 0) list = rosterPlayers('all', HUB.sort).map(p => p.pid);
+  return list;
+}
+function openDetail(pid, pObj, list) {
   const p = pObj || findAny(pid);
   if (!p) return;
   PD = pid; PD_OBJ = pObj || null;
   const mine = !pObj;
+  if (mine) {
+    if (list && list.length) { PD_LIST = list; PD_IDX = Math.max(0, list.indexOf(pid)); }
+    else if (PD_LIST.length && PD_LIST.indexOf(pid) >= 0) PD_IDX = PD_LIST.indexOf(pid);
+    else if (PD_LIST.indexOf(pid) < 0) { PD_LIST = [pid]; PD_IDX = 0; }
+  } else { PD_LIST = []; PD_IDX = -1; }
   const isP = !!p.role;
   const tg = mine ? statusOf(p) : ['', ''];
   const port = IMG_BASE + portraitOf(p, isP) + '.png';
@@ -12762,7 +13077,7 @@ function openDetail(pid, pObj) {
     acts.push(`<div class="pdLab">타순 지정</div><div class="pdSlots">${CLUB.lineup.map((e, i) => `<button class="${i === slot ? 'on' : ''}" data-pd="slot:${i}">${i + 1}</button>`).join('')}</div>`);
   } else {
     acts.push(`<button class="pdBtn alt" data-pd="starter">${p.pid === CLUB.starter ? '선발 투수 (지정됨)' : '선발 투수로 지정'}</button>`);
-    acts.push(`<div class="pdLab">보직</div><div class="pdSlots role">${['선발', '중간', '마무리'].map(r => `<button class="${p.role === r ? 'on' : ''}" data-pd="role:${r}">${r}</button>`).join('')}</div>`);
+    acts.push(`<div class="pdLab">보직 — 선발 3 · 중계 2 · 마무리 1 + 육성</div><div class="pdSlots role">${PIT_ROLES.map(r => `<button class="${p.role === r ? 'on' : ''}" data-pd="role:${r}">${pitRoleLabel(r)}</button>`).join('')}</div>`);
   }
   const subTxt = mine ? `${gradeTxt(p)} · ${isP ? p.role : p.pos}`
     : (p.fid ? '전학생 지원' : p.did ? '중학교 유망주' : '권역 라이벌') + ` · ${isP ? p.role : p.pos}`;
@@ -12776,6 +13091,9 @@ function openDetail(pid, pObj) {
     : `<div class="mNote">${p.did ? `중학교 유망주 · 성장 기대 <b>${starStr(p)}</b> — <b>신입생 스카우트</b>에서 지명하면 1학년으로 입학합니다.`
       : `다른 학교 선수 · 성장 기대 <b>${starStr(p)}</b> — 영입 없이 <b>전국대회</b>에서 만납니다.`}</div>`;   /* v28 — 몸값·이적 표기 제거 */
   openModal(p.name, subTxt, `
+    ${mine && PD_LIST.length > 1 ? `<div class="pdNav">
+      <button data-pd="nav:-1">◀ 이전</button><span>${PD_IDX + 1} / ${PD_LIST.length} · ${gradeSumTxt()}</span><button data-pd="nav:1">다음 ▶</button>
+    </div>` : ''}
     <div class="pdTop">
       <img class="pdPort" src="${port}" loading="lazy" decoding="async" alt="">
       <div class="i">
@@ -12797,6 +13115,15 @@ function openDetail(pid, pObj) {
 function pdAct(act, val) {
   const p = findAny(PD);
   if (!p) return;
+  /* v37 — 상세 창 ◀ ▶ 넘기기 */
+  if (act === 'nav') {
+    if (!PD_LIST.length) return;
+    const n = PD_LIST.length;
+    PD_IDX = ((PD_IDX + Number(val)) % n + n) % n;
+    const npid = PD_LIST[PD_IDX];
+    if (npid && findP1(npid)) { openDetail(npid, null, PD_LIST); sfx.ui(); }
+    return;
+  }
   if (act === 'slot') { assignLineup(Number(val), p.pid); openDetail(PD); return; }
   if (act === 'starter') {
     CLUB.starter = p.pid; saveClub(); applyClub(); renderHub(); openDetail(PD);
@@ -12806,8 +13133,8 @@ function pdAct(act, val) {
   if (act === 'role') {
     p.role = val;
     if (p.pid === CLUB.starter && val !== '선발') CLUB.starter = (CLUB.pit.find(q => q.role === '선발') || CLUB.pit[0] || {}).pid || '';
-    fixLineup(); saveClub(); applyClub(); renderHub(); openDetail(PD);
-    toast(p.name + ' 보직 · ' + val);
+    fixLineup(); saveClub(); applyClub(); renderHub(); openDetail(PD, null, PD_LIST);
+    toast(p.name + ' 보직 · ' + pitRoleLabel(val));
     return;
   }
   /* v29 — 학생 상세에서 훈련조 배정 */
@@ -12847,7 +13174,7 @@ $('create').addEventListener('click', e => {
   if (act === 'dp') { d.pit8 = drawPit8(); renderStages(); return; }
   if (act === 'rp') { if (d.pit8 && d.rr.pit8 < 1) { d.rr.pit8++; d.pit8 = drawPit8(); renderStages(); } return; }
   if (act === 'make') {
-    if (wzCount() < 24) return toast('선수 24명을 모두 뽑아야 합니다');
+    if (wzCount() < 25) return toast('선수 25명을 모두 뽑아야 합니다');
     buildClub();
     closeCreate();
     setupMatch(MY, AI_KEYS[0] || TEAM_KEYS[0], false);
@@ -12866,17 +13193,40 @@ $('create').addEventListener('input', e => {
   if (list) list.innerHTML = schoolRowsHtml();
 });
 $('hub').addEventListener('click', e => {
-  const el = e.target.closest('[data-tab],[data-lsub],[data-f],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-act],[data-szarm],[data-mgr],[data-coach],[data-ofg]');
+  const el = e.target.closest('[data-tab],[data-lsub],[data-f],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-act],[data-szarm],[data-mgr],[data-coach],[data-ofg],[data-dia],[data-swap],[data-lnsel]');
   if (!el) return;
   const d = el.dataset;
   if (d.coach) { openCoachCenter(d.coach); sfx.ui(); return; }
   if (d.ofg) { HUB.ofGroup = d.ofg; renderHub(); sfx.ui(); return; }
   if (d.mgr) { openMgrModal(); sfx.ui(); return; }
-  if (d.tab) { HUB.tab = d.tab; renderHub(); sfx.ui(); return; }
-  if (d.lsub) { HUB.sub = Number(d.lsub); HUB.filter = 'all'; renderHub(); return; }
+  if (d.tab) { HUB.tab = d.tab; HUB.pick = null; HUB.lnSel = null; renderHub(); sfx.ui(); return; }
+  if (d.lsub) { HUB.sub = Number(d.lsub); HUB.filter = 'all'; HUB.pick = null; HUB.lnSel = null; renderHub(); return; }
   if (d.f) { HUB.filter = d.f; renderHub(); return; }
   if (d.sort) { HUB.sort = d.sort; renderHub(); return; }
-  if (d.det) { openDetail(d.det); return; }
+  /* v37 — 다이아몬드/마운드 원탭 교체 패널 */
+  if (d.dia != null) {
+    if (!d.dia) HUB.pick = null;
+    else if (d.dia === 'SP') HUB.pick = { kind: 'sp' };
+    else HUB.pick = { kind: 'pos', pos: d.dia };
+    renderHub();
+    /* v37 — 패널이 다이아몬드 아래에 열리므로 바로 보이게 스크롤 */
+    const sw = document.querySelector('#hubBody .diaSwap');
+    if (sw && sw.scrollIntoView) { try { sw.scrollIntoView({ block: 'nearest' }); } catch (e2) {} }
+    sfx.ui(); return;
+  }
+  if (d.swap) { doDiaSwap(d.swap); sfx.ui(); return; }
+  /* v37 — 타순 두 번 탭 스왑 */
+  if (d.lnsel != null && d.lnsel !== '') {
+    const i = Number(d.lnsel);
+    if (HUB.lnSel == null) { HUB.lnSel = i; renderHub(); sfx.ui(); return; }
+    if (HUB.lnSel === i) { HUB.lnSel = null; renderHub(); sfx.ui(); return; }
+    const a = HUB.lnSel, b = i;
+    const t = CLUB.lineup[a]; CLUB.lineup[a] = CLUB.lineup[b]; CLUB.lineup[b] = t;
+    HUB.lnSel = null; saveClub(); applyClub(); renderHub();
+    toast(`${b + 1}번 ↔ ${a + 1}번 타순 교체`);
+    sfx.ui(); return;
+  }
+  if (d.det) { openDetail(d.det, null, detListFor(d.det)); return; }
   if (d.pick != null && d.pick !== '') { openPick(Number(d.pick)); return; }
   if (d.mv) { const [i, dd] = d.mv.split(':').map(Number); moveLineup(i, dd); return; }
   if (d.starter) {
@@ -12893,6 +13243,12 @@ $('hub').addEventListener('click', e => {
   }
   if (d.up) { upgradeFac(d.up); return; }
   const a = d.act;
+  if (a === 'reco') {
+    /* v37 — ✨ 추천 라인업: 베스트 9 + 투수진 자동 세팅 */
+    const r = recoLineup();
+    if (r) toast(`추천 라인업 적용 — ${r.n}명 · 2·3학년 ${r.top}명 · 선발 ${r.starter || '—'}`);
+    sfx.ui(); return;
+  }
   if (a === 'play') { sfxUnlock(); if (sel.rival && hasClub()) startGame(MY, sel.rival); }
   else if (a === 'opening') openIntro(false);
   else if (a === 'draftcine') openDraftCine();
@@ -13196,7 +13552,7 @@ function renderMarketList() {
           <button class="sg" data-mkfa="${p.fid}" ${CLUB.funds < r.val ? 'disabled' : ''}>영입</button></div>
       </div>`;
     }).join('');
-    const foot = `<div class="mNote">전학생 <b>${n}</b>명 · 야구부 자금 <b>${money(CLUB.funds)}</b> · 야구부 <b>${clubTotal()}</b>/${ROSTER_CAP}명${clubTotal() >= ROSTER_CAP ? ' — 자리가 없으면 1명과 교체합니다' : ' — 자리가 있어 바로 합류합니다'}.</div>`;
+    const foot = `<div class="mNote">전학생 <b>${n}</b>명 · 야구부 자금 <b>${money(CLUB.funds)}</b> · <b>${capTxt()}</b>${roomFor(true) > 0 || roomFor(false) > 0 ? ' — 자리가 있는 유형은 바로 합류합니다' : ' — 정원이 가득 차면 같은 유형 1명과 교체합니다'}.</div>`;
     const f = $('mkFoot'); if (f) f.innerHTML = foot;
   } else {
     const rows = tradeRows();
@@ -13244,7 +13600,7 @@ function openSign(fid) {
   if (!p) return;
   if (CLUB.funds < p.fee) return toast(`자금이 부족합니다 — ${money(p.fee)} 필요`);
   MK.view = 'sign';
-  const room = clubTotal() < ROSTER_CAP;
+  const room = clubTotal() < ROSTER_CAP && roomFor(!!p.role) > 0;
   const cands = room ? [] : signCandidates(!!p.role);
   const rows = cands.slice(0, 40).map(c => {
     const q = c;
@@ -13262,9 +13618,9 @@ function openSign(fid) {
         <div class="mt">현재 <b>${p.ovr}</b> · 성장 기대 <b>${starStr(p)}</b> · 지원금 <b>${money(p.fee)}</b></div></div>
     </div>
     ${room
-      ? `<div class="mNote">야구부 정원 <b>${clubTotal()}/${ROSTER_CAP}</b> — 자리가 있어 바로 합류합니다.</div>
+      ? `<div class="mNote"><b>${capTxt()}</b> — 자리가 있어 바로 합류합니다.</div>
          <button class="mkGo" data-mkadd="${fid}" style="margin-top:6px">바로 영입 · ${money(p.fee)}</button>`
-      : `<div class="mNote">정원이 가득 찼습니다. 같은 유형(야수/투수) 선수 <b>1명</b>과 교체하면 지원금이 차감되고 바로 저장됩니다.</div>
+      : `<div class="mNote">${capFullMsg(!!p.role)} — 같은 유형(야수/투수) 선수 <b>1명</b>과 교체하면 지원금이 차감되고 바로 저장됩니다.</div>
          <div class="mkList">${rows || '<div class="mNote">교체할 같은 유형 선수가 없습니다.</div>'}</div>`}`);
   $('modal').classList.add('mk');
 }
@@ -13281,6 +13637,7 @@ function signFA(fid, pid) {
   const p = CLUB.fa.find(x => x.fid === fid);
   if (!p) return toast('선수를 찾을 수 없습니다');
   if (CLUB.funds < p.fee) return toast(`자금이 부족합니다 — ${money(p.fee)} 필요`);
+  if (!pid && roomFor(!!p.role) <= 0) return toast(capFullMsg(!!p.role));
   let outName = '';
   if (pid) {
     const cand = findAny(pid);
@@ -13481,25 +13838,30 @@ function tradeGo() {
   sfx.ui();
 }
 
-/* 야구부 정원 26명 유지 — 새로 온 선수는 지키고 잠재가 가장 낮은 선수를 정리 */
+/* 야구부 정원 25명 유지 — 새로 온 선수는 지키고 잠재가 가장 낮은 선수를 정리
+   v37 — 총원(25)뿐 아니라 **타자 15 / 투수 10** 그룹 상한도 함께 맞춘다. */
 function trimRoster(keep) {
   let cut = '';
   let guard = 0;
-  while (clubTotal() > ROSTER_CAP && guard++ < 10) {
-    const pool = CLUB.bat.map(p => ({ p, arr: CLUB.bat, min: 10 }))
-      .concat(CLUB.pit.map(p => ({ p, arr: CLUB.pit, min: 6 })));
+  while (guard++ < 12) {
+    const arr = CLUB.bat.length > BAT_CAP ? CLUB.bat
+      : CLUB.pit.length > PIT_CAP ? CLUB.pit
+      : clubTotal() > ROSTER_CAP ? (CLUB.bat.length > 9 ? CLUB.bat : CLUB.pit) : null;
+    if (!arr) break;
+    const min = arr === CLUB.bat ? 9 : 6;
+    const pool = arr.map(p => p);
     const cand = pool
-      .filter(x => (keep || []).indexOf(x.p.pid) < 0 && (CLUB.keep || []).indexOf(x.p.pid) < 0)
-      .filter(x => x.arr.length > x.min)
-      .filter(x => x.p.role || !CLUB.lineup.some(e => e.pid === x.p.pid))
-      .filter(x => x.p.pid !== CLUB.starter)
-      .sort((a, b) => (a.p.pot - b.p.pot) || (a.p.ovr - b.p.ovr))[0];
+      .filter(p => (keep || []).indexOf(p.pid) < 0 && (CLUB.keep || []).indexOf(p.pid) < 0)
+      .filter(() => arr.length > min)
+      .filter(p => p.role || !CLUB.lineup.some(e => e.pid === p.pid))
+      .filter(p => p.pid !== CLUB.starter)
+      .sort((a, b) => (a.pot - b.pot) || (a.ovr - b.ovr))[0];
     if (!cand) break;
-    const i = cand.arr.indexOf(cand.p); if (i < 0) break;
-    cand.arr.splice(i, 1);
-    cut = cand.p.name;
+    const i = arr.indexOf(cand); if (i < 0) break;
+    arr.splice(i, 1);
+    cut = cand.name;
     CLUB.lastCuts = CLUB.lastCuts || [];
-    CLUB.lastCuts.unshift({ name: cand.p.name, pos: cand.p.role || cand.p.pos, ovr: cand.p.ovr, pot: cand.p.pot, at: Date.now() });
+    CLUB.lastCuts.unshift({ name: cand.name, pos: cand.role || cand.pos, ovr: cand.ovr, pot: cand.pot, at: Date.now() });
   }
   return cut;
 }
@@ -13554,7 +13916,7 @@ function draftBoard(d) {
   const left = d.pool.filter(p => d.taken.indexOf(p.did) < 0);
   const mine = d.picks.filter(p => p.team === 'me').length;
   const log = d.log.slice(-5).map(l => `<div class="${l.t === 'me' ? 'me' : ''}">${l.txt}</div>`).join('');
-  openModal('신입생 스카우트', `${d.round}라운드 · 내 지명 ${mine}/3`, `
+  openModal('신입생 스카우트', `${d.round}라운드 · 내 지명 ${mine}/3 · ${capTxt()}`, `
     <div class="drHead"><div><div class="rd">${d.round}라운드</div>
       <div class="mt">남은 유망주 <b id="drLeft">${left.length}</b>명 · 다음 지명은 <b>내 학교</b></div></div>
       <div class="rn">스카우트<br>${starsHtml(lv, 1)}</div></div>
@@ -14399,24 +14761,40 @@ const COACHES = [
   { k: 'pit', name: '투수코치', short: '투코', group: 'pit', role: '투수 전반', color: '#7fc4f0' },
   { k: 'bat', name: '타격코치', short: '타코', group: 'bat', role: '타격 전반', color: '#f0a06a' }
 ];
+/* ══ v37 — 코치진 기본 훈련 성장률을 **등급별로 통일** ══
+   감독 · 투코 · 타코 모두 같은 계단: S +6% · A +4.5% · B +3% · C +1.5% · 기본 0%
+   (예전엔 코치 후보마다 +2~6%로 들쭉날쭉했다)
+   대신 **전용 보너스**만 역할별로 조금씩 다르다:
+     · 감독 — 팀 전체 **멘탈** 쪽으로 당김 + **준비도** +1 (S는 +2)
+     · 투수코치 — 투수 전문 분야 **구위 · 제구 · 변화** 쪽으로 당김
+     · 타격코치 — 타자 전문 분야 **컨택 · 파워 · 선구** 쪽으로 당김 */
+const COACH_BASE_TRAIN = { S: .06, A: .045, B: .03, C: .015, '기본': 0 };
+const COACH_BASE_TXT = { S: '+6%', A: '+4.5%', B: '+3%', C: '+1.5%', '기본': '0%' };
+const COACH_FOCUS = {
+  mgr: { label: '멘탈 · 준비도', stats: ['멘탈'], bias: .12, ready: 1, txt: '팀 전체 멘탈 · 준비도' },
+  pit: { label: '구위 · 제구 · 변화', stats: ['구위', '제구', '변화'], bias: .16, ready: 0, txt: '투수 구위 · 제구 · 변화' },
+  bat: { label: '컨택 · 파워 · 선구', stats: ['컨택', '파워', '선구'], bias: .16, ready: 0, txt: '타자 컨택 · 파워 · 선구' }
+};
+function coachBaseTrain(tier) { return COACH_BASE_TRAIN[tier] || 0; }
+function coachBaseTxt(tier) { return COACH_BASE_TXT[tier] || '0%'; }
 /* ══ v28 — 감독·코치 영입 (`COACH_POOL` · 코치 초빙 센터) ══
    고정 3인 코치 → 보직별 후보 3명 중 선택. 운영비(만 원) 또는 명성으로 선임하고,
    선임한 코치의 특기(훈련 성장·각성·컨디션·준비도)가 runTraining에 실제로 들어간다. */
 const COACH_POOL = {
   mgr: [
-    { id: 'm1', name: '박도현', tag: '냉철한 명장', tier: 'S', st: 0, cost: 620, fame: 12, train: .06, awk: .10, ready: 1, ef: '훈련 성장 +6% · 각성 +10% · 준비도 +1' },
-    { id: 'm2', name: '천상열', tag: '열혈 카리스마', tier: 'A', st: 1, cost: 360, fame: 0, train: .03, awk: .20, ef: '훈련 성장 +3% · 각성 +20%' },
-    { id: 'm3', name: '문재식', tag: '자상한 스승', tier: 'B', st: 2, cost: 160, fame: 0, train: .01, heal: 6, ef: '훈련 후 컨디션 +6' }
+    { id: 'm1', name: '박도현', tag: '냉철한 명장', tier: 'S', st: 0, cost: 620, fame: 12, train: .06, awk: .10, ready: 1, ef: '훈련 성장 +6% · 멘탈·준비도 + · 각성 +10%' },
+    { id: 'm2', name: '천상열', tag: '열혈 카리스마', tier: 'A', st: 1, cost: 360, fame: 0, train: .045, awk: .20, ef: '훈련 성장 +4.5% · 멘탈·준비도 + · 각성 +20%' },
+    { id: 'm3', name: '문재식', tag: '자상한 스승', tier: 'B', st: 2, cost: 160, fame: 0, train: .03, heal: 6, ef: '훈련 성장 +3% · 멘탈·준비도 + · 컨디션 +6' }
   ],
   pit: [
-    { id: 'p1', name: '서강윤', tag: '프로 출신 인스트럭터', tier: 'S', st: 2, cost: 540, fame: 10, train: .05, awk: .15, ef: '훈련 성장 +5% · 각성 +15%' },
-    { id: 'p2', name: '고태웅', tag: '강속구 신봉', tier: 'A', st: 0, cost: 320, fame: 0, train: .04, ef: '훈련 성장 +4%' },
-    { id: 'p3', name: '윤재하', tag: '제구 장인', tier: 'B', st: 1, cost: 150, fame: 0, train: .02, heal: 3, ef: '훈련 성장 +2% · 컨디션 +3' }
+    { id: 'p1', name: '서강윤', tag: '프로 출신 인스트럭터', tier: 'S', st: 2, cost: 540, fame: 10, train: .06, awk: .15, ef: '훈련 성장 +6% · 구위·제구·변화 + · 각성 +15%' },
+    { id: 'p2', name: '고태웅', tag: '강속구 신봉', tier: 'A', st: 0, cost: 320, fame: 0, train: .045, ef: '훈련 성장 +4.5% · 구위·제구·변화 +' },
+    { id: 'p3', name: '윤재하', tag: '제구 장인', tier: 'B', st: 1, cost: 150, fame: 0, train: .03, heal: 3, ef: '훈련 성장 +3% · 구위·제구·변화 + · 컨디션 +3' }
   ],
   bat: [
-    { id: 'b1', name: '장민혁', tag: '열혈 타격코치', tier: 'S', st: 0, cost: 520, fame: 8, train: .06, awk: .12, ef: '훈련 성장 +6% · 각성 +12%' },
-    { id: 'b2', name: '배준서', tag: '교타의 달인', tier: 'A', st: 1, cost: 300, fame: 0, train: .03, ready: 1, ef: '훈련 성장 +3% · 준비도 +1' },
-    { id: 'b3', name: '한도경', tag: '선구안 스승', tier: 'B', st: 2, cost: 140, fame: 0, train: .02, heal: 2, ef: '훈련 성장 +2% · 컨디션 +2' }
+    { id: 'b1', name: '장민혁', tag: '열혈 타격코치', tier: 'S', st: 0, cost: 520, fame: 8, train: .06, awk: .12, ef: '훈련 성장 +6% · 컨택·파워·선구 + · 각성 +12%' },
+    { id: 'b2', name: '배준서', tag: '교타의 달인', tier: 'A', st: 1, cost: 300, fame: 0, train: .045, ready: 1, ef: '훈련 성장 +4.5% · 컨택·파워·선구 + · 준비도 +1' },
+    { id: 'b3', name: '한도경', tag: '선구안 스승', tier: 'B', st: 2, cost: 140, fame: 0, train: .03, heal: 2, ef: '훈련 성장 +3% · 컨택·파워·선구 + · 컨디션 +2' }
   ]
 };
 function coachHired(key) {
@@ -14427,7 +14805,9 @@ function coachHired(key) {
 function coachPerk(gk) {
   const key = COACH_OF[gk] || 'mgr';
   const h = coachHired(key);
-  return h || { train: 0, awk: 0, heal: 0, ready: 0, ef: '' };
+  /* v37 — 기본 훈련 성장률은 등급표로 통일(S +6% · A +4.5% · B +3%), 나머지 특기는 그대로 */
+  if (!h) return { train: 0, awk: 0, heal: 0, ready: 0, ef: '' };
+  return Object.assign({}, h, { train: coachBaseTrain(h.tier) });
 }
 /* v33 — 훈련 상승치의 '코치 가중치'.
    예전엔 성장이 걸리면 무조건 +1(가끔 +2)로 고정돼, 등급 좋은 코치를 데려와도 체감이 약했다.
@@ -14520,7 +14900,12 @@ function openCoachCenter(role) {
       <div style="font:600 10px sans-serif;color:#8fa6c2;margin-top:2px">${cur.ef || ''}</div>${rows}</div>`;
   }).join('');
   openModal('코치 초빙 센터', `운영비 ${money(CLUB.funds)} · 명성 ${CLUB.fame} · 보직별 코치를 선임하면 훈련 성장·각성·컨디션에 바로 반영됩니다`,
-    `<div style="font:600 11px sans-serif;color:#cfe0f5;line-height:1.5">${html}</div>`);
+    `<div style="font:600 11px sans-serif;color:#cfe0f5;line-height:1.5">
+      <div style="padding:7px 8px;margin-bottom:6px;border:1px solid rgba(255,209,102,.4);border-radius:3px;background:linear-gradient(160deg,#241d0e,#0d0a05)">
+        <b style="display:block;font:800 11px sans-serif;color:#ffd166">기본 훈련 성장률 — 세 코치 모두 같은 계단</b>
+        <div style="font:700 10px sans-serif;color:#f2e6c8;margin-top:3px">S <b style="color:#ffd166">+6%</b> · A +4.5% · B +3% · C +1.5%</div>
+        <div style="font:600 9.5px sans-serif;color:#a9c0dd;margin-top:3px">전용 보너스 — 감독 <b>팀 전체 멘탈·준비도</b> / 투코 <b>구위·제구·변화</b> / 타코 <b>컨택·파워·선구</b></div>
+      </div>${html}</div>`);
 }
 /* v28 — 입부·스카우트 센터: 중학교 유망주 / 교내 입부 테스트 */
 function admitPool(seedKey) {
@@ -14560,9 +14945,9 @@ function openAdmit() {
       <button data-admit="${i}" style="flex:0 0 auto;font:800 10.5px sans-serif;padding:6px 8px;border-radius:5px;border:1px solid rgba(255,209,102,.9);background:linear-gradient(#f6d98a,#c9992f);color:#231703">입부 ${money(p.fee)}</button>
     </div>`;
   }).join('');
-  openModal('교내 입부 테스트', `운영비 ${money(CLUB.funds)} · 야구부 ${clubTotal()}/${ROSTER_CAP}명 · 3일간의 테스트로 우리 학교 숨은 인재를 찾습니다`,
+  openModal('교내 입부 테스트', `운영비 ${money(CLUB.funds)} · ${capTxt()} · 3일간의 테스트로 우리 학교 숨은 인재를 찾습니다`,
     `<div style="font:600 11px sans-serif;color:#cfe0f5;line-height:1.5">${rows}
-      <div style="margin-top:8px;color:#8fa6c2;font:600 10px sans-serif">· 중학교 유망주 스카우트는 <b>신입생 스카우트</b>에서 진행합니다.</div></div>`);
+      <div style="margin-top:8px;color:#8fa6c2;font:600 10px sans-serif">· 야구부 정원은 타자 <b>최대 15</b> · 투수 <b>최대 10</b>명입니다. 정원이 가득 차면 입부가 막힙니다.<br>· 중학교 유망주 스카우트는 <b>신입생 스카우트</b>에서 진행합니다.</div></div>`);
   window.__ADMIT = pool;
 }
 function admitJoin(i) {
@@ -14570,7 +14955,7 @@ function admitJoin(i) {
   const p = pool[i];
   if (!p) return;
   if (CLUB.funds < p.fee) return toast(`운영비가 부족합니다 — ${money(p.fee)} 필요`);
-  if (clubTotal() >= ROSTER_CAP) return toast(`야구부 정원(${ROSTER_CAP}명)이 가득 찼습니다`);
+  if (roomFor(!!p.role) <= 0) return toast(capFullMsg(!!p.role));
   CLUB.funds = R2(CLUB.funds - p.fee);
   delete p.fee; delete p.src;
   (p.role ? CLUB.pit : CLUB.bat).push(p);
@@ -14638,7 +15023,31 @@ function ensureV18(c) {
   }
   if (c.bat) c.bat.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
   if (c.pit) c.pit.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
-  c.v = 36;
+  /* v37 — 투수 보직을 선발 3 · 중계 2 · 마무리 1 + 육성으로 정리(선수는 줄지 않는다) */
+  if (Array.isArray(c.pit) && c.pit.length) {
+    const rank = { '선발': 0, '중간': 1, '마무리': 2 };
+    const cnt = { '선발': 0, '중간': 0, '마무리': 0 };
+    const sorted = c.pit.slice().sort((a, b) =>
+      (rank[a.role] != null ? rank[a.role] : 3) - (rank[b.role] != null ? rank[b.role] : 3) || (b.ovr || 0) - (a.ovr || 0));
+    sorted.forEach(p => {
+      const r = p.role;
+      if ((r === '선발' || r === '중간' || r === '마무리') && cnt[r] < PIT_SLOTS[r]) { cnt[r]++; return; }
+      p.role = '육성';
+    });
+    ['선발', '중간', '마무리'].forEach(r => {
+      let guard = 0;
+      while (cnt[r] < PIT_SLOTS[r] && guard++ < 12) {
+        const cand = c.pit.filter(p => p.role === '육성').sort((a, b) => (b.ovr || 0) - (a.ovr || 0))[0];
+        if (!cand) break;
+        cand.role = r; cnt[r]++;
+      }
+    });
+    if (!c.pit.some(p => p.pid === c.starter)) {
+      const sp = c.pit.find(p => p.role === '선발') || c.pit[0];
+      if (sp) c.starter = sp.pid;
+    }
+  }
+  c.v = 37;
   return c;
 }
 function groupMembers() {
@@ -14754,7 +15163,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 36;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v35) */
+const ASSET_V = 37;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v37) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -15610,6 +16019,17 @@ function runTraining() {
       let idx = pool[(Math.random() * pool.length) | 0];
       if (fav.length && Math.random() < .42) idx = fav[(Math.random() * fav.length) | 0];
       if (Math.random() < .06) idx = (Math.random() * 6) | 0;
+      /* v37 — 코치 전용 보너스: 투코=구위/제구/변화 · 타코=컨택/파워/선구 · 감독=팀 전체 멘탈 */
+      const ckey = COACH_OF[gk] || 'mgr';
+      const focus = COACH_FOCUS[ckey];
+      if (focus && coachHired(ckey) && Math.random() < focus.bias) {
+        const fi = focus.stats.map(n => p.stats.findIndex(s => s[0] === n)).filter(i => i >= 0);
+        if (fi.length) idx = fi[(Math.random() * fi.length) | 0];
+      }
+      if (coachHired('mgr') && Math.random() < .10) {
+        const mi = p.stats.findIndex(s => s[0] === '멘탈');
+        if (mi >= 0) idx = mi;
+      }
       /* v33 — 코치 전문 분야를 맞춰 훈련하면 **한 칸 더**(특기 지도). 등급이 높을수록 자주 터진다.
          (기본 .30 · B .39 · A .48 · S .60 — 상한은 cap+1) */
       if (specInPool && fav.indexOf(idx) >= 0 && Math.random() < .30 + .30 * w) got = Math.min(capNow + 1, got + 1);
@@ -15649,8 +16069,8 @@ function runTraining() {
   if (perkHeal) condAll(perkHeal);
   CLUB.train.left--;
   CLUB.train.sess = (CLUB.train.sess || 0) + 1;
-  /* v33 — 감독 등급 S면 준비도 +1 더 */
-  const tierReady = trainWeight('def') >= 1 ? 1 : 0;
+  /* v37 — 감독 등급과 무관하게 감독을 선임하면 준비도 +1 (기존 S 전용 +1을 일반화) */
+  const tierReady = coachHired('mgr') ? 1 : 0;
   CLUB.ready = clamp((CLUB.ready || 0) + 1 + mmod.readyBonus + Math.max(perkMgr.ready || 0, perkBat.ready || 0) + tierReady, 0, 4);
   if (gear) CLUB.gear--;
   saveClub(); applyClub();
@@ -17692,6 +18112,107 @@ Object.assign(__G, {
         cuts: [...m.querySelectorAll('.siCuts button')].map(x => x.innerText.replace(/\s+/g, ' ').trim()),
         text: b ? b.innerText.replace(/\s+/g, ' ').trim().slice(0, 120) : '' };
     }
+  },
+  /* ══ v37 — 라커룸 원탭 교체 · 추천 라인업 · 타순 두 번 탭 · 투수 3/2/1 · 학년별 성장 · 코치 6% ══ */
+  v37: {
+    get roster() {
+      return { bat: CLUB ? CLUB.bat.length : 0, pit: CLUB ? CLUB.pit.length : 0, total: clubTotal(),
+        cap: ROSTER_CAP, batCap: BAT_CAP, pitCap: PIT_CAP, txt: hasClub() ? capTxt() : '' };
+    },
+    get slots() {
+      const c = { '선발': 0, '중간': 0, '마무리': 0, '육성': 0 };
+      if (hasClub()) CLUB.pit.forEach(p => { const s = pitSlotOf(p); if (s) c[s] += 1; });
+      return c;
+    },
+    get pitcherSlots() { return PIT_SLOTS; },
+    get starter() { const p = hasClub() ? findP1(CLUB.starter) : null; return p ? { pid: p.pid, name: p.name, role: p.role } : null; },
+    get pick() { return HUB.pick; },
+    openPick(pos) { HUB.pick = pos === 'SP' ? { kind: 'sp' } : { kind: 'pos', pos }; HUB.sub = 3; HUB.tab = 'locker'; renderHub(); return this.swapPanel; },
+    closePick() { HUB.pick = null; renderHub(); return true; },
+    get swapPanel() {
+      const el = document.querySelector('#hubBody .diaSwap');
+      if (!el) return { open: false, rows: [], head: '', cur: '' };
+      const rows = [...el.querySelectorAll('.dsRow')].map(r => ({
+        pid: r.dataset.swap, name: (r.querySelector('.w b') || {}).textContent || '', ovr: Number(r.dataset.ovr || 0),
+        meta: (r.querySelector('.w i') || {}).innerText || '', fit: r.classList.contains('fit'), on: r.classList.contains('on') }));
+      const head = el.querySelector('.dsHead');
+      return { open: true, rows: rows, head: head ? head.innerText.replace(/\s+/g, ' ').trim() : '',
+        cur: head && head.querySelector('span') ? head.querySelector('span').innerText.trim() : '',
+        det: !!el.querySelector('.dsDet') };
+    },
+    get diamond() {
+      const cards = [...document.querySelectorAll('#hubBody .diaCard')].map(c => ({
+        pos: c.dataset.dia, name: (c.querySelector('.diaNm') || {}).textContent || '',
+        info: !!c.querySelector('.diaInfo'), pick: c.classList.contains('pick') }));
+      return { cards: cards, mound: !!document.querySelector('#hubBody .diaMound'),
+        bench: document.querySelectorAll('#hubBody .diaBn').length, swap: !!document.querySelector('#hubBody .diaSwap') };
+    },
+    swap(pid) { doDiaSwap(pid); return this.lineupBrief; },
+    reco() {
+      const r = recoLineup();
+      return { r: r, lineup: this.lineupBrief, slots: this.slots };
+    },
+    get lineupBrief() {
+      return (CLUB ? CLUB.lineup : []).map((e, i) => {
+        const p = findP1(e.pid);
+        return { no: i + 1, pos: e.pos, pid: e.pid, name: p ? p.name : '', grade: p ? gradeNum(p) : 0, ovr: p ? p.ovr : 0 };
+      });
+    },
+    orderTaps(list) {   /* 타순 두 번 탭 시뮬 — 순수 상태 변화 */
+      const out = [];
+      (list || []).forEach(i => {
+        if (HUB.lnSel == null) HUB.lnSel = i;
+        else if (HUB.lnSel === i) HUB.lnSel = null;
+        else {
+          const a = HUB.lnSel, b = i;
+          const t = CLUB.lineup[a]; CLUB.lineup[a] = CLUB.lineup[b]; CLUB.lineup[b] = t;
+          HUB.lnSel = null; saveClub(); applyClub(); out.push([a, b]);
+        }
+      });
+      renderHub();
+      return { swaps: out, lineup: this.lineupBrief };
+    },
+    get lnSel() { return HUB.lnSel; },
+    get detail() {
+      const m = $('modal');
+      return { open: m.classList.contains('show'), name: $('mTitle').textContent,
+        list: PD_LIST.length, idx: PD_IDX,
+        nav: !!document.querySelector('#modal .pdNav'),
+        navTxt: (document.querySelector('#modal .pdNav span') || {}).innerText || '' };
+    },
+    nav(d) { pdAct('nav', String(d || 1)); return this.detail; },
+    detailList() { return PD_LIST.slice(); },
+    get xp() {
+      const x = st.xp;
+      if (!x) return null;
+      return { play: x.play.length, bench: x.bench.length, awoken: x.awoken,
+        playNames: x.play.map(p => p.name), benchNames: x.bench.map(p => p.name),
+        benchGrades: x.bench.map(p => p.grade) };
+    },
+    get coach() {
+      const base = COACH_BASE_TRAIN;
+      const pool = {};
+      Object.keys(COACH_POOL).forEach(k => {
+        pool[k] = COACH_POOL[k].map(c => ({ id: c.id, tier: c.tier, base: coachBaseTrain(c.tier), ef: c.ef }));
+      });
+      const active = {};
+      ['mgr', 'pit', 'bat'].forEach(k => {
+        const h = coachHired(k);
+        active[k] = { tier: h ? h.tier : '기본', base: h ? coachBaseTrain(h.tier) : 0,
+          weight: Math.round(trainWeight(COACHES.find(c => c.k === k).group) * 100) / 100,
+          focus: COACH_FOCUS[k].label };
+      });
+      return { base: base, txt: COACH_BASE_TXT, focus: { mgr: COACH_FOCUS.mgr.label, pit: COACH_FOCUS.pit.label, bat: COACH_FOCUS.bat.label },
+        pool: pool, active: active };
+    },
+    hire(role, id) { return hireCoach(role, id); },
+    train() {
+      const before = CLUB.train.left;
+      CLUB.train.left = Math.max(1, before);
+      const r = runTraining();
+      return { r: r, coach: TRN_RESULT.coach, caps: TRN_RESULT.caps, gains: TRN_RESULT.gains.length };
+    },
+    get lastTrain() { return { coach: TRN_RESULT.coach, gains: TRN_RESULT.gains, caps: TRN_RESULT.caps }; }
   }
 });
 
