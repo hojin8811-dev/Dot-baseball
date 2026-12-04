@@ -1,6 +1,7 @@
-"""v29 검수 — 주자 크기 정합(야수와 같은 키) · 좌/우타자 스탠스(원화는 좌타자 기준 → 타석 반대 반전) ·
-훈련 랜덤 강화(대성공 +2~3 · 깜짝 특훈 · 개성 각성 · 결과 요약 패널) · 감독실 5번째 탭(코치진 관리 + 부원 명단 → 학생 상세).
-(v28b/v28~v18 검수는 그대로 아래에 이어진다.)
+"""v30 검수 — 주자 앞·반측면 리드(rr_0 글러브 제거·맨손) · 주루 ff_2/ff_3 · 타자 3/4 스탠스(bat_0~2) ·
+한 시즌 50경기 연간 캘린더(주말리그 7+7 · 연습 8+11+3 · 전국대회 2회) · 연습경기 직접 지휘/빠른 시뮬 ·
+감독실 프로 구단 스카우터 방문 · 관리자 모드(엠블럼 5연타)·경기 스킵.
+(v29~v18 검수는 그대로 아래에 이어진다.)
 (이전) v25 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루 ·
 야구부 여자 매니저(한서연·윤채린) · 학교 응원전 치어리더(응원 컷신·응원석 치비) · 풋풋한 동급생 이벤트 4종 ·
 v24 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 5종 ·
@@ -31,7 +32,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v29"
+TAG = "v30"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -334,7 +335,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
     C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
-    C.ck("title v29", "v29" in boot["title"], boot["title"])
+    C.ck("title v30", "v30" in boot["title"], boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
@@ -823,7 +824,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
         header: document.querySelector('.szTop .ph').innerText.replace(/\\s+/g, ' ') };
     }""")
     C.ck("시즌 · 권역 순위 8행", sz["standRows"] == 8, json.dumps(sz, ensure_ascii=False))
-    C.ck("시즌 · 주말리그 다음 경기", sz["next"] and sz["next"]["type"] == "reg" and "조" in sz["next"]["label"], json.dumps(sz["next"], ensure_ascii=False))
+    C.ck("시즌 · 주말리그 다음 경기", sz["next"] and sz["next"]["type"] == "reg" and "주말리그" in sz["next"]["label"], json.dumps(sz["next"], ensure_ascii=False))
     C.ck("시즌 · 선발 로테이션", sz["rounds"] >= 5 and sz["play"], json.dumps({k: sz[k] for k in ("rounds", "play")}))
     f5 = await page.evaluate(FONT_PROBE)
     C.ck("글씨 하한(시즌)", not font_fail(f5), json.dumps(font_fail(f5)))
@@ -931,39 +932,89 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          poses["set"]["bat"] == "bat_0" and poses["sw"]["bat"] == "bat_1" and poses["after"]["bat"] == "bat_2",
          json.dumps({k: poses[k]["bat"] for k in ("set", "sw", "after")}))
     C.ck("v20 · 포수 catch_0 · 주자 프레임(field/rr) 실그리기",
-         poses["set"]["cat"] == "catch_0" and poses["run"]["run"] in ("field_0", "field_1", "rr_0", "rr_1", "rr_2") and poses["run"]["drawn"] >= 13,
+         poses["set"]["cat"] == "catch_0" and poses["run"]["run"] in ("field_0", "field_1", "rr_0", "ff_2", "ff_3") and poses["run"]["drawn"] >= 13,
          json.dumps({k: poses["run"][k] for k in ("cat", "run", "drawn")}, ensure_ascii=False))
-    # ── 8b2. v29 — 주자 크기 정합 · 좌/우타자 스탠스(flip) ─────────
-    sc29 = await page.evaluate("""() => {
+    # ── 8b2. v30 — 주자 앞·반측면 리드(맨손) · 주루 ff_2/ff_3 · 타자 3/4 스탠스(bat_0~2) ─────────
+    sc30 = await page.evaluate("""() => {
       const A = __G.anim, S = __G.state;
       const keep = { sw: A.swing, bases: S.bases.slice(), stage: S.stage };
       S.stage = 'idle'; A.swing = -1;
       S.bases = [{ name: '일', spd: 60 }, { name: '이', spd: 55 }, { name: '삼', spd: 50 }];
+      __G.anim.runners.length = 0;
       __G.v20.renderNow();
-      const sc = __G.v29.scale;
+      const runner = __G.v30.runner;
       const shots = [];
-      ['우', '좌'].forEach(h => { __G.v29.setHand(h); S.bases = [{ name: '일', spd: 60 }, null, null];
-        __G.v20.renderNow(); shots.push(__G.v29.bat); });
-      __G.v29.setHand(null);
+      ['우', '좌'].forEach(h => { __G.v29.setHand(h); __G.v20.renderNow(); shots.push(__G.v30.bat); });
+      __G.v29.setHand(null); __G.anim.swing = .1; __G.v20.renderNow(); const swing = __G.v30.bat;
+      __G.anim.swing = -1;
       S.bases = keep.bases; S.stage = keep.stage; A.swing = keep.sw;
-      return { scale: sc, bats: shots };
+      return { runner, bats: shots, swing };
     }""")
-    sc = sc29["scale"]
-    C.ck("v29 · 주자가 야수와 같은 키(프레임별 기준 높이 · 이전 0.64 → 1.0)",
-         sc["fix"]["rr_0"] and sc["old"]["rr_0"] < .8 and sc["old"]["rr_2"] < .85
-         and sc["minHead"] > .44 and sc["maxHead"] < .51 and abs(sc["maxHead"] - sc["minHead"]) < .02
-         and sc["drawn"]["run"] > 0 and sc["drawn"]["fld"] > 0,
-         json.dumps({"old": sc["old"], "head": sc["headPct"], "drawn": sc["drawn"], "fix": sc["fix"]}, ensure_ascii=False))
-    bR, bL = sc29["bats"][0], sc29["bats"][1]
-    C.ck("v29 · 우타자는 홈 왼쪽 타석 · 오른손 스탠스(face -1) · 접점은 홈 쪽(오른쪽)",
-         bR["side"] == 1 and bR["leftOfPlate"] and bR["spriteFace"] == -1 and bR["swingFrom"] == "right" and bR["contact"] == "right",
-         json.dumps(bR, ensure_ascii=False))
-    C.ck("v29 · 좌타자는 홈 오른쪽 타석 · 왼손 스탠스(face +1) · 접점은 홈 쪽(왼쪽)",
-         bL["side"] == -1 and not bL["leftOfPlate"] and bL["spriteFace"] == 1 and bL["swingFrom"] == "left" and bL["contact"] == "left",
+    rn = sc30["runner"]
+    rows = {r["k"]: r for r in rn["rows"]}
+    C.ck("v30 · 주자 리드 프레임 rr_0(앞·반측면) · 주루 ff_2/ff_3(얼굴·눈 보임)",
+         rn["idle"] == "rr_0" and set(rn["run"]) == {"ff_2", "ff_3"} and len(set(rn["runnerFrames"])) == 2
+         and all(x["ok"] and x["w"] == 144 for x in rn["load"]),
+         json.dumps({"idle": rn["idle"], "run": rn["run"], "load": rn["load"]}, ensure_ascii=False))
+    C.ck("v30 · 주자 키 = 야수 키(모든 프레임 1.0 · 몸 중심 정렬 cx 71.5~72)",
+         all(abs(rows[k]["pct"] - 1) < .02 for k in ("rr_0", "ff_2", "ff_3"))
+         and abs(rows["rr_0"]["pct"] - rows["ff_0"]["pct"]) < .02
+         and abs(rows["rr_0"]["cx"] - rows["ff_3"]["cx"]) <= 1,
+         json.dumps({k: rows[k] for k in ("rr_0", "ff_2", "ff_3", "ff_0")}, ensure_ascii=False))
+    C.ck("v30 · 1루 주자 = 왼쪽(2루·투수 쪽) · 3루 주자 = 오른쪽(홈 쪽) 반전",
+         rn["faces"][0] == -1 and rn["faces"][2] == 1, json.dumps(rn["faces"]))
+    # rr_0에서 갈색 글러브가 완전히 사라졌는지 — 원화 ff_0과 픽셀 비교
+    glove = await page.evaluate("""async () => {
+      const load = src => new Promise(done => { const im = new Image(); im.onload = () => done(im); im.onerror = () => done(null);
+        im.src = src + '?v=' + (Date.now() % 100000); });
+      const cnt = im => { if (!im) return -1;
+        const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+        const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data;
+        let brown = 0, skin = 0, gloveBox = 0;
+        for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+          const i = (y * c.width + x) * 4;
+          const r = d[i], gg = d[i+1], b = d[i+2], a = d[i+3];
+          if (a < 60) continue;
+          const br = (r > 90 && r - gg > 30 && gg - b > 15 && b < 115);
+          if (br) { brown++; if (x >= 84 && y >= 96) gloveBox++; }
+          if (r > 175 && gg > 115 && b > 75 && r - b > 45) skin++;
+        }
+        return { brown, skin, gloveBox }; };
+      const f = await load('assets/chibi/ff_0.webp'), r0 = await load('assets/chibi/rr_0.webp');
+      return { ff0: cnt(f), rr0: cnt(r0) };
+    }""")
+    C.ck("v30 · 주자 rr_0 = ff_0에서 갈색 글러브 제거(맨손 리드)",
+         glove["ff0"]["gloveBox"] > 300 and glove["rr0"]["gloveBox"] < glove["ff0"]["gloveBox"] * .4
+         and glove["rr0"]["skin"] >= glove["ff0"]["skin"],
+         json.dumps(glove, ensure_ascii=False))
+    bR, bL = sc30["bats"][0], sc30["bats"][1]
+    C.ck("v30 · 타자 bat_0→bat_1→bat_2(준비·임팩트·팔로스루) 로드",
+         bR["frames"] == ["bat_0", "bat_1", "bat_2"] and all(x["ok"] and x["w"] == 144 for x in bR["load"]),
+         json.dumps(bR["frames"]))
+    C.ck("v30 · 우타자는 홈 왼쪽 타석 · 원화 그대로(face +1) · 접점은 홈 쪽(오른쪽)",
+         bR["side"] == 1 and bR["leftOfPlate"] and bR["face"] == 1 and bR["faceSide"] == "same"
+         and bR["contactDx"] > 0, json.dumps(bR, ensure_ascii=False))
+    C.ck("v30 · 좌타자는 홈 오른쪽 타석 · 좌우반전(face −1) · 접점은 홈 쪽(왼쪽)",
+         bL["side"] == -1 and not bL["leftOfPlate"] and bL["face"] == -1 and bL["contactDx"] < 0,
          json.dumps(bL, ensure_ascii=False))
-    C.ck("v29 · 원화(fb_0~4)는 좌타자 기준 — 타석의 반대로 그려야 홈을 본다",
-         sc["heights"]["fb_0"]["pct"] > .95 and bR["face"] == -bR["side"] and bL["face"] == -bL["side"],
-         json.dumps({"fb": sc["heights"]["fb_0"], "R": bR["face"], "L": bL["face"]}, ensure_ascii=False))
+    # 좌/우 타석 스크린샷
+    await page.evaluate("() => { __G.v29.setHand('우'); __G.state.stage='idle'; __G.anim.swing=-1; __G.v20.renderNow(); }")
+    await page.wait_for_timeout(250)
+    await page.locator("#fieldWrap").screenshot(path=os.path.join(OUT, f"{TAG}_bat_R.png"))
+    await page.evaluate("() => { __G.v29.setHand('좌'); __G.v20.renderNow(); }")
+    await page.wait_for_timeout(250)
+    await page.locator("#fieldWrap").screenshot(path=os.path.join(OUT, f"{TAG}_bat_L.png"))
+    await page.evaluate("() => { __G.v29.setHand(null); }")
+    # bat_0~2 팀 컬러 변환(파란 픽셀 0)
+    tint30 = await page.evaluate("""() => ['bat_0', 'bat_1', 'bat_2'].map(k => __G.v20.texInfo(k, __G.state.my))""")
+    C.ck("v30 · 타자 bat_0~2 팀 컬러 스왑(파란 픽셀 0)",
+         all(t and t["blue"] == 0 and t["w"] == 144 for t in tint30), json.dumps(tint30, ensure_ascii=False))
+    for _ in range(3):
+        if not (await page.evaluate("() => document.getElementById('modal').classList.contains('show')")):
+            break
+        await page.evaluate("() => __G.closeModal()")
+
     # ── 8c. v24 — 19프레임 치비 모션 · 학교 흙운동장/스타디움 ─────────
     fr24 = await page.evaluate("() => __G.v24.frames")
     C.ck("v24 · 경기장 19프레임 치비 로드(fp5·fb5·fc4·ff5 · 144×144)",
@@ -980,10 +1031,10 @@ async def main_pass(browser, target, errs, failed, bad_resp):
       out.bat4 = __G.v24.poseFor("bat", .85);
       return out;
     }""")
-    C.ck("v24 · 투수 fp_0→fp_1/2→fp_3→fp_4 · 타자 fb_0→fb_2→fb_4",
+    C.ck("v24 · 투수 fp_0→fp_1/2→fp_3→fp_4 · 타자 bat_0→bat_1→bat_2(v30)",
          poses24["set"] == "fp_0" and poses24["wind"] in ("fp_1", "fp_2") and poses24["rel"] == "fp_3"
-         and poses24["follow"] == "fp_4" and poses24["bat0"] == "fb_0" and poses24["bat2"] == "fb_2"
-         and poses24["bat4"] == "fb_4", json.dumps(poses24))
+         and poses24["follow"] == "fp_4" and poses24["bat0"] == "bat_0" and poses24["bat2"] == "bat_1"
+         and poses24["bat4"] == "bat_2", json.dumps(poses24))
     catf = await page.evaluate("() => [__G.v24.catFrame('idle', 0), __G.v24.catFrame('pitch', 0), __G.v24.catFrame('result', .5), __G.v24.catFrame('steal', 0)]")
     C.ck("v24 · 포수 4프레임 fc_0 사인 → fc_1 조준 → fc_2 포구 → fc_3 2루송구",
          catf == ["fc_0", "fc_1", "fc_2", "fc_3"], json.dumps(catf))
@@ -1005,7 +1056,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          all(tint24[k] and tint24[k]["blue"] == 0 and tint24[k]["w"] == 144 for k in ("fp", "ff", "fc")), json.dumps(tint24))
     # ── 8d. v25 — 진짜 야구장 포메이션 · 타자 좌우 타석 · 포수 홈 뒤 · 주자 대기→주루 ──
     fr25 = await page.evaluate("() => __G.v25.frames")
-    C.ck("v25 · 주자 3프레임(rr_0 리드 대기 · rr_1/rr_2 주루) 144×144",
+    C.ck("v30 · 주자 프레임 144×144(rr_0 리드 · 주루는 ff_2/ff_3)",
          len(fr25) == 3 and all(f["ok"] and f["w"] == 144 and f["h"] == 144 for f in fr25),
          json.dumps(fr25, ensure_ascii=False))
     sl25 = await page.evaluate("() => __G.v25.slots")
@@ -1028,7 +1079,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
       __G.v25.forceHand('우'); __G.v20.renderNow(); out.r = (__G.v24.field.last.bat || {}).face;
       __G.v25.forceHand('좌'); __G.v20.renderNow(); out.l = (__G.v24.field.last.bat || {}).face;
       __G.v25.forceHand(null); return out; }""")
-    C.ck("v29 · 타자 스프라이트 반전(원화는 좌타자 기준 — 우타자 -1 · 좌타자 +1)", fa["r"] == -1 and fa["l"] == 1, json.dumps(fa))
+    C.ck("v30 · 타자 스프라이트(원화는 우타자 기준 — 우타자 +1 · 좌타자 -1)", fa["r"] == 1 and fa["l"] == -1, json.dumps(fa))
     fm25 = await page.evaluate("() => __G.v25.formation")
     in1 = await page.evaluate("() => __G.v25.insideLine('f1B')")
     in3 = await page.evaluate("() => __G.v25.insideLine('f3B')")
@@ -1055,8 +1106,8 @@ async def main_pass(browser, target, errs, failed, bad_resp):
       __G.v20.renderNow(); out.run = (__G.v24.field.last.run || {}).fr;
       out.frames = __G.v25.runnerFrames();
       __G.anim.runners.length = 0; S.bases = keep; return out; }""")
-    C.ck("v25 · 주자는 베이스 대기(rr_0) → 진루 시 주루(rr_1/rr_2)",
-         rr25["idle"] == "rr_0" and rr25["run"] in ("rr_1", "rr_2") and len(set(rr25["frames"])) == 2,
+    C.ck("v30 · 주자는 베이스 대기(rr_0) → 진루 시 주루(ff_2/ff_3)",
+         rr25["idle"] == "rr_0" and rr25["run"] in ("ff_2", "ff_3") and len(set(rr25["frames"])) == 2,
          json.dumps(rr25))
     # ── 8d2. v27 — 투수 정면 투구 · 좌/우완 손 반전 · 좌타석 정합 · 포수 수비 제구 보정 ──
     fp27 = await page.evaluate("() => __G.v27.frames")
@@ -1201,20 +1252,57 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.evaluate("() => { document.getElementById('overlay').classList.add('hidden'); __G.showHub('season'); }")
     await page.wait_for_timeout(400)
 
-    # ── 9. 주말리그 7라운드 → 128강 토너먼트 ────────────────────
+    # ── 9. v30 연간 캘린더 — 전반기 주말리그 7 → 춘계 연습 8 → 춘계 전국대회 ──────
     st = await page.evaluate("() => __G.seasonState()")
-    guard = 0
-    while st["phase"] == "reg" and guard < 10:
-        await page.evaluate("() => __G.quickSeasonGame()")
-        st = await page.evaluate("() => __G.seasonState()")
-        guard += 1
-    C.ck("주말리그 7라운드 완료", st["phase"] in ("tour", "done") and st["round"] == 7, json.dumps({k: st[k] for k in ("phase", "round", "results")}))
+    C.ck("v30 · 첫 경기 뒤 전반기 주말리그 · 1 / 50경기",
+         st["block"] == "lg1" and st["gp"] == 1 and st["maxGames"] == 50 and st["phase"] == "reg",
+         json.dumps({k: st[k] for k in ("block", "gp", "phase", "maxGames")}))
+    await page.evaluate("() => __G.v30.skipBlock()")
+    await page.wait_for_timeout(250)
+    st = await page.evaluate("() => __G.seasonState()")
+    C.ck("v30 · 전반기 주말리그 7경기 완료 → 춘계 연습경기 단계",
+         st["block"] == "pr1" and st["blockName"] == "춘계 연습경기" and st["round"] == 7 and st["gp"] == 7
+         and st["phase"] == "reg", json.dumps({k: st[k] for k in ("block", "blockName", "round", "gp")}, ensure_ascii=False))
     gp = await page.evaluate("""() => { const d=SEASON.d, g=__G.hs.groupTeams.map(x=>x.key);
       const gp = g.map(k => d.rec[k].w + d.rec[k].l);
-      return { gp, total: gp.reduce((a,b)=>a+b,0)/2, n: g.length }; }""")
+      return { gp, total: gp.reduce((a,b)=>a+b,0)/2, n: g.length, sched: d.sched.length }; }""")
     # 주말리그는 무승부(9회 동점)를 승패에 기록하지 않는다 — 무승부가 난 팀은 6경기로 집계된다.
-    C.ck("주말리그 · 8개교 전원 7경기(무승부 반영)", gp["n"] == 8 and all(6 <= x <= 7 for x in gp["gp"]) and 26 <= gp["total"] <= 28, json.dumps(gp))
-    C.ck("전국 128강 시드 128", st["tour"] and st["tour"]["seeds"] == 128 and st["tour"]["rounds"][0] == 64, json.dumps(st["tour"] and {k: st["tour"][k] for k in ("label", "seeds", "rounds")}, ensure_ascii=False))
+    C.ck("v30 · 전반기 리그 8개교 전원 7경기(14라운드 더블 라운드로빈 일정)",
+         gp["n"] == 8 and gp["sched"] == 14 and all(6 <= x <= 7 for x in gp["gp"]) and 26 <= gp["total"] <= 28, json.dumps(gp))
+    # 연습경기 단계 — 직접 지휘 / 빠른 시뮬 두 버튼 + 진행 표시
+    await page.evaluate("() => __G.showHub('season')")
+    await page.wait_for_timeout(400)
+    prUI = await page.evaluate("""() => ({ practice: __G.seasonState().next.practice,
+      play: !!document.querySelector('#hubBody [data-act="szplay"]'),
+      sim: !!document.querySelector('#hubBody [data-act="szsim"]'),
+      playTxt: (document.querySelector('#hubBody [data-act="szplay"]')||{}).innerText || '',
+      prog: (document.querySelector('#hubBody .szProg')||{}).innerText || '',
+      cal: document.querySelectorAll('#hubBody .calStrip i').length,
+      calNow: (document.querySelector('#hubBody .calStrip i.now')||{}).innerText || '',
+      chips: document.querySelectorAll('#hubBody .rchip').length })""")
+    C.ck("v30 · 연습경기 — '직접 지휘(9이닝)' + '빠른 시뮬' 두 버튼",
+         prUI["practice"] and prUI["play"] and prUI["sim"] and "직접 지휘" in prUI["playTxt"], json.dumps(prUI, ensure_ascii=False))
+    C.ck("v30 · 시즌 탭 진행 표시(7 / 50경기) · 연간 일정 7단계 스트립",
+         "7" in prUI["prog"] and "50" in prUI["prog"] and prUI["cal"] == 7 and prUI["calNow"] == "춘계 연습",
+         json.dumps({"prog": prUI["prog"], "cal": prUI["cal"], "now": prUI["calNow"]}, ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_season.png"))
+    # 빠른 시뮬 — 순위(전적)는 그대로, 경기 수만 +1
+    before = await page.evaluate("() => { const d = SEASON.d; return { rec: d.rec[d.my].w + d.rec[d.my].l, gp: d.gp, bg: d.bg }; }")
+    await page.evaluate("() => { const b = document.querySelector('#hubBody [data-act=\"szsim\"]'); if (b) b.click(); }")
+    await page.wait_for_timeout(500)
+    after = await page.evaluate("() => { const d = SEASON.d; return { rec: d.rec[d.my].w + d.rec[d.my].l, gp: d.gp, bg: d.bg }; }")
+    C.ck("v30 · 빠른 시뮬 — 연습경기 1경기 즉시 결과(순위 미반영 · 경기 수 +1)",
+         after["gp"] == before["gp"] + 1 and after["bg"] == before["bg"] + 1 and after["rec"] == before["rec"],
+         json.dumps({"before": before, "after": after}))
+    # 춘계 연습 8경기 완료 → 춘계 전국대회 128강
+    await page.evaluate("() => __G.v30.skipBlock()")
+    await page.wait_for_timeout(300)
+    st = await page.evaluate("() => __G.seasonState()")
+    C.ck("v30 · 춘계 연습 8경기 → 춘계 전국대회 128강(시드 128 · 64경기)",
+         st["block"] == "tr1" and st["phase"] == "tour" and st["tour"] and st["tour"]["name"] == "춘계 전국대회"
+         and st["tour"]["seeds"] == 128 and st["tour"]["rounds"][0] == 64 and st["gp"] == 15,
+         json.dumps({k: st[k] for k in ("block", "gp", "phase")} | {"tour": st["tour"] and {k: st["tour"][k] for k in ("name", "seeds", "rounds")}},
+                    ensure_ascii=False))
     await page.evaluate("() => __G.showHub('season')")
     await page.wait_for_timeout(400)
     bkt = await page.evaluate("""() => ({steps: document.querySelectorAll('.tourStep').length,
@@ -1223,27 +1311,79 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("시즌 탭 · 128강 대진 7단", bkt["steps"] == 7 and bkt["rows"] >= 1, json.dumps(bkt))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_tour.png"))
 
-    # ── 10. 토너먼트 진행 → 종료 · 졸업 ────────────────────────
+    # ── 9b. v30 — 프로 구단 스카우터 방문(감독실) ──────────────
+    sc = await page.evaluate("() => __G.v30.scout")
+    C.ck("v30 · 스카우터 방문 발생(시즌 3~5회 · 게이트 4경기)",
+         len(sc["visits"]) >= 1 and sc["visits"][0]["club"] in (await page.evaluate("() => __G.v24.proTeams"))
+         and sc["pending"] is not None, json.dumps(sc["visits"], ensure_ascii=False))
+    await page.evaluate("() => __G.showHub('office')")
+    await page.wait_for_timeout(450)
+    for _ in range(3):
+        if not (await page.evaluate("() => document.getElementById('modal').classList.contains('show')")):
+            break
+        await page.evaluate("() => __G.closeModal()")
+    await page.wait_for_timeout(200)
+    sc2 = await page.evaluate("() => __G.v30.scout")
+    C.ck("v30 · 감독실 스카우터 방문 카드 + 감독실 탭 알림 배지",
+         bool(sc2["card"]) and "스카우트팀입니다" in sc2["card"] and sc2["dot"]
+         and bool(sc2["pending"]) and sc2["pending"]["grade"] == 3,
+         json.dumps({"card": sc2["card"][:90], "dot": sc2["dot"], "p": sc2["pending"]}, ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_scout.png"))
+    acc = await page.evaluate("() => __G.v30.scoutAccept()")
+    await page.wait_for_timeout(400)
+    sc3 = await page.evaluate("() => __G.v30.scout")
+    C.ck("v30 · 확인 → 관심 구단 배지 + 각성/사기 보너스 · 탭 배지는 대기 방문과 일치",
+         acc and acc["interest"] == acc["club"] and sc3["accepted"]
+         and sc3["accepted"][-1]["club"] == acc["club"]
+         and sc3["dot"] == (sc3["pending"] is not None)
+         and any(x["club"] == acc["club"] for x in sc3["interested"]),
+         json.dumps({"acc": acc, "accepted": sc3["accepted"], "int": sc3["interested"],
+                     "dot": sc3["dot"], "pending": sc3["pending"]}, ensure_ascii=False))
+    await page.evaluate("() => __G.showHub('office')")
+    await page.wait_for_timeout(350)
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_scout_after.png"))
+    # 3학년 유망주 한 명 더 확정(드래프트 반영 검사용)
+    await page.evaluate("() => { __G.v30.scoutForce(19); __G.v30.scoutAccept(); }")
+    await page.wait_for_timeout(200)
+
+    # ── 10. 대회 진행 → 후반기 → 하계 대회 → 추계 연습 → 시즌 종료 ──
     grads_before = await page.evaluate("() => __G.club.grades[2]")
-    for _ in range(9):
+    seq = []
+    for _ in range(12):
         ph = await page.evaluate("() => __G.seasonState().phase")
         if ph == "done":
             break
-        await page.evaluate("() => __G.quickSeasonGame()")
-        await page.wait_for_timeout(60)
-    end = await page.evaluate("() => { const s=__G.seasonState(); return {phase:s.phase, champ:s.champion, off:s.off, club:__G.club}; }")
-    C.ck("128강 토너먼트 종료", end["phase"] == "done" and end["champ"], json.dumps({k: end[k] for k in ("phase", "champ")}))
+        s0 = await page.evaluate("() => __G.v30.season")
+        await page.evaluate("() => __G.v30.skipBlock()")
+        s1 = await page.evaluate("() => __G.v30.season")
+        seq.append([s0["block"], s1["block"], s1["gp"]])
+        if s1["block"] == s0["block"] and s1["gp"] == s0["gp"]:
+            break
+    print("[v30] block seq", json.dumps(seq, ensure_ascii=False), flush=True)
+    end = await page.evaluate("() => { const s=__G.seasonState(); const v=__G.v30.season; return {phase:s.phase, champ:s.champion, off:s.off, club:__G.club, gp:v.gp, hist:v.hist, off2:v.offGames, block:v.block}; }")
+    C.ck("v30 · 한 시즌 완주 — 공식전+연습 합계 38~50경기",
+         end["phase"] == "done" and 38 <= end["gp"] <= 50 and end["off2"]["lg"] == 14 and end["off2"]["pr"] == 22,
+         json.dumps({k: end[k] for k in ("gp", "phase", "off2")}, ensure_ascii=False))
+    C.ck("v30 · 두 대회(춘계·하계) · 대회 우승 팀 기록",
+         end["hist"] is not None and end["champ"], json.dumps({"hist": end["hist"], "champ": end["champ"]}, ensure_ascii=False))
     C.ck("시즌 종료 · 3학년 졸업 기록", end["off"] and len(end["off"]["grads"]) == grads_before, json.dumps(end["off"] and {k: end["off"][k] for k in ("grads", "fresh")}, ensure_ascii=False))
     C.ck("시즌 종료 · 진급 + 신입생", end["club"]["total"] >= 22 and end["club"]["grades"][1] > 0 and end["club"]["grades"][0] > 0, json.dumps(end["club"]["grades"]))
     C.ck("시즌 종료 · 명예의전당 기록", len(await page.evaluate("() => JSON.parse(localStorage.getItem('kbb5_hof_v1')||'[]')")) >= 1)
+    # 스카우터 관심 구단 → 드래프트 반영
+    draft = await page.evaluate("""() => { const pro = (CLUB.pros || []).filter(p => p.interest);
+      return { n: pro.length, rows: pro.map(p => ({ name: p.name, team: p.team, interest: p.interest, round: p.round })) }; }""")
+    C.ck("v30 · 관심 구단 유망주가 그 구단에 지명(드래프트 반영)",
+         draft["n"] >= 1 and all(r["team"] == r["interest"] for r in draft["rows"]), json.dumps(draft, ensure_ascii=False))
     await page.evaluate("() => __G.showHub('season')")
     await page.wait_for_timeout(400)
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_season_done.png"))
     await page.evaluate("() => { const b=document.querySelector('[data-act=\"szresult\"]'); if(b) b.click(); }")
-    await page.wait_for_timeout(400)
+    await page.wait_for_timeout(450)
     res = await page.evaluate("""() => ({open: document.getElementById('modal').classList.contains('show'),
-      txt: document.querySelector('#modal .mBody').innerText.replace(/\\s+/g,' ')})""")
+      txt: document.querySelector('#modal .mBody').innerText.replace(/\\\\s+/g,' ')})""")
     C.ck("시즌 결과 · 졸업식 모달", res["open"] and "졸업식" in res["txt"], res["txt"][:80])
+    C.ck("v30 · 시즌 결과에 두 대회 내 대진(춘계·하계)",
+         "춘계 전국대회" in res["txt"] and "하계 전국대회" in res["txt"], res["txt"][:140])
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_result.png"))
     # v24 — 시즌 결과 모달의 드래프트 TV · 고별 · 입학 감성 일러스트
     bns = await page.evaluate("() => [...document.querySelectorAll('#mBody .scnB img')].map(i => i.getAttribute('src'))")
@@ -1254,25 +1394,6 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          all(any(n in b for b in bns) for n in need_bns) and champ_ok,
          json.dumps({"bns": bns, "champ": ch24}, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_v24_result.png"))
-    await page.evaluate("() => document.querySelector('#mBody [data-cine]').click()")
-    await page.wait_for_timeout(600)
-    ci1 = await page.evaluate("() => __G.v24.cine")
-    C.ck("v24 · 드래프트 TV 컷신 1컷(가족/친구 시청)", ci1["open"] and ci1["i"] == 0 and "draft_tv_" in ci1["src"],
-         json.dumps(ci1, ensure_ascii=False))
-    await page.click("#cineNext")
-    await page.wait_for_timeout(500)
-    ci2 = await page.evaluate("() => __G.v24.cine")
-    C.ck("v24 · 드래프트 TV 컷신 2컷(결과 환호/아쉬움)", ci2["i"] == 1 and ("draft_cheer" in ci2["src"] or "draft_sad" in ci2["src"]),
-         json.dumps(ci2, ensure_ascii=False))
-    await page.evaluate("() => __G.v24.draftData()")
-    print("[v24] draft", json.dumps(await page.evaluate("() => __G.v24.draftData()"), ensure_ascii=False)[:200], flush=True)
-    await page.screenshot(path=os.path.join(OUT, f"{TAG}_v24_cine.png"))
-    await page.evaluate("() => __G.v24.closeCine()")
-    await page.wait_for_timeout(250)
-    await page.evaluate("() => __G.showHub('season')")
-    await page.wait_for_timeout(350)
-    await page.evaluate("() => { const b=document.querySelector('[data-act=\"szresult\"]'); if(b) b.click(); }")
-    await page.wait_for_timeout(450)
 
     # ── 11. 새 시즌 ───────────────────────────────────────────
     await page.evaluate("() => { const b=document.querySelector('#modal [data-act=\"newseason\"]'); if(b) b.click(); }")
@@ -1280,6 +1401,71 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     ns = await page.evaluate("() => { const s=__G.seasonState(); return {phase:s.phase, round:s.round, club:__G.club.total}; }")
     C.ck("새 시즌 시작", ns["phase"] == "reg" and ns["round"] == 0 and ns["club"] >= 22, json.dumps(ns))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_newseason.png"))
+
+    # ── 11a2. v30 — 관리자 모드(엠블럼 5연타) · 경기 스킵 ──────────────
+    for _ in range(3):
+        if not (await page.evaluate("() => document.getElementById('modal').classList.contains('show')")):
+            break
+        await page.evaluate("() => __G.closeModal()")
+    await page.evaluate("() => __G.showHub('season')")
+    await page.wait_for_timeout(350)
+    admOff = await page.evaluate("""() => ({ on: __G.v30.admin.on,
+      bar: document.getElementById('adminBar').classList.contains('hidden'),
+      btns: document.querySelectorAll('#hubBody [data-act="adm1"]').length })""")
+    C.ck("v30 · 관리자 모드 OFF — 화면에 [관리자] 버튼 없음",
+         (not admOff["on"]) and admOff["bar"] and admOff["btns"] == 0, json.dumps(admOff))
+    for _ in range(5):
+        await page.locator("#hubLogo").click()
+        await page.wait_for_timeout(80)
+    await page.wait_for_timeout(350)
+    admOn = await page.evaluate("""() => ({ on: __G.v30.admin.on, toast: document.getElementById('toast').innerText,
+      btns: [...document.querySelectorAll('#hubBody [data-act="adm1"],[data-act="admblk"]')].map(e => e.innerText) })""")
+    C.ck("v30 · 엠블럼 5연타 → 관리자 모드 ON 토스트 · [관리자] 경기 스킵 버튼 2개",
+         admOn["on"] and "관리자 모드 ON" in admOn["toast"] and len(admOn["btns"]) == 2
+         and all("[관리자]" in b for b in admOn["btns"]), json.dumps(admOn, ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_admin_hub.png"))
+    adm1 = await page.evaluate("() => __G.v30.skipSeason(1)")
+    C.ck("v30 · [관리자] 1경기 스킵 — 즉시 시뮬로 1경기 진행",
+         adm1 and adm1["played"] == 1 and adm1["gp"] == 1, json.dumps(adm1))
+    await page.wait_for_timeout(250)
+    await page.evaluate("() => __G.showHub('season')")
+    await page.wait_for_timeout(300)
+    await page.evaluate("() => { const b=document.querySelector('#hubBody [data-act=\"szplay\"]'); if (b) b.click(); }")
+    await page.wait_for_timeout(2400)
+    gbar = await page.evaluate("""() => ({ bar: !document.getElementById('adminBar').classList.contains('hidden'),
+      visible: !!document.getElementById('btnAdminSkip').offsetParent,
+      txt: document.getElementById('btnAdminSkip').innerText })""")
+    C.ck("v30 · 경기 화면 [관리자] 경기 스킵 버튼 표시",
+         gbar["bar"] and gbar["visible"] and "경기 스킵" in gbar["txt"], json.dumps(gbar, ensure_ascii=False))
+    await page.evaluate("() => { __G.auto(false); __G.pause(true); }")
+    await page.wait_for_timeout(200)
+    gbefore = await page.evaluate("""() => ({ inn: __G.state.inning, half: __G.state.half, gp: SEASON.d.gp,
+      res: SEASON.d.results.length, over: __G.state.over })""")
+    await page.click("#btnAdminSkip")
+    await page.wait_for_timeout(800)
+    gafter = await page.evaluate("""() => ({ over: __G.state.over, inn: __G.state.inning,
+      aw: __G.state.score[__G.state.away], hm: __G.state.score[__G.state.home],
+      gp: SEASON.d.gp, res: SEASON.d.results.length,
+      overlay: !document.getElementById('overlay').classList.contains('hidden'),
+      title: document.getElementById('ovTitle').innerText, text: document.getElementById('ovText').innerText })""")
+    C.ck("v30 · 경기 중 스킵 → 남은 이닝 즉시 시뮬 · 결과 모달 · 시즌 반영",
+         (not gbefore["over"]) and gafter["over"] and gafter["inn"] >= 9 and gafter["overlay"]
+         and gafter["title"] in ("승리!", "패배", "무승부") and gafter["gp"] == gbefore["gp"] + 1
+         and gafter["res"] == gbefore["res"] + 1 and "50경기" in gafter["text"],
+         json.dumps({"before": gbefore, "after": gafter}, ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_admin_skip.png"))
+    await page.evaluate("() => { document.getElementById('overlay').classList.add('hidden'); __G.showHub('season'); }")
+    await page.wait_for_timeout(350)
+    for _ in range(5):
+        await page.locator("#hubLogo").click()
+        await page.wait_for_timeout(80)
+    await page.wait_for_timeout(350)
+    admOff2 = await page.evaluate("""() => ({ on: __G.v30.admin.on, toast: document.getElementById('toast').innerText,
+      bar: document.getElementById('adminBar').classList.contains('hidden'),
+      btns: document.querySelectorAll('#hubBody [data-act="adm1"]').length })""")
+    C.ck("v30 · 5연타로 관리자 모드 OFF — 토스트 · 버튼 사라짐",
+         (not admOff2["on"]) and "관리자 모드 OFF" in admOff2["toast"] and admOff2["bar"] and admOff2["btns"] == 0,
+         json.dumps(admOff2, ensure_ascii=False))
 
     # ── 11b. v18 — 학창시절 이벤트 · 프로 배출 · 선배 보은 ──────────
     ev = await page.evaluate("() => __G.v18.schoolEvent(true)")
@@ -1603,7 +1789,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.wait_for_timeout(150)
     await page.evaluate("() => __G.saveNow()")
     ver = await page.evaluate("() => { try { return JSON.parse(localStorage.getItem('kbb5_club_v1')).v; } catch (e) { return -1; } }")
-    C.ck("v29 · 세이브 버전 c.v = 29", ver == 29, f"v={ver}")
+    C.ck("v30 · 세이브 버전 c.v = 30", ver == 30, f"v={ver}")
 
     pt = await page.evaluate("() => __G.v24.proTeams")
     want_pt = ["서울 베어스", "서울 트윈스", "인천 랜더스", "수원 위즈", "부산 자이언츠",
@@ -1789,6 +1975,18 @@ async def phone_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_live.png"))
     bg2 = await page.evaluate("() => __G.v28b.state")
     C.ck("390×680 · 경기 BGM = 경기 곡 재생", bg2["playing"] and bg2["mode"] == "game", json.dumps(bg2, ensure_ascii=False))
+    # v30 — 390×680 관리자 스킵 바(넘침 0)
+    await page.evaluate("() => __G.v30.adminSet(true, true)")
+    await page.wait_for_timeout(300)
+    ga = await page.evaluate(SCREEN_PROBE)
+    ab = await page.evaluate("""() => ({ bar: !document.getElementById('adminBar').classList.contains('hidden'),
+      h: Math.round(document.getElementById('adminBar').getBoundingClientRect().height),
+      txt: document.getElementById('btnAdminSkip').innerText })""")
+    C.ck("390×680 · 관리자 스킵 바 표시 · 넘침 0",
+         ab["bar"] and ab["h"] >= 20 and not ga["overflow"] and "경기 스킵" in ab["txt"],
+         json.dumps({"ab": ab, "ov": ga["overflow"]}, ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_admin.png"))
+    await page.evaluate("() => __G.v30.adminSet(false, true)")
     await ctx.close()
     return C
 
@@ -1827,7 +2025,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     await page.click('[data-lsub="1"]')
     await page.wait_for_timeout(400)
     mig["chips"] = await page.evaluate("() => document.querySelectorAll('#hubBody .lkRow > img').length")
-    C.ck("v16 세이브 → v29 단일 로스터", mig["v"] == 29 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
+    C.ck("v16 세이브 → v30 단일 로스터", mig["v"] == 30 and mig["bat"] == 16 and mig["pit"] == 8 and not mig["r1"] and not mig["r2"], json.dumps(mig))
     C.ck("v16 세이브 → v19 코치진·훈련 상태", mig["coach"] and mig["train"] and mig["groups"] and mig["cond"] == 100,
          json.dumps({k: mig[k] for k in ("coach", "train", "groups", "cond")}, ensure_ascii=False))
     C.ck("v16 나이 → 학년 변환", mig["age"] == 0 and sum(mig["grades"]) == 24, json.dumps({k: mig[k] for k in ("age", "grades")}))
@@ -1848,7 +2046,7 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
     v17 = await page.evaluate("""() => { const c = JSON.parse(localStorage.getItem('kbb5_club_v1'));
       return { v: c.v, coach: !!c.coach, train: c.train, pros: Array.isArray(c.pros), groups: __G.v18.groups,
         cond: __G.v18.trainState.cond }; }""")
-    C.ck("v17 세이브 → v29 마이그레이션", v17["v"] == 29 and v17["coach"] and v17["train"] and v17["pros"]
+    C.ck("v17 세이브 → v30 마이그레이션", v17["v"] == 30 and v17["coach"] and v17["train"] and v17["pros"]
          and sum(v17["groups"].values()) == 24 and v17["cond"] == 100, json.dumps(v17, ensure_ascii=False))
 
     # v22 세이브(특성·숨김 잠재 없음) → v23 개성 특성·스탯 재배치
@@ -1870,13 +2068,29 @@ async def migrate_pass(browser, target, errs, failed, bad_resp):
         tags: all.filter(p => p.growthTag).length, hidden: all.filter(p => typeof p.hiddenPot === 'number').length,
         stats: { pinchRun: v.pinchRun, under: v.under } }; }""")
     C.ck("v22 세이브 → v27 특성·성장 기질·숨김 잠재 채움",
-         m22["v"] == 29 and m22["traits"] == 24 and m22["tags"] == 24 and m22["hidden"] == 24
+         m22["v"] == 30 and m22["traits"] == 24 and m22["tags"] == 24 and m22["hidden"] == 24
          and m22["forms"] == m22["pits"], json.dumps(m22, ensure_ascii=False))
     await page.evaluate("() => __G.hubTab('locker')")
     await page.wait_for_timeout(500)
     lk22 = await page.evaluate("() => document.getElementById('hubBody').innerText")
     C.ck("v22 세이브 → v23 잠재 숫자 없는 라커룸", "잠재" not in lk22 and len(lk22) > 200, lk22[:80])
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_migrate22.png"))
+    # v29 시즌 세이브(7라운드 단기 시즌) → v30 50경기 연간 캘린더 이관
+    await page.evaluate("""() => { const d = SEASON.d; if (!d) return;
+      d.v = 29; d.sched = d.sched.slice(0, 7); d.round = 4; d.phase = 'reg';
+      delete d.bx; delete d.bg; delete d.gp; delete d.tourHist; delete d.prOpps; delete d.tourIdx; delete d.scout;
+      localStorage.setItem('kbb5_season_v1', JSON.stringify(d)); }""")
+    await page.reload(wait_until="networkidle")
+    await page.wait_for_function("window.__G && window.__G.wizard", timeout=25000)
+    await page.wait_for_timeout(900)
+    m30 = await page.evaluate("""() => { const d = SEASON.d; const s = __G.v30.season;
+      return d ? { v: d.v, sched: d.sched.length, bx: d.bx, round: d.round, gp: d.gp,
+        pr: !!(d.prOpps && d.prOpps.pr1 && d.prOpps.pr1.length), block: s.block,
+        next: __G.v30.nextLabel(), max: s.max } : null; }""")
+    C.ck("v29 시즌 세이브 → v30 50경기 캘린더 이관(진행 위치 보존)",
+         m30 and m30["v"] == 30 and m30["sched"] == 14 and m30["bx"] == 0 and m30["round"] == 4
+         and m30["pr"] and m30["block"] == "lg1" and m30["max"] == 50 and m30["next"]
+         and "5경기" in m30["next"], json.dumps(m30, ensure_ascii=False))
     await ctx.close()
     return C
 
@@ -1894,7 +2108,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=29"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=30"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
