@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v32 고교야구</title>
+<title>꼬마베이스볼 · v33 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -1831,17 +1831,19 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .vhHeroT{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:900;letter-spacing:.01em;color:#ffffff;
   text-shadow:0 2px 7px rgba(0,0,0,.92),0 0 2px rgba(0,0,0,.9)}
 .vhHeroT svg{width:19px;height:19px;flex:0 0 auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
-.vhStats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:auto}
-.vhStat{position:relative;padding:7px 3px 5px;text-align:center;border-radius:4px;overflow:hidden;
-  border:1px solid rgba(255,220,150,.55);
-  background:linear-gradient(180deg,rgba(22,33,50,.84),rgba(6,12,19,.90));
-  box-shadow:inset 0 1px 0 rgba(255,240,200,.26),0 2px 0 rgba(0,0,0,.45),0 3px 12px rgba(0,0,0,.38)}
-.vhStat .crown{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:12px;height:12px;color:#ffd166;
-  filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
-.vhStat b{display:block;font-family:var(--num);font-size:20px;line-height:1.06;color:#ffe1a0;white-space:nowrap;
-  text-shadow:0 1px 0 #000,0 0 12px rgba(255,180,60,.38)}
-.vhStat.hasCrown b{margin-top:7px}
-.vhStat span{display:block;margin-top:2px;font-size:9px;font-weight:700;color:#c8b48a;letter-spacing:.01em;white-space:nowrap}
+/* v33 — 진행 현황 4지표를 **한 줄(4열) 얇은 반투명 타일**로. 예전엔 3열 그리드라 2줄로 쌓여
+   노을 야구장 일러스트를 가렸다. 타일을 낮춰 일러스트가 시원하게 보이게 한다. */
+.vhStats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:auto}
+.vhStat{position:relative;padding:3px 2px 2px;text-align:center;border-radius:3px;overflow:hidden;
+  border:1px solid rgba(255,220,150,.40);
+  background:rgba(6,12,19,.58);
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.16),0 1px 0 rgba(0,0,0,.42)}
+.vhStat .crown{position:absolute;top:1px;right:2px;width:8px;height:8px;color:#ffd166;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
+.vhStat b{display:block;font-family:var(--num);font-size:13px;line-height:1.12;color:#ffe1a0;white-space:nowrap;
+  text-shadow:0 1px 0 #000,0 0 9px rgba(255,180,60,.34)}
+.vhStat.hasCrown b{margin-top:0}
+.vhStat span{display:block;margin-top:0;font-size:9px;font-weight:700;color:#cbb891;letter-spacing:.01em;white-space:nowrap}
 .vhNext{display:flex;align-items:center;gap:5px;width:100%;height:38px;padding:0 7px;border-radius:4px;cursor:pointer;
   border:1px solid rgba(255,220,150,.50);font-family:var(--sans);text-align:left;
   background:linear-gradient(180deg,rgba(20,32,50,.90),rgba(6,11,19,.94));
@@ -2156,6 +2158,13 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .trResP em.kSp{color:#1a1206;background:linear-gradient(180deg,#c9ecff,#5fb6e8)}
 .trResP em.kAw{color:#1a1206;background:linear-gradient(180deg,#ffd7f2,#d773b7)}
 .trResMore{font-size:8px;font-weight:800;color:#8fa39a;align-self:center;padding:0 3px}
+.trResC{display:flex;flex-wrap:wrap;gap:2px 3px;margin:0 0 3px}
+.trResC span{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border-radius:7px;
+  border:1px solid rgba(150,180,215,.30);background:rgba(10,16,28,.72);
+  font:800 7.5px "Noto Sans CJK KR",sans-serif;color:#b9cbe2;white-space:nowrap}
+.trResC span.on{border-color:rgba(255,209,102,.72);color:#ffe9b4;background:linear-gradient(180deg,rgba(58,42,17,.92),rgba(14,10,4,.95))}
+.trResC span i{font-style:normal;color:#ffd166}
+.trResC span em{font-style:normal;color:#8fd6a0}
 
 /* 학창시절 이벤트 카드 */
 .evCard{position:relative;padding:10px;border:1px solid rgba(255,220,150,.22);border-radius:3px;
@@ -2485,7 +2494,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .diaCard img{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,209,102,.85);background:#0d1420}
 .diaPos{font:800 8.5px "Noto Sans CJK KR",sans-serif;color:#ffd166;letter-spacing:.02em}
 .diaNm{font:800 9.5px "Noto Sans CJK KR",sans-serif;color:#fff3d8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.diaOv{font:700 8px "Noto Sans CJK KR",sans-serif;color:#b9cbe2;display:flex;align-items:center;gap:2px}
+.diaOv{font:700 8px "Noto Sans CJK KR",sans-serif;color:#b9cbe2;display:flex;align-items:center;gap:2px;white-space:nowrap}
+.diaGr{font-weight:800;color:#ffd166}
+.diaNo{position:absolute;top:2px;right:2px;display:inline-grid;place-items:center;min-width:9px;height:9px;padding:0 2px;border-radius:5px;
+  font:900 6.5px "Noto Sans CJK KR",sans-serif;font-style:normal;color:#241703;background:linear-gradient(180deg,#ffe9b0,#d7a52f);
+  box-shadow:0 1px 2px rgba(0,0,0,.5)}
 .diaSec{margin:9px 0 4px;font:800 12px "Noto Sans CJK KR",sans-serif;color:#ffd166;display:flex;align-items:baseline;gap:6px}
 .diaSec i{font:600 9.5px "Noto Sans CJK KR",sans-serif;color:#8fa6c2;font-style:normal}
 .diaBench{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
@@ -2493,7 +2506,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   border:1px solid rgba(160,190,230,.28);background:linear-gradient(180deg, rgba(18,24,36,.92), rgba(8,12,20,.95))}
 .diaBn img{width:26px;height:26px;border-radius:50%;border:1px solid rgba(190,212,240,.6)}
 .diaBn b{font:800 8.5px "Noto Sans CJK KR",sans-serif;color:#f2e6cc;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.diaBn i{font:600 7.5px "Noto Sans CJK KR",sans-serif;color:#9fb4d0;font-style:normal}
+.diaBn i{font:600 7px "Noto Sans CJK KR",sans-serif;color:#9fb4d0;font-style:normal;line-height:1.15;text-align:center;white-space:nowrap}
 .diaOrder{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-bottom:4px}
 .diaOd{font:700 9.5px "Noto Sans CJK KR",sans-serif;color:#dbe8f8;background:rgba(10,16,28,.72);
   border:1px solid rgba(160,190,230,.2);border-radius:5px;padding:4px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2535,7 +2548,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v32</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v33</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -4669,7 +4682,12 @@ function batSide() { return batterHandEff() === '우' ? 1 : -1; }
    그래서 좌타석(홈 오른쪽)은 원본 그대로(face +1), 우타석(홈 왼쪽)만 좌우반전(face −1)해
    둘 다 투수를 바라보며 홈 쪽으로 스윙한다. */
 function batFaceDir() { return -batSide(); }
-function batSlotX() { return GEO.plate.x - batSide() * .064; }   /* v31 — 타석 안쪽(홈에서 6.4%) · 포수와 겹치지 않게 */
+/* v33 — 타석을 홈 양옆으로 더 벌린다(.064 → .090 = 타석 라인 안쪽).
+   포수도 홈플레이트 바로 뒤·아래(.052 → .074)로 한 걸음 내려, 백뷰에서
+   **타자 스프라이트와 포수 스프라이트가 1픽셀도 겹치지 않는다**(검수 `__G.v33.batCatOverlap`). */
+const BAT_SLOT_DX = .095;
+const CAT_SLOT_DY = .074;
+function batSlotX() { return GEO.plate.x - batSide() * BAT_SLOT_DX; }
 const FIELDER_SLOTS = ['f1B', 'f2B', 'fSS', 'f3B', 'fLF', 'fCF', 'fRF'];
 const SLOT_POS = { cat: 'C', f1B: '1B', f2B: '2B', fSS: 'SS', f3B: '3B', fLF: 'LF', fCF: 'CF', fRF: 'RF' };
 
@@ -4776,7 +4794,7 @@ function venueGeom(key) {
     plate: P, b1, b2, b3, mound: mp, BW, DH,
     slots: {
       bat: { x: .455, y: P.y + .017, h: .190 },
-      cat: { x: .512, y: P.y + .052, h: .150 },
+      cat: { x: P.x + .003, y: P.y + CAT_SLOT_DY, h: .150 },
       pit: { x: mp.x, y: mp.y, h: .180 },
       /* v32 — 넓은 학교 구장은 1·3루 베이스가 화면 가장자리(.94/.058)에 있다. 야수가 화면 밖으로
          나가지 않게 바깥쪽 여유(.950/.050)만큼만 비켜 세우고, 못 쓴 만큼은 **2루·중견 쪽 깊이**로 돌린다
@@ -7285,7 +7303,10 @@ function drawFielders() {
     if (cch > .22) P[k].thr = st.clock;
     const fr = chibiFldFrame(k, run, cch);
     const face = ballP && ballP.x < cx ? -1 : 1;
-    const ok = drawFieldChibi(fr, key, cx, gy + breathe, { h: hgt, face, bob: hop, tag: 'fld' + i });
+    /* v33 — ff_1(누운 다이빙) 대신 ff_3 + 공 쪽으로 살짝 내미는 런지 */
+    const lunge = cch > .22 ? clamp((cch - .22) / .55, 0, 1) : 0;
+    const lx = lunge ? (ballP && ballP.x < cx ? -1 : 1) * 3.0 * lunge : 0;
+    const ok = drawFieldChibi(fr, key, cx + lx, gy + breathe + lunge * 1.8, { h: hgt, face, bob: hop, tag: 'fld' + i });
     if (!ok) {
       drawCleats(cx, gy, r, run * 1.5);
       drawToken(cx, gy + breathe, r, key, faceOf(slotPlayer(k)), { dir, lift: hop, sq: run * .85 });
@@ -7333,7 +7354,7 @@ function drawPitcher() {
   const bob = Math.sin(st.clock * 1.7) * .45;
   /* v27 — 투수: 정면에서 세트 fp_0 → 다리들기 fp_1 → 스트라이드 fp_2 → 릴리즈 fp_3 → 팔로스루 fp_4 (좌완은 좌우반전) */
   const face = pitFace();
-  const hgt = chibiFieldH(gy) * 1.03;
+  const hgt = pitDrawH(gy);
   const fr = chibiPitFrame(PS);
   const ok = drawFieldChibi(fr, key, cx, gy + bob * .3, { h: hgt, face: face, tag: 'pit' });
   if (!ok) {
@@ -7382,7 +7403,7 @@ function drawPitcherTag() {
   const bw = 40, bh = 5.4;
   const feet = p.y + p.r * .92;
   const bx = p.x - bw / 2;
-  const by = CHIBI.ready.fp_0 ? feet - chibiFieldH(feet) * 1.03 - 7.5 : p.y - p.r - 15;
+  const by = CHIBI.ready.fp_0 ? feet - pitDrawH(feet) - 7.5 : p.y - p.r - 15;
   const k = clamp(st.pit[fieldingKey()] ? st.pit[fieldingKey()].stam : 1, 0, 1);
   ctx.save();
   ctx.fillStyle = 'rgba(2,8,16,.62)';
@@ -7561,12 +7582,62 @@ function pitReleasePt() {
   if (CHIBI.ready.fp_3) {
     const cx = s.x * W + (PS.x || 0);
     const gy = s.y * H + (PS.y || 0);
-    const hgt = chibiFieldH(gy) * 1.03;
+    const hgt = pitDrawH(gy);
     return pitBallPt(face, cx, gy, hgt, 'fp_3');
   }
   const cy = s.y * H - r * .92;
   const a = PPOSE.release.arm, L = r * PPOSE.release.len;
   return { x: s.x * W + face * Math.cos(a) * L, y: cy + Math.sin(a) * L };
+}
+/* ── v33 구종별 투구 궤적 ───────────────────────────────────────
+   v32까지는 `sin(pπ)(1-p·.35)` 하나로 좌우·낙차를 만들어, 공이 **도착 순간 0으로 돌아오고**
+   (끝에서 꺾이는 맛이 없다) 직구·슬라이더·커브가 모두 같은 둥근 호로 보였다.
+   v33은 릴리즈→미트의 **직선 위에 '늦게 시작하는 변위(late)'와 '중간에 부푸는 변위(bow)'**를 얹는다.
+   · late = 도착 직전(from 이후)에 가속하며 꺾이는 횡·종 변위 — **끝점에서 그대로 꽂힌다**(되돌아오지 않음)
+   · bow  = 비행 중간에 부풀었다가 0으로 돌아오는 변위 — 커브의 '솟았다 떨어짐'
+   미트는 `PITCH_CORNER`만큼 그쪽으로 기울어 공을 받는다(catCatchPt·drawCatcher). */
+const PITCH_TRAJ = {
+  /*        lateX lateY  from  pow   bowX  bowY  */
+  fast:   { lateX: 0,   lateY: 4,  from: .00, pow: 1.0, bowX: 0, bowY: 3 },
+  slider: { lateX: -40, lateY: 10, from: .30, pow: 1.7, bowX: 5, bowY: 2 },
+  curve:  { lateX: -16, lateY: 34, from: .22, pow: 1.55, bowX: 0, bowY: -20 },
+  change: { lateX: 9,   lateY: 26, from: .44, pow: 1.9, bowX: 0, bowY: 2 },
+  fork:   { lateX: 3,   lateY: 36, from: .42, pow: 2.0, bowX: 0, bowY: 3 }
+};
+/* 구종별 잔상 — 점 개수 · 색 · 굵기. 직구는 짧고 깔끔한 흰 꼬리, 변화구는 길게 남겨 꺾임을 보여 준다. */
+const PITCH_VIS = {
+  fast:   { n: 7,  c: '255,255,255', w: 1.00, line: .40 },
+  slider: { n: 11, c: '255,188,88',  w: 1.10, line: .62 },
+  curve:  { n: 12, c: '118,188,255', w: 1.06, line: .58 },
+  change: { n: 10, c: '136,232,166', w: 1.04, line: .54 },
+  fork:   { n: 10, c: '192,160,255', w: 1.04, line: .54 }
+};
+/* 꽂히는 미트 코너(px) — 변화구는 미트 한쪽으로 들어간다 */
+const PITCH_CORNER = {
+  fast:   { x: 0,    y: 0 },
+  slider: { x: -4.6, y: 1.6 },
+  curve:  { x: -2.0, y: 3.0 },
+  change: { x: 1.2,  y: 2.6 },
+  fork:   { x: 1.0,  y: 3.4 }
+};
+function pitchTrajOffset(key, p) {
+  const T = PITCH_TRAJ[key] || PITCH_TRAJ.fast;
+  const q = clamp(p, 0, 1);
+  const s = clamp((q - T.from) / Math.max(.12, 1 - T.from), 0, 1);
+  const late = Math.pow(s, T.pow);
+  const bow = Math.sin(Math.PI * Math.pow(q, .9)) * Math.pow(Math.max(0, 1 - q), .25);
+  return { x: T.lateX * late + T.bowX * bow, y: T.lateY * late + T.bowY * bow };
+}
+/* 포수가 미트를 그 코너로 내미는 정도(0~1) — 투구가 도착할수록 1 */
+function pitchLean() {
+  if (VIEW.on || !st.zone || st.stage !== 'pitch') return 0;
+  const q = clamp(st.zone.prog || 0, 0, 1);
+  return q * q * (3 - 2 * q);
+}
+function pitchCorner(key, lean) {
+  const c = PITCH_CORNER[key || st.lastPitch] || PITCH_CORNER.fast;
+  const k = lean == null ? pitchLean() : clamp(lean, 0, 1);
+  return { x: c.x * k, y: c.y * k };
 }
 /* v25 — 포수 미트 위치(스프라이트 실측). 발밑 기준 비율 x · y (스프라이트 높이 1 기준) */
 const CAT_MITT = { fc_0: [-.214, -.347], fc_1: [-.277, -.523], fc_2: [-.214, -.463], fc_3: [-.248, -.539] };
@@ -7576,7 +7647,8 @@ function catMittPt() {
   if (CHIBI.ready[fr]) {
     const hgt = chibiFieldH(feetY) * .94;
     const m = CAT_MITT[fr] || CAT_MITT.fc_0;
-    return { x: SLOTS.cat.x * W + hgt * m[0], y: feetY + hgt * m[1] };
+    const c = pitchCorner();
+    return { x: SLOTS.cat.x * W + hgt * m[0] + c.x, y: feetY + hgt * m[1] + c.y };
   }
   const p = tokenPos('cat');
   return { x: p.x - p.r * .70, y: p.y - p.r * .34 };
@@ -7590,8 +7662,9 @@ function catCatchPt() {
   if (CHIBI.ready.fc_2) {
     const hgt = chibiFieldH(feetY) * .94;
     const m = CAT_MITT.fc_2;
-    return { x: SLOTS.cat.x * W + hgt * m[0] + zx * hgt * .085,
-             y: feetY + hgt * m[1] + zy * hgt * .075 };
+    const c = pitchCorner();
+    return { x: SLOTS.cat.x * W + hgt * m[0] + zx * hgt * .085 + c.x,
+             y: feetY + hgt * m[1] + zy * hgt * .075 + c.y };
   }
   const p = tokenPos('cat');
   return { x: p.x - p.r * .62, y: p.y - p.r * .40 };
@@ -7599,7 +7672,9 @@ function catCatchPt() {
 function drawCatcher() {
   const key = fieldingKey();
   const p = tokenPos('cat');
-  const r = p.r, cx = p.x, gy = p.y + r * .92;
+  const r = p.r;
+  const lean = pitchCorner();          /* v33 — 변화구는 미트 쪽으로 몸을 살짝 기울인다 */
+  const cx = p.x + lean.x, gy = p.y + r * .92 + lean.y;
   const bob = Math.sin(P.cat.bob) * .5;
   const mitt = catMittPt();
   const bpt = VIEW.on ? VIEW.ball : (A.ball.on ? A.ball : null);
@@ -7740,20 +7815,49 @@ function drawBall() {
   if (!b) return;
   const trail = VIEW.on ? (VIEW.tra || []) : b.trail;
   const flying = b.groundY != null && b.groundY >= 0;
+  /* v33 — 구종별 잔상: 직구는 짧고 깔끔한 흰 꼬리, 변화구는 길게 남겨 꺾인 자리가 보이게 한다 */
+  const pv = (b.pk && PITCH_VIS[b.pk]) ? PITCH_VIS[b.pk] : null;
+  const tint = pv ? pv.c : '255,250,232';
+  /* 꺾이기 시작한 자리(from)는 밝은 마디로 한 번 짚어 준다 — 잔상이 꺾인 위치를 눈으로 따라가게 */
+  if (pv && !VIEW.on) {
+    const T = PITCH_TRAJ[b.pk] || PITCH_TRAJ.fast;
+    const bt = trail.find(t2 => (t2.t || 0) >= T.from);
+    const now = trail.length ? (trail[trail.length - 1].t || 1) : 1;
+    if (bt && now > T.from) {
+      const age = clamp((now - T.from) / .45, 0, 1), a = (1 - age) * .9;
+      if (a > .03) {
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = `rgba(${tint},.95)`;
+        ctx.beginPath(); ctx.arc(bt.x, bt.y, 2.4 + (1 - age) * 2.2, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = `rgba(${tint},.55)`; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(bt.x, bt.y, 3.4 + (1 - age) * 6.0, 0, 6.283); ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
   for (let i = 0; i < trail.length; i++) {
     const t = trail[i], k = i / Math.max(1, trail.length - 1);
+    const rr = pv ? (2.1 + k * k * 6.4) * pv.w : 1.8 + k * k * 5.4;
+    const al = (.26 + .74 * k) * (pv ? .98 : .85);
+    /* 잔디 위에서도 또렷하게 — 어두운 테두리 한 겹 + 밝은 코어 */
+    if (pv) {
+      ctx.beginPath(); ctx.arc(t.x, t.y, rr + 1.0, 0, 6.283);
+      ctx.fillStyle = `rgba(12,26,18,${al * .28})`;
+      ctx.fill();
+    }
     ctx.beginPath();
-    ctx.arc(t.x, t.y, 1.6 + k * k * 5.2, 0, 6.283);
-    ctx.fillStyle = `rgba(255,250,232,${k * k * .78})`;
+    ctx.arc(t.x, t.y, rr, 0, 6.283);
+    ctx.fillStyle = `rgba(${tint},${al})`;
     ctx.fill();
   }
-  if (!flying && trail.length > 3) {
+  if ((!flying || b.pk) && trail.length > 3) {
     const a0 = trail[0], a1 = trail[trail.length - 1];
     const grd = ctx.createLinearGradient(a0.x, a0.y, a1.x, a1.y);
-    grd.addColorStop(0, 'rgba(255,248,220,0)');
-    grd.addColorStop(1, 'rgba(255,252,238,.55)');
+    grd.addColorStop(0, `rgba(${tint},0)`);
+    grd.addColorStop(1, `rgba(${tint},${pv ? pv.line : .55})`);
     ctx.save();
-    ctx.strokeStyle = grd; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    ctx.strokeStyle = grd; ctx.lineWidth = pv ? 4.2 : 3.2; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y); ctx.stroke();
     ctx.restore();
   }
@@ -8093,7 +8197,9 @@ function planPlay(pt) {
   let willCatch = Math.random() < clamp(baseCatch + shiftAdj + MK.cch, .16, .92);
 
   let error = false;
-  if (willCatch && Math.random() < .04) { willCatch = false; error = true; }
+  /* v33 — 전력분석실: 수비 위치·상대 분석으로 실책 확률 −6%/★ (내 팀 수비일 때) */
+  const errP = .04 * (fk === st.my ? 1 - facLv('mgr') * .05 : 1);
+  if (willCatch && Math.random() < errP) { willCatch = false; error = true; }
 
   /* v10 — 병살타 · 희생플라이 */
   let doublePlay = false, sacFly = false;
@@ -8140,7 +8246,7 @@ function throwPitch(key) {
   /* v31 — 포구 순간의 미트 중심(fc_2)으로 꽂힌다. v30까지는 fc_0 미트로 계산해
      포수가 글러브를 올린 뒤(fc_1) 공이 그 아래로 지나가는 것처럼 보였다. */
   const glovePt = catCatchPt();
-  A.ball.on = false; A.ball.trail.length = 0; A.ball.groundY = null; A.ball.sc = 1;
+  A.ball.on = false; A.ball.trail.length = 0; A.ball.groundY = null; A.ball.sc = 1; A.ball.pk = null;
   A.bat.a = A.bat.b = 'idle'; A.bat.k = 0; A.bat.rot = 0;
   A.swing = -1; A.ring = null; A.particles.length = 0;
 
@@ -8149,6 +8255,8 @@ function throwPitch(key) {
   camFocus(W * .5, H * .80, 1.07, .55);
 
   const steps = [];
+  let aimPt = glovePt;              /* v33 — 이번 투구가 꽂히는 미트 코너 */
+  let linePt = glovePt;             /* 변위를 뺀 직선 조준점(hand → linePt 직선 + 변위 = 실제 궤적) */
   steps.push({
     name: 'windup', dur: .46,
     onStart() { A.pit.a = 'set'; A.pit.b = 'windup'; A.pit.k = 0; A.pit.rot = 0; A.pit.x = 0; A.pit.y = 0; },
@@ -8180,38 +8288,53 @@ function throwPitch(key) {
     name: 'pitch', dur: pt.dur,
     onStart() {
       A.pit.a = 'release'; A.pit.b = 'release'; A.pit.k = 0; A.pit.rot = .10; A.pit.x = 9; A.bat.swingStarted = false;
-      /* v32 — 프레임 수와 무관한 설계 궤적 최대 휨(같은 bend 식을 41점 샘플). 저사양 기기에서
-         프레임이 뜸해도 '커브가 얼마나 휘는지'를 정확히 남긴다(curved는 실제 프레임 실측). */
-      let cvMax = 0;
-      for (let i = 0; i <= 40; i++) { const q = i / 40; cvMax = Math.max(cvMax, Math.abs(pt.bx * Math.sin(q * Math.PI) * (1 - q * .35))); }
-      /* v32 — 조준 오차(던질 때 겨냥한 미트 중심 ↔ 지금 그려진 미트 중심)는 프레임 수와 무관하게 남긴다. */
+      /* v33 — 꽂히는 자리(미트 코너)를 먼저 정하고, 그 자리에서 변위를 뺀 직선 조준점을 잡는다.
+         공은 hand → linePt 직선을 따라가다 늦게 꺾여 **미트 코너에 정확히** 들어간다. */
+      const c = pitchCorner(pt.key, 1);
+      aimPt = { x: glovePt.x + c.x, y: glovePt.y + c.y };
+      const o1 = pitchTrajOffset(pt.key, 1);
+      linePt = { x: aimPt.x - o1.x, y: aimPt.y - o1.y };
+      /* 프레임 수와 무관한 설계 궤적 최대 휨(같은 식을 41점 샘플). 저사양에서도 '얼마나 꺾이는지'를 남긴다 */
+      let cvMax = 0, breakAt = 0;
+      for (let i = 0; i <= 40; i++) {
+        const q = i / 40, o = pitchTrajOffset(pt.key, q);
+        cvMax = Math.max(cvMax, Math.abs(o.x), Math.abs(o.y));
+      }
+      const T = PITCH_TRAJ[pt.key] || PITCH_TRAJ.fast;
+      breakAt = T.from;
       const aimCp = catCatchPt();
-      BALLTRACE.pitch = { key: pt.key, label: pt.label, sc0: A.ball.sc, scEnd: 0, endGap: null, shadow: 0, curved: 0, curveMax: cvMax,
+      BALLTRACE.pitch = { key: pt.key, label: pt.label, sc0: A.ball.sc, scEnd: 0, endGap: null, shadow: 0,
+        curved: 0, curveMax: Math.round(cvMax * 10) / 10, breakAt: breakAt, aim: aimPt,
+        corner: { x: Math.round(c.x * 10) / 10, y: Math.round(c.y * 10) / 10 },
         aimGap: Math.hypot(glovePt.x - aimCp.x, glovePt.y - aimCp.y), catchPt: glovePt };
     },
     onUpdate(p, dt) {
-      const e = easeOut(p);
-      /* v31 — 구종별 궤적: 좌우 변화(pt.bx)와 낙차(pt.drop)가 **도착 순간 0**이 되어 미트 중심에 정확히 꽂힌다.
+      /* v33 — 거의 등속(p^0.92)으로 날아가고, 변위는 **시간(p)** 기준으로 늦게 붙는다.
+         easeOut을 쓰면 공이 순식간에 끝으로 가 버려 '솟았다 떨어지는' 커브가 보이지 않았다. */
+      const e = Math.pow(clamp(p, 0, 1), .92);
+      /* 직선 + 늦은 변위(late) + 중간 부풀림(bow). 끝점은 미트 코너와 정확히 일치한다.
          원근으로 가까울수록 공이 커지고, 발밑 지면 그림자도 마운드→홈으로 따라 내려온다. */
-      const bend = Math.sin(p * Math.PI) * (1 - p * .35);
-      A.ball.x = lerp(handPt.x, glovePt.x, e) + pt.bx * bend;
-      A.ball.y = lerp(handPt.y, glovePt.y, e) + pt.drop * Math.sin(p * Math.PI) * .55;
+      const o = pitchTrajOffset(pt.key, p);
+      A.ball.x = lerp(handPt.x, linePt.x, e) + o.x;
+      A.ball.y = lerp(handPt.y, linePt.y, e) + o.y;
       A.ball.groundY = lerp(SLOTS.pit.y * H + 4, SLOTS.cat.y * H + 3, e) + 14 * Math.sin(p * Math.PI);
       A.ball.sc = .60 + .46 * e;
       A.ball.spin += dt * 14;
+      if (st.zone) st.zone.prog = p;
       if (BALLTRACE.pitch) {
         const cp = catCatchPt();
         BALLTRACE.pitch.scEnd = A.ball.sc;
         BALLTRACE.pitch.shadow = A.ball.groundY == null ? 0 : 1;
-        BALLTRACE.pitch.curved = Math.max(BALLTRACE.pitch.curved, Math.abs(A.ball.x - lerp(handPt.x, glovePt.x, e)));
+        BALLTRACE.pitch.curved = Math.max(BALLTRACE.pitch.curved, Math.round(Math.hypot(o.x, o.y) * 10) / 10);
         if (p > .92) {
           const gap = Math.hypot(A.ball.x - cp.x, A.ball.y - cp.y);
           BALLTRACE.pitch.endGap = BALLTRACE.pitch.endGap == null ? gap : Math.min(BALLTRACE.pitch.endGap, gap);
         }
       }
-      A.ball.trail.push({ x: A.ball.x, y: A.ball.y, a: .85 });
-      if (A.ball.trail.length > 12) A.ball.trail.shift();
-      if (st.zone) st.zone.prog = p;
+      A.ball.pk = pt.key;
+      A.ball.trail.push({ x: A.ball.x, y: A.ball.y, a: .85, t: Math.round(p * 100) / 100 });
+      const tn = (PITCH_VIS[pt.key] || PITCH_VIS.fast).n;
+      while (A.ball.trail.length > tn) A.ball.trail.shift();
       if (plan.kind !== 'take' && p > .46 && !A.bat.swingStarted) {
         A.bat.swingStarted = true;
         A.swing = 0;
@@ -8235,7 +8358,7 @@ function resolvePitch(plan, glovePt) {
     const staminaStat = pit.p.stats[5][1];
     /* v23 — 확실한 선발은 체력 소모가 적다 */
     const aceCut = hasT(pit.p, 'ace') ? .82 : 1;
-    const cost = .0092 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (fk === st.my ? (1 - (facLv('med') - 1) * .04) : 1);
+    const cost = .0092 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (fk === st.my ? (1 - facLv('med') * .03) : 1);
     const before = pit.stam;
     pit.stam = clamp(pit.stam - cost, 0, 1);
     if (fk === st.my && before > .35 && pit.stam <= .35 && !pit.warned) {
@@ -8704,7 +8827,7 @@ function doSteal(key, quiet) {
   const runner = st.bases[from - 1];
   const catcher = slotPlayer('cat');
   const p = curPitcher();
-  const chance = clamp(.68 + (bk === st.my ? (facLv('mgr') - 1) * .03 : 0) + ((runner.spd || 70) - 70) * .004 - (catcher.stats[4][1] - 70) * .0035 - (p.stats[1][1] - 70) * .0015
+  const chance = clamp(.68 + (bk === st.my ? facLv('mgr') * .02 : 0) + ((runner.spd || 70) - 70) * .004 - (catcher.stats[4][1] - 70) * .0035 - (p.stats[1][1] - 70) * .0015
     + (hasT(runner, 'pinchRun') ? .12 : 0) + (hasT(runner, 'fiveTool') ? .05 : 0)
     - (hasT(catcher, 'defC') ? .06 : 0), .30, .94);
   const ok = Math.random() < chance;
@@ -8773,7 +8896,11 @@ function applyShift() {
     /* 1루 주자 견제 — 1루수는 베이스 옆에 붙고, 2루·유격수는 병살 위치로 깊게 */
     {
       /* v31 — 1루 주자는 왼쪽(2루 방향) 리드, 1루수는 오른쪽·위(바깥)에서 견제한다 */
-      const holdX = GEO.b1.x + Math.min(V31.hold1.x, .955 - GEO.b1.x), holdY = GEO.b1.y + V31.hold1.y;
+      /* v33 — 넓은 학교 구장은 1루 베이스가 화면 가장자리(.940)라 바깥으로 .066을 못 비킨다.
+         남는 만큼은 **깊이**로 돌려(최대 .03H) 1루 주자와 겹치지 않게 한다. */
+      const _room = Math.max(0, .950 - GEO.b1.x), _dx = Math.min(V31.hold1.x, _room);
+      const _extra = Math.min(Math.max(0, V31.hold1.x - _dx), .030);
+      const holdX = GEO.b1.x + _dx, holdY = GEO.b1.y + V31.hold1.y - _extra;
       sx.f1B += (holdX - SLOTS.f1B.x) * W;
       sy.f1B += (holdY - SLOTS.f1B.y) * H;
     }
@@ -8928,7 +9055,7 @@ function showOverlay() {
   if (r.reason) bits.push(r.reason);
   bits.push(`안타 ${st.hits[st.away] || 0}:${st.hits[st.home] || 0} · 실책 ${st.errors[st.away] || 0}:${st.errors[st.home] || 0}`);
   bits.push(`내 학교 ${t.w}승 ${t.l}패 (${pctStr(pct)}) · ${myGroupName()} ${rank}위`);
-  if (st.income) bits.push(`야구부 운영비 +${money(st.income.total)} (관중 ${money(st.income.gate)} · 보너스 ${money(st.income.bonus)})${st.income.fame ? ` · 명성 +${st.income.fame}` : ''}`);
+  if (st.income) bits.push(`야구부 운영비 +${money(st.income.total)} (동문 후원금 ${money(st.income.gate)} · 보너스 ${money(st.income.bonus)})${st.income.fame ? ` · 명성 +${st.income.fame}` : ''}`);
   if (st.growth && st.growth.length) bits.push(`선수 성장 ${st.growth.length}명`);
   if (st.prep) bits.push(`훈련 준비 +${st.prep} 적용`);
   if (st.season && SEASON.d) {
@@ -9701,20 +9828,29 @@ const ROSTER_TARGET = 24, ROSTER_CAP = 26;
 const PALETTE = ['#22418c', '#1170b8', '#0d7a6a', '#2b7a33', '#5c6b21',
   '#8d7716', '#b8661a', '#a82430', '#9c2f6e', '#5b3f96'];
 
-/* v17 야구부 시설 — 레벨 ★1~5, 자금으로 강화 */
+/* v33 — 고교야구부 시설 6종. **키(k)는 v17 그대로** 두어 기존 세이브의 시설 레벨이 그대로 이어진다.
+   뜻이 바뀐 키: stad(관중 수입 → 동문회·후원금) · mgr(감독실 → 전력분석실) · farm(야구부실 → 합숙소·식당).
+   아이콘 글자(ic)는 서로 겹치지 않게 하나씩 — 예전엔 '야구장'과 '야구부실'이 둘 다 '야'였다. */
 const FACS = [
-  { k: 'stad', name: '야구장', eff: lv => `관중 수입 +${(lv - 1) * 15}%`,
-    now: lv => `경기 후 관중 수입 ${((2.4 + .85 * lv) * 30).toFixed(0)}만원` },
-  { k: 'mgr', name: '감독실', eff: lv => lv === 1 ? '기본 성능 · 강화로 상승' : `작전·도루 성공 +${(lv - 1) * 3}%`,
-    now: () => '감독 지시 성공률 보정' },
-  { k: 'train', name: '훈련장', eff: lv => `전 선수 성장 확률 ${lv * 5}%`,
-    now: lv => `경기 후 ${lv * 5}% 확률로 성장` },
-  { k: 'scout', name: '스카우트', eff: lv => `신입생 성장 여지 +${lv * 2}`,
-    now: () => '신입생 스카우트 풀 강화' },
-  { k: 'med', name: '의료실', eff: lv => lv === 1 ? '기본 성능 · 강화로 상승' : `투수 체력 소모 −${(lv - 1) * 4}%`,
-    now: () => '경기 중 투수 체력 관리' },
-  { k: 'farm', name: '야구부실', eff: lv => `신입생 성장 확률 ${lv * 8}%`,
-    now: lv => `경기 후 신입생 ${lv * 8}% 확률로 성장` }
+  /* eff = 강화 1★마다 오르는 정도(★1에서도 0이 아니다) · now = 지금 레벨의 실제 값 */
+  { k: 'train', name: '실내 연습장', ic: '연',
+    eff: () => '훈련 성장 +3%/★ · 대성공 +1%/★',
+    now: lv => `지금 훈련 성장 +${lv * 3}% · 대성공 +${lv}%` },
+  { k: 'stad', name: '동문회·후원회', ic: '후',
+    eff: () => '후원금 +26만원/★ · 명성 +0.5/★',
+    now: lv => `지금 경기 후 ${Math.round((2.4 + .85 * lv) * 30)}만원 · 명성 +${Math.floor(lv / 2)}` },
+  { k: 'farm', name: '합숙소·식당', ic: '숙',
+    eff: () => '컨디션 +2/★ · 훈련 피로 −3%/★',
+    now: lv => `지금 경기 후 컨디션 +${7 + lv * 2} · 훈련 피로 −${lv * 3}%` },
+  { k: 'scout', name: '중학교 스카우트망', ic: '스',
+    eff: () => '신입생·입부 잠재력 +4/★',
+    now: lv => `지금 신입생 잠재력 +${lv * 4} · ${lv >= 3 ? 'A급' : 'B급'} 원석` },
+  { k: 'med', name: '의무·재활실', ic: '의',
+    eff: () => '경기 중 투수 체력 소모 −3%/★',
+    now: lv => `지금 투수 체력 소모 −${lv * 3}%` },
+  { k: 'mgr', name: '전력분석실', ic: '분',
+    eff: () => '작전·도루 +2%/★ · 실책 −5%/★',
+    now: lv => `지금 작전·도루 +${lv * 2}% · 실책 −${lv * 5}%` }
 ];
 const FAC_NAME = FACS.reduce((m, f) => { m[f.k] = f.name; return m; }, {});
 const FAC_KEYS = FACS.map(f => f.k);
@@ -10180,7 +10316,7 @@ function migrateClub(c) {
     if (!Array.isArray(c.grads)) c.grads = [];
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
-  c.v = 32;
+  c.v = 33;
   /* v28 — 화폐 개편: 프로야구 '억' → 고교야구부 운영비(만 원). 기존 세이브는 1회 환산 */
   if (!c.cur2) {
     c.funds = clamp(Math.round((typeof c.funds === 'number' ? c.funds : 50) * 30), 400, 3000);
@@ -10818,11 +10954,12 @@ function diaCard(p, pos, label, no, x, y) {
   const isP = !!(p && p.role);
   const nm = p ? p.name : '공석';
   const ovr = p ? p.ovr : 0;
+  /* v33 — 다이아몬드 카드에 **학년**을 한눈에(등급·OVR 옆), 타순은 포지션 옆 작은 배지로 */
   return `<button class="diaCard" data-det="${p ? p.pid : ''}" style="left:${x}%;top:${y}%">
-    <span class="diaPos">${label}</span>
+    <span class="diaPos">${label}</span>${p && no ? `<em class="diaNo">${no}</em>` : ''}
     <img src="${p ? faceUrl(faceOf(p)) : IMG_BASE + 'players/f_01.webp'}" alt="">
     <span class="diaNm">${nm}</span>
-    <span class="diaOv">${p ? gradeHtml(ovr, 'sm') + ovr + (no ? ' · ' + no + '번' : '') : '—'}</span>
+    <span class="diaOv">${p ? gradeHtml(ovr, 'sm') + ovr + ' · <b class="diaGr">' + gradeTxt(p) + '</b>' : '—'}</span>
   </button>`;
 }
 function hubDiamond() {
@@ -10835,8 +10972,9 @@ function hubDiamond() {
   }).join('');
   const inL = {}; (CLUB.lineup || []).forEach(e => { inL[e.pid] = 1; });
   const bench = CLUB.bat.filter(p => !inL[p.pid]).sort((a, b) => b.ovr - a.ovr).slice(0, 5);
+  /* v33 — 벤치 카드에도 학년(RF · 53 · 3학년) */
   const benchHtml = bench.map(p => `<button class="diaBn" data-det="${p.pid}">
-      <img src="${faceUrl(faceOf(p))}" alt=""><b>${p.name}</b><i>${p.pos} · ${p.ovr}</i></button>`).join('');
+      <img src="${faceUrl(faceOf(p))}" alt=""><b>${p.name}</b><i>${p.pos} · ${p.ovr} · ${gradeTxt(p)}</i></button>`).join('');
   const stp = findP1(CLUB.starter);
   return `<div class="diaWrap">
       <div class="diaDiamond"></div>
@@ -11198,7 +11336,7 @@ function hubOps() {
     const lv = facLv(f.k), max = lv >= 5, cost = max ? 0 : UP_COST[lv];
     const can = !max && CLUB.funds >= cost;
     return `<div class="fac${max ? ' max' : ''}">
-      <div class="fic">${f.name.slice(0, 1)}</div>
+      <div class="fic">${f.ic || f.name.slice(0, 1)}</div>
       <div class="fmb"><b>${f.name}</b>${starsHtml(lv)}</div>
       <div class="eff">${f.eff(lv)}</div>
       <div class="now">${f.now(lv)}</div>
@@ -11206,7 +11344,7 @@ function hubOps() {
     </div>`;
   }).join('');
   return `<div class="moneyCard"><i>야구부 운영비</i><b>${money(CLUB.funds)}</b>
-      <span>경기 승리·관중 수입으로 늘어납니다 · 승리 시 약 ${money((2.4 + .85 * facLv('stad') + 1.2) * 30)} · 명성 <b style="color:#ffd166">${CLUB.fame || 0}</b></span></div>
+      <span>경기 승리·동문 후원금으로 늘어납니다 · 승리 시 약 ${money((2.4 + .85 * facLv('stad') + 1.2) * 30)} · 명성 <b style="font:inherit;color:#ffd166">${CLUB.fame || 0}</b></span></div>
     <div class="facGrid">${cards}</div>
     <div class="opsGo"><div class="t">입부 · 코치 초빙</div>
       <div class="btns">
@@ -11303,12 +11441,12 @@ function upgradeFac(k) {
   sfx.ui();
 }
 
-/* 경기 후 — 관중 수입 · 시설 성장 */
+/* 경기 후 — 동문 후원금 · 시설 성장 */
 function clubIncome(won) {
   if (!hasClub()) return null;
-  const gate = R2((2.4 + .85 * facLv('stad')) * 30);          /* 만 원 */
+  const gate = R2((2.4 + .85 * facLv('stad')) * 30);          /* 만 원 · 동문회·후원회 */
   const bonus = won ? 45 : 12;
-  const fame = won ? 5 : 2;
+  const fame = (won ? 5 : 2) + Math.floor(facLv('stad') / 2);
   CLUB.funds = R2(CLUB.funds + gate + bonus);
   CLUB.fame = R2((CLUB.fame || 0) + fame);
   return { gate, bonus, total: R2(gate + bonus), fame };
@@ -11330,7 +11468,7 @@ function clubGrowth() {
     out.push(p.name);
   });
   grow(CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) <= 2), facLv('train') * .05);
-  grow(CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 1), facLv('farm') * .08);
+  grow(CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 1), facLv('scout') * .06);   /* v33 — 신입생(1학년)은 스카우트망이 키운다 */
   return out;
 }
 
@@ -13043,7 +13181,7 @@ window.__G = {
   },
   openMarket, openDraft, startDraft, draftPick, signFA, openSign, tradeGo, marketValue, tradeAsk, faFee,
   rosterTotal() { return clubTotal(); },
-  showHub, openDetail, upgradeFac, facLv,
+  showHub, openDetail, upgradeFac, facLv, openTrain,
   addFunds(v) { if (hasClub()) { CLUB.funds = R2((CLUB.funds + v) * 10) / 10; saveClub(); renderHub(); } return CLUB ? CLUB.funds : 0; },
   setRole(pid, role) { const p = findAny(pid); if (p) { p.role = role; fixLineup(); saveClub(); applyClub(); renderHub(); } return this.club; },
   setLineupSlot(i, pid) { assignLineup(i, pid); return this.club.lineupNames; },
@@ -13125,6 +13263,47 @@ function coachPerk(gk) {
   const h = coachHired(key);
   return h || { train: 0, awk: 0, heal: 0, ready: 0, ef: '' };
 }
+/* v33 — 훈련 상승치의 '코치 가중치'.
+   예전엔 성장이 걸리면 무조건 +1(가끔 +2)로 고정돼, 등급 좋은 코치를 데려와도 체감이 약했다.
+   이제 상승치는 **랜덤 범위**로 굴리고, 그 범위(상한)와 기대값을 조(감독조·투수조·타격조) 코치의
+   등급(S/A/B)과 훈련 특기(+%)가 끌어올린다.
+     · 가중치 w = 등급 가중(S 1.0 · A .6 · B .3 · 기본 0) + 훈련 특기(×5)
+     · 상한 cap = 2 + round(w) + 준비 보너스(장비·대성공의 날)
+     · 기본 기대 +1.4 → S 코치 +2.2 수준 */
+const COACH_W_TIER = { S: 1.0, A: .6, B: .3, '기본': 0 };
+function trainWeight(gk) {
+  const key = COACH_OF[gk] || 'mgr';
+  const h = coachHired(key);
+  const w0 = COACH_W_TIER[h ? h.tier : '기본'] || 0;
+  const perk = coachPerk(gk);
+  return clamp(w0 + (perk.train || 0) * 5, 0, 1.4);
+}
+function trainCap(w, bonus) { return Math.min(5, 2 + Math.round(w) + (bonus || 0)); }
+function rollTrainGain(w, bonus) {
+  const cap = trainCap(w, bonus);
+  const r = Math.random() * (1 + (w || 0) * .9);
+  let amt = 1;
+  if (r > .58) amt = 2;
+  if (r > 1.02) amt = 3;
+  if (r > 1.40) amt = 4;
+  return Math.max(1, Math.min(cap, amt));
+}
+/* 잠재력(POT) 상한에 걸리면 한 단계씩 낮춰 다시 시도 — '+3이 POT에 막혀 성장 0'을 막는다 */
+function bumpStatRand(p, idx, amt) {
+  for (let a = amt; a >= 1; a--) if (bumpStatIdx(p, idx, a)) return a;
+  return 0;
+}
+function trainCoachInfo() {
+  const out = {};
+  Object.keys(COACH_OF).forEach(gk => {
+    const key = COACH_OF[gk];
+    const h = coachHired(key);
+    const w = trainWeight(gk);
+    out[key] = { gk, name: h ? h.name : (coachInfo(gk).person.name), tier: h ? h.tier : '기본',
+      weight: Math.round(w * 100) / 100, bonus: Math.round(w), cap: trainCap(w, 0), ef: h ? h.ef : '' };
+  });
+  return out;
+}
 function hireCoach(role, id) {
   const cand = (COACH_POOL[role] || []).find(x => x.id === id);
   if (!cand) return null;
@@ -13173,6 +13352,9 @@ function admitPool(seedKey) {
     const p = tagP(base);
     retune(p, 36 + R2(rng() * 8));
     p.grade = 1; p.pot = clamp(p.ovr + 14 + R2(rng() * 18), p.ovr, 92);
+    /* v33 — 중학교 스카우트망: 입부 테스트에서 원석의 잠재력이 +4/★ (★3부터 A급 원석) */
+    const sLv = facLv('scout');
+    p.pot = clamp(p.pot + sLv * 4, p.ovr, 96);
     p.name = SUR[(rng() * SUR.length) | 0] + GIV[(rng() * GIV.length) | 0];
     p.fee = 40 + R2(rng() * 90);
     p.src = SRC[(rng() * SRC.length) | 0];
@@ -13273,7 +13455,7 @@ function ensureV18(c) {
   }
   if (c.bat) c.bat.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
   if (c.pit) c.pit.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
-  c.v = 32;
+  c.v = 33;
   return c;
 }
 function groupMembers() {
@@ -13389,7 +13571,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 32;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v32 bat_up) */
+const ASSET_V = 33;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v33) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -13761,6 +13943,13 @@ const CH_REF = {};
    원화 몸 높이 132px를 세트 최대값(ff_ 세트도 132)으로 나눠 야수와 똑같은 1.0 배율로 그린다.
    주루는 ff_2·ff_3를 그대로 쓰므로(rr_ 세트 기준값 불필요) 세 프레임이 모두 1.0이다. */
 const CH_REF_FIX = { rr_0: 132 };
+/* v33 — 투수 세트(fp_)의 기준 높이 = **서 있는 프레임 fp_0의 실측 몸높이 133px**.
+   Python 실측(144×144 WebP · alpha>60이 3px 이상인 행):
+     fp_0 133 · fp_1 134 · fp_2 132 · fp_3 130 · fp_4 124  (발밑 여백 4px 공통)
+     ff_0 132 · ff_2 132 · ff_3 132 · ff_4 124 · (ff_1 다이빙 68 — v33에서 사용 중지)
+   v32까지는 fp_ 세트 최대값(135 = fp_1)으로 나눠 fp_0이 0.985배로 그려져 야수(132/132 = 1.0)보다
+   조금 작았다. 기준을 133으로 맞춰 **같은 hgt면 야수와 같은 몸 크기**가 되게 한다. */
+const CH_REF_GROUP = { fp_: 133 };
 /* v32 — bat_up_0~2는 같은 세트로 묶는다(bat_0~2 훈련장 원화와 섞지 않는다). */
 function chibiGroup(fr) {
   const k = fr || '';
@@ -13770,6 +13959,7 @@ function chibiGroup(fr) {
 function chibiRefH(fr) {
   if (CH_REF_FIX[fr]) return CH_REF_FIX[fr];
   const pre = chibiGroup(fr);
+  if (CH_REF_GROUP[pre]) return CH_REF_GROUP[pre];
   if (CH_REF[pre]) return CH_REF[pre];
   let h = 0, any = false;
   for (const k of CHIBI_FILES) {
@@ -13785,6 +13975,12 @@ function chibiFieldH(gy, mul) {
   const t = clamp((gy / H - .26) / .64, 0, 1);
   return clamp(H * (.072 + .046 * t), 24, 60) * (mul == null ? 1 : mul);
 }
+/* v33 — 투수(fp_)는 야수(ff_)보다 머리·몸통이 좁게 그려진 원화라, 같은 hgt로 그리면
+   마운드 투수가 바로 뒤 2루수·유격수보다 작아 보였다(머리 폭 54 vs 60~74px).
+   몸 기준 높이를 133으로 맞춘 위에 그리기 배율을 한 단계 올려 머리·어깨 크기를 야수와 맞춘다.
+   (서 있는 투수 vs 앉은 야수라 키는 자연스럽게 조금 크다 — '작아 보임'만 없앤다.) */
+let PIT_MUL = 1.26;
+function pitDrawH(gy) { return chibiFieldH(gy) * PIT_MUL; }
 /* v31 — 스프라이트의 눈 픽셀 검사. 얼굴(살색) 안쪽에 완전히 들어온 검은 덩어리 2개를 눈으로 보고,
    각 눈의 위/아래 3분할에서 흰자(밝은 픽셀)가 어디에 있는지 센다.
    흰자가 아래쪽에 깔려 있으면 "눈동자가 위(투수)를 본다"로 판정한다(검수·시안 공용). */
@@ -13917,7 +14113,10 @@ function chibiRunFrame(seed) {
   return (((st.clock * 8.6 + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2';
 }
 function chibiFldFrame(seed, run, cch) {
-  if (cch > .22) return 'ff_1';
+  /* v33 — 누운 다이빙 자세 ff_1은 일반 야수(ff_0 대기 · ff_2/ff_3 주루)와 크기·자세가 이질적이라
+     경기장에서 쓰지 않는다. 포구 순간은 글러브를 앞으로 내미는 ff_3으로 잇고,
+     살짝 몸을 낮추는 연출은 drawFielders의 lunge가 맡는다. (파일은 남겨 둔다) */
+  if (cch > .22) return 'ff_3';
   if (run > .04) return (((st.clock * 8.6 + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2';
   if (P[seed] && P[seed].thr && st.clock - P[seed].thr < .62) return 'ff_4';
   return 'ff_0';
@@ -14125,7 +14324,8 @@ function assignTrainGroup(pid, gk, quiet) {
 }
 const POPQ = {};
 /* v29 — 이번 훈련 결과 요약(훈련장 패널 맨 위에 남는다). 매 훈련마다 통째로 새로 채운다. */
-const TRN_RESULT = { sess: 0, lucky: false, gains: [], big: 0, special: [], awaken: [], statKinds: {} };
+const TRN_RESULT = { sess: 0, lucky: false, gains: [], big: 0, special: [], awaken: [], statKinds: {},
+  coach: null, caps: {}, gainMax: 0 };
 function trGainRow(g) {
   const col = TRAIN_GROUPS[g.group] ? TRAIN_GROUPS[g.group].color : '#ffe9a8';
   const kind = g.kind === 'big' ? '<em class="kBig">대성공</em>'
@@ -14136,19 +14336,33 @@ function trGainRow(g) {
     <img src="${faceUrl(pl ? faceOf(pl) : (g.art || 'f_01'))}" alt="">
     <b>${g.name}</b><i>${g.label}</i>${g.delta ? `<s>+${g.delta}</s>` : ''}${kind}</span>`;
 }
+/* v33 — 이번 훈련에 붙은 코치 가중치(조별 등급·가중치·상승 상한) */
+function trCoachChips() {
+  const R = TRN_RESULT;
+  if (!R.coach) return '';
+  const LBL = { mgr: '감독', pit: '투코', bat: '타코' };
+  return `<div class="trResC">` + ['mgr', 'pit', 'bat'].map(k => {
+    const c = R.coach[k];
+    if (!c) return '';
+    const on = c.bonus > 0;
+    const cap = (R.caps && R.caps[c.gk] != null) ? R.caps[c.gk] : trainCap(c.weight, 0);
+    return `<span class="${on ? 'on' : ''}"><i>${LBL[k]}</i>${on ? `${c.tier} · 가중치 +${c.bonus}` : '기본'}${on ? `<em>최대 +${cap + 1}</em>` : ''}</span>`;
+  }).join('') + `</div>`;
+}
 function trResultHtml() {
   const R = TRN_RESULT;
   if (!R.sess) return '';
   const nBig = R.big, nSp = R.special.length, nAw = R.awaken.length;
   if (!R.gains.length && !nAw) {
     return `<div class="trRes"><div class="trResH"><b>이번 훈련 결과</b>
-      <em>이번엔 성장이 없었습니다 · ${R.lucky ? '대성공의 날이었지만 감이 안 올라왔네요' : '다음 훈련을 노려 보세요'}</em></div></div>`;
+      <em>이번엔 성장이 없었습니다 · ${R.lucky ? '대성공의 날이었지만 감이 안 올라왔네요' : '다음 훈련을 노려 보세요'}</em></div>${trCoachChips()}</div>`;
   }
   const rows = R.gains.slice(0, 8).map(trGainRow).join('');
   const more = R.gains.length > 8 ? `<span class="trResMore">외 ${R.gains.length - 8}명</span>` : '';
   return `<div class="trRes">
     <div class="trResH"><b>이번 훈련 결과</b>
-      <em>${R.gains.length}명 성장${nBig ? ` · 대성공 ${nBig}` : ''}${nSp ? ` · 깜짝 특훈 ${nSp}` : ''}${nAw ? ` · 개성 각성 ${nAw}` : ''}${R.lucky ? ' · 대성공의 날' : ''}</em></div>
+      <em>${R.gains.length}명 성장${nBig ? ` · 대성공 ${nBig}` : ''}${nSp ? ` · 깜짝 특훈 ${nSp}` : ''}${nAw ? ` · 개성 각성 ${nAw}` : ''}${R.gainMax >= 3 ? ` · 최대 +${R.gainMax}` : ''}${R.lucky ? ' · 대성공의 날' : ''}</em></div>
+    ${trCoachChips()}
     <div class="trResL">${rows}${more}</div></div>`;
 }
 function runTraining() {
@@ -14170,7 +14384,8 @@ function runTraining() {
   const nSp = 1 + (Math.random() < .5 ? 1 : 0);
   shuffled.slice(0, nSp).forEach(p => { spPids[p.pid] = 1; });
   const awkPid = (Math.random() < .35 && shuffled.length) ? shuffled[(Math.random() * Math.min(6, shuffled.length)) | 0].pid : null;
-  const RES = { sess: 0, lucky: lucky, gains: [], big: 0, special: [], awaken: [], statKinds: {} };
+  const RES = { sess: 0, lucky: lucky, gains: [], big: 0, special: [], awaken: [], statKinds: {},
+    coach: trainCoachInfo(), caps: {}, gainMax: 0 };
   const popOne = (p, gk, idx, n, kind) => {
     const e = TRN.ents.find(x => x.p.pid === p.pid);
     if (e) {
@@ -14186,32 +14401,45 @@ function runTraining() {
     const pool = (GRP_STATS[gk] || GRP_STATS.bat)[p.role ? 'pit' : 'bat'] || [5];
     const fav = (info.style.fav || []).filter(i => pool.indexOf(i) >= 0);
     const perk = coachPerk(gk);   /* v28 — 영입한 코치의 특기 */
-    let chance = .40 + facLv('train') * .02 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + luckyBonus;
+    /* v33 — 조 코치 가중치: 등급(S/A/B)·훈련 특기가 성장 확률과 상승치 상한을 함께 올린다 */
+    const w = trainWeight(gk), wBonus = (gear ? 1 : 0) + (lucky ? 1 : 0);
+    const capNow = trainCap(w, wBonus);
+    let chance = .40 + facLv('train') * .03 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + w * .05 + luckyBonus;
     if (gradeNum(p) === 3) chance -= .03;
     chance = clamp(chance, .12, .92);
-    /* 이번 훈련에서 이 선수가 받는 몫 — 특훈 > 대성공 > 평범 성장 */
+    /* 이번 훈련에서 이 선수가 받는 몫 — 특훈 > 대성공 > 평범 성장.
+       상승치는 고정값이 아니라 **랜덤 범위(1 ~ cap)** 에서 굴린다. 코치가 좋을수록 상한이 올라간다. */
     let got = 0, kind = '';
-    if (spPids[p.pid]) { got = 2; kind = 'special'; }
-    else if (Math.random() < .10 + (lucky ? .06 : 0)) { got = 2 + (Math.random() < .34 ? 1 : 0); kind = 'big'; }
-    else if (Math.random() < chance) { got = Math.random() < chance * .30 ? 2 : 1; kind = ''; }
+    if (spPids[p.pid]) { got = Math.max(2, 2 + Math.round(w)); kind = 'special'; }
+    else if (Math.random() < .10 + (lucky ? .06 : 0) + w * .03 + facLv('train') * .01) {
+      got = Math.min(5, rollTrainGain(w, wBonus) + 1); kind = 'big';
+    }
+    else if (Math.random() < chance) { got = rollTrainGain(w, wBonus); kind = ''; }
     if (got > 0) {
       /* 능력치 선택도 매번 달라진다 — 코치 취향 55% → 42%, 6% 확률로 훈련 풀 밖(체력·멘탈 등) */
       let idx = pool[(Math.random() * pool.length) | 0];
       if (fav.length && Math.random() < .42) idx = fav[(Math.random() * fav.length) | 0];
       if (Math.random() < .06) idx = (Math.random() * 6) | 0;
-      if (bumpStatIdx(p, idx, got)) {
+      /* POT 상한에 걸리면 +2 → +1처럼 낮춰서라도 성장시킨다(성장 0 방지) */
+      const gotOk = bumpStatRand(p, idx, got);
+      if (gotOk) {
+        got = gotOk;
         p.trainG = (p.trainG || 0) + got;
         /* v23 — 훈련을 쌓으면 잠재가 개화한다. 제 조(코치)에 맞게 훈련하면 더 빨리 큰다 */
         const fitG = p.role ? 'pit' : (['C', '1B', '2B', '3B', 'SS'].indexOf(p.pos) >= 0 ? 'def' : 'bat');
         awakenAdd(p, 'train', got * (gk === fitG ? 1.4 : 1) * (1 + (perk.awk || 0)));
-        gains.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], group: gk, grade: gradeNum(p), delta: got, kind: kind, art: p.art, pit: !!p.role });
+        gains.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], group: gk, grade: gradeNum(p), delta: got, kind: kind, art: p.art, pit: !!p.role, cap: capNow, w: Math.round(w * 100) / 100 });
         popOne(p, gk, idx, got, kind);
+        RES.caps[gk] = capNow;
+        RES.gainMax = Math.max(RES.gainMax, got);
         if (kind === 'big') RES.big++;
         if (kind === 'special') RES.special.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], delta: got, art: p.art, pit: !!p.role, group: gk });
         RES.statKinds[p.stats[idx][0]] = (RES.statKinds[p.stats[idx][0]] || 0) + 1;
       }
     }
-    p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (7 + Math.random() * 6) * (1 - mmod.condSave)), 15, 100);
+    /* v33 — 합숙소·식당: 훈련 피로 감소 */
+    const farmSave = .03 * facLv('farm');
+    p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (7 + Math.random() * 6) * (1 - mmod.condSave) * (1 - farmSave)), 15, 100);
   });
   /* 개성 각성 — 고른 선수 한 명에게 각성 포인트를 몰아 준다 */
   if (awkPid != null) {
@@ -14236,6 +14464,7 @@ function runTraining() {
   RES.gains = gains;
   TRN_RESULT.sess = RES.sess; TRN_RESULT.lucky = RES.lucky; TRN_RESULT.gains = RES.gains.slice();
   TRN_RESULT.big = RES.big; TRN_RESULT.special = RES.special; TRN_RESULT.awaken = RES.awaken; TRN_RESULT.statKinds = RES.statKinds;
+  TRN_RESULT.coach = RES.coach; TRN_RESULT.caps = RES.caps; TRN_RESULT.gainMax = RES.gainMax; TRN_RESULT.lucky = RES.lucky;
   /* 대성공·특훈·각성은 맨 앞으로 모아 한눈에 보이게 */
   TRN_RESULT.gains.sort((a, b) => (a.kind ? 0 : 1) - (b.kind ? 0 : 1));
   TRN_RESULT.awaken.forEach(a => { TRN_RESULT.gains.push({ pid: a.pid, name: a.name, label: '각성 ' + a.stage + '단계', delta: 0, kind: 'awaken', group: a.group, art: a.art, pit: a.pit }); });
@@ -14249,8 +14478,10 @@ function runTraining() {
     : `훈련 완료 · 이번엔 성장이 없었습니다 · ${mgr.name} “괜찮아요, 내일 또 하죠!”`);
   return { gains: gains.length, labels: gains.map(x => x.label), deltas: gains.map(x => x.delta), left: CLUB.train.left, ready: CLUB.ready, cond: condAvg(),
     lucky: RES.lucky, big: RES.big, special: RES.special.length, awaken: RES.awaken.length,
+    coach: RES.coach, caps: RES.caps, gainMax: RES.gainMax,
     result: { sess: TRN_RESULT.sess, lucky: TRN_RESULT.lucky, gains: TRN_RESULT.gains.slice(), big: TRN_RESULT.big,
-      special: TRN_RESULT.special.length, awaken: TRN_RESULT.awaken.length, statKinds: TRN_RESULT.statKinds },
+      special: TRN_RESULT.special.length, awaken: TRN_RESULT.awaken.length, statKinds: TRN_RESULT.statKinds,
+      coach: TRN_RESULT.coach, caps: TRN_RESULT.caps, gainMax: TRN_RESULT.gainMax },
     mgr: { id: mgr.id, name: mgr.name, role: mgr.role, line: mline, trainBonus: mmod.trainBonus, condSave: mmod.condSave, readyBonus: mmod.readyBonus } };
 }
 function v18RoundTick() {
@@ -14261,7 +14492,8 @@ function v18RoundTick() {
 function v18AfterGame() {
   if (!hasClub()) return;
   CLUB.ready = 0;
-  CLUB.bat.concat(CLUB.pit).forEach(p => { p.cond = clamp(R2((p.cond == null ? 100 : p.cond) + 7), 15, 100); });
+  const rec = 7 + facLv('farm') * 2;     /* v33 — 합숙소·식당: 경기 후 컨디션 회복 */
+  CLUB.bat.concat(CLUB.pit).forEach(p => { p.cond = clamp(R2((p.cond == null ? 100 : p.cond) + rec), 15, 100); });
   saveClub();
 }
 
@@ -15114,7 +15346,7 @@ Object.assign(__G, {
       return r;
     },
     fldFrame(kind) {
-      if (kind === 'dive') return 'ff_1';
+      if (kind === 'dive') return 'ff_3';   /* v33 — ff_1 다이빙 자세 사용 중지 */
       if (kind === 'run') return chibiFldFrame('f1B', 1, 0);
       if (kind === 'throw') { P.f1B.thr = st.clock; return chibiFldFrame('f1B', 0, 0); }
       P.f1B.thr = 0; return chibiFldFrame('f1B', 0, 0);
@@ -15421,6 +15653,9 @@ Object.assign(__G, {
       const R = TRN_RESULT;
       return { sess: R.sess, lucky: R.lucky, gains: R.gains.slice(), big: R.big, special: R.special.length,
         awaken: R.awaken.length, statKinds: Object.assign({}, R.statKinds),
+        coach: R.coach ? JSON.parse(JSON.stringify(R.coach)) : null,
+        caps: Object.assign({}, R.caps), gainMax: R.gainMax,
+        chipTxt: [...document.querySelectorAll('#trPanel .trResC span')].map(e => e.textContent.replace(/\s+/g, ' ').trim()),
         rows: (document.querySelectorAll('#trPanel .trResP') || []).length,
         panel: document.querySelector('#trPanel .trRes') ? document.querySelector('#trPanel .trRes').innerText.replace(/\s+/g, ' ').trim() : '',
         kinds: [...document.querySelectorAll('#trPanel .trResP em')].map(e => e.className + ':' + e.textContent) };
@@ -15572,6 +15807,8 @@ Object.assign(__G, {
       const S = st;
       S.stage = 'idle'; A.swing = -1; A.runners.length = 0;
       S.bases = (nm || [{ name: '김민재', spd: 77 }, { name: '박준우', spd: 85 }, { name: '이정현', spd: 92 }]).map(x => x);
+      /* v33 — 검수/시안은 시프트가 따라오는 중간값에 걸리지 않게 야수를 **기본 자리**에 앉혀 그린다 */
+      FIELDER_SLOTS.forEach(k => { if (P[k]) { P[k].ox = 0; P[k].oy = 0; P[k].run = 0; P[k].catch = 0; } });
       render();
       return this.field;
     },
@@ -15637,6 +15874,199 @@ Object.assign(__G, {
     faceInfo() { return { bat_up_0: chibiGazeInfo('bat_up_0'), bat_up_1: chibiGazeInfo('bat_up_1'),
       bat_up_2: chibiGazeInfo('bat_up_2'), fb_0: chibiGazeInfo('fb_0') }; },
     setVenue(k) { setVenue(k, false); return this.school; }
+  },
+
+  /* ══ v33 — 투수 크기 정합 · 타자-포수 분리 · 슬라이딩 포즈 정리 · 구종별 궤적/잔상 ══ */
+  v33: {
+    /* 투수(fp_) · 야수(ff_)가 같은 거리(y)에서 실제로 몇 px로 그려지는지 */
+    get pitScale() {
+      const y = SLOTS.f2B.y * H;
+      const rf = chibiRefH('ff_0'), rp = chibiRefH('fp_0');
+      const bf = chibiBodyH('ff_0'), bp = chibiBodyH('fp_0');
+      const drawnFld = chibiFieldH(y) * bf / (rf || 132);
+      const drawnPit = pitDrawH(y) * bp / (rp || 133);
+      return { y: Math.round(y * 10) / 10, mul: Math.round(PIT_MUL * 100) / 100,
+        ref: { fld: rf, pit: rp }, body: { fld: bf, pit: bp },
+        drawn: { fld: Math.round(drawnFld * 10) / 10, pit: Math.round(drawnPit * 10) / 10 },
+        ratio: Math.round(drawnPit / Math.max(.01, drawnFld) * 1000) / 1000,
+        head: { fld: chibiHeadW('ff_0'), pit: chibiHeadW('fp_0') },
+        box: { fld: CHIBI.box.ff_0 ? { w: CHIBI.box.ff_0.w, h: CHIBI.box.ff_0.h } : null,
+               pit: CHIBI.box.fp_0 ? { w: CHIBI.box.fp_0.w, h: CHIBI.box.fp_0.h } : null } };
+    },
+    /* 스프라이트 알파 마스크 — 타자·포수가 화면에서 실제로 몇 픽셀 겹치는지 */
+    _mask(fr, cx, gy, hgt, face, ax) {
+      const tex = chibiFieldTex(fr, fieldingKey()), b = CHIBI.box[fr];
+      if (!tex || !b) return null;
+      const k = hgt / (chibiRefH(fr) || b.h);
+      const axv = ax == null ? (b.ax == null ? b.cx : b.ax) : ax;
+      const g = tex.getContext('2d', { willReadFrequently: true });
+      const d = g.getImageData(0, 0, tex.width, tex.height).data;
+      return { d, w: tex.width, h: tex.height, k, face: face === -1 ? -1 : 1,
+        x0: cx - axv * k, y0: gy - b.y1 * k };
+    },
+    _alpha(m, x, y) {
+      let lx = (x - m.x0) / m.k;
+      const ly = (y - m.y0) / m.k;
+      if (m.face < 0) lx = m.w - 1 - lx;
+      if (lx < 0 || ly < 0 || lx >= m.w || ly >= m.h) return 0;
+      return m.d[((ly | 0) * m.w + (lx | 0)) * 4 + 3] > 60 ? 1 : 0;
+    },
+    /* 타자·포수 겹침(px) — idle(대기)과 최대 스윙(배트가 가장 크게 도는 순간) 둘 다 */
+    batCatOverlap() {
+      const out = {};
+      const keep = { st: st.stage, sw: A.swing, hand: FORCE_HAND };
+      [['idle', -1, null], ['swing', .16, null], ['right', -1, '우'], ['left', -1, '좌']].forEach(([tag, sw, hand]) => {
+        st.stage = 'idle'; A.swing = sw; FORCE_HAND = hand;
+        const face = batFaceDir();
+        const pb = tokenPos('bat'), gyB = pb.y + pb.r * .92, hB = chibiFieldH(gyB);
+        const mb = this._mask(chibiBatFrame(sw), pb.x, gyB, hB, face, BAT_AX);
+        const pc = tokenPos('cat'), gyC = pc.y + pc.r * .92, hC = chibiFieldH(gyC) * .94;
+        const mc = this._mask(chibiCatFrame(), pc.x, gyC, hC, 1, null);
+        let n = 0;
+        if (mb && mc) {
+          const x0 = Math.floor(Math.max(mb.x0, mc.x0)), x1 = Math.ceil(Math.min(mb.x0 + mb.w * mb.k, mc.x0 + mc.w * mc.k));
+          const y0 = Math.floor(Math.max(mb.y0, mc.y0)), y1 = Math.ceil(Math.min(mb.y0 + mb.h * mb.k, mc.y0 + mc.h * mc.k));
+          for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+            if (this._alpha(mb, x + .5, y + .5) && this._alpha(mc, x + .5, y + .5)) n++;
+          }
+        }
+        out[tag] = { overlap: n, bat: { x: Math.round(pb.x * 10) / 10, y: Math.round(gyB * 10) / 10 },
+          cat: { x: Math.round(pc.x * 10) / 10, y: Math.round(gyC * 10) / 10 },
+          gap: Math.round(Math.hypot(pb.x - pc.x, gyB - gyC) * 10) / 10,
+          sprite: { bat: mb ? { x0: Math.round(mb.x0), x1: Math.round(mb.x0 + mb.w * mb.k) } : null,
+                    cat: mc ? { x0: Math.round(mc.x0), x1: Math.round(mc.x0 + mc.w * mc.k) } : null } };
+      });
+      st.stage = keep.st; A.swing = keep.sw; FORCE_HAND = keep.hand;
+      return out;
+    },
+    /* 야수 포즈 — ff_1(다이빙)이 언제도 나오지 않는지 · 포구는 ff_3 */
+    get fldFrames() {
+      const cs = [-1, 0, .1, .25, .4, .7, 1];
+      return { catch: cs.map(c => chibiFldFrame('f1B', 0, c)),
+        run: [chibiFldFrame('f1B', 1, 0), chibiFldFrame('f1B', 1, .3)],
+        dive: (typeof __G === 'object' ? this._diveFrame() : 'ff_3') };
+    },
+    _diveFrame() { return chibiFldFrame('f1B', 0, .8); },
+    /* 구종별 궤적 설계값 — 늦은 변위 · 중간 부풀림 · 미트 코너 */
+    get traj() {
+      const o = {};
+      Object.keys(PITCH_TRAJ).forEach(k => {
+        const pts = [];
+        for (let i = 0; i <= 20; i++) { const q = i / 20, v = pitchTrajOffset(k, q); pts.push([Math.round(v.x * 10) / 10, Math.round(v.y * 10) / 10]); }
+        const T = PITCH_TRAJ[k], C = PITCH_CORNER[k] || { x: 0, y: 0 };
+        o[k] = { from: T.from, end: pts[20], mid: pts[10],
+          maxX: Math.round(Math.max.apply(null, pts.map(a => Math.abs(a[0]))) * 10) / 10,
+          maxY: Math.round(Math.max.apply(null, pts.map(a => Math.abs(a[1]))) * 10) / 10,
+          corner: C, vis: PITCH_VIS[k] };
+      });
+      return o;
+    },
+    get viewOn() { return !!VIEW.on; },
+    /* 미트가 꽂히는 코너로 따라가는지 — 투구 진행 0 → 1에서 포구점이 얼마나 움직이는가 */
+    cornerTest(key) {
+      const keep = { stage: st.stage, prog: st.zone ? st.zone.prog : null, pk: st.lastPitch, view: VIEW.on };
+      VIEW.on = false;
+      st.lastPitch = key; if (!st.zone) st.zone = { prog: 0, label: 'x', kmh: 120 };
+      st.stage = 'pitch'; st.zone.prog = 0;
+      const a = catCatchPt();
+      st.zone.prog = 1;
+      const b = catCatchPt();
+      st.stage = keep.stage; st.zone.prog = keep.prog; st.lastPitch = keep.pk; VIEW.on = keep.view;
+      return { key: key, mittAt0: { x: Math.round(a.x * 10) / 10, y: Math.round(a.y * 10) / 10 },
+        mittAt1: { x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10 },
+        lean: { x: Math.round((b.x - a.x) * 10) / 10, y: Math.round((b.y - a.y) * 10) / 10 } };
+    },
+    /* 훈련 코치 가중치 — 조별 등급/가중치/상한 */
+    get trainWeights() { return trainCoachInfo(); },
+    /* 상승치 분포 시뮬 — 가중치가 기대값·상한을 실제로 올리는지 */
+    trainSim(n) {
+      const out = {};
+      ['def', 'pit', 'bat'].forEach(gk => {
+        const w = trainWeight(gk), cap = trainCap(w, 0), N = n || 6000;
+        let s = 0, mx = 0, hist = {};
+        for (let i = 0; i < N; i++) { const v = rollTrainGain(w, 0); s += v; mx = Math.max(mx, v); hist[v] = (hist[v] || 0) + 1; }
+        out[gk] = { w: Math.round(w * 100) / 100, cap, avg: Math.round(s / N * 100) / 100, max: mx, hist };
+      });
+      return out;
+    },
+    /* 검수용 — 이번 주 훈련 횟수를 채워 다시 훈련할 수 있게 한다 */
+    setTrainLeft(n) { if (!CLUB.train) CLUB.train = { left: 2, sess: 0, round: -1 }; CLUB.train.left = n == null ? 2 : n; saveClub(); return CLUB.train.left; },
+    /* 검수용 — 코치 등급을 바꿔 본다(기본/ B / A / S) */
+    setCoach(role, tier) {
+      const c = (COACH_POOL[role] || []).find(x => x.tier === tier);
+      if (!c) return null;
+      CLUB.coach[role] = { name: c.name, st: c.st, id: c.id, tier: c.tier };
+      saveClub();
+      return trainCoachInfo();
+    },
+    /* 시설 6종 — 키·이름·효과·현재 레벨 */
+    get facs() {
+      return FACS.map(f => ({ k: f.k, name: f.name, ic: f.ic, lv: facLv(f.k), eff: f.eff(facLv(f.k)), now: f.now(facLv(f.k)),
+        icon: document.getElementById('fac_' + f.k) ? document.getElementById('fac_' + f.k).textContent : null }));
+    },
+    /* 라커룸 다이아몬드·벤치 카드 문구 */
+    get dia() {
+      const cards = [...document.querySelectorAll('.diaCard')].map(c => ({
+        pos: (c.querySelector('.diaPos') || {}).textContent || '',
+        name: (c.querySelector('.diaNm') || {}).textContent || '',
+        ov: (c.querySelector('.diaOv') || {}).textContent || '',
+        txt: c.textContent.replace(/\s+/g, ' ').trim() }));
+      const bench = [...document.querySelectorAll('.diaBn')].map(c => ({
+        txt: c.textContent.replace(/\s+/g, ' ').trim(),
+        over: c.scrollWidth > c.clientWidth + 1 }));
+      return { cards, bench };
+    },
+    get cer() { return { on: !!CER.text, text: CER.text }; },
+    /* 검수·시안용 — 원하는 진행도(p)에서 투구 한 프레임을 그려 준다(궤적·잔상 확인) */
+    freezePitch(key, p) {
+      const pt = PITCHES[key] || PITCHES.fast;
+      const q = clamp(p == null ? .84 : p, 0, 1);
+      const keep = { stage: st.stage, pk: A.ball.pk, on: A.ball.on, prog: st.zone ? st.zone.prog : null,
+        paused: st.paused, label: st.zone ? st.zone.label : null };
+      st.stage = 'pitch'; st.lastPitch = key;
+      if (!st.zone) st.zone = { prog: 0, label: pt.label, kmh: pt.kmh };
+      st.zone.prog = q; st.zone.label = pt.label; if (!st.zone.kmh) st.zone.kmh = pt.kmh;
+      paintZoneLabels();
+      st.paused = true;          /* 게임 루프가 다음 프레임을 그려 덮지 않게 멈춘다 */
+      const c = pitchCorner(key, 1);
+      const cp = catCatchPt();
+      const lean = pitchLean();
+      const end = { x: cp.x + c.x * (1 - lean), y: cp.y + c.y * (1 - lean) };
+      const o1 = pitchTrajOffset(key, 1);
+      const line = { x: end.x - o1.x, y: end.y - o1.y };
+      const hand = pitReleasePt();
+      const n = (PITCH_VIS[key] || PITCH_VIS.fast).n;
+      A.ball.on = true; A.ball.pk = key; A.ball.big = 0; A.ball.sc = .60 + .46 * q;
+      A.ball.trail.length = 0;
+      for (let i = 0; i < n; i++) {
+        const t = q * i / Math.max(1, n - 1), e = Math.pow(t, .92), o = pitchTrajOffset(key, t);
+        A.ball.trail.push({ x: lerp(hand.x, line.x, e) + o.x, y: lerp(hand.y, line.y, e) + o.y, a: .85, t: Math.round(t * 100) / 100 });
+      }
+      const e2 = Math.pow(q, .92), o2 = pitchTrajOffset(key, q);
+      A.ball.x = lerp(hand.x, line.x, e2) + o2.x;
+      A.ball.y = lerp(hand.y, line.y, e2) + o2.y;
+      A.ball.groundY = lerp(SLOTS.pit.y * H + 4, SLOTS.cat.y * H + 3, e2) + 14 * Math.sin(q * Math.PI);
+      A.pit.a = 'release'; A.pit.b = 'release'; A.pit.k = .62;
+      render();
+      return { key: key, label: pt.label, p: q, hand: { x: Math.round(hand.x), y: Math.round(hand.y) },
+        aim: { x: Math.round(end.x * 10) / 10, y: Math.round(end.y * 10) / 10 },
+        ball: { x: Math.round(A.ball.x * 10) / 10, y: Math.round(A.ball.y * 10) / 10 },
+        trail: A.ball.trail.length, vis: PITCH_VIS[key] };
+    },
+    /* 정지 컷 해제 — 경기를 다시 진행한다 */
+    unfreeze() {
+      st.paused = false; A.ball.on = false; A.ball.pk = null; A.ball.trail.length = 0;
+      if (st.stage === 'pitch') st.stage = 'idle';
+      A.pit.a = 'set'; A.pit.b = 'set'; A.pit.k = 0;
+      render();
+      return true;
+    },
+    /* 방금 투구의 실제 궤적 — 꺾임·잔상·도착 */
+    get lastPitch() {
+      const t = BALLTRACE.pitch;
+      return t ? { key: t.key, curveMax: t.curveMax, curved: t.curved, endGap: t.endGap,
+        breakAt: t.breakAt, corner: t.corner, trail: (A.ball.trail || []).length } : null;
+    }
   }
 });
 
