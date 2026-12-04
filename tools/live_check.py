@@ -3582,7 +3582,20 @@ async def v38b_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False
     cur = await page.evaluate("() => __G.v38b.manager")
     C.ck("v38b · 관리자 모드 — 스페셜 매니저 실제 교체(함께하는 중)",
          card["clicked"] and card["name"] and cur["name"] == card["name"] and cur["special"], json.dumps({"card": card, "cur": cur}, ensure_ascii=False))
-    await page.evaluate("() => { __G.closeModal(); __G.v30.adminSet(false); }")
+    await page.evaluate("() => __G.closeModal()")
+    # 새로고침해도 스페셜 매니저가 유지되는지(마이그레이션에서 기본 매니저로 되돌리지 않는다)
+    await page.reload(wait_until="networkidle")
+    await page.wait_for_timeout(900)
+    try:
+        if await page.locator("#intro").is_visible():
+            await page.click("#introSkip")
+            await page.wait_for_timeout(250)
+    except Exception:
+        pass
+    keep = await page.evaluate("() => __G.v38b.manager")
+    C.ck(f"{suf}v38b · 스페셜 매니저 교체가 새로고침 후에도 유지", keep["id"] == cur["id"] and keep["special"],
+         json.dumps({"cur": cur, "keep": keep}, ensure_ascii=False))
+    await page.evaluate("() => __G.v30.adminSet(false)")
 
 
     # ── ③ 라커룸 투수진 학년 ───────────────────────────────

@@ -15688,7 +15688,8 @@ function ensureV18(c) {
   if (!c.sen || typeof c.sen.n !== 'number') c.sen = { n: 0, last: -1 };
   if (!c.ev || typeof c.ev.shown !== 'number') c.ev = { shown: 0, n: 0, pending: null };
   /* v25 — 야구부 여자 매니저. 기존 세이브에는 기본 매니저(한서연)를 배정 */
-  if (!c.mgr || !MANAGERS.some(m => m.id === c.mgr)) c.mgr = MGR_DEFAULT;
+  /* v38b — 스페셜 매니저(SP_MGR)도 유효한 매니저 id 로 인정한다 */
+  if (!c.mgr || !(MANAGERS.some(m => m.id === c.mgr) || (typeof SP_MGR !== 'undefined' && SP_MGR.some(m => m.id === c.mgr)))) c.mgr = MGR_DEFAULT;
   if (typeof c.ready !== 'number') c.ready = 0;
   if (typeof c.gear !== 'number') c.gear = 0;
   if (!c.coach) {
