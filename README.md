@@ -164,33 +164,27 @@
 - v6 밸런스: **창단 1군 OVR 50~63(핵심 주전·에이스 1~2명만 64~70, 평균 57 전후) · 2군 OVR 38~52 · 잠재력 68~92(S급 원석 포함)**. 리그 AI 10구단은 하위권 58~64 → 상위권 68~75로 벌려, 약체와 붙어 이기며 키워 올리는 맛을 냅니다.
 - v5b: 화면 꽉 채우기(축소 스케일 제거) · 글씨 12~15px대 · v5의 창단/1·2군/라인업 · v4 중계 연출 4종.
 
-| v16 — 홈 (주간/노을 비주얼 허브) | v16 — 명예의전당 |
+| v28 — 학교 흙운동장 (도트 픽셀 구장) | v28 — 노을 전국대회 구장 (4강) |
 | --- | --- |
-| ![홈](preview/v16_home.png) | ![명예의전당](preview/v16_hall.png) |
+| ![학교 구장](preview/v28_school.png) | ![노을 구장](preview/v28_sunset.png) |
 
-| v16 — 시즌 탭 (0경기 순위 일치) | v16 — 폰 세로 390×680 홈 |
+| v28 — 라커룸 다이아몬드 포메이션 | v28 — 감독·코치 영입 센터 |
 | --- | --- |
-| ![시즌](preview/v16_season.png) | ![폰 홈](preview/v16_phone_home.png) |
+| ![다이아몬드](preview/v28_diamond.png) | ![코치](preview/v28_coach.png) |
 
-| v12 — 경기 중 전광판 HUD (LED 볼카운트) | v12 — 내 팀 공격 · 카드 피아식별 |
+| v28 — 콜 배너 (HOME RUN!) | v28 — 이닝 전환 배너 |
 | --- | --- |
-| ![경기](preview/v12_live.png) | ![공격](preview/v12_live_atk.png) |
+| ![홈런 배너](preview/v28_homer.png) | ![이닝 배너](preview/v28_inning.png) |
 
-| v12 — 구단 허브 라커룸 (메탈 판) | v12 — 시즌 탭 · 순위·로테이션 |
+| v28 — 폰 세로 390×680 · 지역 구장 | v28 — 폰 세로 390×680 · 경기 |
 | --- | --- |
-| ![라커룸](preview/v12_locker.png) | ![시즌](preview/v12_season.png) |
+| ![폰 지역 구장](preview/v28_phone_local.png) | ![폰 경기](preview/v28_phone_live.png) |
 
-| v12 — 구단 선택 (상대 선택 전체 화면) | v12 — 구단운영 · 시설 |
+| v27 — 투수 정면 투구 5프레임 시트 | v26 — 모교 선택 · 스타일 칩 |
 | --- | --- |
-| ![구단 선택](preview/v12_select.png) | ![구단운영](preview/v12_ops.png) |
+| ![투수 시트](preview/v27_pitcher_sheet.png) | ![모교 선택](preview/v26_school.png) |
 
-| v12 — 이적시장 FA | v12 — 경기 종료 MVP·박스스코어 |
-| --- | --- |
-| ![이적시장](preview/v12_market.png) | ![MVP](preview/v12_end.png) |
-
-| v12 — 우승 트로피 | v12 — 폰 세로 390×680 경기 |
-| --- | --- |
-| ![트로피](preview/v12_trophy.png) | ![폰 경기](preview/v12_phone_live.png) |
+> **2026-12-04 `preview/` 정리** — GitHub Pages 배포 용량을 줄이려고 **v1~v25 스크린샷 759장(667MB)** 을 저장소에서 지웠습니다. 지금은 **v26 · v27 · v28 화면 34장 + `bgm-hub.wav`·`bgm-game.wav`** 만 남아 있고, 옛 화면은 git 히스토리에서 꺼낼 수 있습니다.
 
 ## 피아식별 & BGM (v7b)
 
@@ -370,17 +364,8 @@ assets/
   portrait_pitcher_{blue,red}.png         320px 기존 투수 초상화 2장
   face_blue_*.png  face_red_*.png         192×192 예전 얼굴 칩 13장 (하위 호환용 · 화면 미사용)
   logos/logo_01~20.png                   192×192 구단 엠블럼 20종 (투명 PNG)
-preview/            # 검수 스크린샷 (v24_v24_school · v24_v24_stadium · v24_v24_intro · v24_v24_result ·
-                    #   v24_v24_cine · v24_v24_awaken · v24_live_field · v24_phone_train ·
-                    #   (이전) v11_season · v11_zone · v11_mvp · v11_po · v11_ks_hub · v11_trophy ·
-                    #   v12_* · v13_* … 라이브 ?v=12·?v=13에서 촬영)
-                    #   (이전) v10_* · v8_create · v8_locker · v8_detail · v8_swap · v8_lineup ·
-                    #   v8_dash · v8_ops · v8_ops_up · v8_market_fa · v8_market_fa_detail ·
-                    #   v8_market_after_fa · v8_market_sign · v8_market_trade · v8_trade_builder ·
-                    #   v8_trade_gauge · v8_trade_done · v8_draft_intro · v8_draft · v8_draft_done ·
-                    #   v8_live_def · v8_live_atk · v8_live · v8_bullpen · v8_bench · v8_standings ·
-                    #   v8_replay · v8_end · v8_phone_* 15장 — 390×680)
-                    #   (이전) v7b_*, v7_*, v6_*, v5b_*, …
+preview/            # 검수 스크린샷 — 현행 v26 · v27 · v28(34장) + bgm-hub.wav · bgm-game.wav
+                    #   (2026-12-04 v1~v25 스샷 759장 667MB 정리 — 옛 화면은 git 히스토리에 있다)
 tools/live_check.py # 390×844 + 390×680 헤드리스 검수 250항목 (v28b BGM 두 곡·오프라인 실측·라이브 파형 + v28 도트 구장 4종·콜/이닝 배너·주력 태그·다이아몬드 포메이션·운영비/명성/코치 영입 + v27 투수 정면·타석 손·포수 수비 제구 + v25 매니저·치어리더·동급생 + 19프레임 치비·오프닝/드래프트 컷신·감성 이벤트·popstate + 일러스트 500종·시즌·가을야구·트로피·드래프트)
 HANDOFF.md          # 인수인계 — 버전·구조·규칙·최근 변경
 README.md

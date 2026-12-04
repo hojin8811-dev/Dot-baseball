@@ -631,6 +631,13 @@ Dot-baseball/
 - **감독실** — 하단 **5탭**(홈·라커룸·감독실·시즌·운영 · `assets/hub/tab_office.webp`) · `hubOffice()`: 코치진 3카드(효과 칩·초빙/교체) · 매니저 카드 · 부원 24명 명단(훈련조 배지·필터) → `openDetail()` 학생 상세(훈련조 배정·컨디션 추가).
 - **검수 도구** — `TAG v29` · v29 항목 17개 추가, 기존 항목 갱신(탭 아이콘 4→5, c.v 29, 타자 반전 방향).
 
+### 2026-12-04 — 🧹 `preview/` 옛 스크린샷 정리 (배포 대상 755MB → 87MB · 버전 변화 없음, `v28b` 그대로)
+- **왜** — GitHub Pages 배포 대상이 783MB까지 차서 한도(1GB)에 근접했다. 그중 `preview/`가 **710MB(796장)**.
+- **지운 것** — **v1~v25 스크린샷 759장 · 667MB**. `git clone`이 HTTP 413으로 막혀 **Git Data API**(`git/trees`에 `sha:null`)로 트리에서 제거하고 커밋·푸시했다.
+- **남긴 것** — **v26 · v27 · v28 화면 34장** + **`bgm-hub.wav` · `bgm-game.wav`** = 37장 **42.5MB**. `index.html` · `assets/` · `tools/` · `manifest.json`은 손대지 않았다.
+- **확인** — Pages `built`, 라이브 `?v=28b` 200 · `preview/bgm-hub.wav` 200 · `preview/bgm-game.wav` 200 · `preview/v28_school.png` 200.
+- **문서** — `README.md` 갤러리를 v28/v27/v26 화면으로 바꿨다. 이 문서와 README에 남은 `preview/v25_*` · `v24_*` · `v22_*` 같은 옛 인용은 **이제 git 히스토리에만** 있다(라이브 URL로 열면 404).
+
 ### v28b — 2026-12-03 · 🎵 고교야구 청춘·구장 브라스 BGM 전면 개편 (라이브 `?v=28b`)
 - **32스텝 단음 루프 → 32마디 두 곡** — 16분음표 시퀀서 + 마디별 그리드(`bgmBuildTrack`). 라이브 재생과 오프라인 렌더가 `bgmStep` 하나를 공유한다.
 - **`hub`(112 BPM · C major · 68.6초)** — `Cmaj7–Am7–Fmaj7–G7 / Cmaj7–Am7–Dm7–G7 / Fmaj7–G–Em7–Am7 / Dm7–G7–Cmaj7–C7 / G7sus4` 위에 전기피아노 패드 · 16분 아르페지오(딜레이) · 워킹 베이스 · 멜로디 121음 · 3도/6도 화성 · 셰이커/림/킥. A 스파스 → B 그루브 → **C 브레이크(스네어 롤)** → A′ 풀(크래시·E6 클라이맥스).
