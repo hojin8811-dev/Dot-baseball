@@ -13153,8 +13153,10 @@ window.__G = {
     return { cards: [document.querySelectorAll('#pTr .fx').length, document.querySelectorAll('#bTr .fx').length], key: k };
   },
   awakenTest() {
-    /* 2군 1학년 한 명을 골라 각성까지 밀어 본다 */
-    const p = (CLUB ? CLUB.bat.concat(CLUB.pit).filter(x => gradeNum(x) === 1 && x.pid !== CLUB.starter).sort((a, b) => b.hiddenPot - a.hiddenPot)[0] : null);
+    /* 1학년 한 명을 골라 각성까지 밀어 본다 — v33: 이미 각성한 선수는 '오르기 전/후'가 같아지므로 아직 각성 전인 선수를 먼저 고른다 */
+    const pool0 = CLUB ? CLUB.bat.concat(CLUB.pit).filter(x => gradeNum(x) === 1 && x.pid !== CLUB.starter) : [];
+    const fresh0 = pool0.filter(x => (x.awaken | 0) < 1);
+    const p = (fresh0.length ? fresh0 : pool0).sort((a, b) => b.hiddenPot - a.hiddenPot)[0] || null;
     if (!p) return null;
     const before = { ovr: p.ovr, pot: p.pot, awk: p.awk, awaken: p.awaken };
     let guard = 0;
@@ -14470,8 +14472,9 @@ function runTraining() {
       let idx = pool[(Math.random() * pool.length) | 0];
       if (fav.length && Math.random() < .42) idx = fav[(Math.random() * fav.length) | 0];
       if (Math.random() < .06) idx = (Math.random() * 6) | 0;
-      /* v33 — 코치 전문 분야를 맞춰 훈련하면 **한 칸 더**(특기 지도). 상한은 cap+1까지 */
-      if (specInPool && fav.indexOf(idx) >= 0) got = Math.min(capNow + 1, got + 1);
+      /* v33 — 코치 전문 분야를 맞춰 훈련하면 **한 칸 더**(특기 지도). 등급이 높을수록 자주 터진다.
+         (기본 .30 · B .39 · A .48 · S .60 — 상한은 cap+1) */
+      if (specInPool && fav.indexOf(idx) >= 0 && Math.random() < .30 + .30 * w) got = Math.min(capNow + 1, got + 1);
       /* POT 상한에 걸리면 +2 → +1처럼 낮춰서라도 성장시킨다(성장 0 방지) */
       const gotOk = bumpStatRand(p, idx, got);
       if (gotOk) {
@@ -15968,9 +15971,10 @@ Object.assign(__G, {
     /* 타자·포수 겹침(px) — idle(대기)과 최대 스윙(배트가 가장 크게 도는 순간) 둘 다 */
     batCatOverlap() {
       const out = {};
-      const keep = { st: st.stage, sw: A.swing, hand: FORCE_HAND };
+      /* v33 — 리플레이(VIEW) 중이면 포수 프레임이 VIEW.stage를 따라가 측정이 흔들린다 → 잠시 끈다 */
+      const keep = { st: st.stage, sw: A.swing, hand: FORCE_HAND, view: VIEW.on };
       [['idle', -1, null], ['swing', .16, null], ['right', -1, '우'], ['left', -1, '좌']].forEach(([tag, sw, hand]) => {
-        st.stage = 'idle'; A.swing = sw; FORCE_HAND = hand;
+        st.stage = 'idle'; A.swing = sw; FORCE_HAND = hand; VIEW.on = false;
         const face = batFaceDir();
         const pb = tokenPos('bat'), gyB = pb.y + pb.r * .92, hB = chibiFieldH(gyB);
         const mb = this._mask(chibiBatFrame(sw), pb.x, gyB, hB, face, BAT_AX);
@@ -15990,7 +15994,7 @@ Object.assign(__G, {
           sprite: { bat: mb ? { x0: Math.round(mb.x0), x1: Math.round(mb.x0 + mb.w * mb.k) } : null,
                     cat: mc ? { x0: Math.round(mc.x0), x1: Math.round(mc.x0 + mc.w * mc.k) } : null } };
       });
-      st.stage = keep.st; A.swing = keep.sw; FORCE_HAND = keep.hand;
+      st.stage = keep.st; A.swing = keep.sw; FORCE_HAND = keep.hand; VIEW.on = keep.view;
       return out;
     },
     /* 야수 포즈 — 다이빙은 다시 그린 ff_1 · 주루는 ff_2/ff_3 · 송구는 ff_4 */
