@@ -1,10 +1,16 @@
-# ⚾ 꼬마베이스볼 v28b — **고교야구 청춘·구장 브라스 BGM 전면 개편**
+# ⚾ 꼬마베이스볼 v29 — **주자 크기 정합 · 좌/우타자 스탠스 · 훈련 랜덤 강화 · 감독실 신설**
 
 2026 고교야구 전국 **128개교**(현역 106 + 전설/해체·이관 22)를 배경으로 한 **세로형 모바일 야구 웹게임**입니다.
 학교 이름과 권역·팀 컬러는 호진 님이 확정한 도표 그대로이고, **엠블럼 128종은 학교별로 직접 뽑은 자체 제작** 이미지입니다. 선수는 전원 가상입니다.
 《삼국지-꼬마영웅 난타전》·《Dot-soccer》와 같은 방식(**정적 HTML 하나 + `assets/`**, 빌드 없음)으로 만들었습니다.
 
-- 라이브: **https://hojin8811-dev.github.io/Dot-baseball/?v=28b**
+- 라이브: **https://hojin8811-dev.github.io/Dot-baseball/?v=29**
+- **v29 신규 — 감독실이 생기고, 주자 키·타자 스탠스·훈련 결과가 맞춰졌습니다**:
+  - **감독실(하단 5번째 탭)** — 홈 · 라커룸 · **감독실** · 시즌 · 운영. 감독실 한 화면에서 ① **코치진 3인**(감독·투수코치·타격코치)의 보유 효과(**훈련 성장 · 각성 · 컨디션 · 준비도** 칩)를 보고 **초빙/교체**하고, ② **매니저**를 바꾸고, ③ **야구부 24명 전원**을 학년·포지션·OVR·컨디션·**훈련조 배지**로 훑으며 카드를 누르면 **학생 상세**(훈련조 배정·컨디션·개성·각성)가 바로 열립니다. 훈련조 필터(전체/감독조/투수조/타격조)도 있습니다.
+  - **주자 크기 통일** — 주자 스프라이트 3프레임이 서로 다른 배율로 그려져 있어 **리드 자세 주자가 야수의 64%**로 작았습니다. 프레임별 기준 높이를 실측해 잡고(`CH_REF_FIX`), 주자도 야수·타자와 **같은 키**로 그립니다.
+  - **좌·우타자 스탠스 정합** — 타자 원화(`fb_0~4`)가 **좌타자 기준**임을 확인해, 우타자는 홈 **왼쪽 타석에서 오른손 스탠스**, 좌타자는 홈 **오른쪽 타석에서 왼손 스탠스**로 서고, 둘 다 **홈플레이트를 보며 타석 안쪽으로 스윙**합니다(접점·스윙 궤적도 함께).
+  - **훈련 랜덤 강화** — 훈련마다 **대성공의 날(22%)**, **대성공 +2~3**, **깜짝 특훈 1~2명(+2)**, **개성 각성**이 랜덤으로 터지고, 오르는 능력치도 매번 달라집니다. 훈련장 패널 맨 위에 **이번 훈련 결과**(누가·어느 능력치·+N · 대성공/특훈/각성 배지)가 남습니다.
+  - **검수 265항목 PASS** — 390×844 · 390×680, 콘솔 0 · 404 0 · 넘침 0 · 한자 0. 스크린샷 `preview/v29_runner.png`(주자 크기) · `v29_bat_stances.png`(좌우 타자 5프레임) · `v29_train.png`(훈련 결과) · `v29_office.png` · `v29_office_detail.png` · `v29_phone_office.png`.
 - **v28b 신규 — BGM을 두 곡의 32마디 편곡으로 다시 만들었습니다(외부 음원 0 · 순수 Web Audio 합성)**:
   - **허브 곡 `hub` — 방과 후 노을 지는 흙운동장의 청춘 팝 (112 BPM · C major · 68.6초 루프)**: `Cmaj7–Am7–Fmaj7–G7 / Cmaj7–Am7–Dm7–G7 / Fmaj7–G–Em7–Am7 / Dm7–G7–Cmaj7–C7 / G7sus4` 진행 위에 **전기피아노 패드 · 16분 아르페지오(잔향 딜레이) · 워킹 베이스 · 멜로디 리드 · 3도/6도 화성 · 셰이커/림/킥**. A(스파스) → B(그루브) → **C(브레이크 · 스네어 롤)** → **A′(풀 · 크래시 · 한 옥타브 위 클라이맥스)** 4개 부분 32마디라 예전 4마디 루프처럼 금방 질리지 않습니다. 창단·모교 선택·구단 허브에서 흐릅니다.
   - **경기 곡 `game` — 전국대회 구장 브라스 밴드 (134 BPM · Bb major · 57.3초 루프)**: `Bb–Eb–F / Gm7–Cm7–F7 / EbM7–F–Dm7–Gm7` 진행에 **브라스 섹션**(디튠 톱니+삼각 서브를 로우패스로 식혀 따뜻하고 힘있게 — 귀 따가운 square 없음) · **스타디움 오르간**(사인 3배음 드로바) · **드라이빙 베이스** · **행진 스네어·킥·오픈햇·클랩·톰 필·크래시**. A(응원 스탬프) → B(오르간 8분·클랩) → C(8분 유니즌 빌드·톰) → A′(긴 스탬프·화성)로 승부처가 올라갑니다.
@@ -158,27 +164,33 @@
 - v6 밸런스: **창단 1군 OVR 50~63(핵심 주전·에이스 1~2명만 64~70, 평균 57 전후) · 2군 OVR 38~52 · 잠재력 68~92(S급 원석 포함)**. 리그 AI 10구단은 하위권 58~64 → 상위권 68~75로 벌려, 약체와 붙어 이기며 키워 올리는 맛을 냅니다.
 - v5b: 화면 꽉 채우기(축소 스케일 제거) · 글씨 12~15px대 · v5의 창단/1·2군/라인업 · v4 중계 연출 4종.
 
-| v28 — 학교 흙운동장 (도트 픽셀 구장) | v28 — 노을 전국대회 구장 (4강) |
+| v16 — 홈 (주간/노을 비주얼 허브) | v16 — 명예의전당 |
 | --- | --- |
-| ![학교 구장](preview/v28_school.png) | ![노을 구장](preview/v28_sunset.png) |
+| ![홈](preview/v16_home.png) | ![명예의전당](preview/v16_hall.png) |
 
-| v28 — 라커룸 다이아몬드 포메이션 | v28 — 감독·코치 영입 센터 |
+| v16 — 시즌 탭 (0경기 순위 일치) | v16 — 폰 세로 390×680 홈 |
 | --- | --- |
-| ![다이아몬드](preview/v28_diamond.png) | ![코치](preview/v28_coach.png) |
+| ![시즌](preview/v16_season.png) | ![폰 홈](preview/v16_phone_home.png) |
 
-| v28 — 콜 배너 (HOME RUN!) | v28 — 이닝 전환 배너 |
+| v12 — 경기 중 전광판 HUD (LED 볼카운트) | v12 — 내 팀 공격 · 카드 피아식별 |
 | --- | --- |
-| ![홈런 배너](preview/v28_homer.png) | ![이닝 배너](preview/v28_inning.png) |
+| ![경기](preview/v12_live.png) | ![공격](preview/v12_live_atk.png) |
 
-| v28 — 폰 세로 390×680 · 지역 구장 | v28 — 폰 세로 390×680 · 경기 |
+| v12 — 구단 허브 라커룸 (메탈 판) | v12 — 시즌 탭 · 순위·로테이션 |
 | --- | --- |
-| ![폰 지역 구장](preview/v28_phone_local.png) | ![폰 경기](preview/v28_phone_live.png) |
+| ![라커룸](preview/v12_locker.png) | ![시즌](preview/v12_season.png) |
 
-| v27 — 투수 정면 투구 5프레임 시트 | v26 — 모교 선택 · 스타일 칩 |
+| v12 — 구단 선택 (상대 선택 전체 화면) | v12 — 구단운영 · 시설 |
 | --- | --- |
-| ![투수 시트](preview/v27_pitcher_sheet.png) | ![모교 선택](preview/v26_school.png) |
+| ![구단 선택](preview/v12_select.png) | ![구단운영](preview/v12_ops.png) |
 
-> **2026-12-04 `preview/` 정리** — GitHub Pages 배포 용량을 줄이려고 **v1~v25 스크린샷 759장(667MB)** 을 저장소에서 지웠습니다. 지금은 **v26 · v27 · v28 화면 34장 + `bgm-hub.wav`·`bgm-game.wav`** 만 남아 있고, 옛 화면은 git 히스토리에서 꺼낼 수 있습니다.
+| v12 — 이적시장 FA | v12 — 경기 종료 MVP·박스스코어 |
+| --- | --- |
+| ![이적시장](preview/v12_market.png) | ![MVP](preview/v12_end.png) |
+
+| v12 — 우승 트로피 | v12 — 폰 세로 390×680 경기 |
+| --- | --- |
+| ![트로피](preview/v12_trophy.png) | ![폰 경기](preview/v12_phone_live.png) |
 
 ## 피아식별 & BGM (v7b)
 
@@ -358,8 +370,17 @@ assets/
   portrait_pitcher_{blue,red}.png         320px 기존 투수 초상화 2장
   face_blue_*.png  face_red_*.png         192×192 예전 얼굴 칩 13장 (하위 호환용 · 화면 미사용)
   logos/logo_01~20.png                   192×192 구단 엠블럼 20종 (투명 PNG)
-preview/            # 검수 스크린샷 — 현행 v26 · v27 · v28(34장) + bgm-hub.wav · bgm-game.wav
-                    #   (2026-12-04 v1~v25 스샷 759장 667MB 정리 — 옛 화면은 git 히스토리에 있다)
+preview/            # 검수 스크린샷 (v24_v24_school · v24_v24_stadium · v24_v24_intro · v24_v24_result ·
+                    #   v24_v24_cine · v24_v24_awaken · v24_live_field · v24_phone_train ·
+                    #   (이전) v11_season · v11_zone · v11_mvp · v11_po · v11_ks_hub · v11_trophy ·
+                    #   v12_* · v13_* … 라이브 ?v=12·?v=13에서 촬영)
+                    #   (이전) v10_* · v8_create · v8_locker · v8_detail · v8_swap · v8_lineup ·
+                    #   v8_dash · v8_ops · v8_ops_up · v8_market_fa · v8_market_fa_detail ·
+                    #   v8_market_after_fa · v8_market_sign · v8_market_trade · v8_trade_builder ·
+                    #   v8_trade_gauge · v8_trade_done · v8_draft_intro · v8_draft · v8_draft_done ·
+                    #   v8_live_def · v8_live_atk · v8_live · v8_bullpen · v8_bench · v8_standings ·
+                    #   v8_replay · v8_end · v8_phone_* 15장 — 390×680)
+                    #   (이전) v7b_*, v7_*, v6_*, v5b_*, …
 tools/live_check.py # 390×844 + 390×680 헤드리스 검수 250항목 (v28b BGM 두 곡·오프라인 실측·라이브 파형 + v28 도트 구장 4종·콜/이닝 배너·주력 태그·다이아몬드 포메이션·운영비/명성/코치 영입 + v27 투수 정면·타석 손·포수 수비 제구 + v25 매니저·치어리더·동급생 + 19프레임 치비·오프닝/드래프트 컷신·감성 이벤트·popstate + 일러스트 500종·시즌·가을야구·트로피·드래프트)
 HANDOFF.md          # 인수인계 — 버전·구조·규칙·최근 변경
 README.md
@@ -371,7 +392,7 @@ README.md
 PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/pw-browsers \
 LD_LIBRARY_PATH=/workspace/.cache/syslibs/usr/lib/x86_64-linux-gnu \
 python3 tools/live_check.py                     # 로컬
-… python3 tools/live_check.py https://hojin8811-dev.github.io/Dot-baseball/?v=28b
+… python3 tools/live_check.py https://hojin8811-dev.github.io/Dot-baseball/?v=29
 ```
 
 **390×844(기준)** 와 **390×680**(폰 세로 실제 가용 뷰포트) 두 뷰포트에서
@@ -387,6 +408,8 @@ python3 tools/live_check.py                     # 로컬
 - v19 검수 훅: `__G.v18.bg` · `proj` · `loops` · `phase` / `phaseAt(t)` · `zones` · `spots` · `pause(bool)` · `drawAt(t)`.
 - v25 손잡이: `MANAGERS`(한서연·윤채린 · 효과·대사) · `mgrMods(id)`(trainBonus .08/readyBonus 1 · condSave .5/heal 3) · `mgrLine(id)`(시즌·훈련 횟수로 정해지는 오늘의 한마디) · `setManager(id)` · `CLUB.mgr` · `cheerBurst(kind,key)`(득점/홈런/위기탈출) · `CHEER.buff`(컨택 가산 4타석) · `CHEER_SLOTS`(응원석 치비 3자리) · `SCHOOL_EVENTS`의 `youth_*` 4종(`art` 필드로 일러스트 연결).
 - v25 검수 훅: `__G.v25.managers` · `manager` · `modsFor(id)` · `setManager(id)` · `openMgr()` · `mgrModal` · `cheer` · `cheerSprites` · `cheerForce(kind)` · `scenes` · `events` · `youth(id)` · `choose(i)` · `lastEvent`.
+- v29 손잡이: `CH_REF_FIX`(주자 3프레임 기준 높이 86/99/97 — 머리 폭/0.477) · `chibiBodyH()`/`chibiHeadW()`(스프라이트 몸·머리 실측) · `drawRunnerToken()`(야수와 같은 `chibiFieldH`) · `batFaceDir()`(= −`batSide()`, 원화가 좌타자 기준) · `batContactPt()`(타석 안쪽 접점) · `drawBatArc()`(좌타자 궤적 반전) · `runTraining()`(대성공의 날 22% · 대성공 10% +2~3 · 깜짝 특훈 1~2명 +2 · 각성 35% · 풀 밖 능력치 6%) · `TRN_RESULT`/`trResultHtml()`(훈련 결과 패널) · `hubOffice()`/`officeCoachCards()`/`officeStudentRow()` · `HUB.ofGroup`.
+- v29 검수 훅: `__G.v29.scale`(프레임별 ref/body/head·old 값) · `bat`/`setHand(h)` · `train`/`runTrain()` · `open()`/`office`/`students()`/`setGroup(g)`/`openPlayer(pid)`/`openCoach(role)`.
 - v27 손잡이: `pitFace()`(우완 1 · 좌완 −1) · `PIT_BALL`(프레임별 공 손 위치 실측) · `pitBallPt()` · `pitReleasePt()` · `handFromBt()`/`batterHandEff()`(`p.bt` 최우선) · `catCtrlBonus(def)`(포수 수비 → 제구 ±6) · `pitchStuff().catCtrl`.
 - v27 검수 훅: `__G.v27.frames` · `pitch` · `forcePitHand(h)` · `handFor(bt,hand,traits,pitHand)` · `leftyBoxes` · `catCtrl(def)`/`catCtrlProbe(def)` · `batters`/`setBatter(i)`/`forceBt(bt)`.
 - v18 손잡이: `COACH_STYLE`(코치 스타일·특기) · `TRAIN_GROUPS`/`GRP_STATS`(조·훈련 능력치) · `runTraining()`(성장 확률 0.40 + 훈련장★×0.02 + 컨디션·용품 보정) · `CLUB.train.left`(주 2회) · `CLUB.ready`(경기 준비도 0~3) · `v18ProDraft()`(라운드 기준 OVR 60/56/53/50/47/44) · `SCHOOL_EVENTS`(8종 × 선택지 2).

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v28b 고교야구</title>
+<title>꼬마베이스볼 · v29 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2059,6 +2059,13 @@ input,textarea{-webkit-user-select:text;user-select:text}
 
 /* 선수 상세 보직 */
 .pdSlots.role button{min-width:44px}
+/* v29 — 선수 상세: 훈련조 배정 · 컨디션 */
+.pdTrain{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.pdTrain>b{font-size:9.5px;font-weight:800;color:#a89267;letter-spacing:.06em}
+.pdTrain .pdSlots{grid-template-columns:repeat(3,1fr)}
+.pdTrain .pdSlots button{height:26px;font-size:10.5px}
+.pdTrain .pdCond{font-size:9.5px;font-weight:800;color:#9fb3a6}
+.pdTrain .pdCond b{color:#ffd166;font-weight:900}
 
 /* 허브 헤더 엠블럼 */
 #hubLogo{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
@@ -2131,6 +2138,24 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .trRun:active{transform:translateY(2px)}
 .trRun:disabled{opacity:.5;background:linear-gradient(180deg,#3a4450,#1d242c);color:#9fb0c0;border-color:#46525f;box-shadow:0 2px 0 #04070b}
 .trMeta{font-size:8.5px;color:#8fa39a;text-align:center;line-height:1.35}
+/* v29 — 훈련 결과 요약(이번 훈련에서 성장한 학생·능력치·+N) */
+.trRes{padding:4px 5px 5px;border:1px solid rgba(255,209,102,.30);border-radius:3px;
+  background:linear-gradient(165deg,#2a2312,#11160f 70%);box-shadow:inset 0 1px 0 rgba(255,235,180,.10)}
+.trResH{display:flex;align-items:baseline;gap:5px;margin-bottom:3px}
+.trResH b{font-size:9.5px;font-weight:900;color:#ffe9b4;letter-spacing:-.01em;flex:0 0 auto}
+.trResH em{font-style:normal;font-size:8px;font-weight:800;color:#c9b489;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trResL{display:flex;flex-wrap:wrap;gap:2px 3px}
+.trResP{display:inline-flex;align-items:center;gap:2px;padding:1px 4px 1px 1px;border-radius:9px;
+  border:1px solid rgba(255,224,150,.26);background:rgba(8,14,10,.55)}
+.trResP img{width:13px;height:13px;border-radius:50%;object-fit:cover;flex:0 0 auto;box-shadow:0 0 0 1px var(--gc,#ffd166)}
+.trResP b{font-size:8.5px;font-weight:900;color:#f2f7ea}
+.trResP i{font-style:normal;font-size:8px;font-weight:800;color:#a9c0b0}
+.trResP s{text-decoration:none;font-size:8.5px;font-weight:900;color:#8fd6a0}
+.trResP em{font-style:normal;font-size:7.5px;font-weight:900;padding:0 3px;border-radius:7px;line-height:1.35}
+.trResP em.kBig{color:#1a1206;background:linear-gradient(180deg,#ffe9b0,#e0a92f)}
+.trResP em.kSp{color:#1a1206;background:linear-gradient(180deg,#c9ecff,#5fb6e8)}
+.trResP em.kAw{color:#1a1206;background:linear-gradient(180deg,#ffd7f2,#d773b7)}
+.trResMore{font-size:8px;font-weight:800;color:#8fa39a;align-self:center;padding:0 3px}
 
 /* 학창시절 이벤트 카드 */
 .evCard{position:relative;padding:10px;border:1px solid rgba(255,220,150,.22);border-radius:3px;
@@ -2170,6 +2195,58 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .proRow .cr{font-size:8px;font-weight:900;color:#8fd6a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .proRow em{font-style:normal;font-size:8px;font-weight:900;color:#8fd6a0;white-space:nowrap}
 .opsSec .t{font-size:10px;font-weight:900;color:#c8b585;margin:2px 0 4px}
+
+/* ══ v29 — 감독실(코치진 관리 + 부원 명단) ══════════════════════ */
+.ofLead{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;padding:7px 9px;border:1px solid #6b4f1c;border-radius:3px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 34%),linear-gradient(180deg,#1d2a3a,#0a121c);
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.16)}
+.ofLead span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ofLead span i{font-style:normal;font-size:8.5px;font-weight:900;letter-spacing:.10em;color:#c8b585}
+.ofLead span b{font-size:13px;font-weight:900;color:#ffe9b4;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ofLead em{font-style:normal;font-size:8.5px;font-weight:800;color:#9fb8d4;text-align:right;flex:0 0 auto}
+.ofSec{display:flex;align-items:baseline;gap:6px;margin:9px 0 4px;padding-bottom:3px;border-bottom:1px solid rgba(217,180,94,.26)}
+.ofSec b{font-size:12px;font-weight:900;color:#ffe9b4;flex:0 0 auto}
+.ofSec i{font-style:normal;font-size:8.5px;font-weight:800;color:#8fa39a;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ofCoaches{display:flex;flex-direction:column;gap:4px}
+.ofCard{padding:6px 8px 7px;border:1px solid rgba(255,220,150,.20);border-left:3px solid var(--oc,#e8c46a);border-radius:3px;
+  background:linear-gradient(165deg,#16212e,#0a1017)}
+.ofTop{display:flex;align-items:center;gap:6px}
+.ofCv{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;
+  font-size:9.5px;font-weight:900;color:#1a1206;background:var(--oc,#e8c46a);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 0 #05080d}
+.ofNm{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:0}
+.ofNm b{font-size:11.5px;font-weight:900;color:#fff4d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ofNm em{font-style:normal;font-size:8.5px;font-weight:800;color:#9fb8d4;display:flex;align-items:center;gap:3px}
+.ofTier{font-style:normal;font-size:8px;font-weight:900;padding:0 4px;border-radius:7px;color:#1a1206;background:#c9d6ea}
+.ofTier.tS{background:linear-gradient(180deg,#ffe9b0,#e0a92f)}
+.ofTier.tA{background:#dfe7f3}
+.ofTier.tB{background:#d3a679}
+.ofBtn{flex:0 0 auto;padding:4px 9px;border-radius:2px;cursor:pointer;font-family:var(--sans);
+  font-size:10px;font-weight:900;color:#241503;border:1px solid #4a3410;
+  background:linear-gradient(180deg,#ffe9a8,#d3a748);box-shadow:inset 0 1px 0 #fff8dd,0 2px 0 #3a2a0c}
+.ofBtn:active{transform:translateY(1px)}
+.ofStyle{margin:4px 0 0;font-size:9px;font-weight:900;color:#ffd166}
+.ofChips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.ofChips span{display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border-radius:8px;
+  border:1px solid rgba(143,214,160,.34);background:rgba(12,26,18,.7)}
+.ofChips span i{font-style:normal;font-size:8px;font-weight:800;color:#9fb3a6}
+.ofChips span b{font-size:8.5px;font-weight:900;color:#8fd6a0}
+.ofChips span.none{border-color:rgba(255,209,102,.30);background:rgba(28,22,10,.7)}
+.ofChips span.none b{color:#ffd166}
+.ofRoster{display:flex;flex-direction:column;gap:2px}
+.ofRow{display:flex;align-items:center;gap:6px;width:100%;padding:4px 6px;cursor:pointer;text-align:left;font-family:var(--sans);
+  border:1px solid rgba(255,220,150,.14);border-radius:3px;background:linear-gradient(180deg,#151f2b,#0a1017);color:#e8eef6}
+.ofRow:active{transform:translateY(1px)}
+.ofRow img{flex:0 0 auto;width:26px;height:26px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(217,180,94,.45)}
+.ofRow .w{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:0}
+.ofRow .w b{font-size:11.5px;font-weight:900;color:#fff4d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ofRow .w i{font-style:normal;font-size:8.5px;font-weight:700;color:#9fb3a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ofBadge{flex:0 0 auto;padding:1px 5px;border-radius:8px;font-size:8px;font-weight:900;color:#101a12;
+  background:var(--gc,#e8c46a);border:1px solid rgba(0,0,0,.28)}
+.ofOv{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px}
+.ofOv b{font-size:11px;font-weight:900;color:#ffe9b4}
+.ofCond{flex:0 0 auto;min-width:26px;text-align:right;font-size:10px;font-weight:900;color:#8fd6a0}
+.ofCond i{font-style:normal;display:block;font-size:7.5px;font-weight:800;color:#7d90a6}
+.ofCond.mid{color:#ffd166}.ofCond.low{color:#ff8f7a}
 
 @media (max-height:700px){
   .trPanel{max-height:55%}
@@ -2429,7 +2506,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v28b</i></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v29</i></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -2569,7 +2646,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <nav class="hubTabs" id="hubTabs">
       <button data-tab="dash"><img src="assets/hub/tab_home.webp" alt=""><b>홈</b><i>야구부 홈</i></button>
       <button data-tab="locker"><img src="assets/hub/tab_locker.webp" alt=""><b>라커룸</b><i>팀관리</i></button>
-      <button data-tab="season"><img src="assets/hub/tab_season.webp" alt=""><b>시즌</b><i>주말리그·128강</i></button>
+      <button data-tab="office"><img src="assets/hub/tab_office.webp" alt=""><b>감독실</b><i>코치·학생</i></button>
+      <button data-tab="season"><img src="assets/hub/tab_season.webp" alt=""><b>시즌</b><i>리그·128강</i></button>
       <button data-tab="ops"><img src="assets/hub/tab_ops.webp" alt=""><b>운영</b><i>시설·자금</i></button>
     </nav>
   </div>
@@ -2692,7 +2770,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </div>
 <script>
 /* ══════════════════════════════════════════════════════════════
-   꼬마베이스볼 · v28b — 고교야구 청춘·구장 브라스 BGM 전면 개편(32마디 두 곡 · 112/134 BPM · 컴프레서·리미터) · v28 그대로 — 도트 픽셀 구장 4종(학교·지역·노을·야간) · 경기 콜 배너·이닝 전환 배너 · 주자 주력 태그 · 라커룸 다이아몬드 포메이션 · 고교야구부 운영비(만 원)/명성 · 감독·코치 영입 · v27 투수 정면 투구(포수를 바라보고 던진다 · 좌완은 좌우반전) · 타석 손을 p.bt(우투좌타/양타) 기준으로 정합 · 포수 수비가 투수 제구를 보정 · 128개교 특색 설명·팀 스타일 개성 연동 + 신규 6컷(출정식·라이벌 대결·여름 합숙·동계훈련·스카우트·끝내기) · 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루 + 야구부 여자 매니저 · 응원전 치어리더 · 풋풋한 동급생 이벤트 · 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 5종 + 뒤로가기(popstate) 보호 (정적 HTML 하나)
+   꼬마베이스볼 · v29 — 주자 크기 정합(야수와 동일 스케일) · 좌/우타자 스탠스 정합(fb_0~4 원화는 좌타자 기준 → 우타자는 좌우반전) · 훈련 랜덤 강화(대성공 +2~3 · 깜짝 특훈 1~2명 · 개성 각성 · 결과 요약 패널) · 감독실 5번째 탭(코치진 관리 + 부원 24명 명단 → 학생 상세) · v28b 그대로 — 고교야구 청춘·구장 브라스 BGM 전면 개편(32마디 두 곡 · 112/134 BPM · 컴프레서·리미터) · v28 그대로 — 도트 픽셀 구장 4종(학교·지역·노을·야간) · 경기 콜 배너·이닝 전환 배너 · 주자 주력 태그 · 라커룸 다이아몬드 포메이션 · 고교야구부 운영비(만 원)/명성 · 감독·코치 영입 · v27 투수 정면 투구(포수를 바라보고 던진다 · 좌완은 좌우반전) · 타석 손을 p.bt(우투좌타/양타) 기준으로 정합 · 포수 수비가 투수 제구를 보정 · 128개교 특색 설명·팀 스타일 개성 연동 + 신규 6컷(출정식·라이벌 대결·여름 합숙·동계훈련·스카우트·끝내기) · 진짜 야구장 포메이션(포수 홈 뒤·타자 좌우 타석·수비 정위치) · 타자/포수 뒷모습 · 주자 리드 대기→주루 + 야구부 여자 매니저 · 응원전 치어리더 · 풋풋한 동급생 이벤트 · 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 전환 · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 5종 + 뒤로가기(popstate) 보호 (정적 HTML 하나)
    Canvas 2D, 60fps, 외부 라이브러리 없음 (정적 HTML + assets PNG)
    ══════════════════════════════════════════════════════════════ */
 "use strict";
@@ -4230,6 +4308,10 @@ function batterHandEff() {
 }
 /* +1 = 화면 왼쪽 타석(우타자) · -1 = 오른쪽 타석(좌타자) */
 function batSide() { return batterHandEff() === '우' ? 1 : -1; }
+/* v29 — fb_0~4 원화는 좌타자 기준이다(방망이가 왼쪽 어깨 뒤, 헬멧 귀덮개가 오른쪽 = 투수 쪽).
+   그래서 스프라이트는 타석의 반대로 뒤집어 그린다: 우타자(왼쪽 타석) = face -1, 좌타자(오른쪽 타석) = face +1.
+   → 우타자는 오른쪽에서, 좌타자는 왼쪽에서 홈플레이트를 보며 스윅한다. */
+function batFaceDir() { return -batSide(); }
 function batSlotX() { return GEO.plate.x - batSide() * .058; }   /* 타석 안쪽(홈에서 5.8%) */
 const FIELDER_SLOTS = ['f1B', 'f2B', 'fSS', 'f3B', 'fLF', 'fCF', 'fRF'];
 const SLOT_POS = { cat: 'C', f1B: '1B', f2B: '2B', fSS: 'SS', f3B: '3B', fLF: 'LF', fCF: 'CF', fRF: 'RF' };
@@ -6971,7 +7053,8 @@ function batAngle() {
 }
 function batContactPt() {
   const p = tokenPos('bat');
-  return { x: p.x + p.r * 1.55, y: p.y - p.r * .08 };
+  /* v29 — 접점은 타석 안쪽(홈플레이트 쪽). 우타자(왼쪽 타석)는 오른쪽, 좌타자는 왼쪽 */
+  return { x: p.x + batSide() * p.r * 1.55, y: p.y - p.r * .08 };
 }
 function drawBat(pv, ang) {
   const r = pv.r, L = r * 2.55;
@@ -7012,6 +7095,7 @@ function drawBatArc(pv, cur) {
   const R = r * 1.86, N = 20;
   ctx.save();
   ctx.translate(pv.x, pv.y);
+  ctx.scale(batSide(), 1);   /* v29 — 좌타자는 스윙 궤적도 좌우반전(원화는 좌타자 기준) */
   const outer = [], inner = [];
   for (let i = 0; i <= N; i++) {
     const t = i / N, a = cur - span + span * t;
@@ -7048,6 +7132,7 @@ function drawBatter() {
   const r = p.r, cx = p.x, gy = p.y + r * .92;
   const b = curBatter();
   const side = batSide();            /* v25 — +1 우타석(홈 왼쪽) · -1 좌타석(홈 오른쪽) */
+  const face = batFaceDir();         /* v29 — 원화(좌타자 기준)를 타석 반대로 뒤집어 그린다 */
   const sw = VIEW.on ? VIEW.swing : A.swing;
   const stageNow = VIEW.on ? VIEW.stage : st.stage;
   const breathe = Math.sin(st.clock * 1.5) * .42;
@@ -7060,16 +7145,17 @@ function drawBatter() {
   const ang = batAngle();
   if (!VIEW.on && ['contact', 'flight', 'run', 'result'].includes(stageNow) &&
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
-  /* v25 — 타자: 투수를 바라보는 3/4 뒷·옆모습(우타석 기준, 좌타자는 face 반전) */
+  /* v25 — 타자: 투수를 바라보는 3/4 뒷·옆모습(원화는 좌타자 기준 · v29 우타자는 face 반전) */
   const hgt = chibiFieldH(gy);
-  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: side, tag: 'bat' });
+  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: face, tag: 'bat' });
   if (!ok) {
     const pv0 = batPivot(dx, breathe);
+    const angF = side === -1 ? Math.PI - ang : ang;
     drawCleats(cx + dx, gy, r, 0);
-    drawBat(pv0, ang);
-    drawToken(cx + dx, gy + breathe, r, key, faceOf(b), { dir: -1.12, sq });
+    drawBat(pv0, angF);
+    drawToken(cx + dx, gy + breathe, r, key, faceOf(b), { dir: side === -1 ? -2.02 : -1.12, sq });
     ctx.save();
-    const hx = pv0.x + Math.cos(ang) * r * .90, hy = pv0.y + Math.sin(ang) * r * .90;
+    const hx = pv0.x + Math.cos(angF) * r * .90, hy = pv0.y + Math.sin(angF) * r * .90;
     ctx.fillStyle = '#efc5a0';
     ctx.beginPath(); ctx.arc(hx, hy, r * .15, 0, 6.283); ctx.fill();
     ctx.strokeStyle = 'rgba(70,32,14,.55)'; ctx.lineWidth = .7; ctx.stroke();
@@ -7175,7 +7261,8 @@ function drawRunnerTag(cx, topY, spd) {
 }
 function drawRunnerToken(key, name, x, feet, o) {
   const oo = o || {};
-  const hgt = chibiFieldH(feet) * .88;
+  /* v29 — 주자도 야수·타자와 같은 스케일(hgt). 예전엔 ×.88에 프레임 기준까지 어긋나 작게 보였다 */
+  const hgt = chibiFieldH(feet);
   const moving = !!oo.moving;
   const fr = moving ? chibiRunnerRunFrame((name || '').length * 1.3 + (oo.seed || 0))
                     : (CHIBI.ready.rr_0 ? 'rr_0' : 'ff_0');
@@ -7227,7 +7314,7 @@ function drawRunnersTokens() {
     ctx.restore();
     drawRunnerToken(key, base.name || base, q.x, q.y + 1, { face: q.face, seed: i * 2 });
     /* v28 — 리드 위치 주자: 머리 위 주력 태그 · 발밑 이름표 */
-    const hgt = chibiFieldH(q.y + 1) * .88;
+    const hgt = chibiFieldH(q.y + 1);
     drawRunnerTag(q.x, q.y + 1 - hgt - 3, base.spd);
     drawNamePlate(q.x, q.y + 6, base.name || base, key);
   });
@@ -9603,7 +9690,7 @@ function migrateClub(c) {
     if (!Array.isArray(c.grads)) c.grads = [];
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
-  c.v = 28;
+  c.v = 29;
   /* v28 — 화폐 개편: 프로야구 '억' → 고교야구부 운영비(만 원). 기존 세이브는 1회 환산 */
   if (!c.cur2) {
     c.funds = clamp(Math.round((typeof c.funds === 'number' ? c.funds : 50) * 30), 400, 3000);
@@ -9921,7 +10008,7 @@ function buildClub() {
 }
 
 /* ── 구단 허브 ─────────────────────────────── */
-const HUB = { tab: 'dash', sub: 3, filter: 'all', sort: 'ovr' };   /* v28 — 라커룸은 다이아몬드 포메이션이 기본 */
+const HUB = { tab: 'dash', sub: 3, filter: 'all', sort: 'ovr', ofGroup: 'all' };   /* v28 — 라커룸은 다이아몬드 포메이션이 기본 */
 const SORTS = [['ovr', '능력순'], ['hit', '타격·투구순'], ['rise', '성장세순'], ['grade', '학년순']];
 
 function orderSummary() {
@@ -10033,7 +10120,7 @@ function renderHub() {
   const body = $('hubBody');
   const sc = body.scrollTop;
   body.innerHTML = HUB.tab === 'locker' ? hubLocker() : HUB.tab === 'dash' ? hubDash()
-    : HUB.tab === 'season' ? hubSeason() : hubOps();
+    : HUB.tab === 'office' ? hubOffice() : HUB.tab === 'season' ? hubSeason() : hubOps();
   body.scrollTop = sc;
 }
 
@@ -10478,6 +10565,68 @@ function hubOps() {
     </div>
     <div class="opsSec"><div class="t">코치진 · 훈련 담당</div>${coachStripHtml()}</div>`;
 }
+/* ══ v29 — 감독실: 코치진 관리 + 우리 야구부 학생 명단 ══════════
+   · 상단: 감독·투수코치·타격코치 3인 + 보유 효과 칩(훈련 성장/각성/컨디션/준비도) + 초빙·교체버튼(openCoachCenter)
+   · 중간: 매니저 카드(교체 모달)
+   · 하단: 부원 전원(투수·타자) 명단 — 학년·포지션·OVR·컨디션·훈련조 배지, 누르면 openDetail(학생 상세) */
+const OF_GROUP_CHIPS = [['all', '전체'], ['def', '감독조'], ['pit', '투수조'], ['bat', '타격조']];
+function officeCoachCards() {
+  return `<div class="ofCoaches">` + COACHES.map(c => {
+    const hired = coachHired(c.k);
+    const info = coachInfo(c.group);
+    const perk = coachPerk(c.group) || {};
+    const chips = [];
+    if (perk.train) chips.push(['훈련 성장', '+' + Math.round(perk.train * 100) + '%']);
+    if (perk.awk) chips.push(['각성', '+' + Math.round(perk.awk * 100) + '%']);
+    if (perk.heal) chips.push(['컨디션', '+' + perk.heal]);
+    if (perk.ready) chips.push(['준비도', '+' + perk.ready]);
+    return `<div class="ofCard" style="--oc:${c.color}">
+      <div class="ofTop">
+        <span class="ofCv">${c.short}</span>
+        <span class="ofNm"><b>${info.person.name}</b><em>${c.name} · ${c.role}${hired ? `<i class="ofTier t${hired.tier}">${hired.tier}</i>` : '<i class="ofTier">기본</i>'}</em></span>
+        <button class="ofBtn" data-coach="${c.k}">${hired ? '교체' : '초빙'}</button>
+      </div>
+      <div class="ofStyle">${hired ? hired.tag : info.style.n}</div>
+      <div class="ofChips">${chips.length
+        ? chips.map(([k, v]) => `<span><i>${k}</i><b>${v}</b></span>`).join('')
+        : `<span class="none"><i>훈련 보너스</i><b>없음 · ${info.style.txt}</b></span>`}</div>
+    </div>`;
+  }).join('') + `</div>`;
+}
+function officeStudentRow(p) {
+  const gk = p.group || defaultGroup(p);
+  const G = TRAIN_GROUPS[gk] || TRAIN_GROUPS.bat;
+  const cond = Math.round(p.cond == null ? 100 : p.cond);
+  const cc = cond < 45 ? ' low' : cond < 70 ? ' mid' : '';
+  return `<button class="ofRow" data-det="${p.pid}">
+    <img src="${faceUrl(faceOf(p))}" alt="">
+    <span class="w"><b>${p.name}</b><i>${gradeTxt(p)} · ${p.role ? p.role : p.pos} · ${p.bt}</i></span>
+    <span class="ofBadge" style="--gc:${G.color}">${G.name}</span>
+    <span class="ofOv">${gradeHtml(p.ovr, 'sm')}<b>${p.ovr}</b></span>
+    <span class="ofCond${cc}"><i>컨디션</i>${cond}</span>
+  </button>`;
+}
+function hubOffice() {
+  const all = rosterPlayers('all', 'ovr');
+  const g = HUB.ofGroup || 'all';
+  const list = g === 'all' ? all : all.filter(p => (p.group || defaultGroup(p)) === g);
+  const avgOvr = R2(all.reduce((s, p) => s + p.ovr, 0) / Math.max(1, all.length));
+  const mem = groupMembers();
+  return `<div class="ofLead">
+      <span><i>감독실</i><b>코치진과 부원을 한자리에서</b></span>
+      <em>야구부 ${all.length}명 · 평균 OVR ${avgOvr} · 컨디션 ${condAvg()}</em>
+    </div>
+    <div class="ofSec"><b>코치진</b><i>감독 · 투수코치 · 타격코치 — 보직별 초빙/교체</i></div>
+    ${officeCoachCards()}
+    <div class="ofSec"><b>매니저</b><i>훈련·컨디션 담당</i></div>
+    ${mgrCardHtml()}
+    <div class="ofSec"><b>우리 야구부 학생 ${all.length}명</b><i>카드를 누르면 학생 상세 · 훈련조·컨디션·개성</i></div>
+    <div class="ofChips" style="margin-bottom:5px">${OF_GROUP_CHIPS.map(([v, l]) =>
+      `<button class="chip${g === v ? ' sel' : ''}" data-ofg="${v}">${l}${v === 'all' ? ' ' + all.length : ' ' + (mem[v] || []).length}</button>`).join('')}</div>
+    <div class="ofRoster">${list.map(officeStudentRow).join('') || '<div class="mNote">해당 훈련조에 부원이 없습니다.</div>'}</div>
+    <div class="lkFoot"><b>카드</b>를 누르면 학생 상세(능력치·개성·각성·훈련조) · 훈련조는 훈련장에서 걸을 수 있습니다</div>`;
+}
+
 function upgradeFac(k) {
   const lv = facLv(k);
   if (lv >= 5) return toast('이미 최대 레벨입니다');
@@ -10680,6 +10829,8 @@ function openDetail(pid, pObj) {
     <div class="pdOv"><span><i>현재 능력</i><b>${p.ovr}</b>${gradeHtml(p.ovr, 'lg')}</span><span><i>성장 기질</i><b class="pdGt">${gt.n}</b></span></div>
     <div class="pdBars">${bars}</div>
     <div class="pdTrs">${trHtml}</div>
+    <div class="pdTrain"><b>훈련조</b><div class="pdSlots grp">${['def', 'pit', 'bat'].map(g => `<button class="${(p.group || defaultGroup(p)) === g ? 'on' : ''}" data-pd="group:${g}">${TRAIN_GROUPS[g].name}</button>`).join('')}</div>
+      <span class="pdCond">컨디션 <b>${Math.round(p.cond == null ? 100 : p.cond)}</b> · 훈련 성장 <b>${p.trainG || 0}</b>회</span></div>
     <div class="pdNote"><b>코치의 관찰</b><span>“${coachNote(p)}”</span></div>
     <div class="pdAwk"><b>각성</b><span>${awkTxt}</span>${(p.awaken | 0) >= 2 ? '' : `<span class="dots">${awakenDots(p)}</span>`}</div>
     <div class="pdSeason">시즌 성적 — ${season}</div>
@@ -10699,6 +10850,14 @@ function pdAct(act, val) {
     if (p.pid === CLUB.starter && val !== '선발') CLUB.starter = (CLUB.pit.find(q => q.role === '선발') || CLUB.pit[0] || {}).pid || '';
     fixLineup(); saveClub(); applyClub(); renderHub(); openDetail(PD);
     toast(p.name + ' 보직 · ' + val);
+    return;
+  }
+  /* v29 — 학생 상세에서 훈련조 배정 */
+  if (act === 'group') {
+    assignTrainGroup(p.pid, val, true);
+    p.group = val;
+    saveClub(); openDetail(PD);
+    toast(p.name + ' · ' + TRAIN_GROUPS[val].name + ' 배정');
   }
 }
 
@@ -10749,9 +10908,11 @@ $('create').addEventListener('input', e => {
   if (list) list.innerHTML = schoolRowsHtml();
 });
 $('hub').addEventListener('click', e => {
-  const el = e.target.closest('[data-tab],[data-lsub],[data-f],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-act],[data-szarm],[data-mgr]');
+  const el = e.target.closest('[data-tab],[data-lsub],[data-f],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-act],[data-szarm],[data-mgr],[data-coach],[data-ofg]');
   if (!el) return;
   const d = el.dataset;
+  if (d.coach) { openCoachCenter(d.coach); sfx.ui(); return; }
+  if (d.ofg) { HUB.ofGroup = d.ofg; renderHub(); sfx.ui(); return; }
   if (d.mgr) { openMgrModal(); sfx.ui(); return; }
   if (d.tab) { HUB.tab = d.tab; renderHub(); sfx.ui(); return; }
   if (d.lsub) { HUB.sub = Number(d.lsub); HUB.filter = 'all'; renderHub(); return; }
@@ -12422,7 +12583,7 @@ function ensureV18(c) {
   }
   if (c.bat) c.bat.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
   if (c.pit) c.pit.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
-  c.v = 28;
+  c.v = 29;
   return c;
 }
 function groupMembers() {
@@ -12536,7 +12697,7 @@ const CHIBI_CHEER = ['cheer_0', 'cheer_1', 'cheer_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 28;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다) */
+const ASSET_V = 29;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -12578,6 +12739,48 @@ function trRoundRect(g, x, y, w, h, r) {
 }
 function trSs(k, a, b) { const x = clamp((k - a) / Math.max(1e-6, b - a), 0, 1); return x * x * (3 - 2 * x); }
 /* 치비 그림의 실제 픽셀 범위(투명 여백 제외) — 발밑·중심을 정확히 맞춘다 */
+/* v29 — 스프라이트 '몸 높이' 실측(희미한 손끝 몇 픽셀은 빼고 세로로 3픽셀 이상인 행만).
+   주자 3프레임의 배율이 제각각이라 기준 높이를 이걸로 잡는다. */
+function chibiBodyH(k) {
+  const b = chibiBody(k);
+  return b ? b.h : 0;
+}
+/* v29 — 머리(헬멧·모자) 톡 — 세 프레임의 배율을 맞추는 기준. 몸 높이는 포즈(팜을 든 주루 자세)에 따라 달라진다. */
+function chibiHeadW(k) {
+  const b = chibiBody(k);
+  return b ? b.head : 0;
+}
+const CH_BODY = {};
+function chibiBody(k) {
+  if (CH_BODY[k]) return CH_BODY[k];
+  const im = CHIBI.img[k];
+  if (!im) return null;
+  try {
+    const w = im.naturalWidth, h = im.naturalHeight;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, w, h).data;
+    let y0 = -1, y1 = -1;
+    const rows = [];
+    for (let y = 0; y < h; y++) {
+      let n = 0, x0 = w, x1 = -1;
+      for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 60) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; }
+      rows[y] = n;
+      if (n >= 3) { if (y0 < 0) y0 = y; y1 = y; }
+    }
+    if (y0 < 0) return null;
+    /* 머리 폭 — 몸 높이 위쪽 35% 안에서 가장 넓은 행 */
+    let head = 0;
+    for (let y = y0; y <= y0 + Math.round((y1 - y0) * .35); y++) {
+      let x0 = w, x1 = -1;
+      for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+      if (x1 >= 0) head = Math.max(head, x1 - x0 + 1);
+    }
+    CH_BODY[k] = { y0, y1, h: y1 - y0 + 1, head };
+    return CH_BODY[k];
+  } catch (e) { return null; }
+}
 function chibiImgBox(im) {
   const w = im.naturalWidth, h = im.naturalHeight;
   const fb = { x0: 0, y0: 0, x1: w - 1, y1: h - 1, cx: w / 2, w, h };
@@ -12859,7 +13062,12 @@ function chibiFieldTex(fr, key) {
 /* v25 — 같은 동작 그룹(fp/fb/fc/ff/rr)은 기준 높이를 공유한다.
    방망이를 뻗거나 쪼그려 앉아도 다른 프레임과 같은 몸 크기로 그려진다(포즈가 바뀔 때 크기 튐 0). */
 const CH_REF = {};
+/* v29 — 주자 3프레임(rr_)은 원화 배율이 제각각이었다(머리 폭 41·52·46px). 세트 최대값(133)으로 나누면
+   rr_0(리드 대기)이 86/133 = 실제 키의 65%로, 야수(100%)보다 절반 가까이 작게 그려졌다.
+   프레임마다 머리 폭을 실측해 '머리 폭 / 0.47(치비 머리 비율)'을 기준 높이로 고정 → 세 프레임의 머리·몸이 같은 배율. */
+const CH_REF_FIX = { rr_0: 86, rr_1: 99, rr_2: 97 };
 function chibiRefH(fr) {
+  if (CH_REF_FIX[fr]) return CH_REF_FIX[fr];
   const pre = (fr || '').slice(0, 3);
   if (CH_REF[pre]) return CH_REF[pre];
   let h = 0, any = false;
@@ -13131,7 +13339,7 @@ function renderTrainPanel() {
     </div>`;
   }).join('');
   const left = CLUB.train.left;
-  el.innerHTML = `${mgrTrainHtml()}<div class="trCols">${cols}</div>
+  el.innerHTML = `${trResultHtml()}${mgrTrainHtml()}<div class="trCols">${cols}</div>
     <div class="trGo">
       <button class="trRun" data-trainrun ${left > 0 ? '' : 'disabled'}>${left > 0 ? '훈련 실행' : '이번 주 훈련 완료'} <em>${left}/2</em></button>
       <div class="trMeta">경기 전 이번 주 2회 · 선수 칩을 누르면 다음 조로 · 준비도 +${Math.min(3, CLUB.ready)}${CLUB.gear > 0 ? ' · 용품 지원 ' + CLUB.gear + '회' : ''}</div>
@@ -13152,6 +13360,33 @@ function assignTrainGroup(pid, gk, quiet) {
   return to;
 }
 const POPQ = {};
+/* v29 — 이번 훈련 결과 요약(훈련장 패널 맨 위에 남는다). 매 훈련마다 통째로 새로 채운다. */
+const TRN_RESULT = { sess: 0, lucky: false, gains: [], big: 0, special: [], awaken: [], statKinds: {} };
+function trGainRow(g) {
+  const col = TRAIN_GROUPS[g.group] ? TRAIN_GROUPS[g.group].color : '#ffe9a8';
+  const kind = g.kind === 'big' ? '<em class="kBig">대성공</em>'
+    : g.kind === 'special' ? '<em class="kSp">특훈</em>'
+    : g.kind === 'awaken' ? '<em class="kAw">각성</em>' : '';
+  const pl = g.pid != null && findAny(g.pid) ? findAny(g.pid) : null;
+  return `<span class="trResP" style="--gc:${col}">
+    <img src="${faceUrl(pl ? faceOf(pl) : (g.art || 'f_01'))}" alt="">
+    <b>${g.name}</b><i>${g.label}</i>${g.delta ? `<s>+${g.delta}</s>` : ''}${kind}</span>`;
+}
+function trResultHtml() {
+  const R = TRN_RESULT;
+  if (!R.sess) return '';
+  const nBig = R.big, nSp = R.special.length, nAw = R.awaken.length;
+  if (!R.gains.length && !nAw) {
+    return `<div class="trRes"><div class="trResH"><b>이번 훈련 결과</b>
+      <em>이번엔 성장이 없었습니다 · ${R.lucky ? '대성공의 날이었지만 감이 안 올라왔네요' : '다음 훈련을 노려 보세요'}</em></div></div>`;
+  }
+  const rows = R.gains.slice(0, 8).map(trGainRow).join('');
+  const more = R.gains.length > 8 ? `<span class="trResMore">외 ${R.gains.length - 8}명</span>` : '';
+  return `<div class="trRes">
+    <div class="trResH"><b>이번 훈련 결과</b>
+      <em>${R.gains.length}명 성장${nBig ? ` · 대성공 ${nBig}` : ''}${nSp ? ` · 깜짝 특훈 ${nSp}` : ''}${nAw ? ` · 개성 각성 ${nAw}` : ''}${R.lucky ? ' · 대성공의 날' : ''}</em></div>
+    <div class="trResL">${rows}${more}</div></div>`;
+}
 function runTraining() {
   if (!hasClub()) return null;
   if (!CLUB.train || CLUB.train.left <= 0) { toast('이번 주 훈련을 모두 마쳤습니다'); return null; }
@@ -13159,37 +13394,69 @@ function runTraining() {
   const mgr = myMgr(), mmod = mgrMods(mgr.id);
   const gains = [];
   Object.keys(POPQ).forEach(k => delete POPQ[k]);
-  CLUB.bat.concat(CLUB.pit).forEach(p => {
+  /* ── v29 — 훈련마다 달라지는 랜덤 이벤트 ─────────────────
+     · 대성공의 날(22%): 전원 성장 확률 +10%, 대성공 확률 +7%
+     · 깜짝 특훈: 매 훈련마다 참여 선수 중 1~2명을 뽑아 한 능력치 +2
+     · 개성 각성: 낮은 확률(35%)로 한 명에게 각성 포인트를 몰아 준다 */
+  const roster = CLUB.bat.concat(CLUB.pit);
+  const lucky = Math.random() < .22;
+  const luckyBonus = lucky ? .10 : 0;
+  const shuffled = roster.slice().sort(() => Math.random() - .5);
+  const spPids = {};
+  const nSp = 1 + (Math.random() < .5 ? 1 : 0);
+  shuffled.slice(0, nSp).forEach(p => { spPids[p.pid] = 1; });
+  const awkPid = (Math.random() < .35 && shuffled.length) ? shuffled[(Math.random() * Math.min(6, shuffled.length)) | 0].pid : null;
+  const RES = { sess: 0, lucky: lucky, gains: [], big: 0, special: [], awaken: [], statKinds: {} };
+  const popOne = (p, gk, idx, n, kind) => {
+    const e = TRN.ents.find(x => x.p.pid === p.pid);
+    if (e) {
+      const host = TRN.ents.find(x => x.vis && x.gk === gk && x.slot === e.slot) || e;
+      const lane = POPQ[gk + '|' + e.slot] = (POPQ[gk + '|' + e.slot] || 0) + 1;
+      TRN.pops.push({ x: host.x + rand(-.008, .008), y: host.y, dr: 0,
+        txt: '+' + n + ' ' + p.stats[idx][0], color: TRAIN_GROUPS[gk].color, t: -(lane - 1) * .52 - Math.random() * .08, dur: .98 });
+    }
+  };
+  roster.forEach(p => {
     const gk = p.group || defaultGroup(p);
     const info = coachInfo(gk);
     const pool = (GRP_STATS[gk] || GRP_STATS.bat)[p.role ? 'pit' : 'bat'] || [5];
     const fav = (info.style.fav || []).filter(i => pool.indexOf(i) >= 0);
     const perk = coachPerk(gk);   /* v28 — 영입한 코치의 특기 */
-    let chance = .40 + facLv('train') * .02 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0);
+    let chance = .40 + facLv('train') * .02 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + luckyBonus;
     if (gradeNum(p) === 3) chance -= .03;
     chance = clamp(chance, .12, .92);
-    let got = 0;
-    if (Math.random() < chance) got = Math.random() < chance * .40 ? 2 : 1;
-    for (let k = 0; k < got; k++) {
+    /* 이번 훈련에서 이 선수가 받는 몫 — 특훈 > 대성공 > 평범 성장 */
+    let got = 0, kind = '';
+    if (spPids[p.pid]) { got = 2; kind = 'special'; }
+    else if (Math.random() < .10 + (lucky ? .06 : 0)) { got = 2 + (Math.random() < .34 ? 1 : 0); kind = 'big'; }
+    else if (Math.random() < chance) { got = Math.random() < chance * .30 ? 2 : 1; kind = ''; }
+    if (got > 0) {
+      /* 능력치 선택도 매번 달라진다 — 코치 취향 55% → 42%, 6% 확률로 훈련 풀 밖(체력·멘탈 등) */
       let idx = pool[(Math.random() * pool.length) | 0];
-      if (fav.length && Math.random() < .55) idx = fav[(Math.random() * fav.length) | 0];
-      if (!bumpStatIdx(p, idx)) continue;
-      p.trainG = (p.trainG || 0) + 1;
-      /* v23 — 훈련을 쌓으면 잠재가 개화한다. 제 조(코치)에 맞게 훈련하면 더 빨리 큰다 */
-      const fitG = p.role ? 'pit' : (['C', '1B', '2B', '3B', 'SS'].indexOf(p.pos) >= 0 ? 'def' : 'bat');
-      awakenAdd(p, 'train', (gk === fitG ? 1.4 : 1) * (1 + (perk.awk || 0)));
-      const e = TRN.ents.find(x => x.p.pid === p.pid);
-      gains.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], group: gk, grade: gradeNum(p) });
-      if (e) {
-        /* 같은 자리에 선 대표 치비 머리 위로 한 장씩 차례로 띄운다(겹침 없이) */
-        const host = TRN.ents.find(x => x.vis && x.gk === gk && x.slot === e.slot) || e;
-        const lane = POPQ[gk + '|' + e.slot] = (POPQ[gk + '|' + e.slot] || 0) + 1;
-        TRN.pops.push({ x: host.x + rand(-.008, .008), y: host.y, dr: 0,
-          txt: '+1 ' + p.stats[idx][0], color: TRAIN_GROUPS[gk].color, t: -(lane - 1) * .52 - Math.random() * .08, dur: .98 });
+      if (fav.length && Math.random() < .42) idx = fav[(Math.random() * fav.length) | 0];
+      if (Math.random() < .06) idx = (Math.random() * 6) | 0;
+      if (bumpStatIdx(p, idx, got)) {
+        p.trainG = (p.trainG || 0) + got;
+        /* v23 — 훈련을 쌓으면 잠재가 개화한다. 제 조(코치)에 맞게 훈련하면 더 빨리 큰다 */
+        const fitG = p.role ? 'pit' : (['C', '1B', '2B', '3B', 'SS'].indexOf(p.pos) >= 0 ? 'def' : 'bat');
+        awakenAdd(p, 'train', got * (gk === fitG ? 1.4 : 1) * (1 + (perk.awk || 0)));
+        gains.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], group: gk, grade: gradeNum(p), delta: got, kind: kind, art: p.art, pit: !!p.role });
+        popOne(p, gk, idx, got, kind);
+        if (kind === 'big') RES.big++;
+        if (kind === 'special') RES.special.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], delta: got, art: p.art, pit: !!p.role, group: gk });
+        RES.statKinds[p.stats[idx][0]] = (RES.statKinds[p.stats[idx][0]] || 0) + 1;
       }
     }
     p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (7 + Math.random() * 6) * (1 - mmod.condSave)), 15, 100);
   });
+  /* 개성 각성 — 고른 선수 한 명에게 각성 포인트를 몰아 준다 */
+  if (awkPid != null) {
+    const ap = roster.find(x => x.pid === awkPid);
+    if (ap) {
+      const st2 = awakenAdd(ap, 'train', 7);
+      if (st2) RES.awaken.push({ pid: ap.pid, name: ap.name, stage: st2, art: ap.art, pit: !!ap.role, group: ap.group || defaultGroup(ap) });
+    }
+  }
   if (mmod.heal) condAll(mmod.heal);
   /* v28 — 코치 특기: 훈련 후 컨디션 회복 · 준비도 추가 */
   const perkMgr = coachPerk('def'), perkPit = coachPerk('pit'), perkBat = coachPerk('bat');
@@ -13201,14 +13468,25 @@ function runTraining() {
   if (gear) CLUB.gear--;
   saveClub(); applyClub();
   TRN.gains = gains;
+  RES.sess = CLUB.train.sess;
+  RES.gains = gains;
+  TRN_RESULT.sess = RES.sess; TRN_RESULT.lucky = RES.lucky; TRN_RESULT.gains = RES.gains.slice();
+  TRN_RESULT.big = RES.big; TRN_RESULT.special = RES.special; TRN_RESULT.awaken = RES.awaken; TRN_RESULT.statKinds = RES.statKinds;
+  /* 대성공·특훈·각성은 맨 앞으로 모아 한눈에 보이게 */
+  TRN_RESULT.gains.sort((a, b) => (a.kind ? 0 : 1) - (b.kind ? 0 : 1));
+  TRN_RESULT.awaken.forEach(a => { TRN_RESULT.gains.push({ pid: a.pid, name: a.name, label: '각성 ' + a.stage + '단계', delta: 0, kind: 'awaken', group: a.group, art: a.art, pit: a.pit }); });
   const mline = mgrLine(mgr.id);
   CLUB.mgrSay = { id: mgr.id, line: mline, sess: CLUB.train.sess };
   saveClub();
   renderTrainPanel(); trSubUpdate();
   sfx.cheer(.4, 1.4); crowdBurst(.35, 1.2);
-  toast(gains.length ? `훈련 완료 · ${gains.length}명 성장 · 준비도 +${CLUB.ready} · ${mgr.name} “오늘도 수고했어요!”`
+  toast(gains.length || RES.awaken.length
+    ? `훈련 완료 · ${gains.length}명 성장${RES.big ? ` (대성공 ${RES.big})` : ''}${RES.special.length ? ` · 특훈 ${RES.special.length}` : ''}${RES.awaken.length ? ` · 각성 ${RES.awaken.length}` : ''} · 준비도 +${CLUB.ready} · ${mgr.name} “오늘도 수고했어요!”`
     : `훈련 완료 · 이번엔 성장이 없었습니다 · ${mgr.name} “괜찮아요, 내일 또 하죠!”`);
-  return { gains: gains.length, labels: gains.map(x => x.label), left: CLUB.train.left, ready: CLUB.ready, cond: condAvg(),
+  return { gains: gains.length, labels: gains.map(x => x.label), deltas: gains.map(x => x.delta), left: CLUB.train.left, ready: CLUB.ready, cond: condAvg(),
+    lucky: RES.lucky, big: RES.big, special: RES.special.length, awaken: RES.awaken.length,
+    result: { sess: TRN_RESULT.sess, lucky: TRN_RESULT.lucky, gains: TRN_RESULT.gains.slice(), big: TRN_RESULT.big,
+      special: TRN_RESULT.special.length, awaken: TRN_RESULT.awaken.length, statKinds: TRN_RESULT.statKinds },
     mgr: { id: mgr.id, name: mgr.name, role: mgr.role, line: mline, trainBonus: mmod.trainBonus, condSave: mmod.condSave, readyBonus: mmod.readyBonus } };
 }
 function v18RoundTick() {
@@ -14336,6 +14614,75 @@ Object.assign(__G, {
       cat.stats[4][1] = old;
       return { def: Number(def), ctrl: o.ctrl, bonus: o.catCtrl, base: old, trait: hasT(cat, 'defC') };
     }
+  },
+
+  /* ══ v29 — 주자 크기 정합 · 타석 스탠스 · 훈련 랜덤 · 감독실 ══ */
+  v29: {
+    /* 주자 vs 야수 실제 그려진 높이(픽셀) — 스프라이트 '몸 높이'를 다시 재서 기준과 비교한다 */
+    get scale() {
+      const L = CHIBI_FIELD.last || {};
+      const run = L.run ? L.run.h : 0, fld = L.fld0 ? L.fld0.h : (L.pit ? L.pit.h : 0), bat = L.bat ? L.bat.h : 0;
+      const bx = k => (CHIBI.box[k] ? CHIBI.box[k].h : 0);
+      const body = k => chibiBodyH(k);
+      const pct = k => body(k) ? Math.round(body(k) / chibiRefH(k) * 1000) / 1000 : 0;
+      const heights = {};
+      ['rr_0', 'rr_1', 'rr_2', 'ff_0', 'ff_2', 'fb_0', 'fp_0'].forEach(k => { heights[k] = { ref: chibiRefH(k), box: bx(k), body: body(k), head: chibiHeadW(k), pct: pct(k) }; });
+      /* 엣 세트 최대값(133)으로 나누던 v28까지의 값 — 검사가 예전 버그를 구분하는 데 쓴다 */
+      const old = {};
+      ['rr_0', 'rr_1', 'rr_2'].forEach(k => { old[k] = body(k) ? Math.round(body(k) / 133 * 1000) / 1000 : 0; });
+      /* 화면에 그려질 머리 폭 비율(머리 실측 × hgt/기준) — 세 프레임이 같으면 크기가 맞은 것 */
+      const hp = {};
+      ['rr_0', 'rr_1', 'rr_2', 'ff_0'].forEach(k => { hp[k] = heights[k].head ? Math.round(heights[k].head / chibiRefH(k) * 1000) / 1000 : 0; });
+      const rr = ['rr_0', 'rr_1', 'rr_2'].map(k => hp[k]).filter(v => v > 0);
+      return { drawn: { run, fld, bat }, ratioRunFld: fld ? Math.round(run / fld * 1000) / 1000 : 0,
+        fix: Object.assign({}, CH_REF_FIX), frames: CHIBI_RUN25.slice(), heights, old, headPct: hp,
+        minHead: Math.min.apply(null, rr), maxHead: Math.max.apply(null, rr), fldHead: hp.ff_0,
+        baseH: Math.round(chibiFieldH(H * .9)) };
+    },
+    /* 타석 손 → 타석 x · 스프라이트 반전 · 스윙 방향 */
+    get bat() {
+      const side = batSide(), face = batFaceDir();
+      const p = tokenPos('bat');
+      return { hand: batterHandEff(), side, face, x: batSlotX(), plateX: GEO.plate.x,
+        leftOfPlate: batSlotX() < GEO.plate.x, spriteFace: face,
+        contact: batContactPt().x < p.x ? 'left' : 'right',
+        swingFrom: face === -1 ? 'right' : 'left' };
+    },
+    setHand(h) { FORCE_HAND = h || null; return this.bat; },
+    /* 훈련 결과 요약 — 마지막 훈련에서 누가·어느 능력치·얼마나 */
+    get train() {
+      const R = TRN_RESULT;
+      return { sess: R.sess, lucky: R.lucky, gains: R.gains.slice(), big: R.big, special: R.special.length,
+        awaken: R.awaken.length, statKinds: Object.assign({}, R.statKinds),
+        rows: (document.querySelectorAll('#trPanel .trResP') || []).length,
+        panel: document.querySelector('#trPanel .trRes') ? document.querySelector('#trPanel .trRes').innerText.replace(/\s+/g, ' ').trim() : '',
+        kinds: [...document.querySelectorAll('#trPanel .trResP em')].map(e => e.className + ':' + e.textContent) };
+    },
+    runTrain() { return runTraining(); },
+    /* 감독실 */
+    open() { if (!hasClub()) return null; showHub('office'); return this.office; },
+    get office() {
+      const body = $('hubBody');
+      const tabBtn = document.querySelector('#hubTabs [data-tab="office"]');
+      return { tab: HUB.tab, isOffice: HUB.tab === 'office', tabBtn: !!tabBtn, tabCount: document.querySelectorAll('#hubTabs [data-tab]').length,
+        tabIcons: [...document.querySelectorAll('#hubTabs img')].map(i => i.naturalWidth),
+        cards: document.querySelectorAll('#hubBody .ofCard').length,
+        coachBtn: [...document.querySelectorAll('#hubBody .ofCard .ofBtn')].map(b => b.dataset.coach + ':' + b.innerText),
+        chips: [...document.querySelectorAll('#hubBody .ofCard .ofChips')].map(e => e.innerText.replace(/\s+/g, ' ').trim()),
+        mgr: !!document.querySelector('#hubBody [data-mgr]'),
+        rows: document.querySelectorAll('#hubBody .ofRow').length,
+        rowBadges: [...document.querySelectorAll('#hubBody .ofRow .ofBadge')].map(e => e.innerText),
+        group: HUB.ofGroup || 'all',
+        overflow: body ? body.scrollWidth - body.clientWidth : 0 };
+    },
+    students() { return rosterPlayers('all', 'ovr').map(p => ({ pid: p.pid, name: p.name, grade: gradeNum(p),
+      pos: p.role ? p.role : p.pos, ovr: p.ovr, cond: Math.round(p.cond == null ? 100 : p.cond), group: p.group || defaultGroup(p) })); },
+    setGroup(g) { HUB.ofGroup = g; renderHub(); return this.office; },
+    openPlayer(pid) { openDetail(pid); return { open: $('modal').classList.contains('show'), title: $('mTitle').textContent,
+      train: (document.querySelector('.mBody .pdTrain') || {}).innerText ? document.querySelector('.mBody .pdTrain').innerText.replace(/\s+/g, ' ').trim() : '' }; },
+    openCoach(role) { openCoachCenter(role || 'mgr'); return { open: $('modal').classList.contains('show'), title: $('mTitle').textContent,
+      hires: document.querySelectorAll('[data-hire]').length }; },
+    get tabW() { return Math.round((document.querySelector('#hubTabs [data-tab]') || {}).getBoundingClientRect ? document.querySelector('#hubTabs [data-tab]').getBoundingClientRect().width : 0); }
   }
 });
 
