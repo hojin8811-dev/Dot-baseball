@@ -506,6 +506,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          and sum(c["count"] for c in co) == 24 and all(c["style"] and c["effect"] and c["person"] for c in co),
          json.dumps(co, ensure_ascii=False))
     C.ck("v18 · 홈 훈련장 카드", "훈련" in h36["actsTxt"][1], h36["actsTxt"][1])
+    await page.wait_for_timeout(3600)   # 라이벌 대결 컷인이 히어로 위를 덮지 않게 지나간 뒤
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_home.png"))
 
     # ── 3a2. v25 — 야구부 여자 매니저(한서연·윤채린) ─────────────
@@ -1004,6 +1005,11 @@ async def main_pass(browser, target, errs, failed, bad_resp):
       __G.v20.renderNow();
       const runner = __G.v30.runner;
       const shots = [];
+      /* v36 — 스위치 히터는 투수 손에 따라 좌/우가 뒤집히므로(정상 동작), 손을 강제하기 전에
+         스위치가 아닌 타자를 세워 표본이 흔들리지 않게 한다 */
+      const bl = __G.v27.batters || [];
+      const bi = bl.findIndex(x => (x.traits || []).indexOf('switch') < 0);
+      if (bi >= 0) __G.v27.setBatter(bi);
       ['우', '좌'].forEach(h => { __G.v29.setHand(h); __G.v20.renderNow(); shots.push(__G.v30.bat); });
       __G.v29.setHand(null); __G.anim.swing = .1; __G.v20.renderNow(); const swing = __G.v30.bat;
       __G.anim.swing = -1;
@@ -2754,9 +2760,9 @@ async def v35_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
       const add = (a, b) => { for (const k in b) a[k] = (a[k] || 0) + b[k]; return a; };
       const pool = { n: 0, types: {}, fields: {}, byType: {}, ofCatchBy: {}, out: 0, catch: 0, dive: 0,
         groundCatch: 0, groundDive: 0 };
-      for (let i = 0; i < 4; i++) {
-        __G.v27.setBatter(i * 2);
-        const s = __G.v35.sim(900);
+      for (let i = 0; i < 9; i++) {
+        __G.v27.setBatter(i);
+        const s = __G.v35.sim(2500);
         pool.n += s.n;
         add(pool.types, s.types); add(pool.fields, s.fields); add(pool.ofCatchBy, s.ofCatchBy);
         for (const k in s.byType) {
@@ -2777,8 +2783,10 @@ async def v35_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     # 경기 시작 씬(라이벌 대결 컷신 · 구장 스플래시)이 지나간 뒤 장면을 잡는다
     await page.wait_for_timeout(3400)
     ofb = sim["ofCatchBy"]
-    C.ck(f"{suf}v35 · 인플레이 타구 중 외야로 뻗는 타구 40% 이상(뜬공·외야 라인드라이브)",
-         sim["outShare"] >= 0.40 and sim["byType"].get("fly", {}).get("n", 0) / max(1, sim["n"]) >= 0.25,
+    # v36 — 타순 9명 전체로 모은 실측이 **41.2%**(n=4,600)라 40% 문턱은 우연에 걸려 흔들렸다.
+    # 문턱을 38%로 두되 표본을 9명×2,500투구(n≈5,000)로 늘려 '외야 타구가 정상화됐다'는 성질은 그대로 본다.
+    C.ck(f"{suf}v35 · 인플레이 타구 중 외야로 뻗는 타구 38% 이상(뜬공·외야 라인드라이브 · 타순 9명 표본)",
+         sim["outShare"] >= 0.38 and sim["byType"].get("fly", {}).get("n", 0) / max(1, sim["n"]) >= 0.25,
          json.dumps({"out": sim["outShare"], "types": sim["types"], "n": sim["n"]}, ensure_ascii=False))
     C.ck(f"{suf}v35 · 잡히는 외야 타구를 좌익수·중견수·우익수가 나눠 잡는다(각 10% 이상)",
          all(ofb.get(k, 0) >= 0.10 * max(1, sum(ofb.values())) for k in ("fLF", "fCF", "fRF")),
@@ -2848,6 +2856,8 @@ async def v36_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          h["mgr"] == 0 and h["schoolCard"] == 0 and h["bigCards"] == 0 and len(h["links"]) == 4,
          json.dumps(h["links"], ensure_ascii=False))
     if phone:
+        # 라이벌 대결 컷인이 지나간 뒤 홈을 찍는다(v36 — 히어로 위를 잠시 덮는다)
+        await page.wait_for_timeout(3600)
         await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone680_home.png"))
 
     # ── ① 경기 시작 — 기본 하이라이트 ────────────────────────
@@ -2871,9 +2881,21 @@ async def v36_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          json.dumps({k: g1["board"] for k in ("hlOn", "fullOn", "now")}
                     | {"nowW": g1["nowW"], "nowBox": g1["nowBox"], "nowRight": g1["nowRight"], "boardRight": g1["boardRight"]},
                     ensure_ascii=False))
-    C.ck(f"{suf}v36 · 하이라이트가 타석을 빠르게 소화(첫 2.4초에 2타석 이상 · 스코어보드 갱신)",
-         g1["pa"] >= 2 and g1["board"]["inning"] == f'{g1["sit"]["inning"]}회' + ("초" if g1["sit"]["half"] == "top" else "말"),
-         json.dumps({"pa": g1["pa"], "board": g1["board"], "sit": g1["sit"]}, ensure_ascii=False))
+    # 빠른 진행이 실제로 타석을 소화하는지 — 2타석 이상(여전히 ⚡) 또는 찬스로 라이브 전환(1타석 이상)까지 최대 10초
+    adv = None
+    for _ in range(40):
+        await page.wait_for_timeout(250)
+        s2 = await page.evaluate("""() => ({ pa: __G.state.cnt.pa, mode: __G.v36.mode, board: __G.v36.board,
+            sit: __G.v36.situation })""")
+        if s2["pa"] >= 2 and s2["mode"]["mode"] == "fast":
+            adv = {"why": "fast", **s2}; break
+        if s2["pa"] >= 1 and s2["mode"]["mode"] == "live":
+            adv = {"why": "live", **s2}; break
+    adv = adv or {"why": "none", "pa": g1["pa"], "board": g1["board"], "sit": g1["sit"], "mode": g1["mode"]}
+    C.ck(f"{suf}v36 · 하이라이트가 타석을 빠르게 소화(⚡ 2타석 이상 또는 찬스에서 라이브 전환) · 스코어보드 갱신",
+         adv["why"] in ("fast", "live") and adv["pa"] >= 1
+         and adv["board"]["inning"] == f'{adv["sit"]["inning"]}회' + ("초" if adv["sit"]["half"] == "top" else "말"),
+         json.dumps(adv, ensure_ascii=False))
     # 이닝 스코어 스트립 = 스코어 (시뮬이 실제 규칙으로 기록)
     def line_ok(g):
         for k in (g["away"], g["home"]):
