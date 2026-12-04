@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v35 고교야구</title>
+<title>꼬마베이스볼 · v36 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2655,13 +2655,100 @@ body.adminOn #venueTag{right:96px}
 .pzRow b{margin-left:auto;font-family:var(--num);color:#ffd166;font-size:11.5px}
 .pzRow em{font-style:normal;font-size:9px;color:#8fd6a0;font-weight:800;min-width:50px;text-align:right}
 .pzRow.on{border-color:#ffcf6a;background:linear-gradient(180deg,rgba(80,56,16,.92),rgba(24,16,8,.92))}
+/* ══ v36 — 하이라이트 경기 모드(⚡) · 홈 화면 한 화면 간소화 ══ */
+/* 스코어보드 아래 모드 토글 — [⚡ 하이라이트] [📺 풀경기] + 지금 상태 */
+#modeRow{display:flex;align-items:center;gap:4px;margin-top:3px;padding:0 4px 1px;height:20px}
+#modeRow .mb{display:flex;align-items:center;justify-content:center;gap:2px;height:18px;padding:0 7px;border-radius:2px;
+  border:1px solid #22303f;background:linear-gradient(180deg,#0c141d,#05080d);color:#93a8c0;
+  font:800 9.5px var(--sans);letter-spacing:.01em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#modeRow .mb.on{border-color:#ffcf6a;color:#221604;background:linear-gradient(180deg,#ffe9b0,#d3a748);
+  box-shadow:inset 0 1px 0 #fff6d8,0 0 8px rgba(255,190,80,.38)}
+#modeRow .mNow{flex:0 0 auto;margin:0 0 0 auto;font:800 8.5px var(--sans);letter-spacing:-.01em;color:#8fd6ff;white-space:nowrap;overflow:visible}
+#modeRow .mNow.live{color:#ffd166}
+/* 하이라이트 빠른 진행 — 야구장을 덮는 중계 티커 */
+#hlFast{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 42%,rgba(10,20,34,.56),rgba(3,7,12,.84))}
+#hlFast.hidden{display:none}
+#hlFast .hfBox{width:82%;max-width:310px;padding:9px 11px 10px;border-radius:4px;text-align:center;
+  border:1px solid rgba(255,220,150,.44);background:linear-gradient(178deg,rgba(16,26,40,.95),rgba(5,9,15,.97));
+  box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,240,200,.16)}
+#hlFast .hfTop{display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font:900 10.5px var(--sans);color:#ffe0a6;letter-spacing:.03em}
+#hlFast .hfTop b{font-size:11px;color:#ffcf6a}
+#hlFast .hfTop span{font:800 9.5px var(--sans);color:#b9cde4}
+#hlFast .hfScore{display:flex;align-items:center;justify-content:center;gap:8px;margin:5px 0 2px}
+#hlFast .hfScore span{font-family:var(--num);font-size:26px;font-weight:900;color:#fff3d2;line-height:1;
+  text-shadow:0 2px 0 #000,0 0 14px rgba(255,180,60,.36)}
+#hlFast .hfScore i{font-style:normal;font-family:var(--num);font-size:16px;color:#8fa6bf}
+#hlFast .hfScore b{font:900 9px var(--sans);color:#9fb6cf;letter-spacing:-.02em;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hlFast .hfWho{display:flex;align-items:center;justify-content:center;gap:5px;font:800 9px var(--sans);color:#a9c1d9}
+#hlFast .hfWho em{font-style:normal;color:#ffd88a}
+#hlFast .hfLast{margin-top:4px;padding:3px 6px;border-radius:2px;background:rgba(6,12,20,.72);
+  font:700 9.5px/1.35 var(--sans);color:#dbe8f8;min-height:14px}
+#hlFast .hfLast b{color:#ffd166}
+#hlFast .hfHint{margin-top:4px;font:700 8.5px var(--sans);color:#7f95ac;letter-spacing:-.01em}
+#hlFast .hfDot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ffb03a;margin-right:3px;
+  box-shadow:0 0 7px #ffb03a;animation:hfDot 1s steps(2,end) infinite}
+@keyframes hfDot{0%{opacity:1}50%{opacity:.22}100%{opacity:1}}
+/* ⚡ 하이라이트 진입 배너 */
+#hlBanner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.92);z-index:7;
+  display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 16px 8px;border-radius:3px;pointer-events:none;
+  border:1px solid #ffcf6a;background:linear-gradient(180deg,rgba(58,42,14,.94),rgba(16,11,4,.95));
+  box-shadow:0 6px 20px rgba(0,0,0,.6),0 0 22px rgba(255,180,60,.34);opacity:0}
+#hlBanner.hidden{display:none}
+#hlBanner.on{animation:hlb 2.1s ease-out forwards}
+#hlBanner b{font:900 13px var(--sans);color:#ffe9b4;letter-spacing:.02em}
+#hlBanner span{font:800 9.5px var(--sans);color:#e0b877}
+@keyframes hlb{0%{opacity:0;transform:translate(-50%,-50%) scale(.86)}
+  16%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  80%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
+/* 홈 — 한 화면 */
+.homeOne{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0}
+.homeOne>.vhHero{flex:1 1 auto;display:flex;min-height:236px;height:auto}
+.homeOne>.vhHero>.vhHeroIn{flex:1 1 auto}
+.vhInfoBtn{position:absolute;right:6px;top:6px;z-index:3;display:flex;align-items:center;gap:3px;height:19px;padding:0 7px;
+  border-radius:2px;border:1px solid rgba(255,220,150,.46);background:linear-gradient(180deg,rgba(28,40,58,.92),rgba(7,12,19,.94));
+  color:#e6d3a8;font:800 9px var(--sans);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.vhInfoBtn:active{transform:translateY(1px)}
+.vhStat b.st2{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.04}
+.vhStat b.st2 i{font-style:normal;font-size:9px;font-weight:900;color:#e3d3ac;letter-spacing:-.03em;white-space:nowrap}
+.vhStat b.st2 em{font-style:normal;font-family:var(--num);font-size:14px;font-weight:900;color:#ffe1a0;
+  text-shadow:0 1px 0 #000,0 0 9px rgba(255,180,60,.34);white-space:nowrap}
+.homeActs{display:grid;grid-template-columns:1.08fr .92fr;gap:8px}
+.haBtn{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
+  min-height:68px;padding:9px 11px;border-radius:6px;overflow:hidden;cursor:pointer;text-align:left;
+  font-family:var(--sans);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.haBtn b{font-size:16px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.haBtn span{font-size:9px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.haBtn i{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:26px;opacity:.9}
+.haBtn:active{transform:translateY(1px)}
+.haBtn.play2{border:1px solid #ffe08a;background:linear-gradient(180deg,#ffe9a8 0%,#efb63a 54%,#c8891a 100%);
+  box-shadow:inset 0 1px 0 #fff8dc,0 3px 0 #6d4408,0 0 16px rgba(255,170,60,.3);color:#2a1403}
+.haBtn.play2 span{color:#5b3c07}
+.haBtn.train2{border:1px solid #7fc79a;background:linear-gradient(180deg,rgba(30,72,52,.98),rgba(9,26,20,.98));
+  box-shadow:inset 0 1px 0 rgba(180,255,210,.22),0 3px 0 #04120c;color:#dcffe8}
+.haBtn.train2 span{color:#8fd6a0}
+.homeLinks{display:flex;gap:5px}
+.homeLinks button{flex:1 1 0;height:28px;border-radius:3px;border:1px solid rgba(217,180,94,.30);
+  background:linear-gradient(180deg,#16222f,#0a1119);color:#c9d8ea;font:800 9.5px var(--sans);cursor:pointer;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.homeLinks button:active{transform:translateY(1px)}
+.siCuts{display:flex;gap:5px;margin-top:7px}
+.siCuts button{flex:1 1 0;display:flex;align-items:center;gap:5px;height:36px;padding:0 9px;border-radius:3px;
+  border:1px solid rgba(217,180,94,.42);background:linear-gradient(180deg,#1b2836,#0a1119);color:#f2e6c8;
+  font:800 11px var(--sans);cursor:pointer;text-align:left;touch-action:manipulation}
+.siCuts button em{margin-left:auto;font-style:normal;font-size:9px;font-weight:900;color:#8fb2e8}
+.siCuts button:active{transform:translateY(1px)}
+
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v35</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v36</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -2701,6 +2788,12 @@ body.adminOn #venueTag{right:96px}
           <span class="cnt s" id="cntS"><i>S</i><span class="leds"><em></em><em></em></span><b id="strikeN">0</b></span>
           <span class="cnt o" id="cntO"><i>O</i><span class="leds"><em></em><em></em></span><b id="outN">0</b></span>
         </div>
+      </div>
+      <!-- v36 — 경기 진행 방식 [⚡ 하이라이트] / [📺 풀경기] -->
+      <div id="modeRow">
+        <button class="mb on" data-hl="1" id="mbHL" aria-label="하이라이트 모드">⚡ 하이라이트</button>
+        <button class="mb" data-hl="0" id="mbFull" aria-label="풀경기 모드">📺 풀경기</button>
+        <span class="mNow" id="hlNow">⚡ 빠른 진행</span>
       </div>
     </section>
 
@@ -2744,6 +2837,17 @@ body.adminOn #venueTag{right:96px}
       <div class="cuGauge"><i class="cuSweet" id="cuSweet"></i><b class="cuNeedle" id="cuNeedle"></b></div>
       <div class="cuRow"><button class="cuSwing" id="cuSwing">지금 스윙!</button><span class="cuQ" id="cuQ">대기</span></div>
     </div>
+    <!-- v36 — 하이라이트 빠른 진행 티커 · 진입 배너 -->
+    <div id="hlFast" class="hidden" aria-live="polite">
+      <div class="hfBox">
+        <div class="hfTop"><b>⚡ 하이라이트</b><span id="hfInn">1회초</span></div>
+        <div class="hfScore"><b id="hfAbA">원정</b><span id="hfAway">0</span><i>:</i><span id="hfHome">0</span><b id="hfAbH">홈</b></div>
+        <div class="hfWho" id="hfWho"><em>—</em> 타석 · 투수 —</div>
+        <div class="hfLast" id="hfLast"><span class="hfDot"></span>경기를 시작합니다</div>
+        <div class="hfHint">득점권 · 7회 이후 박빙에서 라이브 중계로 전환</div>
+      </div>
+    </div>
+    <div id="hlBanner" class="hidden"><b id="hlbT">⚡ 하이라이트 진입</b><span id="hlbS"></span></div>
     <div id="adminSkipFab" class="hidden" role="button" aria-label="관리자 경기 스킵"><b>⚡ 스킵</b><span>남은 이닝 즉시 종료</span></div>
     <div id="flash"></div>
     <div id="replay">
@@ -9701,9 +9805,11 @@ function endHalf() {
   }
   st.stage = 'break';
   camReset();
+  const hfast = HL.on && HL.mode === 'fast';
   runSeq([{
-    name: 'break', dur: 1.45,
+    name: 'break', dur: hfast ? .24 : 1.45,
     onStart() {
+      if (hfast) { updateHud(); hlPaintFast(); return; }
       const next = battingTeam();
       say(`${st.inning}회${st.half === 'top' ? '초' : '말'} · 공수 교대! ${next.name} 공격`,
           st.inning >= 7 ? '후반으로 갈수록 한 점의 무게가 커집니다.' : anPick('generic'), 2.4);
@@ -9756,6 +9862,7 @@ function finishGame(reason) {
   camReset();
   say('경기 종료! 오늘의 승부가 끝났습니다.', '양 팀 모두 최선을 다했습니다.', 3);
   updateHud();
+  hlPaint();
   showOverlay();
 }
 function stmtScore(stage) {
@@ -10218,9 +10325,14 @@ function update(dt) {
   camAuto(dt);
   recTick(dt);
 
-  /* 자동 진행 */
+  /* 자동 진행 — v36: 하이라이트 모드는 0.38초마다 타석 하나씩 빠르게 넘긴다 */
   const modalOpen = document.querySelector('#modal.show');
-  if (st.started && st.auto && !st.over && st.stage === 'idle' && !st.paused && !modalOpen) {
+  const canAuto = st.started && st.auto && !st.over && st.stage === 'idle' && !st.paused && !modalOpen;
+  if (canAuto && HL.autoSwitch && hlFastOn()) {
+    HL.t += dt;
+    if (HL.t >= HL.interval) { HL.t = 0; hlStep(); }
+  } else if (canAuto) {
+    if (HL.on && HL.mode === 'live') hlCalmCheck();
     autoTimer += dt;
     if (autoTimer > .62) {
       autoTimer = 0;
@@ -10395,6 +10507,9 @@ function setupMatch(mine, rival, startAuto, venue) {
     if (sp0 && sp0.stats) { sp0.stats[0][1] = Math.min(99, sp0.stats[0][1] + add); sp0.stats[1][1] = Math.min(99, sp0.stats[1][1] + add); }
   }
   st.started = !!startAuto;
+  /* v36 — 새 경기는 하이라이트(⚡)로 시작 · 풀경기 토글 상태는 저장값을 따른다 */
+  HL.mode = HL.on ? 'fast' : 'live'; HL.t = HL.interval * .5;
+  HL.plays = 0; HL.live = 0; HL.fast = 0; HL.lastLive = null; HL.lastStep = null;
   st.over = false; st.auto = !!startAuto; st.paused = false;
   st.stage = 'idle'; st.step = null; st.seq = [];
   st.result = null; st.speed = 0; st.delivered = 0; st.pendingUI = null;
@@ -10461,6 +10576,10 @@ function v26RivalryCheck(rival) {
 }
 
 /* ── 26. 입력 ─────────────────────────────────────────── */
+/* v36 — [⚡ 하이라이트] / [📺 풀경기] 토글 */
+document.querySelectorAll('#modeRow [data-hl]').forEach(b => {
+  b.addEventListener('click', () => { sfxUnlock(); hlUserSet(b.dataset.hl === '1'); });
+});
 document.querySelectorAll('[data-rate]').forEach(b => {
   b.addEventListener('click', () => {
     st.rate = Number(b.dataset.rate);
@@ -11098,7 +11217,7 @@ function migrateClub(c) {
     if (!Array.isArray(c.grads)) c.grads = [];
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
-  c.v = 35;
+  c.v = 36;
   /* v28 — 화폐 개편: 프로야구 '억' → 고교야구부 운영비(만 원). 기존 세이브는 1회 환산 */
   if (!c.cur2) {
     c.funds = clamp(Math.round((typeof c.funds === 'number' ? c.funds : 50) * 30), 400, 3000);
@@ -11591,6 +11710,283 @@ function adminSkipBlock() {
   return { played, block: seasonBlock(d) ? seasonBlock(d).id : null, gp: d.gp | 0, phase: d.phase };
 }
 
+/* ══ v36 — 하이라이트 경기 모드 ══════════════════════════════════════════════
+   기본 진행은 **하이라이트**: 평범한 초반 이닝은 0.3~0.5초 간격의 내부 시뮬로 넘기고
+   (실제 타석 엔진 `planPlay`·`computeRuns`를 그대로 써서 이닝 스코어·안타·투구수·박스스코어가
+    라이브와 같은 규칙으로 올라간다), **득점권 찬스(2·3루) 또는 7회 이후 2점차 박빙**에서만
+   라이브 중계로 전환한다. 찬스가 끝나 평온해지면 다시 빠른 진행으로 돌아간다.
+   [📺 풀경기]를 켜면 1회초부터 모든 타석을 라이브로 본다. 선택은 localStorage에 남는다. */
+const HL_KEY = 'kbb5_hl_mode_v1';
+const HL = { on: true, mode: 'live', t: 0, interval: .38, plays: 0, live: 0, fast: 0,
+  lastLive: null, sim: 0, lastStep: null, autoSwitch: true };
+function hlLoad() {
+  let v = null;
+  try { v = localStorage.getItem(HL_KEY); } catch (e) {}
+  HL.on = v !== '0';
+  if (v == null) hlSave();          /* 기본값(하이라이트)도 처음 한 번은 저장해 둔다 */
+  HL.mode = HL.on ? 'fast' : 'live';
+}
+function hlSave() { try { localStorage.setItem(HL_KEY, HL.on ? '1' : '0'); } catch (e) {} }
+hlLoad();
+function hlFastOn() { return HL.on && HL.mode === 'fast' && st.started && !st.over && !REP.on; }
+function hlBaseTxt() {
+  const b = st.bases || [];
+  const one = !!b[0], two = !!b[1], three = !!b[2];
+  if (one && two && three) return '만루';
+  const o = [];
+  if (one) o.push('1'); if (two) o.push('2'); if (three) o.push('3');
+  return o.length ? o.join('·') + '루' : '';
+}
+function hlSituTxt() { const b = hlBaseTxt(); return `${st.outs}사${b ? ' ' + b : ''}`; }
+/* 지금 타석이 하이라이트(라이브로 볼 가치)인가
+   · 3루 = 90피트, 어떤 타구에도 득점 → 항상 라이브
+   · 2루 = 0·1사면 적시타 찬스 → 라이브 / 2사는 7회 이후이거나 1점차일 때만
+   · 7회 이후 2점차 이내 = 승부처 → 라이브 (v34 승부처 직접 타격도 이 안에서 뜬다) */
+function hlHighlightNow() {
+  const diff = Math.abs((st.score[st.away] || 0) - (st.score[st.home] || 0));
+  const b2 = !!st.bases[1], b3 = !!st.bases[2];
+  if (b3) return { k: 'risp', why: '3루 ' + hlSituTxt() };
+  if (b2 && st.outs <= 1) return { k: 'risp', why: '득점권 ' + hlSituTxt() };
+  if (b2 && st.outs >= 2 && (st.inning >= 7 || diff <= 1)) return { k: 'risp', why: '2사 득점권 ' + hlSituTxt() };
+  if (st.inning >= 7 && diff <= 2) return { k: 'late', why: `${st.inning}회 ${diff}점차 박빙` };
+  return null;
+}
+function hlPaintFast() {
+  const inn = $('hfInn'); if (!inn) return;
+  const b = hlBaseTxt();
+  inn.textContent = `${st.inning}회${st.half === 'top' ? '초' : '말'} · ${st.outs}사${b ? ' ' + b : ''}`;
+  $('hfAway').textContent = st.score[st.away] || 0;
+  $('hfHome').textContent = st.score[st.home] || 0;
+  $('hfAbA').textContent = (teamOf(st.away).abbr || '원정');
+  $('hfAbH').textContent = (teamOf(st.home).abbr || '홈');
+  try {
+    const bat = curBatter(), pit = curPitcher(), pb = st.pit[fieldingKey()] || {};
+    $('hfWho').innerHTML = `<em>${bat.name}</em> 타석 · 투수 ${pit.name} ${pb.pitches || 0}구`;
+  } catch (e) {}
+}
+function hlPaint() {
+  const on = HL.on && st.started && !st.over;
+  const b1 = $('mbHL'), b0 = $('mbFull');
+  if (b1) b1.classList.toggle('on', !!on);
+  if (b0) b0.classList.toggle('on', !on);
+  const now = $('hlNow');
+  if (now) {
+    now.classList.toggle('live', !!on && HL.mode === 'live');
+    now.textContent = !HL.on ? '📺 전 타석 중계'
+      : !st.started || st.over ? '⚡ 하이라이트'
+      : HL.mode === 'fast' ? '⚡ 빠른 진행'
+      : `⚡ ${st.inning}회${st.half === 'top' ? '초' : '말'} LIVE`;
+  }
+  const f = $('hlFast');
+  if (f) f.classList.toggle('hidden', !(on && HL.mode === 'fast'));
+  if (on && HL.mode === 'fast') hlPaintFast();
+}
+function hlBannerShow(t, s2) {
+  const el = $('hlBanner'); if (!el) return;
+  $('hlbT').textContent = t; $('hlbS').textContent = s2 || '';
+  el.classList.remove('hidden', 'on');
+  void el.offsetWidth;
+  el.classList.add('on');
+  clearTimeout(HL.bannerT);
+  HL.bannerT = setTimeout(() => { el.classList.remove('on'); el.classList.add('hidden'); }, 2200);
+}
+function hlToFast(quiet) {
+  if (HL.mode === 'fast') return;
+  HL.mode = 'fast'; HL.fast++; HL.t = HL.interval * .55;
+  const bb = $('hlBanner');
+  if (bb) { clearTimeout(HL.bannerT); bb.classList.remove('on'); bb.classList.add('hidden'); }
+  hlPaint();
+  if (!quiet) toast('⚡ 하이라이트 — 다음 승부처까지 빠르게');
+}
+function hlToLive(hi, quiet) {
+  if (HL.mode === 'live' && !quiet) return;      /* 이미 라이브 — 배너를 반복해 띄우지 않는다 */
+  HL.mode = 'live'; HL.live++;
+  const sit = hlSituTxt();
+  HL.lastLive = { inning: st.inning, half: st.half, outs: st.outs, bases: hlBaseTxt(),
+    why: hi ? hi.k : 'manual', sit };
+  hlPaint();
+  if (!quiet) hlBannerShow('⚡ 하이라이트 진입', `${st.inning}회${st.half === 'top' ? '초' : '말'} ${sit}`);
+}
+/* 사용자가 [⚡ 하이라이트]/[📺 풀경기]를 눌렀을 때 */
+function hlUserSet(on) {
+  HL.on = !!on; hlSave();
+  if (!HL.on) { HL.mode = 'live'; $('hlBanner') && $('hlBanner').classList.add('hidden'); }
+  else if (st.started && !st.over && st.stage === 'idle') {
+    const hi = hlHighlightNow();
+    if (hi) hlToLive(hi, true); else hlToFast(true);
+  } else if (HL.on) HL.mode = 'fast';
+  hlPaint();
+  toast(HL.on ? '⚡ 하이라이트 모드 — 승부처만 라이브 중계' : '📺 풀경기 — 1회초부터 전 타석 라이브');
+  return HL.on;
+}
+/* ── 빠른 진행: 한 타석을 실제 엔진으로 조용히 시뮬 ───────────────── */
+function hlPitchUsed(fk) {
+  const pit = st.pit[fk];
+  if (!pit) return;
+  pit.pitches++;
+  pit.bf = (pit.bf || 0) + 1;
+  const staminaStat = pit.p.stats[5][1];
+  const aceCut = hasT(pit.p, 'ace') ? .82 : 1;
+  const cost = .0092 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (fk === st.my ? (1 - facLv('med') * .03) : 1);
+  pit.stam = clamp(pit.stam - cost, 0, 1);
+}
+/* 득점 반영(addScore의 조용한 판) — 이닝 스코어 스트립·타점·득점까지 실제와 같다 */
+function hlScore(bk, n, plan, scorers) {
+  st.score[bk] = (st.score[bk] || 0) + n;
+  if (st.my) {
+    const opp = st.my === st.away ? st.home : st.away;
+    const def = (st.score[opp] || 0) - (st.score[st.my] || 0);
+    if (!st.v26Def || def > st.v26Def) st.v26Def = def;
+  }
+  st.halfRuns += n;
+  if (!st.line[bk]) st.line[bk] = [];
+  while (st.line[bk].length < st.inning) st.line[bk].push(null);
+  st.line[bk][st.inning - 1] = st.halfRuns;
+  if (st.bbox) {
+    if (!plan || !plan.error) {
+      const bb = bBox(bk, curBatter().name);
+      if (bb) bb.rbi += n;
+    }
+    (scorers || []).forEach(nm => { const r = bBox(bk, nm); if (r) r.r++; });
+  }
+}
+function hlStrikeout() {
+  const b = curBatter();
+  st.cnt.k++; st.outs++;
+  if (st.bbox) {
+    const bb = bBox(battingKey(), b.name); if (bb) { bb.ab++; bb.k++; }
+    const pb = pBox(fieldingKey()); if (pb) { pb.outs++; pb.k++; }
+  }
+  st.ball = 0; st.strike = 0;
+}
+function hlWalk() {
+  const bk = battingKey(), b = curBatter();
+  st.cnt.bb++;
+  if (st.bbox) {
+    const bb = bBox(bk, b.name); if (bb) bb.bb++;
+    const pb = pBox(fieldingKey()); if (pb) pb.bb++;
+  }
+  st.ball = 0; st.strike = 0;
+  const nb = st.bases.slice();
+  let runs = 0;
+  if (nb[0]) { if (nb[1]) { if (nb[2]) runs++; nb[2] = nb[1]; } nb[1] = nb[0]; }
+  nb[0] = { name: b.name, spd: b.stats[3][1] };
+  st.bases = nb;
+  if (runs) hlScore(bk, runs, null, [b.name]);
+}
+/* 인플레이 결과 반영(arrival의 조용한 판). 결과 이름을 돌려준다. */
+function hlInPlay(plan) {
+  const fk = fieldingKey(), bk = battingKey(), b = curBatter();
+  const out = plan.willCatch;
+  st.cnt.bip++;
+  if (plan.type === 'homer') st.cnt.hr++;
+  const runs = computeRuns(plan);
+  if (out) st.outs += plan.doublePlay ? 2 : 1;
+  if (!out && !plan.bunt) {
+    if (plan.error) st.errors[fk] = (st.errors[fk] || 0) + 1;
+    else { st.hits[bk] = (st.hits[bk] || 0) + 1; st.cnt.hit++; }
+  } else if (out && plan.error) st.errors[fk] = (st.errors[fk] || 0) + 1;
+  if (st.bbox) {
+    const bb = bBox(bk, b.name), pb = pBox(fk);
+    if (out) {
+      if (bb && !plan.sacFly && !plan.bunt) bb.ab++;
+      if (pb) pb.outs += plan.doublePlay ? 2 : 1;
+    } else if (!plan.bunt) {
+      if (bb) { bb.ab++; if (!plan.error) bb.h++; if (plan.type === 'homer') bb.hr++; }
+      if (pb) { if (!plan.error) pb.h++; pb.r += runs.runs; pb.er += plan.error ? 0 : runs.runs; }
+    }
+  }
+  if (!out || plan.bunt) st.bases = runs.newBases;
+  if (runs.runs > 0) hlScore(bk, runs.runs, plan, runs.moves.filter(m => m.to >= 4).map(m => m.name));
+  if (out) {
+    return plan.doublePlay ? '병살타' : plan.sacFly ? '희생플라이' : plan.bunt ? '번트 아웃'
+      : plan.type === 'ground' ? '땅볼 아웃' : plan.type === 'liner' ? '라인드라이브 아웃' : '플라이 아웃';
+  }
+  if (plan.error) return '실책 출루';
+  if (plan.type === 'homer') return '홈런 ' + plan.dist + 'm';
+  if (plan.buntSingle) return '번트 안타';
+  const bm = runs.moves.find(m => m.from === 0) || {};
+  return bm.to >= 4 ? '홈런' : bm.to === 3 ? '3루타' : bm.to === 2 ? '2루타' : '안타';
+}
+/* 타석 하나를 조용히 끝낸다(볼카운트·투구수·기록·득점 모두 실제 엔진과 같은 규칙) */
+function hlSimPA() {
+  const bk = battingKey(), fk = fieldingKey(), b = curBatter();
+  const aw0 = st.score[st.away] || 0, hm0 = st.score[st.home] || 0;
+  const h0 = st.hits[bk] || 0;
+  let res = '', guard = 0;
+  while (guard++ < 26) {
+    const key = aiPickPitch();
+    const pt = PITCHES[key] || PITCHES.fast;
+    const plan = planPlay(pt);
+    plan.risp = !!(st.bases[1] || st.bases[2]);
+    plan.late = st.inning >= 8 && Math.abs((st.score[st.away] || 0) - (st.score[st.home] || 0)) <= 1;
+    st.lastPitch = key; st.delivered++;
+    st.batterStam = clamp(st.batterStam - .04, 0, 1);
+    try { st.speed = pitchStuff(fk).kmh + rand(-1.5, 1.5); } catch (e) {}
+    hlPitchUsed(fk);
+    if (plan.kind === 'take') {
+      if (plan.strike) { st.strike++; if (st.strike >= 3) { hlStrikeout(); res = '삼진'; break; } }
+      else { st.ball++; if (st.ball >= 4) { hlWalk(); res = '볼넷'; break; } }
+    } else if (plan.kind === 'foul') {
+      if (st.strike < 2) st.strike++;
+    } else if (plan.kind === 'miss') {
+      st.strike++; if (st.strike >= 3) { hlStrikeout(); res = '삼진'; break; }
+    } else { res = hlInPlay(plan); break; }
+  }
+  if (!res) { hlStrikeout(); res = '삼진'; }
+  const runs = (st.score[st.away] || 0) + (st.score[st.home] || 0) - aw0 - hm0;
+  const hits = (st.hits[bk] || 0) - h0;
+  /* 3아웃이면 '3사' 대신 'N회초/말 종료'로 적는다(공수 교대가 이미 일어난 뒤라 상태와 어긋나 보인다) */
+  const outsAt = st.outs, innAt = st.inning, halfAt = st.half, baseAt = hlBaseTxt();
+  HL.plays++; HL.sim++;
+  hlAfterPA();
+  const innTxt = `${innAt}회${halfAt === 'top' ? '초' : '말'}`;
+  HL.lastStep = { batter: b.name, res, runs, hits, inning: innAt, half: halfAt, outs: outsAt,
+    bases: baseAt, aw: st.score[st.away] || 0, hm: st.score[st.home] || 0 };
+  const last = $('hfLast');
+  if (last) {
+    const situ = outsAt >= 3 ? `${innTxt} 종료` : `${innTxt} ${outsAt}사${baseAt ? ' ' + baseAt : ''}`;
+    last.innerHTML = `<span class="hfDot"></span>${situ} · ${b.name} <b>${res}</b>` +
+      (runs > 0 ? ` <b>+${runs}점</b>` : '');
+  }
+}
+/* 타석 종료 뒤 정리(afterPlay의 조용한 판) */
+function hlAfterPA() {
+  st.cnt.pa++;
+  st.stage = 'idle';
+  if (st.outs >= 3) { updateHud(); return endHalf(); }
+  if (st.half === 'bottom' && st.inning >= 9 && st.score[st.home] > st.score[st.away]) {
+    updateHud(); return finishGame('끝내기');
+  }
+  const bk = battingKey();
+  st.batIdx[bk] = (st.batIdx[bk] || 0) + 1;
+  st.ball = 0; st.strike = 0;
+  st.batterStam = clamp(st.batterStam + .12, 0, 1);
+  st.ord[bk] = '';
+  st.shift[fieldingKey()] = st.shift[fieldingKey()] || 'normal';
+  applyShift();
+  if (fieldingKey() !== st.my) aiPitchChangeCheck();
+  if (bk !== st.my) aiOffense(); else aiDefense();
+  updateHud();
+}
+/* 빠른 진행 한 칸 — 0.38초마다 타석 하나(또는 라이브 전환) */
+function hlStep() {
+  if (!st.started || st.over || st.paused || REP.on) return;
+  if (st.stage !== 'idle') return;
+  if (document.querySelector('#modal.show')) return;
+  if (st.clutch && st.clutch.ask) return;
+  const hi = hlHighlightNow();
+  if (hi) { hlToLive(hi); return; }
+  hlSimPA();
+  hlPaintFast();
+}
+/* 라이브 중 — 찬스가 끝나 평온해지면 다음 하이라이트까지 다시 빠르게 */
+function hlCalmCheck() {
+  if (!HL.autoSwitch || !HL.on || HL.mode !== 'live' || !st.started || st.over) return;
+  if (st.clutch && (st.clutch.on || st.clutch.ask)) return;
+  if (!hlHighlightNow()) hlToFast(true);
+}
+
 function showHub(tab) {
   if (!hasClub()) return openCreate();
   if (TEAMS[MY] == null) applyClub();
@@ -11809,7 +12205,6 @@ function adminHubBar() {
 }
 function hubDash() {
   const t = TEAMS[MY] || {};
-  const rows = leagueRanks();
   const rank = myRank();
   const m = nextMatchup();
   const opp = TEAMS[m ? m.opp : ''] || {};
@@ -11829,95 +12224,39 @@ function hubDash() {
         <span class="tm">${teamBadge(gone.champion, 'sm')}<span>우승 ${((TEAMS[gone.champion] || {}).name) || '—'}</span></span>${chev('chev')}</button>`
     : `<button class="vhNext" data-act="szgo"><span class="k">새 시즌</span>
         <span class="tm">${teamBadge(MY, 'sm')}<span>${t.name}</span></span>${chev('chev')}</button>`;
-  const lineup = CLUB.lineup.map(e => findP1(e.pid)).filter(Boolean);
-  const batAvg = lineup.length ? lineup.reduce((s, p) => s + p.ovr, 0) / lineup.length : 0;
-  const pitAvg = CLUB.pit.length ? CLUB.pit.reduce((s, p) => s + p.ovr, 0) / CLUB.pit.length : 0;
-  const ace = CLUB.pit.slice().sort((a, b) => b.ovr - a.ovr)[0];
-  const hope = CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 1).sort((a, b) => b.pot - a.pot)[0];
-  const stp = findP1(CLUB.starter);
-  const g1 = CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 1).length;
-  const g2 = CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 2).length;
-  const g3 = CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 3).length;
-  const rivals = groupKeys(myGroupIdx()).filter(k => k !== MY).map(k => {
-    const r = TEAMS[k] || {};
-    return `<button class="rv${k === sel.rival ? ' on' : ''}" data-rival="${k}">
-      ${teamBadge(k, 'sm')}<b>${r.abbr || '—'}</b><i>${r.name || ''}</i></button>`;
-  }).join('');
+  /* v36 — 플레이 볼 버튼 부제(다음 경기 안내) */
+  const playSub = gone ? '시즌 종료 · 대회 결과'
+    : m ? `${m.type === 'tour' ? (SEASON.d && SEASON.d.tour ? SEASON.d.tour.name : '전국대회') : m.type === 'pr' ? '연습경기' : '주말리그'} · ${opp.name || m.opp}`
+    : '다음 경기 없음';
+  const tleft = CLUB.train && typeof CLUB.train.left === 'number' ? CLUB.train.left : 0;
   return `
     ${adminHubBar()}
     ${(st.started && !st.over) ? `<button class="vhResume" data-act="resume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>진행 중인 경기로 돌아가기<span>${st.inning}회 · ${st.half === 'top' ? '초' : '말'}</span></button>` : ''}
-    <section class="vhHero">
-      <div class="vhHeroIn">
-        <div class="vhHeroT">${ball}진행 현황</div>
-        <div class="vhStats">
-          <div class="vhStat hasCrown">${crown}<b>${myGroupName()} ${rank}위</b><span>권역 순위</span></div>
-          <div class="vhStat"><b>S${no}</b><span>시즌</span></div>
-          <div class="vhStat"><b>${rec.w}승 ${rec.l}패</b><span>주말리그</span></div>
-          <div class="vhStat"><b>${gpNow} / ${SEASON_MAX_GAMES}</b><span>시즌 경기</span></div>
+    <div class="homeOne">
+      <section class="vhHero">
+        <button class="vhInfoBtn" data-act="schoolinfo" aria-label="학교 정보">ⓘ 학교 정보</button>
+        <div class="vhHeroIn">
+          <div class="vhHeroT">${ball}진행 현황</div>
+          <div class="vhStats">
+            <div class="vhStat hasCrown">${crown}<b class="st2"><i>${myGroupName()}</i><em>${rank}위</em></b><span>권역 순위</span></div>
+            <div class="vhStat"><b>S${no}</b><span>시즌</span></div>
+            <div class="vhStat"><b>${rec.w}승 ${rec.l}패</b><span>주말리그</span></div>
+            <div class="vhStat"><b>${gpNow} / ${SEASON_MAX_GAMES}</b><span>시즌 경기</span></div>
+          </div>
+          ${nmRow}
         </div>
-        ${nmRow}
-      </div>
-    </section>
-    <button class="vhTrain" data-act="train" style="--art:url('assets/hub/card_train.webp')">
-      <span class="tb"><b>훈련장<em>경기 전 훈련</em></b>
-        <i>감독조 · 투수조 · 타격조 — 코치 3인이 직접 지도</i>
-        <span>이번 주 훈련 ${CLUB.train.left}/2 · 준비도 +${Math.min(3, CLUB.ready)} · 컨디션 ${condAvg()}</span></span>
-      <span class="go2">훈련하기</span>
-    </button>
-    ${mgrCardHtml()}
-    ${schoolCardHtml()}
-    <div style="display:flex;gap:6px">
-      <button class="vhOpen" data-act="opening" style="flex:1 1 0">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16v16H4z" opacity=".25"/><path d="M8 4.5v15l11-7.5z"/></svg>오프닝 다시 보기<em>4컷</em>
-      </button>
-      ${(CLUB.pros || []).length ? `<button class="vhOpen" data-act="draftcine" style="flex:1 1 0">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1.2"/><path d="M9 3.6l3 2.4 3-2.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>드래프트 TV<em>컷신</em>
-      </button>` : ''}
-    </div>
-    <div class="vh2">
-      <button class="vhCard" data-act="homeplay" style="--art:url('assets/hub/card_playball.webp')">
-        <span class="vhCardT">플레이 볼</span>
-        <span class="vhCardF"><span class="ft">주말리그 · 128강 토너먼트</span>${chev('vhChev')}</span>
-      </button>
-      <button class="vhCard" data-act="goLocker" style="--art:url('assets/hub/card_locker.webp')">
-        <span class="vhCardT">나의 팀</span>
-        <span class="vhCardF"><span class="ft">야구부 ${clubTotal()}명 · 라인업</span>${chev('vhChev')}</span>
-      </button>
-    </div>
-    <div class="vh3">
-      <section class="vhRank">
-        <div class="vhRankT"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v3h3v2a4 4 0 0 1-4 4h-.4A6 6 0 0 1 13 15v2h3v3H8v-3h3v-2a6 6 0 0 1-3.6-3H7a4 4 0 0 1-4-4V6h3zm0 5H5a2 2 0 0 0 2 2zm12 0V8h-1v2a2 2 0 0 0 1-2z"/></svg>권역 순위</div>
-        ${hubRanks()}
-        <div class="vhRkFoot"><button data-act="standings">전체 순위 보기${chev('')}</button></div>
       </section>
-      <button class="vhCardSm" data-act="coach" style="--art:url('assets/hub/card_market.webp')">
-        <span class="vhCardT">코치 초빙</span>
-        <span class="vhCardF"><span class="ft">감독 · 투수/타격 코치</span></span>
-        ${chev('vhChev')}
-      </button>
-      <button class="vhCardSm" data-act="hall" style="--art:url('assets/hub/card_trophy.webp')">
-        <span class="vhCardT">명예의전당</span>
-        <span class="vhCardF"><span class="ft">졸업생 · 프로 지명</span></span>
-        ${chev('vhChev')}
-      </button>
-    </div>
-    <div class="vhSec">
-      <div class="vhSecT">팀 전력<em>라인업 평균 · 학년 1·2·3</em></div>
-      <div class="vhPower pw">
-        <span><i>팀 타선</i><b>${batAvg.toFixed(1)}</b></span>
-        <span><i>투수진</i><b>${pitAvg.toFixed(1)}</b></span>
-        <span><i>학년 구성</i><b class="nm2">${g1} · ${g2} · ${g3}</b></span>
-        <span><i>최고 유망주</i><b class="nm2">${hope ? hope.name : '—'}</b></span>
+      <div class="homeActs">
+        <button class="haBtn play2" data-act="homeplay"><b>⚾ 플레이 볼</b><span>${playSub}</span></button>
+        <button class="haBtn train2" data-act="train"><b>🏋️ 훈련하기</b><span>잔여 ${tleft}/2 · 준비도 +${Math.min(3, CLUB.ready)}</span></button>
       </div>
-      <div class="vhPit">선발 ${stp ? `${stp.name} (${stp.ovr})` : '—'}${stp ? gradeHtml(stp.ovr) : ''}</div>
-    </div>
-    <div class="vhSec">
-      <div class="vhSecT">권역 라이벌<em>${myGroupName()} · 7개교</em></div>
-      <div class="rvRow">${rivals}</div>
-      <button class="go" data-act="play">플레이 볼 · ${TEAMS[sel.rival] ? TEAMS[sel.rival].name : '상대'}전</button>
-      <button class="mini" data-act="select">상대 학교 전체 보기</button>
-    </div>
-    <button class="vhNewclub" data-act="newclub">새 야구부 시작 · 두 번 눌러 확인</button>`;
+      <div class="homeLinks">
+        <button data-act="standings">권역 순위</button>
+        <button data-act="hall">명예의전당</button>
+        <button data-act="select">상대 학교</button>
+        <button data-act="newclub">새 야구부</button>
+      </div>
+    </div>`;
 }
 
 /* 명예의전당 */
@@ -12613,6 +12952,8 @@ $('pick').addEventListener('click', e => {
   if (e.target.id === 'pick') closePick();
 });
 $('mBody').addEventListener('click', e => {
+  /* v36 — 학교 정보 모달에서 오프닝 다시 보기 */
+  if (e.target.closest('[data-openintro]')) { closeModal(); openIntro(false); return; }
   const ev = e.target.closest('[data-ev]');
   if (ev) { v18EventChoose(Number(ev.dataset.ev)); return; }
   /* v25 — 매니저 교체 */
@@ -14018,6 +14359,9 @@ window.__G = {
     const dt = .016; let t = 0, replays = 0;
     SIM = true;
     const wasPaused = st.paused;
+    /* v36 — 검수용 시간 진행은 하이라이트 건너뛰기 없이 기존 라이브 경로로 돌린다 */
+    const hlKeep = { mode: HL.mode, auto: HL.autoSwitch };
+    HL.autoSwitch = false; HL.mode = 'live';
     st.paused = false;
     while (t < sec && !st.over) {
       if (REP.on) { endReplay(); replays++; }
@@ -14025,6 +14369,7 @@ window.__G = {
     }
     SIM = false;
     st.paused = wasPaused;
+    HL.mode = hlKeep.mode; HL.autoSwitch = hlKeep.auto;
     return { t: Math.round(t), inning: st.inning, half: st.half, outs: st.outs,
       score: JSON.parse(JSON.stringify(st.score)), over: st.over, stage: st.stage,
       pitches: st.delivered, hits: JSON.parse(JSON.stringify(st.hits)),
@@ -14293,7 +14638,7 @@ function ensureV18(c) {
   }
   if (c.bat) c.bat.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
   if (c.pit) c.pit.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
-  c.v = 35;
+  c.v = 36;
   return c;
 }
 function groupMembers() {
@@ -14409,7 +14754,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 35;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v35) */
+const ASSET_V = 36;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v35) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -15866,7 +16211,12 @@ function openSchoolInfo() {
     <p class="siDesc">${s ? schoolDesc(id) : '직접 만든 학교입니다. 팀 컬러와 별명으로 나만의 야구부를 꾸려 보세요.'}</p>
     ${list}
     <div class="mNote">${res}</div>
-    <div class="mNote">권역 라이벌 · ${rivals.map(x => (HS_BY_ID[x] || {}).n || '').join(', ')}</div>`);
+    <div class="mNote">권역 라이벌 · ${rivals.map(x => (HS_BY_ID[x] || {}).n || '').join(', ')}</div>
+    <!-- v36 — 학교 설명과 함께 오프닝·드래프트 컷신 다시 보기(홈에서 옮겨 옴) -->
+    <div class="siCuts">
+      <button data-openintro="1">▶ 오프닝 다시 보기<em>4컷</em></button>
+      ${(CLUB.pros || []).length ? `<button data-cine>드래프트 TV<em>컷신</em></button>` : ''}
+    </div>`);
   $('modal').classList.add('mk');
   return { school: id, styles, desc: schoolDesc(id), rivals };
 }
@@ -17237,6 +17587,111 @@ Object.assign(__G, {
     clear() { FIELDER_SLOTS.forEach(k => { P[k].dive = 0; P[k].catch = 0; }); render(); return true; },
     skip() { return adminSkipGame(); },
     setAdmin(v) { return adminSet(v, false); }
+  },
+  /* ══ v36 — 하이라이트 경기 모드 · 홈 한 화면 ══ */
+  v36: {
+    get mode() {
+      let saved = null; try { saved = localStorage.getItem('kbb5_hl_mode_v1'); } catch (e) {}
+      return { on: HL.on, mode: HL.mode, fast: HL.fast, live: HL.live, plays: HL.plays,
+        interval: HL.interval, saved: saved, lastLive: HL.lastLive,
+        fastOpen: $('hlFast') ? !$('hlFast').classList.contains('hidden') : false };
+    },
+    get situation() {
+      const diff = Math.abs((st.score[st.away] || 0) - (st.score[st.home] || 0));
+      return { inning: st.inning, half: st.half, outs: st.outs, diff: diff, bases: hlBaseTxt(),
+        risp: !!(st.bases[1] || st.bases[2]), highlight: hlHighlightNow() };
+    },
+    get board() {
+      return { inning: $('inningTxt') ? $('inningTxt').textContent : '',
+        aw: $('scoreAway') ? $('scoreAway').textContent : '', hm: $('scoreHome') ? $('scoreHome').textContent : '',
+        outs: $('outN') ? $('outN').textContent : '', pitPitch: $('pPitch') ? $('pPitch').textContent : '',
+        pitName: $('pName') ? $('pName').textContent : '', batName: $('bName2') ? $('bName2').textContent : '',
+        now: $('hlNow') ? $('hlNow').textContent : '',
+        hlOn: $('mbHL') ? $('mbHL').classList.contains('on') : false,
+        fullOn: $('mbFull') ? $('mbFull').classList.contains('on') : false };
+    },
+    get ticker() {
+      const el = $('hlFast');
+      return { open: el ? !el.classList.contains('hidden') : false,
+        inn: $('hfInn') ? $('hfInn').textContent : '', aw: $('hfAway') ? $('hfAway').textContent : '',
+        hm: $('hfHome') ? $('hfHome').textContent : '', last: $('hfLast') ? $('hfLast').innerText : '',
+        who: $('hfWho') ? $('hfWho').innerText : '' };
+    },
+    get banner() {
+      const el = $('hlBanner');
+      return { open: el ? (!el.classList.contains('hidden') && el.classList.contains('on')) : false,
+        title: $('hlbT') ? $('hlbT').textContent : '', sub: $('hlbS') ? $('hlbS').textContent : '' };
+    },
+    /* 하이라이트 ON/OFF — 화면 토글과 같은 경로 */
+    set(on) { return hlUserSet(!!on); },
+    /* 빠른 진행 n칸(타석 n개)을 즉시 실행 — 검수용 */
+    fast(n) {
+      const want = Math.max(1, n | 0); let did = 0, guard = 0;
+      while (did < want && guard++ < want + 8) {
+        if (st.over) break;
+        if (st.stage !== 'idle') { st.seq = []; st.step = null; st.stage = 'idle'; }
+        hlSimPA(); did++;
+      }
+      updateHud(); hlPaint();
+      return { did, mode: HL.mode, inning: st.inning, half: st.half, outs: st.outs,
+        aw: st.score[st.away] || 0, hm: st.score[st.home] || 0, over: st.over,
+        lines: JSON.parse(JSON.stringify(st.line)) };
+    },
+    /* 하이라이트 여부와 무관하게 한 타석만 시뮬(밸런스 검수용) */
+    one() { hlSimPA(); updateHud(); hlPaint();
+      return { step: HL.lastStep, aw: st.score[st.away] || 0, hm: st.score[st.home] || 0, over: st.over }; },
+    /* 찬스 상황을 인위로 만들어 라이브 전환을 확인 */
+    forceSituation(o) {
+      const op = o || {};
+      if (op.bases) st.bases = op.bases.map(n => n ? { name: '검수주자' + n, spd: 70 } : null);
+      if (op.outs != null) st.outs = op.outs | 0;
+      if (op.inning != null) st.inning = op.inning | 0;
+      if (op.half) st.half = op.half;
+      if (op.score) {
+        st.score[st.away] = op.score[0] | 0; st.score[st.home] = op.score[1] | 0;
+        /* 이닝 스트립도 맞춰 둔다(검수 훅으로 점수만 바꾸면 스트립 합과 어긋난다) */
+        [st.away, st.home].forEach(k => {
+          st.line[k] = new Array(Math.max(1, st.inning)).fill(0);
+          st.line[k][st.inning - 1] = st.score[k];
+        });
+        st.halfRuns = st.line[battingKey()][st.inning - 1] || 0;
+      }
+      applyShift();
+      if (HL.on && st.started && !st.over) {
+        const hi = hlHighlightNow();
+        if (hi) {
+          HL.mode = 'live';
+          HL.lastLive = { inning: st.inning, half: st.half, outs: st.outs, bases: hlBaseTxt(), why: hi.k, sit: hlSituTxt() };
+          hlBannerShow('⚡ 하이라이트 진입', `${st.inning}회${st.half === 'top' ? '초' : '말'} ${hlSituTxt()}`);
+        } else hlToFast(true);
+      }
+      updateHud(); hlPaint();
+      return this.situation;
+    },
+    get home() {
+      const hero = document.querySelector('#hubBody .vhHero');
+      const body = $('hubBody');
+      const stats = [...document.querySelectorAll('#hubBody .vhStat b')].map(b => ({
+        txt: b.innerText.replace(/\s+/g, ' ').trim(), cut: b.scrollWidth > b.clientWidth + 1,
+        w: Math.round(b.getBoundingClientRect().width) }));
+      return { scroll: body ? body.scrollHeight > body.clientHeight + 1 : null,
+        bodyH: body ? Math.round(body.clientHeight) : 0, scrollH: body ? Math.round(body.scrollHeight) : 0,
+        heroH: hero ? Math.round(hero.getBoundingClientRect().height) : 0,
+        acts: document.querySelectorAll('#hubBody .homeActs .haBtn').length,
+        actsTxt: [...document.querySelectorAll('#hubBody .homeActs .haBtn')].map(b => b.innerText.replace(/\s+/g, ' ').trim()),
+        links: [...document.querySelectorAll('#hubBody .homeLinks button')].map(b => b.innerText.trim()),
+        mgr: document.querySelectorAll('#hubBody [data-mgr]').length,
+        schoolCard: document.querySelectorAll('#hubBody .vhSchool').length,
+        bigCards: document.querySelectorAll('#hubBody .vh2').length,
+        stats: stats, statsCut: stats.filter(x => x.cut).length };
+    },
+    schoolInfo() { return openSchoolInfo(); },
+    get schoolModal() {
+      const m = $('modal'); const b = m.querySelector('.mBody');
+      return { open: m.classList.contains('show'), title: $('mTitle').textContent,
+        cuts: [...m.querySelectorAll('.siCuts button')].map(x => x.innerText.replace(/\s+/g, ' ').trim()),
+        text: b ? b.innerText.replace(/\s+/g, ' ').trim().slice(0, 120) : '' };
+    }
   }
 });
 
