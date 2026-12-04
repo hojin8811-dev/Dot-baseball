@@ -2903,6 +2903,9 @@ body.adminOn #venueTag{right:96px}
 .mgrSp .ph{flex:0 0 auto;position:relative;width:52px;height:52px;border-radius:3px;display:grid;place-items:center;overflow:hidden;
   background:radial-gradient(circle at 38% 28%,var(--sc,#c78be0),#1c1428 74%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .mgrSp .ph b{font:900 17px var(--sans);color:#fff;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.mgrSp .ph img{width:100%;height:100%;object-fit:cover;object-position:center 24%;filter:saturate(.55) brightness(.72)}
+.mgrSp.on{border-style:solid;border-color:rgba(255,209,102,.75);background:linear-gradient(180deg,rgba(255,225,150,.16),rgba(9,10,16,.92))}
+.mgrSp.on .ph img{filter:none}
 .mgrSp .ph .lk{position:absolute;right:2px;bottom:2px;font-size:8.5px;line-height:1.5;padding:0 3px;border-radius:2px;
   background:rgba(4,6,10,.72);color:#ffe6b0}
 .mgrSp .w{flex:1 1 auto;min-width:0}
@@ -16896,7 +16899,7 @@ function openMgrModal() {
     ${picks}
     <div class="vhSecT" style="margin:12px 0 3px">스페셜 매니저<em>프리미엄 슬롯 · 잠김</em></div>
     ${spMgrCardsHtml()}
-    <div class="mgrSpNote">스페셜 매니저는 특별 보상 · 스페셜 패스로 열리는 프리미엄 슬롯입니다. 지금은 기본 매니저 두 명 중 한 명과 함께하고, 해금되면 이 자리에서 바로 교체할 수 있습니다.</div>
+    <div class="mgrSpNote">스페셜 매니저는 특별 보상 · 스페셜 패스로 열리는 프리미엄 슬롯입니다. <b>10종 아트가 모두 준비</b>돼 있고 지금은 3종만 미리 보여 드려요. 해금되면 일러스트가 그대로 열리고 이 자리에서 바로 교체할 수 있습니다.</div>
     <div class="mgTutBtn" data-mgrtut="1">야구부 첫 안내 다시 보기<em>4컷</em></div>
     <div class="mNote">매니저는 훈련과 컨디션을 도와줍니다. 언제든 교체할 수 있어요.</div>`);
   $('modal').classList.add('mk');
@@ -16991,24 +16994,42 @@ function maybeAutoMgrTut() {
 
 /* ── ③ 스페셜 매니저 — 추후 과금·특별 보상으로 열 잠금 슬롯(일러스트·보너스는 데이터로 분리) ── */
 const SP_MGR = [
-  { id: 'sp1', name: '유하린', tag: '상큼발랄', art: 'mgr_sp1', artReady: false, color: '#f08ab8',
+  /* v38 — 스페셜 매니저 10종(아트 `assets/managers/sp_01~10.webp` 512²). 지금은 3종만 미리 보여 준다. */
+  { id: 'sp1', sp: 'sp_01', name: '유하린', tag: '햇살 치어리더', color: '#f5c86b', show: 1,
     bonus: '훈련 성장 +12% · 준비도 +2', unlock: '시즌 첫 우승 또는 스페셜 패스',
     mod: { trainBonus: .12, readyBonus: 2 } },
-  { id: 'sp2', name: '서아린', tag: '이쁘고 당찬', art: 'mgr_sp2', artReady: false, color: '#7fb8f0',
+  { id: 'sp2', sp: 'sp_02', name: '서아린', tag: '톡톡 아이돌', color: '#f08ab8', show: 1,
     bonus: '전 선수 컨디션 회복 +6 · 부상 위험 감소', unlock: '황금사자배 4강 진출 기념',
     mod: { condSave: .6, heal: 6 } },
-  { id: 'sp3', name: '문세라', tag: '청순·차분', art: 'mgr_sp3', artReady: false, color: '#9fd0b8',
+  { id: 'sp3', sp: 'sp_04', name: '문세라', tag: '상큼 비타민', color: '#9fd0b8', show: 1,
     bonus: '경기 후 각성 포인트 +20% · 명성 +1', unlock: '청룡대기 우승 기념',
-    mod: { trainBonus: .04, readyBonus: 1 } }
+    mod: { trainBonus: .04, readyBonus: 1 } },
+  { id: 'sp4', sp: 'sp_03', name: '한지우', tag: '쿨뷰티 분석관', color: '#8ab8f0', show: 0,
+    bonus: '전력분석 + · 상대 구종 예측', unlock: '시즌 30승 달성', mod: { readyBonus: 1 } },
+  { id: 'sp5', sp: 'sp_05', name: '오세린', tag: '다정한 선수회장', color: '#e0a0a0', show: 0,
+    bonus: '전 선수 멘탈 +5', unlock: '졸업생 10명 배출', mod: { heal: 4 } },
+  { id: 'sp6', sp: 'sp_06', name: '배주아', tag: '스포티 톰보이', color: '#7fc79a', show: 0,
+    bonus: '주루·수비 훈련 +10%', unlock: '주말리그 전승', mod: { trainBonus: .10 } },
+  { id: 'sp7', sp: 'sp_07', name: '윤벚꽃', tag: '청순 벚꽃', color: '#f0b8d0', show: 0,
+    bonus: '봄 시즌 준비도 +2', unlock: '첫 개막전 승리', mod: { readyBonus: 2 } },
+  { id: 'sp8', sp: 'sp_08', name: '최유진', tag: '럭셔리 후원자', color: '#d8c070', show: 0,
+    bonus: '동문회 후원 +50%', unlock: '명성 100 달성', mod: { readyBonus: 1 } },
+  { id: 'sp9', sp: 'sp_09', name: '임채아', tag: '장난꾸러기', color: '#c8a0f0', show: 0,
+    bonus: '돌발 이벤트 발생 +15%', unlock: '이벤트 10회 수락', mod: { trainBonus: .05 } },
+  { id: 'sp10', sp: 'sp_10', name: '서하람', tag: '전설의 아이콘', color: '#ffd166', show: 0,
+    bonus: '모든 훈련 성장 +8% · 준비도 +2', unlock: '전국 대회 2관왕', mod: { trainBonus: .08, readyBonus: 2 } }
 ];
 function spUnlocked(id) {
   return !!(hasClub() && Array.isArray(CLUB.mgrSp) && CLUB.mgrSp.indexOf(id) >= 0);
 }
 function spMgrCardsHtml() {
-  return SP_MGR.map(m => `<div class="mgrSp" style="--sc:${m.color}">
-      <span class="ph">${m.artReady ? `<img src="assets/scenes/${m.art}.webp" alt="" style="width:100%;height:100%;object-fit:cover">` : `<b>${m.name.slice(-2)}</b>`}<span class="lk">🔒</span></span>
+  return SP_MGR.filter(m => m.show).map(m => {
+    const on = spUnlocked(m.id);
+    return `<div class="mgrSp${on ? ' on' : ''}" style="--sc:${m.color}">
+      <span class="ph">${m.sp ? `<img src="assets/managers/${m.sp}.webp" alt="">` : `<b>${m.name.slice(-2)}</b>`}${on ? '' : '<span class="lk">🔒</span>'}</span>
       <span class="w"><b>${m.name}<em>${m.tag}</em></b><i>${m.bonus}</i><span>해금 — ${m.unlock}</span></span>
-      <span class="st">${spUnlocked(m.id) ? '해금' : '잠금'}</span></div>`).join('');
+      <span class="st">${on ? '해금' : '잠금'}</span></div>`;
+  }).join('');
 }
 
 /* ── ② 경기 후 매니저 보고 ─────────────────────────────── */
@@ -18879,8 +18900,9 @@ Object.assign(__G, {
     },
     /* ③ 기본 매니저 vs 스페셜 매니저 잠금 슬롯 */
     get special() {
-      return { base: MANAGERS.map(m => m.id), sp: SP_MGR.map(m => ({ id: m.id, name: m.name, tag: m.tag,
-        art: m.art, artReady: !!m.artReady, bonus: m.bonus, unlock: m.unlock, locked: !spUnlocked(m.id) })) };
+      return { base: MANAGERS.map(m => m.id), total: SP_MGR.length,
+        sp: SP_MGR.filter(m => m.show).map(m => ({ id: m.id, name: m.name, tag: m.tag, sp: m.sp,
+          img: `assets/managers/${m.sp}.webp`, bonus: m.bonus, unlock: m.unlock, locked: !spUnlocked(m.id) })) };
     },
     get mgrModal() {
       const m = $('modal');
@@ -18888,6 +18910,7 @@ Object.assign(__G, {
         picks: document.querySelectorAll('#modal .mgrPick').length,
         sp: document.querySelectorAll('#modal .mgrSp').length,
         spLocked: document.querySelectorAll('#modal .mgrSp .st').length,
+        spImg: [...document.querySelectorAll('#modal .mgrSp .ph img')].map(i => i.getAttribute('src')),
         note: (document.querySelector('#modal .mgrSpNote') || {}).innerText || '',
         baseHead: (document.querySelector('#modal .mgrBaseT') || {}).innerText || '',
         tutBtn: !!document.querySelector('#modal .mgTutBtn') };

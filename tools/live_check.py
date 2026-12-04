@@ -3252,11 +3252,14 @@ async def v38_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.wait_for_timeout(420)
     mm = await page.evaluate("() => __G.v38.mgrModal")
     sp = await page.evaluate("() => __G.v38.special")
-    C.ck(f"{suf}v38 · 감독실 매니저 교체 — 기본 매니저 2명(수수) + 스페셜 잠금 슬롯 3종(해금 조건·전용 보너스)",
+    C.ck(f"{suf}v38 · 감독실 매니저 교체 — 기본 매니저 2명(수수) + 스페셜 잠금 슬롯 3종(일러스트·해금 조건·전용 보너스)",
          mm["open"] and mm["picks"] == 2 and mm["sp"] == 3 and mm["spLocked"] == 3
          and "스페셜" in mm["note"] and "해금" in mm["note"] and mm["tutBtn"]
-         and all(s["locked"] and s["unlock"] and s["bonus"] and not s["artReady"] for s in sp["sp"]),
-         json.dumps({"mm": mm, "sp": sp["sp"]}, ensure_ascii=False)[:600])
+         and all(s["locked"] and s["unlock"] and s["bonus"] and s["img"].startswith("assets/managers/sp_")
+                 and s["img"].endswith(".webp") for s in sp["sp"])
+         and len(mm["spImg"]) == 3 and all("assets/managers/sp_" in x for x in mm["spImg"])
+         and sp["total"] == 10,
+         json.dumps({"mm": mm, "sp": sp["sp"], "total": sp["total"]}, ensure_ascii=False)[:600])
     if phone:
         await page.screenshot(path=os.path.join(OUT, f"{TAG}_phone_mgr_sp.png"))
     await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_mgr_sp.png"))
