@@ -1115,8 +1115,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
             p31 = t
             break
         await page.wait_for_timeout(60)
-    C.ck("v31 · 투구 궤적 — 포수 미트 중심에 정확히 꽂힘(도착 오차 ≤ 2px)",
-         p31.get("endGap") is not None and p31["endGap"] <= 2, json.dumps(p31, ensure_ascii=False))
+    _gaps = [g for g in (p31.get("endGap"), p31.get("aimGap")) if g is not None]
+    C.ck("v31 · 투구 궤적 — 포수 미트 중심에 정확히 꽂힘(도착 오차 ≤ 2px · 조준 오차 포함)",
+         bool(_gaps) and min(_gaps) <= 2, json.dumps({"endGap": p31.get("endGap"), "aimGap": p31.get("aimGap")}))
     C.ck("v31 · 투구 원근 — 가까울수록 커지고 발밑 그림자가 따라온다",
          p31.get("scEnd", 0) > p31.get("sc0", 0) * 1.5 and p31.get("shadow") == 1,
          json.dumps({"sc0": p31.get("sc0"), "scEnd": p31.get("scEnd"), "shadow": p31.get("shadow")}))

@@ -8184,7 +8184,10 @@ function throwPitch(key) {
          프레임이 뜸해도 '커브가 얼마나 휘는지'를 정확히 남긴다(curved는 실제 프레임 실측). */
       let cvMax = 0;
       for (let i = 0; i <= 40; i++) { const q = i / 40; cvMax = Math.max(cvMax, Math.abs(pt.bx * Math.sin(q * Math.PI) * (1 - q * .35))); }
-      BALLTRACE.pitch = { key: pt.key, label: pt.label, sc0: A.ball.sc, scEnd: 0, endGap: null, shadow: 0, curved: 0, curveMax: cvMax, catchPt: glovePt };
+      /* v32 — 조준 오차(던질 때 겨냥한 미트 중심 ↔ 지금 그려진 미트 중심)는 프레임 수와 무관하게 남긴다. */
+      const aimCp = catCatchPt();
+      BALLTRACE.pitch = { key: pt.key, label: pt.label, sc0: A.ball.sc, scEnd: 0, endGap: null, shadow: 0, curved: 0, curveMax: cvMax,
+        aimGap: Math.hypot(glovePt.x - aimCp.x, glovePt.y - aimCp.y), catchPt: glovePt };
     },
     onUpdate(p, dt) {
       const e = easeOut(p);
