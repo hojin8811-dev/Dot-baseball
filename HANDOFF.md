@@ -761,6 +761,7 @@ Dot-baseball/
     scenes/draft_cheer.webp draft_sad.webp event_1_farewell.webp event_2_championship.webp
     scenes/event_3_awakening.webp event_4_senior.webp event_5_entrance.webp        # v24 씬 일러스트 14종 (800~1024px WebP, 합 1.2MB) — 오프닝/드래프트/감성 이벤트/구장 전환 카드
     scenes/mgr_1.webp mgr_2.webp (384×384) cheer_girl.webp (960×540)                    # v25 매니저 초상화 2종 · 응원전 치어리더 배너
+    managers/sp_01~sp_10.png (1024×1024) · managers/sp_01~sp_10.webp (512×512, 41~72KB) # v38 스페셜 매니저 10종 — 원화 PNG + 게임용 WebP (에셋만 올려 둠 · 아직 미연결)
     scenes/youth_umbrella.webp youth_lunch.webp youth_charm.webp youth_stands.webp      # v25 풋풋한 동급생 이벤트 일러스트 4종 (1280×720 WebP)
     chibi/cheer_0~2.webp                                                                # v25 응원석 치비 치어리더 3포즈 (144×144 투명 WebP)
     chibi/rr_0~2.webp                                                                   # v25 주자 리드 대기(rr_0)·주루(rr_1·rr_2) 3프레임 (144×144 투명 WebP)
@@ -1399,6 +1400,8 @@ Dot-baseball/
 ---
 
 ## 6. 다음 후보 (v38)
+
+- **v38 예약 에셋(연결만 남음)**: `assets/managers/sp_01~sp_10.webp` — 과금/특별 보상 해금용 **스페셜 매니저 10명**(1024² 원화 PNG 동봉, 비교 시트 `preview/v37_special_managers_sheet.png`). 01 햇살 치어리더 · 02 톡톡 아이돌 · 03 쿨뷰티 분석관 · 04 상큼 비타민 · 05 다정한 선수회장 · 06 스포티 톰보이 · 07 청순 벚꽃 · 08 럭셔리 후원자 · 09 장난꾸러기 · 10 전설의 아이콘. 기존 `MANAGERS`의 `art`는 `assets/scenes/${d.art}.webp` 규칙이라 경로가 다르니, `sp` 필드(예: `sp: 'sp_01'`)를 따로 두고 `<img src="assets/managers/${d.sp}.webp">`로 그리는 방식 권장 — 기존 `mgr_1·2` 경로는 그대로 둔다.
 
 - **v37 후속**: ① **매니저 1학년 튜토리얼 + 경기 후 홈 보고**(호진 님이 `v38`로 예약: 창단 직후 매니저가 라커룸·훈련·전국대회를 안내, 경기 끝나면 홈에서 결과·1~2학년 성장·다음 경기를 한 줄 보고) ② 추천 라인업을 **[🏆 베스트]/[🌱 육성]** 두 가지로(연습경기 22경기에 1~2학년 우선 출전) ③ 육성 슬롯 투수 **1군 등록/말소** 개념과 **선발 로테이션 3인 자동 휴식 표시** ④ 비출장 성장을 **주간 합산 리포트**(월간 성장 카드)로.
 
