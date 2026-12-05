@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v42 고교야구</title>
+<title>꼬마베이스볼 · v43 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2292,7 +2292,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .ofOv b{font-size:11px;font-weight:900;color:#ffe9b4}
 .ofCond{flex:0 0 auto;min-width:26px;text-align:right;font-size:10px;font-weight:900;color:#8fd6a0}
 .ofCond i{font-style:normal;display:block;font-size:7.5px;font-weight:800;color:#7d90a6}
-.ofCond.mid{color:#ffd166}.ofCond.low{color:#ff8f7a}
+.ofCond.mid{color:#ffd166}.ofCond.low{color:#ff8f7a}.ofCond.hi{color:#8fd6a0}
+.ofCond em{font-style:normal;display:block;font-size:7.5px;font-weight:900;letter-spacing:-.02em}
+.ofCond.low em{color:#ff8f7a}.ofCond.hi em{color:#8fd6a0}
+.condChip{display:inline-flex;align-items:center;padding:0 4px;height:13px;border-radius:2px;font:900 7.5px var(--sans);letter-spacing:-.02em}
+.condChip.hi{color:#c6f4d2;background:rgba(42,132,76,.30);border:1px solid rgba(110,220,150,.55)}
+.condChip.lo{color:#ffd6c8;background:rgba(206,62,40,.30);border:1px solid rgba(255,122,96,.6)}
 
 @media (max-height:700px){
   .trPanel{max-height:55%}
@@ -2320,16 +2325,16 @@ input,textarea{-webkit-user-select:text;user-select:text}
   border-top:1px solid rgba(255,220,150,.45);padding-top:4px}
 @keyframes v24vf{0%{opacity:0}12%{opacity:1}72%{opacity:1}100%{opacity:0}}
 
-/* 감성 이벤트 상단 배너 */
-.scnB{position:relative;height:104px;overflow:hidden;border-radius:2px;background:#06090e;
+/* 감성 이벤트 상단 배너 — v43: 76~132px 고정 띠로 위아래를 잘라 내던 것을 그림 원본 비율(3:2 · 16:9)대로 */
+.scnB{position:relative;height:auto;min-height:76px;overflow:hidden;border-radius:2px;background:#06090e;
   border:1px solid #5d4318;box-shadow:inset 0 0 0 1px rgba(255,220,150,.12),0 2px 8px rgba(0,0,0,.55)}
-.scnB img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%;opacity:.96}
-.scnB .lb{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 5px;
-  background:linear-gradient(0deg,rgba(4,6,10,.96) 10%,rgba(4,6,10,.55) 62%,transparent);
+.scnB img{display:block;width:100%;height:auto;max-height:46vh;object-fit:cover;object-position:center 28%;opacity:.96}
+.scnB .lb{position:absolute;left:0;right:0;bottom:0;padding:11px 8px 4px;
+  background:linear-gradient(0deg,rgba(4,6,10,.95) 8%,rgba(4,6,10,.52) 64%,transparent);
   font-size:10.5px;font-weight:900;color:#ffe9b4;letter-spacing:.02em;text-shadow:0 1px 3px #000}
 .scnB .lb em{display:block;font-style:normal;font-size:8.5px;font-weight:800;color:#c9b487;margin-top:1px}
-.scnB.tall{height:132px}
-.scnB.sm{height:76px}
+.scnB.tall{height:auto}
+.scnB.sm{height:auto}
 .scnB .tg{position:absolute;right:6px;top:6px;font-size:8px;font-weight:900;letter-spacing:.06em;
   color:#241503;background:linear-gradient(180deg,#ffe9a8,#d3a748);padding:1px 5px;border-radius:2px}
 
@@ -2577,6 +2582,29 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .szProg{margin:5px 2px 2px;display:flex;align-items:center;gap:4px;font-size:9.5px;color:#c9b489;font-weight:800}
 .szProg b{font-family:var(--num);font-size:13px;color:#ffd166}
 .szProg i{margin-left:auto;font-style:normal;font-size:8.5px;color:#8d7c60;font-weight:700}
+/* v43 — 학사력 달력(3월 1주차 ~ 9월 4주차) */
+.szCal{display:flex;align-items:center;gap:5px;margin:2px 2px 4px}
+.szCal b{font:900 13px var(--sans);color:#ffe9b4;letter-spacing:.02em}
+.szCal span{font:900 9px var(--sans);color:#231503;background:linear-gradient(180deg,#ffe9a8,#d3a748);border-radius:2px;padding:2px 5px}
+.szCal i{margin-left:auto;font-style:normal;font:800 8.5px var(--sans);color:#8d7c60}
+.vhStat.cal b{font-size:12px;letter-spacing:-.03em}
+/* v43 — 운영 탭 주간 구단 운영 메뉴 3종 */
+.opsWk{margin:2px 0 6px;padding:8px;border-radius:3px;border:1px solid rgba(217,180,94,.34);
+  background:linear-gradient(170deg,#182430,#0a1017);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.owH{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+.owH b{font:900 11px var(--sans);color:#ffe9b4;letter-spacing:.02em}
+.owH i{margin-left:auto;font-style:normal;font:800 8.5px var(--sans);color:#8d7c60}
+.ow3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.owC{display:flex;flex-direction:column;gap:2px;padding:7px 5px 6px;border-radius:3px;cursor:pointer;text-align:left;
+  border:1px solid rgba(160,190,230,.28);background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 40%),#111a24;color:#e8f1fb}
+.owC b{font:900 9.5px var(--sans);color:#ffe9b4;white-space:nowrap;letter-spacing:-.03em}
+.owC span{font:700 7.5px var(--sans);color:#a9c0dd;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.owC em{font-style:normal;font:900 8px var(--sans);color:#ffd166;line-height:1.2}
+.owC i{font-style:normal;font:700 7px var(--sans);color:#8d9fb4}
+.owC:disabled{opacity:.45}
+.owC.done{border-color:rgba(126,199,154,.5)}
+.owC.done em{color:#8fd6a0}
+.owC:active{transform:translateY(1px)}
 .scAdmin .go{margin-top:0;flex:1 1 0}
 .scAdmin .go.adm{border-color:#ff9a3c}
 #adminBar{padding:0 5px 4px}
@@ -2778,6 +2806,9 @@ body.adminOn #venueTag{right:96px}
 .moodBadge.low{color:#ffd6c8;background:rgba(206,62,40,.30);border:1px solid rgba(255,122,96,.66)}
 .moodBadge.mid{color:#ffe7b0;background:rgba(184,136,38,.22);border:1px solid rgba(240,200,110,.52)}
 .moodBadge.hi{color:#c6f4d2;background:rgba(42,132,76,.24);border:1px solid rgba(110,220,150,.52)}
+.moodFx{font:900 8px var(--sans);padding:2px 4px;border-radius:2px;white-space:nowrap}
+.moodFx.hi{color:#d8ffe4;background:rgba(42,132,76,.40);border:1px solid rgba(120,230,160,.62)}
+.moodFx.low{color:#ffd6c8;background:rgba(206,62,40,.40);border:1px solid rgba(255,122,96,.7)}
 .moodBtns{display:flex;gap:5px;margin-left:auto}
 .moodBtns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   height:30px;min-width:78px;padding:0 7px;border-radius:3px;cursor:pointer;
@@ -3207,16 +3238,16 @@ body.adminOn #venueTag{right:96px}
 #webtoon .wtFoot button.ghost{background:linear-gradient(180deg,#1b2635,#0a1119);color:#c9d8ea;border-color:rgba(150,190,240,.38)}
 #webtoon .wtFoot button:active{transform:translateY(1px)}
 /* ── 인라인 웹툰 컷(훈련장 결과 · 운영실 · 매니저 보고) ── */
-.wtStrip{position:relative;margin:5px 0 6px;border-radius:3px;overflow:hidden;border:1px solid rgba(255,209,102,.45);background:#080b11}
-.wtStrip img{display:block;width:100%;height:104px;object-fit:cover;object-position:center 38%}
-.wtStrip .cap{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 5px;
+.wtStrip{position:relative;margin:5px 0 6px;min-height:80px;border-radius:3px;overflow:hidden;border:1px solid rgba(255,209,102,.45);background:#080b11}
+.wtStrip img{display:block;width:100%;height:auto;max-height:42vh;object-fit:cover;object-position:center 34%}
+.wtStrip .cap{position:absolute;left:0;right:0;bottom:0;padding:10px 7px 4px;
   background:linear-gradient(0deg,rgba(4,6,10,.96),rgba(4,6,10,.62) 55%,rgba(4,6,10,0))}
 .wtStrip .cap b{display:block;font:900 10px var(--sans);color:#ffe9b4;letter-spacing:.01em}
 .wtStrip .cap span{display:block;margin-top:1px;font:700 8.5px/1.4 var(--sans);color:#cfe0f5;word-break:keep-all}
 .wtStrip .x{position:absolute;right:4px;top:4px;width:20px;height:20px;display:grid;place-items:center;cursor:pointer;border-radius:2px;
   border:1px solid rgba(255,209,102,.55);background:rgba(8,8,12,.72);color:#ffd166}
 .wtStrip .x svg{width:11px;height:11px}
-.wtStrip.sm img{height:78px}
+.wtStrip.sm img{height:auto}
 
 </style>
 </head>
@@ -3224,7 +3255,7 @@ body.adminOn #venueTag{right:96px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v42</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v43</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -4303,6 +4334,46 @@ function seasonPhaseText() {
   const done = clamp((d.round | 0) - b.from, 0, b.n);
   return { a: b.name, b: done + ' / ' + b.n + '경기 · ' + gp + ' / ' + SEASON_MAX_GAMES + '경기' };
 }
+/* ══ v43 — 고교야구 학사력 달력 (3월 1주차 ~ 9월 4주차) ═════════════════
+   한 시즌 7단계를 실제 고교야구 일정처럼 월·주차로 보여 준다.
+   · 블록마다 시작/끝 주차를 정해 두고, 그 안에서 **경기 진행률**만큼 주차가 흐른다.
+   · 홈 진행 현황 타일과 시즌 탭이 같은 값을 쓴다(계산은 이 한 곳).
+   · 3월 1주차 = 전반기 개막, 9월 4주차 = 시즌 마무리(28주). */
+const CAL_MONTHS = [3, 4, 5, 6, 7, 8, 9];
+const CAL_WEEKS = 28;
+const CAL_BLOCKS = {
+  lg1: { a: 0,  b: 5,  tag: '춘계 개막' },    /* 3월 1주 ~ 4월 2주 — 전반기 주말리그 7경기 */
+  pr1: { a: 6,  b: 9,  tag: '춘계 연습' },    /* 4월 3주 ~ 5월 2주 — 춘계 연습 8경기 */
+  tr1: { a: 10, b: 12, tag: '황금사자배' },   /* 5월 3주 ~ 6월 1주 — 황금사자배 */
+  pr2: { a: 13, b: 17, tag: '하계 연습' },    /* 6월 2주 ~ 7월 2주 — 하계 연습 11경기 */
+  lg2: { a: 18, b: 21, tag: '후반기 리그' },  /* 7월 3주 ~ 8월 2주 — 후반기 주말리그 7경기 */
+  tr2: { a: 22, b: 24, tag: '청룡대기' },     /* 8월 3주 ~ 9월 1주 — 청룡대기 */
+  pr3: { a: 25, b: 27, tag: '추계 연습' }     /* 9월 2주 ~ 9월 4주 — 추계 연습 3경기 */
+};
+function calWeekText(i) {
+  const w = clamp(i | 0, 0, CAL_WEEKS - 1);
+  return CAL_MONTHS[Math.floor(w / 4)] + '월 ' + (w % 4 + 1) + '주차';
+}
+function seasonCalInfo(d) {
+  const x = d || SEASON.d;
+  if (!x) return { wk: 0, text: calWeekText(0), tag: CAL_BLOCKS.lg1.tag, blk: 'lg1', ord: 1, done: false };
+  const bi = seasonBlkIdx(x), b = SEASON_BLOCKS[bi] || SEASON_BLOCKS[0];
+  const r = CAL_BLOCKS[b.id] || CAL_BLOCKS.lg1;
+  if (x.phase === 'done') return { wk: CAL_WEEKS - 1, text: calWeekText(CAL_WEEKS - 1), tag: '시즌 마무리', blk: b.id, ord: 8, done: true };
+  let frac = 0;
+  if (b.kind === 'tour') {
+    const t = x.tour;
+    frac = t ? clamp(((t.r | 0) + (t.done ? 1 : 0)) / 7, 0, 1) : 0;
+  } else if (b.kind === 'practice') {
+    frac = clamp((x.bg | 0) / Math.max(1, b.n), 0, 1);
+  } else {
+    frac = clamp(((x.round | 0) - b.from) / Math.max(1, b.n), 0, 1);
+  }
+  const wk = clamp(Math.round(r.a + (r.b - r.a) * frac), r.a, r.b);
+  return { wk: wk, text: calWeekText(wk), tag: r.tag, blk: b.id, ord: b.ord, done: false };
+}
+function seasonCalendarLabel(d) { const i = seasonCalInfo(d); return i.text + ' · ' + i.tag; }
+
 /* 캘린더 블록 이동 — 리그/연습은 phase 'reg', 대회는 'tour' */
 function seasonEnterBlock(d, i) {
   if (!d) return null;
@@ -9626,6 +9697,18 @@ const PITCH_AN = {
   fork: [['포크볼, 낙차로 타밍을 뺏습니다.', '존 아래로 똑 떨어지는 공은 손을 덜 수 없죠.']]
 };
 
+/* v43 — 컨디션(사기·체력)이 실제 경기력에 반영된다.
+   · 95 이상(최상): 타격·구위 +1.5 — 몸이 가벼운 날은 한 발 빠르다
+   · 85~94: 보정 0 (정상)
+   · 41~84: (85 − 컨디션) × 0.10 만큼 감소 (70 → −1.5 · 50 → −3.5)
+   · 40 이하(지침): −6 — 방망이가 무겁고 공 끝이 흐려진다 */
+function condMod(p) {
+  const c = p && p.cond != null ? p.cond : 100;
+  if (c >= 95) return 1.5;
+  if (c >= 85) return 0;
+  if (c <= 40) return -6;
+  return Math.round(-(85 - c) * .10 * 10) / 10;
+}
 function pitchStuff(key) {
   const pit = st.pit[key];
   if (!pit) return { stuff: 70, ctrl: 70, vary: 70, kmh: 140, stam: 1 };
@@ -9732,7 +9815,11 @@ function planPlay(pt) {
   const fk = fieldingKey(), bk = battingKey();
   const b = curBatter();
   const P_ = pitchStuff(fk);
-  const contact = b.stats[0][1], power = b.stats[1][1], eye = b.stats[2][1];
+  /* v43 — 지친 투수는 구위·제구가 떨어진다 */
+  const cdP = condMod(st.pit[fk] && st.pit[fk].p);
+  P_.stuff = clamp(P_.stuff + cdP * .7, 10, 99);
+  P_.ctrl = clamp(P_.ctrl + cdP * .5, 10, 99);
+  const contact = b.stats[0][1] + condMod(b), power = b.stats[1][1] + condMod(b) * .6, eye = b.stats[2][1] + condMod(b) * .5;
   const ord = st.ord[bk] || '';
   const agg = ord === 'aggro';
   const effHand = batterHandEff();   /* v27 — p.bt 기준 타석 손 */
@@ -13314,6 +13401,15 @@ function rosterPlayers(filter, sort) {
     : (a, b) => b.ovr - a.ovr || riseScore(b) - riseScore(a);
   return arr.sort(cmp);
 }
+/* v43 — 선수 카드 컨디션 배지(85+ 최상 · 40− 지침) */
+function condTagOf(p) {
+  const c = Math.round(p && p.cond != null ? p.cond : 100);
+  return c >= 85 ? { c: c, k: 'hi', t: '최상' } : c <= 40 ? { c: c, k: 'lo', t: '지침' } : { c: c, k: '', t: '' };
+}
+function condChip(p) {
+  const t = condTagOf(p);
+  return t.t ? `<span class="condChip ${t.k}">${t.t} ${t.c}</span>` : '';
+}
 function lockerRow(p) {
   const tg = statusOf(p);
   const gt = growthTagOf(p);
@@ -13322,7 +13418,7 @@ function lockerRow(p) {
     <div class="w">
       <div class="l1"><b>${p.name}</b><span class="tag ${tg[1]}">${tg[0]}</span></div>
       <div class="l2">${gradeTxt(p)} · ${p.role ? p.role : p.pos} · ${p.bt} · #${p.num}${gt ? ' · ' + gt.n : ''}</div>
-      <div class="l3">${traitChips(p)}${awkBadge(p)}</div>
+      <div class="l3">${traitChips(p)}${awkBadge(p)}${condChip(p)}</div>
     </div>
     <div class="ov"><div class="r1">${gradeHtml(p.ovr)}<b>${p.ovr}</b></div><i class="ris">성장${'↑'.repeat(clamp(Math.round(riseScore(p) / 7), 1, 4))}</i></div>
     <div class="bt2"><button class="det" data-det="${p.pid}">상세</button></div></div>`;
@@ -13638,6 +13734,8 @@ function hubDash() {
   const crown = `<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.2l4.3 3.1L12 5.2l4.7 6.1L21 8.2l-1.7 9.1H4.7z" fill="#ffd166" stroke="#8a6423" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
   const gone = SEASON.d && SEASON.d.phase === 'done' ? SEASON.d : null;
   const gpNow = SEASON.d ? (SEASON.d.gp | 0) : 0;
+  /* v43 — 고교야구 학사력 달력(3월 1주차 ~ 9월 4주차)을 진행 현황 타일에 넣는다 */
+  const cal = seasonCalInfo(SEASON.d);
   const nmRow = m
     ? `<button class="vhNext" data-act="szgo"><span class="k">${m.type === 'tour' ? '대회 ' + m.label : m.type === 'pr' ? '연습 · ' + m.label : '다음 경기'} · ${gpNow}/${SEASON_MAX_GAMES}</span>
         <span class="tm">${teamBadge(m.opp, 'sm')}<span>${opp.name || m.opp}</span></span><b>VS</b>
@@ -13665,7 +13763,7 @@ function hubDash() {
           <div class="vhHeroT">${ball}진행 현황</div>
           <div class="vhStats">
             <div class="vhStat hasCrown">${crown}<b class="st2"><i>${myGroupName()}</i><em>${rank}위</em></b><span>권역 순위</span></div>
-            <div class="vhStat"><b>S${no}</b><span>시즌</span></div>
+            <div class="vhStat cal"><b class="st3">${cal.text}</b><span>${cal.tag}</span></div>
             <div class="vhStat"><b>${rec.w}승 ${rec.l}패</b><span>주말리그</span></div>
             <div class="vhStat"><b>${gpNow} / ${SEASON_MAX_GAMES}</b><span>시즌 경기</span></div>
           </div>
@@ -13777,6 +13875,8 @@ function hubSeason() {
   const rank = myRank();
   const rec = d.rec[MY], gp = (d.gp | 0);
   const ph = seasonPhaseText();
+  /* v43 — 지금이 몇 월 몇 주차인지(고교야구 학사력) */
+  const cal = seasonCalInfo(d);
   const m = nextMatchup();
   const me = TEAMS[MY] || {};
   const stp = m ? pickStarter(MY) : null, osp = m ? pickStarter(m.opp) : null;
@@ -13841,6 +13941,7 @@ function hubSeason() {
       <div class="rk">${rec.w}승 ${rec.l}패 (${pctStr(rec.w / Math.max(1, rec.w + rec.l))})<b>${rank}위</b></div>
     </div>
     <div class="szProg"><b>${gp}</b> / ${SEASON_MAX_GAMES}경기<i>${ph.b}</i></div>
+    <div class="szCal"><b>📅 ${cal.text}</b><span>${cal.tag}</span><i>학사력 ${cal.wk + 1} / ${CAL_WEEKS}주</i></div>
     ${seasonCalStrip(d)}
     ${tourBannerHtml(d.tour ? d.tour.idx : (SEASON_BLOCKS.filter(b => b.kind === 'tour' && SEASON_BLOCKS.indexOf(b) >= seasonBlkIdx(d))[0] || { tidx: 0 }).tidx,
       d.tour ? (TOUR_LABEL[d.tour.r] + (d.tour.done ? ' 종료' : ' 진행')) : ((SEASON_BLOCKS.filter(b => b.kind === 'tour' && SEASON_BLOCKS.indexOf(b) >= seasonBlkIdx(d))[0] || { short: '출정 준비' }).short + ' 예정'))}
@@ -13926,6 +14027,83 @@ function starsHtml(lv, big) {
   for (let i = 0; i < 5; i++) h += one(i < lv);
   return `<span class="stars${big ? ' big' : ''}">${h}</span>`;
 }
+/* ══ v43 — 주간 구단 운영 메뉴 3종 (운영 탭 · 시설 레벨 연동 · 주 1회) ═══════
+   평소에 할 일이 없던 운영 탭에 "이번 주에 한 번씩" 누를 메뉴를 둔다.
+   · 🍱 특식·보양식    — 합숙소·식당(farm) ★: 비용 − / 회복 +
+   · 🏥 의무실 집중 케어 — 의무·재활실(med) ★: 가장 지친 3~5명 대폭 회복
+   · 📣 동문회 후원 요청 — 동문회·후원회(stad) ★ + 명성: 운영비 지원(2주 1회)
+   주차 판정은 학사력 달력(seasonCalInfo().wk) 하나만 쓴다. 세이브는 CLUB.ops(c.v 38 유지). */
+function opsWeekIdx() { return seasonCalInfo(SEASON.d).wk; }
+function opsEnsure() {
+  if (!CLUB) return { wk: -1, meal: 0, care: 0, fundWk: -9 };
+  if (!CLUB.ops || typeof CLUB.ops !== 'object') CLUB.ops = { wk: -1, meal: 0, care: 0, fundWk: -9 };
+  const o = CLUB.ops, wk = opsWeekIdx();
+  if (o.wk !== wk) { o.wk = wk; o.meal = 0; o.care = 0; }
+  return o;
+}
+function opsInfo() {
+  if (!hasClub()) return null;
+  const o = opsEnsure();
+  const farm = facLv('farm'), med = facLv('med'), stad = facLv('stad'), fame = CLUB.fame || 0;
+  const wk = opsWeekIdx();
+  const mealCost = Math.max(20, 50 - farm * 6);          /* ★1 44 → ★5 20만원 */
+  const mealGain = 15 + farm * 2;                        /* ★1 +17 → ★5 +25 */
+  const careCost = Math.max(30, 55 - med * 5);           /* ★1 50 → ★5 30만원 */
+  const careN = clamp(2 + med, 3, 5);                    /* ★1 3명 → ★3 5명 */
+  const careGain = 35 + med * 3;                         /* ★1 +38 → ★5 +50 */
+  const fundGain = Math.round(clamp(40 + stad * 12 + fame * 1.2, 40, 120));
+  const fundWait = Math.max(0, 2 - (wk - (o.fundWk == null ? -9 : o.fundWk)));
+  return { wk: wk, farm: farm, med: med, stad: stad, fame: fame,
+    mealCost: mealCost, mealGain: mealGain, careCost: careCost, careN: careN, careGain: careGain,
+    fundGain: fundGain, fundWait: fundWait,
+    mealDone: !!o.meal, careDone: !!o.care, fundDone: fundWait > 0,
+    mealOk: !o.meal && (CLUB.funds || 0) >= mealCost, careOk: !o.care && (CLUB.funds || 0) >= careCost, fundOk: fundWait <= 0 };
+}
+function opsTiredList(n) {
+  return CLUB.bat.concat(CLUB.pit).slice()
+    .sort((a, b) => (a.cond == null ? 100 : a.cond) - (b.cond == null ? 100 : b.cond))
+    .slice(0, Math.max(1, n | 0));
+}
+function opsMeal() {
+  if (!hasClub()) return null;
+  const o = opsEnsure(), w = opsInfo();
+  if (o.meal) { toast('이번 주 특식은 이미 나갔습니다 — 다음 주에 또 준비할게요'); return { ok: false, why: 'done' }; }
+  if ((CLUB.funds || 0) < w.mealCost) { toast(`운영비가 부족합니다 — ${money(w.mealCost)} 필요`); return { ok: false, why: 'funds' }; }
+  const before = condAvg();
+  CLUB.funds = R2(CLUB.funds - w.mealCost);
+  o.meal = 1;
+  condAll(w.mealGain);
+  CLUB.ready = clamp((CLUB.ready || 0) + 1, 0, 3);
+  saveClub(); applyClub(); renderHub();
+  const after = condAvg();
+  toast(`특식·보양식 보급 · 컨디션 +${w.mealGain} (평균 ${before} → ${after}) · 준비도 +1 · -${money(w.mealCost)}`);
+  return { ok: true, gain: w.mealGain, cost: w.mealCost, before: before, after: after, ready: CLUB.ready };
+}
+function opsCare() {
+  if (!hasClub()) return null;
+  const o = opsEnsure(), w = opsInfo();
+  if (o.care) { toast('이번 주 집중 케어는 이미 끝났습니다 — 다음 주에 다시 돌볼게요'); return { ok: false, why: 'done' }; }
+  if ((CLUB.funds || 0) < w.careCost) { toast(`운영비가 부족합니다 — ${money(w.careCost)} 필요`); return { ok: false, why: 'funds' }; }
+  const before = condAvg();
+  const list = opsTiredList(w.careN);
+  CLUB.funds = R2(CLUB.funds - w.careCost);
+  o.care = 1;
+  list.forEach(p => { p.cond = clamp((p.cond == null ? 100 : p.cond) + w.careGain, 15, 100); });
+  saveClub(); applyClub(); renderHub();
+  const after = condAvg();
+  toast(`의무실 집중 케어 · ${list.map(p => p.name).join(' · ')} 컨디션 +${w.careGain} (평균 ${before} → ${after}) · -${money(w.careCost)}`);
+  return { ok: true, n: list.length, names: list.map(p => p.name), gain: w.careGain, cost: w.careCost, before: before, after: after };
+}
+function opsFund() {
+  if (!hasClub()) return null;
+  const o = opsEnsure(), w = opsInfo();
+  if (w.fundDone) { toast(w.fundWait ? `동문회 후원은 ${w.fundWait}주 뒤에 다시 요청할 수 있습니다` : '이번 주 후원은 이미 받았습니다'); return { ok: false, why: 'wait', wait: w.fundWait }; }
+  o.fundWk = w.wk;
+  CLUB.funds = R2((CLUB.funds || 0) + w.fundGain);
+  saveClub(); applyClub(); renderHub();
+  toast(`동문회 후원 요청 · 운영비 +${w.fundGain}만원 (후원회 ★${w.stad} · 명성 ${w.fame})`);
+  return { ok: true, gain: w.fundGain, funds: CLUB.funds, wk: w.wk };
+}
 function hubOps() {
   const cards = FACS.map(f => {    const lv = facLv(f.k), max = lv >= 5, cost = max ? 0 : UP_COST[lv];
     const can = !max && CLUB.funds >= cost;
@@ -13939,6 +14117,20 @@ function hubOps() {
   }).join('');
   return `<div class="moneyCard"><i>야구부 운영비</i><b>${money(CLUB.funds)}</b>
       <span>경기 승리·동문 후원금으로 늘어납니다 · 승리 시 약 ${money((2.4 + .85 * facLv('stad') + 1.2) * 30)} · 명성 <b style="font:inherit;color:#ffd166">${CLUB.fame || 0}</b></span></div>
+    ${(() => {
+      const w = opsInfo(), cal = seasonCalInfo(SEASON.d);
+      const btn = (act, ic, nm, sub, cost, done, ok, lvTxt) =>
+        `<button class="owC${done ? ' done' : ''}" data-act="${act}" ${ok ? '' : 'disabled'}>
+          <b>${ic} ${nm}</b><span>${sub}</span><em>${done ? '이번 주 완료' : cost}</em><i>${lvTxt}</i></button>`;
+      return `<div class="opsWk">
+        <div class="owH"><b>이번 주 구단 운영</b><i>${cal.text} · 주 1회</i></div>
+        <div class="ow3">
+          ${btn('opsmeal', '🍱', '특식·보양식', `컨디션 +${w.mealGain} · 준비도 +1`, `${money(w.mealCost)}`, w.mealDone, w.mealOk, `합숙소 ★${w.farm}`)}
+          ${btn('opscare', '🏥', '의무실 케어', `지친 ${w.careN}명 +${w.careGain}`, `${money(w.careCost)}`, w.careDone, w.careOk, `의무실 ★${w.med}`)}
+          ${btn('opsfund', '📣', '동문회 후원', `운영비 +${w.fundGain}만원`, '무료', w.fundDone, w.fundOk, w.fundDone && w.fundWait ? `${w.fundWait}주 뒤 가능` : `후원회 ★${w.stad}`)}
+        </div>
+      </div>`;
+    })()}
     ${wcutHtml()}
     <div class="facGrid">${cards}</div>
     <div class="opsGo"><div class="t">입부 · 코치 초빙</div>
@@ -13987,13 +14179,14 @@ function officeStudentRow(p) {
   const gk = p.group || defaultGroup(p);
   const G = TRAIN_GROUPS[gk] || TRAIN_GROUPS.bat;
   const cond = Math.round(p.cond == null ? 100 : p.cond);
-  const cc = cond < 45 ? ' low' : cond < 70 ? ' mid' : '';
+  const cc = cond <= 40 ? ' low' : cond < 70 ? ' mid' : cond >= 85 ? ' hi' : '';
+  const ct = cond >= 85 ? '<em>최상</em>' : cond <= 40 ? '<em>지침</em>' : '';
   return `<button class="ofRow" data-det="${p.pid}">
     <img src="${faceUrl(faceOf(p))}" alt="">
     <span class="w"><b>${p.name}</b><i>${gradeTxt(p)} · ${p.role ? p.role : p.pos} · ${p.bt}${p.interest ? ` · ${p.interest} 관심` : ''}</i></span>
     <span class="ofBadge" style="--gc:${G.color}">${G.name}</span>
     <span class="ofOv">${gradeHtml(p.ovr, 'sm')}<b>${p.ovr}</b></span>
-    <span class="ofCond${cc}"><i>컨디션</i>${cond}</span>
+    <span class="ofCond${cc}"><i>컨디션</i>${cond}${ct}</span>
   </button>`;
 }
 function hubOffice() {
@@ -14531,6 +14724,9 @@ $('hub').addEventListener('click', e => {
   else if (a === 'newclub') newClubTap();
   else if (a === 'resume') resumeGame();
   else if (a === 'coach') openCoachCenter();
+  else if (a === 'opsmeal') opsMeal();
+  else if (a === 'opscare') opsCare();
+  else if (a === 'opsfund') opsFund();
   else if (a === 'admit') openAdmit();
   else if (a === 'market') openAdmit();
   else if (a === 'draft') openDraft();
@@ -16036,19 +16232,19 @@ function coachBaseTxt(tier) { return COACH_BASE_TXT[tier] || '0%'; }
    선임한 코치의 특기(훈련 성장·각성·컨디션·준비도)가 runTraining에 실제로 들어간다. */
 const COACH_POOL = {
   mgr: [
-    { id: 'm1', name: '박도현', tag: '냉철한 명장', tier: 'S', st: 0, cost: 620, fame: 12, train: .06, awk: .10, ready: 1, ef: '훈련 성장 +6% · 멘탈·준비도 + · 각성 +10%' },
-    { id: 'm2', name: '천상열', tag: '열혈 카리스마', tier: 'A', st: 1, cost: 360, fame: 0, train: .045, awk: .20, ef: '훈련 성장 +4.5% · 멘탈·준비도 + · 각성 +20%' },
-    { id: 'm3', name: '문재식', tag: '자상한 스승', tier: 'B', st: 2, cost: 160, fame: 0, train: .03, heal: 6, ef: '훈련 성장 +3% · 멘탈·준비도 + · 컨디션 +6' }
+    { id: 'm1', name: '박도현', tag: '냉철한 명장', tier: 'S', st: 0, cost: 1700, fame: 26, train: .06, awk: .10, ready: 1, ef: '훈련 성장 +6% · 멘탈·준비도 + · 각성 +10%' },
+    { id: 'm2', name: '천상열', tag: '열혈 카리스마', tier: 'A', st: 1, cost: 820, fame: 17, train: .045, awk: .20, ef: '훈련 성장 +4.5% · 멘탈·준비도 + · 각성 +20%' },
+    { id: 'm3', name: '문재식', tag: '자상한 스승', tier: 'B', st: 2, cost: 240, fame: 4, train: .03, heal: 6, ef: '훈련 성장 +3% · 멘탈·준비도 + · 컨디션 +6' }
   ],
   pit: [
-    { id: 'p1', name: '서강윤', tag: '프로 출신 인스트럭터', tier: 'S', st: 2, cost: 540, fame: 10, train: .06, awk: .15, ef: '훈련 성장 +6% · 구위·제구·변화 + · 각성 +15%' },
-    { id: 'p2', name: '고태웅', tag: '강속구 신봉', tier: 'A', st: 0, cost: 320, fame: 0, train: .045, ef: '훈련 성장 +4.5% · 구위·제구·변화 +' },
-    { id: 'p3', name: '윤재하', tag: '제구 장인', tier: 'B', st: 1, cost: 150, fame: 0, train: .03, heal: 3, ef: '훈련 성장 +3% · 구위·제구·변화 + · 컨디션 +3' }
+    { id: 'p1', name: '서강윤', tag: '프로 출신 인스트럭터', tier: 'S', st: 2, cost: 1600, fame: 27, train: .06, awk: .15, ef: '훈련 성장 +6% · 구위·제구·변화 + · 각성 +15%' },
+    { id: 'p2', name: '고태웅', tag: '강속구 신봉', tier: 'A', st: 0, cost: 760, fame: 16, train: .045, ef: '훈련 성장 +4.5% · 구위·제구·변화 +' },
+    { id: 'p3', name: '윤재하', tag: '제구 장인', tier: 'B', st: 1, cost: 210, fame: 6, train: .03, heal: 3, ef: '훈련 성장 +3% · 구위·제구·변화 + · 컨디션 +3' }
   ],
   bat: [
-    { id: 'b1', name: '장민혁', tag: '열혈 타격코치', tier: 'S', st: 0, cost: 520, fame: 8, train: .06, awk: .12, ef: '훈련 성장 +6% · 컨택·파워·선구 + · 각성 +12%' },
-    { id: 'b2', name: '배준서', tag: '교타의 달인', tier: 'A', st: 1, cost: 300, fame: 0, train: .045, ready: 1, ef: '훈련 성장 +4.5% · 컨택·파워·선구 + · 준비도 +1' },
-    { id: 'b3', name: '한도경', tag: '선구안 스승', tier: 'B', st: 2, cost: 140, fame: 0, train: .03, heal: 2, ef: '훈련 성장 +3% · 컨택·파워·선구 + · 컨디션 +2' }
+    { id: 'b1', name: '장민혁', tag: '열혈 타격코치', tier: 'S', st: 0, cost: 1500, fame: 25, train: .06, awk: .12, ef: '훈련 성장 +6% · 컨택·파워·선구 + · 각성 +12%' },
+    { id: 'b2', name: '배준서', tag: '교타의 달인', tier: 'A', st: 1, cost: 700, fame: 16, train: .045, ready: 1, ef: '훈련 성장 +4.5% · 컨택·파워·선구 + · 준비도 +1' },
+    { id: 'b3', name: '한도경', tag: '선구안 스승', tier: 'B', st: 2, cost: 200, fame: 5, train: .03, heal: 2, ef: '훈련 성장 +3% · 컨택·파워·선구 + · 컨디션 +2' }
   ]
 };
 function coachHired(key) {
@@ -16449,11 +16645,14 @@ function moodInfo() {
   const low = all.filter(p => (p.cond == null ? 100 : p.cond) < 45).length;
   const left = CLUB.train && typeof CLUB.train.left === 'number' ? CLUB.train.left : 0;
   const feastDone = !!(CLUB.mood && CLUB.mood.feastRound === moodRound());
-  const badge = avg < 45 ? { k: 'low', t: low ? `지침 ${low}명` : '지침!' }
+  const badge = avg <= 40 ? { k: 'low', t: low ? `지침 ${low}명` : '지침!' }
     : avg < 70 ? { k: 'mid', t: low ? `지침 ${low}명` : '보통' }
+    : avg < 85 ? { k: 'mid', t: '좋음' }
     : { k: 'hi', t: '최상' };
+  /* v43 — 컨디션이 경기력에 어떻게 들어가는지 한 줄로 보여 준다(85+ 최상 / 40− 지침) */
+  const fx = avg >= 85 ? { k: 'hi', t: '경기력 +' } : avg <= 40 ? { k: 'low', t: '경기력 −' } : { k: '', t: '' };
   return { n: all.length, avg: avg, low: low, left: left, feastDone: feastDone,
-    funds: CLUB.funds || 0, canRest: left > 0, canFeast: !feastDone && (CLUB.funds || 0) >= MOOD.feastCost, badge: badge };
+    funds: CLUB.funds || 0, canRest: left > 0, canFeast: !feastDone && (CLUB.funds || 0) >= MOOD.feastCost, badge: badge, fx: fx };
 }
 function moodBarHtml() {
   if (!hasClub()) return '';
@@ -16464,6 +16663,7 @@ function moodBarHtml() {
       <span class="moodLb">팀 사기 · 컨디션</span>
       <b class="moodVal" style="color:${col}">${m.avg}</b>
       <span class="moodBadge ${m.badge.k}">${m.badge.t}</span>
+      ${m.fx && m.fx.t ? `<span class="moodFx ${m.fx.k}">${m.fx.t}</span>` : ''}
       <span class="moodBtns">
         <button class="rest${m.canRest ? '' : ' off'}" data-act="teamrest"><b>🛌 팀 휴식</b><i>+${MOOD.rest} · 무료</i></button>
         <button class="feast${m.canFeast ? '' : ' off'}" data-act="teamfeast"><b>🍖 팀 회식</b><i>+${MOOD.feast} · ${MOOD.feastCost}만원</i></button>
@@ -16956,6 +17156,15 @@ function condAll(d) {
   if (!hasClub()) return;
   CLUB.bat.concat(CLUB.pit).forEach(p => { p.cond = clamp(R2((p.cond == null ? 100 : p.cond) + d), 10, 100); });
 }
+/* v43 — 회복은 '지친 선수'에게만 들어간다. 컨디션 90 이상(멀쩡한 선수)은 회복분이 쌓이지 않아,
+   훈련 피로(5+rand×4)를 매니저 회복(+3)이 통째로 덮어 '훈련해도 컨디션이 그대로'가 되지 않는다. */
+function condAllIf(max, d) {
+  if (!hasClub()) return;
+  CLUB.bat.concat(CLUB.pit).forEach(p => {
+    const c = p.cond == null ? 100 : p.cond;
+    if (c < (max == null ? 90 : max)) p.cond = clamp(R2(c + d), 10, 100);
+  });
+}
 function grpBump(gk, labels, n) {
   let k = 0;
   if (!hasClub()) return 0;
@@ -17004,7 +17213,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 42;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v42) */
+const ASSET_V = 43;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v43) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -17954,7 +18163,7 @@ function runTraining() {
     }
     /* v33 — 합숙소·식당(시설) · 코치 등급(지도)이 훈련 피로를 함께 줄인다 */
     const farmSave = .03 * facLv('farm'), coachSave = .05 * w;
-    p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (7 + Math.random() * 6) * (1 - mmod.condSave) * (1 - farmSave) * (1 - coachSave)), 15, 100);
+    p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (5 + Math.random() * 4) * (1 - mmod.condSave) * (1 - farmSave) * (1 - coachSave)), 15, 100);
   });
   /* 개성 각성 — 고른 선수 한 명에게 각성 포인트를 몰아 준다 */
   if (awkPid != null) {
@@ -17964,11 +18173,11 @@ function runTraining() {
       if (st2) RES.awaken.push({ pid: ap.pid, name: ap.name, stage: st2, art: ap.art, pit: !!ap.role, group: ap.group || defaultGroup(ap) });
     }
   }
-  if (mmod.heal) condAll(mmod.heal);
+  if (mmod.heal) condAllIf(90, mmod.heal);
   /* v28 — 코치 특기: 훈련 후 컨디션 회복 · 준비도 추가 */
   const perkMgr = coachPerk('def'), perkPit = coachPerk('pit'), perkBat = coachPerk('bat');
   const perkHeal = Math.max(perkMgr.heal || 0, perkPit.heal || 0, perkBat.heal || 0);
-  if (perkHeal) condAll(perkHeal);
+  if (perkHeal) condAllIf(90, perkHeal);
   CLUB.train.left--;
   CLUB.train.sess = (CLUB.train.sess || 0) + 1;
   /* v42 — 주간 미션: 훈련 완료 (훈련 결과 토스트보다 먼저 기록해 알림이 겹치지 않게) */
@@ -20167,6 +20376,29 @@ Object.assign(__G, {
         ready: !!(bar && bar.classList.contains('ready')),
         text: bar ? bar.innerText.replace(/\s+/g, ' ').trim() : '' };
     }
+  },
+
+  /* ══ v43 — 학사력 달력 · 주간 구단 운영 · 컨디션 체감 · 코치 초빙 난이도 ══ */
+  v43: {
+    get calendar() { return seasonCalInfo(SEASON.d); },
+    calFor(o) { return seasonCalInfo(Object.assign({ bx: 0, round: 0, bg: 0, phase: 'reg' }, o || {})); },
+    calendarLabel() { return seasonCalendarLabel(SEASON.d); },
+    calText(wk) { return calWeekText(wk); },
+    get opsInfo() { return opsInfo(); },
+    opsMeal() { return opsMeal(); },
+    opsCare() { return opsCare(); },
+    opsFund() { return opsFund(); },
+    opsReset() { if (CLUB) { CLUB.ops = { wk: -1, meal: 0, care: 0, fundWk: -9 }; saveClub(); } return opsInfo(); },
+    get coachPool() { return JSON.parse(JSON.stringify(COACH_POOL)); },
+    hire(role, id) { return hireCoach(role, id); },
+    addFame(v) { if (CLUB) { CLUB.fame = R2((CLUB.fame || 0) + (v || 0)); saveClub(); } return CLUB ? CLUB.fame : 0; },
+    condMod(p) { return condMod(typeof p === 'string' ? findP1(p) : p); },
+    condOf(pid) { const p = findP1(pid); return p ? Math.round(p.cond == null ? 100 : p.cond) : null; },
+    setCond(pid, v) { const p = findP1(pid); if (!p) return null; p.cond = clamp(v, 0, 100); saveClub(); return Math.round(p.cond); },
+    setAllCond(v) { if (!CLUB) return null; CLUB.bat.concat(CLUB.pit).forEach(p => { p.cond = clamp(v, 15, 100); }); saveClub(); return { avg: condAvg() }; },
+    sampleCond(a, b) { if (!CLUB) return null; CLUB.bat[0].cond = clamp(a, 0, 100); CLUB.bat[1].cond = clamp(b, 0, 100); saveClub(); return { a: CLUB.bat[0].cond, b: CLUB.bat[1].cond, pidA: CLUB.bat[0].pid, pidB: CLUB.bat[1].pid }; },
+    get fatigue() { return { base: 5, rand: 4 }; },
+    get mood() { const m = moodInfo(); return { avg: m.avg, badge: m.badge, fx: m.fx, low: m.low }; }
   },
 
   /* ══ v33 — 투수 크기 정합 · 타자-포수 분리 · 슬라이딩 포즈 정리 · 구종별 궤적/잔상 ══ */
