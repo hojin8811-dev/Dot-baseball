@@ -4927,6 +4927,8 @@ async def v45_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     stg = await page.evaluate("() => __G.v45.stage")
     C.ck(f"{suf}v45 · 야구장 캔버스 세로 찌그러짐 0(표시 크기 = 논리 크기)",
          abs(stg["sy"] - 1) <= 0.01 and abs(stg["sx"] - 1) <= 0.01, json.dumps(stg, ensure_ascii=False))
+    # 배너 자동 소멸 검사는 경기를 잠깐 멈춘 채로 본다(진행 중에는 hlToLive가 배너를 다시 띄울 수 있다)
+    await page.evaluate("() => { __G.pause(true); __G.v45.hideBanner(); }")
     bb = await page.evaluate("() => __G.v45.showBanner()")
     await page.wait_for_timeout(420)
     await page.screenshot(path=os.path.join(OUT, "v45_phone_game_banner.png" if phone else "v45_game_banner.png"))
@@ -4936,6 +4938,8 @@ async def v45_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.wait_for_timeout(2300)
     bn = await page.evaluate("() => __G.v45.bannerBox")
     C.ck(f"{suf}v45 · 배너는 2.2초 뒤 스스로 사라진다(경기 진행을 가리지 않음)", not bn["open"], json.dumps(bn, ensure_ascii=False))
+    await page.evaluate("() => { __G.pause(false); }")
+    await page.wait_for_timeout(120)
     zb = await page.evaluate("() => __G.v45.zoneBox")
     C.ck(f"{suf}v45 · 구종 미니존이 작아지고(74×70 이하 · 야구장의 9% 이하) 배경이 반투명하다",
          zb["w"] <= 78 and zb["h"] <= 72 and zb["areaPct"] <= 9.5 and "rgba(12, 20, 30" in zb["bg"],
@@ -4973,8 +4977,8 @@ async def v45_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
                 line_ok = False
     except Exception:
         line_ok = False
-    C.ck(f"{suf}v45 · 9이닝 완주 — 경기 종료 · 이닝 합 = 점수(회귀 0)",
-         rund["over"] and rund["inn"] >= 9 and line_ok and bool(rund["ov"]),
+    C.ck(f"{suf}v45 · 9이닝 완주(7회 콜드게임 허용) — 경기 종료 · 이닝 합 = 점수(회귀 0)",
+         rund["over"] and rund["inn"] >= 7 and line_ok and bool(rund["ov"]),
          json.dumps({k: rund[k] for k in ("over", "inn", "score")}, ensure_ascii=False)[:300])
     await page.wait_for_timeout(500)
     await page.evaluate("() => { const b = document.getElementById('btnTeams2'); if (b) b.click(); else __G.showHub('dash'); }")
