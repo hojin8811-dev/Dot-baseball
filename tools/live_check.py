@@ -980,6 +980,11 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("v20 · 파란 유니폼 → 팀 컬러(내 팀 파란 픽셀 0 · 144×144)",
          tint["mine"] and tint["mine"]["blue"] == 0 and tint["mine"]["w"] == 144 and tint["away"] and tint["away"]["uniform"] != tint["mine"]["uniform"],
          json.dumps(tint, ensure_ascii=False))
+    # v42 — 스프라이트가 다 받아지기 전에 찍으면 실그리기 수가 모자라게 나온다(느린 회선에서 간헐 FAIL) — 로드 완료를 기다린다
+    try:
+        await page.wait_for_function("() => { const c = __G.v18.chibi; return c.all === c.allNeed && c.all >= 27; }", timeout=20000)
+    except Exception:
+        pass
     poses = await page.evaluate("""() => {
       const A = __G.anim, S = __G.state, out = {};
       const keep = { pit: A.pit, sw: A.swing, bases: S.bases.slice(), stage: S.stage };
