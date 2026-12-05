@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v46 고교야구</title>
+<title>꼬마베이스볼 · v47 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -1247,6 +1247,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #toast{border-radius:2px;background:linear-gradient(180deg,rgba(20,28,38,.96),rgba(6,10,16,.97));
   border:1px solid #05080d;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(217,180,94,.4),0 8px 22px rgba(0,0,0,.8);
   color:#ffe9b4;font-weight:800}
+/* v47 — 경기 화면 토스트는 **상단 배너 아래 · 한 줄**로. 42%에 두 줄로 뜨면 2루 주자·투수 한가운데를 덮었다.
+   위치(top)는 toast()가 야구장 사각형 기준으로 계산해 넣는다(뷰포트 높이와 무관). */
+#toast.mt{white-space:nowrap;padding:3px 11px 4px;font-size:11.5px;line-height:1.3;
+  max-width:calc(100% - 26px);overflow:hidden;text-overflow:ellipsis;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(217,180,94,.34),0 5px 14px rgba(0,0,0,.62)}
 
 /* ── 7. 모달 · 순위표 ─────────────────────────────────────────────── */
 #modal{background:rgba(3,5,9,.84);backdrop-filter:blur(3px)}
@@ -3328,13 +3333,34 @@ body.adminOn #venueTag{right:96px}
 .derbyWin .dwIc .actIc{width:17px;height:17px;margin:0;stroke-width:2.1;color:#ffca6a}
 .hlBanner .actIc,.mb .actIc{pointer-events:none}
 
+/* ══ v47 — 경기 화면 마지막 웹 배지 티 다듬기 ══════════════════════════════
+   · 구장 배지(학교 운동장) · 중계캠: 둥근 반투명 칩 → 모서리 1px 금테 + 3px 도트 판
+   · LIVE 배지도 같은 판 재질로 맞춘다(빨간 점은 정사각 LED) */
+#live,#camTag,#venueTag{border-radius:0;background-image:
+  radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.15px),
+  linear-gradient(180deg,rgba(12,19,28,.92),rgba(3,7,11,.95));
+  background-size:3px 3px,auto;background-position:0 0,0 0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.55)}
+#live{padding:2px 8px 2px 6px;border:1px solid rgba(217,180,94,.30);color:#ffd9d2;letter-spacing:.22em}
+#live i{border-radius:0;width:6px;height:6px}
+#camTag{padding:2px 6px 2px 7px;border:1px solid rgba(217,180,94,.26);color:#a9c8ea;
+  font-size:7.5px;letter-spacing:.14em;text-shadow:0 0 5px rgba(110,170,255,.45)}
+#venueTag{padding:2px 6px 2px 6px;border:1px solid rgba(217,180,94,.30);color:#ffe9b4;
+  font-size:8px;letter-spacing:.10em;text-shadow:0 0 5px rgba(255,210,120,.35)}
+#venueTag i{border-radius:0;width:5px;height:5px}
+/* 이닝 스코어 — 숫자 뒤에 가는 도트 격자(도트 전광판 느낌) */
+#line{background-image:radial-gradient(rgba(217,180,94,.055) 1px,transparent 1.15px);
+  background-size:3px 3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(217,180,94,.10),inset 0 -6px 12px rgba(0,0,0,.7)}
+.lsRow.hd span{color:#74879c}
+.lsRow.tm .v.cur{box-shadow:inset 0 1px 0 #fff6d8,0 0 7px rgba(255,190,80,.55)}
+
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v46</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v47</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -4264,6 +4290,25 @@ function seasonNew(myKey) {
   applyBoon();
   seasonSave();
   return SEASON.d;
+}
+/* v47 — 새 시즌 시작은 한 곳에서. 결과 모달(대회 결과 · 졸업식)에서 누르든 시즌 탭에서 누르든
+   같은 초기화가 되어야 한다. v46까지 모달 쪽은 훈련 횟수·준비도·이벤트/선배 기록을 초기화하지 않아
+   시즌2가 **훈련 0회 · 동급생 이벤트 40경기 잠금**으로 시작됐다. */
+function startNewSeason() {
+  closeModal();
+  seasonClear(); seasonNew(MY);
+  if (CLUB) {
+    CLUB.train.left = 2; CLUB.train.round = -1; CLUB.ready = 0;
+    if (CLUB.ev) { CLUB.ev.shown = 0; CLUB.ev.pending = null; }
+    if (CLUB.sen) CLUB.sen.last = -1;
+    if (CLUB.ops) CLUB.ops = { wk: -1, meal: 0, care: 0, fundWk: -9 };
+    saveClub();
+  }
+  Object.keys(TEAMS).forEach(k => { const t = TEAMS[k]; if (t) { t.rec = { w: 0, l: 0 }; t.form = []; } });
+  seasonApplyRec();
+  showHub('season');
+  toast('새 시즌 · 권역 주말리그 1라운드');
+  return true;
 }
 /* v30 — v29 이하 세이브 이관: 14라운드 일정으로 다시 깔고, 지금 진행 위치를 캘린더 블록으로 옮긴다. */
 function seasonMigrate30(d) {
@@ -7845,7 +7890,24 @@ function sayA(txt) { if (txt) swapText($('capA'), txt); }
 function say(c, a, hold = 2.2) { sayC(c, hold); sayA(a || anPick('generic')); }
 function setCaption(txt, hold = 2.2) { sayC(txt, hold); }
 function toast(t) {
-  const el = $('toast'); el.textContent = t; el.classList.add('show');
+  const el = $('toast'); el.textContent = t;
+  /* v47 — 경기 화면에서는 상단 배너(야구장 23.5%) 바로 아래 컴팩트 1줄로 띄운다 */
+  const fw = $('fieldWrap');
+  const inMatch = !!(fw && $('hub').classList.contains('hidden') && $('create').classList.contains('hidden') &&
+    $('select').classList.contains('hidden') && fw.getBoundingClientRect().height > 60);
+  const fr = inMatch ? fw.getBoundingClientRect() : null, ar = inMatch ? $('app').getBoundingClientRect() : null;
+  el.classList.toggle('mt', inMatch);
+  if (inMatch) {
+    el.style.top = Math.round(fr.top - ar.top + fr.height * 0.285) + 'px';
+    /* 진입 배너와 토스트가 동시에 뜨면 배너 글자가 밑으로 비쳐 보인다 — 토스트가 뜨면 배너는 접는다 */
+    const hb = $('hlBanner');
+    if (hb && !hb.classList.contains('hidden')) {
+      try { clearTimeout(HL.bannerT); } catch (e) {}
+      hb.classList.remove('on'); hb.classList.add('hidden');
+    }
+  }
+  else el.style.top = '';
+  el.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1200);
 }
 /* ══ v44 — 연타 가드 ══
@@ -13909,7 +13971,9 @@ const ACT_ICONS = {
   /* 빨리감기(스킵) */
   skip: '<path d="M4.4 5.2l7.2 6.8-7.2 6.8z"/><path d="M13.2 5.2l7.2 6.8-7.2 6.8z"/>',
   /* 자물쇠(잠금) */
-  lock: '<rect x="5" y="10.4" width="14" height="10" rx="1.8"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/><circle cx="12" cy="15.4" r="1.2" fill="currentColor" stroke="none"/>'
+  lock: '<rect x="5" y="10.4" width="14" height="10" rx="1.8"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/><circle cx="12" cy="15.4" r="1.2" fill="currentColor" stroke="none"/>',
+  /* v47 — 야구공(홈 진행 현황 제목) — v46까지 남아 있던 컬러 공 그림을 같은 선 굵기로 */
+  bball: '<circle cx="12" cy="12" r="8.4"/><path d="M6.3 6.5c2 1.8 3 3.6 3 5.5s-1 3.7-3 5.5M17.7 6.5c-2 1.8-3 3.6-3 5.5s1 3.7 3 5.5"/>'
 };
 function actIc(name, cls) {
   const p = ACT_ICONS[name];
@@ -13948,7 +14012,8 @@ function hubDash() {
   const rec = SEASON.d ? (SEASON.d.rec[MY] || t.rec) : t.rec;
   const no = seasonNo();
   const chev = cls => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
-  const ball = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="#fff8ea" stroke="#c99a3e" stroke-width="1.5"/><path d="M5.8 6.4c2.1 1.7 3.2 3.5 3.2 5.6s-1.1 3.9-3.2 5.6M18.2 6.4c-2.1 1.7-3.2 3.5-3.2 5.6s1.1 3.9 3.2 5.6" fill="none" stroke="#c2453a" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  /* v47 — 컬러 공 그림 → 단색 선 SVG(전 화면 이모지·컬러 아이콘 0) */
+  const ball = actIc('bball', 'big');
   const crown = `<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.2l4.3 3.1L12 5.2l4.7 6.1L21 8.2l-1.7 9.1H4.7z" fill="#ffd166" stroke="#8a6423" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
   const gone = SEASON.d && SEASON.d.phase === 'done' ? SEASON.d : null;
   const gpNow = SEASON.d ? (SEASON.d.gp | 0) : 0;
@@ -14256,7 +14321,11 @@ function opsEnsure() {
   if (!CLUB) return { wk: -1, meal: 0, care: 0, fundWk: -9 };
   if (!CLUB.ops || typeof CLUB.ops !== 'object') CLUB.ops = { wk: -1, meal: 0, care: 0, fundWk: -9 };
   const o = CLUB.ops, wk = opsWeekIdx();
-  if (o.wk !== wk) { o.wk = wk; o.meal = 0; o.care = 0; }
+  if (o.wk !== wk) {
+    if (wk < o.wk) o.fundWk = -9;      /* v47 — 새 시즌으로 주차가 1주차부터 다시 시작하면 후원 쿨다운도 초기화 */
+    o.wk = wk; o.meal = 0; o.care = 0;
+  }
+  if (o.fundWk > wk) o.fundWk = -9;    /* 지난 시즌 주차가 남은 세이브 방어 */
   return o;
 }
 function opsInfo() {
@@ -14933,12 +15002,7 @@ $('hub').addEventListener('click', e => {
     if (!r) renderHub();
   }
   else if (a === 'szresult') openSeasonResult();
-  else if (a === 'newseason') {
-    seasonClear(); seasonNew(MY);
-    if (CLUB) { CLUB.train.left = 2; CLUB.train.round = -1; CLUB.ready = 0; CLUB.ev.shown = 0; CLUB.sen.last = -1; saveClub(); }
-    Object.keys(TEAMS).forEach(k => { const t = TEAMS[k]; if (t && t !== TEAMS[MY]) { t.rec = { w: 0, l: 0 }; t.form = []; } });
-    renderHub(); toast('새 시즌 · 권역 주말리그 1라운드');
-  }
+  else if (a === 'newseason') startNewSeason();
   else if (a === 'select') showSelect();
   else if (a === 'standings') openStandings();
   else if (a === 'newclub') newClubTap();
@@ -15695,12 +15759,7 @@ $('modal').addEventListener('click', e => {
   /* v44 — 연타 가드(운영비·명성 두 번 차감·같은 선수 중복 입부 방지) */
   if (d.hire) { const [role, id] = d.hire.split(':'); if (!tapOnce('hire:' + role + ':' + id, 650)) return; hireCoach(role, id); return; }
   if (d.admit != null) { if (!tapOnce('admit:' + d.admit, 650)) return; admitJoin(Number(d.admit)); return; }
-  if (d.act === 'newseason') {
-    closeModal(); seasonClear(); seasonNew(MY);
-    Object.keys(TEAMS).forEach(k => { const t = TEAMS[k]; if (t) { t.rec = { w: 0, l: 0 }; t.form = []; } });
-    showHub('season'); toast('새 시즌 · 권역 주말리그 1라운드');
-    return;
-  }
+  if (d.act === 'newseason') { startNewSeason(); return; }
   if (d.act) return;
   if (d.mk) { MK.tab = d.mk; MK.pos = 'all'; MK.team = 'all'; MK.q = ''; MK.sort = 'ovr'; openMarket(d.mk); return; }
   if (d.mkp || d.mks) {
@@ -16175,7 +16234,7 @@ window.__G = {
       scout: d.scout ? { visits: d.scout.visits.length, pending: d.scout.pending, names: d.scout.visits.map(v => v.name) } : null,
       next: m ? { type: m.type, label: m.label, opp: m.opp, stage: m.stage, practice: !!m.practice, block: m.block } : null };
   },
-  newSeason() { seasonClear(); seasonNew(MY); showHub('season'); return true; },
+  newSeason() { startNewSeason(); return true; },
   quickSeasonGame() { const r = seasonQuickMy(); if (SEASON.d) renderHub(); return r; },
   playSeason() { startSeasonGame(); return !!st.season; },
   autoSeasonToTour() {
@@ -17464,7 +17523,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 46;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v46) */
+const ASSET_V = 47;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v47) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -21008,6 +21067,65 @@ Object.assign(__G, {
     get storage() { return { noteShown: SAVE_NOTE.shown, fails: SAVE_NOTE.fails }; }
   },
 
+  /* ══ v47 — 시즌/졸업 루프 · 전환 초기화 · 경기 토스트 ══ */
+  v47: {
+    get state() {
+      const c = CLUB, d = SEASON.d;
+      const all = c ? c.bat.concat(c.pit) : [];
+      const pos = {}; POS8.concat(['DH']).forEach(p => { pos[p] = c ? c.bat.filter(x => x.pos === p).length : 0; });
+      const roles = {}; if (c) c.pit.forEach(p => { roles[p.role] = (roles[p.role] || 0) + 1; });
+      const o = (typeof opsInfo === 'function' && hasClub()) ? opsInfo() : null;
+      return { gp: d ? d.gp | 0 : 0, phase: d ? d.phase : null, block: d ? seasonBlock(d).id : null,
+        round: d ? d.round | 0 : 0, bg: d ? d.bg | 0 : 0,
+        pos, roles, total: all.length, grades: [1, 2, 3].map(g => all.filter(p => gradeNum(p) === g).length),
+        lineupOk: !!(c && c.lineup.length === 9 && c.lineup.every(e => !!findP1(e.pid)) && c.lineup.every(e => findP1(e.pid).role == null)),
+        lineup: c ? c.lineup.map(e => e.pos) : [], starterOk: !!(c && findP1(c.starter) && findP1(c.starter).role),
+        train: c && c.train ? JSON.parse(JSON.stringify(c.train)) : null, ready: c ? (c.ready | 0) : 0,
+        evShown: c && c.ev ? c.ev.shown : null, senLast: c && c.sen ? c.sen.last : null,
+        fundWait: o ? o.fundWait : null, opsWk: o ? o.wk : null, mealDone: o ? o.mealDone : null,
+        cal: d ? seasonCalInfo(d) : null,
+        hof: hofList().map(x => ({ mine: !!x.mine, w: x.w | 0, l: x.l | 0, cups: x.cups || [], champion: x.champion })),
+        seasonNo: seasonNo(), grads: c ? (c.grads || []).length : 0, pros: c ? (c.pros || []).length : 0,
+        cups: d ? myTourCups(d).map(cp => cp.name) : [], champion: d ? d.champion : null,
+        mis: (() => { const M = (hasClub() ? misEnsure() : null); return M ? { wk: M.wk, ids: M.list.map(m => m.id), done: M.list.map(m => (M.p[m.id] | 0)), goal: M.list.map(m => m.goal), got: M.list.map(m => !!M.cl[m.id]) } : null; })(),
+        drOpen: !!(c && !c.dr),
+        tourHist: d ? (d.tourHist || []).length : 0, off: d && d.off ? { grads: d.off.grads.length, fresh: d.off.fresh.length } : null };
+    },
+    /* 시즌 끝까지 — 검수 픽스처로 두 대회 결송까지 50경기를 실제로 치른다 */
+    playSeasonToEnd() {
+      let n = 0;
+      while (SEASON.d && SEASON.d.phase !== 'done' && n++ < 90) {
+        const s0 = __G.seasonState();
+        TEAMS[MY].str = 1;
+        if (s0.next && s0.next.type === 'tour' && TEAMS[s0.next.opp]) TEAMS[s0.next.opp].str = -1;
+        if (!seasonQuickMy()) break;
+      }
+      if (SEASON.d) renderHub();
+      return Object.assign({ n: n }, __G.v47.state);
+    },
+    newSeason() { startNewSeason(); return __G.v47.state; },
+    /* 경기 화면 토스트 위치 — 야구장에서의 비율과 배너·2루 주자 자리 */
+    toastProbe(txt) {
+      $('hub').classList.add('hidden');
+      $('create').classList.add('hidden');
+      $('select').classList.add('hidden');
+      $('overlay').classList.add('hidden');
+      closeModal();
+      toast(txt || '구종 미니존 숨김 — 야구장을 넓게 봅니다');
+      const el = $('toast'), fw = $('fieldWrap');
+      const ar = $('app').getBoundingClientRect(), fr = fw.getBoundingClientRect(), tr = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      const lines = Math.round((tr.height - 7) / (parseFloat(cs.fontSize) * 1.3));
+      return { cls: el.className, txt: el.innerText, mt: el.classList.contains('mt'),
+        field: { top: Math.round(fr.top - ar.top), h: Math.round(fr.height) },
+        box: { top: Math.round(tr.top - ar.top), h: Math.round(tr.height), w: Math.round(tr.width) },
+        fieldPct: { top: Math.round((tr.top - fr.top) / fr.height * 1000) / 10, bottom: Math.round((tr.bottom - fr.top) / fr.height * 1000) / 10 },
+        oneLine: tr.height <= 26, lines,
+        nowrap: cs.whiteSpace, hud: Math.round($('hud').getBoundingClientRect().height) };
+    },
+    hideToast() { $('toast').classList.remove('show'); return true; }
+  },
+
   /* ══ v33 — 투수 크기 정합 · 타자-포수 분리 · 슬라이딩 포즈 정리 · 구종별 궤적/잔상 ══ */
   v33: {
     /* 투수(fp_) · 야수(ff_)가 같은 거리(y)에서 실제로 몇 px로 그려지는지 */
@@ -22335,7 +22453,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=46', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=47', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
