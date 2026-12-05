@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v39 고교야구</title>
+<title>꼬마베이스볼 · v40 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -3033,13 +3033,99 @@ body.adminOn #venueTag{right:96px}
 /* 홈 한 화면 유지 — 보고 바가 붙어도 히어로가 흡수 */
 .homeOne.hasRep>.vhHero{min-height:206px}
 
+/* ══════════════════════════════════════════════════════════════════
+   v40 — ① 관리자 전용 상점(출시 전 테스트) ② 일상 웹툰 컷신
+   · 상점은 ADMIN_MODE에서만 홈에 그려진다(일반 플레이어에게는 DOM 0)
+   · 웹툰 컷신은 ① 홈 휴식/회식의 전체 화면 모달 ② 훈련·시설·입부의 인라인 패널 두 가지
+   ══════════════════════════════════════════════════════════════════ */
+.shopBar{display:flex;align-items:center;gap:6px;width:100%;margin:7px 0 0;padding:7px 9px;cursor:pointer;text-align:left;
+  border-radius:4px;border:1px solid #ff9a3c;background:linear-gradient(180deg,rgba(62,36,14,.94),rgba(20,13,5,.96));
+  color:#ffdcaa;font:900 11.5px var(--sans);touch-action:manipulation;
+  box-shadow:inset 0 1px 0 rgba(255,228,168,.18),0 2px 8px rgba(0,0,0,.42)}
+.shopBar>svg{flex:0 0 auto;width:15px;height:15px;color:#ffb25e}
+.shopBar em{margin-left:auto;font-style:normal;font:800 8.5px var(--sans);color:#b08a5c;white-space:nowrap}
+.shopBar:active{transform:translateY(1px)}
+.shopTop{display:flex;align-items:center;gap:6px;padding:6px 8px;margin-bottom:5px;border-radius:3px;
+  border:1px solid rgba(255,154,60,.55);background:linear-gradient(180deg,rgba(58,34,14,.75),rgba(12,9,4,.85))}
+.shopTop b{font:900 10.5px var(--sans);color:#ffd08a}
+.shopTop span{font:700 9px var(--sans);color:#b08a5c}
+.shopTop em{margin-left:auto;font-style:normal;font:900 12px var(--num);color:#ffd166}
+.shopIt{margin:6px 0;padding:7px 8px 8px;border-radius:4px;border:1px solid rgba(160,190,230,.22);
+  background:linear-gradient(180deg,rgba(18,26,40,.94),rgba(8,12,20,.95))}
+.shopIt.on{border-color:rgba(255,209,102,.7);box-shadow:inset 0 1px 0 rgba(255,228,168,.16),0 0 10px rgba(255,180,80,.12)}
+.shopItH{display:flex;align-items:center;gap:6px}
+.shopItH .ic{flex:0 0 auto;width:24px;height:24px;display:grid;place-items:center;border-radius:3px;color:#ffd166;
+  background:linear-gradient(180deg,#2c2110,#120c04);border:1px solid rgba(255,209,102,.5)}
+.shopItH .ic svg{width:14px;height:14px}
+.shopItH>b{font:900 12px var(--sans);color:#fff3d8;letter-spacing:-.01em}
+.shopItH .st{margin-left:auto;flex:0 0 auto;font:900 9px var(--sans);color:#9fb8d4;padding:2px 5px;border-radius:2px;
+  background:rgba(40,60,90,.6);border:1px solid rgba(150,190,240,.3)}
+.shopIt.on .shopItH .st{color:#231703;background:linear-gradient(180deg,#ffe9a8,#d9b45e);border-color:#8a6418}
+.shopIt p{margin:5px 0 0;font:600 10px/1.5 var(--sans);color:#c3d3e6;word-break:keep-all}
+.shopPr{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.shopPr span{display:inline-flex;align-items:baseline;gap:3px;padding:2px 6px;border-radius:2px;font:800 9px var(--sans);color:#a9c0dd;
+  border:1px solid rgba(160,190,230,.28);background:rgba(10,16,28,.72)}
+.shopPr span b{font:900 12.5px var(--num);color:#ffe9b4}
+.shopPr span.pack{border-color:rgba(255,209,102,.62);background:linear-gradient(180deg,rgba(58,42,17,.82),rgba(14,10,4,.92))}
+.shopPr span.pack b{color:#ffd166}
+.shopFet{margin:5px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.shopFet li{position:relative;padding-left:8px;font:700 9px/1.45 var(--sans);color:#9fb4cd;word-break:keep-all}
+.shopFet li:before{content:'';position:absolute;left:0;top:4px;width:3px;height:3px;border-radius:1px;background:#ffb25e}
+.shopCmd{display:flex;gap:5px;margin-top:7px}
+.shopCmd button{flex:1 1 0;height:29px;border-radius:3px;cursor:pointer;font:900 10.5px var(--sans);touch-action:manipulation;
+  border:1px solid rgba(255,209,102,.72);color:#231703;background:linear-gradient(180deg,#ffe9a8,#d9b45e)}
+.shopCmd button.ghost{background:linear-gradient(180deg,#1b2635,#0a1119);color:#c9d8ea;border-color:rgba(150,190,240,.38)}
+.shopCmd button:active{transform:translateY(1px)}
+.shopNote{margin-top:6px;font:600 9px/1.5 var(--sans);color:#8b9cb2;word-break:keep-all}
+/* ── 전체 화면 웹툰 컷신(홈 휴식·회식) ── */
+#webtoon{position:absolute;inset:0;z-index:76;display:flex;flex-direction:column;overflow:hidden;background:#06080c}
+#webtoon.hidden{display:none}
+#webtoon .wtArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+#webtoon .wtVeil{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,6,10,.78) 0%,rgba(4,6,10,.10) 24%,rgba(4,6,10,.06) 46%,rgba(4,6,10,.72) 74%,#05070b 100%)}
+#webtoon .wtTop{position:relative;z-index:4;flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:10px 12px 4px}
+#webtoon .wtKick{font:900 8.5px var(--sans);letter-spacing:.1em;color:#231703;background:linear-gradient(180deg,#ffe9b0,#e0a63a);border-radius:2px;padding:1px 5px}
+#webtoon .wtTtl{font:900 12.5px var(--serif);letter-spacing:.05em;color:#ffe9b4;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#webtoon .wtX{margin-left:auto;width:27px;height:27px;display:grid;place-items:center;cursor:pointer;border-radius:3px;
+  border:1px solid rgba(255,209,102,.55);background:rgba(10,9,6,.72);color:#ffd166}
+#webtoon .wtX svg{width:13px;height:13px}
+#webtoon .wtSp{flex:1 1 auto;min-height:0}
+#webtoon .wtCard{position:relative;z-index:4;flex:0 0 auto;margin:0 10px 10px;padding:9px 11px 10px;border-radius:4px;
+  border:1px solid rgba(255,209,102,.58);background:linear-gradient(180deg,rgba(30,24,12,.95),rgba(7,8,12,.97));
+  box-shadow:0 -8px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,228,168,.2)}
+#webtoon .wtWho{display:flex;align-items:center;gap:5px;margin-bottom:5px}
+#webtoon .wtWho img{width:27px;height:27px;border-radius:50%;object-fit:cover;object-position:center 22%;border:1px solid rgba(255,209,102,.7)}
+#webtoon .wtWho b{font:900 10.5px var(--sans);color:#ffe9b4}
+#webtoon .wtWho em{font-style:normal;font:800 8.5px var(--sans);color:#9fb8d4}
+#webtoon .wtLine{margin:0;font:600 12px/1.62 var(--sans);color:#f4e9d2;word-break:keep-all}
+#webtoon .wtChips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+#webtoon .wtChips span{padding:2px 7px;border-radius:2px;font:900 10px var(--sans);color:#a8e7b8;
+  border:1px solid rgba(180,230,190,.5);background:rgba(28,58,38,.62)}
+#webtoon .wtChips span.gold{color:#ffe9b4;border-color:rgba(255,209,102,.62);background:rgba(58,42,17,.66)}
+#webtoon .wtFoot{display:flex;gap:5px;margin-top:8px}
+#webtoon .wtFoot button{flex:1 1 0;height:36px;border-radius:3px;cursor:pointer;font:900 12px var(--sans);touch-action:manipulation;
+  border:1px solid rgba(255,209,102,.75);color:#231703;background:linear-gradient(180deg,#ffe9a8,#d9b45e)}
+#webtoon .wtFoot button.ghost{background:linear-gradient(180deg,#1b2635,#0a1119);color:#c9d8ea;border-color:rgba(150,190,240,.38)}
+#webtoon .wtFoot button:active{transform:translateY(1px)}
+/* ── 인라인 웹툰 컷(훈련장 결과 · 운영실 · 매니저 보고) ── */
+.wtStrip{position:relative;margin:5px 0 6px;border-radius:3px;overflow:hidden;border:1px solid rgba(255,209,102,.45);background:#080b11}
+.wtStrip img{display:block;width:100%;height:104px;object-fit:cover;object-position:center 38%}
+.wtStrip .cap{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 5px;
+  background:linear-gradient(0deg,rgba(4,6,10,.96),rgba(4,6,10,.62) 55%,rgba(4,6,10,0))}
+.wtStrip .cap b{display:block;font:900 10px var(--sans);color:#ffe9b4;letter-spacing:.01em}
+.wtStrip .cap span{display:block;margin-top:1px;font:700 8.5px/1.4 var(--sans);color:#cfe0f5;word-break:keep-all}
+.wtStrip .x{position:absolute;right:4px;top:4px;width:20px;height:20px;display:grid;place-items:center;cursor:pointer;border-radius:2px;
+  border:1px solid rgba(255,209,102,.55);background:rgba(8,8,12,.72);color:#ffd166}
+.wtStrip .x svg{width:11px;height:11px}
+.wtStrip.sm img{height:78px}
+
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v39</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v40</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -3312,6 +3398,24 @@ body.adminOn #venueTag{right:96px}
       <button class="ghost" id="mtPrev">이전</button>
       <div class="ciDots" id="mtDots"></div>
       <button class="main" id="mtNext">다음</button>
+    </div>
+  </div>
+
+  <!-- v40 — 일상 웹툰 컷신(홈 휴식·회식): 그림 한 장 + 매니저 한 줄 + 효과 칩, 1탭 닫기 -->
+  <div id="webtoon" class="hidden" aria-label="일상 웹툰 컷신">
+    <img class="wtArt" id="wtArt" decoding="async" src="assets/scenes/scene_rest.webp" alt="">
+    <div class="wtVeil"></div>
+    <div class="wtTop">
+      <span class="wtKick" id="wtKick">일상</span>
+      <span class="wtTtl" id="wtTtl">팀 휴식</span>
+      <button class="wtX" id="wtX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="wtSp" id="wtSp"></div>
+    <div class="wtCard">
+      <div class="wtWho"><img id="wtWho" src="assets/scenes/mgr_1.webp" alt=""><b id="wtWhoN">한서연</b><em id="wtWhoR">기록·훈련 매니저</em></div>
+      <p class="wtLine" id="wtLine">—</p>
+      <div class="wtChips" id="wtChips"></div>
+      <div class="wtFoot"><button id="wtOk">확인</button></div>
     </div>
   </div>
 
@@ -11749,6 +11853,10 @@ function migrateClub(c) {
   if (!Array.isArray(c.grads)) c.grads = [];
   if (c.fa === undefined) c.fa = null;
   if (c.dr === undefined) c.dr = null;
+  /* v40 — 관리자 상점 보유 상태 · 패스 플래그(기존 세이브는 빈 상태로 시작) */
+  if (!c.shop || typeof c.shop !== 'object') c.shop = { owned: {} };
+  if (!c.shop.owned || typeof c.shop.owned !== 'object') c.shop.owned = {};
+  if (!c.pass || typeof c.pass !== 'object') c.pass = {};
   ensureV18(c);
   return c;
 }
@@ -12248,7 +12356,8 @@ function buildClub() {
     bat: d.bat16, pit: d.pit8,
     lineup: [], starter: '', rec: { w: 0, l: 0 }, form: [], created: Date.now(),
     funds: START_FUNDS, fame: 12, cur2: 1, fac: Object.assign({}, START_FAC),
-    fa: null, faTaken: [], ai: {}, deals: [], lastCuts: [], keep: [], dr: null, grads: []
+    fa: null, faTaken: [], ai: {}, deals: [], lastCuts: [], keep: [], dr: null, grads: [],
+    shop: { owned: {} }, pass: {}
   };
   ensureV18(CLUB);
   /* v38a — 뽑기 화면에서 이미 학년별 A·S를 배정했다. [창단 완료]는 그 등급·능력치를 그대로 쓴다.
@@ -13163,6 +13272,7 @@ function hubDash() {
   const repBar = repBarHtml();
   return `
     ${adminHubBar()}
+    ${shopBarHtml()}
     ${(st.started && !st.over) ? `<button class="vhResume" data-act="resume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>진행 중인 경기로 돌아가기<span>${st.inning}회 · ${st.half === 'top' ? '초' : '말'}</span></button>` : ''}
     <div class="homeOne${repBar ? ' hasRep' : ''} hasMood">
       ${repBar}
@@ -13433,8 +13543,7 @@ function starsHtml(lv, big) {
   return `<span class="stars${big ? ' big' : ''}">${h}</span>`;
 }
 function hubOps() {
-  const cards = FACS.map(f => {
-    const lv = facLv(f.k), max = lv >= 5, cost = max ? 0 : UP_COST[lv];
+  const cards = FACS.map(f => {    const lv = facLv(f.k), max = lv >= 5, cost = max ? 0 : UP_COST[lv];
     const can = !max && CLUB.funds >= cost;
     return `<div class="fac${max ? ' max' : ''}">
       <div class="fic">${f.ic || f.name.slice(0, 1)}</div>
@@ -13446,6 +13555,7 @@ function hubOps() {
   }).join('');
   return `<div class="moneyCard"><i>야구부 운영비</i><b>${money(CLUB.funds)}</b>
       <span>경기 승리·동문 후원금으로 늘어납니다 · 승리 시 약 ${money((2.4 + .85 * facLv('stad') + 1.2) * 30)} · 명성 <b style="font:inherit;color:#ffd166">${CLUB.fame || 0}</b></span></div>
+    ${wcutHtml()}
     <div class="facGrid">${cards}</div>
     <div class="opsGo"><div class="t">입부 · 코치 초빙</div>
       <div class="btns">
@@ -13540,6 +13650,8 @@ function upgradeFac(k) {
   CLUB.funds = R2((CLUB.funds - cost) * 10) / 10;
   CLUB.fac[k] = lv + 1;
   if (k === 'scout') CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 1).forEach(p => { p.pot = Math.min(99, p.pot + 2); });
+  /* v40 — 시설 강화 직후 운영실에 웹툰 한 컷(교장·동문회가 새 장비를 전달) */
+  CLUB.wcut = { key: 'facility', name: FAC_NAME[k], lv: lv + 1, cost: cost, at: Date.now() };
   saveClub();
   renderHub();
   toast(`${FAC_NAME[k]} ★${lv + 1} 강화 · -${money(cost)}`);
@@ -13991,6 +14103,8 @@ $('hub').addEventListener('click', e => {
   else if (a === 'train') openTrain();
   else if (a === 'teamrest') teamRest();
   else if (a === 'teamfeast') teamFeast();
+  else if (a === 'shop') openShop();
+  else if (a === 'wtclose') { if (hasClub()) { CLUB.wcut = null; saveClub(); renderHub(); } }
   else if (a === 'hall') openHall();
   else if (a === 'szgo') showHub('season');
   else if (a === 'szplay') { sfxUnlock(); startSeasonGame(); }
@@ -14880,6 +14994,7 @@ function closeLayer(id) {
   if (id === 'intro') return closeIntro(true);
   if (id === 'cine') return closeCine();
   if (id === 'mgrTut') { closeMgrTut(true); return; }
+  if (id === 'webtoon') { closeCut(true); return; }
 }
 function pauseGameForBack() {
   if (!gameVisible()) return;
@@ -14914,7 +15029,9 @@ const SCENE_V24 = ['school_ground', 'intro_1', 'intro_2', 'intro_3', 'intro_4',
 const SCENE_V25 = ['mgr_1', 'mgr_2', 'cheer_girl', 'youth_umbrella', 'youth_lunch', 'youth_charm', 'youth_stands'];
 /* v26 — 신규 6컷: 출정식 · 라이벌 대결 · 여름 합숙 · 동계훈련 · 스카우트 · 끝내기 */
 const SCENE_V26 = ['trip_departure', 'rival_matchup', 'summer_camp', 'winter_training', 'scout_visit', 'walkoff_climax'];
-const SCENE_FILES = SCENE_V24.concat(SCENE_V25).concat(SCENE_V26);
+/* v40 — 일상 웹툰 5컷: 휴식 · 회식 · 훈련 대성공 · 시설 후원 · 입부 테스트 */
+const SCENE_V40 = ['scene_rest', 'scene_feast', 'scene_train_boom', 'scene_facility', 'scene_tryout'];
+const SCENE_FILES = SCENE_V24.concat(SCENE_V25).concat(SCENE_V26).concat(SCENE_V40);
 /* v26 컷신 문구 — 전체 화면 컷(#cine)과 배너에 같이 쓴다 */
 const V26_CUTS = {
   trip_departure: { t: '전국대회 출정식', p: '버스 앞에 선 선수들. 권역 주말리그를 넘어 전국 128강, 이제 진짜 여름이 시작된다.' },
@@ -15722,6 +15839,8 @@ function admitJoin(i) {
   delete p.fee; delete p.src;
   (p.role ? CLUB.pit : CLUB.bat).push(p);
   CLUB.admitN = (CLUB.admitN || 0) + 1;
+  /* v40 — 입부 합격 직후 운영실에 웹툰 한 컷(운동장에서 테스트를 치르는 신입생) */
+  CLUB.wcut = { key: 'tryout', name: p.name, pos: (p.role ? p.role : p.pos), ovr: p.ovr, at: Date.now() };
   saveClub(); applyClub();
   closeModal(); renderHub();
   toast(`${p.name} 입부 완료 · ${p.role ? p.role : p.pos} · OVR ${p.ovr} · -${money(p.fee || 0)}`);
@@ -15905,7 +16024,9 @@ function teamRest() {
   saveClub(); applyClub(); renderHub();
   const after = condAvg();
   toast(`팀 휴식 · 전 선수 컨디션 +${MOOD.rest} (평균 ${before} → ${after}) · ${mgr.name} “다 같이 스트레칭부터 해요!”`);
-  return { ok: true, before: before, after: after, left: CLUB.train.left, cost: 0 };
+  /* v40 — 일상 웹툰 컷신: 부원들이 동아리방에서 나란히 낮잠 자는 한 컷 */
+  const cut = openCut('rest', { before: before, after: after });
+  return { ok: true, before: before, after: after, left: CLUB.train.left, cost: 0, cut: cut };
 }
 function teamFeast() {
   if (!hasClub()) return null;
@@ -15924,8 +16045,253 @@ function teamFeast() {
   const after = condAvg();
   try { sfx.cheer(.45, 1.3); } catch (e) {}
   toast(`팀 회식 · 보양식 든든하게! 컨디션 +${MOOD.feast} (평균 ${before} → ${after}) · -${money(MOOD.feastCost)} · ${mgr.name} ${line}`);
-  return { ok: true, before: before, after: after, cost: MOOD.feastCost, funds: CLUB.funds, line: line };
+  /* v40 — 일상 웹툰 컷신: 고깃집에서 왁자지컬한 회식 컷 */
+  const cut = openCut('feast', { before: before, after: after });
+  return { ok: true, before: before, after: after, cost: MOOD.feastCost, funds: CLUB.funds, line: line, cut: cut };
 }
+/* ══════════════════════════════════════════════════════════════════════
+   v40 ① 관리자 전용 상점 (출시 전 테스트 · 조정용)
+   ─────────────────────────────────────────────────────────────────────
+   · 노출: ADMIN_MODE(브랜드 5연타)일 때만 홈에 [상점 (관리자)] 바가 그려진다.
+   · 데이터: 이름·가격·단품/팩 구성·혜택은 **아래 SHOP_CATALOG 표만** 고치면 화면과 계산이
+     같이 바뀐다(가격을 코드 여러 군데에 흩뿌리지 않는다).
+   · 해금은 실제 상태에 연결된다 — shopApply(it, on)가 CLUB.mgrSp / CLUB.pass.* 를 켜고 끈다.
+     출시 뒤 결제가 붙으면 결제 성공 콜백에서 shopApply(id, true)만 부르면 된다.
+   ══════════════════════════════════════════════════════════════════════ */
+const SHOP_CATALOG = [
+  { id: 'sp_mgr', name: '스페셜 매니저 10종', ic: 'crown', link: 'CLUB.mgrSp · 감독실 매니저 교체',
+    desc: '감독실에 잠금 진열된 스페셜 매니저 10명. 한 명만 골라 쓰거나 10종 전체를 한 번에 연다.',
+    prices: [{ k: '단품', label: '1명', v: 1900 }, { k: '팩', label: '10종 전체', v: 4900, pack: 1, save: '35% 할인' }],
+    perks: ['1단계 햇살 치어리더 → 10단계 전설의 아이콘', '해금 즉시 교체 · 전용 보너스(훈련·컨디션·준비도) 적용', '기본 매니저 2명은 그대로 둔다'] },
+  { id: 'ad_remove', name: '광고 제거 패스', ic: 'tv', link: 'CLUB.pass.ad',
+    desc: '경기 3회마다 뜨는 5초 광고 스킵 훅을 없앤다. 출시 빌드의 광고가 이 플래그 하나로 꺼진다.',
+    prices: [{ k: '패스', label: '영구', v: 3900 }],
+    perks: ['경기 3회마다 5초 광고 없음', '경기 시작·복귀 대기 0', '한 번 사면 시즌·세이브와 무관하게 유지'] },
+  { id: 'conv', name: '감독 편의 패스', ic: 'bolt', link: 'CLUB.pass.conv',
+    desc: '경기 4배속·연습경기 빠른 일괄 시뮬·라인업 프리셋을 함께 연다. 손이 덜 가는 감독 모드.',
+    prices: [{ k: '패스', label: '영구', v: 3900 }],
+    perks: ['경기 4배속 · 하이라이트 배속 잠금 없음', '연습경기 빠른 일괄 시뮬', '라인업 프리셋 3칸 저장'] },
+  { id: 'slots', name: '멀티 학교 세이브 슬롯 2~5', ic: 'layers', link: 'CLUB.pass.slotMax',
+    desc: '지금은 내 학교 하나뿐이다. 128개 고교 중 다른 학교를 함께 키울 수 있는 저장 슬롯 2~5번을 연다.',
+    prices: [{ k: '슬롯', label: '2~5번', v: 1900 }],
+    perks: ['내 학교 + 다른 학교 4개 = 5세이브', '슬롯별 시즌·선수단 완전 분리', '상점에서 슬롯 미리보기'] },
+  { id: 'alumni', name: '명문 동문회 후원 팩', ic: 'gift', link: 'CLUB.pass.alumni', grant: 1,
+    desc: '스타트업 지원 팩. 초기 야구부 운영비와 기초 시설을 한 번에 받아 시즌 첫 주를 버틴다.',
+    prices: [{ k: '팩', label: '1회', v: 1900 }],
+    perks: ['운영비 +150만원', '실내 연습장 · 합숙소·식당 ★+1', '용품 지원 +2회'] }
+];
+const SHOP_ICONS = {
+  crown: '<path d="M3 8.4l4.2 3L12 5.2l4.8 6.2L21 8.4l-1.7 9.2H4.7z" fill="currentColor"/>',
+  tv: '<rect x="3" y="6" width="18" height="12" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 19l16-16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  bolt: '<path d="M13.4 2L5 13.2h5.2L9.8 22 19 10.4h-5.4z" fill="currentColor"/>',
+  layers: '<path d="M12 3l8.4 4.6L12 12.2 3.6 7.6z" fill="currentColor"/><path d="M3.6 12.2L12 16.8l8.4-4.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.6 16.6L12 21.2l8.4-4.6" fill="none" stroke="currentColor" stroke-width="1.7"/>',
+  gift: '<path d="M3 10h18v3H3zM4.6 13h14.8v8H4.6z" fill="currentColor"/><path d="M12 10V4.6c-2.4-1.6-4.6-.4-4.2 1.6.3 1.5 2.4 2 4.2 1.8zm0 0V4.6c2.4-1.6 4.6-.4 4.2 1.6-.3 1.5-2.4 2-4.2 1.8z" fill="none" stroke="currentColor" stroke-width="1.7"/>'
+};
+function shopIcon(k) { return `<svg viewBox="0 0 24 24" aria-hidden="true">${SHOP_ICONS[k] || SHOP_ICONS.gift}</svg>`; }
+function shopState() {
+  if (!CLUB) return { owned: {} };
+  if (!CLUB.shop || typeof CLUB.shop !== 'object') CLUB.shop = { owned: {} };
+  if (!CLUB.shop.owned || typeof CLUB.shop.owned !== 'object') CLUB.shop.owned = {};
+  return CLUB.shop;
+}
+function shopItem(id) { return SHOP_CATALOG.find(x => x.id === id) || null; }
+function shopOwned(id) { return !!shopState().owned[id]; }
+function shopCount() { return SHOP_CATALOG.filter(x => shopOwned(x.id)).length; }
+function shopPrice(it) {
+  if (!it || !it.prices) return { single: 0, pack: 0 };
+  const s = it.prices.find(p => !p.pack) || it.prices[0];
+  const k = it.prices.find(p => p.pack) || null;
+  return { single: s ? s.v : 0, pack: k ? k.v : 0, singleLabel: s ? s.label : '', packLabel: k ? k.label : '' };
+}
+function wonTxt(v) { return (v | 0).toLocaleString('ko-KR') + '원'; }
+/* 상품 하나를 실제 상태에 켜고 끈다 — 출시 뒤 결제가 붙으면 여기만 호출하면 된다 */
+function shopApply(it, on) {
+  if (!hasClub() || !it) return;
+  if (!CLUB.pass || typeof CLUB.pass !== 'object') CLUB.pass = {};
+  if (it.id === 'sp_mgr') {
+    CLUB.mgrSp = on ? SP_MGR.map(m => m.id) : [];
+    if (!on && CLUB.mgr && String(CLUB.mgr).indexOf('sp') === 0) CLUB.mgr = MGR_DEFAULT;
+  } else if (it.id === 'ad_remove') {
+    CLUB.pass.ad = on ? 1 : 0;
+  } else if (it.id === 'conv') {
+    CLUB.pass.conv = on ? 1 : 0;
+  } else if (it.id === 'slots') {
+    CLUB.pass.slotMax = on ? 5 : 1;
+  } else if (it.id === 'alumni') {
+    CLUB.pass.alumni = on ? 1 : 0;
+    if (on && !CLUB.pass.alumniAt) {
+      /* 스타트업 1회 지급 — 끄더라도 이미 받은 운영비·시설은 되돌리지 않는다 */
+      CLUB.funds = R2((CLUB.funds || 0) + 150);
+      ['train', 'farm'].forEach(k => { CLUB.fac[k] = Math.min(5, (CLUB.fac[k] || 1) + 1); });
+      CLUB.gear = (CLUB.gear || 0) + 2;
+      CLUB.pass.alumniAt = Date.now();
+    }
+  }
+}
+function shopToggle(id) {
+  if (!ADMIN_MODE) return { ok: false, why: 'admin' };
+  if (!hasClub()) return { ok: false, why: 'club' };
+  const it = shopItem(id);
+  if (!it) return { ok: false, why: 'item' };
+  const next = !shopOwned(id);
+  shopState().owned[id] = next ? 1 : 0;
+  shopApply(it, next);
+  saveClub(); applyClub();
+  try { sfx.ui(); } catch (e) {}
+  toast(`${it.name} ${next ? '해금 · 테스트 적용' : '해금 해제 · 초기화'}`);
+  openShop();
+  renderHub();
+  return { ok: true, id: id, on: next, owned: shopCount() };
+}
+function shopResetAll() {
+  SHOP_CATALOG.forEach(it => { shopState().owned[it.id] = 0; shopApply(it, false); });
+  saveClub(); applyClub();
+  toast('상점 보유 상태를 모두 초기화했습니다');
+  openShop(); renderHub();
+  return { owned: shopCount() };
+}
+function shopBarHtml() {
+  if (!ADMIN_MODE || !hasClub()) return '';
+  const n = shopCount();
+  return `<button class="shopBar" id="shopBar" data-act="shop" aria-label="관리자 상점">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 7h16l-1.2 12.2H5.2z"/><path d="M8.4 7V5.6a3.6 3.6 0 0 1 7.2 0V7"/></svg>
+    <span>상점 (관리자)</span><em>${SHOP_CATALOG.length}종 · 보유 ${n} · 테스트 전용</em></button>`;
+}
+function shopCardHtml(it) {
+  const on = shopOwned(it.id);
+  const pr = shopPrice(it);
+  const prices = it.prices.map(p => `<span class="${p.pack ? 'pack' : ''}">${p.k} <b>${wonTxt(p.v)}</b>${p.save ? ` <i style="font-style:normal;color:#ffd166">${p.save}</i>` : ''}</span>`).join('');
+  return `<div class="shopIt${on ? ' on' : ''}" data-shopit="${it.id}">
+    <div class="shopItH"><span class="ic">${shopIcon(it.ic)}</span><b>${it.name}</b><span class="st">${on ? '보유' : '미보유'}</span></div>
+    <p>${it.desc}</p>
+    <div class="shopPr">${prices}</div>
+    <ul class="shopFet">${it.perks.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="shopCmd">
+      <button data-shoptoggle="${it.id}">${on ? '해금 해제 · 초기화' : '해금 (테스트)'}</button>
+      <button class="ghost" data-shopreset="${it.id}">이 상품만 초기화</button>
+    </div>
+    <div class="shopNote">연결 — ${it.link}${it.id === 'slots' ? ` · 지금 슬롯 ${1}~${(CLUB.pass && CLUB.pass.slotMax) || 1}` : ''}</div>
+  </div>`;
+}
+function openShop() {
+  if (!ADMIN_MODE) { toast('관리자 모드에서만 열 수 있습니다 — 브랜드를 5번 눌러 켜세요'); return null; }
+  if (!hasClub()) return null;
+  const n = shopCount();
+  openModal('상점 · 관리자', `출시 전 테스트 · 결제 없음`,
+    `<div class="shopTop"><b>수익성 상품 ${SHOP_CATALOG.length}종</b><span>가격·구성은 SHOP_CATALOG 표 하나로</span><em>${n}/${SHOP_CATALOG.length}</em></div>
+    ${SHOP_CATALOG.map(shopCardHtml).join('')}
+    <div class="shopCmd"><button class="ghost" data-shopresetall="1">전체 초기화</button></div>
+    <div class="shopNote">일반 플레이어 화면에는 이 상점이 <b>전혀</b> 그려지지 않습니다(관리자 모드 전용). 해금은 스페셜 매니저·패스 플래그에 실제로 연결되어 있어, 출시 뒤 결제가 붙으면 같은 함수를 그대로 씁니다.</div>`);
+  return { n: n, total: SHOP_CATALOG.length };
+}
+$('mBody').addEventListener('click', e => {
+  const t = e.target.closest('[data-shoptoggle],[data-shopreset],[data-shopresetall]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.shoptoggle) { shopToggle(d.shoptoggle); return; }
+  if (d.shopreset) { shopState().owned[d.shopreset] = 0; shopApply(shopItem(d.shopreset), false); saveClub(); applyClub(); toast('이 상품만 초기화했습니다'); openShop(); renderHub(); return; }
+  if (d.shopresetall) { shopResetAll(); return; }
+});
+
+/* ══════════════════════════════════════════════════════════════════════
+   v40 ② 일상 웹툰 컷신
+   ─────────────────────────────────────────────────────────────────────
+   · 전체 화면 모달(#webtoon): 홈에서 누르는 [팀 휴식] · [팀 회식]
+     그림 한 장 + 매니저 한 줄 + 효과 칩 + [확인]/바깥 터치 1탭 닫기
+   · 인라인 컷(strip): 훈련 대성공(훈련장 결과) · 시설 강화(운영실) · 교내 입부(운영실)
+     · 경기 후 보고(오늘의 한 컷) — 다른 조작을 막지 않는다
+   ══════════════════════════════════════════════════════════════════════ */
+const CUT = { open: false, key: '', data: null, n: 0 };
+const CUT_LINES = {
+  rest: { seoyeon: '다 같이 바닥에 누워요. 오늘은 쉬는 것도 훈련이에요 — 일지에 ‘충전 완료’라고 적어 둘게요!',
+          chaerin: '담요 여기 있어요. 발끝까지 덮고 10분만 눈 붙여요. 다 끝나면 제가 깨워 드릴게요.' },
+  feast: { seoyeon: '삼겹살 3인분씩 나왔어요! 오늘은 사양 말고 먹어요, 내일부터 다시 달려요!',
+           chaerin: '고기 먹고 비타민도 챙겨요. 다들 얼굴에 살이 붙어야 제가 안심하죠.' },
+  train: { all: '봐요, 오늘 다들 손이 터졌어요! 이 느낌 그대로 내일도 가요 — 하이파이브!' },
+  facility: { all: '동문 선배들이 새 배트와 글러브를 보내 왔어요. 올해는 장비 걱정 없이 칠 수 있겠어요!' },
+  tryout: { all: '긴장 풀고 한 번만 휘둘러 봐요. 저희가 처음 왔을 때보다 훨씬 좋아요 — 기록은 제가 할게요!' }
+};
+function cutMgrLine(key) {
+  const m = hasClub() ? myMgr() : (MANAGERS[0] || { id: 'seoyeon' });
+  const set = CUT_LINES[key] || {};
+  return { line: set[m.id] || set.all || '', who: m.name || '매니저', role: m.role || '', art: m.art || 'mgr_1' };
+}
+function cutData(key, x) {
+  x = x || {};
+  const m = cutMgrLine(key === 'train' ? 'train' : key === 'rest' ? 'rest' : key === 'feast' ? 'feast' : key);
+  const base = { src: 'scene_rest', kicker: '일상', title: '팀 휴식', chips: [] };
+  if (key === 'rest') {
+    return Object.assign(base, { src: 'scene_rest', kicker: '일상 · 휴식', title: '팀 휴식', line: m.line, who: m.who, role: m.role, art: m.art,
+      chips: [`컨디션 +${MOOD.rest}`, '전 선수', '무료 · 훈련 1회'] });
+  }
+  if (key === 'feast') {
+    return Object.assign(base, { src: 'scene_feast', kicker: '일상 · 회식', title: '팀 회식', line: m.line, who: m.who, role: m.role, art: m.art,
+      chips: [`컨디션 +${MOOD.feast}`, `운영비 ${MOOD.feastCost}만원`, '주 1회'] });
+  }
+  if (key === 'train') {
+    const n = x.big | 0;
+    return Object.assign(base, { src: 'scene_train_boom', kicker: '훈련 · 대성공', title: '손이 터졌다!', line: CUT_LINES.train.all, who: m.who, role: m.role, art: m.art,
+      chips: [`대성공 ${n}명`, `준비도 +${x.ready == null ? 1 : x.ready}`, '팀 사기 상승'] });
+  }
+  if (key === 'facility') {
+    return Object.assign(base, { src: 'scene_facility', kicker: '시설 · 후원', title: `${x.name || '시설'} ★${x.lv || 2}`, line: CUT_LINES.facility.all, who: m.who, role: m.role, art: m.art,
+      chips: [`시설 ★${x.lv || 2}`, x.cost ? `-${money(x.cost)}` : '동문회 지원', '기초 시설'] });
+  }
+  if (key === 'tryout') {
+    return Object.assign(base, { src: 'scene_tryout', kicker: '입부 · 테스트', title: '새 식구 합격!', line: CUT_LINES.tryout.all, who: m.who, role: m.role, art: m.art,
+      chips: [`${x.name || '신입'} ${x.pos || ''}`.trim(), `OVR ${x.ovr == null ? '—' : x.ovr}`, '1학년 합류'] });
+  }
+  return base;
+}
+function openCut(key, x) {
+  if (!hasClub()) return null;
+  const d = cutData(key, x);
+  CUT.open = true; CUT.key = key; CUT.data = d; CUT.n++;
+  $('wtArt').src = 'assets/scenes/' + d.src + '.webp';
+  $('wtKick').textContent = d.kicker;
+  $('wtTtl').textContent = d.title;
+  $('wtWho').src = 'assets/scenes/' + (d.art || 'mgr_1') + '.webp';
+  $('wtWhoN').textContent = d.who;
+  $('wtWhoR').textContent = d.role;
+  $('wtLine').textContent = '“' + d.line + '”';
+  $('wtChips').innerHTML = d.chips.map((c, i) => `<span class="${i === 0 ? 'gold' : ''}">${c}</span>`).join('');
+  $('webtoon').classList.remove('hidden');
+  navPush('webtoon');
+  try { sfx.ui(); } catch (e) {}
+  return { key: key, src: d.src, chips: d.chips.slice(), line: d.line };
+}
+function closeCut(quiet) {
+  if (!CUT.open) return false;
+  CUT.open = false; CUT.key = '';
+  $('webtoon').classList.add('hidden');
+  if (!quiet) { try { sfx.ui(); } catch (e) {} }
+  return true;
+}
+/* 인라인 웹툰 한 컷 — 흐름을 막지 않는다(훈련 결과·운영실·매니저 보고) */
+function sceneStripHtml(src, title, sub, opt) {
+  opt = opt || {};
+  return `<div class="wtStrip${opt.sm ? ' sm' : ''}" data-wtstrip="${src}">
+    <img decoding="async" src="assets/scenes/${src}.webp" alt="${title}">
+    <div class="cap"><b>${title}</b><span>${sub || ''}</span></div>
+    ${opt.closable ? `<button class="x" data-act="wtclose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ''}
+  </div>`;
+}
+function cutStripHtml(key, x, opt) {
+  const d = cutData(key, x);
+  return sceneStripHtml(d.src, d.title, d.chips.join(' · '), opt);
+}
+/* 운영실에 남는 “방금 뜬 컷” — 시설 강화·입부 합격 직후 한 번 */
+function wcutHtml() {
+  if (!hasClub() || !CLUB.wcut || !CLUB.wcut.key) return '';
+  const w = CLUB.wcut;
+  return cutStripHtml(w.key, w, { closable: true });
+}
+$('wtX').addEventListener('click', () => closeCut());
+$('wtOk').addEventListener('click', () => closeCut());
+$('wtSp').addEventListener('click', () => closeCut());
+$('wtArt').addEventListener('click', () => closeCut());
+
 function refreshDerived(p) {
   if (!p || !p.stats) return;
   if (p.role) {
@@ -16011,7 +16377,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 38;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v38) */
+const ASSET_V = 40;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v40) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -16807,6 +17173,7 @@ function trResultHtml() {
   const rows = R.gains.slice(0, 8).map(trGainRow).join('');
   const more = R.gains.length > 8 ? `<span class="trResMore">외 ${R.gains.length - 8}명</span>` : '';
   return `<div class="trRes">
+    ${nBig ? cutStripHtml('train', { big: nBig, ready: Math.min(3, CLUB.ready) }, { sm: true }) : ''}
     <div class="trResH"><b>이번 훈련 결과</b>
       <em>${R.gains.length}명 성장${nBig ? ` · 대성공 ${nBig}` : ''}${nSp ? ` · 깜짝 특훈 ${nSp}` : ''}${nAw ? ` · 개성 각성 ${nAw}` : ''}${R.alt ? ` · 대체 성장 ${R.alt}` : ''}${R.capAwk ? ` · 상한 각성 +${R.capAwk}` : ''}${R.gainMax >= 3 ? ` · 최대 +${R.gainMax}` : ''}${R.lucky ? ' · 대성공의 날' : ''}</em></div>
     ${trCoachChips()}
@@ -17888,6 +18255,18 @@ function repMgrLine(r) {
   if (r.win) return '이겼어요, 감독님! 오늘 경기 스코어북에 크게 적어 뒀어요.';
   return '졌지만 끝까지 마운드를 지켰어요. 내일 훈련 일지에 그 장면 꼭 적어 둘게요.';
 }
+/* v40 — 경기 직후 “오늘의 한 컷”: 결과에 맞는 기존 컷(각성·끝내기·응원석·선배)을 골라 한 장만 띄운다 */
+function repCutHtml(r) {
+  if (!hasClub() || !r) return '';
+  const hasSenior = CLUB.bat.concat(CLUB.pit).some(p => gradeNum(p) === 3);
+  const sc = `${r.myScore}:${r.opScore}`;
+  if ((r.awoken | 0) > 0) return sceneStripHtml('event_3_awakening', '오늘의 한 컷 · 잠재 개화', `각성 ${r.awoken}명 — 경기 뒤에도 방망이를 놓지 않았다`, { sm: true });
+  if (r.reason === '끝내기') return sceneStripHtml('walkoff_climax', '오늘의 한 컷 · 끝내기!', `${sc} · 마지막 타석에서 끝냈다`, { sm: true });
+  if (r.win) return sceneStripHtml('youth_stands', '오늘의 한 컷 · 응원석', `${sc} 홈 승리 — 관중석 끝까지 우리 학교 함성이었다`, { sm: true });
+  if (r.draw) return sceneStripHtml('youth_stands', '오늘의 한 컷 · 응원석', `${sc} 무승부 — 다음 판에 갚자`, { sm: true });
+  if (hasSenior) return sceneStripHtml('event_4_senior', '오늘의 한 컷 · 선배와 함께', '3학년과 함께 뛴 마지막 계절 — 다음 경기에 다 걸자', { sm: true });
+  return sceneStripHtml('cheer_girl', '오늘의 한 컷 · 응원', '졌지만 응원석은 끝까지 남아 있었다', { sm: true });
+}
 function openGameReport() {
   if (!hasClub() || !CLUB.rep) return null;
   const r = CLUB.rep, d = myMgr();
@@ -17930,6 +18309,7 @@ function openGameReport() {
   openModal('매니저 보고', `시즌${r.season} · ${r.gp} / ${SEASON_MAX_GAMES}경기`, `
     <div class="repTop"><img src="assets/scenes/${d.art}.webp" alt="">
       <div class="w"><b>${d.name} · ${d.role}</b><span>“${repMgrLine(r)}”</span></div></div>
+    ${repCutHtml(r)}
     <div class="repGrid">
       <div class="repScore ${cls}"><span class="tag">${res}</span><b>${r.myScore} : ${r.opScore}</b>
         <span class="vs">${r.home ? '홈' : '원정'} · vs ${r.oppName}${r.reason ? ' · ' + r.reason : ''}</span></div>
@@ -19841,6 +20221,91 @@ Object.assign(__G, {
       return { n: all.length, min: Math.min.apply(null, all), max: Math.max.apply(null, all),
         low: all.filter(v => v < 45).length, avg: condAvg() };
     }
+  },
+  /* ══ v40 — 관리자 상점(카탈로그·해금 토글) · 일상 웹툰 컷신 ══ */
+  v40: {
+    get catalog() {
+      return SHOP_CATALOG.map(it => ({ id: it.id, name: it.name, link: it.link,
+        prices: it.prices.map(p => ({ k: p.k, label: p.label, v: p.v, pack: !!p.pack })) }));
+    },
+    get shop() {
+      const bar = document.querySelector('#hubBody .shopBar');
+      const cards = [...document.querySelectorAll('#modal .shopIt')];
+      const mBody = $('mBody');
+      return { admin: !!ADMIN_MODE, bar: !!bar,
+        barTxt: bar ? (bar.innerText || '').replace(/\s+/g, ' ').trim() : '',
+        open: $('modal').classList.contains('show') && $('mTitle').textContent.indexOf('상점') === 0,
+        title: $('mTitle').textContent,
+        n: cards.length, owned: cards.filter(c => c.classList.contains('on')).length,
+        names: cards.map(c => ((c.querySelector('.shopItH>b') || {}).textContent || '')),
+        prices: cards.map(c => [...c.querySelectorAll('.shopPr span')].map(s => (s.innerText || '').replace(/\s+/g, ' ').trim())),
+        cmds: cards.map(c => [...c.querySelectorAll('.shopCmd button')].map(b => (b.innerText || '').trim())),
+        count: hasClub() ? shopCount() : 0,
+        flags: hasClub() ? Object.assign({}, CLUB.pass, { mgrSp: Array.isArray(CLUB.mgrSp) ? CLUB.mgrSp.length : 0 }) : {},
+        overflow: mBody ? mBody.scrollWidth > mBody.clientWidth + 1 : false };
+    },
+    openShop() { return openShop(); },
+    toggle(id) { return shopToggle(id); },
+    resetAll() { return shopResetAll(); },
+    close() { try { closeModal(); } catch (e) {} return true; },
+    /* 전체 화면 웹툰 컷신 상태 */
+    get cut() {
+      const el = $('webtoon'), img = $('wtArt'), card = document.querySelector('#webtoon .wtCard');
+      const r = el.getBoundingClientRect();
+      return { open: !el.classList.contains('hidden'), key: CUT.key, n: CUT.n,
+        src: img.getAttribute('src'), loaded: !!img.complete && img.naturalWidth > 0,
+        w: img.naturalWidth, h: img.naturalHeight,
+        kicker: $('wtKick').textContent, title: $('wtTtl').textContent,
+        who: $('wtWhoN').textContent, line: $('wtLine').textContent,
+        chips: [...document.querySelectorAll('#wtChips span')].map(s => s.textContent),
+        cardH: card ? Math.round(card.getBoundingClientRect().height) : 0,
+        okH: Math.round($('wtOk').getBoundingClientRect().height),
+        rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } };
+    },
+    cutOpen(key, x) { return openCut(key || 'rest', x || {}); },
+    cutClose() { return closeCut(true); },
+    get strips() {
+      return [...document.querySelectorAll('.wtStrip')].map(e => {
+        const im = e.querySelector('img');
+        return { key: e.dataset.wtstrip || '', src: im ? im.getAttribute('src') : '',
+          cap: ((e.querySelector('.cap') || {}).innerText || '').replace(/\s+/g, ' ').trim(),
+          h: Math.round(e.getBoundingClientRect().height) };
+      });
+    },
+    /* 훈련 대성공 결과 패널에 인라인 컷이 뜨는지 — 실제 renderTrainPanel 을 돌린다 */
+    trainCut(n) {
+      if (!hasClub()) return null;
+      if (!TRN.open) openTrain();
+      TRN_RESULT.sess = (TRN_RESULT.sess || 0) + 1;
+      TRN_RESULT.big = n == null ? 2 : n;
+      TRN_RESULT.gains = [{ pid: CLUB.bat[0].pid, name: CLUB.bat[0].name, label: '컨택', group: 'bat', delta: 3, kind: 'big', art: CLUB.bat[0].art, pit: false }];
+      renderTrainPanel();
+      return { strips: this.strips };
+    },
+    /* 시설 강화 → 운영실 인라인 컷 */
+    facility(k) {
+      if (!hasClub()) return null;
+      CLUB.funds = (CLUB.funds || 0) + 2000;
+      const key = k || 'train';
+      upgradeFac(key);
+      HUB.tab = 'ops'; renderHub();
+      return { wcut: CLUB.wcut, strips: this.strips };
+    },
+    /* 입부 합격 → 운영실 인라인 컷 */
+    tryout(name, ovr) {
+      if (!hasClub()) return null;
+      CLUB.wcut = { key: 'tryout', name: name || '신입생', pos: 'CF', ovr: ovr == null ? 62 : ovr, at: Date.now() };
+      saveClub(); HUB.tab = 'ops'; renderHub();
+      return { wcut: CLUB.wcut, strips: this.strips };
+    },
+    wcutClose() { if (hasClub()) { CLUB.wcut = null; saveClub(); renderHub(); } return { wcut: hasClub() ? CLUB.wcut : null }; },
+    /* 경기 후 보고의 “오늘의 한 컷” */
+    repCut(kind) {
+      if (!hasClub()) return '';
+      const r = { win: kind !== 'lose', draw: kind === 'draw', reason: kind === 'walkoff' ? '끝내기' : '', awoken: kind === 'awake' ? 2 : 0, myScore: 5, opScore: 3 };
+      return repCutHtml(r);
+    },
+    get scenes() { return SCENE_V40.slice(); }
   },
   v38b: {
     /* 전신 튜토리얼 화면 실측 */

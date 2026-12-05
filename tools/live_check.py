@@ -39,7 +39,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v39"
+TAG = "v40"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -351,7 +351,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
     C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
-    C.ck("title v39", ("v39" in boot["title"] or "v38" in boot["title"]), boot["title"])
+    C.ck("title v40", ("v40" in boot["title"] or "v39" in boot["title"] or "v38" in boot["title"]), boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
@@ -2298,7 +2298,7 @@ async def v34_clutch_pass(C, page):
          [p["fund"] for p in tv["prizes"]] == [250, 400, 700, 1000] and tv["champ"]["fund"] == 2500
          and [p["fame"] for p in tv["prizes"]] == [5, 8, 12, 18] and tv["champ"]["fame"] == 40,
          json.dumps({"prizes": tv["prizes"], "champ": tv["champ"]}, ensure_ascii=False))
-    C.ck("v38 · 화면 버전 v39(title · 브랜드)", ("v38" in tv["title"] or "v39" in tv["title"]) and tv["brand"] in ("v38", "v38a", "v38b", "v39"),
+    C.ck("v38 · 화면 버전 v40(title · 브랜드)", ("v38" in tv["title"] or "v39" in tv["title"] or "v40" in tv["title"]) and tv["brand"] in ("v38", "v38a", "v38b", "v39", "v40"),
          json.dumps({"title": tv["title"], "brand": tv["brand"]}, ensure_ascii=False))
 
     # 판정 경계 — 퍼펙트 / 굿 / 빠름·늦음 / 헛스윙
@@ -3819,6 +3819,9 @@ async def v39_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          json.dumps({"b0": b0, "b1": b1, "card": md2["val"], "badge": md2["badgeTxt"]}, ensure_ascii=False)[:500])
 
     c0 = await page.evaluate("() => ({ cond: condAvg(), funds: CLUB.funds })")
+    # v40 — 휴식 컷신이 떠 있으면 닫고 회식 버튼을 누른다(컷신은 별도 v40 항목에서 검사)
+    await page.evaluate("() => { try { __G.v40.cutClose(); } catch (e) {} }")
+    await page.wait_for_timeout(120)
     await page.click('#hubBody .moodBtns [data-act="teamfeast"]')
     await page.wait_for_timeout(500)
     c1 = await page.evaluate("() => ({ cond: condAvg(), funds: CLUB.funds, feast: __G.v39.mood.feastDone, toast: ($('toast') || {}).textContent || '' })")
@@ -3826,6 +3829,8 @@ async def v39_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          round(c1["cond"] - c0["cond"]) == 35 and round(c0["funds"] - c1["funds"]) == 60
          and c1["feast"] and "팀 회식" in c1["toast"] and "한서연" in c1["toast"],
          json.dumps({"c0": c0, "c1": c1}, ensure_ascii=False)[:500])
+    await page.evaluate("() => { try { __G.v40.cutClose(); } catch (e) {} }")
+    await page.wait_for_timeout(200)
     await page.screenshot(path=os.path.join(OUT, "v39_phone_morale2.png" if phone else "v39_home_feast.png"))
 
     # 주 1회 제한 — 두 번째 회식은 막힌다
@@ -3888,6 +3893,184 @@ async def v39_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     return C
 
 
+async def v40_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False):
+    """v40 — ① 관리자 전용 상점(OFF 숨김/ON 노출 · 5종 카탈로그 · 해금 토글 · 초기화)
+    ② 일상 웹툰 컷신(휴식·회식 전체 화면 모달 + 훈련·시설·입부 인라인 컷 + 경기 후 한 컷)."""
+    C = Checks()
+    suf = "390×680 · " if phone else ""
+    ctx, page = await new_page(browser, target, vw, vh, errs, failed, bad_resp)
+    await make_club(page, 4)
+    await page.wait_for_timeout(900)
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} __G.showHub('dash'); }")
+    await page.wait_for_timeout(500)
+
+    # ── ① 상점 노출 조건 ─────────────────────────────────────
+    await page.evaluate("() => __G.v30.adminSet(false)")
+    await page.evaluate("() => { HUB.tab = 'dash'; renderHub(); }")
+    await page.wait_for_timeout(350)
+    off = await page.evaluate("() => __G.v40.shop")
+    refuse = await page.evaluate("() => __G.v40.openShop()")
+    C.ck(f"{suf}v40 · 관리자 OFF — 상점 진입 바 DOM 0(일반 플레이어에게 안 보임) · 열기도 거부",
+         (not off["admin"]) and (not off["bar"]) and off["barTxt"] == "" and off["open"] is False and refuse is None,
+         json.dumps({"off": {k: off[k] for k in ("admin", "bar", "barTxt")}, "refuse": refuse}, ensure_ascii=False)[:400])
+    await page.evaluate("() => __G.v30.adminSet(true)")
+    await page.evaluate("() => { HUB.tab = 'dash'; renderHub(); }")
+    await page.wait_for_timeout(400)
+    on = await page.evaluate("() => __G.v40.shop")
+    hb = await page.evaluate("() => { const b = document.getElementById('hubBody'); return { sh: b.scrollHeight, ch: b.clientHeight, of: b.scrollHeight > b.clientHeight + 1 }; }")
+    C.ck(f"{suf}v40 · 관리자 ON — 홈에 [상점 (관리자)] 바(5종 · 테스트 전용) · 홈 스크롤 0 유지",
+         on["admin"] and on["bar"] and "상점" in on["barTxt"] and "관리자" in on["barTxt"] and "5종" in on["barTxt"]
+         and (not hb["of"]),
+         json.dumps({"bar": on["barTxt"], "hub": hb}, ensure_ascii=False)[:400])
+    bar = await page.evaluate("""() => { const b = document.querySelector('#hubBody .shopBar'); const r = b.getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height), inView: r.top >= 0 && r.bottom <= innerHeight }; }""")
+    C.ck(f"{suf}v40 · 상점 바 폭 100% · 높이 30~40px · 화면 안", bar["w"] >= vw - 24 and 26 <= bar["h"] <= 44 and bar["inView"],
+         json.dumps(bar, ensure_ascii=False))
+    if phone:
+        await page.screenshot(path=os.path.join(OUT, "v40_phone_home_shop.png"))
+    else:
+        await page.screenshot(path=os.path.join(OUT, "v40_home_shop.png"))
+
+    # ── ② 카탈로그 데이터 분리 · 5종 가격 ───────────────────────
+    cat = await page.evaluate("() => __G.v40.catalog")
+    prices = {c["id"]: [p["v"] for p in c["prices"]] for c in cat}
+    C.ck(f"{suf}v40 · SHOP_CATALOG 5종 — 스페셜 매니저 1,900/4,900 · 광고 제거 3,900 · 편의 3,900 · 슬롯 1,900 · 동문회 1,900",
+         len(cat) == 5 and prices.get("sp_mgr") == [1900, 4900] and prices.get("ad_remove") == [3900]
+         and prices.get("conv") == [3900] and prices.get("slots") == [1900] and prices.get("alumni") == [1900]
+         and all(c["link"] for c in cat),
+         json.dumps({c["id"]: prices[c["id"]] for c in cat}, ensure_ascii=False))
+
+    # ── ③ 상점 모달 — 5장 · 가격 표기 · 해금 토글 ─────────────────
+    opened = await page.evaluate("() => __G.v40.openShop()")
+    await page.wait_for_timeout(400)
+    shop = await page.evaluate("() => __G.v40.shop")
+    C.ck(f"{suf}v40 · 상점 모달 — 카드 5장 · 상품명 5종 · 단품/팩 가격 표기 · 가로 넘침 0",
+         opened and shop["open"] and shop["n"] == 5 and len(set(shop["names"])) == 5
+         and "1,900원" in shop["prices"][0][0] and "4,900원" in shop["prices"][0][1]
+         and "3,900원" in shop["prices"][1][0] and (not shop["overflow"]),
+         json.dumps({"open": shop["open"], "n": shop["n"], "prices": shop["prices"][:2], "of": shop["overflow"]}, ensure_ascii=False)[:500])
+    await page.screenshot(path=os.path.join(OUT, "v40_phone_shop.png" if phone else "v40_shop.png"))
+    t1 = await page.evaluate("() => __G.v40.toggle('sp_mgr')")
+    await page.wait_for_timeout(350)
+    s1 = await page.evaluate("() => __G.v40.shop")
+    C.ck(f"{suf}v40 · [해금 (테스트)] 스페셜 매니저 — 보유 1 · 카드 '보유' · CLUB.mgrSp 10명 연결",
+         t1["ok"] and t1["on"] and s1["owned"] == 1 and s1["flags"]["mgrSp"] == 10
+         and "해금 해제" in s1["cmds"][0][0],
+         json.dumps({"t1": t1, "owned": s1["owned"], "flags": s1["flags"], "cmd": s1["cmds"][0]}, ensure_ascii=False)[:400])
+    t2 = await page.evaluate("() => __G.v40.toggle('alumni')")
+    await page.wait_for_timeout(350)
+    al = await page.evaluate("() => ({ funds: CLUB.funds, fac: CLUB.fac, gear: CLUB.gear, flags: __G.v40.shop.flags })")
+    C.ck(f"{suf}v40 · [동문회 후원 팩] 해금 — 운영비 +150만원 · 실내 연습장/합숙소 ★+1 · 용품 +2",
+         t2["ok"] and al["flags"].get("alumni") == 1 and al["funds"] >= 1350 and al["fac"]["train"] >= 3 and al["fac"]["farm"] >= 2 and al["gear"] >= 2,
+         json.dumps(al, ensure_ascii=False)[:400])
+    rs = await page.evaluate("() => __G.v40.resetAll()")
+    await page.wait_for_timeout(300)
+    s2 = await page.evaluate("() => __G.v40.shop")
+    C.ck(f"{suf}v40 · [전체 초기화] — 보유 0 · CLUB.mgrSp 0 · 패스 플래그 초기화",
+         rs["owned"] == 0 and s2["owned"] == 0 and s2["flags"]["mgrSp"] == 0,
+         json.dumps({"rs": rs, "owned": s2["owned"], "flags": s2["flags"]}, ensure_ascii=False)[:300])
+    await page.evaluate("() => __G.v40.close()")
+    await page.wait_for_timeout(250)
+
+    # ── ④ 웹툰 컷신 5컷 파일 ─────────────────────────────────
+    assets = await page.evaluate("""async () => {
+      const names = __G.v40.scenes, out = [];
+      for (const n of names) {
+        const u = `assets/scenes/${n}.webp`;
+        const ok = await new Promise(done => { const im = new Image(); im.onload = () => done([im.naturalWidth, im.naturalHeight]); im.onerror = () => done([0, 0]); im.src = u; });
+        out.push({ n, w: ok[0], h: ok[1] });
+      }
+      return out;
+    }""")
+    C.ck(f"{suf}v40 · 일상 컷신 5종 200 · WebP 1024×683(scene_rest·feast·train_boom·facility·tryout)",
+         len(assets) == 5 and all(a["w"] == 1024 and a["h"] == 683 for a in assets),
+         json.dumps(assets, ensure_ascii=False))
+
+    # ── ⑤ 홈 [팀 휴식] → 전체 화면 웹툰 컷신 ─────────────────────
+    await page.evaluate("() => { CLUB.train.left = 2; CLUB.bat.concat(CLUB.pit).forEach(p => p.cond = 15); CLUB.mood = { feastRound: -9, n: 0 }; CLUB.funds = 1200; saveClub(); renderHub(); }")
+    await page.wait_for_timeout(300)
+    await page.click('#hubBody .moodBtns [data-act="teamrest"]')
+    await page.wait_for_timeout(700)
+    cut = await page.evaluate("() => __G.v40.cut")
+    C.ck(f"{suf}v40 · [🛌 팀 휴식] → 웹툰 컷신 — scene_rest · '팀 휴식' · 매니저 한 줄 · 컨디션 +30 칩",
+         cut["open"] and cut["key"] == "rest" and cut["src"].endswith("scene_rest.webp")
+         and cut["loaded"] and cut["title"] == "팀 휴식" and "+30" in " ".join(cut["chips"])
+         and len(cut["line"]) > 12 and ("한서연" in cut["who"] or "윤쟄린" in cut["who"]),
+         json.dumps(cut, ensure_ascii=False)[:600])
+    C.ck(f"{suf}v40 · 컷신 레이아웃 — 화면 꽉 참 · 대사 카드/확인 버튼 화면 안(높이 {cut['cardH']}/{cut['okH']}px)",
+         cut["rect"]["w"] == vw and cut["rect"]["h"] == vh and cut["cardH"] >= 120 and cut["okH"] >= 32,
+         json.dumps(cut["rect"], ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, "v40_phone_webtoon_rest.png" if phone else "v40_webtoon_rest.png"))
+    # 1탭 닫기 — [확인] 버튼
+    await page.click("#wtOk")
+    await page.wait_for_timeout(400)
+    c2 = await page.evaluate("() => __G.v40.cut")
+    C.ck(f"{suf}v40 · 컷신 [확인] 1탭 닫기", (not c2["open"]), json.dumps({k: c2[k] for k in ("open",)}, ensure_ascii=False))
+
+    # ── ⑥ 홈 [팀 회식] → scene_feast (바깥 터치로 닫기) ─────────
+    await page.click('#hubBody .moodBtns [data-act="teamfeast"]')
+    await page.wait_for_timeout(700)
+    cutF = await page.evaluate("() => __G.v40.cut")
+    C.ck(f"{suf}v40 · [🍖 팀 회식] → 웹툰 컷신 — scene_feast · 컨디션 +35 · 운영비 60만원",
+         cutF["open"] and cutF["src"].endswith("scene_feast.webp") and cutF["loaded"]
+         and "+35" in " ".join(cutF["chips"]) and "60만원" in " ".join(cutF["chips"]),
+         json.dumps(cutF, ensure_ascii=False)[:500])
+    await page.screenshot(path=os.path.join(OUT, "v40_phone_webtoon_feast.png" if phone else "v40_webtoon_feast.png"))
+    bb = await page.evaluate("() => { const r = document.getElementById('wtSp').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; }")
+    await page.mouse.click(bb["x"], bb["y"])
+    await page.wait_for_timeout(350)
+    c3 = await page.evaluate("() => __G.v40.cut")
+    C.ck(f"{suf}v40 · 컷신 바깥(그림) 터치로도 닫힌다", (not c3["open"]), json.dumps({"open": c3["open"]}, ensure_ascii=False))
+
+    # ── ⑦ 훈련 대성공 — 훈련장 결과 패널 인라인 컷 ─────────────────
+    tc = await page.evaluate("() => __G.v40.trainCut(2)")
+    await page.wait_for_timeout(600)
+    st = await page.evaluate("() => __G.v40.strips")
+    tr = await page.evaluate("() => { const b = document.getElementById('trPanel'); return { of: b.scrollWidth > b.clientWidth + 1, sh: b.scrollHeight, ch: b.clientHeight }; }")
+    C.ck(f"{suf}v40 · 훈련 대성공 — 훈련장 결과 맨 위에 scene_train_boom 웹툰 컷(대성공 N명 칩)",
+         tc and any(x["src"].endswith("scene_train_boom.webp") and x["h"] >= 60 and "대성공" in x["cap"] for x in st),
+         json.dumps(st, ensure_ascii=False)[:400])
+    C.ck(f"{suf}v40 · 훈련장 패널 가로 넘침 0(컷이 붙어도 깨지지 않음)", (not tr["of"]), json.dumps(tr, ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, "v40_phone_train_boom.png" if phone else "v40_train_boom.png"))
+    await page.evaluate("() => { try { __G.v40.cutClose(); } catch (e) {} try { __G.v18.closeTrain(); } catch (e) {} }")
+    await page.wait_for_timeout(400)
+
+    # ── ⑧ 시설 강화 · 입부 → 운영실 인라인 컷 ─────────────────
+    fac = await page.evaluate("() => __G.v40.facility('train')")
+    await page.wait_for_timeout(600)
+    st2 = await page.evaluate("() => __G.v40.strips")
+    C.ck(f"{suf}v40 · 시설 강화 → 운영실에 scene_facility 컷(시설 ★단계 · 비용)",
+         fac and fac["wcut"] and fac["wcut"]["key"] == "facility"
+         and any(x["src"].endswith("scene_facility.webp") and x["h"] >= 90 for x in st2),
+         json.dumps({"wcut": fac.get("wcut") if fac else None, "strips": st2}, ensure_ascii=False)[:500])
+    await page.screenshot(path=os.path.join(OUT, "v40_phone_facility.png" if phone else "v40_facility.png"))
+    await page.evaluate("() => __G.v40.wcutClose()")
+    await page.wait_for_timeout(300)
+    ty = await page.evaluate("() => __G.v40.tryout('김검수', 64)")
+    await page.wait_for_timeout(600)
+    st3 = await page.evaluate("() => __G.v40.strips")
+    C.ck(f"{suf}v40 · 교내 입부 테스트 → 운영실에 scene_tryout 컷(합격자·OVR)",
+         ty and ty["wcut"]["key"] == "tryout" and any(x["src"].endswith("scene_tryout.webp") and "OVR 64" in x["cap"] for x in st3),
+         json.dumps(st3, ensure_ascii=False)[:400])
+    await page.screenshot(path=os.path.join(OUT, "v40_phone_tryout.png" if phone else "v40_tryout.png"))
+
+    # ── ⑨ 경기 후 보고의 “오늘의 한 컷” (기존 컷 다시 쓰기) ─────────
+    rep = await page.evaluate("() => ({ awake: __G.v40.repCut('awake'), walk: __G.v40.repCut('walkoff'), win: __G.v40.repCut('win'), lose: __G.v40.repCut('lose'), draw: __G.v40.repCut('draw') })")
+    C.ck(f"{suf}v40 · 경기 후 '오늘의 한 컷' — 각성=event_3_awakening · 끝내기=walkoff_climax · 승리=youth_stands · 패배=cheer_girl",
+         "event_3_awakening" in rep["awake"] and "walkoff_climax" in rep["walk"] and "youth_stands" in rep["win"]
+         and ("cheer_girl" in rep["lose"] or "event_4_senior" in rep["lose"]) and "youth_stands" in rep["draw"],
+         json.dumps({k: v[:70] for k, v in rep.items()}, ensure_ascii=False)[:500])
+
+    # ── ⑩ 세이브 호환 · 넘침 · 콘솔 ────────────────────────────
+    sv = await page.evaluate("() => ({ v: CLUB.v, shop: !!CLUB.shop, pass: !!CLUB.pass })")
+    C.ck(f"{suf}v40 · 세이브 c.v 그대로(38) · shop/pass 필드 추가 — v39 세이브 호환",
+         sv["v"] == 38 and sv["shop"] and sv["pass"], json.dumps(sv, ensure_ascii=False))
+    sc = await page.evaluate(SCREEN_PROBE)
+    C.ck(f"{suf}v40 · 화면 넘침 0", not sc["overflow"], json.dumps(sc["overflow"], ensure_ascii=False))
+    await ctx.close()
+    return C
+
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     only = None
@@ -3901,7 +4084,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=39"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=40"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
@@ -3934,6 +4117,8 @@ async def main():
             v38bpC = await v38b_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v38b") else Checks()
             v39C = await v39_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v39") else Checks()
             v39pC = await v39_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v39") else Checks()
+            v40C = await v40_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v40") else Checks()
+            v40pC = await v40_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v40") else Checks()
             phoneC = await phone_pass(b, target, errs, failed, bad_resp) if only in (None, "phone") else Checks()
             migC = await migrate_pass(b, target, errs, failed, bad_resp) if only in (None, "mig") else Checks()
             await b.close()
@@ -3976,24 +4161,25 @@ async def main():
         print(f"[all] consoleErrors={len(errs)} {json.dumps(errs[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] requestFailed={len(failed)} {json.dumps(failed[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] http>=400={len(bad_resp)} {json.dumps(bad_resp[:8], ensure_ascii=False)}", flush=True)
-        for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, phoneC, migC):
+        for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, phoneC, migC):
             for name, ok, detail in C.items:
                 if not ok:
                     print(f"[fail-detail] {name}: {detail}", flush=True)
         ok = (mainC.all() and v35C.all() and v35pC.all() and v36C.all() and v36pC.all()
               and v37C.all() and v37pC.all() and v38C.all() and v38pC.all() and v38aC.all() and v38apC.all()
-              and v38bC.all() and v38bpC.all() and v39C.all() and v39pC.all()
+              and v38bC.all() and v38bpC.all() and v39C.all() and v39pC.all() and v40C.all() and v40pC.all()
               and phoneC.all() and migC.all() and not src_hanja
               and not errs and not failed and not bad_resp)
-        fails = [n for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, phoneC, migC) for n, v, _ in C.items if not v]
+        fails = [n for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, phoneC, migC) for n, v, _ in C.items if not v]
         print(f"[all] checks main={len(mainC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
               f"v36={len(v36C.items)} v36p={len(v36pC.items)} "
               f"v37={len(v37C.items)} v37p={len(v37pC.items)} "
               f"v38={len(v38C.items)} v38p={len(v38pC.items)} v38a={len(v38aC.items)} v38ap={len(v38apC.items)} "
               f"v38b={len(v38bC.items)} v38bp={len(v38bpC.items)} v39={len(v39C.items)} v39p={len(v39pC.items)} "
+              f"v40={len(v40C.items)} v40p={len(v40pC.items)} "
               f"phone={len(phoneC.items)} mig={len(migC.items)}", flush=True)
         print("RESULT", "PASS" if ok else "FAIL", target,
-              f"checks={sum(len(C.items) for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, phoneC, migC))} "
+              f"checks={sum(len(C.items) for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, phoneC, migC))} "
               f"fails={len(fails)} {fails[:6]}", flush=True)
         return 0 if ok else 1
     finally:
