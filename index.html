@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v45 고교야구</title>
+<title>꼬마베이스볼 · v46 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -3301,6 +3301,32 @@ body.adminOn #venueTag{right:96px}
 .actIc.solid{fill:currentColor;stroke:none}
 .moodBtns button .actIc{width:13px;height:13px;margin:0 0 1px}
 .owC .actIc{width:12px;height:12px;margin-right:3px;stroke-width:2}
+/* v46 — 제목·토글·배지의 컬러 이모지를 단색 선 SVG로 통일하면서 생긴 크기 변형 */
+.actIc.xs{width:9px;height:9px;margin-right:2px;vertical-align:-1px;stroke-width:2.6}
+.actIc.sm2{width:11px;height:11px;margin-right:3px;vertical-align:-1px;stroke-width:2.3}
+.actIc.big{width:18px;height:18px;margin:0}
+.mrIc .actIc,.misChip .actIc{width:14px;height:14px;margin:0;stroke-width:2.1}
+.misHead b .actIc{width:12px;height:12px;margin-right:3px;vertical-align:-1px;stroke-width:2.4}
+.szCal b .actIc{width:11px;height:11px;margin-right:3px;vertical-align:-1px;stroke-width:2.4}
+.mgrSp .lk svg{width:12px;height:12px;stroke-width:2.2;color:#e7d6ae}
+.trBulk button .actIc{width:12px;height:12px;margin-right:3px;vertical-align:-1px;stroke-width:2.3}
+.trFocus .tfH b .actIc{width:12px;height:12px;margin-right:3px;vertical-align:-1px;stroke-width:2.2;color:#ffd166}
+.lkReco .actIc{width:12px;height:12px;margin-right:3px;vertical-align:-1px;stroke-width:2.3}
+/* v46 — 경기 모드 토글(하이라이트·풀경기·구종존) 아이콘 크기 */
+#modeRow .mb .actIc{width:10px;height:10px;margin:0 2px 0 0;vertical-align:-1px;stroke-width:2.7}
+#modeRow .mNow .actIc{width:9px;height:9px;margin:0 2px 0 0;vertical-align:-1px;stroke-width:2.8;color:#8fd6ff}
+#modeRow .mNow.live .actIc{color:#ffd166}
+#modeRow .mb.zm{padding:0 6px}
+#modeRow .mb.zm.on{border-color:#4aa8e8;color:#cdeaff;background:linear-gradient(180deg,#0e2233,#06101a);
+  box-shadow:inset 0 1px 0 rgba(180,225,255,.18),0 0 7px rgba(70,170,255,.24)}
+#modeRow .mb.zm.on .actIc{color:#7fd0ff}
+#modeRow .mb.zm:not(.on){color:#728699}
+#hlFast .hfTop b .actIc{width:11px;height:11px;margin:0 3px 0 0;vertical-align:-1px;stroke-width:2.6}
+#hlBanner b .actIc{width:12px;height:12px;margin:0 3px 0 0;vertical-align:-1px;stroke-width:2.6}
+#derbyBar b .actIc{width:11px;height:11px;margin:0 3px 0 0;vertical-align:-1px;stroke-width:2.3}
+#adminSkipFab b .actIc{width:11px;height:11px;margin:0 2px 0 0;vertical-align:-1px;stroke-width:2.6}
+.derbyWin .dwIc .actIc{width:17px;height:17px;margin:0;stroke-width:2.1;color:#ffca6a}
+.hlBanner .actIc,.mb .actIc{pointer-events:none}
 
 </style>
 </head>
@@ -3308,7 +3334,7 @@ body.adminOn #venueTag{right:96px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v45</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v46</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -3349,17 +3375,18 @@ body.adminOn #venueTag{right:96px}
           <span class="cnt o" id="cntO"><i>O</i><span class="leds"><em></em><em></em></span><b id="outN">0</b></span>
         </div>
       </div>
-      <!-- v36 — 경기 진행 방식 [⚡ 하이라이트] / [📺 풀경기] -->
+      <!-- v36 — 경기 진행 방식 [하이라이트] / [풀경기] · v46 — 구종 미니존 ON/OFF 토글 -->
       <div id="modeRow">
-        <button class="mb on" data-hl="1" id="mbHL" aria-label="하이라이트 모드">⚡ 하이라이트</button>
-        <button class="mb" data-hl="0" id="mbFull" aria-label="풀경기 모드">📺 풀경기</button>
-        <span class="mNow" id="hlNow">⚡ 빠른 진행</span>
+        <button class="mb on" data-hl="1" id="mbHL" data-actic="bolt|하이라이트" aria-label="하이라이트 모드">하이라이트</button>
+        <button class="mb" data-hl="0" id="mbFull" data-actic="tv|풀경기" aria-label="풀경기 모드">풀경기</button>
+        <button class="mb zm on" id="mbZone" data-actic="target|구종존" aria-label="구종 미니존 표시" aria-pressed="true">구종존</button>
+        <span class="mNow" id="hlNow">빠른 진행</span>
       </div>
     </section>
 
     <div id="line"></div>
     <!-- v38b — 권역 라이벌전: 상단 강조 배너 -->
-    <div id="derbyBar" class="hidden"><b>🔥 라이벌 더비</b><span id="derbyTxt">—</span><i>DERBY</i></div>
+    <div id="derbyBar" class="hidden"><b data-actic="fire|라이벌 더비">라이벌 더비</b><span id="derbyTxt">—</span><i>DERBY</i></div>
   </header>
 
   <section id="fieldWrap">
@@ -3402,15 +3429,15 @@ body.adminOn #venueTag{right:96px}
     <!-- v36 — 하이라이트 빠른 진행 티커 · 진입 배너 -->
     <div id="hlFast" class="hidden" aria-live="polite">
       <div class="hfBox">
-        <div class="hfTop"><b>⚡ 하이라이트</b><span id="hfInn">1회초</span></div>
+        <div class="hfTop"><b data-actic="bolt|하이라이트">하이라이트</b><span id="hfInn">1회초</span></div>
         <div class="hfScore"><b id="hfAbA">원정</b><span id="hfAway">0</span><i>:</i><span id="hfHome">0</span><b id="hfAbH">홈</b></div>
         <div class="hfWho" id="hfWho"><em>—</em> 타석 · 투수 —</div>
         <div class="hfLast" id="hfLast"><span class="hfDot"></span>경기를 시작합니다</div>
         <div class="hfHint">득점권 · 7회 이후 박빙에서 라이브 중계로 전환</div>
       </div>
     </div>
-    <div id="hlBanner" class="hidden"><b id="hlbT">⚡ 하이라이트 진입</b><span id="hlbS"></span></div>
-    <div id="adminSkipFab" class="hidden" role="button" aria-label="관리자 경기 스킵"><b>⚡ 스킵</b><span>남은 이닝 즉시 종료</span></div>
+    <div id="hlBanner" class="hidden"><b id="hlbT">하이라이트 진입</b><span id="hlbS"></span></div>
+    <div id="adminSkipFab" class="hidden" role="button" aria-label="관리자 경기 스킵"><b data-actic="bolt|스킵">스킵</b><span>남은 이닝 즉시 종료</span></div>
     <div id="flash"></div>
     <div id="replay">
       <div class="rpBarT"></div><div class="rpBarB"></div>
@@ -4686,7 +4713,7 @@ function derbyWinBonus(opp, armed, whyText) {
 }
 function derbyBadgeHtml(b) {
   if (!b) return '';
-  return `<div class="derbyWin"><span class="dwIc">🔥</span><span class="dwTx"><b>라이벌 더비 승리!</b>
+  return `<div class="derbyWin"><span class="dwIc">${actIc('fire', 'big')}</span><span class="dwTx"><b>라이벌 더비 승리!</b>
     <span>${b.oppName} · ${b.why}</span><em>운영비 +${money(b.fund)} · 명성 +${b.fame} · 팀 사기 +${b.cond}</em></span>
     <i class="dwBadge">DERBY WIN</i></div>`;
 }
@@ -8045,6 +8072,26 @@ function paintZoneLabels() {
   if (b) b.textContent = Math.round(z.kmh) + 'km';
 }
 const ZCV = { ctx: null, ready: false };
+/* v46 — 구종 미니존 ON/OFF. 필드를 더 넓게 보고 싶은 사람은 경기 헤더의 [구종존] 토글로 끄고,
+   선택은 기기에 남긴다(세이브와 무관 — c.v 38 유지). 승부처 직접 타격처럼 강제로 숨기는 순간은 따로 처리. */
+const ZONE_KEY = 'kbb5_zone_v1';
+const ZONE = { off: false };
+function zoneLoad() {
+  try { ZONE.off = localStorage.getItem(ZONE_KEY) === '0'; } catch (e) { ZONE.off = false; }
+}
+function zoneApply() {
+  const z = $('zoneMini');
+  if (z) z.style.display = ZONE.off ? 'none' : '';
+  const b = $('mbZone');
+  if (b) { b.classList.toggle('on', !ZONE.off); b.setAttribute('aria-pressed', ZONE.off ? 'false' : 'true'); b.title = ZONE.off ? '구종 미니존 표시' : '구종 미니존 숨기기'; }
+}
+function zoneToggle() {
+  ZONE.off = !ZONE.off;
+  try { localStorage.setItem(ZONE_KEY, ZONE.off ? '0' : '1'); } catch (e) {}
+  zoneApply();
+  toast(ZONE.off ? '구종 미니존 숨김 — 야구장을 넓게 봅니다' : '구종 미니존 표시');
+  return !ZONE.off;
+}
 function zoneInit() {
   const el = document.getElementById('zCv');
   if (!el) return;
@@ -8236,7 +8283,7 @@ function clutchEnd(reason) {
   st.rate = C.saveRate || 1;
   st.auto = C.saveAuto !== false;
   const ui = $('clutchUI'); if (ui) ui.classList.add('hidden');
-  const zm = $('zoneMini'); if (zm) { zm.classList.remove('dim'); zm.style.display = ''; }
+  const zm = $('zoneMini'); if (zm) { zm.classList.remove('dim'); zm.style.display = ZONE.off ? 'none' : ''; }
   try { syncButtons(); } catch (e) {}
   toast('승부처 종료 — 감독 모드로 복귀');
   sayC('승부처 종료 — 감독 모드로 복귀합니다.', 2.2);
@@ -8249,7 +8296,7 @@ function clutchAbort() {   /* 경기 종료·이닝 종료·관리자 스킵 등
   C.ask = false; st.manual = null;
   const ui = $('clutchUI'); if (ui) ui.classList.add('hidden');
   const ask = $('clutchAsk'); if (ask) ask.classList.add('hidden');
-  const zm = $('zoneMini'); if (zm) { zm.classList.remove('dim'); zm.style.display = ''; }
+  const zm = $('zoneMini'); if (zm) { zm.classList.remove('dim'); zm.style.display = ZONE.off ? 'none' : ''; }
 }
 /* 타이밍 입력 */
 function clutchSwingNow(atP) {
@@ -10960,7 +11007,7 @@ function showOverlay() {
   }
   if (st.prep) bits.push(`훈련 준비 +${st.prep} 적용`);
   if (st.tourPrize) bits.push(`${st.tourPrize.tour} ${st.tourPrize.name} · 발전기금 +${money(st.tourPrize.fund)} · 명성 +${st.tourPrize.fame}`);
-  if (st.derbyBonus) bits.push(`🔥 라이벌 더비 승리 보너스 — 운영비 +${money(st.derbyBonus.fund)} · 명성 +${st.derbyBonus.fame} · 팀 사기 +${st.derbyBonus.cond}`);
+  if (st.derbyBonus) bits.push(`라이벌 더비 승리 보너스 — 운영비 +${money(st.derbyBonus.fund)} · 명성 +${st.derbyBonus.fame} · 팀 사기 +${st.derbyBonus.cond}`);
   if (st.season && SEASON.d) {
     if (st.season.type === 'tour') bits.push(`${(SEASON.d.tour && SEASON.d.tour.name) || '전국대회'} ${TOUR_LABEL[st.season.stage]} ${stmtScore(st.season.stage)}`);
     if (st.season.type === 'pr') bits.push('연습경기 · 순위 미반영');
@@ -11613,7 +11660,7 @@ function setupMatch(mine, rival, startAuto, venue) {
   clutchInit();
   { const a = $('clutchAsk'); if (a) a.classList.add('hidden');
     const b = $('clutchUI'); if (b) b.classList.add('hidden');
-    const c = $('zoneMini'); if (c) { c.classList.remove('dim'); c.style.display = ''; } }
+    const c = $('zoneMini'); if (c) { c.classList.remove('dim'); c.style.display = ZONE.off ? 'none' : ''; } }
   st.v26Def = 0; st.v26 = { rival: false, cut: '' };
   boxInit();
   st.batterStam = 1;
@@ -11693,6 +11740,8 @@ function v26RivalryCheck(rival) {
 document.querySelectorAll('#modeRow [data-hl]').forEach(b => {
   b.addEventListener('click', () => { sfxUnlock(); hlUserSet(b.dataset.hl === '1'); });
 });
+/* v46 — [구종존] ON/OFF 토글 */
+(() => { const b = $('mbZone'); if (b) b.addEventListener('click', () => { sfxUnlock(); zoneToggle(); }); })();
 document.querySelectorAll('[data-rate]').forEach(b => {
   b.addEventListener('click', () => {
     st.rate = Number(b.dataset.rate);
@@ -12437,6 +12486,15 @@ function loadClub() {
 function saveWarn(what) {
   try { toast((what || '저장') + ' 공간이 부족합니다. 오래된 기록을 정리해 주세요'); } catch (e) {}
 }
+/* v46 — 저장소 자체를 쓸 수 없는 브라우저(사생활 보호 모드 · 저장 차단)에서도 게임이 죽지 않게,
+   실패를 한 번만 알려 주고 메모리 상태로 계속 진행한다. */
+const SAVE_NOTE = { shown: false, fails: 0 };
+function saveNote(e) {
+  SAVE_NOTE.fails++;
+  if (SAVE_NOTE.shown) return;
+  SAVE_NOTE.shown = true;
+  try { toast('이 브라우저에서는 저장이 막혀 있어요 — 이번 판은 임시로 진행됩니다'); } catch (_) {}
+}
 function saveQuota(e) {
   return !!(e && (e.name === 'QuotaExceededError' || e.code === 22 || e.name === 'NS_ERROR_DOM_QUOTA_REACHED'));
 }
@@ -12444,7 +12502,7 @@ function saveClub() {
   if (!CLUB) return false;
   let raw; try { raw = JSON.stringify(CLUB); } catch (e) { return false; }
   try { localStorage.setItem(CLUB_KEY, raw); return true; }
-  catch (e) { if (saveQuota(e)) saveWarn('야구부 저장'); return false; }
+  catch (e) { if (saveQuota(e)) saveWarn('야구부 저장'); else saveNote(e); return false; }
 }
 function tagP(p) { p.pid = 'p' + (++pidSeq); return p; }
 /* 야구부 등번호 — 로스터 안에서 겹치지 않게 다시 매긴다 */
@@ -13182,10 +13240,15 @@ function hlPaint() {
   const now = $('hlNow');
   if (now) {
     now.classList.toggle('live', !!on && HL.mode === 'live');
-    now.textContent = !HL.on ? '📺 전 타석 중계'
-      : !st.started || st.over ? '⚡ 하이라이트'
-      : HL.mode === 'fast' ? '⚡ 빠른 진행'
-      : `⚡ ${st.inning}회${st.half === 'top' ? '초' : '말'} LIVE`;
+    /* v46 — 컬러 이모지 대신 단색 선 SVG(번개 · TV) */
+    const k = !HL.on ? 'tv|전 타석 중계'
+      : !st.started || st.over ? 'bolt|하이라이트'
+      : HL.mode === 'fast' ? 'bolt|빠른 진행'
+      : `bolt|${st.inning}회${st.half === 'top' ? '초' : '말'} LIVE`;
+    if (now.dataset.k !== k) {
+      now.dataset.k = k;
+      now.innerHTML = actIc(k.split('|')[0], 'xs') + k.slice(k.indexOf('|') + 1);
+    }
   }
   const f = $('hlFast');
   if (f) f.classList.toggle('hidden', !(on && HL.mode === 'fast'));
@@ -13193,7 +13256,9 @@ function hlPaint() {
 }
 function hlBannerShow(t, s2) {
   const el = $('hlBanner'); if (!el) return;
-  $('hlbT').textContent = t; $('hlbS').textContent = s2 || '';
+  /* v46 — 제목 앞의 이모지 대신 단색 선 SVG(번개) */
+  $('hlbT').innerHTML = actIc('bolt', 'sm2') + String(t || '하이라이트 진입').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*/u, '');
+  $('hlbS').textContent = s2 || '';
   el.classList.remove('hidden', 'on');
   void el.offsetWidth;
   el.classList.add('on');
@@ -13206,7 +13271,7 @@ function hlToFast(quiet) {
   const bb = $('hlBanner');
   if (bb) { clearTimeout(HL.bannerT); bb.classList.remove('on'); bb.classList.add('hidden'); }
   hlPaint();
-  if (!quiet) toast('⚡ 하이라이트 — 다음 승부처까지 빠르게');
+  if (!quiet) toast('하이라이트 — 다음 승부처까지 빠르게');
 }
 function hlToLive(hi, quiet) {
   if (HL.mode === 'live' && !quiet) return;      /* 이미 라이브 — 배너를 반복해 띄우지 않는다 */
@@ -13215,7 +13280,7 @@ function hlToLive(hi, quiet) {
   HL.lastLive = { inning: st.inning, half: st.half, outs: st.outs, bases: hlBaseTxt(),
     why: hi ? hi.k : 'manual', sit };
   hlPaint();
-  if (!quiet) hlBannerShow('⚡ 하이라이트 진입', `${st.inning}회${st.half === 'top' ? '초' : '말'} ${sit}`);
+  if (!quiet) hlBannerShow('하이라이트 진입', `${st.inning}회${st.half === 'top' ? '초' : '말'} ${sit}`);
 }
 /* 사용자가 [⚡ 하이라이트]/[📺 풀경기]를 눌렀을 때 */
 function hlUserSet(on) {
@@ -13226,7 +13291,7 @@ function hlUserSet(on) {
     if (hi) hlToLive(hi, true); else hlToFast(true);
   } else if (HL.on) HL.mode = 'fast';
   hlPaint();
-  toast(HL.on ? '⚡ 하이라이트 모드 — 승부처만 라이브 중계' : '📺 풀경기 — 1회초부터 전 타석 라이브');
+  toast(HL.on ? '하이라이트 모드 — 승부처만 라이브 중계' : '풀경기 — 1회초부터 전 타석 라이브');
   return HL.on;
 }
 /* ── 빠른 진행: 한 타석을 실제 엔진으로 조용히 시뮬 ───────────────── */
@@ -13559,7 +13624,7 @@ function hubLocker() {
   const rows = rosterPlayers(HUB.filter, HUB.sort);
   const awN = CLUB.bat.concat(CLUB.pit).filter(p => (p.awaken | 0) > 0).length;
   let h = `<div class="lkActs">
-      <button class="lkReco" data-act="reco">✨ 추천 라인업</button>
+      <button class="lkReco" data-act="reco">${actIc('spark')}추천 라인업</button>
       <span class="lkCap">${capTxt()}</span>
     </div>
     <div class="lkTabs">
@@ -13817,12 +13882,48 @@ const ACT_ICONS = {
   /* 메가폰(동문회 후원) */
   fund: '<path d="M4 10.2v3.6h2.8l6.2 4.2V6L6.8 10.2z"/><path d="M16.4 8.6a5 5 0 0 1 0 6.8M18.9 6.2a8.4 8.4 0 0 1 0 11.6"/>',
   /* 과녁(주간 미션) */
-  target: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>'
+  target: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>',
+  /* v46 — 제목·토글·배지에 남아 있던 컬러 이모지를 같은 선 굵기로 */
+  /* 번개(하이라이트 · 스킵) */
+  bolt: '<path d="M13.4 2.4L5.4 13h5.1l-1 8.6 8-10.7h-5.1z"/>',
+  /* TV(풀경기) */
+  tv: '<rect x="3" y="5.4" width="18" height="13" rx="1.7"/><path d="M8.4 21.4h7.2"/>',
+  /* 별(집중 육성) */
+  star: '<path d="M12 3.2l2.75 5.7 6.25.92-4.5 4.4 1.05 6.2L12 17.5l-5.55 2.92 1.05-6.2-4.5-4.4 6.25-.92z"/>',
+  /* 반짝(추천 라인업) */
+  spark: '<path d="M11.4 2.8l1.85 5.05 5.05 1.85-5.05 1.85L11.4 16.6l-1.85-5.05L4.5 9.7l5.05-1.85z"/><path d="M18.2 15.2l.85 2.3 2.3.85-2.3.85-.85 2.3-.85-2.3-2.3-.85 2.3-.85z"/>',
+  /* 달력(학사력) */
+  cal: '<rect x="3.4" y="5.2" width="17.2" height="15.2" rx="1.8"/><path d="M3.4 9.8h17.2M8.2 3v4.2M15.8 3v4.2"/>',
+  /* 불꽃(라이벌 더비) */
+  fire: '<path d="M12 21.2c3.5 0 5.8-2.3 5.8-5.2 0-2.6-1.6-4.4-3-5.9-.4 1.3-1.2 2-2.1 2.4.3-3.5-1.3-6.1-3.7-7.8.3 2.5-.6 3.9-1.8 5.5-1.2 1.6-2.1 3-2.1 5.3 0 3.2 2.5 5.7 6.9 5.7z"/>',
+  /* 방망이(안타) */
+  bat: '<path d="M4 20l2.4-2.4"/><path d="M7.2 17.2l8.6-8.6a2.55 2.55 0 0 1 3.6 3.6l-8.6 8.6z"/><circle cx="17.4" cy="5.4" r="1.5"/>',
+  /* 폭발(홈런) */
+  boom: '<path d="M12 2.6l1.9 4.2 4.4-1.3-1.4 4.3 4.3 1.4-4.3 1.4 1.4 4.3-4.4-1.3L12 21.4l-1.9-4.4-4.4 1.3 1.4-4.3-4.3-1.4 4.3-1.4-1.4-4.3 4.4 1.3z"/>',
+  /* 달리기(득점) */
+  run: '<circle cx="15" cy="4.8" r="1.9"/><path d="M13.6 8l-2.9 3.6 2.3 2.2-1.5 5.4M10.7 11.6l-3.3-1M15.2 12l3 2.3M7.6 21.4l2.4-4.9"/>',
+  /* 스파이크(도루) */
+  shoe: '<path d="M3.2 12.2v5.6h15.4c.7 0 1.2-.5 1.2-1.2v-1c0-.6-.4-1.1-1-1.2l-6.4-1.4-2.3-2.6-2.2 1.3-1.4-1.2z"/><path d="M9 11.4l-.7 1.9M11.8 12.8l-.7 1.9"/>',
+  /* 컵(경기 승리 · 더비) */
+  trophy: '<path d="M8 3.8h8v3.6a4 4 0 0 1-8 0z"/><path d="M8 5.2H5.2v1.6a3 3 0 0 0 3 3M16 5.2h2.8v1.6a3 3 0 0 1-3 3"/><path d="M12 11.4v4.4M8.6 20.4h6.8M9.6 20.4c0-2.1.6-3.1 2.4-3.1s2.4 1 2.4 3.1"/>',
+  /* 빨리감기(스킵) */
+  skip: '<path d="M4.4 5.2l7.2 6.8-7.2 6.8z"/><path d="M13.2 5.2l7.2 6.8-7.2 6.8z"/>',
+  /* 자물쇠(잠금) */
+  lock: '<rect x="5" y="10.4" width="14" height="10" rx="1.8"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/><circle cx="12" cy="15.4" r="1.2" fill="currentColor" stroke="none"/>'
 };
 function actIc(name, cls) {
   const p = ACT_ICONS[name];
   if (!p) return '';
   return `<svg class="actIc${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+}
+/* v46 — 정적 HTML에 남은 아이콘 자리(data-actic="이름|글자")를 부팅 때 SVG로 채운다.
+   경기 헤더 토글·더비 배너·스킵 버튼처럼 HTML에 바로 적혀 있어 actIc()를 못 쓰는 곳용. */
+function paintStaticIcons(root) {
+  (root || document).querySelectorAll('[data-actic]').forEach(el => {
+    const s = String(el.dataset.actic || ''), i = s.indexOf('|');
+    const nm = i < 0 ? s : s.slice(0, i), tx = i < 0 ? '' : s.slice(i + 1);
+    el.innerHTML = actIc(nm) + tx;
+  });
 }
 
 /* 홈 — 히어로 · 카드 · 권역 순위 · 팀 전력 */
@@ -13835,8 +13936,8 @@ function adminHubBar() {
   return `<div class="admPanel">
     <div class="admPanelT"><i>ADMIN</i>관리자 모드<span>결과·기록은 그대로 반영됩니다</span></div>
     <div class="scAdmin">
-      <button class="go alt adm" data-act="adm1">⚡ 1경기 스킵</button>
-      <button class="go alt adm" data-act="admblk">⏩ ${blk.short} 끝까지 스킵</button>
+      <button class="go alt adm" data-act="adm1">${actIc('bolt', 'sm2')}1경기 스킵</button>
+      <button class="go alt adm" data-act="admblk">${actIc('skip', 'sm2')}${blk.short} 끝까지 스킵</button>
     </div></div>`;
 }
 function hubDash() {
@@ -14049,8 +14150,8 @@ function hubSeason() {
           <button class="go alt" data-act="szsim">빠른 시뮬</button></div>`
       : `<button class="go" data-act="szplay">플레이 볼</button>`;
   const admBtns = (ADMIN_MODE && !seasonDone) ? `<div class="scAdmin">
-      <button class="go alt adm" data-act="adm1">⚡ 1경기 스킵</button>
-      <button class="go alt adm" data-act="admblk">⏩ ${blk.short} 끝까지 스킵</button>
+      <button class="go alt adm" data-act="adm1">${actIc('bolt', 'sm2')}1경기 스킵</button>
+      <button class="go alt adm" data-act="admblk">${actIc('skip', 'sm2')}${blk.short} 끝까지 스킵</button>
     </div>` : '';
   return `
     <div class="szTop">
@@ -14058,7 +14159,7 @@ function hubSeason() {
       <div class="rk">${rec.w}승 ${rec.l}패 (${pctStr(rec.w / Math.max(1, rec.w + rec.l))})<b>${rank}위</b></div>
     </div>
     <div class="szProg"><b>${gp}</b> / ${SEASON_MAX_GAMES}경기<i>${ph.b}</i></div>
-    <div class="szCal"><b>📅 ${cal.text}</b><span>${cal.tag}</span><i>학사력 ${cal.wk + 1} / ${CAL_WEEKS}주</i></div>
+    <div class="szCal"><b>${actIc('cal', 'sm2')}${cal.text}</b><span>${cal.tag}</span><i>학사력 ${cal.wk + 1} / ${CAL_WEEKS}주</i></div>
     ${seasonCalStrip(d)}
     ${tourBannerHtml(d.tour ? d.tour.idx : (SEASON_BLOCKS.filter(b => b.kind === 'tour' && SEASON_BLOCKS.indexOf(b) >= seasonBlkIdx(d))[0] || { tidx: 0 }).tidx,
       d.tour ? (TOUR_LABEL[d.tour.r] + (d.tour.done ? ' 종료' : ' 진행')) : ((SEASON_BLOCKS.filter(b => b.kind === 'tour' && SEASON_BLOCKS.indexOf(b) >= seasonBlkIdx(d))[0] || { short: '출정 준비' }).short + ' 예정'))}
@@ -15664,7 +15765,7 @@ function decorateLeague() {
    v24 — 뒤로가기(popstate) · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 배너
    ══════════════════════════════════════════════════════════ */
 /* ── 뒤로가기: 페이지 이탈 대신 열린 오버레이/서브화면을 하나씩 닫는다 ── */
-const NAV = { guard: false, busy: false, stack: [] };
+const NAV = { guard: false, busy: false, stack: [], rootT: 0 };
 function gameVisible() {
   return !!(st.started && !st.over && $('hub').classList.contains('hidden') &&
     $('select').classList.contains('hidden') && $('overlay').classList.contains('hidden'));
@@ -15695,7 +15796,13 @@ function closeLayer(id) {
   if (id === 'train') return closeTrain();
   if (id === 'create') { if (hasClub()) closeCreate(); return; }
   if (id === 'select') return backToGame();
-  if (id === 'overlay') { $('overlay').classList.add('hidden'); if (hasClub()) showHub('dash'); return; }
+  if (id === 'overlay') {
+    $('overlay').classList.add('hidden');
+    /* v46 — 결과 오버레이에서 뒤로가기로 나가도 [야구부 홈]을 누른 것과 같게: 홈으로 가고
+       매니저 보고가 자동으로 뜼다(예전엔 보고 없이 홈에만 덩그러니 떨어졌다). */
+    if (hasClub()) { REP38.auto = true; showHub('dash'); }
+    return;
+  }
   if (id === 'trophy') { $('trophy').classList.add('hidden'); if (hasClub()) showHub('season'); return; }
   if (id === 'intro') return closeIntro(true);
   if (id === 'cine') return closeCine();
@@ -15732,6 +15839,17 @@ function navBack() {
   navSync();
   if (NAV.stack.length) {
     try { NAV.guard = true; history.pushState({ kbb: 1, layer: NAV.stack[NAV.stack.length - 1] }, ''); } catch (e) {}
+  } else if (id) {
+    /* v46 — 레이어를 닫아 홈까지 왔다. 가드 상태를 조용히 다시 세워 두어
+       다음 뒤로가기가 콘바로 페이지를 떠나지 않게 한다. */
+    try { NAV.guard = true; history.pushState({ kbb: 1, layer: 'root' }, ''); } catch (e) {}
+  } else {
+    /* 홈에서 뒤로가기 — 한 번은 "한 번 더" 안내로 부잡고, 1.8초 안에 또 누르면 나간다 */
+    const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    if (NAV.rootT && now - NAV.rootT < 1800) { NAV.rootT = 0; NAV.busy = false; return; }
+    NAV.rootT = now;
+    try { NAV.guard = true; history.pushState({ kbb: 1, layer: 'root' }, ''); } catch (e) {}
+    try { toast(hasClub() ? '홈입니다 — 뒤로 한 번 더 누르면 나갑니다' : '뒤로 한 번 더 누르면 나갑니다'); } catch (e) {}
   }
   NAV.busy = false;
 }
@@ -16705,7 +16823,7 @@ function toggleTrainFocus(pid, quiet) {
     if (CLUB.focus.length >= FOCUS_MAX) CLUB.focus.shift();
     CLUB.focus.push(pid);
     on = true;
-    msg = `${p.name} · ⭐ 집중 육성 지정 (훈련마다 확정 +2~+3)`;
+    msg = `${p.name} · ★ 집중 육성 지정 (훈련마다 확정 +2~+3)`;
   }
   saveClub();
   TRN.focusHit = (TRN.focusHit || 0) + 1;
@@ -16716,7 +16834,7 @@ function toggleTrainFocus(pid, quiet) {
 }
 /* 조 일괄 배치 — 25명을 하나씩 누르지 않아도 되게 */
 const BULK_DEF = {
-  auto: { label: '⚡ 추천 배치', hint: '포지션대로 정리' },
+  auto: { label: '추천 배치', hint: '포지션대로 정리' },
   pit: { label: '투수 전원 투수조로', hint: '투수 10명 → 투수조' },
   bat: { label: '야수 전원 타격조로', hint: '야수 15명 → 타격조' },
   def: { label: '내야 전원 감독조로', hint: '포수·내야수 → 감독조' }
@@ -16810,13 +16928,13 @@ function moodBarHtml() {
    달성한 미션은 그 자리 [받기] 또는 미션 창에서 [보상 받기]로 운영비·명성·전 선수 컨디션을 받는다.
    주고받는 값은 전부 세이브(CLUB.mis)에 남고 c.v = 38 은 그대로다. */
 const MIS_POOL = [
-  { id: 'hit',   ic: '🏏', lb: '안타 치기',   unit: '개', goals: [4, 5, 6], fund: [20, 30], fame: [1, 1], cond: [5, 6] },
-  { id: 'hr',    ic: '💥', lb: '홈런 치기',   unit: '개', goals: [1],      fund: [40, 40], fame: [2, 2], cond: [8, 10] },
-  { id: 'run',   ic: '🏃', lb: '득점하기',    unit: '점', goals: [2, 3, 4], fund: [25, 35], fame: [1, 2], cond: [6, 8] },
-  { id: 'k',     ic: '⚡', lb: '삼진 잡기',   unit: '개', goals: [2, 3, 4], fund: [20, 30], fame: [1, 1], cond: [5, 6] },
-  { id: 'sb',    ic: '👟', lb: '도루 성공',   unit: '개', goals: [1, 2],    fund: [30, 40], fame: [1, 2], cond: [6, 6] },
-  { id: 'train', ic: '🏋️', lb: '훈련 완료',  unit: '회', goals: [2],      fund: [20, 25], fame: [1, 1], cond: [10, 10] },
-  { id: 'win',   ic: '🏆', lb: '경기 승리',   unit: '승', goals: [1],      fund: [35, 40], fame: [2, 2], cond: [8, 10] }
+  { id: 'hit',   ic: 'bat',    lb: '안타 치기',   unit: '개', goals: [4, 5, 6], fund: [20, 30], fame: [1, 1], cond: [5, 6] },
+  { id: 'hr',    ic: 'boom',   lb: '홈런 치기',   unit: '개', goals: [1],      fund: [40, 40], fame: [2, 2], cond: [8, 10] },
+  { id: 'run',   ic: 'run',    lb: '득점하기',    unit: '점', goals: [2, 3, 4], fund: [25, 35], fame: [1, 2], cond: [6, 8] },
+  { id: 'k',     ic: 'bolt',   lb: '삼진 잡기',   unit: '개', goals: [2, 3, 4], fund: [20, 30], fame: [1, 1], cond: [5, 6] },
+  { id: 'sb',    ic: 'shoe',   lb: '도루 성공',   unit: '개', goals: [1, 2],    fund: [30, 40], fame: [1, 2], cond: [6, 6] },
+  { id: 'train', ic: 'dumb',   lb: '훈련 완료',  unit: '회', goals: [2],      fund: [20, 25], fame: [1, 1], cond: [10, 10] },
+  { id: 'win',   ic: 'trophy', lb: '경기 승리',   unit: '승', goals: [1],      fund: [35, 40], fame: [2, 2], cond: [8, 10] }
 ];
 function misWeek() {
   if (!SEASON.d) return 'x';
@@ -16950,7 +17068,7 @@ function misRowHtml(r) {
     : r.done ? '<button class="mrBtn" data-act="misclaim" data-mis="' + r.id + '">보상 받기</button>'
     : '<button class="mrBtn off" disabled>진행 중</button>';
   return '<div class="misRow' + (r.got ? ' got' : r.done ? ' done' : '') + '" data-misrow="' + r.id + '">'
-    + '<span class="mrIc">' + r.ic + '</span>'
+    + '<span class="mrIc">' + actIc(r.ic) + '</span>'
     + '<span class="mrW"><b>' + r.lb + ' ' + r.goal + r.unit + (r.got ? ' · 완료' : r.done ? ' · 달성!' : '') + '</b>'
     + '<span class="mrT"><span>진행도</span><b>' + r.p + ' / ' + r.goal + '</b></span>'
     + '<span class="mrBar' + (r.done ? ' dn' : '') + '"><i style="width:' + pct + '%"></i></span>'
@@ -16961,7 +17079,7 @@ function openMissions() {
   if (!hasClub()) return null;
   const s = misSummary();
   const claim = s.claim ? '<button class="mrBtn" data-act="misall">전부 받기</button>' : '';
-  const html = '<div class="misHead"><b>🎯 ' + s.label + '</b><span>달성 ' + s.done + '/' + s.n + ' · 받음 ' + s.got + '/' + s.n + '</span>' + claim + '</div>'
+  const html = '<div class="misHead"><b>' + actIc('target') + s.label + '</b><span>달성 ' + s.done + '/' + s.n + ' · 받음 ' + s.got + '/' + s.n + '</span>' + claim + '</div>'
     + s.rows.map(misRowHtml).join('')
     + '<div class="misNotes">매 라운드(주)마다 목표 3종이 새로 생깁니다. 달성한 보상은 주가 바뀌기 전에 받으세요.</div>';
   openModal('주간 미션', '이번 주 ' + s.n + '가지 목표 · 진행도는 경기·훈련에서 바로 찹니다', html);
@@ -17346,7 +17464,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 45;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v45) */
+const ASSET_V = 46;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v46) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -18095,13 +18213,59 @@ function trDraw() {
     g.globalAlpha = k < .15 ? k / .15 : (1 - k) * .95;
     g.font = '900 ' + Math.max(8.6, 9.8 * s).toFixed(1) + 'px "Noto Sans CJK KR",sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    const tx = clamp(trPX(p.x, P), 34 * s, W - 34 * s);
-    const ty = clamp(trPY(p.y, P) - (TR_H.player + 8 + (p.dr || 0)) * s - k * 11 * s, 9 * s, H - 6 * s);
+    /* v46 — 먼 줄(뒤에 선 불펜 2번째 · 케이지 대기 · 수비 2번째)은 머리 위로 띄우면
+       케이지 그물·학교 건물·조 이름표(화면 43%)를 덮었다. 그 줄은 팝업을 머리 옆(바깥)으로
+       붙이고 띄우는 높이도 줄인다. 앞줄은 기존처럼 머리 위. */
+    const feetY = trPY(p.y, P);
+    const headTop = feetY - (TR_H.player + 8 + (p.dr || 0)) * s;
+    const far = (p.y || 0) < .642;
     const tw2 = g.measureText(p.txt).width + 9 * s, th2 = 12.4 * s;
+    let tx, ty;
+    if (far) {
+      /* 머리 옆·위아래 계단 중에서 ‘이미 떠 있는 팝업’과 ‘같은 줄 선수 머리’를 가장 덜 가리는 자리를 고른다.
+         (예전에는 같은 조 선수끼리 팝업이 서로 겹치는 쌍이 한 훈련에 1~4자리 있었다) */
+      const baseX = trPX(p.x, P), baseY = feetY - TR_H.player * .62 * s;
+      const live = TRN.pops.filter(q => q && q !== p && q._box && Math.abs((q.t || 0) - p.t) < .95).map(q => q._box);
+      const near = TRN.ents.filter(e => e.vis && Math.abs(e.y - p.y) < .05);
+      if (TRN.catchOn) near.push({ x: TR_CATCH.x, y: TR_CATCH.y, sc: TR_CATCH.sc });
+      let best = null;
+      [-1, 1].forEach(dir => {
+        [0, -14, 14, -28, 28].forEach(vy => {
+          const cx = baseX + dir * (tw2 / 2 + 15 * s), cy = baseY + vy * s;
+          const bx = cx - tw2 / 2, by = cy - th2 / 2;
+          let sc = 0;
+          if (bx < 2 || bx + tw2 > W - 2 || by < 4 || by + th2 > H - 4) sc -= 120;
+          /* 조 이름표 띠(화면 43%)·그 위 학교 건물을 덮으면 크게 감점 */
+          const lT = trPY(.425), lB = trPY(.445) + 14 * s;
+          if (by < lB && by + th2 > lT - 16 * s) sc -= 160;
+          live.forEach(o => {
+            const ox = Math.min(bx + tw2, o.x + o.w) - Math.max(bx, o.x);
+            const oy = Math.min(by + th2, o.y + o.h) - Math.max(by, o.y);
+            if (ox > 0 && oy > 0) sc -= ox * oy * 2.4;
+          });
+          near.forEach(e => {
+            const ex = trPX(e.x, P), hh = TR_H.player * (e.sc || 1) * s;
+            const headTop = trPY(e.y, P) - hh, headBot = headTop + hh * .44, dx = Math.abs(cx - ex);
+            if (dx < tw2 / 2 + 9 * s) {
+              const oy = Math.min(by + th2, headBot) - Math.max(by, headTop);
+              if (oy > 0) sc -= oy * (tw2 / 2 + 9 * s - dx) * 2.0;
+            }
+          });
+          if (!best || sc > best.sc) best = { cx, cy, sc };
+        });
+      });
+      tx = clamp(best.cx, tw2 / 2 + 2, W - tw2 / 2 - 2);
+      ty = clamp(best.cy, 9 * s, H - 6 * s);
+    } else {
+      tx = clamp(trPX(p.x, P), tw2 / 2 + 2, W - tw2 / 2 - 2);
+      ty = clamp(headTop - k * 11 * s, 9 * s, H - 6 * s);
+    }
     g.fillStyle = 'rgba(8,14,10,.55)';
     trRoundRect(g, tx - tw2 / 2, ty - th2 / 2, tw2, th2, 6.2 * s); g.fill();
     g.fillStyle = p.color || '#ffe9a8';
     g.fillText(p.txt, tx, ty + .3 * s);
+    /* 검수용 — 마지막으로 그린 팝업 사각형(겹침·건물 덮음 확인) */
+    p._box = { x: Math.round(tx - tw2 / 2), y: Math.round(ty - th2 / 2), w: Math.round(tw2), h: Math.round(th2), far: !!far };
     g.globalAlpha = 1;
   });
   /* 훈련 중 배지 */
@@ -18118,7 +18282,7 @@ function renderTrainPanel() {
   const mem = groupMembers();
   const foc = focusList();
   const focusCard = `<div class="trFocus">
-    <div class="tfH"><b>⭐ 집중 육성</b><em>훈련마다 확정 +2~+3 · 상한 +1 · 투수 1 + 야수 1</em></div>
+    <div class="tfH"><b>${actIc('star', 'sm2')}집중 육성</b><em>훈련마다 확정 +2~+3 · 상한 +1 · 투수 1 + 야수 1</em></div>
     <div class="tfSlots">${[0, 1].map(i => {
       const p = foc[i];
       if (!p) return `<span class="tfP empty" data-trf="">+ 선수 칩의 ★로 지정</span>`;
@@ -18142,7 +18306,7 @@ function renderTrainPanel() {
   }).join('');
   const left = CLUB.train.left;
   el.innerHTML = `${trResultHtml()}${mgrTrainHtml()}${focusCard}
-    <div class="trBulk"><button data-trb="auto">⚡ 추천 배치 — 포지션대로 25명 정리</button></div>
+    <div class="trBulk"><button data-trb="auto">${actIc('bolt', 'sm2')}추천 배치 — 포지션대로 25명 정리</button></div>
     <div class="trCols">${cols}</div>
     <div class="trGo">
       <button class="trRun" data-trainrun ${left > 0 ? '' : 'disabled'}>${left > 0 ? '훈련 실행' : '이번 주 훈련 완료'} <em>${left}/2</em></button>
@@ -18169,7 +18333,7 @@ const TRN_RESULT = { sess: 0, lucky: false, gains: [], big: 0, special: [], awak
   coach: null, caps: {}, gainMax: 0, alt: 0, capAwk: 0, capN: 0, focusN: 0, focusNames: [] };
 function trGainRow(g) {
   const col = TRAIN_GROUPS[g.group] ? TRAIN_GROUPS[g.group].color : '#ffe9a8';
-  const kind = g.kind === 'focus' ? '<em class="kFo">⭐집중</em>'
+  const kind = g.kind === 'focus' ? `<em class="kFo">${actIc('star', 'xs')}집중</em>`
     : g.kind === 'big' ? '<em class="kBig">대성공</em>'
     : g.kind === 'special' ? '<em class="kSp">특훈</em>'
     : g.kind === 'capawk' ? '<em class="kAw">각성 전환</em>'
@@ -18206,7 +18370,7 @@ function trResultHtml() {
   return `<div class="trRes">
     ${nBig ? cutStripHtml('train', { big: nBig, ready: Math.min(3, CLUB.ready) }, { sm: true }) : ''}
     <div class="trResH"><b>이번 훈련 결과</b>
-      <em>${R.gains.length}명 성장${R.focusN ? ` · ⭐집중 ${R.focusN}` : ''}${nBig ? ` · 대성공 ${nBig}` : ''}${nSp ? ` · 깜짝 특훈 ${nSp}` : ''}${nAw ? ` · 개성 각성 ${nAw}` : ''}${R.alt ? ` · 대체 성장 ${R.alt}` : ''}${R.capAwk ? ` · 상한 각성 +${R.capAwk}` : ''}${R.gainMax >= 3 ? ` · 최대 +${R.gainMax}` : ''}${R.lucky ? ' · 대성공의 날' : ''}</em></div>
+      <em>${R.gains.length}명 성장${R.focusN ? ` · ★집중 ${R.focusN}` : ''}${nBig ? ` · 대성공 ${nBig}` : ''}${nSp ? ` · 깜짝 특훈 ${nSp}` : ''}${nAw ? ` · 개성 각성 ${nAw}` : ''}${R.alt ? ` · 대체 성장 ${R.alt}` : ''}${R.capAwk ? ` · 상한 각성 +${R.capAwk}` : ''}${R.gainMax >= 3 ? ` · 최대 +${R.gainMax}` : ''}${R.lucky ? ' · 대성공의 날' : ''}</em></div>
     ${trCoachChips()}
     <div class="trResL">${rows}${more}</div></div>`;
 }
@@ -18366,7 +18530,7 @@ function runTraining() {
   renderTrainPanel(); trSubUpdate();
   sfx.cheer(.4, 1.4); crowdBurst(.35, 1.2);
   toast(gains.length || RES.awaken.length
-    ? `훈련 완료 · ${gains.length}명 성장${RES.focusN ? ` · ⭐집중 ${RES.focusN}명` : ''}${RES.big ? ` (대성공 ${RES.big})` : ''}${RES.special.length ? ` · 특훈 ${RES.special.length}` : ''}${RES.awaken.length ? ` · 각성 ${RES.awaken.length}` : ''}${RES.alt ? ` · 대체 ${RES.alt}` : ''}${RES.capAwk ? ` · 상한 각성 +${RES.capAwk}` : ''} · 준비도 +${CLUB.ready} · ${mgr.name} “오늘도 수고했어요!”`
+    ? `훈련 완료 · ${gains.length}명 성장${RES.focusN ? ` · ★집중 ${RES.focusN}명` : ''}${RES.big ? ` (대성공 ${RES.big})` : ''}${RES.special.length ? ` · 특훈 ${RES.special.length}` : ''}${RES.awaken.length ? ` · 각성 ${RES.awaken.length}` : ''}${RES.alt ? ` · 대체 ${RES.alt}` : ''}${RES.capAwk ? ` · 상한 각성 +${RES.capAwk}` : ''} · 준비도 +${CLUB.ready} · ${mgr.name} “오늘도 수고했어요!”`
     : `훈련 완료 · 이번엔 성장이 없었습니다 · ${mgr.name} “괜찮아요, 내일 또 하죠!”`);
   return { gains: gains.length, labels: gains.map(x => x.label), deltas: gains.map(x => x.delta), left: CLUB.train.left, ready: CLUB.ready, cond: condAvg(),
     lucky: RES.lucky, big: RES.big, special: RES.special.length, awaken: RES.awaken.length,
@@ -18993,10 +19157,10 @@ const MGR_TUT_KEY = 'kbb5_mgrtut_v1';
 const MGR_TUT_CUTS = [
   { k: '라커룸', t: '야구는 9명, 마운드는 3·2·1',
     p: '타순 9명이 공격하고, 투수는 선발 3 · 중계 2 · 마무리 1로 나눠 써요. 라커룸에서 카드를 한 번만 톡 누르면 그 자리에서 바로 바꿀 수 있어요.',
-    tip: '라커룸 › 다이아몬드 — 카드 톡 = 1탭 교체 · ✨ 추천 라인업 = 자동 베스트 9' },
+    tip: '라커룸 › 다이아몬드 — 카드 톡 = 1탭 교체 · 추천 라인업 = 자동 베스트 9' },
   { k: '훈련', t: '경기 전엔 훈련 두 번',
     p: '주에 두 번까지 훈련할 수 있어요. 컨디션을 쓰는 대신 준비도가 쌓이고, 그 준비도가 경기 집중력으로 이어집니다.',
-    tip: '홈의 🏋️ 훈련하기 — 잔여 2/2 · 준비도가 높을수록 경기력이 올라가요' },
+    tip: '홈의 훈련하기 — 잔여 2/2 · 준비도가 높을수록 경기력이 올라가요' },
   { k: '시즌 목표', t: '주말리그 50경기, 그리고 여름',
     p: '한 시즌은 50경기예요. 주말리그를 치르고 황금사자배 · 청룡대기 전국대회에 나갑니다. 3학년에게는 마지막 여름이니까요.',
     tip: '홈의 진행 현황 — 권역 순위 · 시즌 경기 수 · 다음 상대를 항상 확인' },
@@ -19135,7 +19299,7 @@ function spMgrCardsHtml() {
   return SP_MGR.filter(m => m.show).map(m => {
     const on = spUnlocked(m.id);
     return `<div class="mgrSp${on ? ' on' : ''}${m.id === (CLUB && CLUB.mgr) ? ' cur' : ''}" style="--sc:${m.color}" ${on ? `data-mgrset="${m.id}" role="button"` : ''}>
-      <span class="ph">${m.sp ? `<img src="assets/managers/${m.sp}.webp" alt="">` : `<b>${m.name.slice(-2)}</b>`}${on ? '' : '<span class="lk">🔒</span>'}</span>
+      <span class="ph">${m.sp ? `<img src="assets/managers/${m.sp}.webp" alt="">` : `<b>${m.name.slice(-2)}</b>`}${on ? '' : `<span class="lk">${actIc('lock')}</span>`}</span>
       <span class="w"><b>${m.name}<em>${m.tag}</em></b><i>${m.bonus}</i><span>해금 — ${m.unlock}</span></span>
       <span class="st">${m.id === (CLUB && CLUB.mgr) ? '함께하는 중' : on ? '해금' : '잠금'}</span></div>`;
   }).join('');
@@ -20721,7 +20885,7 @@ Object.assign(__G, {
         center: Math.round((br.y + br.height / 2 - fr.y) / fr.height * 1000) / 10,
         open: !b.classList.contains('hidden') };
     },
-    showBanner(t, s) { hlBannerShow(t || '⚡ 하이라이트 진입', s || '1회말 0사 1·2루'); return this.bannerBox; },
+    showBanner(t, s) { hlBannerShow(t || '하이라이트 진입', s || '1회말 0사 1·2루'); return this.bannerBox; },
     hideBanner() { const b = $('hlBanner'); if (b) { clearTimeout(HL.bannerT); b.classList.remove('on'); b.classList.add('hidden'); } return true; },
     get zoneBox() {
       const z = $('zoneMini'), f = $('field');
@@ -20771,6 +20935,77 @@ Object.assign(__G, {
     back() { navBack(); return this.backState; },
     makeReplay(kind) { startReplay(kind || 'test', '검수용'); return { on: REP.on, frames: REP.frames.length }; },
     get replay() { return { on: REP.on, t: Math.round(REP.t * 100) / 100, frames: REP.frames.length }; }
+  },
+
+  /* ══ v46 — 이모지 정리 · 먼 줄 팝업 · 뒤로가기/구종존 · 저장 안정성 ══ */
+  v46: {
+    /* 화면에 실제로 그려진 컬러 이모지(텍스트 노드 + aria-label/title) — ★☆ 같은 글자 기호는 제외 */
+    get emoji() {
+      const EMO = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u;
+      const KEEP = /[★☆→←↑↓·•ⓘ▲▼✕♪♭]/g;
+      const out = [];
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+      let n;
+      while ((n = w.nextNode())) {
+        const t = n.nodeValue || '';
+        if (!EMO.test(t.replace(KEEP, ''))) continue;
+        const el = n.parentElement;
+        if (!el || !el.getClientRects().length) continue;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
+        out.push({ t: t.replace(/\s+/g, ' ').trim().slice(0, 34), id: (el.closest('[id]') || {}).id || '', cls: String(el.className || '').slice(0, 24) });
+      }
+      document.querySelectorAll('[aria-label],[title]').forEach(el => {
+        if (!el.getClientRects().length) return;
+        ['aria-label', 'title'].forEach(a => { const v = el.getAttribute(a) || '';
+          if (EMO.test(v.replace(KEEP, ''))) out.push({ t: v.slice(0, 34), id: el.id || '', attr: a }); });
+      });
+      return out;
+    },
+    /* 먼 줄 팝업이 머리 위가 아니라 머리 옆인지 + 격침 0 */
+    get farPops() {
+      const s = TRN.s, H = TRN.H;
+      const items = TRN.pops.map(p => {
+        const far = (p.y || 0) < .642;
+        return { txt: p.txt, y: p.y, far, dr: p.dr, box: p._box || null,
+          side: far ? Math.round((p.x - (p.bx == null ? p.x : p.bx)) * 1000) / 1000 : 0,
+          head: Math.round(trPY(p.y) - (TR_H.player + 8 + (p.dr || 0)) * s) };
+      });
+      /* 동시에 떠 있는 팝업끼리 사각형이 겹치는 쌍 */
+      let ov = 0; const pairs = [];
+      for (let i = 0; i < TRN.pops.length; i++) for (let j = i + 1; j < TRN.pops.length; j++) {
+        const a = TRN.pops[i], b = TRN.pops[j];
+        if (!a._box || !b._box) continue;
+        if (Math.abs(a.t - b.t) > .5) continue;
+        const A = a._box, B = b._box;
+        if (A.x < B.x + B.w && B.x < A.x + A.w && A.y < B.y + B.h && B.y < A.y + A.h) { ov++; pairs.push([a.txt, b.txt]); }
+      }
+      /* 조 이름표(화면 43% 띠)를 덮는 팝업 */
+      const labTop = Math.round(trPY(.425) ), labBot = Math.round(trPY(.445) + 14 * s);
+      const overLab = items.filter(x => x.box && Math.min(x.box.y + x.box.h, labBot) - Math.max(x.box.y, labTop) > 3).length;
+      return { n: items.length, farN: items.filter(x => x.far).length, items, overlap: ov, pairs,
+        lab: { top: labTop, bot: labBot }, overLabel: overLab, H: Math.round(H) };
+    },
+    /* 구종 미니존 표시/숨김 */
+    get zone() {
+      const z = $('zoneMini'), b = $('mbZone');
+      return { off: ZONE.off, display: z ? z.style.display : '', box: z ? Math.round(z.getBoundingClientRect().width) : 0,
+        btn: b ? { on: b.classList.contains('on'), pressed: b.getAttribute('aria-pressed'), txt: b.innerText.replace(/\s+/g, ' ').trim() } : null };
+    },
+    zoneToggle() { const on = zoneToggle(); return { on, ...this.zone }; },
+    /* 저장소를 쓸 수 없는 브라우저(사생활 보호 모드) 흉내 — 저장 실패에도 게임이 안 죽는지 */
+    storageFail() {
+      const proto = Object.getPrototypeOf(localStorage);
+      const old = proto.setItem;
+      let threw = false, ret = null;
+      try {
+        Object.defineProperty(proto, 'setItem', { configurable: true,
+          value: function () { const e = new Error('blocked'); e.name = 'SecurityError'; throw e; } });
+        try { ret = saveClub(); } catch (e) { threw = true; }
+      } finally { try { Object.defineProperty(proto, 'setItem', { configurable: true, value: old }); } catch (e) {} }
+      return { crash: threw, saved: ret, noteShown: SAVE_NOTE.shown, fails: SAVE_NOTE.fails };
+    },
+    get storage() { return { noteShown: SAVE_NOTE.shown, fails: SAVE_NOTE.fails }; }
   },
 
   /* ══ v33 — 투수 크기 정합 · 타자-포수 분리 · 슬라이딩 포즈 정리 · 구종별 궤적/잔상 ══ */
@@ -21359,7 +21594,7 @@ Object.assign(__G, {
         if (hi) {
           HL.mode = 'live';
           HL.lastLive = { inning: st.inning, half: st.half, outs: st.outs, bases: hlBaseTxt(), why: hi.k, sit: hlSituTxt() };
-          hlBannerShow('⚡ 하이라이트 진입', `${st.inning}회${st.half === 'top' ? '초' : '말'} ${hlSituTxt()}`);
+          hlBannerShow('하이라이트 진입', `${st.inning}회${st.half === 'top' ? '초' : '말'} ${hlSituTxt()}`);
         } else hlToFast(true);
       }
       updateHud(); hlPaint();
@@ -22092,8 +22327,17 @@ loadSprites(() => { updateHud(); });
 loadFieldArt(() => { buildBg(); });
 $('select').classList.add('hidden');
 if (hasClub()) showHub('dash'); else openCreate();
+/* v46 — 정적 HTML의 아이콘 자리(data-actic)를 SVG로 채우고, 구종존 설정을 적용 */
+try { paintStaticIcons(); } catch (e) {}
+try { zoneLoad(); zoneApply(); } catch (e) {}
 /* v24 — 첫 접속이면 오프닝 4컷을 먼저 보여 준다(건너뛰기 가능, 홈에서 다시 보기) */
 maybeAutoIntro();
+/* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    try { navigator.serviceWorker.register('sw.js?v=46', { scope: './' }).catch(() => {}); } catch (e) {}
+  });
+}
 requestAnimationFrame(loop);
 </script>
 </body>
