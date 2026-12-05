@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v43 고교야구</title>
+<title>꼬마베이스볼 · v44 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -283,7 +283,9 @@
   .mHead{display:flex;align-items:center;gap:7px;padding:8px 11px;border-bottom:1px solid rgba(217,180,94,.26);
     background:linear-gradient(180deg,rgba(60,42,22,.6),transparent)}
   .mHead h3{margin:0;font-family:var(--serif);font-size:15px;color:#ffe9a8;letter-spacing:.04em;white-space:nowrap}
-  .mHead .sub{font-size:9px;color:#a08a5f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* v44 — 모달 부제는 한 줄 말줄임 대신 두 줄까지 보여 준다(코치 초빙 센터처럼 긴 안내가 잘리지 않게) */
+  .mHead .sub{font-size:9px;color:#a08a5f;white-space:normal;word-break:keep-all;line-height:1.32;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .mHead .x{margin-left:auto;width:26px;height:26px;border-radius:5px;cursor:pointer;flex:0 0 auto;
     border:1px solid #6b4f1e;background:#1a1108;color:#e8dcc0;font-size:12px;line-height:1;font-weight:800}
   .mBody{padding:7px 9px 9px;overflow:auto;display:flex;flex-direction:column;gap:5px}
@@ -1260,6 +1262,30 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .mHead .x{width:26px;height:26px;border-radius:2px;border:1px solid #05080d;border-top-color:rgba(255,255,255,.2);
   background:var(--mt);color:#c7d5e6;font-size:12px;display:grid;place-items:center;box-shadow:var(--bev-sm)}
 .mHead .x svg{width:11px;height:11px;display:block}
+/* ══ v44 — 코치 초빙 센터 카드(외톨이 줄바꿈·숫자 분리·말줄임 제거) ══ */
+.ccGuide{padding:7px 8px;margin-bottom:6px;border:1px solid rgba(255,209,102,.4);border-radius:3px;
+  background:linear-gradient(160deg,#241d0e,#0d0a05);word-break:keep-all;line-height:1.5}
+.ccGuide .gh{display:block;font:800 11px var(--sans);color:#ffd166}
+.ccGuide .lv{font:700 10px var(--sans);color:#f2e6c8;margin-top:3px;white-space:nowrap}
+.ccGuide .bs{font:600 9.5px var(--sans);color:#a9c0dd;margin-top:3px}
+.ccGuide .bs span{white-space:nowrap}
+.ccGroup{margin:10px 0 4px}
+.ccHead{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.ccHead .gn{font:800 13px var(--sans);flex:0 0 auto}
+.ccHead .cur{font:700 10.5px var(--sans);color:#d8e4f4;min-width:0;text-align:right;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.ccHead .cur em{font-style:normal;color:#ffd166}
+.ccCurEf{font:600 10px var(--sans);color:#8fa6c2;margin-top:2px;word-break:keep-all;line-height:1.45}
+.ccRow{display:flex;align-items:center;gap:8px;padding:8px 9px;margin:6px 0;border-radius:6px;word-break:keep-all}
+.ccRow .tier{flex:0 0 26px;height:26px;display:grid;place-items:center;border-radius:50%;
+  font:800 10px var(--sans);color:#1a1206}
+.ccRow .w{flex:1;min-width:0}
+.ccRow .nm{display:block;font:800 12.5px var(--sans);color:#fff3d8;line-height:1.35}
+.ccRow .ef{display:flex;flex-wrap:wrap;gap:0 5px;margin-top:2px}
+.ccRow .ef span{font:600 10.5px var(--sans);color:#a9c0dd;white-space:nowrap}
+.ccRow .ef span + span::before{content:none}
+.ccRow .ef span:not(:last-child)::after{content:'·';margin-left:5px;color:#5f7286}
+.ccRow .hire{flex:0 0 auto;font:800 10.5px var(--sans);padding:6px 8px;border-radius:5px;white-space:nowrap}
 .mBody{padding:7px 9px 9px;gap:5px}
 .mNote{color:#7d90a6;font-size:9.5px}
 .prow2{border-radius:2px;border:1px solid #05080d;background:linear-gradient(160deg,#18242f,#0a1119);
@@ -1648,7 +1674,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .szTop .ph{font-family:var(--sans);font-size:15px;font-weight:900;letter-spacing:.08em;color:#ffe9b4}
 .szTop .ph span{color:#7fa8dd;letter-spacing:.16em;font-size:8.5px}
 .szTop .rk{color:#8fa3ba}
-.szTop .rk b{font-family:var(--num);font-size:18px;color:#ffcf6a}
+.szTop .rk b{display:block;font-family:var(--num);font-size:18px;color:#ffcf6a;padding-right:2px}
 .szCard{border-radius:2px;border:1px solid #05080d;padding:8px 9px;
   background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 24%),linear-gradient(160deg,#16212d,#0a1119);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(217,180,94,.08)}
@@ -2290,8 +2316,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
   background:var(--gc,#e8c46a);border:1px solid rgba(0,0,0,.28)}
 .ofOv{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px}
 .ofOv b{font-size:11px;font-weight:900;color:#ffe9b4}
-.ofCond{flex:0 0 auto;min-width:26px;text-align:right;font-size:10px;font-weight:900;color:#8fd6a0}
-.ofCond i{font-style:normal;display:block;font-size:7.5px;font-weight:800;color:#7d90a6}
+.ofCond{flex:0 0 auto;min-width:30px;text-align:right;font-size:10.5px;font-weight:900;color:#8fd6a0;white-space:nowrap;line-height:1.1}
+.ofCond i{font-style:normal;display:inline;font-size:7px;font-weight:800;color:#7d90a6;margin-right:2px}
 .ofCond.mid{color:#ffd166}.ofCond.low{color:#ff8f7a}.ofCond.hi{color:#8fd6a0}
 .ofCond em{font-style:normal;display:block;font-size:7.5px;font-weight:900;letter-spacing:-.02em}
 .ofCond.low em{color:#ff8f7a}.ofCond.hi em{color:#8fd6a0}
@@ -2424,13 +2450,17 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* 훈련장 매니저 줄 */
 .trMgr{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 5px;padding:4px 6px;cursor:pointer;text-align:left;
   border-radius:2px;border:1px solid rgba(200,162,83,.55);background:linear-gradient(180deg,rgba(255,232,170,.10),rgba(8,14,22,.86))}
+/* v44 — 매니저 한마디가 오른쪽 좁은 칸에서 세 줄째 잘리던 것을, 이름줄 아래 전체 폭으로 내려 두 줄 안에 담는다 */
+.trMgr .tw{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.trMgr .t1{display:flex;align-items:center;gap:5px;min-width:0}
+.trMgr .t1 em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .trMgr:active{transform:translateY(1px)}
 .trMgr img{flex:0 0 auto;width:30px;height:30px;object-fit:cover;object-position:center 24%;border-radius:2px;
   box-shadow:0 0 0 1px rgba(217,180,94,.55)}
 .trMgr b{flex:0 0 auto;font-size:10.5px;font-weight:900;color:#ffe9b4}
 .trMgr i{flex:0 0 auto;font-style:normal;font-size:8px;font-weight:900;color:#ffd166;border:1px solid rgba(255,210,130,.4);border-radius:2px;padding:0 3px}
 .trMgr em{flex:0 0 auto;font-style:normal;font-size:8.5px;font-weight:800;color:#8fd6a0}
-.trMgr .say{flex:1 1 auto;min-width:0;font-size:9px;color:#cfd8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trMgr .say{display:block;font-size:9px;line-height:1.34;color:#cfd8e8;word-break:keep-all}
 /* 매니저 모달 */
 .mgrBig{display:flex;gap:9px;align-items:center;padding:7px 8px;border-radius:3px;
   border:1px solid rgba(200,162,83,.5);background:linear-gradient(180deg,rgba(255,232,170,.10),rgba(8,12,18,.86))}
@@ -3255,7 +3285,7 @@ body.adminOn #venueTag{right:96px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v43</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v44</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -7760,6 +7790,21 @@ function toast(t) {
   const el = $('toast'); el.textContent = t; el.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1200);
 }
+/* ══ v44 — 연타 가드 ══
+   폰에서 훈련하기 · 플레이 볼 · 입부 · 선임처럼 운영비/기회를 쓰는 버튼을 빠르게 두 번 누르면
+   같은 동작이 두 번 실행되던 문제를 막는다. 같은 키의 두 번째 탭은 ms 안에서 무시한다. */
+const TAPLOCK = {};
+function tapOnce(key, ms) {
+  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  const gap = ms == null ? 420 : ms;
+  if (TAPLOCK[key] != null && now - TAPLOCK[key] < gap) return false;
+  TAPLOCK[key] = now;
+  return true;
+}
+function tapLeft(key, ms) {
+  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  return TAPLOCK[key] == null ? 0 : Math.max(0, (ms == null ? 420 : ms) - (now - TAPLOCK[key]));
+}
 function statCells(el, list) {
   if (!el || !list) return;
   el.innerHTML = list.map(s => '<span class="sc"><i>' + s[0] + '</i><b>' + s[1] + '</b></span>').join('');
@@ -8879,7 +8924,8 @@ function drawFielders() {
     const ok = drawFieldChibi(fr, key, cx + lx, gy + breathe + lunge * 1.8 - cj,
       { h: hgt, face, bob: hop, tag: 'fld' + i, ax: fr === 'ff_1' ? DIVE_AX : undefined,
         tilt: fr === 'ff_4' ? -.12 * face : 0 });
-    if (!ok) {
+    /* v44 — 로드 중인 프레임은 비워 두고, 그림 로드가 실패했을 때만 예비 토큰 */
+    if (!ok && CHIBI.fail[fr]) {
       drawCleats(cx, gy, r, run * 1.5);
       drawToken(cx, gy + breathe, r, key, faceOf(slotPlayer(k)), { dir, lift: hop, sq: run * .85 });
     }
@@ -8943,7 +8989,7 @@ function drawPitcher() {
     M42.last.pitScale = { sy: Math.round(sqy * 1000) / 1000, sx: Math.round(sqx * 1000) / 1000, tilt: Math.round(tilt * 1000) / 1000, stage: stg42 };
   }
   const ok = drawFieldChibi(fr, key, cx, gy + bob * .3, { h: hgt, face: face, tag: 'pit', sx: sqx, sy: sqy, tilt: tilt });
-  if (!ok) {
+  if (!ok && CHIBI.fail[fr]) {
     const PA = PPOSE[PS.a] || PPOSE.set, PB = PPOSE[PS.b] || PA;
     const k = clamp(PS.k, 0, 1);
     const arm = lerp(PA.arm, PB.arm, k), len = lerp(PA.len, PB.len, k);
@@ -9145,7 +9191,7 @@ function drawBatter() {
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
   const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: face, tag: 'bat', ax: BAT_AX });
-  if (!ok) {
+  if (!ok && CHIBI.fail[chibiBatFrame(sw)]) {
     const pv0 = batPivot(dx, breathe);
     const angF = face === -1 ? Math.PI - ang : ang;
     drawCleats(cx + dx, gy, r, 0);
@@ -9282,7 +9328,9 @@ function drawCatcher() {
   const hgt = chibiFieldH(gy) * .94;
   const catFr = chibiCatFrame();
   const ok = drawFieldChibi(catFr, key, cx, gy + bob * .3, { h: hgt, face: 1, tag: 'cat' });
-  if (!ok) {
+  /* v44 — 그림이 아직 로드 중이면 동그란 사진 토큰을 잠깐 그리지 않는다(첫 렌더 레이스).
+     로드에 실패했을 때만 예비 토큰으로 대신한다. */
+  if (!ok && CHIBI.fail[catFr]) {
     drawCleats(cx, gy, r, 0);
     drawToken(cx, gy + bob * .3, r, key, faceOf(slotPlayer('cat')), { dir: -1.75 });
   }
@@ -9370,10 +9418,10 @@ function drawRunnerToken(key, name, x, feet, o) {
   const rbx = CHIBI.box[fr];
   const runAx = rbx ? rbx.cx : null;
   const ok = drawFieldChibi(fr, key, x, feet, { h: hgt, face: oo.face || 1, bob, alpha: oo.alpha, tag: 'run', ax: runAx, tilt: oo.tilt || 0 });
-  if (!ok) {
+  if (ok) {
+    if (oo.alpha == null || oo.alpha > .35) drawRunnerMark(x, feet - hgt - 2.5);
+  } else if (CHIBI.fail[fr]) {
     drawToken(x, feet - 2, tokenR('run'), key, faceOf(name), { dir: oo.dir == null ? -1.4 : oo.dir, lift: oo.hop || 0, sq: .5, alpha: oo.alpha });
-  } else if (oo.alpha == null || oo.alpha > .35) {
-    drawRunnerMark(x, feet - hgt - 2.5);
   }
   return ok;
 }
@@ -11183,7 +11231,7 @@ function camAuto(dt) {
   else camReset();
   updateCam(dt);
 }
-function update(dt) {
+function update(dt, seqDt) {
   if (REP.on) return;
   if (st.paused && !SIM) { updateCam(dt); return; }
   st.clock += dt;
@@ -11194,7 +11242,9 @@ function update(dt) {
   }
   if (HOLD.held) return;
 
-  updateSeq(dt);
+  /* v44 — 시퀀스 시간은 **원래 dt**로 넘긴다. loop가 이미 dt×배속을 넘기는데 updateSeq가 또 배속을 곱해
+     ×2 에서는 4배, ×4 에서는 16배로 돌던 것을 바로잡았다(빠른 배속에서 상태가 튀던 원인). */
+  updateSeq(seqDt == null ? dt : seqDt);
   if (st.zone) drawZoneMini();
   /* v38b — 승부처 배너는 **자동으로 감독 위임되지 않는다**.
      ×4 배속·하이라이트 타이머와 무관하게 유저가 [직접 타격]/[감독 위임]을 누를 때까지 대기한다. */
@@ -11354,7 +11404,7 @@ function loop(ts) {
   let dt = lastT ? Math.min(.06, t - lastT) : .016;
   lastT = t;
   if (REP.on) { replayTick(dt); }
-  else update(dt * st.rate);
+  else update(dt * st.rate, dt);
   render();
   requestAnimationFrame(loop);
 }
@@ -11464,7 +11514,9 @@ function repairLineup() {
   }
   return validateLineup();
 }
+let SETUP_N = 0;    /* v44 — 경기 세팅 횟수(연타로 두 번 시작되는지 검수) */
 function setupMatch(mine, rival, startAuto, venue) {
+  SETUP_N++;
   /* v38b — 우리 학교 경기면 라인업 검증 후 진입 */
   if (mine === MY && hasClub()) repairLineup();
   /* v20 — 경기장 치비 스프라이트를 경기 진입 때 반드시 선로드(훈련장을 안 열었어도) */
@@ -11735,6 +11787,8 @@ $('btnRestart').addEventListener('click', () => {
 document.querySelectorAll('.ovtab').forEach(b => b.addEventListener('click', () => { ovTab = b.dataset.tab; renderOvBody(); }));
 $('btnPlay').addEventListener('click', () => {
   sfxUnlock();
+  /* v44 — 연타로 같은 경기가 두 번 시작되지 않게 */
+  if (!tapOnce('play', 700)) return;
   if (sel.rival && hasClub()) startGame(MY, sel.rival);
 });
 $('teamGrid').addEventListener('click', e => {
@@ -14660,7 +14714,7 @@ $('hub').addEventListener('click', e => {
     else { renderHub(); toast('선발 · ' + d.szarm); }
     return;
   }
-  if (d.up) { upgradeFac(d.up); return; }
+  if (d.up) { if (!tapOnce('fac:' + d.up, 650)) return; upgradeFac(d.up); return; }
   if (d.mis) { misClaim(d.mis); return; }
   const a = d.act;
   if (a === 'reco') {
@@ -14675,6 +14729,8 @@ $('hub').addEventListener('click', e => {
   else if (a === 'schoolinfo') openSchoolInfo();
   else if (a === 'homeplay') {
     sfxUnlock();
+    /* v44 — 플레이 볼 연타로 경기가 두 번 시작되며 투수·타순이 리셋되던 것을 막는다 */
+    if (!tapOnce('play', 700)) return;
     if (SEASON.d && SEASON.d.phase === 'done') { showHub('season'); return; }
     if (SEASON.d && nextMatchup()) startSeasonGame();
     else if (sel.rival && hasClub()) startGame(MY, sel.rival);
@@ -14690,7 +14746,7 @@ $('hub').addEventListener('click', e => {
   else if (a === 'wtclose') { if (hasClub()) { CLUB.wcut = null; saveClub(); renderHub(); } }
   else if (a === 'hall') openHall();
   else if (a === 'szgo') showHub('season');
-  else if (a === 'szplay') { sfxUnlock(); startSeasonGame(); }
+  else if (a === 'szplay') { sfxUnlock(); if (!tapOnce('play', 700)) return; startSeasonGame(); }
   else if (a === 'szsim') {
     if (!SEASON.d) return;
     const r = seasonQuickMy();
@@ -15472,8 +15528,9 @@ $('modal').addEventListener('click', e => {
   const el = e.target.closest('[data-mk],[data-mkp],[data-mks],[data-mkt],[data-mkdet],[data-mkfa],[data-mktr],[data-mksign],[data-mkmy],[data-mklv],[data-mkcash],[data-mkgo],[data-mkback],[data-mkclose],[data-mkadd],[data-drstart],[data-drsign],[data-drdet],[data-drskip],[data-drend],[data-hire],[data-admit],[data-act]');
   if (!el) return;
   const d = el.dataset;
-  if (d.hire) { const [role, id] = d.hire.split(':'); hireCoach(role, id); return; }
-  if (d.admit != null) { admitJoin(Number(d.admit)); return; }
+  /* v44 — 연타 가드(운영비·명성 두 번 차감·같은 선수 중복 입부 방지) */
+  if (d.hire) { const [role, id] = d.hire.split(':'); if (!tapOnce('hire:' + role + ':' + id, 650)) return; hireCoach(role, id); return; }
+  if (d.admit != null) { if (!tapOnce('admit:' + d.admit, 650)) return; admitJoin(Number(d.admit)); return; }
   if (d.act === 'newseason') {
     closeModal(); seasonClear(); seasonNew(MY);
     Object.keys(TEAMS).forEach(k => { const t = TEAMS[k]; if (t) { t.rec = { w: 0, l: 0 }; t.form = []; } });
@@ -16352,24 +16409,25 @@ function openCoachCenter(role) {
     const cur = coachHired(c.k) || { name: coachInfo(c.group).person.name, tag: coachInfo(c.group).style.n, tier: '기본', ef: coachInfo(c.group).style.txt };
     const rows = (COACH_POOL[c.k] || []).map(x => {
       const on = (CLUB.coach[c.k] || {}).id === x.id;
-      return `<div class="ccRow${on ? ' on' : ''}" style="display:flex;align-items:center;gap:8px;padding:8px 9px;margin:6px 0;border:1px solid ${on ? 'rgba(255,209,102,.85)' : 'rgba(160,190,230,.22)'};border-radius:6px;background:${on ? 'linear-gradient(160deg,#3a2a13,#171006)' : 'rgba(10,16,28,.72)'}">
-        <span style="flex:0 0 26px;height:26px;display:grid;place-items:center;border-radius:50%;font:800 10px sans-serif;color:#1a1206;background:${x.tier === 'S' ? '#ffd166' : x.tier === 'A' ? '#c9d6ea' : '#d3a679'}">${x.tier}</span>
-        <span style="flex:1;min-width:0"><b style="display:block;font:800 12.5px sans-serif;color:#fff3d8">${x.name} · ${x.tag}</b>
-          <i style="display:block;font:600 10.5px sans-serif;color:#a9c0dd;font-style:normal">${x.ef}</i></span>
-        <button data-hire="${c.k}:${x.id}" ${on ? 'disabled' : ''} style="flex:0 0 auto;font:800 10.5px sans-serif;padding:6px 8px;border-radius:5px;border:1px solid ${on ? 'rgba(255,209,102,.5)' : 'rgba(255,209,102,.9)'};background:${on ? 'rgba(255,209,102,.12)' : 'linear-gradient(#f6d98a,#c9992f)'};color:${on ? '#ffd166' : '#231703'}">${on ? '재임 중' : money(x.cost) + (x.fame ? ` + 명성 ${x.fame}` : '')}</button>
+      /* v44 — 특기 문구를 ' · '로 끊어 칩으로 그린다(각성 +10% 처럼 숫자만 다음 줄로 떨어지던 문제) */
+      const eff = String(x.ef || '').split(' · ').filter(Boolean).map(s => `<span>${s}</span>`).join('');
+      return `<div class="ccRow${on ? ' on' : ''}" style="border:1px solid ${on ? 'rgba(255,209,102,.85)' : 'rgba(160,190,230,.22)'};background:${on ? 'linear-gradient(160deg,#3a2a13,#171006)' : 'rgba(10,16,28,.72)'}">
+        <span class="tier" style="background:${x.tier === 'S' ? '#ffd166' : x.tier === 'A' ? '#c9d6ea' : '#d3a679'}">${x.tier}</span>
+        <span class="w"><b class="nm">${x.name} · ${x.tag}</b><span class="ef">${eff}</span></span>
+        <button class="hire" data-hire="${c.k}:${x.id}" ${on ? 'disabled' : ''} style="border:1px solid ${on ? 'rgba(255,209,102,.5)' : 'rgba(255,209,102,.9)'};background:${on ? 'rgba(255,209,102,.12)' : 'linear-gradient(#f6d98a,#c9992f)'};color:${on ? '#ffd166' : '#231703'}">${on ? '재임 중' : money(x.cost) + (x.fame ? ` + 명성 ${x.fame}` : '')}</button>
       </div>`;
     }).join('');
-    return `<div style="margin:10px 0 4px"><div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="font:800 13px sans-serif;color:${c.color}">${c.name}</b>
-        <span style="font:700 10.5px sans-serif;color:#d8e4f4">현재 · ${cur.name} <em style="font-style:normal;color:#ffd166">${cur.tag}</em></span></div>
-      <div style="font:600 10px sans-serif;color:#8fa6c2;margin-top:2px">${cur.ef || ''}</div>${rows}</div>`;
+    return `<div class="ccGroup"><div class="ccHead">
+        <b class="gn" style="color:${c.color}">${c.name}</b>
+        <span class="cur">현재 · ${cur.name} <em>${cur.tag}</em></span></div>
+      <div class="ccCurEf">${cur.ef || ''}</div>${rows}</div>`;
   }).join('');
   openModal('코치 초빙 센터', `운영비 ${money(CLUB.funds)} · 명성 ${CLUB.fame} · 보직별 코치를 선임하면 훈련 성장·각성·컨디션에 바로 반영됩니다`,
-    `<div style="font:600 11px sans-serif;color:#cfe0f5;line-height:1.5">
-      <div style="padding:7px 8px;margin-bottom:6px;border:1px solid rgba(255,209,102,.4);border-radius:3px;background:linear-gradient(160deg,#241d0e,#0d0a05)">
-        <b style="display:block;font:800 11px sans-serif;color:#ffd166">기본 훈련 성장률 — 세 코치 모두 같은 계단</b>
-        <div style="font:700 10px sans-serif;color:#f2e6c8;margin-top:3px">S <b style="color:#ffd166">+6%</b> · A +4.5% · B +3% · C +1.5%</div>
-        <div style="font:600 9.5px sans-serif;color:#a9c0dd;margin-top:3px">전용 보너스 — 감독 <b>팀 전체 멘탈·준비도</b> / 투코 <b>구위·제구·변화</b> / 타코 <b>컨택·파워·선구</b></div>
+    `<div class="ccWrap">
+      <div class="ccGuide">
+        <b class="gh">기본 훈련 성장률 — 세 코치 모두 같은 계단</b>
+        <div class="lv">S <b style="color:#ffd166">+6%</b> · A +4.5% · B +3% · C +1.5%</div>
+        <div class="bs">전용 보너스 — <span>감독 팀 전체 멘탈·준비도</span> / <span>투코 구위·제구·변화</span> / <span>타코 컨택·파워·선구</span></div>
       </div>${html}</div>`);
 }
 /* v28 — 입부·스카우트 센터: 중학교 유망주 / 교내 입부 테스트 */
@@ -16418,10 +16476,12 @@ function openAdmit() {
 function admitJoin(i) {
   const pool = window.__ADMIT || [];
   const p = pool[i];
-  if (!p) return;
+  if (!p || p.joined) return;          /* v44 — 연타로 같은 선수가 명단에 두 번 들어가던 문제 */
   if (CLUB.funds < p.fee) return toast(`운영비가 부족합니다 — ${money(p.fee)} 필요`);
   if (roomFor(!!p.role) <= 0) return toast(capFullMsg(!!p.role));
-  CLUB.funds = R2(CLUB.funds - p.fee);
+  const fee = p.fee;
+  p.joined = true;
+  CLUB.funds = R2(CLUB.funds - fee);
   delete p.fee; delete p.src;
   (p.role ? CLUB.pit : CLUB.bat).push(p);
   CLUB.admitN = (CLUB.admitN || 0) + 1;
@@ -16429,7 +16489,7 @@ function admitJoin(i) {
   CLUB.wcut = { key: 'tryout', name: p.name, pos: (p.role ? p.role : p.pos), ovr: p.ovr, at: Date.now() };
   saveClub(); applyClub();
   closeModal(); renderHub();
-  toast(`${p.name} 입부 완료 · ${p.role ? p.role : p.pos} · OVR ${p.ovr} · -${money(p.fee || 0)}`);
+  toast(`${p.name} 입부 완료 · ${p.role ? p.role : p.pos} · OVR ${p.ovr} · -${money(fee || 0)}`);
   sfx.cheer(.35, 1.2);
 }
 const COACH_OF = { def: 'mgr', pit: 'pit', bat: 'bat' };
@@ -17211,9 +17271,9 @@ const CHIBI_CHEER = ['cheer_0', 'cheer_1', 'cheer_2'];
 /* v32 — 투수 응시 3/4 반측면 타자 3컷(144×144 투명 WebP) */
 const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
-const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
+const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 43;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v43) */
+const ASSET_V = 44;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v44) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -17332,8 +17392,10 @@ function chibiLoad() {
       CHIBI.img[n] = im; CHIBI.box[n] = chibiImgBox(im); CHIBI.ready[n] = true;
       CHIBI.n = CHIBI_FILES.filter(k => CHIBI.ready[k]).length;
       if (TRN.open) trDraw();
+      /* v44 — 경기 중에 늦게 도착한 스프라이트(포수 catch_0 등)가 다음 프레임까지 비어 보이지 않게 바로 한 번 그린다 */
+      if (st.started && !st.over) { try { render(); } catch (e) {} }
     };
-    im.onerror = () => { CHIBI.img[n] = null; };
+    im.onerror = () => { CHIBI.img[n] = null; CHIBI.fail[n] = 1; };
     /* v27 — 정면 투구 스프라이트 교체가 CDN 캐시에 묻히지 않게 버전 쿼리를 붙인다 */
     im.src = CHIBI.dir + n + '.webp?v=' + (typeof ASSET_V !== 'undefined' ? ASSET_V : 27);
   });
@@ -17605,13 +17667,15 @@ function chibiRefH(fr) {
   const pre = chibiGroup(fr);
   if (CH_REF_GROUP[pre]) return CH_REF_GROUP[pre];
   if (CH_REF[pre]) return CH_REF[pre];
-  let h = 0, any = false;
+  let h = 0, any = false, all = true;
   for (const k of CHIBI_FILES) {
     if (chibiGroup(k) !== pre) continue;
     const b = CHIBI.box[k];
-    if (b) { any = true; h = Math.max(h, b.h); }
+    if (b) { any = true; h = Math.max(h, b.h); } else all = false;
   }
-  if (any) CH_REF[pre] = h;
+  /* v44 — 일부 프레임만 로드된 순간의 최대값을 캐시하면 그 세트가 영원히 작게/크게 그려진다(간헐 레이스).
+     세트 전원이 로드된 뒤에만 캐시한다. 그 전에는 지금까지 잰 값으로만 그린다(다음 프레임에 바로 정정). */
+  if (any && all) CH_REF[pre] = h;
   return h;
 }
 /* 경기장 원근 — 가까울수록 크다(외야 27px ~ 홈 52px) */
@@ -17966,7 +18030,7 @@ function renderTrainPanel() {
     <div class="tfH"><b>⭐ 집중 육성</b><em>훈련마다 확정 +2~+3 · 상한 +1 · 투수 1 + 야수 1</em></div>
     <div class="tfSlots">${[0, 1].map(i => {
       const p = foc[i];
-      if (!p) return `<span class="tfP empty" data-trf="">+ 선수 칩의 ⭐로 지정</span>`;
+      if (!p) return `<span class="tfP empty" data-trf="">+ 선수 칩의 ★로 지정</span>`;
       const meta = p.role ? `${p.role} · ${gradeNum(p)}학년` : `${p.pos} · ${gradeNum(p)}학년`;
       return `<span class="tfP on"><img src="${faceUrl(faceOf(p))}" alt=""><b>${p.name}</b><i>${meta}</i><u class="tfX" data-trf="${p.pid}" title="해제">✕</u></span>`;
     }).join('')}</div></div>`;
@@ -17991,7 +18055,7 @@ function renderTrainPanel() {
     <div class="trCols">${cols}</div>
     <div class="trGo">
       <button class="trRun" data-trainrun ${left > 0 ? '' : 'disabled'}>${left > 0 ? '훈련 실행' : '이번 주 훈련 완료'} <em>${left}/2</em></button>
-      <div class="trMeta">경기 전 이번 주 2회 · 선수 칩을 누르면 다음 조로 · ⭐는 집중 육성 · 준비도 +${Math.min(3, CLUB.ready)}${CLUB.gear > 0 ? ' · 용품 지원 ' + CLUB.gear + '회' : ''}</div>
+      <div class="trMeta">경기 전 이번 주 2회 · 선수 칩을 누르면 다음 조로 · ★는 집중 육성 · 준비도 +${Math.min(3, CLUB.ready)}${CLUB.gear > 0 ? ' · 용품 지원 ' + CLUB.gear + '회' : ''}</div>
     </div>`;
   if (TRN.open) { trResize(); trDraw(); }
 }
@@ -18604,7 +18668,7 @@ document.getElementById('train').addEventListener('click', e => {
   if (d.mgr) { openMgrModal(); return; }
   if (d.trc != null) { closeTrain(); return; }
   if (d.trp) { assignTrainGroup(d.trp); return; }
-  if (d.trainrun != null) { runTraining(); return; }
+  if (d.trainrun != null) { if (!tapOnce('train', 650)) return; runTraining(); return; }
   if (d.trg) {
     const mem = groupMembers();
     const first = (mem[d.trg] || [])[0];
@@ -18797,8 +18861,8 @@ function mgrTrainHtml() {
   const d = myMgr();
   return `<button class="trMgr" data-mgr="1">
     <img src="assets/scenes/${d.art}.webp" alt="">
-    <b>${d.name}</b><i>${d.short}</i><em>${d.effect}</em>
-    <span class="say">${mgrLine(d)}</span></button>`;
+    <span class="tw"><span class="t1"><b>${d.name}</b><i>${d.short}</i><em>${d.effect}</em></span>
+      <span class="say">${mgrLine(d)}</span></span></button>`;
 }
 function openMgrModal() {
   if (!hasClub()) return null;
@@ -19515,6 +19579,15 @@ Object.assign(__G, {
     lineupScore(grade, ovr) { return lineupScore({ grade, ovr }); },
     prep() { return st.prep || 0; },
     cards() { return { pRole: $('pRole').textContent, pTag: $('pTag').textContent, bGrade: $('bGrade').textContent, bTag: $('bTag').textContent }; },
+    /* v44 — 검수용: 지금 경기의 타순에 3학년 타자를 한 명 넣는다.
+       (기존 검수는 CLUB 라인업을 바꿨는데 경기 로스터는 진입 때 복제된 사본이라 반영되지 않아 간헐 실패했다) */
+    seniorBat() {
+      const r = st.roster && st.roster[st.my]; if (!r || !r.lineup || !r.lineup.length) return null;
+      const i = (st.batIdx[st.my] || 0) % r.lineup.length;
+      const p = Object.assign({}, r.lineup[i], { grade: 3 });
+      r.lineup[i] = p;
+      return { name: p.name, slot: i };
+    },
     get eventPending() { return CLUB && CLUB.ev ? CLUB.ev.pending : null; },
     get log() { return { pros: (CLUB && CLUB.pros || []).length, ev: CLUB && CLUB.ev ? CLUB.ev : null, sen: CLUB ? CLUB.sen : null }; }
   },
@@ -20399,6 +20472,136 @@ Object.assign(__G, {
     sampleCond(a, b) { if (!CLUB) return null; CLUB.bat[0].cond = clamp(a, 0, 100); CLUB.bat[1].cond = clamp(b, 0, 100); saveClub(); return { a: CLUB.bat[0].cond, b: CLUB.bat[1].cond, pidA: CLUB.bat[0].pid, pidB: CLUB.bat[1].pid }; },
     get fatigue() { return { base: 5, rand: 4 }; },
     get mood() { const m = moodInfo(); return { avg: m.avg, badge: m.badge, fx: m.fx, low: m.low }; }
+  },
+
+  /* ══ v44 — 상용화 마감: 줄바꿈·말줄임 · 스프라이트 준비 · 연타 가드 · 배속/뒤로가기 ══ */
+  v44: {
+    get sprites() {
+      const miss = CHIBI_FILES.filter(k => !CHIBI.ready[k] && !CHIBI.fail[k]);
+      return { need: CHIBI.need, ready: CHIBI.n, pending: miss.length, all: CHIBI.n >= CHIBI.need,
+        missing: miss, failed: CHIBI_FILES.filter(k => CHIBI.fail[k]),
+        refs: Object.assign({}, CH_REF), seen: Object.keys(CHIBI_FIELD.seen).sort(),
+        drawn: CHIBI_FIELD.drawn, catReady: !!CHIBI.ready['fc_0'] };
+    },
+    refOf(fr) { return chibiRefH(fr); },
+    /* 텍스트 줄바꿈 감사 — 마지막 줄 한 글자(외톨이)·말줄임·line-clamp 로 가려진 텍스트 */
+    audit(sel) {
+      const root = sel ? document.querySelector(sel) : document.getElementById('app');
+      if (!root) return { n: 0, orphan: [], ellip: [], clamp: [] };
+      const orphan = [], ellip = [], clamp = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let nt, n = 0;
+      while ((nt = walker.nextNode())) {
+        const t = nt.textContent;
+        if (!t || t.replace(/\s+/g, '').length < 2) continue;
+        const el = nt.parentElement;
+        if (!el || !el.getClientRects().length) continue;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || el.closest('canvas')) continue;
+        n++;
+        const range = document.createRange();
+        const lines = new Map();
+        for (let i = 0; i < t.length; i++) {
+          if (t[i] === '\n') continue;
+          range.setStart(nt, i); range.setEnd(nt, i + 1);
+          const r = range.getBoundingClientRect();
+          if (!r.width && !r.height) continue;
+          const key = Math.round(r.top);
+          lines.set(key, (lines.get(key) || '') + t[i]);
+        }
+        const arr = [...lines.entries()].sort((a, b) => a[0] - b[0]).map(x => x[1].trim());
+        if (arr.length > 1 && arr[arr.length - 1].length === 1) {
+          orphan.push({ t: t.replace(/\s+/g, ' ').trim().slice(0, 60), lines: arr });
+        }
+        if (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) {
+          ellip.push({ t: t.replace(/\s+/g, ' ').trim().slice(0, 50), sw: el.scrollWidth, cw: el.clientWidth });
+        }
+        const lc = cs.webkitLineClamp || cs.lineClamp;
+        if (lc && lc !== 'none' && el.scrollHeight > el.clientHeight + 1) {
+          clamp.push({ t: t.replace(/\s+/g, ' ').trim().slice(0, 50), sh: el.scrollHeight, ch: el.clientHeight, lc: lc });
+        }
+      }
+      return { n, orphan, ellip, clamp };
+    },
+    get modalSub() {
+      const el = document.getElementById('mSub');
+      if (!el) return null;
+      const cs = getComputedStyle(el);
+      return { text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth,
+        sh: el.scrollHeight, ch: el.clientHeight, h: Math.round(el.getBoundingClientRect().height),
+        clamp: cs.webkitLineClamp || '', lines: Math.max(1, Math.round(el.getBoundingClientRect().height / 12)) };
+    },
+    get coachRows() {
+      return [...document.querySelectorAll('#mBody .ccRow')].map(r => ({
+        name: (r.querySelector('.nm') || {}).innerText || '',
+        eff: [...r.querySelectorAll('.ef span')].map(s => s.innerText.trim()),
+        cut: [...r.querySelectorAll('.ef span')].filter(s => s.scrollWidth > s.clientWidth + 1).map(s => s.innerText.trim()),
+        lines: [...r.querySelectorAll('.ef')].map(e => Math.round(e.getBoundingClientRect().height)),
+        hire: (r.querySelector('.hire') || {}).innerText || ''
+      }));
+    },
+    get guide() {
+      const g = document.querySelector('#mBody .ccGuide');
+      if (!g) return null;
+      return { txt: g.innerText.replace(/\s+/g, ' ').trim(), sw: g.scrollWidth, cw: g.clientWidth };
+    },
+    openCoach(role) { openCoachCenter(role || 'mgr'); return this.coachRows; },
+    get matchCount() { return SETUP_N; },
+    tap(key, ms) { return tapOnce(key, ms); },
+    lockLeft(key, ms) { return tapLeft(key, ms); },
+    /* loop와 같은 방식(update(dt*rate, dt))으로 0.1초를 흘려 시퀀스가 실제로 얼마나 갔는지 */
+    seqStep(rate) {
+      const keep = { stage: st.stage, seq: st.seq, step: st.step, rate: st.rate, paused: st.paused, clutch: st.clutch };
+      const r0 = (rate > 0 && isFinite(rate)) ? rate : 1;
+      st.seq = []; st.step = null; st.rate = r0; st.paused = false;
+      runSeq([{ name: 'probeStep', dur: 10 }]);
+      const t0 = st.step ? st.step.t : 0;
+      update(0.1 * r0, 0.1);
+      const t1 = st.step ? st.step.t : 99;
+      st.seq = []; st.step = null; st.stage = keep.stage; st.rate = keep.rate; st.paused = keep.paused;
+      return { rate: r0, dt: 0.1, t: Math.round((t1 - t0) * 1000) / 1000 };
+    },
+    back() { navBack(); return NAV.stack.slice(); },
+    get nav() {
+      return { stack: NAV.stack.slice(), guard: NAV.guard, busy: NAV.busy,
+        open: ['modal', 'menu', 'train', 'webtoon', 'mgrTut', 'intro', 'cine', 'overlay', 'trophy', 'pick', 'select', 'game'].filter(layerOpen) };
+    },
+    get trainSay() {
+      const el = document.querySelector('#trPanel .trMgr .say');
+      if (!el) return null;
+      return { txt: el.innerText, sh: el.scrollHeight, ch: el.clientHeight,
+        cut: el.scrollHeight > el.clientHeight + 1, lines: Math.max(1, Math.round(el.getBoundingClientRect().height / 12)) };
+    },
+    get condCell() {
+      const el = document.querySelector('#hubBody .ofCond');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { txt: el.innerText.replace(/\s+/g, ' ').trim(), h: Math.round(r.height), w: Math.round(r.width),
+        lines: el.innerText.split('\n').filter(Boolean).length };
+    },
+    openAdmit() { openAdmit(); return { n: (window.__ADMIT || []).length }; },
+    admit(i) { const before = CLUB.bat.length + CLUB.pit.length; admitJoin(i); return { added: CLUB.bat.length + CLUB.pit.length - before, total: CLUB.bat.length + CLUB.pit.length }; },
+    get rosterTotal() { return CLUB ? CLUB.bat.length + CLUB.pit.length : 0; },
+    /* 정원이 꽉 차 있어도 '같은 선수 중복 입부' 가드만 따로 확인할 수 있게 자리를 잠깐 비운다 */
+    admitTwice(i) {
+      if (!hasClub() || !CLUB.bat.length) return null;
+      const keep = CLUB.bat.pop();
+      CLUB.funds = R2((CLUB.funds || 0) + 300);
+      openAdmit();
+      const before = CLUB.bat.length + CLUB.pit.length;
+      const pool = window.__ADMIT || [];
+      const p0 = pool[i];
+      if (p0) p0.fee = 1;
+      admitJoin(i); admitJoin(i);
+      const added = CLUB.bat.length + CLUB.pit.length - before;
+      const total = CLUB.bat.length + CLUB.pit.length;
+      const uniq = new Set(CLUB.bat.concat(CLUB.pit).map(x => x.pid)).size;
+      CLUB.bat.push(keep);
+      closeModal(); saveClub(); applyClub();
+      return { added, uniq, total, joined: !!(p0 && p0.joined) };
+    },
+    get trainLeft() { return CLUB && CLUB.train ? CLUB.train.left : null; },
+    get trainSess() { return CLUB && CLUB.train ? CLUB.train.sess : null; }
   },
 
   /* ══ v33 — 투수 크기 정합 · 타자-포수 분리 · 슬라이딩 포즈 정리 · 구종별 궤적/잔상 ══ */
