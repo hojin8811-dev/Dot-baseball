@@ -39,7 +39,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v41"
+TAG = "v42"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -351,7 +351,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
     C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
-    C.ck("title v41", ("v41" in boot["title"] or "v40" in boot["title"] or "v39" in boot["title"]), boot["title"])
+    C.ck("title v42", ("v42" in boot["title"] or "v41" in boot["title"]), boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
@@ -2301,7 +2301,7 @@ async def v34_clutch_pass(C, page):
          [p["fund"] for p in tv["prizes"]] == [250, 400, 700, 1000] and tv["champ"]["fund"] == 2500
          and [p["fame"] for p in tv["prizes"]] == [5, 8, 12, 18] and tv["champ"]["fame"] == 40,
          json.dumps({"prizes": tv["prizes"], "champ": tv["champ"]}, ensure_ascii=False))
-    C.ck("v38 · 화면 버전 v41(title · 브랜드)", ("v38" in tv["title"] or "v39" in tv["title"] or "v40" in tv["title"] or "v41" in tv["title"]) and tv["brand"] in ("v38", "v38a", "v38b", "v39", "v40", "v41"),
+    C.ck("v38 · 화면 버전 v42(title · 브랜드)", ("v38" in tv["title"] or "v39" in tv["title"] or "v40" in tv["title"] or "v41" in tv["title"] or "v42" in tv["title"]) and tv["brand"] in ("v38", "v38a", "v38b", "v39", "v40", "v41", "v42"),
          json.dumps({"title": tv["title"], "brand": tv["brand"]}, ensure_ascii=False))
 
     # 판정 경계 — 퍼펙트 / 굿 / 빠름·늦음 / 헛스윙
@@ -4249,12 +4249,199 @@ async def v41_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     return C
 
 
+async def v42_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False):
+    """v42 — ① 경기 모션·타격감(와인드업 탄성·릴리즈 섬광·스윙 호 잔상·히트스톱·포구 스파크·
+    송구 자세·주자 슬라이딩 + SAFE!/OUT! 팝) ② 주간 미션 3종(생성·진행·보상 수령·주 교체)
+    ③ 라이벌 더비 승리 보너스 ④ 전국대회 우승 명문 보너스."""
+    C = Checks()
+    suf = "390×680 · " if phone else ""
+    ctx, page = await new_page(browser, target, vw, vh, errs, failed, bad_resp)
+    await make_club(page, 4)
+    await page.wait_for_timeout(800)
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} __G.showHub('dash'); }")
+    await page.wait_for_timeout(450)
+
+    # ── ② 주간 미션 — 홈 1줄 바 · 목표 3종 ────────────────────────
+    hm = await page.evaluate("() => __G.v42.home")
+    ms = await page.evaluate("() => __G.v42.missions")
+    C.ck(f"{suf}v42 · 홈에 주간 미션 1줄 바(3개 진행 막대 · 28~44px) · 홈 스크롤 0 유지",
+         ms["bar"] and 28 <= hm["barH"] <= 44 and hm["scroll"] == 0 and hm["barBottom"] <= hm["bodyBottom"],
+         json.dumps({"home": hm, "bar": ms["bar"]}, ensure_ascii=False))
+    rows = ms["rows"]
+    C.ck(f"{suf}v42 · 이번 주 미션 3종 서로 다름 · 목표치 1 이상 · 진행 0/목표",
+         len(rows) == 3 and len(set(r["id"] for r in rows)) == 3 and all(r["goal"] >= 1 and r["p"] == 0 for r in rows),
+         json.dumps(rows, ensure_ascii=False)[:400])
+    C.ck(f"{suf}v42 · 보상 범위 — 운영비 20~40만원 · 명성 1~2 · 전 선수 컨디션 5~10",
+         all(20 <= r["fund"] <= 40 and 1 <= r["fame"] <= 2 and 5 <= r["cond"] <= 10 for r in rows),
+         json.dumps([{"f": r["fund"], "m": r["fame"], "c": r["cond"]} for r in rows], ensure_ascii=False))
+    C.ck(f"{suf}v42 · 주간 미션 바 문구에 주 라벨과 다음 목표가 보인다",
+         ("주간 미션" in hm["text"]) and (ms["label"] in hm["text"]) and (hm["text"].count("/") >= 1),
+         json.dumps(hm["text"], ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, "v42_phone_missions.png" if phone else "v42_missions.png"))
+
+    mod = await page.evaluate("() => __G.v42.openMissions()")
+    C.ck(f"{suf}v42 · 주간 미션 창 — 3행 · 행마다 진행도 막대 · 보상 칩",
+         mod["title"] == "주간 미션" and mod["rows"] == 3 and len(mod["bars"]) == 3
+         and all(b.endswith("%") for b in mod["bars"]),
+         json.dumps(mod, ensure_ascii=False)[:400])
+    C.ck(f"{suf}v42 · 미션 창 — 미달성 행은 [진행 중](누를 수 없음)으로 표시",
+         all(b == "진행 중" for b in mod["btns"]), json.dumps(mod["btns"], ensure_ascii=False))
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} }")
+    await page.wait_for_timeout(220)
+
+    # ── 진행 → 달성 → 보상 수령 ──────────────────────────────
+    pick = next((r for r in rows if r["goal"] >= 2), rows[0])
+    mid = pick["id"]
+    p1 = await page.evaluate("(id) => __G.v42.event(id, 1)", mid)
+    after1 = await page.evaluate("(id) => __G.v42.missions.rows.find(r => r.id === id)", mid)
+    C.ck(f"{suf}v42 · 경기·훈련 이벤트로 진행도가 실시간으로 찬다({mid} 1/{pick['goal']})",
+         p1 and p1["p"] == 1 and after1["p"] == 1 and p1["goal"] == pick["goal"],
+         json.dumps({"ev": p1, "row": after1}, ensure_ascii=False))
+    await page.wait_for_timeout(260)
+    b4 = await page.evaluate("() => ({ f: CLUB.funds, m: CLUB.fame, c: __G.v42.missions.cond })")
+    p2 = await page.evaluate("(id) => __G.v42.event(id, 99)", mid)
+    await page.wait_for_timeout(260)
+    hm2 = await page.evaluate("() => __G.v42.home")
+    C.ck(f"{suf}v42 · 목표 달성 → 홈 바가 금색·[보상 받기]로 바뀐다(스크롤 0 유지)",
+         (await page.evaluate("() => __G.v42.missions.claim") >= 1) and hm2["scroll"] == 0
+         and hm2["ready"] and "보상 받기" in hm2["text"],
+         json.dumps({"ev": p2, "home": hm2}, ensure_ascii=False))
+    await page.screenshot(path=os.path.join(OUT, "v42_phone_missions_ready.png" if phone else "v42_missions_ready.png"))
+    await page.click("#hubBody .misBar .mbGo")
+    await page.wait_for_timeout(420)
+    b5 = await page.evaluate("() => ({ f: CLUB.funds, m: CLUB.fame, c: __G.v42.missions.cond, got: __G.v42.missions.got, claim: __G.v42.missions.claim })")
+    row0 = [r for r in rows if r["id"] == mid][0]
+    cond_ok = (b5["c"] - b4["c"] == row0["cond"]) or (b4["c"] >= 95 and b5["c"] == 100)
+    C.ck(f"{suf}v42 · [보상 받기] 수령 — 운영비 +{row0['fund']}만원 · 명성 +{row0['fame']} · 전 선수 컨디션 +{row0['cond']}",
+         b5["f"] - b4["f"] == row0["fund"] and b5["m"] - b4["m"] == row0["fame"] and cond_ok
+         and b5["got"] == 1 and b5["claim"] == 0,
+         json.dumps({"before": b4, "after": b5, "row": row0}, ensure_ascii=False))
+    dup = await page.evaluate("(id) => __G.v42.claim(id)", mid)
+    C.ck(f"{suf}v42 · 같은 보상을 두 번 받을 수 없다(중복 수령 0)", dup is None, json.dumps(dup, ensure_ascii=False))
+    C.ck(f"{suf}v42 · 세이브 — c.v 38 그대로 · CLUB.mis(목표·진행·수령) 저장",
+         (await page.evaluate("() => ({ v: CLUB.v, mis: !!(CLUB.mis && CLUB.mis.list && CLUB.mis.list.length === 3), cl: CLUB.mis.cl })"))["v"] == 38
+         and (await page.evaluate("() => !!(CLUB.mis && CLUB.mis.list && CLUB.mis.list.length === 3)")),
+         json.dumps(await page.evaluate("() => ({ v: CLUB.v, mis: CLUB.mis })"), ensure_ascii=False)[:300])
+    wk = await page.evaluate("() => __G.v42.nextWeek()")
+    C.ck(f"{suf}v42 · 다음 주(라운드)로 넘어가면 목표 3종이 새로 생기고 진행도 0에서 시작",
+         wk["wk"] != ms["wk"] and len(wk["after"]) == 3
+         and (await page.evaluate("() => __G.v42.missions.rows.every(r => r.p === 0 && !r.got)")),
+         json.dumps(wk, ensure_ascii=False)[:400])
+
+    # ── ① 경기 모션 — 와인드업 탄성 · 릴리즈 섬광 · 스윙 잔상 ───────
+    await page.evaluate("() => __G.v28.startVenue('school')")
+    await page.wait_for_timeout(1900)
+    mo = await page.evaluate("""() => { const o = {};
+      __G.v42.resetFx();
+      o.wind = __G.v42.pose('windup', .9);
+      o.rel = __G.v42.pose('release', .5);
+      __G.v42.rest();
+      o.relFx = __G.v42.releaseFx();
+      o.swing = __G.v42.swingAt(.45);
+      o.catch = __G.v42.catchFx('fSS');
+      o.throw = __G.v42.throwPose('fSS');
+      o.slide = __G.v42.slideAt(1);
+      o.hit = __G.v42.hitStop(.07);
+      o.log = __G.v42.motion.log;
+      return o; }""")
+    w = mo["wind"]["scale"]
+    C.ck(f"{suf}v42 · 투수 와인드업 — 몸이 움츠러든 탄성(세로 {w['sy']} · 가로 {w['sx']} · 기울기 {w['tilt']})",
+         w["sy"] <= .95 and w["sx"] >= 1.03 and w["tilt"] < 0 and mo["wind"]["fr"] in ("fp_1", "fp_2"),
+         json.dumps(mo["wind"], ensure_ascii=False))
+    rl = mo["rel"]["scale"]
+    C.ck(f"{suf}v42 · 릴리즈 — 팔 쪽으로 늘어나며 기운다(세로 {rl['sy']} · 가로 {rl['sx']} · 기울기 {rl['tilt']})",
+         rl["sy"] >= 1.03 and rl["sx"] <= .985 and rl["tilt"] > 0 and mo["rel"]["fr"] in ("fp_2", "fp_3"),
+         json.dumps(mo["rel"], ensure_ascii=False))
+    C.ck(f"{suf}v42 · 릴리즈 섬광·스피드 잔상이 손끝에 만든다(잔상 {mo['relFx']['streaks']}줄)",
+         mo["relFx"]["streaks"] >= 3 and mo["relFx"]["at"] is not None,
+         json.dumps(mo["relFx"], ensure_ascii=False))
+    C.ck(f"{suf}v42 · 타자 스윙 호 잔상 3장(배트가 지나온 자리)",
+         mo["swing"] and mo["swing"]["ghosts"] == 3 and 0 <= mo["swing"]["ph"] <= 1,
+         json.dumps(mo["swing"], ensure_ascii=False))
+    C.ck(f"{suf}v42 · 타격 히트스톱 {mo['hit']['stop']}s — 시퀀스 시간만 잠깐 늦춘다",
+         mo["hit"]["stop"] >= .06, json.dumps(mo["hit"], ensure_ascii=False))
+    await page.wait_for_timeout(260)
+    stop2 = await page.evaluate("() => __G.v42.motion.stop")
+    C.ck(f"{suf}v42 · 히트스톱은 곧 풀린다({stop2}s) — 게임이 멈추지 않는다", stop2 == 0, json.dumps(stop2))
+    C.ck(f"{suf}v42 · 야수 포구 — 글러브 위치에 스파크·링",
+         mo["catch"] and mo["catch"]["x"] > 0 and mo["catch"]["y"] > 0, json.dumps(mo["catch"], ensure_ascii=False))
+    C.ck(f"{suf}v42 · 송구 — 몸을 비틀어 던지는 ff_4 프레임",
+         mo["throw"]["fr"] == "ff_4", json.dumps(mo["throw"], ensure_ascii=False))
+    C.ck(f"{suf}v42 · 베이스 도착 — 흙먼지 + SAFE! 팝",
+         mo["slide"] and mo["slide"]["safe"] and "SAFE!" in (await page.evaluate("() => __G.v42.motion.pops")),
+         json.dumps(mo["slide"], ensure_ascii=False))
+    rt = await page.evaluate("() => __G.v42.runnerTest()")
+    C.ck(f"{suf}v42 · 실제 주자 주루에서도 슬라이딩·SAFE! 팝이 남는다",
+         rt["slide"] is not None and "SAFE!" in rt["pops"], json.dumps(rt, ensure_ascii=False)[:300])
+    # 실제 투구 한 번 — 게임 흐름에서도 릴리즈 이펙트가 난다
+    await page.evaluate("() => { __G.v42.rest(); __G.v42.resetFx(); }")
+    try:
+        await page.evaluate("() => { try { __G.state.paused = false; } catch (e) {} throwPitch('fast'); }")
+        await page.wait_for_timeout(1500)
+        live = await page.evaluate("() => __G.v42.motion.log")
+        C.ck(f"{suf}v42 · 실제 투구에서도 릴리즈 섬광이 난다(누적 {live['release']})", live["release"] >= 1,
+             json.dumps(live, ensure_ascii=False))
+    except Exception as e:
+        C.ck(f"{suf}v42 · 실제 투구에서도 릴리즈 섬광이 난다", False, str(e)[:200])
+    # 모션 스크린샷 — 와인드업 + 스윙 호 + 흙먼지가 한 화면에
+    await page.evaluate("""() => { __G.v42.resetFx(); __G.v42.pose('windup', .85, true);
+      __G.v42.releaseFx(); __G.v42.swingAt(.38, true); __G.v42.slideAt(3); }""")
+    await page.wait_for_timeout(120)
+    await page.locator("#field").screenshot(path=os.path.join(OUT, "v42_phone_match_motion.png" if phone else "v42_match_motion.png"))
+    await page.evaluate("() => { __G.v42.rest(); __G.v42.resetFx(); }")
+
+    # ── ③ 라이벌 더비 승리 보너스 ───────────────────────────────
+    d0 = await page.evaluate("() => ({ f: CLUB.funds, m: CLUB.fame, c: __G.v42.missions.cond })")
+    dg = await page.evaluate("() => __G.v42.derbyGrant()")
+    d1 = await page.evaluate("() => ({ f: CLUB.funds, m: CLUB.fame, c: __G.v42.missions.cond, n: __G.v42.derby.n })")
+    cond_ok2 = (d1["c"] - d0["c"] == 15) or (d0["c"] >= 88 and d1["c"] == 100)
+    C.ck(f"{suf}v42 · 라이벌 더비 승리 — 운영비 +50만원 · 명성 +3 · 팀 사기 +15",
+         dg["rec"] and d1["f"] - d0["f"] == 50 and d1["m"] - d0["m"] == 3 and cond_ok2,
+         json.dumps({"before": d0, "after": d1}, ensure_ascii=False))
+    dg2 = await page.evaluate("() => __G.v42.derbyGrant(__G.v42.derby.log[0] && __G.v42.derby.log[0].opp)")
+    C.ck(f"{suf}v42 · 같은 더비 경기에서 두 번 지급되지 않는다", dg2["rec"] is None, json.dumps(dg2["rec"], ensure_ascii=False))
+    badge = await page.evaluate("() => __G.v42.derbyBadge()")
+    C.ck(f"{suf}v42 · 결과 배지 — '라이벌 더비 승리!' · DERBY WIN · 보상 금액",
+         "라이벌 더비 승리" in badge and "DERBY WIN" in badge and "+50만원" in badge,
+         badge[:220])
+    dbn = await page.evaluate("""() => { __G.state.v26 = { rival: true, why: '서울 1조 라이벌' }; __G.state.started = true; __G.state.over = false; __G.state.my = __G.state.my || 'seo';
+      derbyPaint(); return { hidden: document.getElementById('derbyBar').classList.contains('hidden'), txt: document.getElementById('derbyTxt').textContent, badge: document.querySelector('#derbyBar i').textContent }; }""")
+    C.ck(f"{suf}v42 · 경기 중 더비 배너에 승리 보상이 걸려 있다('승리 +50만')",
+         not dbn["hidden"] and dbn["badge"] == "승리 +50만", json.dumps(dbn, ensure_ascii=False)[:260])
+
+    # ── ④ 전국대회 우승 — 트로피 · 우승기 · 차기 시즌 명문 보너스 ──
+    bo = await page.evaluate("() => __G.v42.boonGrant(0)")
+    C.ck(f"{suf}v42 · 우승 트로피 카드에 '명문 보너스 — 지원금·명성·신입생 원석'이 함께 보인다",
+         "boonCard" in bo["card"] and "지원금 +600만원" in bo["card"] and "명성 +15" in bo["card"] and "신입생 원석" in bo["card"],
+         bo["card"][:260])
+    f0 = await page.evaluate("() => ({ f: CLUB.funds, m: CLUB.fame })")
+    ba = await page.evaluate("() => __G.v42.boonApply()")
+    C.ck(f"{suf}v42 · 새 시즌 시작 시 보너스 지급 — 운영비 +600만원 · 명성 +15",
+         ba["funds"] - f0["f"] == 600 and ba["fame"] - f0["m"] == 15 and ba["used"],
+         json.dumps({"before": f0, "after": ba}, ensure_ascii=False))
+    bf = await page.evaluate("() => __G.v42.boonFresh()")
+    C.ck(f"{suf}v42 · 신입생 기대도 상승 — 원석 1명 잠재 {bf['got'] and bf['got']['pot']} 보장",
+         bf["got"] and bf["got"]["pot"] >= 92 and bf["freshUsed"], json.dumps(bf, ensure_ascii=False))
+    await page.evaluate("""() => { openModal('보상 미리보기', '라이벌 더비 승리 배지 · 우승 명문 보너스 카드',
+      __G.v42.derbyBadge() + __G.v42.boonGrant(0).card); }""")
+    await page.wait_for_timeout(320)
+    await page.screenshot(path=os.path.join(OUT, "v42_phone_rewards.png" if phone else "v42_rewards.png"))
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} }")
+
+    sc = await page.evaluate(SCREEN_PROBE)
+    C.ck(f"{suf}v42 · 화면 넘침 0 · 콘솔 오류 0", not sc["overflow"], json.dumps(sc["overflow"], ensure_ascii=False))
+    await ctx.close()
+    return C
+
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     only = None
     for a in sys.argv[1:]:
         if a.startswith("--only="):
             only = a.split("=", 1)[1]
+    # v42 — `--only=v37,v39,v40` 처럼 쉼표로 여러 묶음을 한 번에 돌린다
+    want = (lambda k: only in (None, k)) if not only or "," not in only else (lambda k: k in [x.strip() for x in only.split(",")])
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     target = args[0] if args else None
     srv = None
@@ -4262,7 +4449,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=41"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=42"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
@@ -4280,27 +4467,29 @@ async def main():
                 print("RESULT", "PASS" if AC.all() else "FAIL", target,
                       f"checks={len(AC.items)} fails={len(fails)} {fails[:6]}", flush=True)
                 return 0 if AC.all() else 1
-            mainC = await main_pass(b, target, errs, failed, bad_resp) if only in (None, "main") else Checks()
-            v35C = await v35_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v35") else Checks()
-            v35pC = await v35_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v35") else Checks()
-            v36C = await v36_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v36") else Checks()
-            v36pC = await v36_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v36") else Checks()
-            v37C = await v37_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v37") else Checks()
-            v37pC = await v37_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v37") else Checks()
-            v38C = await v38_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v38") else Checks()
-            v38pC = await v38_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v38") else Checks()
-            v38aC = await v38a_draw_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v38a") else Checks()
-            v38apC = await v38a_draw_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v38a") else Checks()
-            v38bC = await v38b_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v38b") else Checks()
-            v38bpC = await v38b_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v38b") else Checks()
-            v39C = await v39_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v39") else Checks()
-            v39pC = await v39_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v39") else Checks()
-            v40C = await v40_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v40") else Checks()
-            v40pC = await v40_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v40") else Checks()
-            v41C = await v41_pass(b, target, errs, failed, bad_resp, VW, VH) if only in (None, "v41") else Checks()
-            v41pC = await v41_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if only in (None, "v41") else Checks()
-            phoneC = await phone_pass(b, target, errs, failed, bad_resp) if only in (None, "phone") else Checks()
-            migC = await migrate_pass(b, target, errs, failed, bad_resp) if only in (None, "mig") else Checks()
+            mainC = await main_pass(b, target, errs, failed, bad_resp) if want("main") else Checks()
+            v35C = await v35_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v35") else Checks()
+            v35pC = await v35_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v35") else Checks()
+            v36C = await v36_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v36") else Checks()
+            v36pC = await v36_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v36") else Checks()
+            v37C = await v37_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v37") else Checks()
+            v37pC = await v37_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v37") else Checks()
+            v38C = await v38_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v38") else Checks()
+            v38pC = await v38_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v38") else Checks()
+            v38aC = await v38a_draw_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v38a") else Checks()
+            v38apC = await v38a_draw_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v38a") else Checks()
+            v38bC = await v38b_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v38b") else Checks()
+            v38bpC = await v38b_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v38b") else Checks()
+            v39C = await v39_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v39") else Checks()
+            v39pC = await v39_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v39") else Checks()
+            v40C = await v40_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v40") else Checks()
+            v40pC = await v40_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v40") else Checks()
+            v41C = await v41_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v41") else Checks()
+            v41pC = await v41_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v41") else Checks()
+            v42C = await v42_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v42") else Checks()
+            v42pC = await v42_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v42") else Checks()
+            phoneC = await phone_pass(b, target, errs, failed, bad_resp) if want("phone") else Checks()
+            migC = await migrate_pass(b, target, errs, failed, bad_resp) if want("mig") else Checks()
             await b.close()
         # GitHub Pages CDN이 순간 503을 돌려주는 경우가 있다 — 같은 URL을 다시 받아 200이면 일시 오류로 본다.
         import urllib.request
@@ -4341,7 +4530,7 @@ async def main():
         print(f"[all] consoleErrors={len(errs)} {json.dumps(errs[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] requestFailed={len(failed)} {json.dumps(failed[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] http>=400={len(bad_resp)} {json.dumps(bad_resp[:8], ensure_ascii=False)}", flush=True)
-        for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, phoneC, migC):
+        for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, phoneC, migC):
             for name, ok, detail in C.items:
                 if not ok:
                     print(f"[fail-detail] {name}: {detail}", flush=True)
@@ -4351,16 +4540,17 @@ async def main():
               and v41C.all() and v41pC.all()
               and phoneC.all() and migC.all() and not src_hanja
               and not errs and not failed and not bad_resp)
-        fails = [n for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, phoneC, migC) for n, v, _ in C.items if not v]
+        fails = [n for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, phoneC, migC) for n, v, _ in C.items if not v]
         print(f"[all] checks main={len(mainC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
               f"v36={len(v36C.items)} v36p={len(v36pC.items)} "
               f"v37={len(v37C.items)} v37p={len(v37pC.items)} "
               f"v38={len(v38C.items)} v38p={len(v38pC.items)} v38a={len(v38aC.items)} v38ap={len(v38apC.items)} "
               f"v38b={len(v38bC.items)} v38bp={len(v38bpC.items)} v39={len(v39C.items)} v39p={len(v39pC.items)} "
               f"v40={len(v40C.items)} v40p={len(v40pC.items)} v41={len(v41C.items)} v41p={len(v41pC.items)} "
+              f"v42={len(v42C.items)} v42p={len(v42pC.items)} "
               f"phone={len(phoneC.items)} mig={len(migC.items)}", flush=True)
         print("RESULT", "PASS" if ok else "FAIL", target,
-              f"checks={sum(len(C.items) for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, phoneC, migC))} "
+              f"checks={sum(len(C.items) for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, phoneC, migC))} "
               f"fails={len(fails)} {fails[:6]}", flush=True)
         return 0 if ok else 1
     finally:

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v41 고교야구</title>
+<title>꼬마베이스볼 · v42 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2795,6 +2795,71 @@ body.adminOn #venueTag{right:96px}
 .moodTrack i{display:block;height:100%;border-radius:2px}
 .homeOne.hasMood>.vhHero{min-height:206px}
 @media (max-width:360px){ .homeOne.hasMood>.vhHero{min-height:186px} .moodBtns button{min-width:70px} }
+/* ══ v42 — 홈 주간 미션 1줄 바(스크롤 0 유지) + 주간 미션 모달 ══ */
+.misBar{position:relative;display:flex;align-items:center;gap:6px;width:100%;padding:4px 8px;border-radius:4px;cursor:pointer;text-align:left;
+  border:1px solid rgba(255,214,110,.42);background:linear-gradient(180deg,rgba(255,214,110,.12),rgba(9,14,22,.96)),#0b1119;
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.14),0 2px 0 rgba(0,0,0,.4);
+  font-family:var(--sans);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.misBar:active{transform:translateY(1px)}
+.misBar.ready{border-color:#ffd166;background:linear-gradient(180deg,rgba(255,225,150,.28),rgba(24,14,4,.96)),#0b1119;
+  box-shadow:0 0 12px rgba(255,190,70,.30),inset 0 1px 0 rgba(255,248,220,.4)}
+.misBar .mbIc{flex:0 0 auto;font-size:13px;line-height:1}
+.misBar .mbW{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.misBar .mbT{display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:900;color:#ffe9b4;white-space:nowrap;min-width:0}
+.misBar .mbT i{flex:0 0 auto;font-style:normal;font-size:8px;font-weight:900;color:#241503;background:#ffd166;border-radius:2px;padding:0 3px}
+.misBar .mbT em{font-style:normal;font-weight:800;color:#9fb6d2;font-size:8.5px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.misBar .mbP{display:flex;gap:3px}
+.misBar .mbP i{flex:1 1 0;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative;display:block}
+.misBar .mbP i b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffd166,#fff3cf);border-radius:2px}
+.misBar .mbP i.dn b{background:linear-gradient(90deg,#7be0a0,#d9ffe6)}
+.misBar .mbGo{flex:0 0 auto;font-style:normal;font-size:9px;font-weight:900;color:#231502;cursor:pointer;
+  background:linear-gradient(180deg,#ffe9a8,#d3a748);border:1px solid #4a3410;border-radius:2px;padding:4px 6px;white-space:nowrap}
+.misBar .mbArw{flex:0 0 auto;font-size:11px;font-weight:900;color:#e6c982}
+/* 주간 미션 모달 */
+.misHead{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:3px;margin-bottom:7px;
+  border:1px solid rgba(217,180,94,.42);background:linear-gradient(180deg,rgba(255,232,170,.12),rgba(8,12,18,.92))}
+.misHead b{font:900 11px var(--sans);color:#ffe9b4}.misHead span{flex:1 1 auto;font:800 9px var(--sans);color:#b9cde4}
+.misHead em{font-style:normal;font:900 9px var(--sans);color:#241503;background:linear-gradient(180deg,#ffe9a8,#d3a748);border-radius:2px;padding:2px 5px}
+.misRow{display:flex;gap:7px;align-items:center;padding:6px 7px;border-radius:4px;margin-bottom:6px;
+  border:1px solid rgba(217,180,94,.32);background:linear-gradient(160deg,rgba(22,34,48,.96),rgba(8,12,18,.98))}
+.misRow.done{border-color:rgba(123,224,160,.55);background:linear-gradient(160deg,rgba(22,54,38,.95),rgba(8,14,11,.98))}
+.misRow.got{border-color:rgba(120,140,170,.35);opacity:.72}
+.misRow .mrIc{flex:0 0 auto;width:29px;height:29px;display:flex;align-items:center;justify-content:center;font-size:14px;
+  border-radius:3px;border:1px solid rgba(255,214,110,.4);background:rgba(255,214,110,.10)}
+.misRow .mrW{flex:1 1 auto;min-width:0}
+.misRow .mrW b{display:block;font:900 11px var(--sans);color:#f4e8cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.misRow .mrT{display:flex;justify-content:space-between;gap:4px;font:800 9px var(--sans);color:#9fb6d2;margin:2px 0 3px}
+.misRow .mrT b{display:inline;font:900 9px var(--num);color:#ffe9b4}
+.misRow .mrBar{height:5px;border-radius:3px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.5);overflow:hidden}
+.misRow .mrBar i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#fff3cf)}
+.misRow .mrBar.dn i{background:linear-gradient(90deg,#7be0a0,#d9ffe6)}
+.misRow .mrRw{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}
+.misRow .mrRw span{font:800 8.5px var(--sans);color:#ffe9b4;border:1px solid rgba(255,214,110,.35);border-radius:2px;padding:1px 4px}
+.misRow .mrBtn{flex:0 0 auto;height:31px;min-width:64px;padding:0 7px;border-radius:3px;border:1px solid #ffd166;
+  background:linear-gradient(180deg,#ffe9b0,#d3a748);color:#231502;font:900 10px var(--sans);cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.misRow .mrBtn:active{transform:translateY(1px)}
+.misRow .mrBtn.off{border-color:rgba(140,160,190,.35);background:linear-gradient(180deg,#1a2532,#0a1119);color:#8fa6c2;cursor:default}
+.misRow .mrBtn.off:active{transform:none}
+.misNotes{margin-top:2px;font:800 8.5px/1.5 var(--sans);color:#9fb6d4;word-break:keep-all}
+/* v42 — 결과 화면 라이벌 더비 승리 배지 */
+.derbyWin{display:flex;align-items:center;gap:6px;margin-top:5px;padding:6px 8px;border-radius:4px;
+  border:1px solid rgba(255,150,90,.7);background:linear-gradient(100deg,rgba(190,60,32,.94),rgba(80,18,12,.94));
+  box-shadow:inset 0 1px 0 rgba(255,220,180,.25),0 0 14px rgba(255,120,60,.25)}
+.derbyWin .dwIc{flex:0 0 auto;font-size:15px;line-height:1}
+.derbyWin .dwTx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.derbyWin .dwTx b{font:900 11px var(--sans);color:#ffe6c8}
+.derbyWin .dwTx span{font:800 8.5px var(--sans);color:#ffcba8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.derbyWin .dwTx em{font-style:normal;font:900 9px var(--sans);color:#ffe9b4}
+.derbyWin .dwBadge{flex:0 0 auto;font-style:normal;font:900 8px var(--sans);color:#2a0d06;
+  background:linear-gradient(180deg,#ffd9a0,#ff9f5a);border-radius:2px;padding:2px 5px;letter-spacing:.03em}
+/* v42 — 전국대회 우승 명문 보너스 카드 */
+.boonCard{display:flex;flex-direction:column;gap:2px;margin-top:5px;padding:6px 8px;border-radius:4px;
+  border:1px solid rgba(255,214,110,.6);background:linear-gradient(180deg,rgba(255,225,150,.16),rgba(14,20,10,.94))}
+.boonCard b{font:900 10.5px var(--sans);color:#ffd166;letter-spacing:.02em}
+.boonCard span{font:800 9px/1.5 var(--sans);color:#e6dcc2;word-break:keep-all}
+.boonCard em{font-style:normal;font-weight:900;color:#ffe9b4}
+.homeOne.hasMis>.vhHero{min-height:196px}
 .homeLinks{display:flex;gap:5px}.homeLinks button{flex:1 1 0;height:28px;border-radius:3px;border:1px solid rgba(217,180,94,.30);
   background:linear-gradient(180deg,#16222f,#0a1119);color:#c9d8ea;font:800 9.5px var(--sans);cursor:pointer;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -3159,7 +3224,7 @@ body.adminOn #venueTag{right:96px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v41</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v42</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -3941,6 +4006,13 @@ const TOUR_PRIZES = [
   { r: 6, name: '결승 진입', fund: 1000, fame: 18 }
 ];
 const TOUR_CHAMP = { fund: 2500, fame: 40 };
+/* v42 — 전국대회 우승 명문 보너스(다음 시즌 시작 시 지원금·명성 + 신입생 원석 1명 보장) */
+const BOON = { fund: 600, fame: 15 };
+function boonHtml(b) {
+  if (!b) return '';
+  return `<div class="boonCard"><b>명문 보너스</b>
+    <span>다음 시즌 시작과 동시에 <em>지원금 +${money(b.fund)}</em> · <em>명성 +${b.fame}</em> · <em>신입생 원석 1명 보장</em></span></div>`;
+}
 function tourPrizeOf(stage, champ) {
   if (champ) return { r: 7, name: '우승', fund: TOUR_CHAMP.fund, fame: TOUR_CHAMP.fame, champ: true };
   return TOUR_PRIZES.find(p => p.r === stage) || null;
@@ -4077,6 +4149,8 @@ function seasonNew(myKey) {
     created: Date.now(), updated: Date.now() };
   SEASON.d.prOpps = seasonPracticeFixtures(SEASON.d);
   seasonApplyRec();
+  /* v42 — 전국대회 우승 명문 보너스: 새 시즌 시작과 함께 지원금·명성 지급 */
+  applyBoon();
   seasonSave();
   return SEASON.d;
 }
@@ -4246,6 +4320,25 @@ function seasonEnterBlock(d, i) {
   d.phase = b.kind === 'tour' ? 'tour' : 'reg';
   seasonSave();
   return b;
+}
+/* v42 — ？우승 명문 보너스 지급(새 시즌 시작) · 신입생 원석 보장(오프시즌) */
+function applyBoon() {
+  if (!CLUB || !CLUB.boon || CLUB.boon.used) return null;
+  CLUB.funds = R2((CLUB.funds || 0) + CLUB.boon.fund);
+  CLUB.fame = R2((CLUB.fame || 0) + CLUB.boon.fame);
+  CLUB.boon.used = Date.now();
+  saveClub();
+  return { fund: CLUB.boon.fund, fame: CLUB.boon.fame };
+}
+function freshBoon(added) {
+  if (!CLUB || !CLUB.boon || !CLUB.boon.fresh || CLUB.boon.freshUsed || !added || !added.length) return null;
+  const gem = added.slice().sort(function (a, b) { return b.ovr - a.ovr; })[0];
+  gem.pot = clamp(Math.max(gem.pot, Math.round(92 + Math.random() * 3)), gem.ovr, 95);
+  decorateP(gem); capGradeStats(gem);
+  CLUB.boon.freshUsed = Date.now();
+  CLUB.boonFresh = { name: gem.name, pos: gem.role || gem.pos, ovr: gem.ovr, pot: gem.pot };
+  saveClub();
+  return CLUB.boonFresh;
 }
 function seasonAdvanceBlock(d) {
   if (!d) return null;
@@ -4436,9 +4529,42 @@ function tourAdvance() {
     if (fin.w === MY) {
       d.myCups = (d.myCups || []).concat([{ idx: T.idx, name: T.name, at: Date.now(), season: seasonNo() }]);
       d.myCups = d.myCups.slice(-8);
+      /* v42 — 우승 명문 보너스: 다음 시즌 지원금·명성 + 신입생 원석 1명 보장 */
+      if (CLUB) {
+        CLUB.boon = { tour: T.name, idx: T.idx, season: seasonNo(), fund: BOON.fund, fame: BOON.fame,
+          fresh: 1, at: Date.now(), used: 0, freshUsed: 0 };
+        CLUB.boonLog = (CLUB.boonLog || []).concat([{ tour: T.name, season: seasonNo(), fund: BOON.fund, fame: BOON.fame, at: Date.now() }]).slice(-8);
+        saveClub();
+      }
     }
     seasonSave();
   }
+}
+/* ══ v42 — 🔥 라이벌 더비 승리 보너스 ═══════════════════════════════
+   권역 라이벌(또는 같은 지역 출신 대진)을 이기면 한 번만 특별 보너스.
+   같은 경기에서 두 번 지급되지 않도록 CLUB.derby.last 에 경기 키를 남긴다. */
+const DERBY = { fund: 50, fame: 3, cond: 15 };
+function derbyWinBonus(opp, armed, whyText) {
+  if (!hasClub() || !armed || !opp || opp === MY) return null;
+  const key = seasonNo() + '|' + (SEASON.d ? (SEASON.d.gp | 0) : 'f' + Math.round(st.clock)) + '|' + opp;
+  if (!CLUB.derby || typeof CLUB.derby !== 'object') CLUB.derby = { n: 0, last: '' };
+  if (CLUB.derby.last === key) return null;
+  CLUB.derby.last = key; CLUB.derby.n = (CLUB.derby.n | 0) + 1;
+  CLUB.funds = R2((CLUB.funds || 0) + DERBY.fund);
+  CLUB.fame = R2((CLUB.fame || 0) + DERBY.fame);
+  CLUB.bat.concat(CLUB.pit).forEach(function (p) { p.cond = clamp(R2((p.cond == null ? 100 : p.cond) + DERBY.cond), 10, 100); });
+  const why = whyText || v26RivalryWhy(opp) || '권역 라이벌';
+  const rec = { opp: opp, oppName: (TEAMS[opp] || {}).name || opp, why: why, fund: DERBY.fund, fame: DERBY.fame,
+    cond: DERBY.cond, n: CLUB.derby.n, season: seasonNo(), at: Date.now() };
+  CLUB.derbyLog = (CLUB.derbyLog || []).concat([rec]).slice(-12);
+  saveClub();
+  return rec;
+}
+function derbyBadgeHtml(b) {
+  if (!b) return '';
+  return `<div class="derbyWin"><span class="dwIc">🔥</span><span class="dwTx"><b>라이벌 더비 승리!</b>
+    <span>${b.oppName} · ${b.why}</span><em>운영비 +${money(b.fund)} · 명성 +${b.fame} · 팀 사기 +${b.cond}</em></span>
+    <i class="dwBadge">DERBY WIN</i></div>`;
 }
 /* ══ v34 — 전국대회 라운드별 학교 발전기금·명성 포상 ══════════════
    16강·8강·4강·결승 진입마다, 우승하면 거액의 발전기금과 명성을 준다.
@@ -4591,7 +4717,7 @@ function tourTrophyCardHtml(idx, o) {
     <span class="ccTx"><b>${nm}</b><span>${x.season ? x.season + '번째 시즌 · ' : ''}${TOUR_TAGS[ti]} 우승기</span>
       <em>${x.fund ? '학교 발전기금 +' + money(x.fund) : '전국고교야구 정상'}</em></span>
     <span class="ccCup">${tourCupSvg(ti)}</span>
-    <i class="ccShine"></i></div>`;
+    <i class="ccShine"></i></div>${x.boon ? boonHtml(x.boon) : ''}`;
 }
 /* 내가 든 우승기 — 최신 세이브는 myCups, 옛 세이브는 champion에서 역추적 */
 function myTourCups(d) {
@@ -4693,6 +4819,8 @@ function seasonRecordGame() {
   const tie = aw === hm;
   const myWin = !tie && (my === home ? hm > aw : aw > hm);
   const opp = g.opp;
+  /* v42 — 주간 미션: 내 팀 경기 승리 */
+  if (myWin && hasClub()) misEvent('win', 1);
   if (g.type === 'reg') {
     if (!tie) {
       const w = aw > hm ? away : home, l = w === away ? home : away;
@@ -4763,6 +4891,12 @@ function seasonQuickMy() {
   const r = quickGame(m.opp, MY);
   const myRuns = r.hm, oppRuns = r.aw;
   const myWin = myRuns > oppRuns, tie = myRuns === oppRuns, opp = m.opp;
+  /* v42 — 주간 미션 승리 · 라이벌 더비 승리 보너스(빠른 시뮬도 같은 보상을 준다) */
+  if (myWin && hasClub()) {
+    misEvent('win', 1);
+    const whyQ = v26RivalryWhy(opp);
+    if (whyQ) derbyWinBonus(opp, true, whyQ);
+  }
   let pzQ = null;
   if (m.type === 'reg') {
     if (!tie) {
@@ -4861,8 +4995,9 @@ function showTrophy() {
   if ($('trCards')) {
     const cups = myTourCups(d);
     const list = cups.length ? cups : [{ idx: (d && d.tour && d.tour.idx) || 1 }];
-    $('trCards').innerHTML = list.map(c => tourTrophyCardHtml(c.idx, { fund: TOUR_CHAMP.fund, season: seasonNo() })).join('')
-      + `<div class="mNote" style="text-align:center;color:#ffd166;font-weight:800">명성 +${TOUR_CHAMP.fame} · 명예의전당 우승 이력에 기록</div>`;
+    $('trCards').innerHTML = list.map(c => tourTrophyCardHtml(c.idx, { fund: TOUR_CHAMP.fund, season: seasonNo(), boon: (CLUB && CLUB.boon && !CLUB.boon.used) ? CLUB.boon : null })).join('')
+      + `<div class="mNote" style="text-align:center;color:#ffd166;font-weight:800">명성 +${TOUR_CHAMP.fame} · 명예의전당 우승 이력에 기록</div>`
+      + ((CLUB && CLUB.boon && !CLUB.boon.used) ? boonHtml(CLUB.boon) : '');
   }
   $('confetti').innerHTML = Array.from({ length: 34 }, (_, i) => {
     const c = ['#ffd166', '#f4dfa2', '#9fd6ff', '#ff8069', '#8fd6a0', '#fff'][i % 6];
@@ -7372,6 +7507,111 @@ const A = {
   fielders: {},
   captionHold: 0
 };
+/* ══ v42 — 경기 모션·타격감 엔진 ═════════════════════════════════
+   스프라이트는 그대로 두고 Canvas 2D 보간·이펙트로 '살아 움직이는 경기'를 만든다.
+   · 투수 와인드업 탄성(눌렸다 늘어남) → 릴리즈 섬광·스피드 잔상
+   · 타자 스윙 호 잔상 + 임팩트 스파크 + 짧은 히트스톱(시퀀스 시간만 늘어준다)
+   · 야수 추격 달리기 → 글러브 점프·포구 스파크 → 몸 비틀어 송구
+   · 주자 다리 보빙·흙먼지, 베이스 도착 슬라이딩 + SAFE!/OUT! 팝 */
+const M42 = {
+  stop: 0, pops: [], streaks: [],
+  log: { release: 0, hitstop: 0, swing: 0, catch: 0, throw: 0, slide: 0, dust: 0, pop: 0, chase: 0 },
+  last: {}
+};
+function m42Hitstop(sec) {
+  M42.stop = Math.max(M42.stop, sec || .07);
+  M42.log.hitstop++;
+  M42.last.hitstop = { sec: M42.stop };
+}
+function m42Streak(x, y, vx, vy, len, col, life) {
+  M42.streaks.push({ x: x, y: y, vx: vx, vy: vy, len: len, col: col || 'rgba(255,244,206,.9)', life: life || .26, t: 0 });
+  if (M42.streaks.length > 36) M42.streaks.shift();
+}
+/* 릴리즈 순간 — 손끝 섬광 + 공이 날아가는 방향의 스피드 잔상 */
+function m42ReleaseFx(x, y, face) {
+  const f = face < 0 ? -1 : 1;
+  M42.log.release++;
+  for (let i = 0; i < 4; i++) {
+    const a = -Math.PI * .5 + f * rand(-.5, .5) + rand(-.3, .3);
+    m42Streak(x + f * 2, y, Math.cos(a) * rand(150, 260), Math.sin(a) * rand(70, 150), rand(9, 20),
+      'rgba(255,246,214,.92)', rand(.14, .26));
+  }
+  burst(x, y, 7, 'rgba(255,250,226,.95)', 90, .3);
+  impactRing(x, y, .72);
+  A.flash = Math.max(A.flash, .10);
+  M42.last.release = { x: Math.round(x), y: Math.round(y), n: M42.streaks.length };
+}
+function m42Dust(x, y, n, power, col) {
+  M42.log.dust++;
+  for (let i = 0; i < (n || 2); i++) {
+    A.particles.push({ x: x + rand(-4, 4), y: y - rand(0, 2), vx: rand(-34, 34) * (power || 1), vy: -rand(8, 30) * (power || 1),
+      r: rand(1.4, 3.4), life: rand(.3, .55), t: 0, color: col || 'rgba(206,178,138,.72)' });
+  }
+}
+/* 베이스 도착 팝 — SAFE! / OUT! / 득점! */
+function m42Pop(text, x, y, col) {
+  M42.pops.push({ text: text, x: x, y: y, col: col || '#ffe9b4', t: 0, life: .9 });
+  if (M42.pops.length > 6) M42.pops.shift();
+  M42.log.pop++;
+  M42.last.pop = { text: text, x: Math.round(x), y: Math.round(y) };
+}
+function m42CatchFx(x, y) {
+  M42.log.catch++;
+  impactRing(x, y, .62);
+  burst(x, y, 6, 'rgba(255,250,226,.95)', 55, .3);
+  M42.last.catch = { x: Math.round(x), y: Math.round(y) };
+}
+function m42ThrowFx(x, y, face) {
+  M42.log.throw++;
+  for (let i = 0; i < 2; i++) {
+    m42Streak(x, y, (face < 0 ? -1 : 1) * rand(90, 170), rand(-40, -10), rand(7, 14), 'rgba(255,246,214,.8)', .2);
+  }
+  M42.last.throw = { x: Math.round(x), y: Math.round(y) };
+}
+function m42SlideFx(x, y, face, safe) {
+  M42.log.slide++;
+  m42Dust(x - face * 6, y, 5, 1.5, 'rgba(214,186,146,.85)');
+  m42Dust(x, y, 3, 1.1, 'rgba(236,220,186,.9)');
+  m42Pop(safe ? 'SAFE!' : 'OUT!', x, y - 34, safe ? '#c9ffd8' : '#ffc9bc');
+  M42.last.slide = { x: Math.round(x), y: Math.round(y), safe: !!safe };
+}
+function m42Tick(dt) {
+  if (M42.stop > 0) M42.stop = Math.max(0, M42.stop - dt);
+  M42.pops.forEach(function (p) { p.t += dt; });
+  M42.pops = M42.pops.filter(function (p) { return p.t < p.life; });
+  M42.streaks.forEach(function (s) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= .96; s.vy *= .96; });
+  M42.streaks = M42.streaks.filter(function (s) { return s.t < s.life; });
+}
+function m42DrawFx() {
+  M42.streaks.forEach(function (s) {
+    const k = clamp(1 - s.t / s.life, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = k * .9;
+    ctx.strokeStyle = s.col; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(s.x - s.vx * .012 * s.len / 12, s.y - s.vy * .012 * s.len / 12);
+    ctx.stroke();
+    ctx.restore();
+  });
+  M42.pops.forEach(function (p) {
+    const k = p.t / p.life;
+    const a = clamp(1 - Math.pow(k, 2.2), 0, 1);
+    const y = p.y - easeOut(k) * 22;
+    const sc = k < .16 ? .7 + k / .16 * .45 : 1.15 - (k - .16) * .18;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(p.x, y);
+    ctx.scale(sc, sc);
+    ctx.font = '900 13px "Noto Sans CJK KR", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(8,12,18,.9)';
+    ctx.strokeText(p.text, 0, 0);
+    ctx.fillStyle = p.col;
+    ctx.fillText(p.text, 0, 0);
+    ctx.restore();
+  });
+}
 /* v31 — 공 궤적 실측(검수·시안용). 투구 도착 오차·크기 변화·타구 종류별 탄높이/바운드/포구 높이를 남긴다. */
 const BALLTRACE = { pitch: null, hit: null, hits: {} };
 
@@ -8159,9 +8399,9 @@ function pathFor(from, to) {
   for (let i = from + 1; i <= to; i++) pts.push(basePoint(i));
   return pts;
 }
-function spawnRunner(team, from, to, delay = 0, name = null) {
+function spawnRunner(team, from, to, delay = 0, name = null, safe = true) {
   if (to <= from) return;
-  A.runners.push({ team, name, pts: pathFor(from, to), t: -delay * .25, run: 0, dur: 1.15 + (to - from) * .16, done: false, from, to, trail: [] });
+  A.runners.push({ team, name, pts: pathFor(from, to), t: -delay * .25, run: 0, dur: 1.15 + (to - from) * .16, done: false, from, to, trail: [], safe: !!safe });
 }
 
 /* ── 9. 시퀀스 엔진 ───────────────────────────────────── */
@@ -8179,7 +8419,9 @@ function nextStep() {
 function updateSeq(dt) {
   const s = st.step; if (!s) return;
   /* v38b — [B-08] x0.5~x4 배속이 진행 중인 투구·주루·결과 시퀀스에도 실제로 걸린다 */
-  const rate = (st.rate > 0 && isFinite(st.rate)) ? st.rate : 1;
+  /* v42 — 타구 임팩트 히트스톱: 시퀀스 시간만 잠깐 늘어나고 이펙트·카메라는 그대로 흐른다 */
+  const base = (st.rate > 0 && isFinite(st.rate)) ? st.rate : 1;
+  const rate = base * (M42.stop > .001 ? .12 : 1);
   s.t += dt * rate; st.stageT += dt * rate;
   const p = clamp(s.t / s.dur, 0, 1);
   if (s.onUpdate) s.onUpdate(p, dt);
@@ -8549,7 +8791,9 @@ function drawFielders() {
     const cx = s.x * W + ox, gy = s.y * H + oy;
     const dir = Math.atan2(home.y - gy, home.x - cx);
     const breathe = Math.sin(st.clock * 1.9 + i) * .38;
-    const hop = run > 0 ? Math.abs(Math.sin(st.clock * 11 + i)) * 2.4 * run : 0;
+    /* v42 — 추격 달리기 보빙을 키우고, 포구 순간에는 글러브 쪽으로 몸이 톡 뜬다 */
+    const hop = run > 0 ? Math.abs(Math.sin(st.clock * 11 + i)) * 3.2 * run : 0;
+    const cj = clamp(cch, 0, 1) * 2.4;
     if (!v) drawTrailDots(TRAILS[k], r, 'rgba(226,242,200,ALPHA)');
     /* v20 — 본 캐릭터도 16비트 치비 스프라이트. 공 쪽으로 자연스럽게 좌우 반전 */
     const ballP = VIEW.on ? VIEW.ball : (A.ball.on ? A.ball : null);
@@ -8561,8 +8805,9 @@ function drawFielders() {
     /* v33 — 다이빙 순간(ff_1)에 글러브 쪽으로 한 걸음 더 내미는 런지 */
     const lunge = dv > .22 ? clamp((dv - .22) / .55, 0, 1) : 0;
     const lx = lunge ? face * 3.0 * lunge : 0;
-    const ok = drawFieldChibi(fr, key, cx + lx, gy + breathe + lunge * 1.8,
-      { h: hgt, face, bob: hop, tag: 'fld' + i, ax: fr === 'ff_1' ? DIVE_AX : undefined });
+    const ok = drawFieldChibi(fr, key, cx + lx, gy + breathe + lunge * 1.8 - cj,
+      { h: hgt, face, bob: hop, tag: 'fld' + i, ax: fr === 'ff_1' ? DIVE_AX : undefined,
+        tilt: fr === 'ff_4' ? -.12 * face : 0 });
     if (!ok) {
       drawCleats(cx, gy, r, run * 1.5);
       drawToken(cx, gy + breathe, r, key, faceOf(slotPlayer(k)), { dir, lift: hop, sq: run * .85 });
@@ -8612,7 +8857,21 @@ function drawPitcher() {
   const face = pitFace();
   const hgt = pitDrawH(gy);
   const fr = chibiPitFrame(PS);
-  const ok = drawFieldChibi(fr, key, cx, gy + bob * .3, { h: hgt, face: face, tag: 'pit' });
+  /* v42 — 투구 모션 탄성: 와인드업에서 살짝 움츠려(scaleY↓ scaleX↑) 디디고,
+     릴리즈에서 팔 쪽으로 늘어나며 기운다. 스프라이트 프레임은 그대로 두고 보간만 얹는다. */
+  let sqx = 1, sqy = 1, tilt = 0;
+  const stg42 = VIEW.on ? VIEW.stage : st.stage;
+  if (!VIEW.on) {
+    if (stg42 === 'windup') {
+      const k42 = easeOut(clamp(PS.k, 0, 1));
+      sqy = 1 - .075 * k42; sqx = 1 + .055 * k42; tilt = -.055 * k42 * face;
+    } else if (stg42 === 'release') {
+      const k42 = clamp(PS.k, 0, 1), s42 = Math.sin(Math.PI * k42);
+      sqy = 1 + .06 * s42; sqx = 1 - .035 * s42; tilt = .07 * s42 * face;
+    }
+    M42.last.pitScale = { sy: Math.round(sqy * 1000) / 1000, sx: Math.round(sqx * 1000) / 1000, tilt: Math.round(tilt * 1000) / 1000, stage: stg42 };
+  }
+  const ok = drawFieldChibi(fr, key, cx, gy + bob * .3, { h: hgt, face: face, tag: 'pit', sx: sqx, sy: sqy, tilt: tilt });
   if (!ok) {
     const PA = PPOSE[PS.a] || PPOSE.set, PB = PPOSE[PS.b] || PA;
     const k = clamp(PS.k, 0, 1);
@@ -8747,7 +9006,7 @@ function drawBat(pv, ang) {
   ctx.restore();
   return L;
 }
-function drawBatArc(pv, cur) {
+function drawBatArc(pv, cur, gh) {
   const sw = VIEW.on ? VIEW.swing : A.swing;
   if (sw < 0 || sw > 1.3) return;
   const r = pv.r;
@@ -8755,14 +9014,17 @@ function drawBatArc(pv, cur) {
   const span = clamp(1.30 * easeOut(ph), .08, 1.95);
   const fade = sw > 1 ? clamp((1.3 - sw) / .3, 0, 1) : 1;
   if (span < .06) return;
-  const R = r * 1.86, N = 20;
+  /* v42 — 스윙 잔상: 같은 호를 조금씩 뒤로 밀어 2~3장 겹쳐 그린다(배트가 지나온 자리) */
+  const gA = gh ? 1 / (gh + 1.2) : 1;
+  cur = cur - (gh || 0) * .14;
+  const R = r * 2.18, N = 22;
   ctx.save();
   ctx.translate(pv.x, pv.y);
   ctx.scale(batFaceDir(), 1);   /* v30 — 스프라이트와 같은 방향으로 스윙 궤적을 그린다(좌타자는 반전) */
   const outer = [], inner = [];
   for (let i = 0; i <= N; i++) {
     const t = i / N, a = cur - span + span * t;
-    const wdt = r * .02 + r * .32 * Math.pow(t, .8);
+    const wdt = r * .02 + r * .36 * Math.pow(t, .8);
     outer.push([Math.cos(a) * R, Math.sin(a) * R]);
     inner.push([Math.cos(a) * (R - wdt), Math.sin(a) * (R - wdt)]);
   }
@@ -8773,13 +9035,14 @@ function drawBatArc(pv, cur) {
   ctx.closePath();
   const grd = ctx.createLinearGradient(outer[0][0], outer[0][1], outer[N][0], outer[N][1]);
   grd.addColorStop(0, 'rgba(255,255,255,0)');
-  grd.addColorStop(.52, 'rgba(255,252,238,' + (.18 * fade) + ')');
-  grd.addColorStop(.86, 'rgba(255,255,250,' + (.60 * fade) + ')');
-  grd.addColorStop(1, 'rgba(255,255,255,' + (.92 * fade) + ')');
+  grd.addColorStop(.52, 'rgba(255,252,238,' + (.26 * fade * gA) + ')');
+  grd.addColorStop(.86, 'rgba(255,255,250,' + (.70 * fade * gA) + ')');
+  grd.addColorStop(1, 'rgba(255,255,255,' + (.98 * fade * gA) + ')');
   ctx.fillStyle = grd;
-  ctx.shadowColor = 'rgba(255,240,190,.75)'; ctx.shadowBlur = 8;
+  ctx.shadowColor = 'rgba(255,240,190,.75)'; ctx.shadowBlur = gh ? 4 : 8;
   ctx.fill();
   ctx.shadowBlur = 0;
+  if (gh) { ctx.restore(); return; }
   const tx = Math.cos(cur) * R, ty = Math.sin(cur) * R;
   const tg2 = ctx.createRadialGradient(tx, ty, 0, tx, ty, r * .34);
   tg2.addColorStop(0, 'rgba(255,255,255,' + fade + ')');
@@ -8824,7 +9087,14 @@ function drawBatter() {
     ctx.strokeStyle = 'rgba(70,32,14,.55)'; ctx.lineWidth = .7; ctx.stroke();
     ctx.restore();
   }
-  drawBatArc({ x: cx + dx, y: gy + breathe - hgt * .52, r: hgt * .37 }, ang);
+  drawBatArc({ x: cx + dx, y: gy + breathe - hgt * .52, r: hgt * .42 }, ang);
+  /* v42 — 배트 스윙 호 잔상 2장 */
+  if (sw >= 0 && sw <= 1.15) {
+    const pvA = { x: cx + dx, y: gy + breathe - hgt * .52, r: hgt * .42 };
+    drawBatArc(pvA, ang, 1);
+    drawBatArc(pvA, ang, 2);
+    M42.last.swing = { sw: Math.round(sw * 100) / 100, ghosts: 3, ph: Math.round(clamp(sw / .52, 0, 1) * 100) / 100 };
+  }
   if (!VIEW.on) drawNamePlate(cx + dx - side * 15, gy + 5, b.name, key);   /* v25 — 포수와 겹치지 않게 바깥쪽으로 */
   if (!VIEW.on && sw >= 0 && sw < .30 && Math.random() < .5) {
     burst(cx + r * .8, gy, 1, 'rgba(212,180,140,.6)', 26, .35);
@@ -9028,7 +9298,7 @@ function drawRunnerToken(key, name, x, feet, o) {
      rr_0(리드) · ff_2 · ff_3의 그림 중심은 72px로 거의 같아 대기↔주루 전환에도 자리가 흔들리지 않는다. */
   const rbx = CHIBI.box[fr];
   const runAx = rbx ? rbx.cx : null;
-  const ok = drawFieldChibi(fr, key, x, feet, { h: hgt, face: oo.face || 1, bob, alpha: oo.alpha, tag: 'run', ax: runAx });
+  const ok = drawFieldChibi(fr, key, x, feet, { h: hgt, face: oo.face || 1, bob, alpha: oo.alpha, tag: 'run', ax: runAx, tilt: oo.tilt || 0 });
   if (!ok) {
     drawToken(x, feet - 2, tokenR('run'), key, faceOf(name), { dir: oo.dir == null ? -1.4 : oo.dir, lift: oo.hop || 0, sq: .5, alpha: oo.alpha });
   } else if (oo.alpha == null || oo.alpha > .35) {
@@ -9084,10 +9354,16 @@ function drawRunnersTokens() {
     if (r.t < 0) return;
     const pos = runnerXY(r);
     drawTrailDots(r.trail, tokenR('run'), 'rgba(226,242,200,ALPHA)');
-    const hop = Math.abs(Math.sin(r.run * Math.PI * 3.2)) * 4.2;
+    const hop = Math.abs(Math.sin(r.run * Math.PI * 3.2)) * 4.6;
     const fade = r.t > r.dur ? clamp(1 - (r.t - r.dur) / .35, 0, 1) : 1;
     const dir = Math.atan2(r.pts[r.pts.length - 1].y - pos.y, r.pts[r.pts.length - 1].x - pos.x);
-    drawRunnerToken(key, r.name, pos.x, pos.y + 2, { face: Math.cos(dir) < 0 ? -1 : 1, moving: true, hop, alpha: fade });
+    /* v42 — 마지막 22%에서 슬라이딩(몸을 낮게 기울인다) */
+    const sl = r.run > .78 ? clamp((r.run - .78) / .18, 0, 1) : 0;
+    const faceR = Math.cos(dir) < 0 ? -1 : 1;
+    drawRunnerToken(key, r.name, pos.x, pos.y + 2 + sl * 1.6, { face: faceR, moving: true, hop: hop * (1 - sl * .8),
+      alpha: fade, tilt: -faceR * sl * .5, seed: (r.name || '').length });
+    /* v42 — 달리는 동안 발밑 흙먼지 */
+    if (r.t > 0 && r.run < .9 && Math.random() < .35) m42Dust(pos.x, pos.y + 2, 1, .7, 'rgba(214,190,152,.6)');
   });
 }
 function drawBall() {
@@ -9225,6 +9501,8 @@ function drawFx() {
     ctx.beginPath(); ctx.ellipse(A.ring.x, A.ring.y, rr * 1.38, rr * .98, 0, 0, 6.283); ctx.stroke();
     ctx.restore();
   }
+  /* v42 — 릴리즈 스피드 잔상 · 베이스 도착 SAFE!/OUT! 팝 */
+  m42DrawFx();
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -9600,7 +9878,8 @@ function throwPitch(key) {
         A.ball.on = true; A.ball.big = 0; A.ball.sc = .60; A.ball.groundY = SLOTS.pit.y * H + 4;
         A.ball.x = handPt.x; A.ball.y = handPt.y;
         A.ball.trail.length = 0;
-        burst(handPt.x, handPt.y, 5, 'rgba(255,240,210,.85)', 45, .3);
+        /* v42 — 릴리즈 섬광 · 스피드 잔상 */
+        m42ReleaseFx(handPt.x, handPt.y, pitFace());
       }
     }
   });
@@ -9792,6 +10071,9 @@ function hitAim(plan) {
 function startHit(plan, contactPt) {
   st.lastPlan = plan;
   A.swing = Math.max(A.swing, .58);
+  /* v42 — 타격감: 짧은 히트스톱 + 임팩트 스파크 */
+  m42Hitstop(plan.type === 'homer' ? .10 : .07);
+  M42.last.hit = { type: plan.type, x: Math.round(contactPt.x), y: Math.round(contactPt.y) };
   const bp0 = tokenPos('bat');
   burst(bp0.x, bp0.y + bp0.r * .92, 6, 'rgba(214,182,140,.85)', 55, .5);
   impactRing(contactPt.x, contactPt.y, plan.type === 'homer' ? 1.7 : 1.1);
@@ -9825,7 +10107,7 @@ function startHit(plan, contactPt) {
       BALLTRACE.hit = { type: plan.type, catch: !!(plan.willCatch && fielderKey), hops, liftMax: 0, bounces: 0, prevLift: 0, endGap: null,
         catchPt: catchPt ? { x: Math.round(catchPt.x), y: Math.round(catchPt.y) } : null, sc0: 1.05, scEnd: 0 };
       const bm = runs.moves.find(m => m.from === 0);
-      if (bm) spawnRunner(battingKey(), 0, bm.to, 0, bm.name);
+      if (bm) spawnRunner(battingKey(), 0, bm.to, 0, bm.name, !plan.willCatch);
     }
   });
   steps.push({
@@ -9918,6 +10200,8 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
     const cp = fielderKey ? { x: target.x, y: SLOTS[fielderKey].y * H - chibiFieldH(SLOTS[fielderKey].y * H) * .52 } : target;
     burst(cp.x, cp.y, 8, 'rgba(255,250,220,.9)', 60, .35);
     impactRing(cp.x, cp.y, .8);
+    /* v42 — 글러브 포구 스파크 */
+    m42CatchFx(cp.x, cp.y);
     say(plan.doublePlay ? '병살타! 두 명이 한 번에 물러납니다.'
       : plan.sacFly ? '희생플라이! 3루 주자가 홈을 빨습니다.'
       : plan.bunt ? '번트 아웃! 주자는 진루합니다.'
@@ -9957,6 +10241,11 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
   if (!out && !plan.bunt) {
     if (plan.error) { st.errors[fk]++; }
     else { st.hits[bk]++; st.cnt.hit++; }
+    /* v42 — 주간 미션: 내 팀 안타 · 홈런 */
+    if (bk === st.my && hasClub()) {
+      misEvent('hit', 1);
+      if (plan.type === 'homer') misEvent('hr', 1);
+    }
   } else if (out && plan.error) { st.errors[fk]++; }
 
   /* v23 — 득점권·홈런 같은 클러치 활약은 각성 포인트가 된다 */
@@ -9997,6 +10286,8 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
         P[fk2].thr = st.clock;
         A.ball.on = true; A.ball.big = 0; A.ball.sc = 1.02;
         A.ball.x = th.x; A.ball.y = th.y; A.ball.trail.length = 0; A.ball.groundY = null;
+        /* v42 — 몸을 비틀어 던지는 순간의 잔상 */
+        m42ThrowFx(th.x, th.y, te.x < th.x ? -1 : 1);
       },
       onUpdate(p2) {
         const e = p2 * p2;
@@ -10097,6 +10388,8 @@ function computeRuns(plan) {
 }
 function addScore(bk, n, plan, scorers) {
   st.score[bk] = (st.score[bk] || 0) + n;
+  /* v42 — 주간 미션: 내 팀 득점 */
+  if (bk === st.my && hasClub()) misEvent('run', n);
   /* v26 — 끝내기/역전승 판정용: 우리 팀이 몇 점 차까지 뒤졌었는지 기록 */
   try {
     if (st.my) {
@@ -10160,6 +10453,8 @@ function strikeout() {
   if (fieldingKey() === st.my && st.outs >= 3 && (st.bases[1] || st.bases[2])) cheerBurst('escape', st.my);
   st.ball = 0; st.strike = 0;
   updateHud();
+  /* v42 — 주간 미션: 내 투수가 잡은 삼진 */
+  if (fieldingKey() === st.my && hasClub()) misEvent('k', 1);
   /* 주요 장면만 — 득점권 주자가 있거나 이닝을 끝낸 삼진 */
   if (st.bases[1] || st.bases[2] || st.outs >= 3) startReplay('k', '삼진 아웃');
   endPlay();
@@ -10217,7 +10512,7 @@ function doSteal(key, quiet) {
   st.stage = 'steal';
   runSeq([{
     name: 'steal', dur: 1.05,
-    onStart() { spawnRunner(bk, from, to, 0, runner.name); },
+    onStart() { spawnRunner(bk, from, to, 0, runner.name, ok); },
     /* v25 — 포수 송구: 미트에서 2루(3루)로 공이 날아간다 */
     onUpdate(p) {
       if (p > .62) { A.ball.on = false; return; }
@@ -10238,6 +10533,8 @@ function doSteal(key, quiet) {
         say(`도루 성공! ${runner.name} ${to >= 4 ? '홈으로' : to + '루'} 진루!`, '주루 센스가 돋보입니다.', 1.8);
         callBanner('SAFE!', `${runner.name} 도루 성공 · ${to >= 4 ? '홈' : to + '루'}`, 'safe');
         crowdBurst(.55, 1.4);
+        /* v42 — 주간 미션: 내 팀 도루 성공 */
+        if (bk === st.my && hasClub()) misEvent('sb', 1);
       } else {
         st.outs++;
         const pb = pBox(fieldingKey()); if (pb) pb.outs++;
@@ -10439,6 +10736,13 @@ function finishGame(reason) {
     CLUB.form = TEAMS[MY].form.slice(-10);
     saveClub();
   }
+  /* v42 — 🔥 라이벌 더비를 이겼으면 결과 화면에 배지 + 운영비·명성·사기 보너스 */
+  st.derbyBonus = null;
+  if (hasClub() && winner === MY && st.v26 && st.v26.rival) {
+    const oppK = st.my === st.away ? st.home : st.away;
+    st.derbyBonus = derbyWinBonus(oppK, true, st.v26.why || null);
+    if (st.derbyBonus) { try { sfx.cheer(.7, 2.2); } catch (e) {} }
+  }
   /* v38 — 경기 후 홈 복귀 보고 + 돌발 이벤트(결과는 보고에서 선택할 때 반영) */
   try { buildGameReport(); } catch (e) {}
   camReset();
@@ -10490,6 +10794,7 @@ function showOverlay() {
   }
   if (st.prep) bits.push(`훈련 준비 +${st.prep} 적용`);
   if (st.tourPrize) bits.push(`${st.tourPrize.tour} ${st.tourPrize.name} · 발전기금 +${money(st.tourPrize.fund)} · 명성 +${st.tourPrize.fame}`);
+  if (st.derbyBonus) bits.push(`🔥 라이벌 더비 승리 보너스 — 운영비 +${money(st.derbyBonus.fund)} · 명성 +${st.derbyBonus.fame} · 팀 사기 +${st.derbyBonus.cond}`);
   if (st.season && SEASON.d) {
     if (st.season.type === 'tour') bits.push(`${(SEASON.d.tour && SEASON.d.tour.name) || '전국대회'} ${TOUR_LABEL[st.season.stage]} ${stmtScore(st.season.stage)}`);
     if (st.season.type === 'pr') bits.push('연습경기 · 순위 미반영');
@@ -10502,10 +10807,12 @@ function showOverlay() {
   const d = SEASON.d;
   /* v24 — 시즌이 끝난 마지막 경기에는 우승/고별전 감성 일러스트를 얹는다 */
   let ovArt = '';
+  /* v42 — 🔥 라이벌 더비 승리 배지 */
+  if (st.derbyBonus) ovArt += derbyBadgeHtml(st.derbyBonus);
   /* v34 — 전국대회 라운드 진입 · 우승 포상 배너/우승기 카드 */
   if (st.tourPrize) {
     ovArt += st.tourPrize.champ
-      ? tourTrophyCardHtml(st.tourPrize.idx, { fund: st.tourPrize.fund, season: seasonNo() })
+      ? tourTrophyCardHtml(st.tourPrize.idx, { fund: st.tourPrize.fund, season: seasonNo(), boon: (CLUB && CLUB.boon) || null })
       : tourBannerHtml(st.tourPrize.idx, st.tourPrize.name, '발전기금 포상', st.tourPrize);
   }
   if (d && d.phase === 'done') {
@@ -10793,6 +11100,7 @@ function update(dt) {
   if (REP.on) return;
   if (st.paused && !SIM) { updateCam(dt); return; }
   st.clock += dt;
+  m42Tick(dt);
   if (HOLD.phase && st.stage === HOLD.phase) {
     HOLD.t += dt;
     if (HOLD.t >= HOLD.after) { HOLD.held = true; return; }
@@ -10849,7 +11157,15 @@ function update(dt) {
     if (r.run >= 1 && !r.done) {
       r.done = true;
       const bob = basePoint(clamp(r.to, 0, 4));
-      if (r.to < 4) burst(bob.x, bob.y, 5, 'rgba(220,200,160,.65)', 40, .45);
+      if (r.to < 4) {
+        burst(bob.x, bob.y, 5, 'rgba(220,200,160,.65)', 40, .45);
+        /* v42 — 베이스 도착 슬라이딩 흙먼지 + SAFE! / OUT! 팝 */
+        m42SlideFx(bob.x, bob.y, (r.pts && r.pts.length > 1) ? (bob.x >= r.pts[0].x ? 1 : -1) : 1, r.safe !== false);
+      } else {
+        /* 홈 도착 — 득점 팝 */
+        m42Dust(bob.x, bob.y, 4, 1.2);
+        m42Pop('득점!', bob.x, bob.y - 30, '#ffe9b4');
+      }
     }
   });
   A.runners = A.runners.filter(r => r.t < r.dur + .35);
@@ -11183,6 +11499,9 @@ function derbyPaint() {
     const why = (st.v26 && st.v26.why) || '권역 라이벌';
     tx.textContent = (why.indexOf(nm) === 0 ? why : nm + ' · ' + why) + ' — 한 경기로 권역 자존심이 갈립니다';
   }
+  /* v42 — 라이벌전 보상이 걸려 있음을 배지로 보여 준다 */
+  const ib = el.querySelector('i');
+  if (ib) ib.textContent = on ? '승리 +50만' : 'DERBY';
   return { on, text: tx ? tx.textContent : '' };
 }
 function v26RivalryCheck(rival) {
@@ -13338,7 +13657,7 @@ function hubDash() {
     ${adminHubBar()}
     ${shopBarHtml()}
     ${(st.started && !st.over) ? `<button class="vhResume" data-act="resume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>진행 중인 경기로 돌아가기<span>${st.inning}회 · ${st.half === 'top' ? '초' : '말'}</span></button>` : ''}
-    <div class="homeOne${repBar ? ' hasRep' : ''} hasMood">
+    <div class="homeOne${repBar ? ' hasRep' : ''} hasMood hasMis">
       ${repBar}
       <section class="vhHero">
         <button class="vhInfoBtn" data-act="schoolinfo" aria-label="학교 정보">ⓘ 학교 정보</button>
@@ -13358,6 +13677,7 @@ function hubDash() {
         <button class="haBtn train2" data-act="train"><b>🏋️ 훈련하기</b><span>잔여 ${tleft}/2 · 준비도 +${Math.min(3, CLUB.ready)}</span></button>
       </div>
       ${moodBarHtml()}
+      ${misBarHtml()}
       <div class="homeLinks">
         <button data-act="standings">권역 순위</button>
         <button data-act="hall">명예의전당</button>
@@ -13867,6 +14187,8 @@ function fillFreshmen(minBat, minPit) {
     gem.pot = clamp(Math.round(91 + Math.random() * 4), gem.ovr, 95);
     decorateP(gem);
   }
+  /* v42 — 전국대회 우승 명문 보너스: 신입생 중 최고 유망주 한 명을 **원석(S급 잠재)** 으로 보장 */
+  if (added.length && CLUB && CLUB.boon && CLUB.boon.fresh && !CLUB.boon.freshUsed) freshBoon(added);
   return added;
   } finally { TRAIT_BIAS = prevBias; }
 }
@@ -14146,6 +14468,7 @@ $('hub').addEventListener('click', e => {
     return;
   }
   if (d.up) { upgradeFac(d.up); return; }
+  if (d.mis) { misClaim(d.mis); return; }
   const a = d.act;
   if (a === 'reco') {
     /* v37 — ✨ 추천 라인업: 베스트 9 + 투수진 자동 세팅 */
@@ -14165,6 +14488,9 @@ $('hub').addEventListener('click', e => {
   }
   else if (a === 'goLocker') { HUB.tab = 'locker'; HUB.sub = 3; renderHub(); sfx.ui(); }
   else if (a === 'train') openTrain();
+  else if (a === 'missions') openMissions();
+  else if (a === 'misclaim') { misClaim(d.mis); }
+  else if (a === 'misall') { misClaimAll(); closeModal(); }
   else if (a === 'teamrest') teamRest();
   else if (a === 'teamfeast') teamFeast();
   else if (a === 'shop') openShop();
@@ -16146,6 +16472,168 @@ function moodBarHtml() {
     <div class="moodTrack"><i style="width:${clamp(Math.round(m.avg), 0, 100)}%;background:${col}"></i></div>
   </div>`;
 }
+/* ══ v42 — 주간 미션 (매 라운드 3종 자동 생성 · 진행도 · [보상 받기]) ════
+   시즌 50경기가 길어 "이번 주엔 이것만 깨고 가자"가 없었다. 홈 1줄 바에 3개 진행도가 차고,
+   달성한 미션은 그 자리 [받기] 또는 미션 창에서 [보상 받기]로 운영비·명성·전 선수 컨디션을 받는다.
+   주고받는 값은 전부 세이브(CLUB.mis)에 남고 c.v = 38 은 그대로다. */
+const MIS_POOL = [
+  { id: 'hit',   ic: '🏏', lb: '안타 치기',   unit: '개', goals: [4, 5, 6], fund: [20, 30], fame: [1, 1], cond: [5, 6] },
+  { id: 'hr',    ic: '💥', lb: '홈런 치기',   unit: '개', goals: [1],      fund: [40, 40], fame: [2, 2], cond: [8, 10] },
+  { id: 'run',   ic: '🏃', lb: '득점하기',    unit: '점', goals: [2, 3, 4], fund: [25, 35], fame: [1, 2], cond: [6, 8] },
+  { id: 'k',     ic: '⚡', lb: '삼진 잡기',   unit: '개', goals: [2, 3, 4], fund: [20, 30], fame: [1, 1], cond: [5, 6] },
+  { id: 'sb',    ic: '👟', lb: '도루 성공',   unit: '개', goals: [1, 2],    fund: [30, 40], fame: [1, 2], cond: [6, 6] },
+  { id: 'train', ic: '🏋️', lb: '훈련 완료',  unit: '회', goals: [2],      fund: [20, 25], fame: [1, 1], cond: [10, 10] },
+  { id: 'win',   ic: '🏆', lb: '경기 승리',   unit: '승', goals: [1],      fund: [35, 40], fame: [2, 2], cond: [8, 10] }
+];
+function misWeek() {
+  if (!SEASON.d) return 'x';
+  return 'b' + (SEASON.d.bx | 0) + 'r' + (SEASON.d.round | 0);
+}
+function misWeekLabel() {
+  const d = SEASON.d; if (!d) return '이번 주';
+  const b = seasonBlock(d);
+  const n = (d.round | 0) - ((b && b.from != null) ? b.from : 0) + 1;
+  return (b ? b.short : '리그') + ' ' + clamp(n, 1, 14) + '주';
+}
+/* 이번 주 3종 — 같은 주에는 몇 번을 새로 그려도 같은 목표가 나온다(시드 고정) */
+function misRoll() {
+  const wk = misWeek();
+  const rng = makeRng((hashStr('mis|' + wk + '|' + (CLUB && CLUB.school | 0) + '|' + seasonNo()) % 2147483647) || 7);
+  const pool = MIS_POOL.slice(), list = [];
+  for (let i = 0; i < 3 && pool.length; i++) {
+    const j = Math.floor(rng() * pool.length), t = pool.splice(j, 1)[0];
+    const gi = Math.floor(rng() * t.goals.length);
+    const span = t.fund[1] - t.fund[0];
+    list.push({ id: t.id, ic: t.ic, lb: t.lb, unit: t.unit, goal: t.goals[gi],
+      fund: t.fund[0] + (span ? Math.round(rng() * span) : 0),
+      fame: t.fame[0] + (t.fame[1] > t.fame[0] && rng() < .55 ? 1 : 0),
+      cond: t.cond[0] + Math.round(rng() * (t.cond[1] - t.cond[0])) });
+  }
+  return { wk: wk, list: list, p: {}, cl: {}, at: Date.now() };
+}
+function misEnsure() {
+  if (!hasClub()) return null;
+  const wk = misWeek();
+  if (!CLUB.mis || typeof CLUB.mis !== 'object' || !Array.isArray(CLUB.mis.list) || CLUB.mis.wk !== wk) {
+    if (CLUB.mis && CLUB.mis.wk) {
+      CLUB.misPrev = { wk: CLUB.mis.wk, list: CLUB.mis.list, p: CLUB.mis.p || {}, cl: CLUB.mis.cl || {}, at: CLUB.mis.at || 0 };
+    }
+    CLUB.mis = misRoll();
+    saveClub();
+  }
+  const M = CLUB.mis;
+  if (!M.p || typeof M.p !== 'object') M.p = {};
+  if (!M.cl || typeof M.cl !== 'object') M.cl = {};
+  return M;
+}
+function misProg(m) { const M = misEnsure(); if (!M || !m) return 0; return clamp((M.p[m.id] | 0), 0, m.goal); }
+function misClaimed(m) { const M = misEnsure(); return !!(M && m && M.cl[m.id]); }
+function misIsDone(m) { return !!m && misProg(m) >= m.goal; }
+function misRows() {
+  const M = misEnsure(); if (!M) return [];
+  return M.list.map(function (m) {
+    return { id: m.id, ic: m.ic, lb: m.lb, unit: m.unit, goal: m.goal, p: clamp(M.p[m.id] | 0, 0, m.goal),
+      done: (M.p[m.id] | 0) >= m.goal, got: !!M.cl[m.id], fund: m.fund, fame: m.fame, cond: m.cond };
+  });
+}
+function misSummary() {
+  const rows = misRows();
+  const done = rows.filter(function (r) { return r.done; }).length;
+  const got = rows.filter(function (r) { return r.got; }).length;
+  const claim = rows.filter(function (r) { return r.done && !r.got; }).length;
+  return { rows: rows, done: done, got: got, claim: claim, n: rows.length,
+    next: rows.filter(function (r) { return !r.done; })[0] || null, wk: misWeek(), label: misWeekLabel() };
+}
+/* 경기·훈련에서 목표 하나를 채운다 — 미션 기록이 경기 진행을 깨지 않도록 통째로 감싼다 */
+function misEvent(type, n) {
+  try {
+    if (!hasClub()) return null;
+    const M = misEnsure(); if (!M) return null;
+    const m = M.list.find(function (x) { return x.id === type; });
+    if (!m || M.cl[type]) return null;
+    const before = M.p[type] | 0;
+    if (before >= m.goal) return null;
+    M.p[type] = Math.min(m.goal, before + Math.max(1, n == null ? 1 : n | 0));
+    M.at = Date.now();
+    saveClub();
+    /* 홈이 떠 있으면 진행도 막대를 그 자리에서 다시 그린다 */
+    if (!st.started && hasClub()) { try { renderHub(); } catch (e) {} }
+    const now = M.p[type] >= m.goal;
+    if (now) {
+      try { sfx.ui(); } catch (e) {}
+      try { toast('주간 미션 달성 — ' + m.lb + ' ' + m.goal + m.unit + ' · 홈에서 보상 받기'); } catch (e) {}
+    }
+    M42.last.mis = { id: type, p: M.p[type], goal: m.goal, done: now };
+    return M42.last.mis;
+  } catch (e) { return null; }
+}
+function misClaim(type) {
+  if (!hasClub()) return null;
+  const M = misEnsure(); if (!M) return null;
+  const m = M.list.find(function (x) { return x.id === type; });
+  if (!m || (M.p[m.id] | 0) < m.goal || M.cl[m.id]) return null;
+  M.cl[m.id] = 1; M.at = Date.now();
+  CLUB.funds = R2((CLUB.funds || 0) + m.fund);
+  CLUB.fame = R2((CLUB.fame || 0) + m.fame);
+  const all = CLUB.bat.concat(CLUB.pit);
+  all.forEach(function (p) { p.cond = clamp(R2((p.cond == null ? 100 : p.cond) + m.cond), 10, 100); });
+  CLUB.misLog = (CLUB.misLog || []).concat([{ wk: M.wk, id: m.id, lb: m.lb, fund: m.fund, fame: m.fame, cond: m.cond, at: Date.now() }]).slice(-30);
+  saveClub();
+  try { applyClub(); } catch (e) {}
+  if (!st.started) renderHub(); else updateHud();
+  try { sfx.ui(); } catch (e) {}
+  toast('주간 미션 보상 — 운영비 +' + m.fund + '만원 · 명성 +' + m.fame + ' · 전 선수 컨디션 +' + m.cond);
+  return { id: m.id, fund: m.fund, fame: m.fame, cond: m.cond };
+}
+function misClaimAll() {
+  const rows = misRows().filter(function (r) { return r.done && !r.got; });
+  const out = [];
+  rows.forEach(function (r) { const x = misClaim(r.id); if (x) out.push(x); });
+  return out;
+}
+/* 홈 1줄 바 — 스크롤 0을 지키려고 높이 38px 안에서 끝낸다 */
+function misBarHtml() {
+  if (!hasClub()) return '';
+  const s = misSummary();
+  if (!s.n) return '';
+  const pips = s.rows.map(function (r) {
+    const w = Math.round(r.p / Math.max(1, r.goal) * 100);
+    return '<i class="' + (r.done ? 'dn' : '') + '" title="' + r.lb + '"><b style="width:' + clamp(w, 0, 100) + '%"></b></i>';
+  }).join('');
+  const nx = s.next;
+  const sub = s.claim ? ('보상 ' + s.claim + '건 받을 수 있어요')
+    : nx ? (nx.lb + ' ' + nx.p + '/' + nx.goal + nx.unit)
+    : (s.got >= s.n ? '이번 주 미션 완료!' : '모두 달성 · 보상 받기');
+  const go = s.claim ? '<span class="mbGo" data-act="misall">보상 받기</span>'
+    : '<span class="mbArw">›</span>';
+  return '<div class="misBar' + (s.claim ? ' ready' : '') + '" id="misBar" data-act="missions" role="button" aria-label="주간 미션">'
+    + '<span class="mbIc">🎯</span>'
+    + '<span class="mbW"><span class="mbT">주간 미션 <i>' + s.done + '/' + s.n + '</i><em>' + s.label + ' · ' + sub + '</em></span>'
+    + '<span class="mbP">' + pips + '</span></span>' + go + '</div>';
+}
+function misRowHtml(r) {
+  const pct = clamp(Math.round(r.p / Math.max(1, r.goal) * 100), 0, 100);
+  const btn = r.got ? '<button class="mrBtn off" disabled>받음</button>'
+    : r.done ? '<button class="mrBtn" data-act="misclaim" data-mis="' + r.id + '">보상 받기</button>'
+    : '<button class="mrBtn off" disabled>진행 중</button>';
+  return '<div class="misRow' + (r.got ? ' got' : r.done ? ' done' : '') + '" data-misrow="' + r.id + '">'
+    + '<span class="mrIc">' + r.ic + '</span>'
+    + '<span class="mrW"><b>' + r.lb + ' ' + r.goal + r.unit + (r.got ? ' · 완료' : r.done ? ' · 달성!' : '') + '</b>'
+    + '<span class="mrT"><span>진행도</span><b>' + r.p + ' / ' + r.goal + '</b></span>'
+    + '<span class="mrBar' + (r.done ? ' dn' : '') + '"><i style="width:' + pct + '%"></i></span>'
+    + '<span class="mrRw"><span>운영비 +' + r.fund + '만원</span><span>명성 +' + r.fame + '</span><span>컨디션 +' + r.cond + '</span></span></span>'
+    + btn + '</div>';
+}
+function openMissions() {
+  if (!hasClub()) return null;
+  const s = misSummary();
+  const claim = s.claim ? '<button class="mrBtn" data-act="misall">전부 받기</button>' : '';
+  const html = '<div class="misHead"><b>🎯 ' + s.label + '</b><span>달성 ' + s.done + '/' + s.n + ' · 받음 ' + s.got + '/' + s.n + '</span>' + claim + '</div>'
+    + s.rows.map(misRowHtml).join('')
+    + '<div class="misNotes">매 라운드(주)마다 목표 3종이 새로 생깁니다. 달성한 보상은 주가 바뀌기 전에 받으세요.</div>';
+  openModal('주간 미션', '이번 주 ' + s.n + '가지 목표 · 진행도는 경기·훈련에서 바로 찹니다', html);
+  return { rows: s.rows, label: s.label };
+}
 function teamRest() {
   if (!hasClub()) return null;
   const m = moodInfo();
@@ -16319,6 +16807,12 @@ function openShop() {
   return { n: n, total: SHOP_CATALOG.length };
 }
 $('mBody').addEventListener('click', e => {
+  const m = e.target.closest('[data-act="misclaim"],[data-act="misall"]');
+  if (m) {
+    if (m.dataset.act === 'misclaim') { misClaim(m.dataset.mis); openMissions(); }
+    else { misClaimAll(); openMissions(); }
+    return;
+  }
   const t = e.target.closest('[data-shoptoggle],[data-shopreset],[data-shopresetall]');
   if (!t) return;
   const d = t.dataset;
@@ -16510,7 +17004,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 41;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v41) */
+const ASSET_V = 42;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v42) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -17025,7 +17519,9 @@ function drawFieldChibi(fr, key, x, y, o) {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y - bob);
-  ctx.scale(face * k, k);
+  /* v42 — 와인드업 탄성(눌렸다 늘어남) · 송구·슬라이딩 기울기 */
+  if (oo.tilt) ctx.rotate(oo.tilt);
+  ctx.scale(face * k * (oo.sx || 1), k * (oo.sy || 1));
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(tex, -anchorX, -bx.y1);   /* v25 — 발밑 기준으로 세운다 · v30 주자는 ax 지정 가능 */
@@ -17475,6 +17971,8 @@ function runTraining() {
   if (perkHeal) condAll(perkHeal);
   CLUB.train.left--;
   CLUB.train.sess = (CLUB.train.sess || 0) + 1;
+  /* v42 — 주간 미션: 훈련 완료 (훈련 결과 토스트보다 먼저 기록해 알림이 겹치지 않게) */
+  if (hasClub()) misEvent('train', 1);
   /* v37 — 감독 등급과 무관하게 감독을 선임하면 준비도 +1 (기존 S 전용 +1을 일반화) */
   const tierReady = coachHired('mgr') ? 1 : 0;
   CLUB.ready = clamp((CLUB.ready || 0) + 1 + mmod.readyBonus + Math.max(perkMgr.ready || 0, perkBat.ready || 0) + tierReady, 0, 4);
@@ -19527,6 +20025,125 @@ Object.assign(__G, {
       return { text: p ? p.textContent : '', html: p ? p.innerHTML : '', lines: p ? p.getClientRects().length : 0,
         visible: ca ? !ca.classList.contains('hidden') : false,
         wrap: p ? Math.round(p.getBoundingClientRect().height) : 0 };
+    }
+  },
+
+  /* ══ v42 — 경기 모션·타격감 · 주간 미션 · 라이벌 더비 보상 · 우승 명문 보너스 ══ */
+  v42: {
+    get motion() {
+      return { log: Object.assign({}, M42.log), stop: Math.round(M42.stop * 1000) / 1000,
+        pops: M42.pops.map(function (p) { return p.text; }), streaks: M42.streaks.length,
+        last: JSON.parse(JSON.stringify(M42.last)) };
+    },
+    /* 검수용 — 와인드업/릴리즈 탄성을 실제로 만들어 한 프레임 그린다 */
+    pose(stage, k, hold) {
+      if (!st.started) return null;
+      st.stage = stage;
+      A.pit.a = stage === 'release' ? 'windup' : 'set';
+      A.pit.b = stage === 'release' ? 'release' : 'windup';
+      A.pit.k = k == null ? .8 : k;
+      A.pit.rot = 0; A.pit.x = 0; A.pit.y = 0;
+      VIEW.on = false;
+      render();
+      const o = { scale: M42.last.pitScale || null, fr: (CHIBI_FIELD.last.pit || {}).fr || null };
+      return o;
+    },
+    rest() { st.stage = 'idle'; A.pit.a = A.pit.b = 'set'; A.pit.k = 0; A.pit.rot = 0; A.pit.x = 0; A.pit.y = 0; render(); return true; },
+    swingAt(sw, hold) {
+      if (!st.started) return null;
+      const keep = st.stage, ksw = A.swing;
+      st.stage = 'pitch'; A.swing = sw; render();
+      const o = M42.last.swing || null;
+      if (!hold) { A.swing = ksw; st.stage = keep; }
+      return o;
+    },
+    releaseFx() {
+      const h = pitReleasePt();
+      m42ReleaseFx(h.x, h.y, pitFace());
+      render();
+      return { n: M42.log.release, streaks: M42.streaks.length, at: M42.last.release || null };
+    },
+    catchFx(slot) {
+      const k = slot || 'fSS', s = SLOTS[k], x = s.x * W, y = s.y * H - chibiFieldH(s.y * H) * .52;
+      m42CatchFx(x, y); render();
+      return M42.last.catch || null;
+    },
+    throwPose(slot) {
+      const k = slot || 'fSS';
+      if (P[k]) P[k].thr = st.clock;
+      render();
+      return { log: M42.log.throw, fr: (CHIBI_FIELD.last['fld' + FIELDER_SLOTS.indexOf(k)] || {}).fr || null };
+    },
+    slideAt(base) {
+      const b = basePoint(base || 1);
+      m42SlideFx(b.x, b.y, 1, true); render();
+      return M42.last.slide || null;
+    },
+    hitStop(sec) { m42Hitstop(sec || .07); return { stop: Math.round(M42.stop * 1000) / 1000, n: M42.log.hitstop }; },
+    runnerTest() {
+      /* 실제 주자 하나를 베이스까지 달리게 해 슬라이딩·팝이 남는지 */
+      const bk = battingKey();
+      A.runners.length = 0;
+      spawnRunner(bk, 1, 2, 0, '검수 주자', true);
+      const r = A.runners[0];
+      r.t = r.dur * .995; r.run = .995;
+      update(.016); render();
+      return { slide: M42.last.slide || null, pops: M42.pops.map(function (p) { return p.text; }), n: A.runners.length };
+    },
+    resetFx() { M42.log = { release: 0, hitstop: 0, swing: 0, catch: 0, throw: 0, slide: 0, dust: 0, pop: 0, chase: 0 }; M42.pops.length = 0; M42.streaks.length = 0; M42.stop = 0; M42.last = {}; return true; },
+    /* ── 주간 미션 ── */
+    get missions() {
+      const s = misSummary();
+      return { wk: s.wk, label: s.label, done: s.done, got: s.got, claim: s.claim, n: s.n, rows: s.rows,
+        bar: !!document.querySelector('#hubBody .misBar'), ready: !!document.querySelector('#hubBody .misBar.ready'),
+        fund: CLUB ? CLUB.funds : 0, fame: CLUB ? CLUB.fame : 0, cond: condAvg() };
+    },
+    openMissions() { openMissions();
+      return { title: $('mTitle').textContent, rows: document.querySelectorAll('#mBody .misRow').length,
+        btns: [...document.querySelectorAll('#mBody .misRow .mrBtn')].map(function (b) { return b.textContent.trim(); }),
+        bars: [...document.querySelectorAll('#mBody .misRow .mrBar i')].map(function (i) { return i.style.width; }) };
+    },
+    event(t, n) { return misEvent(t, n); },
+    claim(id) { return misClaim(id); },
+    claimAll() { return misClaimAll(); },
+    nextWeek() {
+      /* 검수용 — 다음 라운드로 넘겨 새 주간 목표가 생기는지 */
+      const before = misSummary();
+      if (SEASON.d) { SEASON.d.round = (SEASON.d.round | 0) + 1; seasonSave(); }
+      const M = misEnsure();
+      const after = misSummary();
+      return { before: before.rows.map(function (r) { return r.id + ':' + r.goal; }),
+        after: after.rows.map(function (r) { return r.id + ':' + r.goal; }), wk: M.wk };
+    },
+    get derby() {
+      if (!CLUB) return null;
+      return { n: (CLUB.derby && CLUB.derby.n) || 0, log: CLUB.derbyLog || [], funds: CLUB.funds, fame: CLUB.fame, cond: condAvg() };
+    },
+    derbyGrant(opp) {
+      const r = derbyWinBonus(opp || (st.away !== MY ? st.away : (seasonKeys().find(function (k) { return k !== MY; }))), true, '검수용 라이벌');
+      return { rec: r, funds: CLUB ? CLUB.funds : 0, fame: CLUB ? CLUB.fame : 0, cond: condAvg(), log: (CLUB && CLUB.derbyLog) || [] };
+    },
+    derbyBadge(opp) { return derbyBadgeHtml(CLUB && CLUB.derbyLog ? CLUB.derbyLog[CLUB.derbyLog.length - 1] : null); },
+    get boon() { return CLUB && CLUB.boon ? JSON.parse(JSON.stringify(CLUB.boon)) : null; },
+    boonGrant(idx) {
+      if (!CLUB) return null;
+      CLUB.boon = { tour: tourNameOf(idx || 0), idx: idx || 0, season: seasonNo(), fund: BOON.fund, fame: BOON.fame, fresh: 1, at: Date.now(), used: 0, freshUsed: 0 };
+      saveClub();
+      return { boon: CLUB.boon, card: tourTrophyCardHtml(idx || 0, { fund: TOUR_CHAMP.fund, season: seasonNo(), boon: CLUB.boon }) };
+    },
+    boonApply() { const r = applyBoon(); return { got: r, funds: CLUB.funds, fame: CLUB.fame, used: !!(CLUB.boon && CLUB.boon.used) }; },
+    boonFresh() { const before = CLUB ? CLUB.funds : 0; const g = freshBoon(CLUB.bat.concat(CLUB.pit).slice().sort(function (a, b) { return b.ovr - a.ovr; }).slice(0, 3)); return { got: g, freshUsed: !!(CLUB.boon && CLUB.boon.freshUsed), funds: before }; },
+    /* 홈 스크롤 0 · 미션 바 크기 */
+    get home() {
+      const b = $('hubBody'), bar = document.querySelector('#hubBody .misBar'), one = document.querySelector('#hubBody .homeOne');
+      const r = e => e ? e.getBoundingClientRect() : null;
+      const bb = r(bar), hb = r(b);
+      return { scroll: b ? b.scrollHeight - b.clientHeight : -1, client: b ? b.clientHeight : 0,
+        scrollH: b ? b.scrollHeight : 0, barH: bb ? Math.round(bb.height) : 0,
+        barW: bb ? Math.round(bb.width) : 0, barBottom: bb ? Math.round(bb.bottom) : 0,
+        bodyBottom: hb ? Math.round(hb.bottom) : 0, one: one ? Math.round(r(one).height) : 0,
+        ready: !!(bar && bar.classList.contains('ready')),
+        text: bar ? bar.innerText.replace(/\s+/g, ' ').trim() : '' };
     }
   },
 
