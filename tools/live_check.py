@@ -4332,6 +4332,7 @@ async def v42_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.evaluate("() => __G.v28.startVenue('school')")
     await page.wait_for_timeout(1900)
     mo = await page.evaluate("""() => { const o = {};
+      const S = __G.state; S.paused = false; S.auto = false;
       __G.v42.resetFx();
       o.wind = __G.v42.pose('windup', .9);
       o.rel = __G.v42.pose('release', .5);
@@ -4374,21 +4375,28 @@ async def v42_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     C.ck(f"{suf}v42 · 실제 주자 주루에서도 슬라이딩·SAFE! 팝이 남는다",
          rt["slide"] is not None and "SAFE!" in rt["pops"], json.dumps(rt, ensure_ascii=False)[:300])
     # 실제 투구 한 번 — 게임 흐름에서도 릴리즈 이펙트가 난다
-    await page.evaluate("() => { __G.v42.rest(); __G.v42.resetFx(); }")
+    await page.evaluate("""() => { const S = __G.state;
+      S.paused = false; S.auto = false;
+      if (!S.started || S.over) __G.v28.startVenue('school');
+      S.stage = 'idle';
+      __G.v42.rest(); __G.v42.resetFx(); }""")
+    await page.wait_for_timeout(300)
     try:
-        await page.evaluate("() => { try { __G.state.paused = false; } catch (e) {} throwPitch('fast'); }")
-        await page.wait_for_timeout(1500)
+        await page.evaluate("() => { try { __G.state.paused = false; } catch (e) {} __G.state.stage = 'idle'; throwPitch('fast'); }")
+        await page.wait_for_timeout(1700)
         live = await page.evaluate("() => __G.v42.motion.log")
         C.ck(f"{suf}v42 · 실제 투구에서도 릴리즈 섬광이 난다(누적 {live['release']})", live["release"] >= 1,
              json.dumps(live, ensure_ascii=False))
     except Exception as e:
         C.ck(f"{suf}v42 · 실제 투구에서도 릴리즈 섬광이 난다", False, str(e)[:200])
-    # 모션 스크린샷 — 와인드업 + 스윙 호 + 흙먼지가 한 화면에
-    await page.evaluate("""() => { __G.v42.resetFx(); __G.v42.pose('windup', .85, true);
-      __G.v42.releaseFx(); __G.v42.swingAt(.38, true); __G.v42.slideAt(3); }""")
+    # 모션 스크린샷 — 와인드업 + 스윙 호 + 타격/포구 스파크 + 슬라이딩 팝이 한 화면에
+    shot = await page.evaluate("() => __G.v42.showcase()")
+    C.ck(f"{suf}v42 · 모션 스크린샷 상태 — 타격 스파크·포구 스파크·SAFE! 팝이 동시에 남는다",
+         shot and shot["particles"] >= 10 and "SAFE!" in shot["pops"] and shot["streaks"] >= 3,
+         json.dumps(shot, ensure_ascii=False))
     await page.wait_for_timeout(120)
     await page.locator("#field").screenshot(path=os.path.join(OUT, "v42_phone_match_motion.png" if phone else "v42_match_motion.png"))
-    await page.evaluate("() => { __G.v42.rest(); __G.v42.resetFx(); }")
+    await page.evaluate("() => { __G.state.paused = false; __G.v42.rest(); __G.v42.resetFx(); }")
 
     # ── ③ 라이벌 더비 승리 보너스 ───────────────────────────────
     d0 = await page.evaluate("() => ({ f: CLUB.funds, m: CLUB.fame, c: __G.v42.missions.cond })")

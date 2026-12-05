@@ -20080,6 +20080,28 @@ Object.assign(__G, {
       return M42.last.slide || null;
     },
     hitStop(sec) { m42Hitstop(sec || .07); return { stop: Math.round(M42.stop * 1000) / 1000, n: M42.log.hitstop }; },
+    /* 검수용 — 와인드업·스윙 호·타격 스파크·포구 스파크·슬라이딩 팝을 한 화면에 세고 바로 그린다 */
+    showcase() {
+      if (!st.started) return null;
+      st.paused = true; st.auto = false; st.stage = 'pitch';
+      VIEW.on = false;
+      A.swing = .44;
+      A.pit = { a: 'set', b: 'windup', k: .95, rot: -.05, x: 0, y: -3 };
+      A.particles.length = 0; M42.resetProbe = 1;
+      M42.streaks.length = 0; M42.pops.length = 0;
+      const h = pitReleasePt(); m42ReleaseFx(h.x, h.y, pitFace());
+      const c = batContactPt();
+      burst(c.x, c.y, 12, 'rgba(255,238,200,.95)', 120, .55); impactRing(c.x, c.y, 1.2);
+      m42CatchFx(SLOTS.fSS.x * W, SLOTS.fSS.y * H - chibiFieldH(SLOTS.fSS.y * H) * .52);
+      const b2 = basePoint(2); m42SlideFx(b2.x, b2.y + 6, 1, true);
+      for (let i = 0; i < 3; i++) {
+        m42Tick(.02);
+        A.particles.forEach(function (p) { p.t += .02; p.x += p.vx * .02; p.y += p.vy * .02; p.vy += 260 * .02; });
+        A.particles = A.particles.filter(function (p) { return p.t < p.life; });
+      }
+      render();
+      return { ok: true, particles: A.particles.length, pops: M42.pops.map(function (p) { return p.text; }), streaks: M42.streaks.length };
+    },
     runnerTest() {
       /* 실제 주자 하나를 베이스까지 달리게 해 슬라이딩·팝이 남는지 */
       const bk = battingKey();
