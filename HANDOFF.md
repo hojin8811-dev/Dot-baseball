@@ -51,6 +51,7 @@
   - 용량 초과 안내·깨진 JSON `.bak` 보존(v38b)은 그대로. 다른 게임(`dot-soccer-v3-save`) 키는 건드리지 않는다.
 - **검수** — `tools/live_check.py` **`v46_pass` 30항목**(390×844 15 + 390×680 15): 이모지 0(홈·라커룸·시즌·운영) · 먼 줄 팝업 머리 옆 · 이름표 덮음 0/겹침 ≤1 · PWA(sw.js 200 · SW 등록 · manifest 아이콘 3종 200) · v46/ASSET_V 46/c.v 38 · 모드행 SVG 3개·20px·넘침 0 · 구종존 OFF(none·aria false) · ON(74×70) · 새로고침 유지 · 9이닝 완주 · 오버레이 뒤로가기 → 홈+보고 · 보고 뒤로가기 → 모달만 · 홈 뒤로가기 ‘한 번 더’ · 저장 차단 크래시 0 · 마무리 이모지 0/스크롤 0.
   - 회귀 수정 3건(검수 문구가 옛 이모지를 기대하던 것): v36 모드 라벨/배너 제목 조건 → SVG·텍스트 기준, v41 훈련 요약 `★집중 N`, main `title v46`.
+  - **라이브 검수** — `?v=46` 묶음 실행 **879항목 0 fails**(main 319 · v35+36+37 94 · v38 88 · v39+40 79 · v41+42 114 · v43+44 88 · v45+46 56 · 폰+마이그 26 · 오디오 15) · 콘솔 0 · 404 0. 배포 직후 **첫 실행 1회**는 새 `?v=46` 쿼리로 치비 39장이 CDN 콜드 상태라 v20 실그리기(39장 준비) 1건이 20초를 넘겨 FAIL → **재실행 PASS**(코드 문제 아님 · 이후 묶음 전부 PASS).
 - **검수 훅** — `__G.v46`(`emoji` · `farPops`(box·overlap·overLabel) · `zone`/`zoneToggle()` · `storageFail()`/`storage`).
 - **스크린샷** — `preview/v46_home.png` · `v46_train_pops.png` · `v46_match_zone.png` · `v46_match_nozone.png` · `v46_overlay.png` · `v46_after_back_overlay.png` · `v46_home_after.png` (+ 390×680 `v46_phone_*`).
 
