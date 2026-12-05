@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v38b 고교야구</title>
+<title>꼬마베이스볼 · v39 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2159,6 +2159,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .trResP em.kBig{color:#1a1206;background:linear-gradient(180deg,#ffe9b0,#e0a92f)}
 .trResP em.kSp{color:#1a1206;background:linear-gradient(180deg,#c9ecff,#5fb6e8)}
 .trResP em.kAw{color:#1a1206;background:linear-gradient(180deg,#ffd7f2,#d773b7)}
+.trResP em.kAlt{color:#101a10;background:linear-gradient(180deg,#d8f6cd,#7fc96a)}   /* v39 — 상한 도달 대체 성장 */
 .trResMore{font-size:8px;font-weight:800;color:#8fa39a;align-self:center;padding:0 3px}
 .trResC{display:flex;flex-wrap:wrap;gap:2px 3px;margin:0 0 3px}
 .trResC span{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border-radius:7px;
@@ -2732,8 +2733,35 @@ body.adminOn #venueTag{right:96px}
 .haBtn.train2{border:1px solid #7fc79a;background:linear-gradient(180deg,rgba(30,72,52,.98),rgba(9,26,20,.98));
   box-shadow:inset 0 1px 0 rgba(180,255,210,.22),0 3px 0 #04120c;color:#dcffe8}
 .haBtn.train2 span{color:#8fd6a0}
-.homeLinks{display:flex;gap:5px}
-.homeLinks button{flex:1 1 0;height:28px;border-radius:3px;border:1px solid rgba(217,180,94,.30);
+/* v39 — 홈 팀 사기 · 컨디션 관리(팀 휴식 · 팀 회식) */
+.moodBar{position:relative;display:flex;flex-direction:column;gap:4px;padding:5px 8px 6px;border-radius:4px;
+  border:1px solid rgba(217,180,94,.34);background:linear-gradient(180deg,rgba(20,32,27,.95),rgba(8,14,11,.97));
+  box-shadow:inset 0 1px 0 rgba(255,231,168,.10),0 2px 0 rgba(0,0,0,.35)}
+.moodTop{display:flex;align-items:center;gap:5px;min-height:30px}
+.moodLb{font:800 9.5px var(--sans);color:#b9cde4;letter-spacing:-.01em;white-space:nowrap}
+.moodVal{font-family:var(--num);font-size:15px;font-weight:900;line-height:1;color:#ffe9a8;text-shadow:0 1px 0 #000}
+.moodBadge{font:900 8.5px var(--sans);padding:2px 5px;border-radius:2px;white-space:nowrap}
+.moodBadge.low{color:#ffd6c8;background:rgba(206,62,40,.30);border:1px solid rgba(255,122,96,.66)}
+.moodBadge.mid{color:#ffe7b0;background:rgba(184,136,38,.22);border:1px solid rgba(240,200,110,.52)}
+.moodBadge.hi{color:#c6f4d2;background:rgba(42,132,76,.24);border:1px solid rgba(110,220,150,.52)}
+.moodBtns{display:flex;gap:5px;margin-left:auto}
+.moodBtns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  height:30px;min-width:78px;padding:0 7px;border-radius:3px;cursor:pointer;
+  border:1px solid rgba(160,190,230,.34);background:linear-gradient(180deg,rgba(30,44,62,.97),rgba(9,15,24,.98));
+  color:#eaf3ff;font:900 10px var(--sans);line-height:1.05;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.moodBtns button b{font:900 10px var(--sans)}
+.moodBtns button i{font-style:normal;font:700 8px var(--sans);color:#9fb6d2}
+.moodBtns button.rest{border-color:rgba(126,199,154,.66);box-shadow:inset 0 1px 0 rgba(180,255,210,.16)}
+.moodBtns button.rest i{color:#8fd6a0}
+.moodBtns button.feast{border-color:rgba(240,196,110,.72);box-shadow:inset 0 1px 0 rgba(255,231,168,.18)}
+.moodBtns button.feast i{color:#e8c27e}
+.moodBtns button:active{transform:translateY(1px)}
+.moodBtns button.off{opacity:.42}
+.moodTrack{height:3px;border-radius:2px;background:rgba(255,255,255,.10);overflow:hidden}
+.moodTrack i{display:block;height:100%;border-radius:2px}
+.homeOne.hasMood>.vhHero{min-height:206px}
+@media (max-width:360px){ .homeOne.hasMood>.vhHero{min-height:186px} .moodBtns button{min-width:70px} }
+.homeLinks{display:flex;gap:5px}.homeLinks button{flex:1 1 0;height:28px;border-radius:3px;border:1px solid rgba(217,180,94,.30);
   background:linear-gradient(180deg,#16222f,#0a1119);color:#c9d8ea;font:800 9.5px var(--sans);cursor:pointer;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .homeLinks button:active{transform:translateY(1px)}
@@ -3011,7 +3039,7 @@ body.adminOn #venueTag{right:96px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v38b</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v39</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -11212,6 +11240,38 @@ function gradeNum(p) {
   return clamp(Math.round(isFinite(g) ? g : 1), 1, 3);   /* v38b — [B-15] 문자열·NaN 방어 */
 }
 
+/* ══ v39 — 학년별 초기 단일 스탯 상한 ═════════════════════════════════
+   특화 개성(대주자·파워히터 등)의 스탯 오프셋은 OVR 을 60~70대로 되돌려도
+   **한 스탯만 97~99에 박히는** 문제가 있었다(1학년 유시우 주력 99 · 배태주 파워 99).
+   생성 시점에 학년별 상한을 두고, 넘친 분량은 **가장 낮은 스탯으로 옮겨 OVR 을 지킨다.**
+   → 1학년은 70~80대 강점으로 시작하고, 훈련·경기로 90~99까지 키우는 맛이 남는다. */
+const GRADE_STAT_CAP = { 1: 82, 2: 88, 3: 92 };
+function statCapOf(p) { return GRADE_STAT_CAP[gradeNum(p)] || GRADE_STAT_CAP[1]; }
+function capGradeStats(p, capOverride) {
+  if (!p || !p.stats) return 0;
+  const cap = capOverride != null ? capOverride : statCapOf(p);
+  const five = p.stats.slice(0, 5);
+  let excess = 0;
+  five.forEach(s => {
+    const v = Number(s[1]) || 0;
+    if (v > cap) { excess += v - cap; s[1] = cap; }
+  });
+  if (!excess) return 0;
+  /* 남는 분량은 가장 낮은 스탯부터 채운다 — 강점은 상한에 남고 약점이 메워져 OVR 이 유지된다 */
+  let guard = 0;
+  while (excess > 0 && guard++ < 200) {
+    const low = five.slice().sort((a, b) => (Number(a[1]) || 0) - (Number(b[1]) || 0))[0];
+    const v = low ? (Number(low[1]) || 0) : cap;
+    if (!low || v >= cap) break;
+    low[1] = Math.min(cap, v + 1);
+    excess--;
+  }
+  p.ovr = R2(five.reduce((s, x) => s + (Number(x[1]) || 0), 0) / 5);
+  if (!(Number(p.pot) >= p.ovr)) p.pot = p.ovr;
+  refreshDerived(p);
+  return cap;
+}
+
 /* 오버롤 등급: 90+ S · 80~89 A · 70~79 B · 60~69 C · 50~59 D · ~49 E */
 const GRADE_STEPS = [[90, 'S'], [80, 'A'], [70, 'B'], [60, 'C'], [50, 'D']];
 function ovrGrade(ovr) {
@@ -11610,6 +11670,7 @@ function freshPlayer(p, grade) {
   const room = g === 1 ? 18 : g === 2 ? 10 : 4;
   p.pot = clamp(p.ovr + 2 + R2(r() * room), p.ovr, g === 1 ? 94 : g === 2 ? 90 : 84);
   decorateP(p);
+  capGradeStats(p);          /* v39 — 1학년부터 90~99로 박히지 않게 학년별 상한 */
   return p;
 }
 /* 1~2학년만 성장한다(3학년은 졸업). */
@@ -11621,7 +11682,7 @@ function ensureStars() {
     const best = all.filter(p => gradeNum(p) < 3).sort((a, b) => b.ovr - a.ovr)[0] || all[0];
     retune(best, 56 + (hashStr(best.name) % 5));
     best.pot = Math.max(best.pot, best.ovr + 4);
-    best.sal = null; decorateP(best);
+    best.sal = null; decorateP(best); capGradeStats(best);
   }
 }
 
@@ -11847,6 +11908,7 @@ function setDrawBand(p, band, g) {
   delete p.sal;
   p.pot = clamp(p.ovr + room, p.ovr, band === 'S' ? 96 : band === 'A' ? 92 : 90);
   decorateP(p);
+  capGradeStats(p);          /* v39 — 창단 뽑기에서도 학년별 단일 스탯 상한 */
   return { name: p.name, grade: g, band, ovr: p.ovr, pot: p.pot };
 }
 /* v38a — 나머지 인원의 B/C/D 추첨(학년별 자연 분포 비율) */
@@ -11934,6 +11996,7 @@ function setDrawGem(p, g, band, ovrRange, potRange) {
   if (potRange) p.pot = clamp(Math.round(potRange[0] + Math.random() * (potRange[1] - potRange[0])), potRange[0], potRange[1]);
   else if (p.pot < p.ovr) p.pot = p.ovr;
   decorateP(p);
+  capGradeStats(p);          /* v39 — 원석도 학년 상한 */
   return p;
 }
 function assignDrawGrades(list, side, other) {
@@ -13101,7 +13164,7 @@ function hubDash() {
   return `
     ${adminHubBar()}
     ${(st.started && !st.over) ? `<button class="vhResume" data-act="resume"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>진행 중인 경기로 돌아가기<span>${st.inning}회 · ${st.half === 'top' ? '초' : '말'}</span></button>` : ''}
-    <div class="homeOne${repBar ? ' hasRep' : ''}">
+    <div class="homeOne${repBar ? ' hasRep' : ''} hasMood">
       ${repBar}
       <section class="vhHero">
         <button class="vhInfoBtn" data-act="schoolinfo" aria-label="학교 정보">ⓘ 학교 정보</button>
@@ -13120,6 +13183,7 @@ function hubDash() {
         <button class="haBtn play2" data-act="homeplay"><b>⚾ 플레이 볼</b><span>${playSub}</span></button>
         <button class="haBtn train2" data-act="train"><b>🏋️ 훈련하기</b><span>잔여 ${tleft}/2 · 준비도 +${Math.min(3, CLUB.ready)}</span></button>
       </div>
+      ${moodBarHtml()}
       <div class="homeLinks">
         <button data-act="standings">권역 순위</button>
         <button data-act="hall">명예의전당</button>
@@ -13578,6 +13642,7 @@ function newFreshman(pos, role) {
   p.grade = g;
   p.pot = clamp(p.ovr + 10 + R2(Math.random() * (facLv('scout') * 4 + 16)), p.ovr, 94);
   decorateP(p);
+  capGradeStats(p);          /* v39 — 신입생도 학년 상한(1학년 82) 안에서 시작 */
   p.art = artForNew(p.name, !!role);
   artRegister(p);
   return p;
@@ -13619,6 +13684,7 @@ function fillFreshmen(minBat, minPit) {
     while (p.ovr > 75 && guard2++ < 8) retune(p, 70 + Math.random() * 5);
     if (p.pot > 90) p.pot = clamp(p.ovr + 8 + Math.round(Math.random() * 16), p.ovr, 90);
     decorateP(p);
+    capGradeStats(p);        /* v39 — retune 이 상한을 넘겼으면 다시 조인다 */
   });
   if (added.length && Math.random() < .5) {
     const gem = added.slice().sort((a, b) => b.ovr - a.ovr)[0];
@@ -13923,6 +13989,8 @@ $('hub').addEventListener('click', e => {
   }
   else if (a === 'goLocker') { HUB.tab = 'locker'; HUB.sub = 3; renderHub(); sfx.ui(); }
   else if (a === 'train') openTrain();
+  else if (a === 'teamrest') teamRest();
+  else if (a === 'teamfeast') teamFeast();
   else if (a === 'hall') openHall();
   else if (a === 'szgo') showHub('season');
   else if (a === 'szplay') { sfxUnlock(); startSeasonGame(); }
@@ -14082,6 +14150,7 @@ function poolPlayer(r, set, o) {
   p.sal = clamp(R2((.2 + Math.max(0, p.ovr - 45) * .1 + Math.max(0, p.pot - 55) * .03) * 10) / 10, .2, 8);
   if (o.role) { p.w = R2(r() * 8); p.l = R2(r() * 6); p.k = R2(20 + r() * 110); }
   profilePlayer(p);
+  capGradeStats(p);          /* v39 — 스카우트·전학생 풀도 학년별 상한 */
   return p;
 }
 
@@ -15517,6 +15586,21 @@ function bumpStatRand(p, idx, amt) {
   for (let a = amt; a >= 1; a--) if (bumpStatIdx(p, idx, a)) return a;
   return 0;
 }
+/* v39 — 고른 스탯이 99(또는 POT)에 막혔으면 다른 부족한 스탯으로 대체 성장하고,
+   모든 스탯이 꽉 차면 각성 포인트로 돌린다(훈련이 헛수고가 되지 않게).
+   반환: { ok, idx, got, alt, from } | { ok:0, capped:true } */
+function growStatWithFallback(p, idx, got) {
+  if (!p || !p.stats) return { ok: 0, idx: idx, got: 0, capped: false };
+  const direct = bumpStatRand(p, idx, got);
+  if (direct) return { ok: direct, idx: idx, got: direct, alt: false, from: -1 };
+  const order = p.stats.map((s, i) => i).filter(i => i !== idx)
+    .sort((a, b) => (Number(p.stats[a][1]) || 0) - (Number(p.stats[b][1]) || 0));
+  for (const ai of order) {
+    const ok2 = bumpStatRand(p, ai, got);
+    if (ok2) return { ok: ok2, idx: ai, got: ok2, alt: true, from: idx };
+  }
+  return { ok: 0, idx: idx, got: 0, alt: false, capped: true, from: idx };
+}
 /* v33 — 코치 등급·전문 분야가 훈련 한 번에 실제로 넣는 값(검수·표시 공용) */
 function trainModsOf(gk) {
   const key = COACH_OF[gk] || 'mgr';
@@ -15606,7 +15690,7 @@ function admitPool(seedKey) {
     p.src = SRC[(rng() * SRC.length) | 0];
     p.spd = (p.stats[3] && p.stats[3][1]) || 62;
     if (p.spd > 74) p.src = '육상부 단거리';
-    decorateP(p); p.art = artForNew(p.name, !!p.role); artRegister(p);
+    decorateP(p); capGradeStats(p); p.art = artForNew(p.name, !!p.role); artRegister(p);
     out.push(p);
   }
   return out;
@@ -15727,6 +15811,20 @@ function ensureV18(c) {
     }
   }
   c.v = 38;
+  /* v39 — 팀 사기·컨디션 관리(홈 카드) 상태 */
+  if (!c.mood || typeof c.mood !== 'object') c.mood = { feastRound: -9, n: 0 };
+  /* v39 — 기존 세이브의 '1학년인데 단일 스탯만 94~99' 선수를 1회만 재조정한다(OVR 유지).
+     이미 훈련으로 키운 2·3학년은 건드리지 않는다(1학년 · 단일 스탯 > 86 · OVR < 78 조건만). */
+  if (!c.stat39) {
+    let fixed = 0;
+    (c.bat || []).concat(c.pit || []).forEach(p => {
+      if (!p || !p.stats || gradeNum(p) !== 1) return;
+      const mx = Math.max.apply(null, p.stats.slice(0, 5).map(s => Number(s[1]) || 0));
+      if (mx > 86 && (Number(p.ovr) || 0) < 78) { capGradeStats(p, 84); fixed++; }
+    });
+    c.stat39 = 1;
+    if (fixed) c.stat39n = fixed;
+  }
   return c;
 }
 function groupMembers() {
@@ -15759,6 +15857,74 @@ function condAvg() {
   if (!hasClub()) return 0;
   const all = CLUB.bat.concat(CLUB.pit);
   return R2(all.reduce((s, p) => s + (p.cond == null ? 100 : p.cond), 0) / Math.max(1, all.length));
+}
+/* ══ v39 — 팀 사기 · 컨디션 회복 (홈 카드) ═════════════════════════════
+   훈련을 반복하면 전 선수 컨디션이 15까지 떨어지는데 올릴 곳이 없었다.
+   · 🛌 팀 휴식  — 무료, 이번 주 훈련 1회를 써서 전 선수 +30
+   · 🍖 팀 회식  — 운영비 60만원(주 1회), 전 선수 +35 + 매니저 사기 충전 대사 */
+const MOOD = { rest: 30, feast: 35, feastCost: 60 };
+function moodRound() { return SEASON.d ? SEASON.d.round : -1; }
+function moodInfo() {
+  if (!hasClub()) return { n: 0, avg: 0, low: 0, left: 0, feastDone: false, funds: 0, canRest: false, canFeast: false, badge: { k: 'low', t: '—' } };
+  const all = CLUB.bat.concat(CLUB.pit);
+  const avg = condAvg();
+  const low = all.filter(p => (p.cond == null ? 100 : p.cond) < 45).length;
+  const left = CLUB.train && typeof CLUB.train.left === 'number' ? CLUB.train.left : 0;
+  const feastDone = !!(CLUB.mood && CLUB.mood.feastRound === moodRound());
+  const badge = avg < 45 ? { k: 'low', t: low ? `지침 ${low}명` : '지침!' }
+    : avg < 70 ? { k: 'mid', t: low ? `지침 ${low}명` : '보통' }
+    : { k: 'hi', t: '최상' };
+  return { n: all.length, avg: avg, low: low, left: left, feastDone: feastDone,
+    funds: CLUB.funds || 0, canRest: left > 0, canFeast: !feastDone && (CLUB.funds || 0) >= MOOD.feastCost, badge: badge };
+}
+function moodBarHtml() {
+  if (!hasClub()) return '';
+  const m = moodInfo();
+  const col = m.avg < 45 ? '#e0593f' : m.avg < 70 ? '#ffd166' : '#6fd39a';
+  return `<div class="moodBar" id="moodBar">
+    <div class="moodTop">
+      <span class="moodLb">팀 사기 · 컨디션</span>
+      <b class="moodVal" style="color:${col}">${m.avg}</b>
+      <span class="moodBadge ${m.badge.k}">${m.badge.t}</span>
+      <span class="moodBtns">
+        <button class="rest${m.canRest ? '' : ' off'}" data-act="teamrest"><b>🛌 팀 휴식</b><i>+${MOOD.rest} · 무료</i></button>
+        <button class="feast${m.canFeast ? '' : ' off'}" data-act="teamfeast"><b>🍖 팀 회식</b><i>+${MOOD.feast} · ${MOOD.feastCost}만원</i></button>
+      </span>
+    </div>
+    <div class="moodTrack"><i style="width:${clamp(Math.round(m.avg), 0, 100)}%;background:${col}"></i></div>
+  </div>`;
+}
+function teamRest() {
+  if (!hasClub()) return null;
+  const m = moodInfo();
+  if (!m.canRest) { toast('이번 주 훈련을 모두 썼습니다 — 쉬려면 다음 라운드까지 기다려 주세요'); return { ok: false, why: 'no-train' }; }
+  const before = m.avg;
+  CLUB.train.left = Math.max(0, (CLUB.train.left || 0) - 1);
+  condAll(MOOD.rest);
+  const mgr = myMgr();
+  saveClub(); applyClub(); renderHub();
+  const after = condAvg();
+  toast(`팀 휴식 · 전 선수 컨디션 +${MOOD.rest} (평균 ${before} → ${after}) · ${mgr.name} “다 같이 스트레칭부터 해요!”`);
+  return { ok: true, before: before, after: after, left: CLUB.train.left, cost: 0 };
+}
+function teamFeast() {
+  if (!hasClub()) return null;
+  const m = moodInfo();
+  if (m.feastDone) { toast('이번 주에는 이미 회식을 했어요 — 다음 라운드에 또 모여요'); return { ok: false, why: 'done' }; }
+  if ((CLUB.funds || 0) < MOOD.feastCost) { toast(`운영비가 부족합니다 — ${MOOD.feastCost}만원 필요 (현재 ${money(CLUB.funds)})`); return { ok: false, why: 'funds' }; }
+  const before = m.avg;
+  CLUB.funds = R2((CLUB.funds || 0) - MOOD.feastCost);
+  if (!CLUB.mood || typeof CLUB.mood !== 'object') CLUB.mood = { feastRound: -9, n: 0 };
+  CLUB.mood.feastRound = moodRound();
+  CLUB.mood.n = (CLUB.mood.n || 0) + 1;
+  condAll(MOOD.feast);
+  const mgr = myMgr();
+  const line = mgrLine(mgr.id);
+  saveClub(); applyClub(); renderHub();
+  const after = condAvg();
+  try { sfx.cheer(.45, 1.3); } catch (e) {}
+  toast(`팀 회식 · 보양식 든든하게! 컨디션 +${MOOD.feast} (평균 ${before} → ${after}) · -${money(MOOD.feastCost)} · ${mgr.name} ${line}`);
+  return { ok: true, before: before, after: after, cost: MOOD.feastCost, funds: CLUB.funds, line: line };
 }
 function refreshDerived(p) {
   if (!p || !p.stats) return;
@@ -16604,12 +16770,14 @@ function assignTrainGroup(pid, gk, quiet) {
 const POPQ = {};
 /* v29 — 이번 훈련 결과 요약(훈련장 패널 맨 위에 남는다). 매 훈련마다 통째로 새로 채운다. */
 const TRN_RESULT = { sess: 0, lucky: false, gains: [], big: 0, special: [], awaken: [], statKinds: {},
-  coach: null, caps: {}, gainMax: 0 };
+  coach: null, caps: {}, gainMax: 0, alt: 0, capAwk: 0, capN: 0 };
 function trGainRow(g) {
   const col = TRAIN_GROUPS[g.group] ? TRAIN_GROUPS[g.group].color : '#ffe9a8';
   const kind = g.kind === 'big' ? '<em class="kBig">대성공</em>'
     : g.kind === 'special' ? '<em class="kSp">특훈</em>'
-    : g.kind === 'awaken' ? '<em class="kAw">각성</em>' : '';
+    : g.kind === 'capawk' ? '<em class="kAw">각성 전환</em>'
+    : g.kind === 'awaken' ? '<em class="kAw">각성</em>'
+    : g.alt ? '<em class="kAlt">대체</em>' : '';
   const pl = g.pid != null && findAny(g.pid) ? findAny(g.pid) : null;
   return `<span class="trResP" style="--gc:${col}">
     <img src="${faceUrl(pl ? faceOf(pl) : (g.art || 'f_01'))}" alt="">
@@ -16640,7 +16808,7 @@ function trResultHtml() {
   const more = R.gains.length > 8 ? `<span class="trResMore">외 ${R.gains.length - 8}명</span>` : '';
   return `<div class="trRes">
     <div class="trResH"><b>이번 훈련 결과</b>
-      <em>${R.gains.length}명 성장${nBig ? ` · 대성공 ${nBig}` : ''}${nSp ? ` · 깜짝 특훈 ${nSp}` : ''}${nAw ? ` · 개성 각성 ${nAw}` : ''}${R.gainMax >= 3 ? ` · 최대 +${R.gainMax}` : ''}${R.lucky ? ' · 대성공의 날' : ''}</em></div>
+      <em>${R.gains.length}명 성장${nBig ? ` · 대성공 ${nBig}` : ''}${nSp ? ` · 깜짝 특훈 ${nSp}` : ''}${nAw ? ` · 개성 각성 ${nAw}` : ''}${R.alt ? ` · 대체 성장 ${R.alt}` : ''}${R.capAwk ? ` · 상한 각성 +${R.capAwk}` : ''}${R.gainMax >= 3 ? ` · 최대 +${R.gainMax}` : ''}${R.lucky ? ' · 대성공의 날' : ''}</em></div>
     ${trCoachChips()}
     <div class="trResL">${rows}${more}</div></div>`;
 }
@@ -16664,7 +16832,7 @@ function runTraining() {
   shuffled.slice(0, nSp).forEach(p => { spPids[p.pid] = 1; });
   const awkPid = (Math.random() < .35 && shuffled.length) ? shuffled[(Math.random() * Math.min(6, shuffled.length)) | 0].pid : null;
   const RES = { sess: 0, lucky: lucky, gains: [], big: 0, special: [], awaken: [], statKinds: {},
-    coach: trainCoachInfo(), caps: {}, gainMax: 0 };
+    coach: trainCoachInfo(), caps: {}, gainMax: 0, alt: 0, capAwk: 0, capN: 0 };
   const popOne = (p, gk, idx, n, kind) => {
     const e = TRN.ents.find(x => x.p.pid === p.pid);
     if (e) {
@@ -16716,20 +16884,32 @@ function runTraining() {
          (기본 .30 · B .39 · A .48 · S .60 — 상한은 cap+1) */
       if (specInPool && fav.indexOf(idx) >= 0 && Math.random() < .30 + .30 * w) got = Math.min(capNow + 1, got + 1);
       /* POT 상한에 걸리면 +2 → +1처럼 낮춰서라도 성장시킨다(성장 0 방지) */
-      const gotOk = bumpStatRand(p, idx, got);
-      if (gotOk) {
-        got = gotOk;
+      /* v39 — 고른 스탯이 이미 99면 **다른 부족한 스탯으로 대체 성장**, 전부 꽉 찼으면 각성 포인트 */
+      let altFrom = '';
+      let gr = got > 0 ? growStatWithFallback(p, idx, got) : { ok: 0 };
+      if (gr.ok) {
+        if (gr.alt) { altFrom = p.stats[idx][0]; idx = gr.idx; }
+        got = gr.ok;
         p.trainG = (p.trainG || 0) + got;
         /* v23 — 훈련을 쌓으면 잠재가 개화한다. 제 조(코치)에 맞게 훈련하면 더 빨리 큰다 */
         const fitG = p.role ? 'pit' : (['C', '1B', '2B', '3B', 'SS'].indexOf(p.pos) >= 0 ? 'def' : 'bat');
         awakenAdd(p, 'train', got * (gk === fitG ? 1.4 : 1) * (1 + (perk.awk || 0)));
-        gains.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], group: gk, grade: gradeNum(p), delta: got, kind: kind, art: p.art, pit: !!p.role, cap: capNow, w: Math.round(w * 100) / 100 });
+        gains.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], group: gk, grade: gradeNum(p), delta: got, kind: kind, alt: altFrom, art: p.art, pit: !!p.role, cap: capNow, w: Math.round(w * 100) / 100 });
         popOne(p, gk, idx, got, kind);
         RES.caps[gk] = capNow;
         RES.gainMax = Math.max(RES.gainMax, got);
+        if (altFrom) RES.alt = (RES.alt || 0) + 1;
         if (kind === 'big') RES.big++;
         if (kind === 'special') RES.special.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], delta: got, art: p.art, pit: !!p.role, group: gk });
         RES.statKinds[p.stats[idx][0]] = (RES.statKinds[p.stats[idx][0]] || 0) + 1;
+      } else if (gr.capped && got > 0) {
+        /* v39 — 6개 스탯이 모두 99·POT 상한 → 훈련이 헛수고가 되지 않게 각성 포인트로 전환 */
+        const ap = Math.max(2, got + 1);
+        const st2 = awakenAdd(p, 'train', ap * 2);
+        RES.capAwk = (RES.capAwk || 0) + ap;
+        RES.capN = (RES.capN || 0) + 1;
+        if (st2) RES.awaken.push({ pid: p.pid, name: p.name, stage: st2, art: p.art, pit: !!p.role, group: gk });
+        gains.push({ pid: p.pid, name: p.name, label: '각성 포인트 +' + ap, group: gk, grade: gradeNum(p), delta: 0, kind: 'capawk', art: p.art, pit: !!p.role });
       }
     }
     /* v33 — 합숙소·식당(시설) · 코치 등급(지도)이 훈련 피로를 함께 줄인다 */
@@ -16762,6 +16942,7 @@ function runTraining() {
   TRN_RESULT.sess = RES.sess; TRN_RESULT.lucky = RES.lucky; TRN_RESULT.gains = RES.gains.slice();
   TRN_RESULT.big = RES.big; TRN_RESULT.special = RES.special; TRN_RESULT.awaken = RES.awaken; TRN_RESULT.statKinds = RES.statKinds;
   TRN_RESULT.coach = RES.coach; TRN_RESULT.caps = RES.caps; TRN_RESULT.gainMax = RES.gainMax; TRN_RESULT.lucky = RES.lucky;
+  TRN_RESULT.alt = RES.alt; TRN_RESULT.capAwk = RES.capAwk; TRN_RESULT.capN = RES.capN;
   /* 대성공·특훈·각성은 맨 앞으로 모아 한눈에 보이게 */
   TRN_RESULT.gains.sort((a, b) => (a.kind ? 0 : 1) - (b.kind ? 0 : 1));
   TRN_RESULT.awaken.forEach(a => { TRN_RESULT.gains.push({ pid: a.pid, name: a.name, label: '각성 ' + a.stage + '단계', delta: 0, kind: 'awaken', group: a.group, art: a.art, pit: a.pit }); });
@@ -16771,10 +16952,11 @@ function runTraining() {
   renderTrainPanel(); trSubUpdate();
   sfx.cheer(.4, 1.4); crowdBurst(.35, 1.2);
   toast(gains.length || RES.awaken.length
-    ? `훈련 완료 · ${gains.length}명 성장${RES.big ? ` (대성공 ${RES.big})` : ''}${RES.special.length ? ` · 특훈 ${RES.special.length}` : ''}${RES.awaken.length ? ` · 각성 ${RES.awaken.length}` : ''} · 준비도 +${CLUB.ready} · ${mgr.name} “오늘도 수고했어요!”`
+    ? `훈련 완료 · ${gains.length}명 성장${RES.big ? ` (대성공 ${RES.big})` : ''}${RES.special.length ? ` · 특훈 ${RES.special.length}` : ''}${RES.awaken.length ? ` · 각성 ${RES.awaken.length}` : ''}${RES.alt ? ` · 대체 ${RES.alt}` : ''}${RES.capAwk ? ` · 상한 각성 +${RES.capAwk}` : ''} · 준비도 +${CLUB.ready} · ${mgr.name} “오늘도 수고했어요!”`
     : `훈련 완료 · 이번엔 성장이 없었습니다 · ${mgr.name} “괜찮아요, 내일 또 하죠!”`);
   return { gains: gains.length, labels: gains.map(x => x.label), deltas: gains.map(x => x.delta), left: CLUB.train.left, ready: CLUB.ready, cond: condAvg(),
     lucky: RES.lucky, big: RES.big, special: RES.special.length, awaken: RES.awaken.length,
+    alt: RES.alt, capAwk: RES.capAwk, capN: RES.capN,
     coach: RES.coach, caps: RES.caps, gainMax: RES.gainMax,
     result: { sess: TRN_RESULT.sess, lucky: TRN_RESULT.lucky, gains: TRN_RESULT.gains.slice(), big: TRN_RESULT.big,
       special: TRN_RESULT.special.length, awaken: TRN_RESULT.awaken.length, statKinds: TRN_RESULT.statKinds,
@@ -19564,6 +19746,102 @@ Object.assign(__G, {
 
   /* ══ v38b — 전신 튜토리얼 · 스페셜 매니저 10명 · 같은 포지션 비교 · 라이벌 더비 · 단판/트로피 ·
      승부처 자동위임 금지 · dpaste 버그 회귀 검사용 훅 ══ */
+  v39: {
+    /* 학년별 단일 스탯 상한표 */
+    get caps() { return Object.assign({}, GRADE_STAT_CAP); },
+    /* 실제 생성 경로(freshPlayer)로 표본을 뽑아 학년별 단일 최대 스탯·성장 여지를 확인 */
+    freshSample(n, grade) {
+      const g = clamp(Number(grade) || 1, 1, 3);
+      const out = [];
+      for (let i = 0; i < (n || 30); i++) {
+        const pos = POS8[i % POS8.length];
+        const p = freshPlayer(tagP(mkBatter(pos, .50, new Set())), g);
+        out.push({ name: p.name, ovr: p.ovr, pot: p.pot,
+          max: Math.max.apply(null, p.stats.slice(0, 5).map(s => Number(s[1]) || 0)),
+          stats: p.stats.map(s => Number(s[1]) || 0) });
+      }
+      const mx = arr => Math.max.apply(null, arr);
+      return { cap: GRADE_STAT_CAP[g], n: out.length, max: mx(out.map(x => x.max)),
+        maxOvr: mx(out.map(x => x.ovr)), minOvr: Math.min.apply(null, out.map(x => x.ovr)),
+        over: out.filter(x => x.max > GRADE_STAT_CAP[g]).length,
+        strong: out.filter(x => x.max >= 74).length,
+        growth: out.filter(x => x.pot > x.ovr + 2).length, sample: out.slice(0, 4) };
+    },
+    /* 99 스탯을 넣고 재배치 — 상한 준수 + OVR 유지 */
+    capTest(grade) {
+      const p = tagP(mkBatter('CF', .5, new Set()));
+      p.grade = clamp(Number(grade) || 1, 1, 3);
+      p.stats[3][1] = 99; p.stats[1][1] = 96; p.stats[0][1] = 62;
+      p.stats[2][1] = 58; p.stats[4][1] = 60; p.stats[5][1] = 66;
+      p.ovr = R2(p.stats.slice(0, 5).reduce((s, x) => s + x[1], 0) / 5);
+      const before = { ovr: p.ovr, max: Math.max.apply(null, p.stats.slice(0, 5).map(s => s[1])), stats: p.stats.map(s => s[1]) };
+      capGradeStats(p);
+      return { grade: p.grade, cap: statCapOf(p), before: before,
+        after: { ovr: p.ovr, max: Math.max.apply(null, p.stats.slice(0, 5).map(s => s[1])), stats: p.stats.map(s => s[1]) } };
+    },
+    /* 훈련 상한 도달 처리 — ① 목표 99 → 다른 부족한 스탯 ② 전부 99·POT 상한 → 각성 전환 */
+    growTest() {
+      const mk = () => tagP({ name: '검수선수', grade: 1, pos: 'CF', ovr: 80, pot: 99, growthTag: 'gamer', hiddenPot: 6, awk: 0, awaken: 0,
+        stats: [['컨택', 70], ['파워', 99], ['선구', 60], ['주력', 55], ['수비', 64], ['멘탈', 66]] });
+      const a = mk();
+      const r1 = growStatWithFallback(a, 1, 2);
+      const b = mk();
+      b.pot = 80; b.ovr = 80;
+      b.stats.forEach(s => { s[1] = 80; });
+      const awk0 = b.awk | 0;
+      const r2 = growStatWithFallback(b, 0, 2);
+      const c = mk();
+      c.pot = 99;
+      c.stats.forEach(s => { s[1] = 99; });
+      const r3 = growStatWithFallback(c, 0, 2);
+      return {
+        alt: { ok: r1.ok, alt: !!r1.alt, from: a.stats[1][0], label: a.stats[r1.idx][0], got: r1.got, val: a.stats[r1.idx][1] },
+        pot: { ok: r2.ok, capped: !!r2.capped },
+        allCapped: { ok: r3.ok, capped: !!r3.capped } };
+    },
+    /* 훈련 1회를 실제로 돌려 대체 성장·상한 각성이 기록되는지 */
+    trainOnce() {
+      if (!hasClub()) return null;
+      const r = runTraining();
+      return r ? { alt: r.alt, capAwk: r.capAwk, capN: r.capN, gains: r.gains, labels: r.labels.slice(0, 6),
+        result: { alt: TRN_RESULT.alt, capAwk: TRN_RESULT.capAwk, capN: TRN_RESULT.capN } } : null;
+    },
+    /* 홈 팀 사기 · 컨디션 카드 실측 */
+    get mood() {
+      const m = moodInfo();
+      const bar = document.querySelector('#hubBody .moodBar');
+      const btns = [...document.querySelectorAll('#hubBody .moodBtns button')].map(b => ({
+        act: b.dataset.act, off: b.classList.contains('off'), txt: (b.innerText || '').replace(/\s+/g, ' ').trim(),
+        w: Math.round(b.getBoundingClientRect().width) }));
+      return Object.assign({}, m, { bar: !!bar,
+        txt: bar ? (bar.innerText || '').replace(/\s+/g, ' ').trim() : '',
+        badgeTxt: bar ? ((bar.querySelector('.moodBadge') || {}).textContent || '') : '',
+        val: bar ? ((bar.querySelector('.moodVal') || {}).textContent || '') : '',
+        trackW: bar ? Math.round(bar.querySelector('.moodTrack i').getBoundingClientRect().width) : 0,
+        btns: btns, h: bar ? Math.round(bar.getBoundingClientRect().height) : 0 });
+    },
+    rest() { return teamRest(); },
+    feast() { return teamFeast(); },
+    /* 실제 로스터의 학년별 최대 단일 스탯 */
+    get roster() {
+      if (!hasClub()) return null;
+      const mk = p => ({ name: p.name, grade: gradeNum(p), ovr: p.ovr, pot: p.pot,
+        max: Math.max.apply(null, p.stats.slice(0, 5).map(s => Number(s[1]) || 0)) });
+      const all = CLUB.bat.concat(CLUB.pit).map(mk);
+      const by = g => all.filter(x => x.grade === g);
+      const mx = a => a.length ? Math.max.apply(null, a.map(x => x.max)) : 0;
+      return { n: all.length, g1: by(1).length, max1: mx(by(1)), max2: mx(by(2)), max3: mx(by(3)),
+        over1: by(1).filter(x => x.max > 86).length, caps: Object.assign({}, GRADE_STAT_CAP),
+        growth: by(1).filter(x => x.pot > x.ovr + 2).length,
+        top1: by(1).sort((a, b) => b.max - a.max).slice(0, 3) };
+    },
+    /* 각 선수 컨디션 분포 */
+    get conds() {      if (!hasClub()) return null;
+      const all = CLUB.bat.concat(CLUB.pit).map(p => Math.round(p.cond == null ? 100 : p.cond));
+      return { n: all.length, min: Math.min.apply(null, all), max: Math.max.apply(null, all),
+        low: all.filter(v => v < 45).length, avg: condAvg() };
+    }
+  },
   v38b: {
     /* 전신 튜토리얼 화면 실측 */
     get tut() { return __G.v38.tut; },
