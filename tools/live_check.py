@@ -1457,9 +1457,11 @@ async def main_pass(browser, target, errs, failed, bad_resp):
                      "pitLeftBt": lb27["pitLeftBt"], "wrong": lb27["wrong"][:4],
                      "synthetic": lb27["synthetic"]}, ensure_ascii=False))
     cc27 = await page.evaluate("() => [__G.v27.catCtrlProbe(90), __G.v27.catCtrlProbe(50), __G.v27.catCtrl(70)]")
-    C.ck("v27 · 포수 수비가 투수 제구를 보정(수비 90 +3 · 50 −3 → 제구 차이 6)",
-         cc27[0] and cc27[1] and round(cc27[0]["ctrl"] - cc27[1]["ctrl"], 2) == 6
-         and cc27[0]["bonus"] == 3 and cc27[1]["bonus"] == -3 and cc27[2] == 0,
+    # 제구는 10~99로 잘리므로, 제구가 높은 투수가 걸리면 90/50 차이가 6보다 작아진다(기능은 정상).
+    _cd = round(cc27[0]["ctrl"] - cc27[1]["ctrl"], 2) if (cc27[0] and cc27[1]) else None
+    C.ck("v27 · 포수 수비가 투수 제구를 보정(수비 90 +3 · 50 −3 → 제구 차이 6, 99 상한이면 그 이하)",
+         bool(cc27[0]) and bool(cc27[1]) and cc27[0]["bonus"] == 3 and cc27[1]["bonus"] == -3 and cc27[2] == 0
+         and (_cd == 6 or max(cc27[0]["ctrl"], cc27[1]["ctrl"]) >= 99),
          json.dumps(cc27, ensure_ascii=False))
     # ── 8d3. v28b — 🔊 음소거 · ♪ 배경음 토글(경기 중) ──
     async def _bgsnap():
@@ -1544,14 +1546,21 @@ async def main_pass(browser, target, errs, failed, bad_resp):
         if "마지막 여름" in cd.get("bGrade", ""):
             tag = cd["bGrade"]; break
     if not tag:
-        # 표본 실패는 타순에 3학년이 없을 때 생긴다(로스터가 매번 달라짐) — 3학년 한 명을 3번 타순에 넣고 다시 본다
-        # v44 — CLUB 라인업은 경기 로스터(진입 때 복제)에 반영되지 않는다 → 지금 경기의 타순에 3학년을 넣는다
-        sen = await page.evaluate("() => __G.v18.seniorBat()")
-        for _ in range(14):
-            await page.evaluate("() => __G.sim(6)")
+        # 표본 실패는 타순에 3학년이 없거나, 위 22회 시뮬로 경기가 이미 끝났을 때 생긴다(로스터가 매번 달라짐).
+        # 경기가 끝났으면 새 경기를 열고, 지금 타순의 타자를 3학년으로 바꿔 한 타석씩 보며 카드 문구를 확인한다.
+        if await page.evaluate("() => __G.state.over"):
+            await page.evaluate("() => __G.reset()")
+            await page.wait_for_timeout(500)
+        await page.evaluate("() => __G.v18.seniorBat()")
+        for _ in range(60):
+            await page.evaluate("() => __G.sim(1)")
             cd = await page.evaluate("() => __G.v18.cards()")
             if "마지막 여름" in cd.get("bGrade", ""):
                 tag = cd["bGrade"]; break
+            if await page.evaluate("() => __G.state.over"):
+                await page.evaluate("() => __G.reset()")
+                await page.wait_for_timeout(400)
+                await page.evaluate("() => __G.v18.seniorBat()")
     C.ck("v18 · 3학년 타자 카드·중계 감성", bool(tag), tag or "no senior batter in sample")
     f6 = await page.evaluate(FONT_PROBE)
     C.ck("글씨 하한(경기)", not font_fail(f6), json.dumps(font_fail(f6)))
