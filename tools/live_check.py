@@ -6319,9 +6319,9 @@ async def v52_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     C.ck(f"{suf}v52 · 야수 발걸음 빈도도 주력에 비례 — 주력 95 {stt['a']} · 70 {stt['b']} · 45 {stt['c']}",
          stt["a"] > stt["b"] > stt["c"] and abs(stt["b"] - 1.0) < .02, json.dumps(stt))
     fly = await page.evaluate("() => __G.v51.flyCheck('fly')")
-    fs = await page.evaluate("(k) => ({ stride: P[k] && P[k].stride, spd: spd52(slotPlayer(k)) })", fly["fielder"])
-    C.ck(f"{suf}v52 · 실제 뜬공 추격 — {fly['fielder']} 발걸음 {round(fs['stride'] or 0, 3)}(주력 {round(fs['spd'] or 0, 1)}) · 포구 오차 {fly['gap']}px",
-         fs["stride"] is not None and abs(fs["stride"] - __import__("builtins").round(1 + (fs["spd"] - 70) * .006, 3)) < .03
+    fs = await page.evaluate("(k) => ({ stride: P[k] && P[k].stride, spd: spd52(slotPlayer(k)), model: __G.v52.stride(spd52(slotPlayer(k))) })", fly["fielder"])
+    C.ck(f"{suf}v52 · 실제 뜬공 추격 — {fly['fielder']} 발걸음 {round(fs['stride'] or 0, 3)}(주력 {round(fs['spd'] or 0, 1)} · 모델 {fs['model']}) · 포구 오차 {fly['gap']}px",
+         fs["stride"] is not None and abs(fs["stride"] - fs["model"]) < .01
          and fly["gap"] is not None and fly["gap"] <= 3,
          json.dumps({"f": fly["fielder"], "stride": fs, "gap": fly["gap"]}, ensure_ascii=False))
 
