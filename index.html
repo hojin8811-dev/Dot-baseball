@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v52 고교야구</title>
+<title>꼬마베이스볼 · v53 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -1858,6 +1858,27 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .pdAwk .awBar b{position:absolute;right:4px;top:-4px;font:800 7.5px "Noto Sans CJK KR",sans-serif;color:#e6f3e8}
 .pdAwk .awD{margin-top:6px;font:600 9px "Noto Sans CJK KR",sans-serif;color:#8fa6c2;line-height:1.5;word-break:keep-all}
 .pdAwk .awD b{color:#ffd166;font-weight:800}
+/* ══ v53 — 투수 상세: 보유 구종 · 구종별 등급(S/A/B/C/D) ═══════════ */
+.pdPitch{margin-top:8px;padding:7px 8px 8px;border-radius:6px;border:1px solid rgba(120,190,235,.28);
+  background:linear-gradient(165deg,rgba(16,30,44,.92),rgba(8,12,18,.94))}
+.pdPitchH{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.pdPitchH b{font-size:10.5px;font-weight:900;color:#bfe4ff;letter-spacing:-.01em}
+.pdPitchH span{font:700 9px "Noto Sans CJK KR",sans-serif;color:#8fa6c2}
+.pmWrap{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.pmChip{display:inline-flex;align-items:center;gap:4px;padding:2px 5px;border-radius:4px;max-width:100%;
+  border:1px solid rgba(140,175,215,.32);background:rgba(10,16,24,.86);white-space:nowrap}
+.pmChip b{font-size:10px;font-weight:900;color:#e6eef8}
+.pmChip u{text-decoration:none;font-size:8px;font-weight:900;padding:0 3px;border-radius:5px;line-height:1.4;
+  color:#1a0e2a;background:linear-gradient(180deg,#dcc2ff,#a678e8)}
+.pmChip i{font-style:normal;font-size:9.5px;font-weight:900;line-height:1;padding:1px 4px;border-radius:3px;color:#0b1018}
+.pmChip em{font-style:normal;font-size:9.5px;font-weight:800;color:#b9cbe2;font-variant-numeric:tabular-nums}
+.pmChip i.gS{background:linear-gradient(180deg,#fff3b0,#f0b429)}
+.pmChip i.gA{background:linear-gradient(180deg,#d8f0ff,#6fb8e8)}
+.pmChip i.gB{background:linear-gradient(180deg,#d8f6cd,#7fc96a)}
+.pmChip i.gC{background:linear-gradient(180deg,#e6e9ee,#9aa7b6)}
+.pmChip i.gD{background:linear-gradient(180deg,#d8cfc4,#8c7f70)}
+.pmChip.rare{border-color:rgba(190,150,255,.6);background:linear-gradient(160deg,rgba(40,22,66,.92),rgba(12,8,20,.94))}
+.pmChip.rare b{color:#e8d8ff}
 
 /* ══ v12:end ══ */
 
@@ -2270,6 +2291,19 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .trResP em.kAw{color:#1a1206;background:linear-gradient(180deg,#ffd7f2,#d773b7)}
 .trResP em.kAlt{color:#101a10;background:linear-gradient(180deg,#d8f6cd,#7fc96a)}   /* v39 — 상한 도달 대체 성장 */
 .trResP em.kFo{color:#2a1a03;background:linear-gradient(180deg,#fff3c0,#f0b429)}   /* v41 — ⭐ 집중 육성 확정 성장 */
+.trResP em.kPi{color:#1a1206;background:linear-gradient(180deg,#ffd9a8,#f08a2c)}   /* v53 — 새 구종 습득 */
+.trResP em.kPu{color:#0a1a12;background:linear-gradient(180deg,#c9f0d4,#5fbf86)}   /* v53 — 구종 숙련 상승 */
+/* v53 — 새 구종/구종 상승 한 줄 배너(훈련 결과 카드) */
+.trPitch{display:flex;flex-direction:column;gap:2px;margin:0 0 3px}
+.trPi{display:flex;align-items:baseline;gap:4px;padding:2px 5px;border-radius:3px;
+  border:1px solid rgba(255,150,80,.48);background:linear-gradient(90deg,rgba(72,36,10,.92),rgba(16,12,8,.94))}
+.trPi b{flex:0 0 auto;font-size:8.5px;font-weight:900;color:#ffc88a}
+.trPi span{font-size:8.5px;font-weight:800;color:#f0e2cc;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trPi i{font-style:normal;color:#ffe9b4;font-weight:900}
+.trPi.rare{border-color:rgba(190,150,255,.62);background:linear-gradient(90deg,rgba(48,24,84,.94),rgba(14,10,24,.95))}
+.trPi.rare b{color:#d8b6ff}
+.trPi.up{border-color:rgba(130,210,160,.46);background:linear-gradient(90deg,rgba(14,44,26,.9),rgba(8,16,12,.94))}
+.trPi.up b{color:#9ee8b0}
 .trResMore{font-size:8px;font-weight:800;color:#8fa39a;align-self:center;padding:0 3px}
 .trResC{display:flex;flex-wrap:wrap;gap:2px 3px;margin:0 0 3px}
 .trResC span{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border-radius:7px;
@@ -3507,7 +3541,7 @@ body.adminOn #venueTag{right:96px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v52</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v53</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -4434,13 +4468,161 @@ function refreshKeys() {
 let TEAM_KEYS = HS_SCHOOLS.map(s => 'h' + hsPad(s.i));
 let AI_KEYS = TEAM_KEYS.slice(0, 7);
 
+/* ══ v53 — 구종 18종(+포심 = 19키) ════════════════════════════════════════
+   사용자가 정리한 구성 그대로:
+     · 기본 2종 세트 — **포심 + 슬라이더** 또는 **포심 + 커브** (모든 투수의 시작)
+     · 일반·실전 7종 — 체인지업 · 포크볼 · 투심 · 커터 · 싱커 · 스위퍼(크게 가로로) · 팜볼(느리게 가라앉음)
+     · 희귀 9종 — 스플리터 · 너클커브 · 서클체인지 · 슬러브(대각선 급낙하) · 스크류볼(역회전) ·
+                 자이로볼 · 라이징패스트 · 벌컨체인지 · 너클볼(무회전 요동)
+   각 구종은 고유 구속(kmh)·비행시간(dur)·좌우 꺾임(bx)·낙차(drop)·헛스윙(miss)·피안타(hit)·
+   컨택 보정(contact)을 갖고, 궤적(PITCH_TRAJ)·잔상 색(PITCH_VIS)·미트 코너(PITCH_CORNER)·
+   해설(PITCH_AN)이 모두 따로 붙는다. */
 const PITCHES = {
-  fast:   { key: 'fast',   label: '직구',     kmh: 141, dur: 0.34, bx: 3,   drop: 2,  miss: .24, hit: .74, contact: 0 },
-  slider: { key: 'slider', label: '슬라이더', kmh: 125, dur: 0.40, bx: -30, drop: 10, miss: .34, hit: .60, contact: -.02 },
-  curve:  { key: 'curve',  label: '커브',     kmh: 108, dur: 0.46, bx: -12, drop: 26, miss: .38, hit: .54, contact: -.035 },
-  change: { key: 'change', label: '체인지업', kmh: 128, dur: 0.42, bx: 10,  drop: 16, miss: .36, hit: .56, contact: -.045 },
-  fork:   { key: 'fork',   label: '포크볼',   kmh: 121, dur: 0.41, bx: 4,   drop: 30, miss: .40, hit: .50, contact: -.05 }
+  /* ── 기본 세트 (모든 투수 시작) ── */
+  fast:        { key: 'fast',        label: '포심',      kmh: 143, dur: 0.34, bx: 3,   drop: 2,   miss: .22, hit: .72, contact: 0 },
+  slider:      { key: 'slider',      label: '슬라이더',  kmh: 127, dur: 0.40, bx: -30, drop: 10,  miss: .33, hit: .60, contact: -.02 },
+  curve:       { key: 'curve',       label: '커브',      kmh: 110, dur: 0.46, bx: -12, drop: 26,  miss: .37, hit: .54, contact: -.035 },
+  /* ── 일반·실전 7종 ── */
+  change:      { key: 'change',      label: '체인지업',  kmh: 129, dur: 0.42, bx: 10,  drop: 16,  miss: .35, hit: .56, contact: -.045 },
+  fork:        { key: 'fork',        label: '포크볼',    kmh: 122, dur: 0.41, bx: 4,   drop: 30,  miss: .40, hit: .50, contact: -.05 },
+  twoseam:     { key: 'twoseam',     label: '투심',      kmh: 139, dur: 0.36, bx: -14, drop: 6,   miss: .24, hit: .74, contact: -.012 },
+  cutter:      { key: 'cutter',      label: '커터',      kmh: 136, dur: 0.37, bx: 16,  drop: 8,   miss: .29, hit: .64, contact: -.025 },
+  sinker:      { key: 'sinker',      label: '싱커',      kmh: 134, dur: 0.38, bx: -10, drop: 15,  miss: .28, hit: .62, contact: -.03 },
+  sweeper:     { key: 'sweeper',     label: '스위퍼',    kmh: 121, dur: 0.44, bx: -46, drop: 12,  miss: .38, hit: .52, contact: -.04 },
+  palm:        { key: 'palm',        label: '팜볼',      kmh: 112, dur: 0.47, bx: 6,   drop: 21,  miss: .33, hit: .55, contact: -.05 },
+  /* ── 희귀 9종 ── */
+  splitter:    { key: 'splitter',    label: '스플리터',  kmh: 125, dur: 0.40, bx: 2,   drop: 34,  miss: .42, hit: .47, contact: -.055, rare: true },
+  knucklecurve:{ key: 'knucklecurve',label: '너클커브',  kmh: 106, dur: 0.48, bx: -18, drop: 33,  miss: .41, hit: .48, contact: -.05,  rare: true },
+  circle:      { key: 'circle',      label: '서클체인지',kmh: 126, dur: 0.43, bx: 15,  drop: 19,  miss: .38, hit: .53, contact: -.05,  rare: true },
+  slurve:      { key: 'slurve',      label: '슬러브',    kmh: 117, dur: 0.45, bx: -36, drop: 29,  miss: .42, hit: .46, contact: -.06,  rare: true },
+  screw:       { key: 'screw',       label: '스크류볼',  kmh: 118, dur: 0.43, bx: 30,  drop: 14,  miss: .36, hit: .55, contact: -.045, rare: true },
+  gyro:        { key: 'gyro',        label: '자이로볼',  kmh: 142, dur: 0.35, bx: 6,   drop: 4,   miss: .30, hit: .66, contact: -.02,  rare: true },
+  rising:      { key: 'rising',      label: '라이징패스트',kmh: 146, dur: 0.33, bx: 2, drop: -6,  miss: .27, hit: .68, contact: -.02,  rare: true },
+  vulcan:      { key: 'vulcan',      label: '벌컨체인지',kmh: 119, dur: 0.44, bx: 8,   drop: 29,  miss: .39, hit: .50, contact: -.055, rare: true },
+  knuckle:     { key: 'knuckle',     label: '너클볼',    kmh: 108, dur: 0.49, bx: 0,   drop: 9,   miss: .44, hit: .45, contact: -.06,  rare: true }
 };
+
+/* ── v53. 투수 보유 구종(p.pitchMix) · 구위 연동 구종 등급(S/A/B/C/D) ────────
+   · p.pitchMix = { fast: 62, slider: 58, ... } — 그 투수가 가진 구종과 **기본 숙련도**
+   · 실제 위력(effPitchScore) = 기본 숙련도 + (구위 − 60) × 0.45  → 구위가 뛰어날수록 등급이 올라간다
+   · 등급 = 80+ S · 70+ A · 60+ B · 50+ C · 49− D */
+const PITCH_KEYS = Object.keys(PITCHES);
+const PITCH_LEARN = ['change', 'fork', 'twoseam', 'cutter', 'sinker', 'sweeper', 'palm'];
+const PITCH_RARE_LEARN = ['splitter', 'knucklecurve', 'circle', 'slurve', 'screw', 'gyro', 'rising', 'vulcan', 'knuckle'];
+const PITCH_STUFF_W = .45;
+const PITCH_GRADE_CUT = [[80, 'S'], [70, 'A'], [60, 'B'], [50, 'C']];
+function pitchGradeOf(score) {
+  const v = Number(score) || 0;
+  for (let i = 0; i < PITCH_GRADE_CUT.length; i++) if (v >= PITCH_GRADE_CUT[i][0]) return PITCH_GRADE_CUT[i][1];
+  return 'D';
+}
+function pitchName(key) { return (PITCHES[key] && PITCHES[key].label) || key; }
+function pitchIsRare(key) { return !!(PITCHES[key] && PITCHES[key].rare); }
+function pitchStuffOf(p) { return (p && p.stats && p.stats[0]) ? (Number(p.stats[0][1]) || 60) : 60; }
+function effPitchScore(p, key) {
+  if (!p || !p.pitchMix || p.pitchMix[key] == null) return 0;
+  return clamp(Math.round(Number(p.pitchMix[key]) + (pitchStuffOf(p) - 60) * PITCH_STUFF_W), 20, 99);
+}
+function pitchGrade(p, key) { return pitchGradeOf(effPitchScore(p, key)); }
+/* v53 — 투수 멘탈: 득점권·8~9회 2점차 접전에서 제구·구위가 흔들리지 않는다(낮으면 흔들림) */
+const MENTAL_PIT = { ctrl: .12, stuff: .08 };
+function mentalPit53(mental, press) {
+  if (!press) return { ctrl: 0, stuff: 0 };
+  return { ctrl: (Number(mental) - 70) * MENTAL_PIT.ctrl, stuff: (Number(mental) - 70) * MENTAL_PIT.stuff };
+}
+/* v53 — 타자 멘탈: 득점권(2·3루) 찬스에서 클러치 타격(컨택·선구안 소폭 가산) */
+const MENTAL_BAT = { c: .10, e: .08 };
+function mentalBat53(mental, risp) {
+  if (!risp) return { c: 0, e: 0 };
+  return { c: (Number(mental) - 70) * MENTAL_BAT.c, e: (Number(mental) - 70) * MENTAL_BAT.e };
+}
+/* 첫 보유 구종 — 포심 + (슬라이더 또는 커브). 학년·등급이 높으면 실전 구종 1~2개(드물게 희귀 1개) 추가 */
+function genPitchMix(p) {
+  const r = makeRng((hashStr((p.pid || '') + '|' + (p.name || '') + '|pm53') * 7919 + 13) % 2147483647);
+  const g = p.grade ? gradeNum(p) : 1 + (hashStr(p.name || 'x') % 3);
+  const ov = Number(p.ovr) || 55;
+  const stuff = pitchStuffOf(p);
+  const mix = {};
+  const base = clamp(Math.round(57 + (stuff - 55) * .30 + (ov - 55) * .16 + r() * 7), 38, 80);
+  mix.fast = clamp(base + 2, 32, 80);                       /* 포심 — 가장 다듬어진 기본 구종 */
+  const second = (p.hand === '좌') ? (r() < .55 ? 'slider' : 'curve') : (r() < .58 ? 'slider' : 'curve');
+  mix[second] = clamp(base - 2 - Math.round(r() * 7), 26, 76);
+  /* 학년·등급에 따른 실전 구종 추가 */
+  let extra = 0;
+  if (g >= 2 && r() < .80) extra++;
+  if (g >= 3 && r() < .62) extra++;
+  if (ov >= 68) extra++;
+  if (ov >= 78) extra++;
+  if (g === 1 && ov >= 70 && r() < .35) extra++;            /* 1학년 천재·원석 */
+  extra = clamp(extra, 0, 5 - Object.keys(mix).length);
+  const pool = PITCH_LEARN.slice();
+  for (let i = 0; i < extra; i++) {
+    const k = pool.splice((r() * pool.length) | 0, 1)[0];
+    if (!k) break;
+    mix[k] = clamp(base - 4 - Math.round(r() * 10), 22, 72);
+  }
+  /* 희귀 구종 — S급(OVR 80+)·3학년 에이스가 아주 드물게 (1학년은 훈련으로만) */
+  const rareP = ov >= 80 ? .16 : ov >= 72 ? .07 : g >= 3 ? .05 : g >= 2 ? .012 : 0;
+  if (Object.keys(mix).length < 5 && r() < rareP) {
+    const rp = PITCH_RARE_LEARN.slice();
+    mix[rp[(r() * rp.length) | 0]] = clamp(base - 8 - Math.round(r() * 8), 20, 66);
+  }
+  return mix;
+}
+function ensurePitchMix(p) {
+  if (!p || !p.role) return null;
+  if (!p.pitchMix || typeof p.pitchMix !== 'object' || !Object.keys(p.pitchMix).length) p.pitchMix = genPitchMix(p);
+  return p.pitchMix;
+}
+function pitchMixOf(p) { return ensurePitchMix(p) || {}; }
+/* 훈련 — 새 구종 습득 / 보유 구종 숙련도 상승 */
+function trainPitchProg(p, opt) {
+  const o = opt || {};
+  const mix = pitchMixOf(p);
+  const keys = Object.keys(mix);
+  if (!p || !p.role || !keys.length) return null;
+  const pit = o.pit !== false;
+  const stuff = pitchStuffOf(p);
+  const w = Number(o.w) || 0;
+  const canLearn = keys.length < 5;
+  const out = { learn: null, up: null };
+  /* ① 희귀 구종 — 낮은 확률(기본 2.5%, 구위·코치·개성 보너스) */
+  if (canLearn) {
+    const rarePool = PITCH_RARE_LEARN.filter(k => mix[k] == null);
+    let rareP = (o.force === 'rare') ? 1 : .025 + Math.max(0, stuff - 70) * .0009 + w * .012;
+    if (p.growthTag === 'genius') rareP *= 1.25;
+    if (rarePool.length && (o.force === 'rare' || Math.random() < rareP)) {
+      const key = (o.forceKey && rarePool.indexOf(o.forceKey) >= 0) ? o.forceKey : rarePool[(Math.random() * rarePool.length) | 0];
+      const sc = clamp(Math.round(42 + (stuff - 60) * .40 + Math.random() * 8), 28, 68);
+      mix[key] = sc;
+      out.learn = { key: key, score: effPitchScore(p, key), grade: pitchGrade(p, key), rare: true };
+      return out;
+    }
+  }
+  /* ② 실전 구종 — 투수조 14% · 그 밖 6% (구위·코치 보너스) */
+  if (canLearn) {
+    const pool = PITCH_LEARN.filter(k => mix[k] == null);
+    let learnP = (o.force === 'new') ? 1 : (pit ? .14 : .06) + Math.max(0, stuff - 60) * .0016 + w * .02;
+    if (pool.length && (o.force === 'new' || Math.random() < learnP)) {
+      const key = (o.forceKey && pool.indexOf(o.forceKey) >= 0) ? o.forceKey : pool[(Math.random() * pool.length) | 0];
+      const sc = clamp(Math.round(44 + (stuff - 60) * .35 + Math.random() * 10), 30, 70);
+      mix[key] = sc;
+      out.learn = { key: key, score: effPitchScore(p, key), grade: pitchGrade(p, key), rare: false };
+      return out;
+    }
+  }
+  /* ③ 보유 구종 중 하나의 숙련도 상승 — 투수조 52% · 그 밖 22% */
+  const upP = (o.force === 'up') ? 1 : (pit ? .52 : .22);
+  if (Math.random() < upP) {
+    const lower = keys.slice().sort((a, b) => mix[a] - mix[b]);
+    const key = lower[(Math.random() * Math.min(3, lower.length)) | 0];           /* 약한 구종부터 다듬는다 */
+    const before = Number(mix[key]) || 0;
+    const delta = 1 + Math.round(Math.random() * 2);
+    mix[key] = clamp(before + delta, 20, 92);
+    if (mix[key] > before) out.up = { key: key, from: before, to: mix[key], grade: pitchGrade(p, key) };
+  }
+  return (out.learn || out.up) ? out : null;
+}
 
 /* ── 1b. v17 시즌 — 권역 주말리그(16조 × 8교 · 7경기) + 전국 128강 토너먼트 ── */
 const SEASON_KEY = 'kbb5_season_v1';
@@ -9773,28 +9955,70 @@ function pitReleasePt() {
    · bow  = 비행 중간에 부풀었다가 0으로 돌아오는 변위 — 커브의 '솟았다 떨어짐'
    미트는 `PITCH_CORNER`만큼 그쪽으로 기울어 공을 받는다(catCatchPt·drawCatcher). */
 const PITCH_TRAJ = {
-  /*        lateX lateY  from  pow   bowX  bowY  */
-  fast:   { lateX: 0,   lateY: 4,  from: .00, pow: 1.0, bowX: 0, bowY: 3 },
-  slider: { lateX: -40, lateY: 10, from: .30, pow: 1.7, bowX: 5, bowY: 2 },
-  curve:  { lateX: -16, lateY: 34, from: .22, pow: 1.55, bowX: 0, bowY: -20 },
-  change: { lateX: 9,   lateY: 26, from: .44, pow: 1.9, bowX: 0, bowY: 2 },
-  fork:   { lateX: 3,   lateY: 36, from: .42, pow: 2.0, bowX: 0, bowY: 3 }
+  /*        lateX lateY  from  pow   bowX  bowY  wob */
+  fast:         { lateX: 0,   lateY: 4,  from: .00, pow: 1.0,  bowX: 0,    bowY: 3 },
+  slider:       { lateX: -40, lateY: 10, from: .30, pow: 1.7,  bowX: 5,    bowY: 2 },
+  curve:        { lateX: -16, lateY: 34, from: .22, pow: 1.55, bowX: 0,    bowY: -20 },
+  change:       { lateX: 9,   lateY: 26, from: .44, pow: 1.9,  bowX: 0,    bowY: 2 },
+  fork:         { lateX: 3,   lateY: 36, from: .42, pow: 2.0,  bowX: 0,    bowY: 3 },
+  twoseam:      { lateX: -16, lateY: 7,  from: .34, pow: 1.6,  bowX: -3,   bowY: 2 },
+  cutter:       { lateX: 20,  lateY: 7,  from: .40, pow: 1.9,  bowX: 3,    bowY: 1 },
+  sinker:       { lateX: -12, lateY: 20, from: .36, pow: 1.8,  bowX: -4,   bowY: 2 },
+  sweeper:      { lateX: -62, lateY: 13, from: .34, pow: 1.75, bowX: 17,   bowY: 0 },
+  palm:         { lateX: 8,   lateY: 25, from: .50, pow: 2.1,  bowX: 0,    bowY: 1 },
+  splitter:     { lateX: 2,   lateY: 40, from: .46, pow: 2.2,  bowX: 0,    bowY: 2 },
+  knucklecurve: { lateX: -22, lateY: 38, from: .20, pow: 1.35, bowX: -6,   bowY: -26 },
+  circle:       { lateX: 16,  lateY: 30, from: .46, pow: 2.0,  bowX: 4,    bowY: 2 },
+  slurve:       { lateX: -44, lateY: 32, from: .26, pow: 1.5,  bowX: 6,    bowY: -16 },
+  screw:        { lateX: 34,  lateY: 18, from: .36, pow: 1.8,  bowX: -8,   bowY: 3 },
+  gyro:         { lateX: 7,   lateY: 3,  from: .30, pow: 1.9,  bowX: 2,    bowY: 2 },
+  rising:       { lateX: 1,   lateY: -10, from: .00, pow: 1.0, bowX: 0,    bowY: -4 },
+  vulcan:       { lateX: 6,   lateY: 33, from: .48, pow: 2.1,  bowX: 0,    bowY: 3 },
+  knuckle:      { lateX: 0,   lateY: 9,  from: .12, pow: 1.2,  bowX: 7,    bowY: -6, wob: 5 }
 };
 /* 구종별 잔상 — 점 개수 · 색 · 굵기. 직구는 짧고 깔끔한 흰 꼬리, 변화구는 길게 남겨 꺾임을 보여 준다. */
 const PITCH_VIS = {
-  fast:   { n: 7,  c: '255,255,255', w: 1.00, line: .40 },
-  slider: { n: 11, c: '255,188,88',  w: 1.10, line: .62 },
-  curve:  { n: 12, c: '118,188,255', w: 1.06, line: .58 },
-  change: { n: 10, c: '136,232,166', w: 1.04, line: .54 },
-  fork:   { n: 10, c: '192,160,255', w: 1.04, line: .54 }
+  fast:         { n: 7,  c: '255,255,255', w: 1.00, line: .40 },
+  slider:       { n: 11, c: '255,188,88',  w: 1.10, line: .62 },
+  curve:        { n: 12, c: '118,188,255', w: 1.06, line: .58 },
+  change:       { n: 10, c: '136,232,166', w: 1.04, line: .54 },
+  fork:         { n: 10, c: '192,160,255', w: 1.04, line: .54 },
+  twoseam:       { n: 8,  c: '188,224,255', w: 1.02, line: .46 },
+  cutter:       { n: 9,  c: '255,214,140', w: 1.06, line: .50 },
+  sinker:       { n: 9,  c: '150,220,200', w: 1.06, line: .52 },
+  sweeper:      { n: 13, c: '255,160,120', w: 1.14, line: .66 },
+  palm:         { n: 11, c: '170,200,140', w: 1.06, line: .56 },
+  splitter:     { n: 12, c: '255,130,170', w: 1.10, line: .60 },
+  knucklecurve: { n: 13, c: '120,160,255', w: 1.10, line: .60 },
+  circle:       { n: 11, c: '120,240,210', w: 1.08, line: .58 },
+  slurve:       { n: 14, c: '255,120,120', w: 1.16, line: .68 },
+  screw:        { n: 12, c: '255,150,220', w: 1.10, line: .60 },
+  gyro:         { n: 8,  c: '210,230,255', w: 1.04, line: .44 },
+  rising:       { n: 8,  c: '255,240,190', w: 1.04, line: .46 },
+  vulcan:       { n: 13, c: '190,140,255', w: 1.10, line: .60 },
+  knuckle:      { n: 15, c: '230,230,230', w: 1.12, line: .64 }
 };
 /* 꽂히는 미트 코너(px) — 변화구는 미트 한쪽으로 들어간다 */
 const PITCH_CORNER = {
-  fast:   { x: 0,    y: 0 },
-  slider: { x: -4.6, y: 1.6 },
-  curve:  { x: -2.0, y: 3.0 },
-  change: { x: 1.2,  y: 2.6 },
-  fork:   { x: 1.0,  y: 3.4 }
+  fast:         { x: 0,    y: 0 },
+  slider:       { x: -4.6, y: 1.6 },
+  curve:        { x: -2.0, y: 3.0 },
+  change:       { x: 1.2,  y: 2.6 },
+  fork:         { x: 1.0,  y: 3.4 },
+  twoseam:      { x: -2.2, y: 1.0 },
+  cutter:       { x: 2.6,  y: 0.8 },
+  sinker:       { x: -1.6, y: 2.2 },
+  sweeper:      { x: -7.2, y: 1.8 },
+  palm:         { x: 1.0,  y: 2.8 },
+  splitter:     { x: 0.8,  y: 3.8 },
+  knucklecurve: { x: -2.8, y: 3.6 },
+  circle:       { x: 1.8,  y: 3.0 },
+  slurve:       { x: -5.4, y: 3.4 },
+  screw:        { x: 3.6,  y: 2.0 },
+  gyro:         { x: 1.4,  y: 0.6 },
+  rising:       { x: 0.4,  y: -1.8 },
+  vulcan:       { x: 0.8,  y: 3.6 },
+  knuckle:      { x: 0.0,  y: 1.4 }
 };
 function pitchTrajOffset(key, p) {
   const T = PITCH_TRAJ[key] || PITCH_TRAJ.fast;
@@ -9802,7 +10026,9 @@ function pitchTrajOffset(key, p) {
   const s = clamp((q - T.from) / Math.max(.12, 1 - T.from), 0, 1);
   const late = Math.pow(s, T.pow);
   const bow = Math.sin(Math.PI * Math.pow(q, .9)) * Math.pow(Math.max(0, 1 - q), .25);
-  return { x: T.lateX * late + T.bowX * bow, y: T.lateY * late + T.bowY * bow };
+  /* v53 — 너클볼은 무회전으로 좌우로 요동친다(도착할수록 잔물결이 커진다) */
+  const wob = T.wob ? Math.sin(q * Math.PI * 3.4) * T.wob * (.30 + .70 * q) : 0;
+  return { x: T.lateX * late + T.bowX * bow + wob, y: T.lateY * late + T.bowY * bow };
 }
 /* 포수가 미트를 그 코너로 내미는 정도(0~1) — 투구가 도착할수록 1 */
 function pitchLean() {
@@ -10345,11 +10571,25 @@ function respSlot52(type, zone, hitSign) {
 }
 
 const PITCH_AN = {
-  fast: [['직구로 정면 승부를 겁니다.', '힘으로 누르려는 선택이네요.']],
+  fast: [['포심, 정면 승부를 겁니다.', '힘으로 누르려는 선택이네요.']],
   slider: [['슬라이더, 바깥쪽을 노립니다.', '왼쪽 타자에겐 위협적인 각도입니다.']],
   curve: [['커브를 섞어 타이밍을 뺏습니다.', '낙차가 크면 타자가 손을 댈 수 없죠.']],
   change: [['체인지업으로 속도를 바꿉니다.', '같은 폼에서 나오니 속도 차가 더 크게 느껴집니다.']],
-  fork: [['포크볼, 낙차로 타밍을 뺏습니다.', '존 아래로 똑 떨어지는 공은 손을 덜 수 없죠.']]
+  fork: [['포크볼, 낙차로 타이밍을 뺏습니다.', '존 아래로 뚝 떨어지는 공은 손을 덜 수 없죠.']],
+  twoseam: [['투심으로 몸쪽을 파고듭니다.', '휘어 들어가니 방망이 중심에 맞지 않습니다.']],
+  cutter: [['커터, 손끝에서 꺾어 봅니다.', '포심처럼 오다가 살짝 비껴 나가죠.']],
+  sinker: [['싱커로 땅볼을 유도합니다.', '아래로 가라앉으니 병살을 노릴 만합니다.']],
+  sweeper: [['스위퍼, 크게 가로로 휘어 나갑니다.', '타석 밖으로 빠져나가는 횡변화입니다.']],
+  palm: [['팜볼, 손끝에서 느리게 빠집니다.', '타이밍이 완전히 흐트러집니다.']],
+  splitter: [['스플리터, 결정구를 던집니다.', '홈 앞에서 뚝 떨어지는 공입니다.']],
+  knucklecurve: [['너클커브, 급각도로 내리꽂습니다.', '공이 미트에 꽂히듯 떨어집니다.']],
+  circle: [['서클체인지, 크게 흘려보냅니다.', '헛스윙을 끌어내는 고급 변화구죠.']],
+  slurve: [['슬러브, 대각선으로 쓸어 내립니다.', '슬라이더와 커브 사이, 각도가 예사롭지 않습니다.']],
+  screw: [['스크류볼, 역회전으로 꺾입니다.', '오른손 타자에게 까다로운 궤적입니다.']],
+  gyro: [['자이로볼, 회전을 줄여 지릅니다.', '묵직하게 박히는 직구계 마구입니다.']],
+  rising: [['라이징패스트, 위로 솟구칩니다.', '지는 줄 알았는데 더 높게 느껴집니다.']],
+  vulcan: [['벌컨체인지, 손가락 사이로 떨어뜨립니다.', '체인지업보다 낙차가 큽니다.']],
+  knuckle: [['너클볼, 무회전으로 흔들립니다.', '어디로 갈지 모르는 공입니다.']]
 };
 
 /* v43 — 컨디션(사기·체력)이 실제 경기력에 반영된다.
@@ -10474,7 +10714,23 @@ function planPlay(pt) {
   const cdP = condMod(st.pit[fk] && st.pit[fk].p);
   P_.stuff = clamp(P_.stuff + cdP * .7, 10, 99);
   P_.ctrl = clamp(P_.ctrl + cdP * .5, 10, 99);
-  const contact = b.stats[0][1] + condMod(b), power = b.stats[1][1] + condMod(b) * .6, eye = b.stats[2][1] + condMod(b) * .5;
+  /* v53 — 투수 **멘탈**이 득점권·8~9회 2점차 접전에서 제구·구위를 버티게 한다(낮으면 소폭 흔들림) */
+  const rispP = !!(st.bases[1] || st.bases[2]);
+  const lateP = st.inning >= 8 && Math.abs((st.score[st.away] || 0) - (st.score[st.home] || 0)) <= 2;
+  const pitCur = st.pit[fk] && st.pit[fk].p;
+  const pitMental = (pitCur && pitCur.stats && pitCur.stats[3]) ? (Number(pitCur.stats[3][1]) || 70) : 70;
+  const mAdj = mentalPit53(pitMental, rispP || lateP);
+  if (mAdj.ctrl || mAdj.stuff) {
+    P_.ctrl = clamp(P_.ctrl + mAdj.ctrl, 10, 99);
+    P_.stuff = clamp(P_.stuff + mAdj.stuff, 10, 99);
+  }
+  /* v53 — 이번에 고른 구종의 **구종 등급**(구위 연동 점수)이 헛스윙·피안타 억제를 좌우한다 */
+  const pScore = (pitCur && pitCur.pitchMix && pitCur.pitchMix[pt.key] != null) ? effPitchScore(pitCur, pt.key) : 60;
+  const pEdge = clamp((pScore - 60) / 40, -1, 1);
+  /* v53 — 타자 멘탈: 득점권(2·3루) 찬스에서 클러치 타격 */
+  const bMental = (b.stats && b.stats[5]) ? (Number(b.stats[5][1]) || 70) : 70;
+  const bAdj = mentalBat53(bMental, rispP);
+  const contact = b.stats[0][1] + condMod(b) + bAdj.c, power = b.stats[1][1] + condMod(b) * .6, eye = b.stats[2][1] + condMod(b) * .5 + bAdj.e;
   /* v51 — 타자 집중력이 낮으면 컨택·선구안 보정이 내려간다(60% 미만 · 35% 미만 두 단계) */
   const fPen = focusPenalty(focusOf(b));
   const ord = st.ord[bk] || '';
@@ -10494,17 +10750,21 @@ function planPlay(pt) {
 
   const swingChance = clamp(TUNE.swingBase + (agg ? .15 : 0) + (st.strike === 2 ? .10 : 0) - (st.ball === 3 ? .10 : 0) + (eye + fPen.e - 70) * .003 - (hasT(b, 'eye') ? .05 : 0), .22, .95);
   const zoneP = clamp(TUNE.zoneBase + (P_.ctrl - 70) * .0045 - (eye + fPen.e - 70) * .0035 - (hasT(b, 'eye') ? .05 : 0), .30, .85);
+  const contactP = clamp(TUNE.contactBase + (contact + fPen.c - 70) * .0045 + (pt.contact || 0) - (P_.stuff - 70) * TUNE.stuffW + (agg ? -.04 : 0) + MK.c + cheerBuffFor(bk) - pEdge * .040 - ((pt.miss || .28) - .30) * .12, .30, .94);
+  /* v53 — 검수용 — 이번 투구의 판정 확률(제구·컨택)을 그대로 남긴다(같은 코드 경로) */
+  st.dbg53 = { pScore: pScore, pEdge: Math.round(pEdge * 1000) / 1000, stuff: Math.round(P_.stuff * 100) / 100,
+    ctrl: Math.round(P_.ctrl * 100) / 100, zoneP: Math.round(zoneP * 1000) / 1000, contactP: Math.round(contactP * 1000) / 1000,
+    mAdj: { ctrl: Math.round(mAdj.ctrl * 100) / 100, stuff: Math.round(mAdj.stuff * 100) / 100 },
+    bAdj: { c: bAdj.c, e: bAdj.e } };
 
   if (Math.random() > swingChance) { traitFire(MK.fire); return { kind: 'take', strike: Math.random() < zoneP, pt }; }
-
-  const contactP = clamp(TUNE.contactBase + (contact + fPen.c - 70) * .0045 + (pt.contact || 0) - (P_.stuff - 70) * TUNE.stuffW + (agg ? -.04 : 0) + MK.c + cheerBuffFor(bk), .30, .94);
   if (Math.random() > contactP) {
     const foul = Math.random() < .30 && st.strike < 2;
     return { kind: foul ? 'foul' : 'miss', pt };
   }
   if (Math.random() < TUNE.foulRate) return { kind: 'foul', pt };
 
-  const q = Math.random() - (power - 70) * .0022 - MK.h;
+  const q = Math.random() - (power - 70) * .0022 - MK.h + pEdge * .014;
   let type;
   /* v35 — 인플레이 타구 분포를 실제 야구에 가깝게(땅볼 43% · 뜬공 35% · 라인드라이브 21% · 홈런 1%).
      v34까지는 땅볼이 53%로 지나치게 많아 외야로 뻗는 타구가 거의 나오지 않았다. */
@@ -10533,7 +10793,7 @@ function planPlay(pt) {
   const respP = slotPlayer(respSlot);
   const respDef = def52(respP), respSpd = spd52(respP);
   const kind52 = zone === 'out' || zone === 'homer' ? 'out' : 'in';
-  let willCatch = Math.random() < catchChance52(baseCatch, shiftAdj, MK.cch, kind52, respDef, respSpd);
+  let willCatch = Math.random() < catchChance52(baseCatch + pEdge * .030, shiftAdj, MK.cch, kind52, respDef, respSpd);
 
   let error = false;
   /* v52 — 실책률은 담당 야수의 **수비력에 반비례**(전력분석실 감소는 그대로 곱) */
@@ -10607,7 +10867,7 @@ function throwPitch(key) {
   A.bat.a = A.bat.b = 'idle'; A.bat.k = 0; A.bat.rot = 0;
   A.swing = -1; A.ring = null; A.particles.length = 0;
 
-  say(`${curPitcher().name}, ${pt.label} ${st.speed.toFixed(0)}km/h!`, pick(PITCH_AN[pt.key])[1], 1.4);
+  say(`${curPitcher().name}, ${pt.label} ${st.speed.toFixed(0)}km/h!`, (PITCH_AN[pt.key] || PITCH_AN.fast)[0][1], 1.4);
   sfx.pitch(st.speed);
   camFocus(W * .5, H * .80, 1.07, .55);
 
@@ -12030,14 +12290,39 @@ function aiDefense() {
   else st.shift[fk] = 'normal';
   applyShift();
 }
+/* v53 — 투수는 **자신이 보유한 구종(p.pitchMix)** 중에서만 고른다.
+   · 카운트·피로·구종 등급(구위 연동)으로 가중치를 매긴다 — 등급이 높은 구종을 더 신뢰한다
+   · 2스트라이크엔 변화구·결정구, 볼넷 3개엔 포심 승부, 지친 투수는 포심·체인지업 위주 */
 function aiPickPitch() {
   const pit = st.pit[fieldingKey()];
+  const p = pit && pit.p;
+  const mix = pitchMixOf(p);
+  const keys = Object.keys(mix);
+  if (!keys.length) return 'fast';
   const stam = pit ? pit.stam : 1;
-  const r = Math.random();
-  if (stam < .4) return r < .62 ? 'fast' : r < .86 ? 'change' : 'slider';
-  if (st.strike === 2) return r < .44 ? 'slider' : r < .74 ? 'curve' : 'fast';
-  if (st.ball === 3) return r < .70 ? 'fast' : 'change';
-  return r < .44 ? 'fast' : r < .66 ? 'slider' : r < .84 ? 'change' : 'curve';
+  const score = k => (p && p.pitchMix && p.pitchMix[k] != null) ? effPitchScore(p, k) : 60;
+  const wOf = k => {
+    const rare = pitchIsRare(k);
+    let w = 1 + (score(k) - 60) * .022;                       /* 등급이 좋을수록 더 믿고 던진다 */
+    if (k === 'fast') w *= 1.15;
+    if (rare) w *= .55;                                       /* 희귀 구종은 아껴 쓴다 */
+    if (stam < .4) {
+      if (k === 'fast' || k === 'change' || k === 'palm' || k === 'circle') w *= 2.2;
+      else if (pitchIsRare(k)) w *= .35;
+      else w *= .55;
+    }
+    if (st.strike === 2) {
+      if (k === 'fast' || PITCHES[k].drop >= 18 || rare) w *= 1.9;
+      else w *= .85;
+    }
+    if (st.ball === 3 && (k === 'fast' || k === 'twoseam' || k === 'cutter')) w *= 1.8;
+    if (st.outs < 2 && st.bases[0] && (k === 'sinker' || k === 'twoseam' || k === 'fork')) w *= 1.35;
+    return Math.max(.04, w);
+  };
+  const ws = keys.map(wOf);
+  let sum = ws.reduce((a, b) => a + b, 0), r = Math.random() * sum;
+  for (let i = 0; i < keys.length; i++) { r -= ws[i]; if (r <= 0) return keys[i]; }
+  return keys[keys.length - 1];
 }
 function aiPitchChangeCheck() {
   const fk = fieldingKey();
@@ -13192,6 +13477,8 @@ function decorateP(p) {
   }
   /* v51 — 야수 고유 포지션은 3종(포수/내야/외야)으로 통일 */
   if (!p.role) p.pos = normPos3(p.pos);
+  /* v53 — 투수 보유 구종(pitchMix) 자동 부여(기존 세이브 1회 이관 포함) */
+  if (p.role) ensurePitchMix(p);
   profilePlayer(p);
   /* v50 — OVR도 같은 가중 평균으로(로드·생성·이관 어디서든 일관) */
   if (p.stats && p.stats.length) { p.ovr = ovrOf(p); if (Number(p.pot) < p.ovr) p.pot = p.ovr; }
@@ -15870,6 +16157,19 @@ function gradeSumTxt() {
   PD_LIST.forEach(pid => { const p = findP1(pid); if (p) n[gradeNum(p)] += 1; });
   return `2·3학년 ${n[2] + n[3]}명`;
 }
+/* v53 — 투수 상세 "보유 구종" — 이름 · 희귀 배지 · 등급(S/A/B/C/D) + 구위 연동 수치 */
+function pitchMixHtml(p) {
+  const mix = pitchMixOf(p);
+  const keys = Object.keys(mix).sort((a, b) => effPitchScore(p, b) - effPitchScore(p, a));
+  if (!keys.length) return '';
+  const chips = keys.map(k => {
+    const sc = effPitchScore(p, k), gr = pitchGradeOf(sc), rare = pitchIsRare(k);
+    return `<span class="pmChip${rare ? ' rare' : ''}" data-pitch="${k}"><b>${pitchName(k)}</b>${rare ? '<u>희귀</u>' : ''}<i class="g${gr}">${gr}</i><em>${sc}</em></span>`;
+  }).join('');
+  return `<div class="pdPitch" id="pdPitch"><div class="pdPitchH"><b>보유 구종 ${keys.length}</b>
+    <span>구위 ${pitchStuffOf(p)} 연동 · 80+ S · 70+ A · 60+ B · 50+ C</span></div>
+    <div class="pmWrap">${chips}</div></div>`;
+}
 function detListFor(pid) {
   if (!hasClub() || !pid) return [];
   const mine = CLUB.bat.concat(CLUB.pit);
@@ -15901,6 +16201,8 @@ function openDetail(pid, pObj, list) {
   const port = IMG_BASE + portraitOf(p, isP) + '.png';
   warmPortrait(p, isP);
   const bars = p.stats.map(s => `<div class="pdb"><span>${s[0]}</span><span class="bar"><i style="width:${s[1]}%"></i></span><b>${s[1]}</b></div>`).join('');
+  /* v53 — 투수 보유 구종 · 구종별 등급(구위 연동) */
+  const pitchBlock = isP ? pitchMixHtml(p) : '';
   /* v50 — 이번 시즌 성적(매 시즌 0에서) + 통산 성적(1·2·3학년 커리어) */
   const cl = careerLine(p);
   const season = isP
@@ -15958,6 +16260,7 @@ function openDetail(pid, pObj, list) {
     </div>
     <div class="pdOv"><span><i>현재 능력</i><b>${p.ovr}</b>${gradeHtml(p.ovr, 'lg')}</span><span><i>성장 기질</i><b class="pdGt">${gt.n}</b></span></div>
     <div class="pdBars">${bars}</div>
+    ${pitchBlock}
     <div class="pdTrs">${trHtml}</div>
     <div class="pdTrain"><b>훈련조</b><div class="pdSlots grp">${['def', 'pit', 'bat'].map(g => `<button class="${(p.group || defaultGroup(p)) === g ? 'on' : ''}" data-pd="group:${g}">${TRAIN_GROUPS[g].name}</button>`).join('')}</div>
       <span class="pdCond">컨디션 <b>${Math.round(p.cond == null ? 100 : p.cond)}</b> · 훈련 성장 <b>${p.trainG || 0}</b>회${mine ? `<span class="pdCb">${condBar(p)}</span>` : ''}</span></div>
@@ -17759,7 +18062,7 @@ window.__G = {
   },
   openMarket, openDraft, startDraft, draftPick, signFA, openSign, tradeGo, marketValue, tradeAsk, faFee,
   rosterTotal() { return clubTotal(); },
-  showHub, openDetail, upgradeFac, facLv, openTrain,
+  showHub, openDetail, upgradeFac, facLv, openTrain, closeTrain,
   addFunds(v) { if (hasClub()) { CLUB.funds = R2((CLUB.funds + v) * 10) / 10; saveClub(); renderHub(); } return CLUB ? CLUB.funds : 0; },
   setRole(pid, role) { const p = findAny(pid); if (p) { p.role = role; fixLineup(); saveClub(); applyClub(); renderHub(); } return this.club; },
   setLineupSlot(i, pid) { assignLineup(i, pid); return this.club.lineupNames; },
@@ -18085,6 +18388,260 @@ window.__G = {
       const out = { name: p.name, before: b0, after: p.sb | 0, carBefore: c0, carAfter: (careerOf(p) || {}).sb | 0 };
       p.sb = b0; careerOf(p).sb = c0;
       return out;
+    }
+  },
+  /* ══ v53 — 투수 18구종(+포심 19키) · 구종별 등급(구위 연동) · 훈련 습득 · 멘탈 ══ */
+  v53: {
+    get model() { return { keys: PITCH_KEYS.length, stuffW: PITCH_STUFF_W, cut: PITCH_GRADE_CUT.map(x => x.slice()), mentalPit: Object.assign({}, MENTAL_PIT), mentalBat: Object.assign({}, MENTAL_BAT) }; },
+    /* 18구종 정의 — 이름·구속·궤적·잔상·미트 코너·해설이 모두 붙었는지 */
+    get pitches() {
+      return PITCH_KEYS.map(k => {
+        const P = PITCHES[k], T = PITCH_TRAJ[k], V = PITCH_VIS[k], C = PITCH_CORNER[k], A = PITCH_AN[k];
+        return { key: k, label: P.label, kmh: P.kmh, dur: P.dur, bx: P.bx, drop: P.drop, miss: P.miss, hit: P.hit,
+          contact: P.contact, rare: !!P.rare, traj: !!T, vis: !!V, corner: !!C, an: !!A,
+          visColor: V ? V.c : '', trajSig: T ? [T.lateX, T.lateY, T.bowX, T.bowY, T.wob || 0].join(',') : '' };
+      });
+    },
+    /* 궤적 표본 — 구종별로 공이 실제로 다른 길을 그리는지(중간·끝점 오프셋) */
+    traj(key) {
+      const o = [];
+      [0.25, 0.5, 0.75, 1].forEach(q => { const v = pitchTrajOffset(key, q); o.push({ q: q, x: Math.round(v.x * 100) / 100, y: Math.round(v.y * 100) / 100 }); });
+      return { key: key, label: pitchName(key), pts: o };
+    },
+    gradeOfScore(sc) { return pitchGradeOf(Number(sc)); },
+    /* 가상 투수(학년별 현실적인 OVR·구위)로 시작 구종 구성 규칙 확인 */
+    mixStats(n) {
+      const N = Math.max(1, n || 400);
+      const rng = makeRng(20261206);
+      const res = { n: N, sizes: {}, second: { slider: 0, curve: 0, both: 0 }, noFast: 0, rare: 0,
+        g1: { n: 0, size2: 0, size1: 0 }, g3rare: 0, examples: [] };
+      for (let i = 0; i < N; i++) {
+        const grade = 1 + (i % 3);
+        const ovr = Math.round((grade === 1 ? 42 : grade === 2 ? 52 : 60) + rng() * (grade === 1 ? 14 : grade === 2 ? 16 : 18));
+        const stuff = Math.round(clamp(ovr + (rng() - .5) * 14, 36, 93));
+        const p = { name: 'T' + i, pid: 'pt' + i, role: '선발', grade: grade, ovr: ovr, hand: rng() < .7 ? '우' : '좌',
+          stats: [['구위', stuff], ['제구', 60], ['변화', 60], ['멘탈', 60], ['구속', 70], ['체력', 70]] };
+        p.pitchMix = genPitchMix(p);
+        const ks = Object.keys(p.pitchMix);
+        res.sizes[ks.length] = (res.sizes[ks.length] || 0) + 1;
+        if (p.pitchMix.fast == null) res.noFast++;
+        if (p.pitchMix.slider != null && p.pitchMix.curve != null) res.second.both++;
+        else if (p.pitchMix.slider != null) res.second.slider++;
+        else if (p.pitchMix.curve != null) res.second.curve++;
+        const hasRare = ks.some(k => pitchIsRare(k));
+        if (hasRare) { if (grade === 1) res.rare++; else if (grade === 3) res.g3rare++; }
+        if (grade === 1) { res.g1.n++; if (ks.length === 2) res.g1.size2++; if (ks.length === 1) res.g1.size1++; }
+        if (res.examples.length < 3) res.examples.push({ grade: grade, ovr: p.ovr, stuff: stuff,
+          mix: ks.map(k => k + ':' + effPitchScore(p, k) + pitchGrade(p, k)) });
+      }
+      return res;
+    },
+    /* 실제 우리 팀 투수들의 시작 구종·등급 */
+    get roster() {
+      if (!CLUB) return [];
+      return CLUB.pit.map(p => {
+        const mix = pitchMixOf(p);
+        return { name: p.name, grade: gradeNum(p), ovr: p.ovr, stuff: pitchStuffOf(p), role: p.role,
+          count: Object.keys(mix).length,
+          mix: Object.keys(mix).map(k => ({ key: k, label: pitchName(k), rare: pitchIsRare(k), raw: mix[k], score: effPitchScore(p, k), grade: pitchGrade(p, k) })) };
+      });
+    },
+    /* 구위를 바꿀 때 구종 등급이 함께 오르는가 */
+    stuffSweep() {
+      const p = CLUB && CLUB.pit[0];
+      if (!p) return null;
+      const keep = p.stats[0][1];
+      const out = {};
+      [40, 50, 60, 70, 80, 90, 99].forEach(st => {
+        p.stats[0][1] = st;
+        out[st] = Object.keys(p.pitchMix).map(k => k + ':' + effPitchScore(p, k) + pitchGrade(p, k)).join(' ');
+      });
+      p.stats[0][1] = keep;
+      return out;
+    },
+    /* 훈련 확률 — 같은 선수를 복제해 N회 굴린다(능력치 성장 제외, 구종만) */
+    trainProbe(pid, n) {
+      const p = (pid && findAny(pid)) || (CLUB && CLUB.pit[0]);
+      if (!p || !p.role) return null;
+      const N = Math.max(1, n || 400);
+      let learn = 0, rare = 0, up = 0;
+      for (let i = 0; i < N; i++) {
+        const c = { name: p.name, pid: p.pid, role: p.role, grade: p.grade, ovr: p.ovr, hand: p.hand, growthTag: p.growthTag,
+          stats: p.stats.map(s => s.slice()), pitchMix: Object.assign({}, p.pitchMix) };
+        const r = trainPitchProg(c, { pit: true, w: 0 });
+        if (r && r.learn) { learn++; if (r.learn.rare) rare++; } else if (r && r.up) up++;
+      }
+      return { n: N, name: p.name, learn: learn, rare: rare, up: up,
+        learnRate: Math.round(learn / N * 1000) / 1000, rareRate: Math.round(rare / N * 1000) / 1000, upRate: Math.round(up / N * 1000) / 1000,
+        count: Object.keys(pitchMixOf(p)).length };
+    },
+    /* 새 구종 습득을 한 번 강제로 일으켜 훈련 결과 카드 문구를 만든다 */
+    pitchCard(pid, key) {
+      const p = (pid && findAny(pid)) || (CLUB && CLUB.pit[0]);
+      if (!p) return null;
+      const before = Object.keys(pitchMixOf(p)).length;
+      const r = trainPitchProg(p, { force: 'new', forceKey: key || 'sweeper', pit: true });
+      if (!r || !r.learn) return { ok: false, before: before };
+      const row = { pid: p.pid, name: p.name, key: r.learn.key, label: pitchName(r.learn.key), grade: r.learn.grade, score: r.learn.score, rare: r.learn.rare, group: 'pit', art: p.art, pit: true };
+      TRN_RESULT.sess = (TRN_RESULT.sess || 0) + 1;
+      TRN_RESULT.newPitch = [row]; TRN_RESULT.pitchUp = [];
+      TRN_RESULT.gains = [{ pid: p.pid, name: p.name, label: row.label, delta: 0, kind: 'pnew', group: 'pit', art: p.art, pit: true }];
+      renderTrainPanel();
+      const el = document.querySelector('#trainPanel .trPitch') || document.querySelector('.trPitch');
+      return { ok: true, before: before, after: Object.keys(p.pitchMix).length, key: row.key, label: row.label, grade: row.grade,
+        text: el ? el.textContent.replace(/\s+/g, ' ').trim() : '', rare: row.rare };
+    },
+    /* 실제 주간 훈련 1회 — 구종 습득/상승이 결과에 남는지 */
+    trainReal() {
+      if (!CLUB || !CLUB.train) return null;
+      const keep = CLUB.train.left; CLUB.train.left = Math.max(1, keep);
+      const r = runTraining();
+      return { gains: r ? r.gains : 0, newPitch: (TRN_RESULT.newPitch || []).map(x => x.name + ':' + x.label + '(' + x.grade + ')'),
+        pitchUp: (TRN_RESULT.pitchUp || []).map(x => x.name + ':' + x.label + ' ' + x.from + '→' + x.to),
+        card: !!document.querySelector('.trRes'), left: r ? r.left : null };
+    },
+    /* 투수 상세의 보유 구종 칩·넘침 */
+    pitchDetail(pid) {
+      const p = (pid && findAny(pid)) || (CLUB && CLUB.pit[0]);
+      if (!p) return null;
+      openDetail(p.pid, null, [p.pid]);
+      const el = document.getElementById('pdPitch');
+      const chips = el ? [...el.querySelectorAll('.pmChip')].map(c => c.textContent.replace(/\s+/g, ' ').trim()) : [];
+      const body = document.querySelector('#mBody');
+      return { name: p.name, has: !!el, count: chips.length, chips: chips,
+        chipW: el ? Math.round(el.scrollWidth) : 0, chipCw: el ? Math.round(el.clientWidth) : 0,
+        bodyW: body ? Math.round(body.scrollWidth) : 0, bodyCw: body ? Math.round(body.clientWidth) : 0,
+        docW: Math.round(document.documentElement.scrollWidth), vw: window.innerWidth };
+    },
+    closeDetail() { try { closeModal(); } catch (e) {} return true; },
+    /* 경기 중 투수가 보유 구종만 던지는가 — aiPickPitch를 N번 돌린다 */
+    aiPickMix(n) {
+      const fk = fieldingKey(), pit = st.pit[fk];
+      if (!pit || !pit.p) return null;
+      const mix = pitchMixOf(pit.p), keys = Object.keys(mix);
+      const N = Math.max(1, n || 600), cnt = {};
+      const keepS = st.strike, keepB = st.ball, keepO = st.outs, keepBases = st.bases.slice();
+      for (let i = 0; i < N; i++) { st.strike = i % 3; st.ball = (i >> 2) % 4; const k = aiPickPitch(); cnt[k] = (cnt[k] || 0) + 1; }
+      st.strike = keepS; st.ball = keepB; st.outs = keepO; st.bases = keepBases;
+      const out = Object.keys(cnt).filter(k => keys.indexOf(k) < 0);
+      return { n: N, owner: pit.p.name, mix: keys, counts: cnt, foreign: out };
+    },
+    /* 구종 등급(구위 연동 점수)이 실제 판정에 들어가는지 — 같은 투수의 구종 점수만 바꿔 planPlay */
+    planProbe(key, score, n) {
+      const fk = fieldingKey(), pit = st.pit[fk];
+      if (!pit || !pit.p) return null;
+      const p = pit.p, keepMix = p.pitchMix ? Object.assign({}, p.pitchMix) : null, keepStuff = p.stats[0][1];
+      const keepStage = st.stage;
+      st.stage = 'idle';
+      p.pitchMix = Object.assign({}, keepMix || { fast: 60, slider: 60, curve: 60 });
+      p.stats[0][1] = 60;                        /* 구위 보정 0 — 기본 숙련도 = 실제 위력 점수 */
+      p.pitchMix[key] = Number(score);
+      const N = Math.max(1, n || 4000);
+      let miss = 0, foul = 0, hit = 0, take = 0, inPlay = 0;
+      try {
+        for (let i = 0; i < N; i++) {
+          const plan = planPlay(PITCHES[key] || PITCHES.fast);
+          if (plan.kind === 'miss') miss++;
+          else if (plan.kind === 'foul') foul++;
+          else if (plan.kind === 'hit') { hit++; inPlay++; }
+          else take++;
+        }
+      } finally {
+        p.stats[0][1] = keepStuff;
+        if (keepMix) p.pitchMix = keepMix; else delete p.pitchMix;
+        st.stage = keepStage;
+      }
+      const sw = miss + foul + hit;
+      return { key: key, score: Number(score), n: N, miss: miss, foul: foul, hit: hit, take: take,
+        missRate: sw ? Math.round(miss / sw * 1000) / 1000 : 0, hitRate: sw ? Math.round(hit / sw * 1000) / 1000 : 0 };
+    },
+    /* 멘탈 — 모델 값 */
+    mentalPit(mental, press) { return mentalPit53(Number(mental), !!press); },
+    mentalBat(mental, risp) { return mentalBat53(Number(mental), !!risp); },
+    /* 같은 판정 코드의 확률을 직접 본다 — 멘탈·위기(득점권) 조건만 바꿔 제구/컨택 확률 비교 */
+    prob(opt) {
+      const o = opt || {};
+      const fk = fieldingKey(), pit = st.pit[fk];
+      if (!pit || !pit.p) return null;
+      const p = pit.p, b = curBatter();
+      const keepPM = p.stats[3][1], keepPC = p.stats[1][1], keepBM = b.stats[5][1];
+      const baseC = o.pm != null ? (p.stats[1][1] = 70, 70) : null;   /* 검수 기준선 — 제구 상한(99)에 눌리지 않게 */
+      const keepBases = st.bases.slice(), keepStage = st.stage, keepInn = st.inning, keepScore = Object.assign({}, st.score);
+      try {
+        if (o.pm != null) p.stats[3][1] = Number(o.pm);
+        if (o.bm != null) b.stats[5][1] = Number(o.bm);
+        st.bases = o.risp ? [null, { name: '주자', spd: 70 }, { name: '주자2', spd: 70 }] : [null, null, null];
+        st.inning = o.late ? 9 : 3;
+        if (o.late) { st.score[st.away] = 1; st.score[st.home] = 1; }
+        st.stage = 'idle'; st.ball = 0; st.strike = 0;
+        planPlay(PITCHES[o.pitch || 'fast'] || PITCHES.fast);
+        return Object.assign({ pm: p.stats[3][1], bm: b.stats[5][1], risp: !!o.risp }, st.dbg53 || {});
+      } finally {
+        p.stats[3][1] = keepPM; p.stats[1][1] = keepPC; b.stats[5][1] = keepBM;
+        st.bases = keepBases; st.stage = keepStage; st.inning = keepInn; st.score = keepScore;
+        st.ball = 0; st.strike = 0;
+      }
+    },
+    /* 투수 멘탈이 위기 상황 제구에 들어가는지 — 같은 투수의 멘탈만 바꿔 스트라이크 비율 비교 */
+    pressZone(mental) {
+      const fk = fieldingKey(), pit = st.pit[fk];
+      if (!pit || !pit.p) return null;
+      const p = pit.p, keep = p.stats[3][1], keepC = p.stats[1][1];
+      p.stats[3][1] = Number(mental);
+      p.stats[1][1] = 70;                     /* 검수 기준선 — 제구 상한(99)에 눌리지 않게 */
+      const P_ = pitchStuff(fk);
+      const b = curBatter();
+      const eye = (b.stats[2] ? Number(b.stats[2][1]) : 70) + 0;
+      const adj = mentalPit53(Number(mental), true);
+      const ctrl = clamp(P_.ctrl + adj.ctrl, 10, 99);
+      const raw = TUNE.zoneBase + (ctrl - 70) * .0045 - (eye - 70) * .0035;
+      p.stats[3][1] = keep; p.stats[1][1] = keepC;
+      return { mental: Number(mental), ctrl: Math.round(ctrl * 100) / 100, stuffAdj: Math.round(adj.stuff * 100) / 100,
+        raw: Math.round(raw * 1000) / 1000, zone: Math.round(clamp(raw, .30, .85) * 1000) / 1000 };
+    },
+    pressProbe(mental, n) {
+      const fk = fieldingKey(), pit = st.pit[fk];
+      if (!pit || !pit.p) return null;
+      const p = pit.p, keepM = p.stats[3][1], keepC = p.stats[1][1], keepBases = st.bases.slice(), keepStage = st.stage, keepInn = st.inning, keepScore = Object.assign({}, st.score);
+      st.stage = 'idle'; st.bases = [null, { name: '주자', spd: 70 }, null]; st.inning = 9;
+      st.score[st.away] = 1; st.score[st.home] = 1;
+      p.stats[3][1] = Number(mental); p.stats[1][1] = 70;
+      const N = Math.max(1, n || 6000);
+      let strike = 0, ball = 0, other = 0;
+      try {
+        for (let i = 0; i < N; i++) {
+          const plan = planPlay(PITCHES.fast);
+          if (plan.kind === 'take') { if (plan.strike) strike++; else ball++; } else other++;
+        }
+      } finally {
+        p.stats[3][1] = keepM; p.stats[1][1] = keepC; st.bases = keepBases; st.stage = keepStage; st.inning = keepInn; st.score = keepScore;
+      }
+      const t = strike + ball + other;
+      return { mental: Number(mental), n: N, strike: strike, zoneRate: t ? Math.round(strike / t * 1000) / 1000 : 0 };
+    },
+    /* 타자 멘탈이 득점권 타격에 들어가는지 — 타자 멘탈만 바꿔 컨택률 비교 */
+    batProbe(mental, risp, n) {
+      const bk = battingKey(), b = curBatter();
+      if (!b) return null;
+      const keepM = b.stats[5][1], keepBases = st.bases.slice(), keepStage = st.stage;
+      st.stage = 'idle';
+      st.bases = risp ? [null, { name: '주자', spd: 70 }, { name: '주자2', spd: 70 }] : [null, null, null];
+      b.stats[5][1] = Number(mental);
+      const N = Math.max(1, n || 4000);
+      let contact = 0, miss = 0, take = 0;
+      try {
+        for (let i = 0; i < N; i++) {
+          const plan = planPlay(PITCHES.fast);
+          if (plan.kind === 'take') take++;
+          else if (plan.kind === 'miss') miss++;
+          else contact++;
+        }
+      } finally {
+        b.stats[5][1] = keepM; st.bases = keepBases; st.stage = keepStage;
+      }
+      const sw = contact + miss;
+      return { mental: Number(mental), risp: !!risp, n: N, contact: contact, miss: miss, take: take,
+        contactRate: sw ? Math.round(contact / sw * 1000) / 1000 : 0 };
     }
   },
 
@@ -19324,7 +19881,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 52;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v52) */
+const ASSET_V = 53;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v53) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -20196,19 +20753,31 @@ function assignTrainGroup(pid, gk, quiet) {
 const POPQ = {};
 /* v29 — 이번 훈련 결과 요약(훈련장 패널 맨 위에 남는다). 매 훈련마다 통째로 새로 채운다. */
 const TRN_RESULT = { sess: 0, lucky: false, gains: [], big: 0, special: [], awaken: [], statKinds: {},
-  coach: null, caps: {}, gainMax: 0, alt: 0, capAwk: 0, capN: 0, focusN: 0, focusNames: [] };
+  coach: null, caps: {}, gainMax: 0, alt: 0, capAwk: 0, capN: 0, focusN: 0, focusNames: [], newPitch: [], pitchUp: [] };
 function trGainRow(g) {
   const col = TRAIN_GROUPS[g.group] ? TRAIN_GROUPS[g.group].color : '#ffe9a8';
   const kind = g.kind === 'focus' ? `<em class="kFo">${actIc('star', 'xs')}집중</em>`
     : g.kind === 'big' ? '<em class="kBig">대성공</em>'
     : g.kind === 'special' ? '<em class="kSp">특훈</em>'
+    : g.kind === 'pnew' ? '<em class="kPi">새 구종</em>'
+    : g.kind === 'pup' ? '<em class="kPu">구종↑</em>'
     : g.kind === 'capawk' ? '<em class="kAw">각성 전환</em>'
     : g.kind === 'awaken' ? '<em class="kAw">각성</em>'
     : g.alt ? '<em class="kAlt">대체</em>' : '';
   const pl = g.pid != null && findAny(g.pid) ? findAny(g.pid) : null;
   return `<span class="trResP" style="--gc:${col}">
     <img src="${faceUrl(pl ? faceOf(pl) : (g.art || 'f_01'))}" alt="">
-    <b>${g.name}</b><i>${g.label}</i>${g.delta ? `<s>+${g.delta}</s>` : ''}${kind}</span>`;
+    <b>${g.name}</b><i>${g.pitch ? '구종 ' : ''}${g.label}</i>${g.delta ? `<s>+${g.delta}</s>` : ''}${kind}</span>`;
+}
+/* v53 — 새 구종 습득 / 구종 숙련 상승은 한 줄로 또렷하게 */
+function trPitchHtml() {
+  const R = TRN_RESULT;
+  const nw = (R.newPitch || []).map(n => `<div class="trPi${n.rare ? ' rare' : ''}">
+    <b>${n.rare ? '✨ 희귀 구종 습득!' : '🔥 새 구종 습득!'}</b>
+    <span>${n.name} — <i>${n.label}</i>(${n.grade}) 장착!</span></div>`).join('');
+  const up = (R.pitchUp || []).map(u => `<div class="trPi up">
+    <b>구종 상승</b><span>${u.name} — <i>${u.label}</i> ${u.from}→${u.to} (${u.grade})</span></div>`).join('');
+  return (nw || up) ? `<div class="trPitch">${nw}${up}</div>` : '';
 }
 /* v33 — 이번 훈련에 붙은 코치 가중치(조별 등급·가중치·상승 상한) */
 function trCoachChips() {
@@ -20229,14 +20798,15 @@ function trResultHtml() {
   const nBig = R.big, nSp = R.special.length, nAw = R.awaken.length;
   if (!R.gains.length && !nAw) {
     return `<div class="trRes"><div class="trResH"><b>이번 훈련 결과</b>
-      <em>이번엔 성장이 없었습니다 · ${R.lucky ? '대성공의 날이었지만 감이 안 올라왔네요' : '다음 훈련을 노려 보세요'}</em></div>${trCoachChips()}</div>`;
+      <em>이번엔 성장이 없었습니다 · ${R.lucky ? '대성공의 날이었지만 감이 안 올라왔네요' : '다음 훈련을 노려 보세요'}</em></div>${trPitchHtml()}${trCoachChips()}</div>`;
   }
   const rows = R.gains.slice(0, 8).map(trGainRow).join('');
   const more = R.gains.length > 8 ? `<span class="trResMore">외 ${R.gains.length - 8}명</span>` : '';
   return `<div class="trRes">
     ${nBig ? cutStripHtml('train', { big: nBig, ready: Math.min(3, CLUB.ready) }, { sm: true }) : ''}
     <div class="trResH"><b>이번 훈련 결과</b>
-      <em>${R.gains.length}명 성장${R.focusN ? ` · ★집중 ${R.focusN}` : ''}${nBig ? ` · 대성공 ${nBig}` : ''}${nSp ? ` · 깜짝 특훈 ${nSp}` : ''}${nAw ? ` · 개성 각성 ${nAw}` : ''}${R.alt ? ` · 대체 성장 ${R.alt}` : ''}${R.capAwk ? ` · 상한 각성 +${R.capAwk}` : ''}${R.gainMax >= 3 ? ` · 최대 +${R.gainMax}` : ''}${R.lucky ? ' · 대성공의 날' : ''}</em></div>
+      <em>${R.gains.length}명 성장${R.newPitch && R.newPitch.length ? ` · 새 구종 ${R.newPitch.length}` : ''}${R.focusN ? ` · ★집중 ${R.focusN}` : ''}${nBig ? ` · 대성공 ${nBig}` : ''}${nSp ? ` · 깜짝 특훈 ${nSp}` : ''}${nAw ? ` · 개성 각성 ${nAw}` : ''}${R.alt ? ` · 대체 성장 ${R.alt}` : ''}${R.capAwk ? ` · 상한 각성 +${R.capAwk}` : ''}${R.gainMax >= 3 ? ` · 최대 +${R.gainMax}` : ''}${R.lucky ? ' · 대성공의 날' : ''}</em></div>
+    ${trPitchHtml()}
     ${trCoachChips()}
     <div class="trResL">${rows}${more}</div></div>`;
 }
@@ -20262,7 +20832,7 @@ function runTraining() {
   shuffled.slice(0, nSp).forEach(p => { spPids[p.pid] = 1; });
   const awkPid = (Math.random() < .35 && shuffled.length) ? shuffled[(Math.random() * Math.min(6, shuffled.length)) | 0].pid : null;
   const RES = { sess: 0, lucky: lucky, gains: [], big: 0, special: [], awaken: [], statKinds: {},
-    coach: trainCoachInfo(), caps: {}, gainMax: 0, alt: 0, capAwk: 0, capN: 0, focusN: 0, focusNames: [] };
+    coach: trainCoachInfo(), caps: {}, gainMax: 0, alt: 0, capAwk: 0, capN: 0, focusN: 0, focusNames: [], newPitch: [], pitchUp: [] };
   const popOne = (p, gk, idx, n, kind) => {
     const e = TRN.ents.find(x => x.p.pid === p.pid);
     if (e) {
@@ -20359,6 +20929,21 @@ function runTraining() {
         gains.push({ pid: p.pid, name: p.name, label: '각성 포인트 +' + ap, group: gk, grade: gradeNum(p), delta: 0, kind: 'capawk', art: p.art, pit: !!p.role });
       }
     }
+    /* v53 — 투수는 능력치 성장과 별개로 **보유 구종**이 자란다(투수조 훈련이면 확률·상승폭↑)
+       · 새 구종 습득(실전 7종 ~14% · 희귀 9종 ~2.5%, 구위·코치·개성 보너스)
+       · 보유 구종 숙련도 상승 → 구위 연동 등급(S/A/B/C/D)이 함께 오른다 */
+    if (p.role) {
+      const pp = trainPitchProg(p, { pit: gk === 'pit', w: w, lucky: lucky });
+      if (pp && pp.learn) {
+        RES.newPitch.push({ pid: p.pid, name: p.name, key: pp.learn.key, label: pitchName(pp.learn.key),
+          grade: pp.learn.grade, score: pp.learn.score, rare: pp.learn.rare, group: gk, art: p.art, pit: true });
+        gains.push({ pid: p.pid, name: p.name, label: pitchName(pp.learn.key), delta: 0, kind: 'pnew', group: gk, art: p.art, pit: true });
+      } else if (pp && pp.up) {
+        RES.pitchUp.push({ pid: p.pid, name: p.name, key: pp.up.key, label: pitchName(pp.up.key),
+          from: pp.up.from, to: pp.up.to, grade: pp.up.grade, group: gk, art: p.art, pit: true });
+        gains.push({ pid: p.pid, name: p.name, label: pitchName(pp.up.key) + ' 숙련', delta: pp.up.to - pp.up.from, kind: 'pup', group: gk, art: p.art, pit: true });
+      }
+    }
     /* v33 — 합숙소·식당(시설) · 코치 등급(지도)이 훈련 피로를 함께 줄인다 */
     const farmSave = .03 * facLv('farm'), coachSave = .05 * w;
     p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (5 + Math.random() * 4) * (1 - mmod.condSave) * (1 - farmSave) * (1 - coachSave)), 15, 100);
@@ -20394,9 +20979,10 @@ function runTraining() {
   TRN_RESULT.alt = RES.alt; TRN_RESULT.capAwk = RES.capAwk; TRN_RESULT.capN = RES.capN;
   TRN_RESULT.focusN = RES.focusN || 0; TRN_RESULT.focusNames = RES.focusNames || [];
   TRN_RESULT.sig = RES.sig || 0; TRN_RESULT.sigStat = RES.sigStat || '';
+  TRN_RESULT.newPitch = RES.newPitch; TRN_RESULT.pitchUp = RES.pitchUp;
   /* 대성공·특훈·각성은 맨 앞으로 모아 한눈에 보이게 */
   /* 대성공·특훈·각성은 맨 앞으로 모아 한눈에 보이게 — v41 ⭐집중이 가장 먼저 */
-  const kRank = k => k === 'focus' ? 0 : k === 'special' ? 1 : k === 'big' ? 2 : k === 'awaken' ? 3 : 4;
+  const kRank = k => k === 'focus' ? 0 : k === 'pnew' ? 1 : k === 'special' ? 2 : k === 'pup' ? 3 : k === 'big' ? 4 : k === 'awaken' ? 5 : 6;
   TRN_RESULT.gains.sort((a, b) => kRank(a.kind) - kRank(b.kind));
   TRN_RESULT.awaken.forEach(a => { TRN_RESULT.gains.push({ pid: a.pid, name: a.name, label: '각성 ' + a.stage + '단계', delta: 0, kind: 'awaken', group: a.group, art: a.art, pit: a.pit }); });
   const mline = mgrLine(mgr.id);
@@ -20405,10 +20991,11 @@ function runTraining() {
   renderTrainPanel(); trSubUpdate();
   sfx.cheer(.4, 1.4); crowdBurst(.35, 1.2);
   toast(gains.length || RES.awaken.length
-    ? `훈련 완료 · ${gains.length}명 성장${RES.focusN ? ` · ★집중 ${RES.focusN}명` : ''}${RES.big ? ` (대성공 ${RES.big})` : ''}${RES.special.length ? ` · 특훈 ${RES.special.length}` : ''}${RES.awaken.length ? ` · 각성 ${RES.awaken.length}` : ''}${RES.alt ? ` · 대체 ${RES.alt}` : ''}${RES.capAwk ? ` · 상한 각성 +${RES.capAwk}` : ''} · 준비도 +${CLUB.ready} · ${mgr.name} “오늘도 수고했어요!”`
+    ? `훈련 완료 · ${gains.length}명 성장${RES.newPitch.length ? ` · 새 구종 ${RES.newPitch.length}` : ''}${RES.focusN ? ` · ★집중 ${RES.focusN}명` : ''}${RES.big ? ` (대성공 ${RES.big})` : ''}${RES.special.length ? ` · 특훈 ${RES.special.length}` : ''}${RES.awaken.length ? ` · 각성 ${RES.awaken.length}` : ''}${RES.alt ? ` · 대체 ${RES.alt}` : ''}${RES.capAwk ? ` · 상한 각성 +${RES.capAwk}` : ''} · 준비도 +${CLUB.ready} · ${mgr.name} “오늘도 수고했어요!”`
     : `훈련 완료 · 이번엔 성장이 없었습니다 · ${mgr.name} “괜찮아요, 내일 또 하죠!”`);
   return { gains: gains.length, labels: gains.map(x => x.label), deltas: gains.map(x => x.delta), left: CLUB.train.left, ready: CLUB.ready, cond: condAvg(),
     lucky: RES.lucky, big: RES.big, special: RES.special.length, awaken: RES.awaken.length,
+    newPitch: RES.newPitch.slice(), pitchUp: RES.pitchUp.slice(),
     alt: RES.alt, capAwk: RES.capAwk, capN: RES.capN, focusN: RES.focusN || 0, focusNames: RES.focusNames || [],
     coach: RES.coach, caps: RES.caps, gainMax: RES.gainMax,
     result: { sess: TRN_RESULT.sess, lucky: TRN_RESULT.lucky, gains: TRN_RESULT.gains.slice(), big: TRN_RESULT.big,
@@ -23748,7 +24335,7 @@ Object.assign(__G, {
         paused: st.paused, label: st.zone ? st.zone.label : null };
       st.stage = 'pitch'; st.lastPitch = key;
       if (!st.zone) st.zone = { prog: 0, label: pt.label, kmh: pt.kmh };
-      st.zone.prog = q; st.zone.label = pt.label; if (!st.zone.kmh) st.zone.kmh = pt.kmh;
+      st.zone.prog = q; st.zone.label = pt.label; st.zone.kmh = pt.kmh;   /* v53 — 정지 컷도 그 구종의 구속으로 */
       paintZoneLabels();
       st.paused = true;          /* 게임 루프가 다음 프레임을 그려 덮지 않게 멈춘다 */
       const c = pitchCorner(key, 1);
@@ -24903,7 +25490,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=52', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=53', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
