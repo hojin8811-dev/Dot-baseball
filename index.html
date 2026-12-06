@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v56 고교야구</title>
+<title>꼬마베이스볼 · v57 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -3545,7 +3545,7 @@ body.adminOn #venueTag{right:96px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v56</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v57</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -4836,12 +4836,13 @@ function startNewSeason() {
     CLUB.coachSeed = 0; CLUB.coachSeedS = 0;   /* v50 — 새 시즌 코치 시장 매물 시드 갱신 */
     /* v50 — 시즌 성적은 새 시즌에 0으로 · 통산(p.car)은 그대로 쌓인다 */
     CLUB.bat.concat(CLUB.pit).forEach(p => { seasonStatReset(p); careerOf(p); });
-    /* v50 — 졸업·진급이 이미 끝났는데 예약 신입생이 남아 있으면(오프시즌 지명 등) 새 시즌에 합류 */
-    if ((CLUB.incoming || []).length) {
-      const jn = joinIncoming().concat(joinIncomingAdmit());
-      jn.forEach(p => { (p.role ? CLUB.pit : CLUB.bat).push(p); });
-      CLUB.lineup = []; autoLineup(); fixLineup(); assignClubArts(CLUB); trimRoster();
-      if (jn.length) toast(`입학 예정 신입생 ${jn.length}명이 1학년으로 합류했습니다`);
+    /* v50 — 졸업·진급이 이미 끝났는데 예약 신입생이 남아 있으면(오프시즌 지명 등) 새 시즌에 합류.
+       v57 — 정원(총원 25 · 타자 15 · 투수 10)을 넘기면 무리해 넣지 않고 예약을 남긴다. */
+    if ((CLUB.incoming || []).length || (CLUB.incomingAdmit || []).length) {
+      const jn = joinReservedNow();
+      if (jn.length) { CLUB.lineup = []; autoLineup(); fixLineup(); assignClubArts(CLUB); trimRoster(); }
+      const left = (CLUB.incoming || []).length + (CLUB.incomingAdmit || []).length;
+      if (jn.length) toast(`입학 예정 신입생 ${jn.length}명이 1학년으로 합류했습니다` + (left ? ` · 자리가 없어 ${left}명은 다음 시즌에` : ''));
     }
     /* v55 — 새 시즌: 이미 졸업해서 야구부에 없는 선수는 관심 구단 목록에서 정리 */
     if (Array.isArray(CLUB.scout)) CLUB.scout = CLUB.scout.filter(s => s && isOnRosterName(s.name)).slice(-12);
@@ -5768,7 +5769,7 @@ function showTrophy() {
   const myRec = d ? d.rec[MY] : null;
   const sf = fin ? (fin.a === MY ? fin.sa : fin.sb) : '';
   const so = fin ? (fin.a === MY ? fin.sb : fin.sa) : '';
-  $('trSub2').innerHTML = `2026 ${tourNameOf((d && d.tour && d.tour.idx) || 1)} 결승 · <b>${fin ? sf + ':' + so : ''}</b><br>권역 주말리그 ${myRec ? myRec.w + '승 ' + myRec.l + '패' : ''}`;
+  $('trSub2').innerHTML = `${seasonYear()} ${tourNameOf((d && d.tour && d.tour.idx) || 1)} 결승 · <b>${fin ? sf + ':' + so : ''}</b><br>권역 주말리그 ${myRec ? myRec.w + '승 ' + myRec.l + '패' : ''}`;
   /* v34 — 전용 황금사자배/청룡대기 우승기·트로피 카드 */
   if ($('trCards')) {
     const cups = myTourCups(d);
@@ -9349,6 +9350,7 @@ function drawFlags() {
 }
 function render() {
   const shx = (Math.random() - .5) * A.shake, shy = (Math.random() - .5) * A.shake;
+  try { ZONE_BOX = zoneBoxNow(); } catch (e) { ZONE_BOX = null; }   /* v57 — 프레임당 1회만 잰다 */
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.save();
   ctx.translate(shx, shy);
@@ -9845,9 +9847,40 @@ function fitLabelBox(cx, w, y, h, anchorX, anchorY) {
      (카메라가 반대쪽으로 팬할 때 허공에 이름표만 남던 것). */
   const ax = anchorX == null ? cx : anchorX, ay = anchorY == null ? y + h / 2 : anchorY;
   if (ax < f.l - 6 || ax > f.r + 6 || ay < f.t - 10 || ay > f.b + 10) return null;
-  const x = clamp(cx - w / 2, f.l, Math.max(f.l, f.r - w));
-  const yy = clamp(y, f.t, Math.max(f.t, f.b - h));
+  let x = clamp(cx - w / 2, f.l, Math.max(f.l, f.r - w));
+  let yy = clamp(y, f.t, Math.max(f.t, f.b - h));
+  /* v57 — 390×680에서 3루 주자 이름표가 좌하단 **구종존(zoneMini)** 판 위에 깔려 읽히지 않던 것.
+     판과 겹치면 오른쪽 → 위 순서로 비켜 보고, 둘 다 프레임 안에 안 들어가면 그리지 않는다. */
+  const zb = zoneWorldBox();
+  if (zb && x < zb.r && x + w > zb.l && yy < zb.b && yy + h > zb.t) {
+    const nx = zb.r + 3;
+    if (nx + w <= f.r + .5) x = nx;
+    else {
+      const ny = zb.t - h - 2;
+      if (ny >= f.t - .5) yy = ny;
+      else return null;
+    }
+  }
   return { cx: x + w / 2, y: yy, dx: Math.abs(x + w / 2 - cx), dy: Math.abs(yy - y) };
+}
+/* v57 — 이번 프레임의 구종존(zoneMini) 판 — 화면(캔버스 CSS px) 상자와, 카메라를 되돌린 월드 상자 */
+let ZONE_BOX = null;
+function zoneBoxNow() {
+  const el = $('zoneMini');
+  const cv = document.getElementById('field');
+  if (!el || !cv || !el.getBoundingClientRect) return null;
+  const cs = getComputedStyle(el);
+  if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < .05) return null;
+  const r = el.getBoundingClientRect(), c = cv.getBoundingClientRect();
+  if (r.width < 6 || r.height < 6) return null;
+  return { l: r.left - c.left, t: r.top - c.top, r: r.right - c.left, b: r.bottom - c.top };
+}
+function zoneWorldBox() {
+  const b = ZONE_BOX;
+  if (!b) return null;
+  const z = CAM.z > .01 ? CAM.z : 1;
+  const wx = s => (s - W / 2) / z + CAM.x, wy = s => (s - H / 2) / z + CAM.y;
+  return { l: wx(b.l), r: wx(b.r), t: wy(b.t), b: wy(b.b) };
 }
 function drawNamePlate(cx, y, name, key) {
   const ID = idTone(key);
@@ -12083,7 +12116,7 @@ function openStandings() {
   const gi = myGroupIdx();
   const rows = groupStanding(gi);
   const top = rows[0];
-  const html = `<div class="mNote">2026 전국고교야구 · ${GROUP_NAMES[gi]} · 8개교 · 경기 종료 시 즉시 반영</div>` +
+  const html = `<div class="mNote">${seasonYear()} 전국고교야구 · ${GROUP_NAMES[gi]} · 8개교 · 경기 종료 시 즉시 반영</div>` +
     '<table class="stand"><thead><tr><th>순위</th><th>학교</th><th>경기</th><th>승</th><th>패</th><th>승률</th><th>게임차</th><th>최근</th></tr></thead><tbody>' +
     rows.map((r, i) => {
       const gb = (i === 0 || r.gp === 0) ? '—' : (((top.w - r.w) + (r.l - top.l)) / 2).toFixed(1);
@@ -13042,7 +13075,7 @@ function setupMatch(mine, rival, startAuto, venue) {
   say(startAuto
     ? `${st.inning}회초 · ${awayTeam().name} 공격 — 감독 모드 자동 중계`
     : '학교를 고르고 플레이 볼을 누르세요',
-    startAuto ? '2026 전국고교야구, 9이닝 승부입니다. 중계 시작합니다.' : '127개 학교 중에서 고르세요.', 3);
+    startAuto ? `${seasonYear()} 전국고교야구, 9이닝 승부입니다. 중계 시작합니다.` : '127개 학교 중에서 고르세요.', 3);
   /* v26 — 라이벌(같은 권역 상위 팀·같은 지역 토너먼트) 경기 전 대결 컷 */
   if (mine === MY) v26RivalryCheck(rival);
   derbyPaint();
@@ -14562,6 +14595,8 @@ function seasonNo() {
   const doneCur = !!(d && d.phase === 'done' && list.some(x => x.id === d.created));
   return 1 + list.length - (doneCur ? 1 : 0);
 }
+/* v57 — 시즌1 2026 · 시즌2 2027 … (v48 명예의 전당이 쓰던 해 계산을 한 곳으로) */
+function seasonYear() { return 2026 + Math.max(0, seasonNo() - 1); }
 function hubRanks() {
   const rows = leagueRanks();
   const mi = rows.findIndex(r => r.key === MY);
@@ -15854,7 +15889,7 @@ function hubSeason() {
   let match = '';
   if (d.phase === 'done') {
     const ch = d.champion;
-    match = `<div class="szCard"><div class="mh">시즌 종료<span class="tag">2026 전국고교야구</span></div>
+    match = `<div class="szCard"><div class="mh">시즌 종료<span class="tag">${seasonYear()} 전국고교야구</span></div>
       <div class="szRow"><span class="tg">${teamBadge(ch, 'sm')}
         <span class="t"><b>${ch ? nameOf(ch) : '—'}</b><span>${ch ? '전국대회 우승' : '대회 기록 없음'}</span></span></span>
         <span class="vs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.2a2.6 2.6 0 0 0 2.6 2.6M17 5.5h2.8a2.6 2.6 0 0 1-2.6 2.6"/><path d="M12 13.5v3.5M8.6 20h6.8M9.6 20l.8-3h3.2l.8 3"/></svg></span></div></div>`;
@@ -15907,7 +15942,7 @@ function hubSeason() {
     </div>` : '';
   return `
     <div class="szTop">
-      <div class="ph"><span>2026 전국고교야구 · ${myGroupName()}</span>${ph.a}</div>
+      <div class="ph"><span>${seasonYear()} 전국고교야구 · ${myGroupName()}</span>${ph.a}</div>
       <div class="rk">${rec.w}승 ${rec.l}패 (${pctStr(rec.w / Math.max(1, rec.w + rec.l))})<b>${rank}위</b></div>
     </div>
     <div class="szProg"><b>${gp}</b> / ${SEASON_MAX_GAMES}경기<i>${ph.b}</i></div>
@@ -15975,7 +16010,7 @@ function openSeasonResult() {
         <div class="bkt128">${tourPathHtml(p.rows)}</div>`).join('')
     : '<div class="mNote">토너먼트 기록이 없습니다.</div>';
   try { seasonArtPrefetch(); } catch (e) {}
-  openModal('2026 시즌 결과', ch ? `전국대회 우승 · ${(TEAMS[ch] || {}).name || ''}` : '대회 종료', `
+  openModal(`${seasonYear()} 시즌 결과`, ch ? `전국대회 우승 · ${(TEAMS[ch] || {}).name || ''}` : '대회 종료', `
     ${ch === MY ? sceneBanner('event_2_championship', '전국 우승!', '마지막 여름의 정상', 'sm') : ''}
     ${draftTvHtml()}
     <div class="szCard"><div class="mh">${ch === MY ? '전국 우승!' : '전국고교야구대회'}<span class="tag">${seasonNo()}번째 시즌</span></div>
@@ -16371,7 +16406,7 @@ function fillFreshmen(minBat, minPit) {
     return (pRoom / PIT_CAP) > (bRoom / BAT_CAP) ? 'pit' : 'bat';
   };
   /* ① 스카우트 예약자(최대 3명)가 먼저 1학년으로 합류 */
-  joinIncoming().slice(0, FRESH_TOTAL).forEach(p => pushF(p));
+  joinReservedNow(FRESH_TOTAL - added.length, ['incoming']).forEach(p => { added.push(p); });
   recount();
   /* ② 빈 포지션(0명)만 먼저 막는다 — 포지션 공백 0 · 신입생 5명 안에서(타자 15 · 투수 10 상한 준수) */
   POS3.forEach(pos => {
@@ -16387,9 +16422,11 @@ function fillFreshmen(minBat, minPit) {
     if (!s) break;
     pushF(s === 'bat' ? newFreshman(POS3[guard % 3]) : newFreshman('DH', ['선발', '중간', '마무리', '육성'][guard % 4]));
   }
-  /* ④ 교내 입부 예약자(최대 3명) — 남은 자리 수만큼. 모자란 자리는 새 시즌 [교내 입부 테스트]로 직접 채운다 */
-  const seats = clamp(ROSTER_CAP - clubTotal(), 0, ADMIT_SEATS);
-  joinIncomingAdmit().slice(0, seats).forEach(p => pushF(p));
+  /* ④ 교내 입부 예약자(최대 3명) — 그룹 상한(타자 15 · 투수 10)과 총원 25 안에서만.
+     자리가 없으면 예약을 남겨 다음 시즌에 입학시킨다(v57). */
+  const admitGet = joinReservedNow(ADMIT_SEATS, ['incomingAdmit']);
+  admitGet.forEach(p => { added.push(p); });
+  recount();
   /* ⑤ 인원이 크게 비면(정원 − 입부 자리까지) 일반 신입생으로 채워 경기를 치를 수 있게 */
   let guard3 = 0;
   while (clubTotal() < ROSTER_CAP - ADMIT_SEATS && guard3++ < 14) {
@@ -17457,6 +17494,37 @@ function takeReserved(field) {
 }
 function joinIncoming() { return takeReserved('incoming'); }
 function joinIncomingAdmit() { return takeReserved('incomingAdmit'); }
+/* v57 — 예약 입학생을 **정원(총원 25 · 타자 15 · 투수 10) 안에서만** 합류시킨다.
+   v50~v56은 예약자를 무조건 넣고 나서 trimRoster/cutLow로 밀어냈다 → 타자 상한을 넘겨
+   신입생 한 명이 조용히 방출되고 정원이 24로 남는 경우가 있었다(시즌 50경기 E2E에서 실측).
+   자리가 없는 예약생은 명단에 **그대로 남겨** 다음 시즌에 입학시킨다. */
+function joinReservedNow(limit, which) {
+  if (!CLUB) return [];
+  const out = [];
+  const cap = limit == null ? 99 : Math.max(0, limit | 0);
+  const fields = which || ['incoming', 'incomingAdmit'];
+  const take = (field, kind) => {
+    const keep = [];
+    (CLUB[field] || []).forEach(p => {
+      if (!p || !p.stats) return;
+      const role = p.role || null;
+      const room = role ? (CLUB.pit.length < PIT_CAP) : (CLUB.bat.length < BAT_CAP);
+      if (out.length >= cap || clubTotal() >= ROSTER_CAP || !room) { keep.push(p); return; }
+      const np = tagP(Object.assign({}, p));
+      np.grade = 1; np.inRes = 1;
+      delete np.did; delete np.elite; delete np.fee; delete np.src;
+      seasonStatReset(np); careerOf(np);
+      (role ? CLUB.pit : CLUB.bat).push(np);
+      out.push(np);
+      JOIN_RES.join.push({ field, kind, name: np.name, role: role || np.pos || '' });
+    });
+    CLUB[field] = keep;
+  };
+  if (fields.indexOf('incoming') >= 0) take('incoming', 'scout');
+  if (fields.indexOf('incomingAdmit') >= 0) take('incomingAdmit', 'admit');
+  return out;
+}
+const JOIN_RES = { join: [] };
 function reserveIncoming(p, kind) {
   if (!CLUB || !p) return null;
   const field = kind === 'admit' ? 'incomingAdmit' : 'incoming';
@@ -17487,6 +17555,7 @@ function trimRoster(keep) {
     const min = arr === CLUB.bat ? 9 : 6;
     const pool = arr.map(p => p);
     const cand = pool
+      .filter(p => !p.inRes)
       .filter(p => (keep || []).indexOf(p.pid) < 0 && (CLUB.keep || []).indexOf(p.pid) < 0)
       .filter(() => arr.length > min)
       .filter(p => p.role || !CLUB.lineup.some(e => e.pid === p.pid))
@@ -17859,7 +17928,7 @@ const V26_CUTS = {
 };
 function openSceneCut(src, title, sub) {
   const info = V26_CUTS[src] || {};
-  CINE.d = { cut: { src, t: title || info.t || '', p: sub || info.p || '', top: '2026 전국고교야구 · ' + (title || info.t || '') } };
+  CINE.d = { cut: { src, t: title || info.t || '', p: sub || info.p || '', top: `${seasonYear()} 전국고교야구 · ` + (title || info.t || '') } };
   CINE.i = 0; CINE.open = true;
   $('cine').classList.add('cut');
   $('cine').classList.remove('hidden');
@@ -17988,9 +18057,11 @@ function matchOnScreen() {
 /* ── 3학년 프로 드래프트 TV 컷신 ──────────────────────── */
 const CINE = { i: 0, open: false, d: null };
 function draftCineData() {
-  const off = (SEASON.d && SEASON.d.phase === 'done') ? SEASON.d.off : null;
-  const drafted = (off && off.pros && off.pros.length)
-    ? off.pros
+  const done = !!(SEASON.d && SEASON.d.phase === 'done');
+  const off = done ? SEASON.d.off : null;
+  /* v57 — 시즌 결과가 있는데 그 시즌 지명이 0명이면 **지난 시즌 지명자를 다시 띄우지 않는다**.
+     (v56까지는 `off.pros`가 비면 CLUB.pros 마지막 6명으로 받쳐서, 시즌2 결과에 시즌1 신하준 지명이 또 나왔다) */
+  const drafted = done ? ((off && off.pros) ? off.pros : [])
     : (CLUB && CLUB.pros ? CLUB.pros.slice(-6).map(p => ({ name: p.name, team: p.team, round: p.round })) : []);
   const tv = (hashStr((CLUB ? CLUB.name : '') + '|dtv|' + seasonNo()) % 2 === 0) ? 'draft_tv_family' : 'draft_tv_friends';
   return { tv, drafted, cheer: drafted.length > 0, season: seasonNo(), school: CLUB ? CLUB.name : '' };
@@ -20485,7 +20556,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 56;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v56) */
+const ASSET_V = 57;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -22198,19 +22269,38 @@ function drawCheer() {
   let line = cheerLines(key)[(k >> 1) % 3];
   let fire = false;
   if (CHEER.fire) { key = CHEER.fire.key; line = shortSchool(teamOf(key).name) + ' ' + CHEER.fire.txt; fire = true; }
+  /* v57 — 검수용: 특정 응원 문구를 한 프레임 고정(모든 학교 × 3문구 × 응원 팝을 실측) */
+  if (CHEER.test) { key = CHEER.test.key || key; line = CHEER.test.line; fire = !!CHEER.test.fire; }
   const team = teamOf(key);
   CHEER.lastKey = key; CHEER.lastLine = line;
   const e = clamp(CROWD.energy, 0, 1);
   const s = Math.min(1.25, W / 390);
-  const fs = Math.max(9, Math.round((fire ? 12 : 10.5) * s + e * 2));
-  ctx.font = '900 ' + fs + 'px "Noto Sans CJK KR",sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const tw = ctx.measureText(line).width;
-  const bw = Math.min(W * .94, tw + 26 * s), bh = fs * 1.9;
-  const bx = (W - bw) / 2, by = H * .128;
+  let fs = Math.max(9, Math.round((fire ? 12 : 10.5) * s + e * 2));
   const pop = fire ? 1 + .05 * Math.max(0, 1 - (CHEER.fire ? CHEER.fire.t : 0) / .3) : 1;
+  /* v57 — 응원 띠가 **관중석 치어리더(CHEER_SLOTS)와 겹치지 않게** 안전 가로 폭 안에 맞춘다.
+     · 치어리더 스프라이트(폼폼·머리)의 실제 상자와 띠의 세로 구간이 겹치는 구장만 제한한다.
+     · 페넌트 끝(±16s)과 응원 팝(×1.05)까지 포함해 재고, 넘치면 글씨를 0.5px씩 줄인다(하한 9px). */
+  const safe = cheerBandSafe();
+  const padP = 16 * s;                          /* 양끝 페넌트 끝까지 */
+  /* 팝은 0.3초만 1.05 → **최대 팝 기준으로 한 번만** 폭을 잡아 띠가 순간적으로 커졌다 작아지지 않게 한다 */
+  const popMax = fire ? 1.05 : 1;
+  const avail = safe ? Math.max(120, (safe.r - safe.l) / popMax - padP * 2) : W * .94;
+  let tw = 0, bw = 0;
+  for (let g = 0; g < 10; g++) {
+    ctx.font = '900 ' + fs + 'px "Noto Sans CJK KR",sans-serif';
+    tw = ctx.measureText(line).width;
+    bw = Math.min(W * .94, tw + 26 * s);
+    if (bw <= avail + .5 || fs <= 9) { bw = Math.min(bw, Math.max(120, avail)); break; }
+    fs = Math.max(9, fs - .5);
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const bh = fs * 1.9;
+  /* v57 — 안전 구간의 **가운데**에 놓는다(치어리더 좌·우 여백이 달라 W/2에 두면 한쪽으로 6px 넘쳤다) */
+  const bcx = safe ? (safe.l + safe.r) / 2 : W / 2;
+  const bx = bcx - bw / 2, by = H * .128;   /* 띠는 관중석 위 띠(세로 12.8%) 그대로 */
+  CHEER_BAND.rec = { line, fire, fs, x: bx, y: by, w: bw, h: bh + 3.5 * s + 3 * s, pop, safe, avail, cx: bcx };
   ctx.save();
-  ctx.translate(W / 2, by + bh / 2); ctx.scale(pop, pop); ctx.translate(-W / 2, -(by + bh / 2));
+  ctx.translate(bcx, by + bh / 2); ctx.scale(pop, pop); ctx.translate(-bcx, -(by + bh / 2));
   ctx.globalAlpha = .92;
   trRoundRect(ctx, bx, by, bw, bh, bh * .35);
   const gr = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
@@ -22226,11 +22316,11 @@ function drawCheer() {
   });
   ctx.globalAlpha = 1;
   ctx.lineWidth = Math.max(2, 2.2 * s); ctx.strokeStyle = 'rgba(8,10,16,.55)';
-  ctx.strokeText(line, W / 2, by + bh / 2 + .5);
+  ctx.strokeText(line, bcx, by + bh / 2 + .5);
   ctx.fillStyle = fire ? '#fff2c0' : '#fff5dc';
-  ctx.fillText(line, W / 2, by + bh / 2 + .5);
+  ctx.fillText(line, bcx, by + bh / 2 + .5);
   /* 응원 열기 게이지 */
-  const bw2 = W * .34, bx2 = (W - bw2) / 2, by2 = by + bh + 3.5 * s;
+  const bw2 = W * .34, bx2 = bcx - bw2 / 2, by2 = by + bh + 3.5 * s;
   ctx.globalAlpha = .55; ctx.fillStyle = 'rgba(6,10,10,.7)';
   trRoundRect(ctx, bx2, by2, bw2, 3 * s, 1.5 * s); ctx.fill();
   ctx.globalAlpha = .9; ctx.fillStyle = e > .6 ? '#ffd166' : '#9fd6ff';
@@ -22238,6 +22328,22 @@ function drawCheer() {
   ctx.globalAlpha = 1;
   CHEER.drawn++;
   ctx.restore();
+}
+/* v57 — 띠가 비켜설 가로 구간(캔버스 px). 치어리더 상자와 세로로 겹치는 구장만 값을 돌려준다 */
+const CHEER_BAND = { rec: null };
+function cheerBandSafe() {
+  if (!CHEER_FIELD.last || !CHEER_FIELD.last.length) return null;
+  const top = H * .128, bot = H * .128 + 40;   /* 띠 세로 구간(가장 큰 글씨 기준 여유 40px) */
+  let l = 0, r = W, hit = false;
+  CHEER_FIELD.last.forEach(c => {
+    if (c.b == null || c.t == null) return;
+    if (c.b < top - 2 || c.t > bot) return;      /* 세로로 안 겹치면 가로 제한 없음 */
+    hit = true;
+    if (c.x < W / 2) l = Math.max(l, c.r);
+    else r = Math.min(r, c.l);
+  });
+  if (!hit) return null;
+  return { l: l + 6, r: r - 6 };
 }
 function W_PX() { return W; }
 function H_PX() { return H; }
@@ -23005,7 +23111,11 @@ function drawFieldCheer() {
     ctx.drawImage(im, -bx.cx, -bx.y1);
     ctx.restore();
     CHEER_FIELD.drawn++;
-    CHEER_FIELD.last.push({ fr, x: Math.round(x), y: Math.round(gy), h: Math.round(hgt) });
+    /* v57 — 스프라이트 실제 상자(폼폼·머리 포함 · 보브 최대) — 응원 띠와 겹침 판정에 쓴다 */
+    const bobMax = hgt * .16, kk = hgt / bx.h;
+    CHEER_FIELD.last.push({ fr, x: Math.round(x), y: Math.round(gy), h: Math.round(hgt),
+      l: x - bx.cx * kk, r: x + (bx.w - bx.cx) * kk,
+      t: gy - bobMax - bx.h * kk, b: gy });
   }
   CHEER_FIELD.frames++;
 }
@@ -23030,6 +23140,93 @@ Object.assign(__G, {
     get tags() { return RUN_TAG.list.slice(); },
     get runners() { return RUN_TOK.list.slice(); },
     get frame() { return viewFrame(); }
+  },
+  /* ══ v57 — 응원 띠 ↔ 관중석 치어리더 겹침 · 홈런 카메라 라벨 · 입학 예약 합류 ══ */
+  v57: {
+    get ver() { return 'v57'; },
+    /* 현재 프레임의 응원 띠 상자(페넌트·팝 포함)와 치어리더 상자 — 캔버스 px */
+    get band() {
+      const rec = CHEER_BAND.rec;
+      const s = Math.min(1.25, W / 390), padP = 16 * s;
+      const out = { W, H, venue: FIELD_VENUE.mode, rec: rec, cheers: (CHEER_FIELD.last || []).map(c => ({ x: c.x, y: c.y, h: c.h, l: c.l, r: c.r, t: c.t, b: c.b })), over: 0, clip: 0 };
+      if (!rec) return out;
+      const pop = rec.pop || 1;
+      const half = (rec.w / 2 + padP) * pop, cx = rec.cx == null ? W / 2 : rec.cx;
+      out.box = { l: cx - half, r: cx + half, t: rec.y - (rec.h * (pop - 1)) / 2, b: rec.y + rec.h + (rec.h * (pop - 1)) / 2 };
+      out.cheers.forEach(c => {
+        const ix = Math.min(c.r, out.box.r) - Math.max(c.l, out.box.l);
+        const iy = Math.min(c.b, out.box.b) - Math.max(c.t, out.box.t);
+        c.ov = ix > 0 && iy > 0 ? Math.round(ix * iy * 10) / 10 : 0;
+        c.clip = Math.max(0, -c.l) + Math.max(0, c.r - W);
+        out.over += c.ov; out.clip += c.clip;
+      });
+      out.clip += Math.max(0, -out.box.l) + Math.max(0, out.box.r - W);
+      return out;
+    },
+    /* 128개교 × 응원 문구 3종 × 응원 팝 — 띠와 치어리더가 겹치는 최악값 */
+    bandWorst(limit) {
+      const keep = CHEER.test;
+      const out = { n: 0, cases: 0, worst: 0, worstCase: null, clipped: 0, minFs: 99, maxBand: 0, bad: [] };
+      const keys = Object.keys(TEAMS).slice(0, limit || 200);
+      try {
+        keys.forEach(k => {
+          [0, 1, 2].forEach(idx => {
+            [false, true].forEach(fire => {
+              CHEER.test = { key: k, line: cheerLines(k)[idx], fire };
+              CHEER.fire = fire ? { key: k, txt: '파이팅!', t: 0, color: teamOf(k).color } : null;
+              render();
+              const r = this.band;
+              out.cases++;
+              if (r.rec) { out.maxBand = Math.max(out.maxBand, Math.round(r.rec.w)); out.minFs = Math.min(out.minFs, r.rec.fs); }
+              if (r.over > out.worst) { out.worst = Math.round(r.over * 10) / 10; out.worstCase = { k, idx, fire, line: r.rec ? r.rec.line : '', band: r.box }; }
+              if (r.clip > 0) out.clipped++;
+            });
+          });
+        });
+      } finally { CHEER.test = keep; CHEER.fire = null; }
+      render();
+      return out;
+    },
+    /* 응원 띠를 특정 문구로 고정해 한 프레임 그린다(검수용) */
+    bandSet(key, idx, fire) {
+      CHEER.test = { key: key, line: cheerLines(key)[idx || 0], fire: !!fire };
+      CHEER.fire = fire ? { key, txt: '파이팅!', t: 0, color: teamOf(key).color } : null;
+      render();
+      return this.band;
+    },
+    bandClear() { CHEER.test = null; CHEER.fire = null; render(); return true; },
+    /* 시즌 전환 — 입학 예약자 합류 결과(예약 → 실제 합류 → 남은 예약) */
+    get admissions() {
+      if (!CLUB) return null;
+      const all = CLUB.bat.concat(CLUB.pit);
+      const gr = g => all.filter(p => gradeNum(p) === g);
+      return { total: all.length, bat: CLUB.bat.length, pit: CLUB.pit.length,
+        caps: { total: ROSTER_CAP, bat: BAT_CAP, pit: PIT_CAP },
+        grades: [1, 2, 3].map(g => gr(g).length),
+        fresh: gr(1).map(p => ({ name: p.name, role: p.role || '', pos: p.pos || '', inRes: !!p.inRes, ovr: p.ovr, pot: p.pot })),
+        left: { scout: (CLUB.incoming || []).map(p => p.name), admit: (CLUB.incomingAdmit || []).map(p => p.name) },
+        joins: JOIN_RES.join.slice(-24), admitLeft: admitLeft(), season: seasonNo() };
+    },
+    /* 실제 야구부 명단에 있는가(이름) — 졸업·방출 뒤 확인 */
+    has(name) { return !!(CLUB && CLUB.bat.concat(CLUB.pit).some(p => p.name === name)); },
+    /* 코치 시장 — 열림·계약·매물 */
+    get coachMarket() {
+      return { open: coachMarketOpen(), mk: CLUB ? (CLUB.coachMk | 0) : 0, season: seasonNo(),
+        info: coachMarketInfo(), list: coachMarketList('bat'), hired: ['mgr', 'pit', 'bat'].map(k => { const c = CLUB.coach && CLUB.coach[k]; return c && c.id ? { k, id: c.id, name: c.name, until: c.until } : null; }) };
+    },
+    /* 시즌 진행 중 라벨 안전 — 현재 카메라에서 캔버스 밖 라벨·태그 수, 바닥에 붙은 라벨 수 */
+    get labels() {
+      const sx = x => (x - CAM.x) * CAM.z + W / 2, sy = y => (y - CAM.y) * CAM.z + H / 2;
+      const out = { cam: [Math.round(CAM.x), Math.round(CAM.y), +CAM.z.toFixed(2)], out: 0, low: 0, n: 0, frame: viewFrame() };
+      const eat = b => {
+        const l = sx(b.x), r = sx(b.x + b.w), t = sy(b.y), bb = sy(b.y + b.h);
+        out.n++;
+        if (l < -.5 || r > W + .5 || t < -.5 || bb > H + .5) out.out++;
+        if (bb > H - 6) out.low++;
+      };
+      LABEL_FIT.list.forEach(eat); RUN_TAG.list.forEach(eat);
+      return out;
+    }
   },
   /* v28 — 구장 4종 · 콜 배너 · 이닝 배너 · 주자 태그 검수 훅 */
   v28: {
@@ -26181,7 +26378,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=56', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=57', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
