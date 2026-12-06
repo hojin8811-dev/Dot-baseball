@@ -5005,10 +5005,11 @@ function seasonPhaseText() {
   if (!d) return { a: '전반기 주말리그', b: '—' };
   const b = seasonBlock(d), gp = seasonGamesPlayed(d);
   if (d.phase === 'done') return { a: '시즌 종료', b: d.champion === MY ? '전국 우승' : '종료' };
-  if (b.kind === 'tour') return { a: b.name, b: TOUR_LABEL[d.tour ? d.tour.r : 0] + ' · ' + gp + ' / ' + SEASON_MAX_GAMES + '경기' };
-  if (b.kind === 'practice') return { a: b.name, b: (d.bg | 0) + ' / ' + b.n + '경기 · ' + gp + ' / ' + SEASON_MAX_GAMES + '경기' };
+  /* v55 — 시즌 전체 경기수는 위 szProg가 크게 보여 준다. 여기서 또 쓰면 '0 / 50경기'가 두 번 겹친다. */
+  if (b.kind === 'tour') return { a: b.name, b: TOUR_LABEL[d.tour ? d.tour.r : 0] };
+  if (b.kind === 'practice') return { a: b.name, b: (d.bg | 0) + ' / ' + b.n + '경기' };
   const done = clamp((d.round | 0) - b.from, 0, b.n);
-  return { a: b.name, b: done + ' / ' + b.n + '경기 · ' + gp + ' / ' + SEASON_MAX_GAMES + '경기' };
+  return { a: b.name, b: done + ' / ' + b.n + '경기' };
 }
 /* ══ v43 — 고교야구 학사력 달력 (3월 1주차 ~ 9월 4주차) ═════════════════
    한 시즌 7단계를 실제 고교야구 일정처럼 월·주차로 보여 준다.
@@ -8653,6 +8654,8 @@ function updateHud() {
   drawZoneMini();
   syncButtons();
   adminPaintBar();
+  /* v55 — 하이라이트 LIVE 배지의 'N회N말'이 시작 이닝에 멈춰 있던 것을 updateHud마다 맞춘다 */
+  try { hlPaint(); } catch (e) {}
 }
 function syncButtons() {
   /* v38b — [B-10] 승부처 직접 타격 중에는 배속을 잠근다(타이밍 판정 어긋남 방지) */
@@ -13431,7 +13434,7 @@ const V23_NOTES = {
   grinder: ['한 번 잡은 폼을 끝까지 고치는 근성이 있다 — 훈련장에 오래 두면 답이 나온다',
     '조용히 남아 마지막까지 공을 만지는 연습벌레'],
   gamer: ['손목 스냅이 살아있어 실전을 밟으면 크게 터질 유형',
-    '연습보다 무대에서 표정이 좋아지는 아이 — 경기에 내보내야 는다'],
+    '연습보다 무대에서 표정이 좋아지는 아이 — 경기에 내보내야 큰다'],
   clutch: ['위기에서 눈빛이 안 흔들린다 — 결정적 순간에 강하다',
     '질 것 같은 순간에 오히려 웃는 승부사'],
   genius: ['설명을 한 번만 들어도 몸이 먼저 기억한다',
@@ -15999,7 +16002,7 @@ function hubOps() {
     </div>`;
   }).join('');
   return `<div class="moneyCard"><i>야구부 운영비</i><b>${money(CLUB.funds)}</b>
-      <span>경기 승리·동문 후원금으로 늘어납니다 · 승리 시 약 ${money(Math.round((0.8 + 0.35 * facLv('stad')) * 20 + 20 - clubUpkeep()))} (경기당 유지비 -${money(clubUpkeep())}) · 명성 <b style="font:inherit;color:#ffd166">${CLUB.fame || 0}</b></span></div>
+      <span>경기 승리·동문 후원금으로 늘어납니다 · 승리 시 실수령 약 <span style="white-space:nowrap">${money(Math.round((0.8 + 0.35 * facLv('stad')) * 20 + 20 - clubUpkeep()))}</span> (경기당 유지비 <span style="white-space:nowrap">${money(clubUpkeep())}</span> 포함) · 명성 <b style="font:inherit;color:#ffd166">${CLUB.fame || 0}</b></span></div>
     ${(() => {
       const w = opsInfo(), cal = seasonCalInfo(SEASON.d);
       const btn = (act, ic, nm, sub, cost, done, ok, lvTxt) =>
@@ -20392,7 +20395,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 53;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v53) */
+const ASSET_V = 55;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v55) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -21232,7 +21235,7 @@ function renderTrainPanel() {
     return `<div class="trCol" data-trg="${c.group}">
       <div class="trColH"><div class="tcTop"><b>${c.name} ${info.person.name}</b>
         <button class="trColB" data-trb="${c.group}" title="${bulk} 몰아 배치">${bulk}</button></div><i>${info.style.n}</i>
-        <span>${TRAIN_GROUPS[c.group].name} ${list.length}명 · ${info.style.txt}${c.group === 'def' ? ' · <b style="color:#ffe9a8">피로 절반 · 각성↑ · 수비/체력/멘탈</b>' : ''}</span></div>
+        <span>${TRAIN_GROUPS[c.group].name} ${list.length}명 · ${info.style.txt}${c.group === 'def' ? '<br><b style="color:#ffe9a8">피로 절반 · 각성↑ · 수비/체력/멘탈</b>' : ''}</span></div>
       ${list.map(p => `<button class="trP${isFocusPid(p.pid) ? ' foc' : ''}" data-trp="${p.pid}">
         <span class="trStar${isFocusPid(p.pid) ? ' on' : ''}" data-trf="${p.pid}" title="집중 육성">★</span>
         <img src="${faceUrl(faceOf(p))}" alt=""><b>${p.name}</b><span>${gradeNum(p)}</span>
@@ -26069,7 +26072,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=53', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=55', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);

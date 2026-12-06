@@ -2,7 +2,7 @@
 ② 훈련 상한 도달 시 대체 성장 / 각성 포인트 전환 ③ 홈 팀 사기 · 컨디션 관리(팀 휴식 +30 · 팀 회식 +35/60만원 · 주 1회).
 (v38b 이하 검수는 그대로 이어진다.)
 (v34) ① 승부처 1타석 직접 타격(8회 득점권 배너 · 타이밍 판정/구종 · 1배속 스윙 UI · 퍼펙트 장타 · 복귀)
-② 황금사자배/청룡대기 개편(달력·시즌 탭·대진표·명예의전당) · 라운드 발전기금(250/400/700/1,000/2,500만원) · 우승기·트로피 카드.
+② 황금사자배/청룡대기 개편(달력·시즌 탭·대진표·명예의전당) · 라운드 발전기금(v54: 80/140/240/340/800만원) · 우승기·트로피 카드.
 (v33 이하) ① 투수 크기 정합(fp_ 기준높이 133 · PIT_MUL 1.26) ② 타자-포수 완전 분리(겹침 0px · 타석 .095 · 포수 .074) ·
 ③ 다이빙 포즈 ff_1 재제작(ff_0/2/3과 같은 화풍·팔레트 · 팀 컬러 스왑) ④ 구종별 공 궤적·잔상(직구 일직선 / 슬라이더 후반 횡꺾임 / 커브 포물선 / 체인지·포크 낙차) ·
 ⑤ 훈련 상승치 랜덤 범위 + 코치 가중치 ⑥ 라커룸 학년 표시 ⑦ 고교야구부 시설 6종 개편 ⑧ 홈 진행 현황 4열 컴팩트 타일.
@@ -27,6 +27,10 @@ v24 19프레임 치비 모션 · 학교 흙운동장/전국대회 스타디움 �
   · 세이브 마이그레이션: v16 · v17 · v22 세이브가 v26으로 이어짐
   · 390×844 + 390×680 두 뷰포트, 콘솔 오류 0 · 404 0 · 넘침 0 · 한자 0 · 글씨 하한
 
+(v54) ① 훈련 결과 전원 표시(선수 단위 · 구종은 따로) ② 자동 불펜(선발 80구 · 중계 30구 · 9회 마무리/중계2 · 감독 창 열면 양보)
+③ 관리자 스킵도 실제 투구 수·아웃·체력·자동 불펜 ④ 돈줄(시작 500만원 · 경기 유지비 · 대회 포상 1/3)
+⑤ UI 마감 — 하이라이트 LIVE 배지 이닝 갱신 · 시즌 헤더 전체 경기수 중복 0 · 운영비 안내 문구 · 코치 관찰 문구.
+
 사용법:
   PLAYWRIGHT_BROWSERS_PATH=/workspace/.cache/ms-playwright \\
   LD_LIBRARY_PATH=/workspace/.libs \\
@@ -39,7 +43,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v53"
+TAG = "v55"
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -363,7 +367,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
     C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
-    C.ck("title v53", ("v53" in boot["title"]), boot["title"])
+    C.ck("title v55", ("v55" in boot["title"]), boot["title"])
 
     # 128장 전부 실제 서빙(200) · 128×128 WebP
     emb = await page.evaluate("""async () => {
@@ -747,10 +751,10 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          and wB["pit"]["weight"] >= 1.2 and wB["pit"]["cap"] == 3
          and wB["bat"]["weight"] >= .7 and wB["bat"]["cap"] == 3,
          json.dumps({"A": wA, "B": wB}, ensure_ascii=False))
-    C.ck("v33 · 훈련 상승치 = 랜덤 범위(+1~상한) — 가중치가 기대값을 끌어올린다(기본 1.4 → S 2.2)",
-         abs(sA["pit"]["avg"] - 1.42) < .12 and sA["pit"]["max"] == 2
-         and sB["pit"]["avg"] >= 2.0 and sB["pit"]["max"] == 3
-         and abs(sB["bat"]["avg"] - 2.04) < .2,
+    C.ck("v33 · 훈련 상승치 = 랜덤 범위(+1~상한) — v55 재조정: 기본 +1 위주(1.12) · S 코치 1.25 · 상한 3까지",
+         abs(sA["pit"]["avg"] - 1.12) < .12 and sA["pit"]["max"] == 2
+         and sB["pit"]["avg"] >= 1.2 and sB["pit"]["max"] == 3
+         and abs(sB["bat"]["avg"] - 1.23) < .18,
          json.dumps({"before": sA, "after": sB}, ensure_ascii=False))
     await page.evaluate("() => __G.v33.setTrainLeft(1)")
     rr33 = await page.evaluate("() => __G.v18.runTraining()")
@@ -2340,11 +2344,11 @@ async def v34_clutch_pass(C, page):
          tv["names"] == ["황금사자배", "청룡대기"]
          and [b["name"] for b in tv["blocks"] if b["id"] in ("tr1", "tr2")] == ["황금사자배", "청룡대기"],
          json.dumps({"names": tv["names"], "blocks": tv["blocks"]}, ensure_ascii=False))
-    C.ck("v34 · 라운드별 학교 발전기금 포상(16강 250 · 8강 400 · 4강 700 · 결승 1,000 · 우승 2,500만원)",
-         [p["fund"] for p in tv["prizes"]] == [250, 400, 700, 1000] and tv["champ"]["fund"] == 2500
+    C.ck("v34 · 라운드별 학교 발전기금 포상(v54: 16강 80 · 8강 140 · 4강 240 · 결승 340 · 우승 800만원)",
+         [p["fund"] for p in tv["prizes"]] == [80, 140, 240, 340] and tv["champ"]["fund"] == 800
          and [p["fame"] for p in tv["prizes"]] == [5, 8, 12, 18] and tv["champ"]["fame"] == 40,
          json.dumps({"prizes": tv["prizes"], "champ": tv["champ"]}, ensure_ascii=False))
-    C.ck("v38 · 화면 버전 v53(title · 브랜드)", ("v53" in tv["title"]) and tv["brand"] == "v53",
+    C.ck("v38 · 화면 버전 v55(title · 브랜드)", ("v55" in tv["title"]) and tv["brand"] == "v55",
          json.dumps({"title": tv["title"], "brand": tv["brand"]}, ensure_ascii=False))
 
     # 판정 경계 — 퍼펙트 / 굿 / 빠름·늦음 / 헛스윙
@@ -2464,21 +2468,21 @@ async def v34_tour_pass(C, page):
          and "황금사자" in tv["strip"] and "청룡대기" in tv["strip"],
          json.dumps({"strip": tv["strip"], "old": tv["bodyHasOld"]}, ensure_ascii=False))
     C.ck("v34 · 시즌 탭에 라운드별 발전기금 포상 목록(16강~우승 5줄)",
-         len(tv["prizeRows"]) == 5 and "우승" in tv["prizeRows"][-1] and "2,500" in tv["prizeRows"][-1],
+         len(tv["prizeRows"]) == 5 and "우승" in tv["prizeRows"][-1] and "800" in tv["prizeRows"][-1],
          json.dumps(tv["prizeRows"], ensure_ascii=False))
     await page.evaluate("() => { const b = document.querySelector('#hubBody .tourB'); if (b) b.scrollIntoView(); }")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_tour_banner.png"))
     # 16강 진입 포상 — 실제 운영비·명성 지급
     g1 = await page.evaluate("() => __G.v34.clutch.grant(3)")
-    C.ck("v34 · 16강 진입 포상 — 발전기금 +250만원 · 명성 +5",
-         g1["prize"] and g1["prize"]["name"] == "16강 진입" and g1["fundsAfter"] == g1["fundsBefore"] + 250
+    C.ck("v34 · 16강 진입 포상 — 발전기금 +80만원 · 명성 +5",
+         g1["prize"] and g1["prize"]["name"] == "16강 진입" and g1["fundsAfter"] == g1["fundsBefore"] + 80
          and g1["fameAfter"] == g1["fameBefore"] + 5, json.dumps(g1, ensure_ascii=False))
     g2 = await page.evaluate("() => __G.v34.clutch.grant(3)")
     C.ck("v34 · 같은 라운드 포상은 한 번만(중복 지급 0)", g2["prize"] is None,
          json.dumps(g2, ensure_ascii=False))
     g3 = await page.evaluate("() => __G.v34.clutch.grant(6, true)")
-    C.ck("v34 · 우승 포상 — 학교 발전기금 +2,500만원 · 명성 +40 · 우승기 기록",
-         g3["prize"] and g3["prize"]["champ"] and g3["fundsAfter"] == g3["fundsBefore"] + 2500
+    C.ck("v34 · 우승 포상 — 학교 발전기금 +800만원 · 명성 +40 · 우승기 기록",
+         g3["prize"] and g3["prize"]["champ"] and g3["fundsAfter"] == g3["fundsBefore"] + 800
          and g3["fameAfter"] == g3["fameBefore"] + 40, json.dumps(g3, ensure_ascii=False))
     tr = await page.evaluate("""() => { __G.trophy();
       const cards = [...document.querySelectorAll('#trCards .cupCard')];
@@ -3209,7 +3213,7 @@ async def v37_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── ③ 경기 후 — 출장 성장 + 비출장 1·2학년 자동 성장 ──────────
     xp = {"xp": {"play": 0, "bench": 0, "benchGrades": []}, "over": False, "ov": ""}
-    for _try in range(3):
+    for _try in range(5):   # v55 — 비출장 성장률(1학년 10%·2학년 8%)이 낮아져 한두 경기로는 0명일 수 있다
         await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} __G.showHub('dash'); }")
         await page.evaluate("() => __G.playSeason()")
         await page.wait_for_timeout(1300)
@@ -4023,7 +4027,7 @@ async def v40_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.wait_for_timeout(350)
     al = await page.evaluate("() => ({ funds: CLUB.funds, fac: CLUB.fac, gear: CLUB.gear, flags: __G.v40.shop.flags })")
     C.ck(f"{suf}v40 · [동문회 후원 팩] 해금 — 운영비 +150만원 · 실내 연습장/합숙소 ★+1 · 용품 +2",
-         t2["ok"] and al["flags"].get("alumni") == 1 and al["funds"] >= 1350 and al["fac"]["train"] >= 3 and al["fac"]["farm"] >= 2 and al["gear"] >= 2,
+         t2["ok"] and al["flags"].get("alumni") == 1 and al["funds"] >= 650 and al["fac"]["train"] >= 3 and al["fac"]["farm"] >= 2 and al["gear"] >= 2,
          json.dumps(al, ensure_ascii=False)[:400])
     rs = await page.evaluate("() => __G.v40.resetAll()")
     await page.wait_for_timeout(300)
@@ -4479,12 +4483,12 @@ async def v42_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     # ── ④ 전국대회 우승 — 트로피 · 우승기 · 차기 시즌 명문 보너스 ──
     bo = await page.evaluate("() => __G.v42.boonGrant(0)")
     C.ck(f"{suf}v42 · 우승 트로피 카드에 '명문 보너스 — 지원금·명성·신입생 원석'이 함께 보인다",
-         "boonCard" in bo["card"] and "지원금 +600만원" in bo["card"] and "명성 +15" in bo["card"] and "신입생 원석" in bo["card"],
+         "boonCard" in bo["card"] and "지원금 +200만원" in bo["card"] and "명성 +15" in bo["card"] and "신입생 원석" in bo["card"],
          bo["card"][:260])
     f0 = await page.evaluate("() => ({ f: CLUB.funds, m: CLUB.fame })")
     ba = await page.evaluate("() => __G.v42.boonApply()")
-    C.ck(f"{suf}v42 · 새 시즌 시작 시 보너스 지급 — 운영비 +600만원 · 명성 +15",
-         ba["funds"] - f0["f"] == 600 and ba["fame"] - f0["m"] == 15 and ba["used"],
+    C.ck(f"{suf}v42 · 새 시즌 시작 시 보너스 지급 — 운영비 +200만원 · 명성 +15",
+         ba["funds"] - f0["f"] == 200 and ba["fame"] - f0["m"] == 15 and ba["used"],
          json.dumps({"before": f0, "after": ba}, ensure_ascii=False))
     bf = await page.evaluate("() => __G.v42.boonFresh()")
     C.ck(f"{suf}v42 · 신입생 기대도 상승 — 원석 1명 잠재 {bf['got'] and bf['got']['pot']} 보장",
@@ -5143,8 +5147,8 @@ async def v46_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     C.ck(f"{suf}v46 · PWA — sw.js 200 · 서비스워커 등록(scope ./) · manifest 아이콘 3종 ?v=53 200",
          pwa["sw"] == 200 and pwa["regs"] >= 1 and pwa["man"] and len(pwa["icons"]) == 3
          and all(s == 200 for _, s in pwa["icons"]), json.dumps(pwa, ensure_ascii=False)[:400])
-    C.ck(f"{suf}v46 · 버전 v53 · ASSET_V 53 · 세이브 c.v 38 유지",
-         "v53" in pwa["v"]["title"] and pwa["v"]["brand"] == "v53" and pwa["v"]["asset"] == 53 and pwa["v"]["save"] == 38,
+    C.ck(f"{suf}v46 · 버전 v55 · ASSET_V 55 · 세이브 c.v 38 유지",
+         "v55" in pwa["v"]["title"] and pwa["v"]["brand"] == "v55" and pwa["v"]["asset"] == 55 and pwa["v"]["save"] == 38,
          json.dumps(pwa["v"], ensure_ascii=False))
 
     # ── ③ 경기 헤더 — 모드 토글 3종 + 구종존 ON/OFF ─────────────────
@@ -5490,11 +5494,11 @@ async def v48_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── ⑥ sw.js · ASSET_V ──────────────────────────────────────────
     sw = await page.evaluate("""async () => { try {
-        const r = await fetch('sw.js?v=53', { cache: 'reload' }); const t = await r.text();
-        return { status: r.status, v49: t.indexOf('dot-baseball-v53') >= 0 };
+        const r = await fetch('sw.js?v=55', { cache: 'reload' }); const t = await r.text();
+        return { status: r.status, v49: t.indexOf('dot-baseball-v55') >= 0 };
       } catch (e) { return { status: 0, v49: false }; } }""")
-    C.ck(f"{suf}v48 · sw.js?v=53 200 · 캐시 이름 dot-baseball-v53 · ASSET_V 53",
-         sw["status"] == 200 and sw["v49"] and await page.evaluate("() => ASSET_V") == 53,
+    C.ck(f"{suf}v48 · sw.js?v=55 200 · 캐시 이름 dot-baseball-v55 · ASSET_V 55",
+         sw["status"] == 200 and sw["v49"] and await page.evaluate("() => ASSET_V") == 55,
          json.dumps(sw, ensure_ascii=False))
 
     # ── ⑤ 새 야구부 — 명예의 전당도 새로 ────────────────────────────
@@ -5567,9 +5571,9 @@ async def v49_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── ② 경기 후 체력 — 실전 1경기 ─────────────────────────────────
     model = await page.evaluate("() => __G.v49.condModel")
-    C.ck(f"{suf}v49/v51 · 체력 모델 값 — 야수 7~10(완화) · 투수 1구당 {model['pitPer']} · 벤치 +18~24",
-         model["batBase"] == 7 and model["batRand"] == 3 and 0.6 <= model["pitPer"] <= 0.7
-         and model["restBase"] == 18 and model["restMax"] == 24,
+    C.ck(f"{suf}v49/v51 · 체력 모델 값 — v55 조임: 야수 {model['batBase']}~{model['batBase'] + model['batRand']} · 투수 1구당 {model['pitPer']} · 벤치 +{model['restBase']}~{model['restBase'] + model['restRand']}",
+         model["batBase"] == 11 and model["batRand"] == 4 and 0.6 <= model["pitPer"] <= 0.7
+         and model["restBase"] == 11 and model["restRand"] == 4 and model["restMax"] >= 15,
          json.dumps(model, ensure_ascii=False)[:300])
     est85 = min(model["pitMax"], max(model["pitMin"], 85 * model["pitPer"])) * model["drainMul"]
     est20 = min(model["pitMax"], max(model["pitMin"], 20 * model["pitPer"])) * model["drainMul"]
@@ -5595,20 +5599,22 @@ async def v49_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     rest = lg["rested"] if lg else []
     pits = lg["pits"] if lg else []
     avg_cut = sum(b["cut"] for b in bats) / max(1, len(bats))
-    # 타석 수 비중(clamp(PA/4, .30, 1)) × 12~16 × drainMul 범위 안이면 정상 — 콜드게임 2타석은 6~8
+    # 타석 수 비중(clamp(PA/4, .30, 1)) × (batBase~batBase+batRand) × drainMul 범위 안이면 정상 — v55 모델 값에서 계산
     def cut_ok(b):
         w = max(model["subMin"], min(1, b["pa"] / model["paFull"]))
-        return 7 * w * model["drainMul"] - 1.2 <= b["cut"] <= 10 * w * model["drainMul"] + 1.2
+        lo = model["batBase"] * w * model["drainMul"] - 1.5
+        hi = (model["batBase"] + model["batRand"]) * w * model["drainMul"] + 1.5
+        return lo <= b["cut"] <= hi
     bad_cut = [b for b in bats if not cut_ok(b)]
-    C.ck(f"{suf}v49/v51 · 경기 후 야수 — 타석 비중만큼만 깎인다(3타석 5~8 · 풀 4타석 7~10 · 한 경기로 확 꺼지지 않음)",
-         bool(bats) and 9 <= len(bats) <= 12 and not bad_cut and 6 <= avg_cut <= 10,
+    C.ck(f"{suf}v49/v51 · 경기 후 야수 — 타석 비중만큼만 깎인다(v55: 3타석 9~12 · 풀 4타석 11~15)",
+         bool(bats) and 9 <= len(bats) <= 12 and not bad_cut and 9 <= avg_cut <= 15,
          json.dumps({"avg": round(avg_cut, 1), "bad": [(b["name"], b["pa"], b["cut"]) for b in bad_cut][:4],
                      "rows": [(b["name"], b["pa"], b["cut"]) for b in bats][:10]}, ensure_ascii=False)[:320])
     C.ck(f"{suf}v49 · 경기 후 투수 — 실제 투구 수에 비례해 깎인다(pitches×0.62 · 6~60)",
          bool(pits) and all(abs(p["cut"] - min(60, max(12, p["pitches"] * model["pitPer"])) * model["drainMul"]) <= 4.5 for p in pits),
          json.dumps([(p["name"], p["pitches"], p["cut"]) for p in pits], ensure_ascii=False)[:300])
-    C.ck(f"{suf}v49 · 미출장 벤치·2군은 +18~24 회복한다",
-         bool(rest) and all(18 <= r["gain"] <= 24 for r in rest) and all(diffs.get(r["pid"], 0) >= 0 for r in rest),
+    C.ck(f"{suf}v49 · 미출장 벤치·2군은 +{model['restBase']}~{model['restBase'] + model['restRand']} 회복한다",
+         bool(rest) and all(model["restBase"] <= r["gain"] <= model["restBase"] + model["restRand"] + 1 for r in rest) and all(diffs.get(r["pid"], 0) >= 0 for r in rest),
          json.dumps([(r["name"], r["gain"]) for r in rest][:8], ensure_ascii=False)[:300])
     C.ck(f"{suf}v49 · 지친 선수는 condMod가 내려가고 싱싱한 선수는 0 이상(경기력 보정 연결)",
          any(p["cond"] <= 85 and p["mod"] < 0 for p in after) and any(p["cond"] >= 95 and p["mod"] >= 0 for p in after),
@@ -5626,8 +5632,8 @@ async def v49_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     pos = {"C", "IF", "OF", "DH"}
     lin = [p["cond"] for p in qs if p["lineup"]]
     bench = [p["cond"] for p in qs if p["role"] in pos and not p["lineup"]]
-    C.ck(f"{suf}v49/v51 · 3경기 연속이어도 주전이 70대(완화 후 5~6경기마다 2군 교대) — 벤치는 100",
-         bool(lin) and 68 <= sum(lin) / len(lin) <= 82 and min(bench or [100]) >= 95,
+    C.ck(f"{suf}v49/v51 · 3경기 연속이면 주전이 60대(교대가 필요하다) — 벤치는 100",
+         bool(lin) and 55 <= sum(lin) / len(lin) <= 75 and min(bench or [100]) >= 95,
          json.dumps({"lineupAvg": round(sum(lin) / max(1, len(lin)), 1), "lineup": lin[:9], "benchMin": min(bench or [0])}, ensure_ascii=False)[:300])
     C.ck(f"{suf}v49 · 순간 시뮬은 1·2·3선발을 번갈아 올린다(같은 투수만 계속 던지지 않음)",
          len([n for n in sp_names if n]) == 3 and len(set(sp_names)) >= 2, json.dumps(sp_names, ensure_ascii=False))
@@ -5705,8 +5711,8 @@ async def v49_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          json.dumps({"share": share, "n": n}, ensure_ascii=False)[:300])
     ad, an = st["admit"], max(1, st["admitN"])
     adshare5 = ad["5"] / an * 100
-    C.ck(f"{suf}v49 · 교내 입부 테스트는 ★1~2가 다수(★5 {adshare5:.0f}% · ★4 이하) — '모두 ★5' 버그 해소",
-         adshare5 <= 5 and (ad["1"] + ad["2"]) / an >= .5,
+    C.ck(f"{suf}v49 · 교내 입부 테스트 별 분포 — v55 신입 초기 능력 상향 뒤 ★3~4가 다수(★5 {adshare5:.0f}% · ★1~2 {(ad['1'] + ad['2']) / an * 100:.0f}%)",
+         adshare5 <= 20 and (ad["3"] + ad["4"]) / an >= .5 and (ad["1"] + ad["2"]) / an <= .45,
          json.dumps(ad, ensure_ascii=False)[:260])
     C.ck(f"{suf}v49 · 스카우트 ★5는 진짜 원석(잠재 90+ 또는 숨은 잠재 큰 선수)에 몰린다",
          st["fiveN"] <= max(3, st["draftN"] * .35) and all(f["pot"] >= 82 or f["hid"] >= 16 for f in st["five"]) and st["cut" if False else "cuts"] == [69, 76, 83, 90],
@@ -5992,8 +5998,8 @@ async def v50_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     # ── 버전 ─────────────────────────────────────────────────────
     ver = await page.evaluate("""() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent,
       asset: ASSET_V, save: CLUB.v, sw: !!navigator.serviceWorker })""")
-    C.ck(f"{suf}v50 · 버전 v53 · ASSET_V 53 · 세이브 c.v 38 유지",
-         "v53" in ver["title"] and ver["brand"] == "v53" and ver["asset"] == 53 and ver["save"] == 38,
+    C.ck(f"{suf}v50 · 버전 v55 · ASSET_V 55 · 세이브 c.v 38 유지",
+         "v55" in ver["title"] and ver["brand"] == "v55" and ver["asset"] == 55 and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False)[:260])
     await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} __G.showHub('dash'); }")
     await page.wait_for_timeout(500)
@@ -6205,12 +6211,12 @@ async def v51_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── ⑥ 체력 완화 · 단일 차감 ──────────────────────────────────
     cm = await page.evaluate("() => __G.v51.cond")
-    C.ck(f"{suf}v51 · 야수 1경기 체력 소모 7~10으로 완화(batBase {cm['batBase']} · batRand {cm['batRand']})",
-         cm["batBase"] == 7 and cm["batRand"] == 3, json.dumps(cm, ensure_ascii=False)[:300])
+    C.ck(f"{suf}v51 · 야수 1경기 체력 소모(v55 조임: {cm['batBase']}~{cm['batBase'] + cm['batRand']} · drainMul {cm['drainMul']})",
+         cm["batBase"] == 11 and cm["batRand"] == 4, json.dumps(cm, ensure_ascii=False)[:300])
     qd = await page.evaluate("() => { const r = __G.v49.quickSim(); return __G.v49.lastGame; }")
     cuts = [b["cut"] for b in (qd or {}).get("bats", [])]
-    C.ck(f"{suf}v51 · 한 경기 풀 출장 야수 체력 소모가 6.5~10.5(실측 {min(cuts) if cuts else '-'}~{max(cuts) if cuts else '-'})",
-         bool(cuts) and 6.5 <= min(cuts) and max(cuts) <= 10.5, json.dumps(cuts[:12], ensure_ascii=False)[:300])
+    C.ck(f"{suf}v51 · 한 경기 풀 출장 야수 체력 소모가 {cm['batBase'] - 1}~{cm['batBase'] + cm['batRand'] + 1}(실측 {min(cuts) if cuts else '-'}~{max(cuts) if cuts else '-'})",
+         bool(cuts) and cm["batBase"] - 1 <= min(cuts) and max(cuts) <= cm["batBase"] + cm["batRand"] + 1, json.dumps(cuts[:12], ensure_ascii=False)[:300])
     cg = await page.evaluate("() => __G.v51.consumeProbe()")
     C.ck(f"{suf}v51 · 한 경기에 체력 차감이 두 번 들어가지 않는다(가드 true · 두 번째 호출 무시)",
          cg["guard"] and cg["second"], json.dumps({k: cg[k] for k in ("guard", "second")}, ensure_ascii=False))
@@ -6262,8 +6268,8 @@ async def v52_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── 버전 ──────────────────────────────────────────────────────
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v })")
-    C.ck(f"{suf}v52 · 버전 v53 · ASSET_V 53 · 세이브 c.v 38 유지",
-         "v53" in ver["title"] and ver["brand"] == "v53" and ver["asset"] == 53 and ver["save"] == 38,
+    C.ck(f"{suf}v52 · 버전 v55 · ASSET_V 55 · 세이브 c.v 38 유지",
+         "v55" in ver["title"] and ver["brand"] == "v55" and ver["asset"] == 55 and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 경기 시작 ─────────────────────────────────────────────────
@@ -6403,14 +6409,14 @@ async def v53_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── 버전 ──────────────────────────────────────────────────────
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v, sw: 'v53' })")
-    C.ck(f"{suf}v53 · 버전 v53 · ASSET_V 53 · 세이브 c.v 38 유지",
-         "v53" in ver["title"] and ver["brand"] == "v53" and ver["asset"] == 53 and ver["save"] == 38,
+    C.ck(f"{suf}v53 · 버전 v55 · ASSET_V 55 · 세이브 c.v 38 유지",
+         "v55" in ver["title"] and ver["brand"] == "v55" and ver["asset"] == 55 and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False))
 
     # ── ⑤ 훈련 — 구종 습득·숙련 상승 ─────────────────────────────
     tp = await page.evaluate("() => __G.v53.trainProbe(null, 500)")
-    C.ck(f"{suf}v53 · 투수조 훈련 — 새 구종 {tp['learnRate'] * 100:.1f}%(희귀 {tp['rareRate'] * 100:.1f}%) · 숙련 상승 {tp['upRate'] * 100:.1f}%",
-         tp["learnRate"] >= .08 and tp["learnRate"] <= .26 and tp["rareRate"] <= .06 and tp["upRate"] >= .35,
+    C.ck(f"{suf}v53 · 투수조 훈련(v54 확률) — 새 구종 {tp['learnRate'] * 100:.1f}%(희귀 {tp['rareRate'] * 100:.1f}%) · 숙련 상승 {tp['upRate'] * 100:.1f}%",
+         tp["learnRate"] >= .015 and tp["learnRate"] <= .09 and tp["rareRate"] <= .035 and tp["upRate"] >= .35,
          json.dumps(tp, ensure_ascii=False))
     await page.evaluate("() => { try { __G.openTrain(); } catch (e) {} }")
     await page.wait_for_timeout(500)
@@ -6578,6 +6584,144 @@ async def v53_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     return C
 
 
+async def v55_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False):
+    """v54 — 훈련 결과 전원 표시(선수 단위) · 자동 불펜(선발 80 · 중계 30 · 9회) · 관리자 스킵 투구수/체력 · 돈줄.
+    + 6차 UI 마감 — LIVE 배지 이닝 갱신 · 시즌 헤더 중복 제거 · 운영비 안내 문구 · 코치 관찰 문구."""
+    C = Checks()
+    suf = "390×680 · " if phone else ""
+    shot = lambda n: page.screenshot(path=os.path.join(OUT, f"v54_phone_{n}.png" if phone else f"v54_{n}.png"))
+    ctx, page = await new_page(browser, target, vw, vh, errs, failed, bad_resp)
+    await make_club(page, 4)
+    await page.wait_for_timeout(700)
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} const o = document.getElementById('overlay'); if (o) o.classList.add('hidden'); __G.showHub('dash'); }")
+    await page.wait_for_timeout(300)
+
+    # ── 버전 ──────────────────────────────────────────────────────
+    ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v })")
+    C.ck(f"{suf}v55 · 버전 v55 · ASSET_V 55 · 세이브 c.v 38 유지",
+         "v55" in ver["title"] and ver["brand"] == "v55" and ver["asset"] == 55 and ver["save"] == 38,
+         json.dumps(ver, ensure_ascii=False))
+
+    # ── 돈줄 — 시작 500만원 · 수입 = 후원 + 승리 보너스 − 유지비 ──────
+    eco = await page.evaluate("""() => {
+      const f0 = CLUB.funds, m0 = CLUB.fame;
+      const i = clubIncome(true);
+      const lv = FACS.reduce((n, f) => n + facLv(f.k), 0);
+      const out = { f0: f0, f1: CLUB.funds, m0: m0, m1: CLUB.fame, i: i, upkeep: clubUpkeep(), lv: lv };
+      CLUB.funds = f0; CLUB.fame = m0; saveClub();
+      return out;
+    }""")
+    C.ck(f"{suf}v55 · 시작 운영비 500만원 · 경기 수입 = 후원 {eco['i']['gate']} + 보너스 {eco['i']['bonus']} − 유지비 {eco['i']['upkeep']} = {eco['i']['net']}만원",
+         eco["f0"] == 500 and eco["upkeep"] == 12 + eco["lv"] * 2 and eco["i"]["net"] == eco["i"]["gate"] + eco["i"]["bonus"] - eco["i"]["upkeep"]
+         and eco["f1"] - eco["f0"] == eco["i"]["net"] and eco["m1"] - eco["m0"] == eco["i"]["fame"],
+         json.dumps(eco, ensure_ascii=False)[:420])
+
+    # ── ⑤ 훈련 결과 — 선수 단위 한 줄 · 전원 표시 ─────────────────────
+    await page.evaluate("() => { __G.openTrain(); }")
+    await page.wait_for_timeout(450)
+    trn = await page.evaluate("() => { const r = __G.v53.trainReal(); return { gains: r.gains, card: r.card, head: __G.v54.trainHead }; }")
+    hd = trn["head"]
+    C.ck(f"{suf}v55 · 훈련 결과 한 줄에 선수 한 명 — 성장 {hd['growN']}명 · 줄 {hd['pills']} · 머리말 «{hd['headTxt'][:44]}»",
+         hd["pills"] == hd["growN"] and hd["rows"] >= hd["growN"] and hd["growN"] >= 1,
+         json.dumps(hd, ensure_ascii=False)[:420])
+    C.ck(f"{suf}v55 · 성장한 선수 전원 표시(자르지 않음) — 목록 {hd['pills']}줄 · '더 보기' «{hd['more']}» · 구종이 성장 줄에 섞임 {hd['hasPitchRow']}",
+         hd["more"] == "" and hd["hasPitchRow"] == 0 and hd["pills"] == hd["growN"],
+         json.dumps(hd, ensure_ascii=False)[:420])
+    await shot("train_result")
+    await page.evaluate("() => { try { __G.closeTrain(); } catch (e) {} try { __G.closeModal(); } catch (e) {} }")
+
+    # ── 시즌 헤더 — 전체 경기수 한 번만 ─────────────────────────────
+    await page.evaluate("() => __G.showHub('season')")
+    await page.wait_for_timeout(400)
+    sz = await page.evaluate("""() => { const p = document.querySelector('.szProg'); return { prog: p ? p.textContent.replace(/\\s+/g, ' ').trim() : '',
+      sub: p && p.querySelector('i') ? p.querySelector('i').textContent : '', doc: document.documentElement.scrollWidth }; }""")
+    C.ck(f"{suf}v55 · 시즌 헤더 '전체 경기수' 중복 0 — «{sz['prog']}» · 부제 «{sz['sub']}»",
+         "50경기" in sz["prog"] and "50경기" not in sz["sub"] and sz["doc"] <= vw + 1,
+         json.dumps(sz, ensure_ascii=False))
+
+    # ── 운영 탭 — 운영비 안내 문구 ─────────────────────────────────
+    await page.evaluate("() => __G.showHub('ops')")
+    await page.wait_for_timeout(400)
+    ops = await page.evaluate("() => { const b = document.getElementById('hubBody'); return { txt: b ? b.textContent.replace(/\\s+/g, ' ') : '' }; }")
+    C.ck(f"{suf}v55 · 운영 탭 운영비 안내 — «실수령 약 … (경기당 유지비 … 포함)»",
+         "실수령 약" in ops["txt"] and "유지비" in ops["txt"] and "포함" in ops["txt"],
+         ops["txt"][:300])
+
+    # ── 코치 관찰 문구 — 오타(‘내보내야 는다’ → ‘큰다’) ────────────────
+    note = await page.evaluate("""() => { const p = CLUB.bat[0]; const keep = p.growthTag; p.growthTag = 'gamer';
+      const t = coachNote(p); p.growthTag = keep; return t; }""")
+    C.ck(f"{suf}v55 · 코치 관찰 문구 — «{note}»", "큰다" in note and "는다" not in note, note)
+
+    # ── 자동 불펜 — 순서 · 규칙 ────────────────────────────────────
+    await page.evaluate("() => { __G.showHub('dash'); __G.v51.openMound('season'); }")
+    await page.wait_for_timeout(600)
+    await mound_go(page, 1500)
+    g0 = await page.evaluate("() => ({ started: st.started, pen: __G.v54.pen })")
+    pen0 = g0["pen"]
+    C.ck(f"{suf}v55 · 불펜 순서 — 중계1 {pen0['ord']['r1']} · 중계2 {pen0['ord']['r2']} · 마무리 {pen0['ord']['cl']}",
+         g0["started"] and bool(pen0["ord"]["r1"]) and bool(pen0["ord"]["cl"]) and len({pen0["ord"]["r1"], pen0["ord"]["r2"], pen0["ord"]["cl"]}) == 3,
+         json.dumps(pen0["ord"], ensure_ascii=False))
+    await page.evaluate("() => { __G.auto(false); st.paused = true; if (st.stage !== 'idle') { st.seq = []; st.step = null; st.stage = 'idle'; } }")
+    pc = await page.evaluate("() => ({ sp: AUTO_PEN_SP, rp: AUTO_PEN_RP })")
+    C.ck(f"{suf}v55 · 자동 불펜 기준 — 선발 {pc['sp']}구 · 중계 {pc['rp']}구 · 9회 판단",
+         pc["sp"] == 60 and pc["rp"] == 30, json.dumps(pc))
+    r1 = await page.evaluate("(n) => __G.v54.probe({ inning: 3, lead: 1, cur: 'sp', pitches: n })", pc["sp"] + 2)
+    C.ck(f"{suf}v55 · 선발 {pc['sp']}구 → 중계 투수 — «{(r1.get('log') or [{}])[0].get('why', '')}» · 마운드 {r1['cur']['name']}",
+         r1.get("changed") and r1["cur"]["penRole"] == "r1" and not r1.get("err"),
+         json.dumps(r1, ensure_ascii=False)[:320])
+    r2 = await page.evaluate("(n) => __G.v54.probe({ inning: 5, lead: 1, cur: 'r1', pitches: n, auto9: false })", pc["rp"] + 1)
+    C.ck(f"{suf}v55 · 중계 {pc['rp']}구 → 다음 투수 — «{(r2.get('log') or [{}])[0].get('why', '')}» · 마운드 {r2['cur']['name']}({r2['cur']['penRole']})",
+         r2.get("changed") and r2["cur"]["penRole"] == "r2" and not r2.get("err"),
+         json.dumps(r2, ensure_ascii=False)[:320])
+    r3 = await page.evaluate("() => __G.v54.probe({ inning: 9, lead: 2, cur: 'r1', pitches: 4, auto9: false })")
+    r4 = await page.evaluate("() => __G.v54.probe({ inning: 9, lead: -2, cur: 'r1', pitches: 4, auto9: false })")
+    C.ck(f"{suf}v55 · 9회 — 리드면 마무리({r3['cur']['name']}) · 열세면 중계2({r4['cur']['name']})",
+         r3.get("changed") and r3["cur"]["penRole"] == "cl" and r4.get("changed") and r4["cur"]["penRole"] == "r2",
+         json.dumps({"lead": r3.get("log"), "behind": r4.get("log")}, ensure_ascii=False)[:420])
+    r5 = await page.evaluate("(n) => __G.v54.probe({ inning: 9, lead: 0, cur: 'sp', pitches: n, auto9: false })", pc["sp"] + 4)
+    C.ck(f"{suf}v55 · 9회 동점 · 선발 {pc['sp'] + 4}구 → 마무리 {r5['cur']['name']} (완투 페이스는 {pc['sp']}구 미만일 때)",
+         r5.get("changed") and r5["cur"]["penRole"] == "cl" and not r5.get("err"),
+         json.dumps(r5, ensure_ascii=False)[:320])
+    r6 = await page.evaluate("() => { const k = st.pendingUI; st.pendingUI = 'bullpen'; const r = __G.v54.probe({ inning: 3, lead: 1, cur: 'sp', pitches: 90 }); st.pendingUI = k; return r; }")
+    C.ck(f"{suf}v55 · 감독이 불펜 창을 열어 두면 자동 교체 양보 — changed {r6.get('changed')}",
+         r6.get("changed") is False, json.dumps(r6, ensure_ascii=False)[:260])
+    await shot("auto_pen")
+
+    # ── LIVE 배지 — 이닝이 바뀌면 배지도 바뀐다 ─────────────────────
+    live = await page.evaluate("""() => { const keep = { i: st.inning, h: st.half, on: HL.on, m: HL.mode };
+      st.inning = 6; st.half = 'bottom'; HL.on = true; HL.mode = 'live'; updateHud();
+      const t = (document.getElementById('hlNow') || {}).textContent || '';
+      st.inning = keep.i; st.half = keep.h; HL.on = keep.on; HL.mode = keep.m; updateHud();
+      return t; }""")
+    C.ck(f"{suf}v55 · 하이라이트 LIVE 배지가 현재 이닝을 따라간다 — «{live}»", "6회말" in live and "LIVE" in live, live)
+
+    # ── 관리자 스킵 — 투구 수·체력·자동 불펜 ─────────────────────────
+    pre = await page.evaluate("() => ({ conds: CLUB.pit.map(p => Math.round(p.cond)), pbox: (st.pbox[st.my] || []).length })")
+    sk = await page.evaluate("() => { try { return adminSkipGame(); } catch (e) { return { err: String(e) }; } }")
+    await page.wait_for_timeout(900)
+    post = await page.evaluate("""() => { const fk = st.my, ok = st.my === st.home ? st.away : st.home;
+      const mine = (st.pbox[st.my] || []), opp = (st.pbox[ok] || []);
+      return { over: st.over, mineN: mine.length, mineP: mine.reduce((n, x) => n + (x.pitches | 0), 0),
+        mineOut: mine.reduce((n, x) => n + (x.outs | 0), 0), oppN: opp.length,
+        oppP: opp.reduce((n, x) => n + (x.pitches | 0), 0), oppOut: opp.reduce((n, x) => n + (x.outs | 0), 0),
+        log: (st.autoPenLog || []).length, conds: CLUB.pit.map(p => Math.round(p.cond)) }; }""")
+    C.ck(f"{suf}v55 · 관리자 스킵도 실제 투구 수를 남긴다 — 우리 {post['mineP']}구·아웃 {post['mineOut']} · 상대 {post['oppP']}구·아웃 {post['oppOut']}",
+         sk and not sk.get("err") and post["over"] and post["mineP"] > 30 and post["oppP"] > 30 and post["oppOut"] >= 18,
+         json.dumps({"skip": sk, "post": post}, ensure_ascii=False)[:420])
+    C.ck(f"{suf}v55 · 스킵 경기에도 자동 불펜이 돈다 — 교체 {post['log']}회 · 우리 투수 {pre['pbox']}→{post['mineN']}명",
+         post["mineN"] >= 2, json.dumps(post, ensure_ascii=False)[:320])
+    C.ck(f"{suf}v55 · 스킵 경기 투수 체력이 실제 투구 수만큼 준다 — {pre['conds']} → {post['conds']}",
+         sum(pre["conds"]) - sum(post["conds"]) > 0, json.dumps({"pre": pre, "post": post}, ensure_ascii=False)[:320])
+    await shot("skip_result")
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} }")
+
+    # ── 화면 넘침 0 ────────────────────────────────────────────────
+    sc = await page.evaluate(SCREEN_PROBE)
+    C.ck(f"{suf}v55 · 화면 넘침 0 · 콘솔 오류 0", not sc["overflow"], json.dumps(sc["overflow"], ensure_ascii=False))
+    await ctx.close()
+    return C
+
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     only = None
@@ -6593,7 +6737,7 @@ async def main():
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
                                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(1)
-        target = f"http://127.0.0.1:{PORT}/index.html?v=53"
+        target = f"http://127.0.0.1:{PORT}/index.html?v=55"
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     src_hanja = sorted(set(HANJA.findall(src)))
     print(f"[src] hanja={src_hanja}", flush=True)
@@ -6654,6 +6798,8 @@ async def main():
             v52pC = await v52_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v52") else Checks()
             v53C = await v53_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v53") else Checks()
             v53pC = await v53_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v53") else Checks()
+            v55C = await v55_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v55") else Checks()
+            v55pC = await v55_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v55") else Checks()
             phoneC = await phone_pass(b, target, errs, failed, bad_resp) if want("phone") else Checks()
             migC = await migrate_pass(b, target, errs, failed, bad_resp) if want("mig") else Checks()
             await b.close()
@@ -6696,7 +6842,7 @@ async def main():
         print(f"[all] consoleErrors={len(errs)} {json.dumps(errs[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] requestFailed={len(failed)} {json.dumps(failed[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] http>=400={len(bad_resp)} {json.dumps(bad_resp[:8], ensure_ascii=False)}", flush=True)
-        for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, phoneC, migC):
+        for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, phoneC, migC):
             for name, ok, detail in C.items:
                 if not ok:
                     print(f"[fail-detail] {name}: {detail}", flush=True)
@@ -6707,10 +6853,10 @@ async def main():
               and v42C.all() and v42pC.all() and v43C.all() and v43pC.all() and v44C.all() and v44pC.all()
               and v45C.all() and v45pC.all() and v46C.all() and v46pC.all() and v47C.all() and v47pC.all() and v48C.all() and v48pC.all()
               and v49C.all() and v49pC.all() and v50C.all() and v50pC.all() and v51C.all() and v51pC.all() and v52C.all() and v52pC.all()
-              and v53C.all() and v53pC.all()
+              and v53C.all() and v53pC.all() and v55C.all() and v55pC.all()
               and phoneC.all() and migC.all() and not src_hanja
               and not errs and not failed and not bad_resp)
-        fails = [n for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, phoneC, migC) for n, v, _ in C.items if not v]
+        fails = [n for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, phoneC, migC) for n, v, _ in C.items if not v]
         print(f"[all] checks main={len(mainC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
               f"v36={len(v36C.items)} v36p={len(v36pC.items)} "
               f"v37={len(v37C.items)} v37p={len(v37pC.items)} "
@@ -6723,10 +6869,10 @@ async def main():
               f"v46={len(v46C.items)} v46p={len(v46pC.items)} v47={len(v47C.items)} v47p={len(v47pC.items)} "
               f"v48={len(v48C.items)} v48p={len(v48pC.items)} "
               f"v49={len(v49C.items)} v49p={len(v49pC.items)} "
-              f"v50={len(v50C.items)} v50p={len(v50pC.items)} v51={len(v51C.items)} v51p={len(v51pC.items)} v52={len(v52C.items)} v52p={len(v52pC.items)} v53={len(v53C.items)} v53p={len(v53pC.items)} "
+              f"v50={len(v50C.items)} v50p={len(v50pC.items)} v51={len(v51C.items)} v51p={len(v51pC.items)} v52={len(v52C.items)} v52p={len(v52pC.items)} v53={len(v53C.items)} v53p={len(v53pC.items)} v55={len(v55C.items)} v55p={len(v55pC.items)} "
               f"phone={len(phoneC.items)} mig={len(migC.items)}", flush=True)
         print("RESULT", "PASS" if ok else "FAIL", target,
-              f"checks={sum(len(C.items) for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, phoneC, migC))} "
+              f"checks={sum(len(C.items) for C in (mainC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, phoneC, migC))} "
               f"fails={len(fails)} {fails[:6]}", flush=True)
         return 0 if ok else 1
     finally:
