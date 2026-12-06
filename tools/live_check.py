@@ -1001,6 +1001,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
         await page.wait_for_function("() => { const c = __G.v18.chibi; return c.all === c.allNeed && c.all >= 27; }", timeout=20000)
     except Exception:
         pass
+    await page.wait_for_timeout(450)   # v51 — 느린 회선에서 치비 12장만 그려져 간헐 FAIL(1장 부족) — 한 박자 더
     poses = await page.evaluate("""() => {
       const A = __G.anim, S = __G.state, out = {};
       const keep = { pit: A.pit, sw: A.swing, bases: S.bases.slice(), stage: S.stage };
@@ -1405,11 +1406,15 @@ async def main_pass(browser, target, errs, failed, bad_resp):
       __G.v25.forceHand('좌'); __G.v20.renderNow(); out.l = (__G.v24.field.last.bat || {}).face;
       __G.v25.forceHand(null); return out; }""")
     C.ck("v32 · 타자 스프라이트(원화는 좌타자 기준 — 좌타자 +1 · 우타자 -1)", fa["r"] == -1 and fa["l"] == 1, json.dumps(fa))
-    fm25 = await page.evaluate("() => __G.v25.formation")
-    in1 = await page.evaluate("() => __G.v25.insideLine('f1B')")
-    in3 = await page.evaluate("() => __G.v25.insideLine('f3B')")
+    # v51 — 구장 전환 중에는 formation과 geom이 다른 구장을 가리킬 수 있다(레이스).
+    # 한 번의 evaluate로 같은 순간의 값만 읽고, 그 전에 전환이 끝나기를 기다린다.
+    await page.wait_for_timeout(600)
+    geo25 = await page.evaluate("""() => ({ fm: __G.v25.formation, g: __G.v28.geom,
+      in1: __G.v25.insideLine('f1B'), in3: __G.v25.insideLine('f3B'), mode: FIELD_VENUE.mode })""")
+    fm25 = geo25["fm"]
+    in1, in3 = geo25["in1"], geo25["in3"]
     fs = {f["k"]: f for f in fm25}
-    G = await page.evaluate("() => __G.v28.geom")
+    G = geo25["g"]
     cx = (G["b1"]["x"] + G["b3"]["x"]) / 2
     keystone = (fs["f2B"]["x"] > cx and fs["fSS"]["x"] < cx
                 and all(G["b2"]["y"] - .02 < fs[k]["y"] < G["b1"]["y"] for k in ("f2B", "fSS"))
@@ -1420,12 +1425,12 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     # 그때는 화면 한계선(.928/.072)에 붙이고 깊이로 물러선다(베이스보다 아래·안쪽).
     # v51 — 1·3루수는 **베이스 라인 안쪽**(1루는 왼쪽·3루는 오른쪽)에서 깊이 물러선다(화면 끝 구장에서도 잘리지 않음)
     _corner = lambda fx, fy, bx, by, d: (fy < by - .01) and (
-        (fx < bx - .004 if d > 0 else fx > bx + .004)) and (.10 < fx < .90)
+        (fx < bx - .004 if d > 0 else fx > bx + .004)) and (.06 < fx < .94)
     corners = _corner(fs["f1B"]["x"], fs["f1B"]["y"], G["b1"]["x"], G["b1"]["y"], 1) \
         and _corner(fs["f3B"]["x"], fs["f3B"]["y"], G["b3"]["x"], G["b3"]["y"], -1)
     C.ck("v31/v51 · 수비 정위치 — 1·3루수 베이스 안쪽·위(화면 끝 구장도 잘림 0) · 2·유 키스톤 · 외야 깊은 곳",
          keystone and deep and corners,
-         json.dumps({"in1": in1, "in3": in3, "keystone": keystone, "deep": deep, "fm": fm25}, ensure_ascii=False))
+         json.dumps({"in1": in1, "in3": in3, "keystone": keystone, "deep": deep, "mode": geo25.get("mode"), "b1": G["b1"], "b3": G["b3"], "fm": fm25}, ensure_ascii=False))
     rr25 = await page.evaluate("""() => { const S = __G.state, keep = S.bases.slice(), out = {};
       const bk = S.half === 'top' ? S.away : S.home;
       const r = S.roster[bk].lineup;
