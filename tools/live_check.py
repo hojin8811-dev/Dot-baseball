@@ -5532,9 +5532,15 @@ async def v49_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     rest = lg["rested"] if lg else []
     pits = lg["pits"] if lg else []
     avg_cut = sum(b["cut"] for b in bats) / max(1, len(bats))
-    C.ck(f"{suf}v49 · 경기 후 야수 — 한 경기 소모가 8~19로 완만하다(콜드게임 3타석 9~10 · 풀 4타석 12~16)",
-         bool(bats) and 9 <= len(bats) <= 12 and all(8 <= b["cut"] <= 19 for b in bats) and avg_cut >= 10.5,
-         json.dumps({"avg": round(avg_cut, 1), "rows": [(b["name"], b["pa"], b["cut"]) for b in bats][:10]}, ensure_ascii=False)[:300])
+    # 타석 수 비중(clamp(PA/4, .30, 1)) × 12~16 × drainMul 범위 안이면 정상 — 콜드게임 2타석은 6~8
+    def cut_ok(b):
+        w = max(model["subMin"], min(1, b["pa"] / model["paFull"]))
+        return 12 * w * model["drainMul"] - 1.5 <= b["cut"] <= 16 * w * model["drainMul"] + 1.5
+    bad_cut = [b for b in bats if not cut_ok(b)]
+    C.ck(f"{suf}v49 · 경기 후 야수 — 타석 비중만큼만 깎인다(3타석 9~11 · 풀 4타석 12~16 · 한 경기로 확 꺼지지 않음)",
+         bool(bats) and 9 <= len(bats) <= 12 and not bad_cut and avg_cut >= 9,
+         json.dumps({"avg": round(avg_cut, 1), "bad": [(b["name"], b["pa"], b["cut"]) for b in bad_cut][:4],
+                     "rows": [(b["name"], b["pa"], b["cut"]) for b in bats][:10]}, ensure_ascii=False)[:320])
     C.ck(f"{suf}v49 · 경기 후 투수 — 실제 투구 수에 비례해 깎인다(pitches×0.62 · 6~60)",
          bool(pits) and all(abs(p["cut"] - min(60, max(12, p["pitches"] * model["pitPer"])) * model["drainMul"]) <= 4.5 for p in pits),
          json.dumps([(p["name"], p["pitches"], p["cut"]) for p in pits], ensure_ascii=False)[:300])
@@ -5655,7 +5661,8 @@ async def v49_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     cx = await page.evaluate("""() => ({ modal: document.getElementById('modal').classList.contains('show'),
         hub: !document.getElementById('hub').classList.contains('hidden'), url: location.pathname })""")
     C.ck(f"{suf}v49 · [취소]를 누르면 게임이 그대로 살아 있고 홈에 남는다",
-         (not cx["modal"]) and cx["hub"] and "index.html" in cx["url"], json.dumps(cx, ensure_ascii=False)[:260])
+         (not cx["modal"]) and cx["hub"] and ("index.html" in cx["url"] or "Dot-baseball" in cx["url"]),
+         json.dumps(cx, ensure_ascii=False)[:260])
     # 다시 뒤로가기 → 모달 → [종료]
     await page.evaluate("() => history.back()")
     await page.wait_for_timeout(900)
