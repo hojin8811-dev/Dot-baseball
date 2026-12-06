@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v57 고교야구</title>
+<title>꼬마베이스볼 · v58 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -3538,6 +3538,32 @@ body.adminOn #venueTag{right:96px}
 .ccLock{margin:2px 0 0;padding:3px 6px;border-radius:2px;border:1px solid rgba(255,209,102,.32);
   background:rgba(38,28,10,.7);font:800 8.5px var(--sans);color:#ffd166}
 .ccLock.off{border-color:rgba(160,190,230,.22);background:rgba(10,16,28,.7);color:#a9c0dd}
+/* ══ v58 — 지친 주전 경고 한 줄 (홈 · 시즌 탭 · 오늘의 마운드) ══════════
+   체력이 바닥인 주전이 그대로 나가는 것을 막는 알림. 색은 전광판 LED 톤(앰버)으로
+   상태 알림과 같은 계열, 누르면 다이아몬드 교체 화면으로 간다. */
+.tired58{display:flex;align-items:center;gap:6px;width:100%;padding:4px 8px;border-radius:4px;cursor:pointer;
+  text-align:left;font-family:var(--sans);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  border:1px solid rgba(232,142,72,.55);background:linear-gradient(180deg,rgba(232,142,72,.16),rgba(9,14,22,.96)),#0b1119;
+  box-shadow:inset 0 1px 0 rgba(255,224,190,.14),0 2px 0 rgba(0,0,0,.4)}
+.tired58:active{transform:translateY(1px)}
+.tired58 .ti58{flex:0 0 auto;display:flex;color:#ffb877}
+.tired58 .ti58 svg{width:13px;height:13px;display:block;stroke:currentColor;fill:none;stroke-width:1.9}
+.tired58 .tw58{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tired58 .tw58 b{font-size:9.5px;font-weight:900;color:#ffd7a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tired58 .tw58 em{font-style:normal;font-weight:800;font-size:8.5px;color:#b9c6d8;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tired58 .tg58{flex:0 0 auto;font-size:8.5px;font-weight:900;color:#241503;background:#ffc06e;
+  border-radius:2px;padding:2px 5px;letter-spacing:.02em}
+.tired58.sz{margin:1px 0 6px}
+.mndWarn58{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;margin:0 0 6px;padding:5px 7px;
+  border-radius:4px;border:1px solid rgba(232,142,72,.55);background:linear-gradient(180deg,rgba(232,142,72,.14),rgba(10,14,22,.94));
+  word-break:keep-all}
+.mndWarn58 b{font:900 9.5px var(--sans);color:#ffd7a8}
+.mndWarn58 span{font:800 9.5px var(--sans);color:#e6eef8}
+.mndWarn58 i{flex:1 1 100%;font:700 8.5px var(--sans);color:#a9b8cc;font-style:normal;line-height:1.5}
+/* 5번째 정렬 칩(체력순)까지 390px에서 한 줄 또는 두 줄 — 가로 스크롤로 숨기지 않는다 */
+.lkSort{flex-wrap:wrap;row-gap:3px}
+.lkSort i{margin-left:0}
 
 </style>
 </head>
@@ -3545,7 +3571,7 @@ body.adminOn #venueTag{right:96px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v57</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v58</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -4967,7 +4993,26 @@ function teamRate52(k) {
   const t = TEAMS[k] || {};
   const ls = (t.lineup || []).filter(Boolean);
   const avg = i => ls.length ? ls.reduce((s, p) => s + ((p.stats && p.stats[i]) ? p.stats[i][1] : 65), 0) / ls.length : 65;
-  return { str: t.str == null ? .55 : t.str, def: avg(4), spd: avg(3) };
+  /* v58 — **빠른 시몬도 내 라인업의 체력을 본다**. v52 의 빠른 시몬은 팀 평균 수비·주력만 봐서
+     체력 25 주전 9명으로 50경기를 돌려도 체력 100 팀과 득점이 같었다(실경기만 condMod 적용).
+     라인업 9명 평균 지침도(70 기준) 1점당 팀 타격 −0.003 · 수비·주력 −0.06 — 9명이 모두 25면 약 −1.1점.
+     상대 구단 선수는 cond 값이 없어 영향 0(내 팀만 해당). */
+  let fat = 0, dn = 0;
+  /* 내 팀은 CLUB 의 **지금 체력**(TEAMS[MY] 사본은 경기 뒤 갱신 전일 수 있다)으로 잰다 */
+  const mine = (k === MY && typeof hasClub === 'function' && hasClub());
+  const condList = mine ? (CLUB.lineup || []).map(e => findP1(e.pid)).filter(Boolean) : ls;
+  condList.forEach(p => {
+    if (!p || p.cond == null) return;
+    const c = clamp(Number(p.cond) || 0, 0, 100);
+    const f = Math.max(0, 70 - c);
+    fat += f; if (f > 0) dn++;
+  });
+  const per = ls.length ? fat / ls.length : 0;   /* 라인업 9명 기준 평균 지침도(한 명 지쳤다고 팀 전체가 무너지지 않는다) */
+  const str0 = t.str == null ? .55 : t.str;
+  /* 체력이 100이면 **손대지 않는다**(관리자 스킵·검수의 강제 str 까지 건드리지 않게) */
+  const str = per > 0 ? str0 - Math.min(.21, per * .0030) : str0;
+  const cadj = per > 0 ? -Math.min(4.2, per * .06) : 0;
+  return { str, def: avg(4) + cadj, spd: avg(3) + cadj, fat: Math.round(per * 10) / 10 };
 }
 function quickRuns52(str, spd, def) {
   return clamp(Math.round(4.1 + (str - .55) * 8 + (spd - 65) * .035 - (def - 65) * .030 + (Math.random() - .5) * 5), 0, 16);
@@ -12242,6 +12287,7 @@ function openMound(mode) {
   const order = { '선발': 0, '중간': 1, '마무리': 2, '육성': 3 };
   const list = CLUB.pit.slice().sort((a, b) => (order[a.role] || 0) - (order[b.role] || 0) || b.ovr - a.ovr);
   const h = `<div class="mNote">경기 전 마운드 점검 — <b>오늘 선발</b>과 <b>중계 1·2순위 · 마무리</b>를 1탭으로 정하고 바로 시작합니다. 체력이 낮은 투수는 쉬게 하는 편이 좋아요.</div>
+    ${moundWarn58()}
     <div class="mndSum" id="mndSum">${moundSummary()}</div>
     <div class="mndList">${list.map(moundRowHtml).join('')}</div>
     <div class="mndFoot"><button class="mndGo" data-mgo="1">이대로 경기 시작</button><button class="mndCancel" data-mcancel="1">취소</button></div>`;
@@ -14326,7 +14372,8 @@ function fixLineup() {
   CLUB.lineup.forEach(e => {
     const ok = findP1(e.pid) && !used[e.pid];
     if (!ok) {
-      const cand = CLUB.bat.filter(p => !used[p.pid]).sort((a, b) => lineupScore(b) - lineupScore(a));
+      /* v58 — 빈자리 보충도 **오늘 체력**을 보고 고른다(지친 선수보다 싱싱한 후보) */
+      const cand = CLUB.bat.filter(p => !used[p.pid]).sort((a, b) => recoScore(b) - recoScore(a));
       const same = e.pos === 'DH' ? null : cand.find(p => posFits(e.pos, p.pos));
       const pickP = same || cand[0];
       if (pickP) e.pid = pickP.pid;
@@ -14334,7 +14381,7 @@ function fixLineup() {
     used[e.pid] = 1;
   });
   while (CLUB.lineup.length < 9 && CLUB.bat.length > CLUB.lineup.length) {
-    const free = CLUB.bat.filter(p => !used[p.pid])[0];
+    const free = CLUB.bat.filter(p => !used[p.pid]).sort((a, b) => recoScore(b) - recoScore(a))[0];
     if (!free) break;
     used[free.pid] = 1;
     CLUB.lineup.push({ pid: free.pid, pos: 'DH' });
@@ -14559,7 +14606,7 @@ const HUB = { tab: 'dash', sub: 3, filter: 'all', sort: 'ovr', ofGroup: 'all', p
   dv: 'bat', grade: 'all', ofGrade: 'all', pit: null };   /* v28 — 라커룸은 다이아몬드 포메이션이 기본 · v37 원탭 교체·타순 두 번 탭
   v50 — dv: 다이아몬드 안의 '야수 | 투수진' 뷰 · grade/ofGrade: 학년별 필터 · pit: 투수진 카드 선택 */
 const GRADE_CHIPS = [['all', '전체 학년'], ['3', '3학년'], ['2', '2학년'], ['1', '1학년']];
-const SORTS = [['ovr', '능력순'], ['hit', '타격·투구순'], ['rise', '성장세순'], ['grade', '학년순']];
+const SORTS = [['ovr', '능력순'], ['hit', '타격·투구순'], ['rise', '성장세순'], ['grade', '학년순'], ['cond', '체력순']];
 
 function orderSummary() {
   return CLUB.lineup.map((e, i) => {
@@ -15181,6 +15228,8 @@ function rosterPlayers(filter, sort, grade) {
   const cmp = sort === 'hit' ? (a, b) => hitScore(b) - hitScore(a) || b.ovr - a.ovr
     : sort === 'rise' ? (a, b) => riseScore(b) - riseScore(a) || b.ovr - a.ovr
     : sort === 'grade' ? (a, b) => gradeNum(a) - gradeNum(b) || b.ovr - a.ovr
+    /* v58 — 체력순: 지친 선수가 위로(같은 체력이면 능력치 높은 순) */
+    : sort === 'cond' ? (a, b) => condPct(a) - condPct(b) || b.ovr - a.ovr
     : (a, b) => b.ovr - a.ovr || riseScore(b) - riseScore(a);
   return arr.sort(cmp);
 }
@@ -15580,13 +15629,24 @@ function hubBatDiamond() {
     }).join('')}</div>`;
 }
 
-/* v37 — ✨ 추천 라인업: 능력치 · 포지션 · 2~3학년 주축 · 컨디션으로 베스트 9 + 투수진 자동 세팅 */
-function recoScore(p) {
+/* v37 — ✨ 추천 라인업: 능력치 · 포지션 · 2~3학년 주축 · 컨디션으로 베스트 9 + 투수진 자동 세팅
+   v58 — **체력을 실전 평가에 실제로 반영**한다. v37 은 컨디션을 (cond−70)×.12 로만 봐서
+   체력 25(바닥)인 주전(−5.4)과 체력 100 벤치(+3.6)가 9점 차이뿐이라 OVR·학년 가산에 묻혔다
+   (v57 빠른 시뮬 100경기: 주전 9명이 25인 채로 벤치 100 을 두고 계속 출장). 이제 50 미만은
+   기울기를 네 배로 키워 −0.62/점 — 지친 주전은 싱싱한 벤치에 자리를 내준다. 85+ 는 v37 그대로. */
+function recoCond58(c) {
+  const v = clamp(Number(c == null ? 100 : c) || 0, 0, 100);
+  if (v >= 50) return (v - 70) * .12;          /* v37 그대로 — 85+ 최상, 정상은 완만 */
+  return (50 - 70) * .12 - (50 - v) * .62;     /* 50 미만은 다섯 배 기울기 — 지침은 자리를 내준다 */
+}
+function recoBase(p) {
   if (!p) return -999;
   const g = gradeNum(p);
-  const cond = p.cond == null ? 100 : p.cond;
-  /* 2·3학년 주축 — 학년 가산을 크게, 컨디션은 ± */
-  return (p.ovr || 0) + (g === 3 ? 4.5 : g === 2 ? 2.2 : 0) + (cond - 70) * .12;
+  return (p.ovr || 0) + (g === 3 ? 4.5 : g === 2 ? 2.2 : 0);
+}
+function recoScore(p) {
+  if (!p) return -999;
+  return recoBase(p) + recoCond58(p.cond);
 }
 function recoLineup() {
   if (!hasClub()) return null;
@@ -15617,10 +15677,12 @@ function recoLineup() {
     entries.splice(7, 0, c);
   }
   CLUB.lineup = entries;
-  /* ⑤ 투수진 — 선발 3 · 중계 2 · 마무리 1 + 육성/대기 4 */
+  /* ⑤ 투수진 — 선발 3 · 중계 2 · 마무리 1 + 육성/대기 4
+     v58 — 보직은 **한 시즌 설계**라 오늘의 체력으로 뒤집지 않는다(지친 에이스가 육성으로
+     내려가면 다음 경기에도 그대로). 오늘 선발만 ⑥에서 체력이 가장 여유 있는 선발로 고른다. */
   const pit = CLUB.pit.slice().sort((a, b) => {
     const ar = a.role === '마무리' ? 1.5 : 0, br = b.role === '마무리' ? 1.5 : 0;
-    return (recoScore(b) + br) - (recoScore(a) + ar);
+    return (recoBase(b) + br) - (recoBase(a) + ar);
   });
   const slots = [['선발', 3], ['중간', 2], ['마무리', 1]];
   let k = 0;
@@ -15640,6 +15702,58 @@ function recoLineup() {
     roles: cloneJson(CLUB.pit.map(p => p.role)), pids: CLUB.lineup.map(e => e.pid), pos: CLUB.lineup.map(e => e.pos) };
 }
 function cloneJson(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; } }
+
+/* ══ v58 — 지친 주전 경고 (체력 50 미만) ═══════════════════════════════════
+   v49 부터 경기마다 체력이 빠지고(야수 11~15 · 투수는 투구 수 비례) v43 의 condMod 가 실제
+   경기력(컨택·구위·수비)에 들어가는데, 라인업은 그대로라 **체력 25 주전이 계속 나가는** 판이 있었다.
+   → 추천 라인업이 체력을 반영하고(recoScore), 경기 전 홈 · 시즌 탭 · 오늘의 마운드에 한 줄로
+     알린다(누르면 다이아몬드 교체 화면). **자동 교체는 하지 않는다** — 누구를 쉬게 할지는 감독 몫. */
+const TIRED58 = 50;
+function tired58() {
+  const out = { bat: [], pit: [], n: 0, names: [] };
+  if (!hasClub()) return out;
+  const seen = {};
+  (CLUB.lineup || []).forEach(e => {
+    const p = findP1(e.pid);
+    if (!p || seen[p.pid] || condPct(p) >= TIRED58) return;
+    seen[p.pid] = 1; out.bat.push(p);
+  });
+  out.bat.sort((a, b) => condPct(a) - condPct(b));
+  const sp = findP1(CLUB.starter);
+  if (sp && condPct(sp) < TIRED58 && !seen[sp.pid]) out.pit.push(sp);
+  out.n = out.bat.length + out.pit.length;
+  out.names = out.bat.concat(out.pit).map(p => ({ name: p.name, cond: condPct(p), role: p.role ? '투수' : (p.pos || '') }));
+  return out;
+}
+function tiredTxt58(t, max) {
+  const n = max || 3;
+  const nm = t.names.slice(0, n).map(x => `${x.name} ${x.cond}`).join(' · ');
+  return t.names.length > n ? nm + ` 외 ${t.names.length - n}명` : nm;
+}
+/* 홈 · 시즌 탭 한 줄 — 경기 중에는 숨긴다(이번 경기 라인업은 이미 정해졌다) */
+function tiredBar58(where) {
+  if (st.started && !st.over) return '';
+  const t = tired58();
+  if (!t.n) return '';
+  const lead = (!t.bat.length && t.pit.length)
+    ? `오늘 선발 체력 ${condPct(t.pit[0])}`
+    : `체력 ${TIRED58} 미만 주전 ${t.n}명`;
+  return `<button class="tired58${where === 'season' ? ' sz' : ''}" data-act="goLocker" aria-label="체력이 낮은 주전 알림 — 라커룸에서 교체">
+    <span class="ti58">${actIc('care', 'sm2')}</span>
+    <span class="tw58"><b>${lead}</b><em>${tiredTxt58(t)}</em></span>
+    <span class="tg58">교체 ›</span></button>`;
+}
+/* 오늘의 마운드 — 투수는 이 창에서 바로 바꿀 수 있고, 야수는 라커룸에서 */
+function moundWarn58() {
+  const t = tired58();
+  if (!t.n) return '';
+  const how = [];
+  if (t.bat.length) how.push(`야수 ${t.bat.length}명은 라커룸에서`);
+  if (t.pit.length) how.push('오늘 선발은 아래에서');
+  return `<div class="mndWarn58"><b>지친 선수 ${t.n}명</b>
+    <span>${tiredTxt58(t, 4)}</span>
+    <i>${how.length ? how.join(' · ') + ' 바꾸세요. ' : ''}체력이 떨어지면 컨택·구위가 함께 내려갑니다.</i></div>`;
+}
 
 /* ══ v45 — 액션 버튼 아이콘 (컬러 폰 이모지 → 단색 선 SVG) ══════════════
    홈·운영 탭·보고 모달의 주요 버튼에 남아 있던 🏋️·🍱·🛌 같은 컬러 이모지는
@@ -15774,9 +15888,9 @@ function hubDash() {
         <button class="haBtn play2" data-act="homeplay"><b>${actIc('ball')}플레이 볼</b><span>${playSub}</span></button>
         <button class="haBtn train2" data-act="train"><b>${actIc('dumb')}훈련하기</b><span>잔여 ${tleft}/1 · 준비도 +${Math.min(3, CLUB.ready)}</span></button>
       </div>
+      ${tiredBar58()}
       ${moodBarHtml()}
-      ${misBarHtml()}
-      <div class="homeLinks">
+      ${misBarHtml()}      <div class="homeLinks">
         <button data-act="standings">권역 순위</button>
         <button data-act="hall">명예의전당</button>
         <button data-act="select">상대 학교</button>
@@ -15960,6 +16074,7 @@ function hubSeason() {
     ${match}
     ${(d.tour && !d.tour.done) ? `<div class="szCut">${sceneBanner('trip_departure', (d.tour.name || '전국대회') + ' 출정식', TOUR_LABEL[d.tour.r] + ' · 우리의 여름', 'sm')}
       <button class="mini" data-cut="trip_departure">출정식 컷신 다시 보기</button></div>` : ''}
+    ${seasonDone ? '' : tiredBar58('season')}
     ${playBtns}
     ${admBtns}
     <div class="lbSum"><div class="t">선발 로테이션 · 휴식</div><div class="rotRow" style="grid-template-columns:repeat(${Math.max(1, Math.min(5, (d.rotList[MY] || []).length))},1fr)">${arms}</div></div>
@@ -20556,7 +20671,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 57;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 58;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -23227,6 +23342,62 @@ Object.assign(__G, {
       LABEL_FIT.list.forEach(eat); RUN_TAG.list.forEach(eat);
       return out;
     }
+  },
+  /* ══ v58 — 체력 반영 라인업 · 지친 주전 경고 · 라커룸 체력순 ══════════════ */
+  v58: {
+    get ver() { return 'v58'; },
+    get tiredLimit() { return TIRED58; },
+    /* 추천 라인업이 보는 점수 — 체력 기울기(85+ / 50~84 / 50 미만) */
+    score(ovr, grade, cond) {
+      const p = { ovr: ovr, cond: cond, grade: grade };
+      return { base: recoBase(p), condPt: recoCond58(cond), all: recoScore(p) };
+    },
+    condScore(cond) { return recoCond58(cond); },
+    /* 지친 주전(체력 50 미만) — 라인업 9명 + 오늘 선발 */
+    get tired() { const t = tired58(); return { n: t.n, bat: t.bat.length, pit: t.pit.length, names: t.names, txt: t.n ? tiredTxt58(t) : '' }; },
+    get lineup() {
+      return (CLUB.lineup || []).map(e => { const p = findP1(e.pid);
+        return { name: p ? p.name : '', pos: e.pos, cond: p ? condPct(p) : 0, ovr: p ? p.ovr : 0, grade: p ? gradeNum(p) : 0 }; });
+    },
+    get bench() {
+      const inL = {}; (CLUB.lineup || []).forEach(e => { inL[e.pid] = 1; });
+      return CLUB.bat.filter(p => !inL[p.pid]).map(p => ({ name: p.name, pos: p.pos, cond: condPct(p), ovr: p.ovr, grade: gradeNum(p) }));
+    },
+    /* 선수 이름으로 체력 지정(검수용) — 세이브·applyClub까지 반영 */
+    setCond(name, cond) {
+      const p = findP1(name) || CLUB.bat.concat(CLUB.pit).find(x => x.name === name);
+      if (!p) return null;
+      p.cond = clamp(Number(cond), 0, 100);
+      saveClub(); applyClub();
+      return condPct(p);
+    },
+    setCondAll(cond) { CLUB.bat.concat(CLUB.pit).forEach(p => { p.cond = cond; }); saveClub(); applyClub(); return true; },
+    /* 라인업 직접 지정(포지션 포함) */
+    setLineup(pairs) { CLUB.lineup = pairs.map(([name, pos]) => { const p = findP1(name) || CLUB.bat.find(x => x.name === name); return { pid: p ? p.pid : name, pos }; }); saveClub(); applyClub(); return this.lineup; },
+    applyReco() { const r = recoLineup(); return { r, lineup: this.lineup, starter: (findP1(CLUB.starter) || {}).name || '' }; },
+    fix() { fixLineup(); applyClub(); return this.lineup; },
+    /* 로스터 정렬 결과(이름만) */
+    roster(sort) { return rosterPlayers('all', sort || 'ovr', 'all').map(p => ({ name: p.name, cond: condPct(p), ovr: p.ovr })); },
+    get sortChips() { return [...document.querySelectorAll('#hubBody .lkSort .chip')].map(c => c.textContent.trim()); },
+    /* 홈·시즌 탭 경고줄 상자(없으면 null) */
+    get bar() {
+      const el = document.querySelector('#hubBody .tired58');
+      if (!el) return null;
+      const b = el.getBoundingClientRect(), hb = document.querySelector('#hubBody').getBoundingClientRect();
+      return { txt: el.innerText.replace(/\s+/g, ' ').trim(), x: Math.round(b.left), w: Math.round(b.width), h: Math.round(b.height),
+        right: Math.round(b.right), bodyRight: Math.round(hb.right), ofx: document.querySelector('#hubBody').scrollWidth - document.querySelector('#hubBody').clientWidth };
+    },
+    /* 오늘의 마운드 경고줄 */
+    get moundWarn() {
+      const el = document.querySelector('#mBody .mndWarn58');
+      if (!el) return null;
+      const b = el.getBoundingClientRect(), mb = document.querySelector('#mBody').getBoundingClientRect();
+      return { txt: el.innerText.replace(/\s+/g, ' ').trim(), w: Math.round(b.width), right: Math.round(b.right), bodyRight: Math.round(mb.right),
+        mofx: document.querySelector('#mBody').scrollWidth - document.querySelector('#mBody').clientWidth };
+    },
+    openMound(mode) { return openMound(mode || 'season'); },
+    /* 실제 경기에서 condMod 가 그대로 먹는지(지친 선수 컨택 하락) */
+    condModOf(name) { const p = findP1(name) || CLUB.bat.concat(CLUB.pit).find(x => x.name === name); return p ? condMod(p) : null; }
   },
   /* v28 — 구장 4종 · 콜 배너 · 이닝 배너 · 주자 태그 검수 훅 */
   v28: {
@@ -26378,7 +26549,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=57', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=58', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
