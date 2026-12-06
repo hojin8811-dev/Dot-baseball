@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v55 고교야구</title>
+<title>꼬마베이스볼 · v56 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -1469,6 +1469,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .lkTabs{gap:5px}
 .lkTb{height:36px;border-radius:2px;font-size:12px;color:#a9bacd}
 .lkFilter,.lkSort{gap:4px}
+.lkWrap{flex-wrap:wrap;overflow:visible;row-gap:4px}
 .lkSort i{color:#6d8098}
 .lkList{gap:5px}
 .lkRow{border-radius:2px;padding:5px 7px;border:1px solid #05080d;
@@ -3544,7 +3545,7 @@ body.adminOn #venueTag{right:96px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v55</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v56</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -3906,8 +3907,15 @@ const pick = arr => arr[(Math.random() * arr.length) | 0];
 function makeRng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 const R2 = n => Math.round(n);
 
+/* v56 — 색 값이 비어 있거나(#·undefined·null) 6자리가 아니면 **중립 금색**으로 돌린다.
+   잠복 `Cannot read properties of undefined (reading 'color')`를 막는 마지막 그물 — 색을 읽는 쪽에서
+   undefined가 와도 NaN 색(`#NaNNaN…`)이나 예외로 화면이 멈추지 않는다. */
+const SAFE_HEX = '#d9b45e';
 function hex2rgb(h) {
-  const n = parseInt(String(h).replace('#', ''), 16);
+  const s = String(h == null ? '' : h).replace('#', '');
+  const n = /^[0-9a-fA-F]{6}$/.test(s) ? parseInt(s, 16)
+    : /^[0-9a-fA-F]{3}$/.test(s) ? parseInt(s.replace(/./g, c => c + c), 16)
+    : parseInt(SAFE_HEX.replace('#', ''), 16);
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 function rgbHex(r, g, b) {
@@ -8267,7 +8275,7 @@ function syncFieldSize() {
 const st = {
   stage: 'boot', stageT: 0, clock: 0,
   started: false, paused: false, auto: false, over: false,
-  away: 'bus', home: 'seo', my: 'seo',
+  away: 'me', home: 'me', my: 'me',
   inning: 1, half: 'top', outs: 0, ball: 0, strike: 0,
   score: {}, line: {}, hits: {}, errors: {}, halfRuns: 0,
   bases: [null, null, null],
@@ -8399,16 +8407,26 @@ function m42DrawFx() {
 /* v31 — 공 궤적 실측(검수·시안용). 투구 도착 오차·크기 변화·타구 종류별 탄높이/바운드/포구 높이를 남긴다. */
 const BALLTRACE = { pitch: null, hit: null, hits: {} };
 
+/* v56 — **잠복 오류 근절**: 예전에는 `TEAMS[key] || TEAMS.seo`로 받쳤는데, 고교야구 판에는
+   `seo`·`bus` 같은 프로리그(v2) 키가 없어 **TEAMS.seo가 undefined**였다. 그래서 경기가 세팅되기
+   전(부팅 첫 프레임·새 구단 직후)에 그리기 루틴이 `teamOf(...).color`를 읽으면
+   `Cannot read properties of undefined (reading 'color')`로 그 프레임이 통째로 날아갔다(v55 검수 초반 2회).
+   이제 unknown 키는 **기본 구단 객체**(금색·중립 이름)로 떨어져 색·이름·라인업 어느 것을 읽어도 안전하다. */
+const FALLBACK_TEAM = {
+  key: '', school: 0, name: '우리 학교', city: '', nick: '우리 학교', abbr: '학교',
+  logo: 'logos/logo_01', color: '#1b4fa0', color2: '#f2f4f7', mascot: '야구부', kind: '', group: 1, groupName: '', str: .55,
+  lineup: [], bench: [], rotation: [], bullpen: [], rec: { w: 0, l: 0 }, form: []
+};
 const TCC = {};
 function tcol(key) {
   if (!TCC[key]) {
-    const c = (TEAMS[key] || TEAMS.seo).color;
+    const c = teamOf(key).color || FALLBACK_TEAM.color;
     TCC[key] = { base: c, hi: shade(c, .30), lo: shade(c, -.48), ink: '#f7eedb',
       kit: shade(c, .60), trim: '#d9b45e', trimHi: '#f6e2a8', trimLo: '#6d4d17' };
   }
   return TCC[key];
 }
-const teamOf = key => TEAMS[key] || TEAMS.seo;
+const teamOf = key => TEAMS[key] || FALLBACK_TEAM;
 const awayTeam = () => teamOf(st.away);
 const homeTeam = () => teamOf(st.home);
 const battingKey = () => st.half === 'top' ? st.away : st.home;
@@ -8416,18 +8434,32 @@ const fieldingKey = () => st.half === 'top' ? st.home : st.away;
 const battingTeam = () => teamOf(battingKey());
 const fieldTeam = () => teamOf(fieldingKey());
 const rosterOf = key => st.roster[key] || { lineup: teamOf(key).lineup, bench: [], arms: [] };
+/* v56 — 경기 세팅 전(부팅·새 구단 직후·옛 세이브 복구) HUD와 캔버스가 선수를 읽는다.
+   그때 로스터가 비어 있으면 curBatter()/curPitcher()가 undefined를 돌려줘
+   updateHud·drawPitcherTag가 `reading 'name'`으로 그 프레임을 통째로 잃었다(`.color` 오류와 같은 계열의 잠복 경쟁).
+   선수 데이터가 없을 때만 쓰는 안전 기본값 — 실제 선수에게는 절대 쓰지 않는다. */
+const STUB_STATS = () => [['컨택', 0], ['파워', 0], ['선구', 0], ['주력', 0], ['수비', 0], ['멘탈', 0]];
+const STUB_BATTER = { pid: '', name: '—', num: 0, pos: 'CF', role: '', grade: 0, ovr: 0, avg: '.000', hr: 0, rbi: 0,
+  spd: 0, hand: '우', bt: '우투우타', cond: 100, pot: 0, gr: 0, stats: STUB_STATS() };
+const STUB_PITCHER = { pid: '', name: '—', num: 0, pos: 'P', role: '투수', grade: 0, ovr: 0, era: '0.00', kmh: 0,
+  hand: '우', cond: 100, pot: 0, stats: STUB_STATS() };
 function curBatter() {
   const r = rosterOf(battingKey());
-  return r.lineup[(st.batIdx[battingKey()] || 0) % r.lineup.length];
+  const line = (r && r.lineup) || [];
+  if (!line.length) return STUB_BATTER;
+  return line[(st.batIdx[battingKey()] || 0) % line.length] || STUB_BATTER;
 }
 function curPitcher(key) {
   const p = st.pit[key || fieldingKey()];
-  return p ? p.p : teamOf(key || fieldingKey()).rotation[0];
+  if (p && p.p) return p.p;
+  const t = teamOf(key || fieldingKey());
+  return (t.rotation && t.rotation[0]) || STUB_PITCHER;
 }
 function slotPlayer(slot) {
   const pos = SLOT_POS[slot];
   const r = rosterOf(fieldingKey());
-  return r.lineup.find(p => p.pos === pos) || r.lineup[0];
+  const line = (r && r.lineup) || [];
+  return line.find(p => p.pos === pos) || line[0] || STUB_BATTER;
 }
 
 /* ── 6. HUD · 중계석 ──────────────────────────────────── */
@@ -9331,6 +9363,8 @@ function render() {
   drawFieldCheer();
   drawCheer();
   CHIBI_FIELD.drawn = 0;
+  /* v56 — 프레임마다 이름표 클램프 기록 초기화(검수·화면 가장자리 확인용) */
+  LABEL_FIT.list = []; LABEL_FIT.shifted = 0; LABEL_FIT.skipped = 0;
   drawFielders();
   drawRunnersTokens();
   drawPitcher();
@@ -9793,23 +9827,52 @@ function drawPitcherTag() {
   drawNamePlate(p.x, p.y + p.r + 1, curPitcher().name, fieldingKey());
 }
 /* 이름표 — 내 팀은 금테·금빛 바탕, 상대는 은테·남색 바탕(투수·타자 공통) */
+/* v56 — 이름표·태그가 **화면(카메라 프레임)** 가장자리에서 잘리지 않게 안쪽으로 붙인다.
+   · 카메라 줌·팬이 걸리면 보이는 범위(= CAM)가 캔버스보다 좁다 → 그 안쪽 3px까지가 안전 영역.
+   · 기준점(주자 머리·타자 발밑)이 프레임 밖으로 완전히 나가면 라벨을 그리지 않는다(허공에 뜨는 이름표 방지). */
+const LABEL_M = 3;
+const LABEL_FIT = { list: [], shifted: 0, skipped: 0 };
+function viewFrame() {
+  const off = CAM && (Math.abs(CAM.z - 1) > .0015 || Math.abs(CAM.x - W / 2) > .8 || Math.abs(CAM.y - H / 2) > .8);
+  if (!off) return { l: LABEL_M, r: W - LABEL_M, t: LABEL_M, b: H - LABEL_M };
+  const z = CAM.z > .01 ? CAM.z : 1, hw = W / (2 * z), hh = H / (2 * z);
+  return { l: Math.max(0, CAM.x - hw) + LABEL_M, r: Math.min(W, CAM.x + hw) - LABEL_M,
+           t: Math.max(0, CAM.y - hh) + LABEL_M, b: Math.min(H, CAM.y + hh) - LABEL_M };
+}
+function fitLabelBox(cx, w, y, h, anchorX, anchorY) {
+  const f = viewFrame();
+  /* 기준점 = 그 라벨이 가리키는 선수(주자 머리·타자 발밑). 선수가 화면 밖이면 라벨도 그리지 않는다
+     (카메라가 반대쪽으로 팬할 때 허공에 이름표만 남던 것). */
+  const ax = anchorX == null ? cx : anchorX, ay = anchorY == null ? y + h / 2 : anchorY;
+  if (ax < f.l - 6 || ax > f.r + 6 || ay < f.t - 10 || ay > f.b + 10) return null;
+  const x = clamp(cx - w / 2, f.l, Math.max(f.l, f.r - w));
+  const yy = clamp(y, f.t, Math.max(f.t, f.b - h));
+  return { cx: x + w / 2, y: yy, dx: Math.abs(x + w / 2 - cx), dy: Math.abs(yy - y) };
+}
 function drawNamePlate(cx, y, name, key) {
   const ID = idTone(key);
   ctx.save();
   ctx.font = '700 9px "Noto Sans CJK KR", sans-serif';
   const tw = Math.max(30, Math.min(74, ctx.measureText(name).width + 14));
   const h = 12.5;
+  /* v56 — 프레임 가장자리 잘림 0(줌·팬 때 1루/3루 주자·타자 이름표가 반쪽으로 잘리던 것) */
+  const fit = fitLabelBox(cx, tw, y, h, cx, y);
+  if (!fit) { LABEL_FIT.skipped++; ctx.restore(); return; }
+  if (fit.dx > .4 || fit.dy > .4) LABEL_FIT.shifted++;
+  const x0 = fit.cx - tw / 2, y0 = fit.y;
   ctx.fillStyle = ID.plate;
-  ctx.beginPath(); ctx.roundRect(cx - tw / 2, y, tw, h, 3); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(x0, y0, tw, h, 3); ctx.fill();
   ctx.strokeStyle = ID.plateEdge; ctx.lineWidth = ID.mine ? 1.1 : .8;
-  ctx.beginPath(); ctx.roundRect(cx - tw / 2, y, tw, h, 3); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(x0, y0, tw, h, 3); ctx.stroke();
   if (ID.mine) {
-    ctx.beginPath(); ctx.arc(cx - tw / 2 + 5.5, y + h / 2, 2.1, 0, 6.283);
+    ctx.beginPath(); ctx.arc(x0 + 5.5, y0 + h / 2, 2.1, 0, 6.283);
     ctx.fillStyle = '#ffd166'; ctx.fill();
   }
   ctx.fillStyle = ID.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(name, cx + (ID.mine ? 2.4 : 0), y + h / 2 + .4);
+  ctx.fillText(name, x0 + tw / 2 + (ID.mine ? 2.4 : 0), y0 + h / 2 + .4);
   ctx.restore();
+  LABEL_FIT.list.push({ kind: 'name', name: String(name), x: Math.round(x0), y: Math.round(y0),
+    w: Math.round(tw), h: h, dx: Math.round(fit.dx * 10) / 10, dy: Math.round(fit.dy * 10) / 10 });
 }
 const BAT_IDLE = -2.02, BAT_START = -2.20, BAT_END = 0.34;
 function batPivot(dx = 0, breathe = 0) {
@@ -10154,6 +10217,8 @@ function drawRunnerMark(x, topY) {
 function chibiRunnerRunFrame(seed) { return (((st.clock * 9.4 + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2'; }
 /* v41 — 주력 태그가 실제로 그려진 자리(검수용 · 야수 스프라이트와 겹치는지 확인) */
 const RUN_TAG = { list: [] };
+/* v56 — 주자 몸이 캔버스 끝에서 잘리지 않게 안으로 민 자리(검수용) */
+const RUN_TOK = { list: [], n: 0 };
 function drawRunnerTag(cx, topY, spd, side) {
   if (spd == null || !isFinite(spd)) return;
   const txt = '주력 ' + Math.round(spd);
@@ -10163,14 +10228,16 @@ function drawRunnerTag(cx, topY, spd, side) {
   /* v41 — 태그를 머리 **위**에 그대로 두면 뒤쪽 1·3루수 얼굴·몸을 가린다.
      주자 머리에서 다이아몬드 안쪽(1루=왼쪽 · 3루=오른쪽)으로 비켜 달고, 꼬리로 머리를 가리킨다. */
   const sd = side || 0;
-  const bx = cx + sd * (w / 2 + 5) - w / 2;
-  const by = topY - h;
+  const fit = fitLabelBox(cx + sd * (w / 2 + 5), w, topY - h, h, cx, topY);
+  if (!fit) { LABEL_FIT.skipped++; ctx.restore(); return; }
+  if (fit.dx > .4 || fit.dy > .4) LABEL_FIT.shifted++;
+  const bx = fit.cx - w / 2, by = fit.y;
   ctx.fillStyle = 'rgba(8,14,26,.88)';
   ctx.beginPath(); ctx.roundRect(bx, by, w, h, 3.2); ctx.fill();
   ctx.strokeStyle = 'rgba(255,209,102,.9)'; ctx.lineWidth = .85;
   ctx.beginPath(); ctx.roundRect(bx, by, w, h, 3.2); ctx.stroke();
   if (sd) {
-    /* 꼬리 — 주자 머리 쪽을 가리키는 작은 삼각형 */
+    /* 꼬리 — 주자 머리 쪽을 가리키는 작은 삼각형(라벨이 밀리면 꼬리도 같이 움직인다) */
     const ex = sd < 0 ? bx + w - 1.5 : bx + 1.5;
     ctx.fillStyle = 'rgba(8,14,26,.88)';
     ctx.beginPath();
@@ -10184,9 +10251,10 @@ function drawRunnerTag(cx, topY, spd, side) {
     ctx.stroke();
   }
   ctx.fillStyle = '#ffe9b0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(txt, bx + w / 2, topY - h / 2 + .4);
+  ctx.fillText(txt, bx + w / 2, by + h / 2 + .4);
   ctx.restore();
-  RUN_TAG.list.push({ x: Math.round(bx), y: Math.round(by), w: Math.round(w), h: Math.round(h), side: sd, text: txt, cx: Math.round(cx), topY: Math.round(topY) });
+  RUN_TAG.list.push({ x: Math.round(bx), y: Math.round(by), w: Math.round(w), h: Math.round(h), side: sd, text: txt,
+    cx: Math.round(cx), topY: Math.round(topY), dx: Math.round(fit.dx * 10) / 10, dy: Math.round(fit.dy * 10) / 10 });
 }
 function drawRunnerToken(key, name, x, feet, o) {
   const oo = o || {};
@@ -10201,12 +10269,19 @@ function drawRunnerToken(key, name, x, feet, o) {
      rr_0(리드) · ff_2 · ff_3의 그림 중심은 72px로 거의 같아 대기↔주루 전환에도 자리가 흔들리지 않는다. */
   const rbx = CHIBI.box[fr];
   const runAx = rbx ? rbx.cx : null;
-  const ok = drawFieldChibi(fr, key, x, feet, { h: hgt, face: oo.face || 1, bob, alpha: oo.alpha, tag: 'run', ax: runAx, tilt: oo.tilt || 0 });
+  /* v56 — 파울라인 쪽 주자 잘림: 학교 흙운동장은 1루 베이스가 .940W(376px)라 주자 머리·어깨가
+     캔버스 오른쪽 끝에 붙었고(3루 .058W도 반대쪽), 달리기 프레임은 몸이 더 넓어 1~3px씩 잘렸다.
+     그림만 몸 폭의 절반 + 3px 안으로 클램프한다(베이스에서 최대 5px, 눈에 둔해 보이지 않는다). */
+  const halfW = rbx && rbx.h ? (rbx.w * (hgt / rbx.h)) / 2 : hgt * .34;
+  const xd = (W - 6 - halfW * 2 > 0) ? clamp(x, 3 + halfW, W - 3 - halfW) : x;
+  if (Math.abs(xd - x) > .4) RUN_TOK.n++;
+  const ok = drawFieldChibi(fr, key, xd, feet, { h: hgt, face: oo.face || 1, bob, alpha: oo.alpha, tag: 'run', ax: runAx, tilt: oo.tilt || 0 });
   if (ok) {
-    if (oo.alpha == null || oo.alpha > .35) drawRunnerMark(x, feet - hgt - 2.5);
+    if (oo.alpha == null || oo.alpha > .35) drawRunnerMark(xd, feet - hgt - 2.5);
   } else if (CHIBI.fail[fr]) {
-    drawToken(x, feet - 2, tokenR('run'), key, faceOf(name), { dir: oo.dir == null ? -1.4 : oo.dir, lift: oo.hop || 0, sq: .5, alpha: oo.alpha });
+    drawToken(xd, feet - 2, tokenR('run'), key, faceOf(name), { dir: oo.dir == null ? -1.4 : oo.dir, lift: oo.hop || 0, sq: .5, alpha: oo.alpha });
   }
+  RUN_TOK.list.push({ name: String(name), x: Math.round(xd * 10) / 10, raw: Math.round(x * 10) / 10, halfW: Math.round(halfW * 10) / 10 });
   return ok;
 }
 /* v31 — 베이스 주자 자리: 베이스 안쪽으로 리드를 잡은 자리(참고 영상 frame_05).
@@ -10218,7 +10293,7 @@ function runnerLeadPt(i) {
   return { x: b.x + o.x * W, y: b.y + o.y * H, base: b, face: o.x < 0 ? -1 : 1 };
 }
 function drawRunnersTokens() {
-  RUN_TAG.list = [];
+  RUN_TAG.list = []; RUN_TOK.list = []; RUN_TOK.n = 0;
   const key = VIEW.on ? (VIEW.team || battingKey()) : battingKey();
   /* 리플레이: 기록된 주자 좌표 */
   if (VIEW.on) {
@@ -17010,7 +17085,8 @@ function filterHtml() {
   let h = `<div class="lkFilter">${chips.map(([v, l]) => `<span class="chip${MK.pos === v ? ' sel' : ''}" data-mkp="${v}">${l}</span>`).join('')}</div>`;
   h += `<div class="lkSort">${sorts.map(([v, l]) => `<span class="chip${MK.sort === v ? ' sel' : ''}" data-mks="${v}">${l}</span>`).join('')}<i id="mkCount"></i></div>`;
   if (MK.tab === 'trade') {
-    h += `<div class="lkFilter">${[['all', '전체 학교']].concat(aiKeys().map(k => [k, (TEAMS[k] || {}).abbr || k])).map(([v, l]) => `<span class="chip${MK.team === v ? ' sel' : ''}" data-mkt="${v}">${l}</span>`).join('')}</div>`;
+    /* v56 — 학교 칩은 8개라 한 줄 가로 스크롤에서 마지막 칩이 모달 끝에서 잘렸다 → 두 줄로 접어 보여 준다 */
+    h += `<div class="lkFilter lkWrap">${[['all', '전체 학교']].concat(aiKeys().map(k => [k, (TEAMS[k] || {}).abbr || k])).map(([v, l]) => `<span class="chip${MK.team === v ? ' sel' : ''}" data-mkt="${v}">${l}</span>`).join('')}</div>`;
   }
   return h;
 }
@@ -19172,31 +19248,31 @@ function coachBaseTxt(tier) { return COACH_BASE_TXT[tier] || '0%'; }
    선임한 코치의 특기(훈련 성장·각성·컨디션·준비도)가 runTraining에 실제로 들어간다. */
 const COACH_POOL = {
   mgr: [
-    { id: 'm1', name: '박도현', tag: '냉철한 명장', tier: 'S', st: 0, cost: 3000, fame: 50, train: .06, awk: .10, ready: 1, sig: '수비', sigPct: 5, ef: '훈련 성장 +6% · 멘탈·준비도 + · 각성 +10%' },
-    { id: 'm2', name: '천상열', tag: '열혈 카리스마', tier: 'A', st: 1, cost: 1200, fame: 26, train: .045, awk: .20, sig: '주력', sigPct: 6, ef: '훈련 성장 +4.5% · 멘탈·준비도 + · 각성 +20%' },
-    { id: 'm4', name: '류정환', tag: '냉정한 승부사', tier: 'A', st: 2, cost: 1350, fame: 28, train: .045, ready: 1, sig: '주력', sigPct: 5, ef: '훈련 성장 +4.5% · 멘탈·준비도 + · 준비도 +1' },
-    { id: 'm3', name: '문재식', tag: '자상한 스승', tier: 'B', st: 2, cost: 420, fame: 8, train: .03, heal: 6, sig: '멘탈', sigPct: 7, ef: '훈련 성장 +3% · 멘탈·준비도 + · 컨디션 +6' },
-    { id: 'm5', name: '오세광', tag: '현장형 지도자', tier: 'B', st: 1, cost: 500, fame: 9, train: .03, heal: 4, sig: '수비', sigPct: 6, ef: '훈련 성장 +3% · 멘탈·준비도 + · 컨디션 +4' },
-    { id: 'm6', name: '김태웅', tag: '고교 야구 출신', tier: 'C', st: 0, cost: 240, fame: 2, train: .015, sig: '멘탈', sigPct: 5, ef: '훈련 성장 +1.5% · 멘탈·준비도 +' },
-    { id: 'm7', name: '정만복', tag: '소박한 조언자', tier: 'C', st: 1, cost: 200, fame: 0, train: .015, heal: 2, sig: '수비', sigPct: 4, ef: '훈련 성장 +1.5% · 멘탈·준비도 + · 컨디션 +2' }
+    { id: 'm1', name: '박도현', tag: '냉철한 명장', tier: 'S', st: 0, cost: 3000, fame: 50, train: .06, awk: .10, ready: 1, sig: '수비', sigPct: 5, ef: '훈련 성장 +6% · 멘탈 집중 · 준비도 +1 · 각성 +10%' },
+    { id: 'm2', name: '천상열', tag: '열혈 카리스마', tier: 'A', st: 1, cost: 1200, fame: 26, train: .045, awk: .20, sig: '주력', sigPct: 6, ef: '훈련 성장 +4.5% · 멘탈 집중 · 준비도 +1 · 각성 +20%' },
+    { id: 'm4', name: '류정환', tag: '냉정한 승부사', tier: 'A', st: 2, cost: 1350, fame: 28, train: .045, ready: 1, sig: '주력', sigPct: 5, ef: '훈련 성장 +4.5% · 멘탈 집중 · 준비도 +1' },
+    { id: 'm3', name: '문재식', tag: '자상한 스승', tier: 'B', st: 2, cost: 420, fame: 8, train: .03, heal: 6, sig: '멘탈', sigPct: 7, ef: '훈련 성장 +3% · 멘탈 집중 · 준비도 +1 · 컨디션 +6' },
+    { id: 'm5', name: '오세광', tag: '현장형 지도자', tier: 'B', st: 1, cost: 500, fame: 9, train: .03, heal: 4, sig: '수비', sigPct: 6, ef: '훈련 성장 +3% · 멘탈 집중 · 준비도 +1 · 컨디션 +4' },
+    { id: 'm6', name: '김태웅', tag: '고교 야구 출신', tier: 'C', st: 0, cost: 240, fame: 2, train: .015, sig: '멘탈', sigPct: 5, ef: '훈련 성장 +1.5% · 멘탈 집중 · 준비도 +1' },
+    { id: 'm7', name: '정만복', tag: '소박한 조언자', tier: 'C', st: 1, cost: 200, fame: 0, train: .015, heal: 2, sig: '수비', sigPct: 4, ef: '훈련 성장 +1.5% · 멘탈 집중 · 준비도 +1 · 컨디션 +2' }
   ],
   pit: [
-    { id: 'p1', name: '서강윤', tag: '프로 출신 인스트럭터', tier: 'S', st: 2, cost: 3400, fame: 55, train: .06, awk: .15, sig: '구위', sigPct: 6, ef: '훈련 성장 +6% · 구위·제구·변화 + · 각성 +15%' },
-    { id: 'p2', name: '고태웅', tag: '강속구 신봉', tier: 'A', st: 0, cost: 1300, fame: 28, train: .045, sig: '구속', sigPct: 5, ef: '훈련 성장 +4.5% · 구위·제구·변화 +' },
-    { id: 'p4', name: '조병철', tag: '구위 분석관', tier: 'A', st: 2, cost: 1150, fame: 24, train: .045, awk: .18, sig: '구위', sigPct: 7, ef: '훈련 성장 +4.5% · 구위·제구·변화 + · 각성 +18%' },
-    { id: 'p3', name: '윤재하', tag: '제구 장인', tier: 'B', st: 1, cost: 460, fame: 9, train: .03, heal: 3, sig: '제구', sigPct: 8, ef: '훈련 성장 +3% · 구위·제구·변화 + · 컨디션 +3' },
-    { id: 'p5', name: '한상욱', tag: '변화구 연구가', tier: 'B', st: 2, cost: 520, fame: 10, train: .03, sig: '변화', sigPct: 7, ef: '훈련 성장 +3% · 구위·제구·변화 +' },
-    { id: 'p6', name: '민경수', tag: '동네 야구 코치', tier: 'C', st: 0, cost: 260, fame: 3, train: .015, sig: '제구', sigPct: 5, ef: '훈련 성장 +1.5% · 구위·제구·변화 +' },
-    { id: 'p7', name: '유동철', tag: '막내 코치', tier: 'C', st: 1, cost: 210, fame: 1, train: .015, heal: 2, sig: '구속', sigPct: 4, ef: '훈련 성장 +1.5% · 구위·제구·변화 + · 컨디션 +2' }
+    { id: 'p1', name: '서강윤', tag: '프로 출신 인스트럭터', tier: 'S', st: 2, cost: 3400, fame: 55, train: .06, awk: .15, sig: '구위', sigPct: 6, ef: '훈련 성장 +6% · 구위·제구·변화 집중 · 각성 +15%' },
+    { id: 'p2', name: '고태웅', tag: '강속구 신봉', tier: 'A', st: 0, cost: 1300, fame: 28, train: .045, sig: '구속', sigPct: 5, ef: '훈련 성장 +4.5% · 구위·제구·변화 집중' },
+    { id: 'p4', name: '조병철', tag: '구위 분석관', tier: 'A', st: 2, cost: 1150, fame: 24, train: .045, awk: .18, sig: '구위', sigPct: 7, ef: '훈련 성장 +4.5% · 구위·제구·변화 집중 · 각성 +18%' },
+    { id: 'p3', name: '윤재하', tag: '제구 장인', tier: 'B', st: 1, cost: 460, fame: 9, train: .03, heal: 3, sig: '제구', sigPct: 8, ef: '훈련 성장 +3% · 구위·제구·변화 집중 · 컨디션 +3' },
+    { id: 'p5', name: '한상욱', tag: '변화구 연구가', tier: 'B', st: 2, cost: 520, fame: 10, train: .03, sig: '변화', sigPct: 7, ef: '훈련 성장 +3% · 구위·제구·변화 집중' },
+    { id: 'p6', name: '민경수', tag: '동네 야구 코치', tier: 'C', st: 0, cost: 260, fame: 3, train: .015, sig: '제구', sigPct: 5, ef: '훈련 성장 +1.5% · 구위·제구·변화 집중' },
+    { id: 'p7', name: '유동철', tag: '막내 코치', tier: 'C', st: 1, cost: 210, fame: 1, train: .015, heal: 2, sig: '구속', sigPct: 4, ef: '훈련 성장 +1.5% · 구위·제구·변화 집중 · 컨디션 +2' }
   ],
   bat: [
-    { id: 'b1', name: '장민혁', tag: '열혈 타격코치', tier: 'S', st: 0, cost: 3200, fame: 52, train: .06, awk: .12, sig: '파워', sigPct: 6, ef: '훈련 성장 +6% · 컨택·파워·선구 + · 각성 +12%' },
-    { id: 'b2', name: '배준서', tag: '교타의 달인', tier: 'A', st: 1, cost: 1400, fame: 30, train: .045, ready: 1, sig: '컨택', sigPct: 7, ef: '훈련 성장 +4.5% · 컨택·파워·선구 + · 준비도 +1' },
-    { id: 'b4', name: '신태호', tag: '장타 지도자', tier: 'A', st: 0, cost: 1100, fame: 24, train: .045, ready: 1, sig: '파워', sigPct: 6, ef: '훈련 성장 +4.5% · 컨택·파워·선구 + · 준비도 +1' },
-    { id: 'b3', name: '한도경', tag: '선구안 스승', tier: 'B', st: 2, cost: 480, fame: 10, train: .03, heal: 2, sig: '선구', sigPct: 8, ef: '훈련 성장 +3% · 컨택·파워·선구 + · 컨디션 +2' },
-    { id: 'b5', name: '임호준', tag: '타격 기계', tier: 'B', st: 1, cost: 380, fame: 7, train: .03, heal: 2, sig: '선구', sigPct: 6, ef: '훈련 성장 +3% · 컨택·파워·선구 + · 컨디션 +2' },
-    { id: 'b6', name: '구자민', tag: '주말리그 출신', tier: 'C', st: 0, cost: 280, fame: 3, train: .015, sig: '컨택', sigPct: 5, ef: '훈련 성장 +1.5% · 컨택·파워·선구 +' },
-    { id: 'b7', name: '노재욱', tag: '신입 코치', tier: 'C', st: 2, cost: 200, fame: 0, train: .015, sig: '파워', sigPct: 4, ef: '훈련 성장 +1.5% · 컨택·파워·선구 +' }
+    { id: 'b1', name: '장민혁', tag: '열혈 타격코치', tier: 'S', st: 0, cost: 3200, fame: 52, train: .06, awk: .12, sig: '파워', sigPct: 6, ef: '훈련 성장 +6% · 컨택·파워·선구 집중 · 각성 +12%' },
+    { id: 'b2', name: '배준서', tag: '교타의 달인', tier: 'A', st: 1, cost: 1400, fame: 30, train: .045, ready: 1, sig: '컨택', sigPct: 7, ef: '훈련 성장 +4.5% · 컨택·파워·선구 집중 · 준비도 +1' },
+    { id: 'b4', name: '신태호', tag: '장타 지도자', tier: 'A', st: 0, cost: 1100, fame: 24, train: .045, ready: 1, sig: '파워', sigPct: 6, ef: '훈련 성장 +4.5% · 컨택·파워·선구 집중 · 준비도 +1' },
+    { id: 'b3', name: '한도경', tag: '선구안 스승', tier: 'B', st: 2, cost: 480, fame: 10, train: .03, heal: 2, sig: '선구', sigPct: 8, ef: '훈련 성장 +3% · 컨택·파워·선구 집중 · 컨디션 +2' },
+    { id: 'b5', name: '임호준', tag: '타격 기계', tier: 'B', st: 1, cost: 380, fame: 7, train: .03, heal: 2, sig: '선구', sigPct: 6, ef: '훈련 성장 +3% · 컨택·파워·선구 집중 · 컨디션 +2' },
+    { id: 'b6', name: '구자민', tag: '주말리그 출신', tier: 'C', st: 0, cost: 280, fame: 3, train: .015, sig: '컨택', sigPct: 5, ef: '훈련 성장 +1.5% · 컨택·파워·선구 집중' },
+    { id: 'b7', name: '노재욱', tag: '신입 코치', tier: 'C', st: 2, cost: 200, fame: 0, train: .015, sig: '파워', sigPct: 4, ef: '훈련 성장 +1.5% · 컨택·파워·선구 집중' }
   ]
 };
 /* ══ v50 — 코치 시장 등급별 희귀 매물 ═════════════════════════════════════════
@@ -19534,7 +19610,7 @@ function openAdmit() {
     return `<div style="display:flex;align-items:center;gap:9px;padding:9px;margin:7px 0;border:1px solid rgba(160,190,230,.22);border-radius:6px;background:rgba(10,16,28,.72)">
       <img src="${faceUrl(faceOf(p))}" alt="" style="width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,209,102,.6)">
       <span style="flex:1;min-width:0"><b style="display:block;font:800 12.5px sans-serif;color:#fff3d8">${p.name} <em style="font-style:normal;font:700 10px sans-serif;color:#ffd166">${p.src}</em></b>
-        <i style="display:block;font:600 10.5px sans-serif;color:#a9c0dd;font-style:normal">1학년 · ${posName(p)} · OVR ${p.ovr} · 주력 ${p.spd} · 성장 기대 ${starStr(p)}</i></span>
+        <i style="display:block;font:600 10.5px sans-serif;color:#a9c0dd;font-style:normal">1학년 · ${posName(p)} · OVR ${p.ovr} · 주력 ${p.spd} · <span style="white-space:nowrap">성장 기대 ${starStr(p)}</span></i></span>
       <button data-admit="${i}" style="flex:0 0 auto;font:800 10.5px sans-serif;padding:6px 8px;border-radius:5px;border:1px solid rgba(255,209,102,.9);background:linear-gradient(#f6d98a,#c9992f);color:#231703">입부 ${money(p.fee)}</button>
     </div>`;
   }).join('');
@@ -20409,7 +20485,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 55;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v55) */
+const ASSET_V = 56;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v56) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -22936,6 +23012,25 @@ function drawFieldCheer() {
 
 /* ══ 검수 훅 ═══════════════════════════════════════════════ */
 Object.assign(__G, {
+  /* v56 — 잠복 `.color` 방어·화면 가장자리 클램프 검수 훅 */
+  v56: {
+    colorGuard(key) {
+      const k = key || 'zzz';
+      const out = { key: k, legacy: typeof TEAMS.seo === 'undefined' };
+      try { const t = teamOf(k); out.color = t.color; out.name = t.name; out.tcol = tcol(k).base; out.lineup = (rosterOf(k).lineup || []).length; }
+      catch (e) { out.err = String(e); }
+      try { out.shade = shade(undefined, .3); out.mix = mix(null, '#112233', .5); out.hexA = hexA(undefined, .4); }
+      catch (e) { out.err2 = String(e); }
+      return out;
+    },
+    get fit() { return { labels: LABEL_FIT.list.length, shifted: LABEL_FIT.shifted, skipped: LABEL_FIT.skipped,
+      tags: RUN_TAG.list.length, runs: RUN_TOK.n, W: W, H: H };
+    },
+    get labels() { return LABEL_FIT.list.slice(); },
+    get tags() { return RUN_TAG.list.slice(); },
+    get runners() { return RUN_TOK.list.slice(); },
+    get frame() { return viewFrame(); }
+  },
   /* v28 — 구장 4종 · 콜 배너 · 이닝 배너 · 주자 태그 검수 훅 */
   v28: {
     get venues() {
@@ -26086,7 +26181,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=55', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=56', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
