@@ -2306,6 +2306,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .trPi.up{border-color:rgba(130,210,160,.46);background:linear-gradient(90deg,rgba(14,44,26,.9),rgba(8,16,12,.94))}
 .trPi.up b{color:#9ee8b0}
 .trResMore{font-size:8px;font-weight:800;color:#8fa39a;align-self:center;padding:0 3px}
+/* v54 — 화면이 낮은 가로 모드에서는 결과 컷을 접어 **성장 목록**을 바로 보이게 한다 */
+@media (max-height: 520px) { .trRes .wtStrip { display: none } }
 .trResC{display:flex;flex-wrap:wrap;gap:2px 3px;margin:0 0 3px}
 .trResC span{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border-radius:7px;
   border:1px solid rgba(150,180,215,.30);background:rgba(10,16,28,.72);
