@@ -1233,7 +1233,7 @@ Dot-baseball/
 - **경기** — `aiPickPitch`가 `pitchMix` 키 가중 추첨(카운트·피로·등급·희귀 절약)만 사용 → 600회 외부 구종 0. `planPlay`가 `pEdge=(점수−60)/40`로 컨택 −0.040, 타구 질 +0.014, 포구 +0.030 보정.
 - **멘탈** — `mentalPit53`(득점권·8~9회 2점차: 제구 .12·구위 .08), `mentalBat53`(득점권: 컨택 .10·선구 .08) → `planPlay`의 `P_.ctrl/P_.stuff`, `contact/eye`에 반영. 검수용 `st.dbg53`(같은 코드 경로의 확률).
 - **(덤) 버그 수정** — `doSteal`의 `if (st.bases[2] && !st.bases[1] && st.bases[0]) from = 2;`가 1·3루에서 **빈 2루(null)** 를 주자로 잡아 `runner.spd`에서 크래시(v52부터 잠복 · 라이브 v47~v49 검수 중 AI 자동 도루에서 발생). from을 그대로 두고 `runner` 없으면 반환하도록 수정 + 검수 항목 추가.
-- **검수** — `tools/live_check.py` **v53 29항목×2뷰포트(58)** + 기존 가정 갱신 2건(v33 훈련 상승치 `min≥1`에서 구종 행 제외 · v52/… 버전 표기 53). 로컬 `?v=53` **1,207항목 0 fails**. 스크린샷 `preview/v53_pitch_detail.png` · `v53_train_pitch.png` · `v53_pitch_sweeper.png` · `v53_pitch_slurve.png` · `v53_pitch_knuckle.png` · `v53_field.png` · `v53_game_play.png`(+`v53_phone_*`).
+- **검수** — `tools/live_check.py` **v53 29항목×2뷰포트(58)** + 기존 가정 갱신 2건(v33 훈련 상승치 `min≥1`에서 구종 행 제외 · v52/… 버전 표기 53). 로컬 `?v=53` **1,207항목 0 fails** · **라이브 `?v=53` 1,192항목 0 fails**(main 319 · v35~v49 615 · v50~v51 136 · v52 38 · v53 58 · 폰 17 · 마이그 9 — 오디오 15는 로컬) · 콘솔 0 · 404 0 · 넘침 0 · 한자 0. 스크린샷 `preview/v53_pitch_detail.png` · `v53_train_pitch.png` · `v53_pitch_sweeper.png` · `v53_pitch_slurve.png` · `v53_pitch_knuckle.png` · `v53_field.png` · `v53_game_play.png`(+`v53_phone_*`).
 
 ### v52 — 2026-12-06 · ⚾ 수비력·주력이 실제 경기 판정·모션에 (라이브 `?v=52`)
 - **버전** — title·브랜드·`ASSET_V` **52**, `sw.js?v=52`(캐시 `dot-baseball-v52a-20261206`), manifest `?v=52`, 세이브 **`c.v = 38` 유지**(v16~v51 호환 · 새 필드 `p.sb`/`p.car.sb`는 없으면 0으로 읽는다).
