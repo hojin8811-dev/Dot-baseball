@@ -9828,9 +9828,9 @@ function drawPitcherTag() {
 }
 /* 이름표 — 내 팀은 금테·금빛 바탕, 상대는 은테·남색 바탕(투수·타자 공통) */
 /* v56 — 이름표·태그가 **화면(카메라 프레임)** 가장자리에서 잘리지 않게 안쪽으로 붙인다.
-   · 카메라 줌·팬이 걸리면 보이는 범위(= CAM)가 캔버스보다 좁다 → 그 안쪽 3px까지가 안전 영역.
+   · 카메라 줌·팬이 걸리면 보이는 범위(= CAM)가 캔버스보다 좁다 → 그 안쪽 6px까지가 안전 영역.
    · 기준점(주자 머리·타자 발밑)이 프레임 밖으로 완전히 나가면 라벨을 그리지 않는다(허공에 뜨는 이름표 방지). */
-const LABEL_M = 3;
+const LABEL_M = 6;
 const LABEL_FIT = { list: [], shifted: 0, skipped: 0 };
 function viewFrame() {
   const off = CAM && (Math.abs(CAM.z - 1) > .0015 || Math.abs(CAM.x - W / 2) > .8 || Math.abs(CAM.y - H / 2) > .8);
