@@ -18348,15 +18348,20 @@ function trDraw() {
       const near = TRN.ents.filter(e => e.vis && Math.abs(e.y - p.y) < .05);
       if (TRN.catchOn) near.push({ x: TR_CATCH.x, y: TR_CATCH.y, sc: TR_CATCH.sc });
       let best = null;
+      /* v48 — 조 이름표 띠를 덮는 자리는 **후보에서 아예 뺀다**(예전엔 −160 감점이라
+         팝업이 많을 때 다른 팝업을 피하려고 이름표를 덮는 자리가 골라졌다).
+         띠를 안 덮는 자리가 하나도 없을 때만 감점으로 돌아간다. */
+      const lT = trPY(.425), lB = trPY(.445) + 14 * s;
+      const cands = [];
       [-1, 1].forEach(dir => {
-        [0, -14, 14, -28, 28].forEach(vy => {
+        [0, -14, 14, -28, 28, 42].forEach(vy => {
           const cx = baseX + dir * (tw2 / 2 + 15 * s), cy = baseY + vy * s;
           const bx = cx - tw2 / 2, by = cy - th2 / 2;
           let sc = 0;
           if (bx < 2 || bx + tw2 > W - 2 || by < 4 || by + th2 > H - 4) sc -= 120;
           /* 조 이름표 띠(화면 43%)·그 위 학교 건물을 덮으면 크게 감점 */
-          const lT = trPY(.425), lB = trPY(.445) + 14 * s;
-          if (by < lB && by + th2 > lT - 16 * s) sc -= 160;
+          const band = (by < lB && by + th2 > lT - 16 * s);
+          if (band) sc -= 160;
           live.forEach(o => {
             const ox = Math.min(bx + tw2, o.x + o.w) - Math.max(bx, o.x);
             const oy = Math.min(by + th2, o.y + o.h) - Math.max(by, o.y);
@@ -18370,9 +18375,11 @@ function trDraw() {
               if (oy > 0) sc -= oy * (tw2 / 2 + 9 * s - dx) * 2.0;
             }
           });
-          if (!best || sc > best.sc) best = { cx, cy, sc };
+          cands.push({ cx, cy, sc, band });
         });
       });
+      const clean = cands.filter(c => !c.band);
+      (clean.length ? clean : cands).forEach(c => { if (!best || c.sc > best.sc) best = c; });
       tx = clamp(best.cx, tw2 / 2 + 2, W - tw2 / 2 - 2);
       ty = clamp(best.cy, 9 * s, H - 6 * s);
     } else {

@@ -1791,7 +1791,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
       overlay: !document.getElementById('overlay').classList.contains('hidden'),
       title: document.getElementById('ovTitle').innerText, text: document.getElementById('ovText').innerText })""")
     C.ck("v30 · 경기 중 스킵 → 남은 이닝 즉시 시뮬 · 결과 모달 · 시즌 반영",
-         (not gbefore["over"]) and gafter["over"] and gafter["inn"] >= 9 and gafter["overlay"]
+         (not gbefore["over"]) and gafter["over"] and (gafter["inn"] >= 9 or abs(gafter["aw"] - gafter["hm"]) >= 10) and gafter["overlay"]
          and gafter["title"] in ("승리!", "패배", "무승부") and gafter["gp"] == gbefore["gp"] + 1
          and gafter["res"] == gbefore["res"] + 1 and "50경기" in gafter["text"],
          json.dumps({"before": gbefore, "after": gafter}, ensure_ascii=False))
@@ -4842,8 +4842,9 @@ async def v44_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
                 line_ok = False
     except Exception:
         line_ok = False
-    C.ck(f"{suf}v44 · 9이닝 완주 — 경기 종료 · 이닝 합 = 점수(기록 어긋남 0)",
-         rund["over"] and rund["inn"] >= 9 and line_ok and bool(rund["ov"]),
+    cold44 = "콜드게임" in (rund["ov"] or "")
+    C.ck(f"{suf}v44 · 9이닝 완주 — 경기 종료 · 이닝 합 = 점수(기록 어긋남 0 · 콜드게임 허용)",
+         rund["over"] and (rund["inn"] >= 9 or cold44) and line_ok and bool(rund["ov"]),
          json.dumps({k: rund[k] for k in ("over", "inn", "score", "ov")}, ensure_ascii=False)[:300])
     await page.wait_for_timeout(600)
     await page.evaluate("() => { const b = document.getElementById('btnTeams2'); if (b) b.click(); else __G.showHub('dash'); }")
@@ -5129,8 +5130,10 @@ async def v46_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
       return { over: __G.state.over, inn: __G.state.inning, score: __G.state.score }; }""")
     await page.wait_for_timeout(900)
     await shot("overlay")
-    C.ck(f"{suf}v46 · 경기 종료 — 9이닝 완주 후 결과 오버레이가 뜬다",
-         fin["over"] and fin["inn"] >= 9, json.dumps(fin, ensure_ascii=False))
+    _sc = list((fin["score"] or {}).values())
+    cold46 = len(_sc) >= 2 and (max(_sc) - min(_sc)) >= 10
+    C.ck(f"{suf}v46 · 경기 종료 — 9이닝 완주(또는 7회 콜드게임) 후 결과 오버레이가 뜬다",
+         fin["over"] and (fin["inn"] >= 9 or cold46), json.dumps(fin, ensure_ascii=False))
     await page.evaluate("() => history.back()")
     await page.wait_for_timeout(1300)
     b1 = await page.evaluate("""() => ({ hub: !document.getElementById('hub').classList.contains('hidden'),
