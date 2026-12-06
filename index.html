@@ -19346,8 +19346,8 @@ function rollTrainGain(w, bonus) {
   const cap = trainCap(w, bonus);
   const r = Math.random();
   let amt = 1;
-  if (r > .85 - (w || 0) * .10) amt = 2;
-  if (r > .98 - (w || 0) * .04) amt = 3;
+  if (r > .88 - (w || 0) * .08) amt = 2;
+  if (r > .985 - (w || 0) * .03) amt = 3;
   return Math.max(1, Math.min(cap, amt));
 }
 /* 잠재력(POT) 상한에 걸리면 한 단계씩 낮춰 다시 시도 — '+3이 POT에 막혀 성장 0'을 막는다 */
@@ -21421,9 +21421,9 @@ function runTraining() {
     /* v33 — 코치 **전문 분야**가 이 조 훈련 풀에 걸리면(예: 투코 '제구 장인' → 제구) 확률도 더 오른다 */
     const specInPool = fav.length > 0;
     /* v55 — 기본 성장 확률 0.40 → **0.22**(상한 .72). 한 번 훈련에 25명 중 8~11명만 오른다 */
-    let chance = .22 + facLv('train') * .03 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + w * .05 + (specInPool ? .02 + w * .03 : 0) + luckyBonus;
+    let chance = .20 + facLv('train') * .03 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + w * .05 + (specInPool ? .02 + w * .03 : 0) + luckyBonus;
     if (gradeNum(p) === 3) chance -= .03;
-    chance = clamp(chance, .12, .72);
+    chance = clamp(chance, .12, .70);
     /* 이번 훈련에서 이 선수가 받는 몫 — 특훈 > 대성공 > 평범 성장.
        상승치는 고정값이 아니라 **랜덤 범위(1 ~ cap)** 에서 굴린다. 코치가 좋을수록 상한이 올라간다. */
     let got = 0, kind = '';
@@ -21453,7 +21453,7 @@ function runTraining() {
       }
       /* v33 — 코치 전문 분야를 맞춰 훈련하면 **한 칸 더**(특기 지도). 등급이 높을수록 자주 터진다.
          (기본 .30 · B .39 · A .48 · S .60 — 상한은 cap+1) */
-      if (specInPool && fav.indexOf(idx) >= 0 && Math.random() < .30 + .30 * w) got = Math.min(capNow + 1, got + 1);
+      if (specInPool && fav.indexOf(idx) >= 0 && Math.random() < .18 + .22 * w) got = Math.min(capNow + 1, got + 1);
       /* POT 상한에 걸리면 +2 → +1처럼 낮춰서라도 성장시킨다(성장 0 방지) */
       /* v39 — 고른 스탯이 이미 99면 **다른 부족한 스탯으로 대체 성장**, 전부 꽉 찼으면 각성 포인트 */
       let altFrom = '';
