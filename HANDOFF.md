@@ -1221,7 +1221,7 @@ Dot-baseball/
 - **연출** — `spawnRunner(..., spd)`가 `runMul52`로 이동 시간을 바꾸고 `stride`로 주자 프레임 주기를 올린다. 야수도 `stride52`로 보빙 주기.
 - **기록** — `bBox.sb` → `statAddBat`/`careerOf`/`seasonStatReset`에 시즌·통산 도루. 박스스코어 MVP 요약·선수 상세에 `N도루`. 포일·도루 득점은 `noRbi`로 타점 제외.
 - **빠른 시뮬** — `teamRate52`(라인업 9명 평균 수비·주력) + `quickRuns52` → `seasonQuickMy`·`seasonSimOthers`·관리자 스킵까지 같은 식.
-- **검수** — `tools/live_check.py` **v52 19항목×2뷰포트(38)** + 기존 가정 갱신(v38 창단 로스터 3학년 S 상한 1→2 — v50 등급 기준 S 80+에서 20표본에 자연 80+가 둘 나오는 표집 흔들림, '3학년 S 1명 이상 확정'은 유지). 스크린샷 `preview/v52_infield_hit.png`·`v52_steal.png`·`v52_passed_ball.png`·`v52_field.png`·`v52_detail_sb.png`(+`v52_phone_*`).
+- **검수** — `tools/live_check.py` **v52 19항목×2뷰포트(38)** + 기존 가정 갱신 2건 — ① v38 창단 로스터 3학년 `sMax` 1→2(v50 등급 기준 S 80+에서 확정 S 옆에 자연 80+가 하나 더 붙는 표본이 나온다 · '3학년 S 1명 이상 확정'은 유지) ② `__G.v38.drawSampleParts`의 `comb`가 'S/A가 **정확히** 1명'을 세던 것을 '**최소** 1명'으로(같은 이유 — 24표본 중 1회가 23으로 잡혀 v38a가 간헐 FAIL). 제품 규칙·확률은 건드리지 않은 검수 계측 수정.. 스크린샷 `preview/v52_infield_hit.png`·`v52_steal.png`·`v52_passed_ball.png`·`v52_field.png`·`v52_detail_sb.png`(+`v52_phone_*`).
 
 ### v51 — 2026-12-06 · ⚾ 타자 집중력 · 플라이볼 포구 정합 · 주간 리셋(주 1회 훈련) · 포지션 3종 · 오늘의 마운드 · 체력 완화 (라이브 `?v=51`)
 - **버전** — title·브랜드·`ASSET_V` **51**, `sw.js?v=51`(캐시 `dot-baseball-v51a-20261206`), manifest `?v=51`, 세이브 **`c.v = 38` 유지**(v16~v50 호환 · 새 필드 `p.posLog`/`p.roleLog`/`CLUB.pen`/`CLUB.train.week`는 이관에서 채움).

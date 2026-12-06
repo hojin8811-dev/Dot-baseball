@@ -24490,8 +24490,10 @@ Object.assign(__G, {
         if (p.some(q => ovrGrade(q.ovr) === 'S')) pitS++;
         [1, 2, 3].forEach(g => {
           const arr = all.filter(q => gradeNum(q) === g);
-          if (arr.filter(q => ovrGrade(q.ovr) === 'S').length === 1) comb[g].S++;
-          if (arr.filter(q => ovrGrade(q.ovr) === 'A').length === 1) comb[g].A++;
+          /* v52 — 'S가 정확히 1명'이 아니라 **최소 1명**으로 센다.
+             v50 등급 기준(S 80+) 아래에서는 확정 S 옆에 자연 80+가 하나 더 붙는 표본이 나온다. */
+          if (arr.filter(q => ovrGrade(q.ovr) === 'S').length >= 1) comb[g].S++;
+          if (arr.filter(q => ovrGrade(q.ovr) === 'A').length >= 1) comb[g].A++;
         });
         const g1 = all.filter(q => gradeNum(q) === 1);
         g1.forEach(q => { if (q.ovr > g1Max) g1Max = q.ovr; });
