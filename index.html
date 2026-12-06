@@ -11608,8 +11608,11 @@ function doSteal(key, quiet) {
   let from = 0;
   if (st.bases[1]) from = 2; else if (st.bases[0]) from = 1;
   if (!from) { if (!quiet) toast('도루할 주자가 없습니다'); return false; }
-  if (st.bases[2] && !st.bases[1] && st.bases[0]) from = 2;
+  /* v53 — 1·3루(2루 비어 있음)에서 `from`을 2로 올리던 줄이 **빈 베이스(null)** 를 주자로 잡아
+     `runner.spd`에서 크래시했다(하이라이트·빠른 진행의 AI 자동 도루에서 간헐 발생).
+     from은 위에서 정한 그대로 두고(2루 주자 있으면 2 · 없으면 1), 주자가 없으면 그냥 돌아간다. */
   const runner = st.bases[from - 1];
+  if (!runner) return false;
   const catcher = slotPlayer('cat');
   const p = curPitcher();
   /* v52 — 주자 **주력**이 높을수록, 포수 **수비(어깨)** 가 낮을수록 성공률이 뚜렷하게 올라간다 */

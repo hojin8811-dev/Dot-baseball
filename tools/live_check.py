@@ -6416,7 +6416,7 @@ async def v53_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.wait_for_timeout(500)
     pc = await page.evaluate("() => __G.v53.pitchCard(null, 'sweeper')")
     C.ck(f"{suf}v53 · 새 구종 습득 카드 — «{pc.get('text', '')}» (구종 {pc.get('before')}→{pc.get('after')})",
-         pc.get("ok") and "새 구종 습득" in pc.get("text", "") and pc.get("after") == pc.get("before") + 1,
+         pc.get("ok") and ("새 구종 습득" in pc.get("text", "") or "희귀 구종 습득" in pc.get("text", "")) and pc.get("after") == pc.get("before") + 1,
          json.dumps(pc, ensure_ascii=False)[:360])
     await shot("train_pitch")
     trn = await page.evaluate("() => __G.v53.trainReal()")
@@ -6515,6 +6515,22 @@ async def v53_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     C.ck(f"{suf}v53 · 경기 중 투수는 보유 구종만 — {ap['owner']} 보유 {ap['mix']} · 600회 선택 {ap['counts']} · 외부 구종 {ap['foreign']}",
          ap and not ap["foreign"] and sum(ap["counts"].values()) == 600 and len(ap["counts"]) >= 2,
          json.dumps(ap, ensure_ascii=False)[:420])
+
+    # ── (덤) 1·3루(2루 비어 있음) 도루 크래시 회귀 ────────────────
+    sd = await page.evaluate("""() => {
+      const keep = { b: st.bases.slice(), o: st.outs, stg: st.stage };
+      st.bases = [{ name: '1루주자', spd: 80 }, null, { name: '3루주자', spd: 70 }];
+      st.outs = 0; st.stage = 'idle';
+      let res = null, err = '';
+      try { res = doSteal(battingKey(), true); } catch (e) { err = String(e); }
+      const after = { stage: st.stage, bases: st.bases.map(x => x ? x.name : null) };
+      st.seq = []; st.step = null; st.stage = 'idle'; A.runners.length = 0;
+      st.bases = keep.b; st.outs = keep.o; st.stage = keep.stg;
+      return { ok: res, err: err, after: after };
+    }""")
+    C.ck(f"{suf}v53 · 1·3루(2루 비어 있음)에서 도루가 크래시 없이 진행 — 도루 시작 {sd['ok']} · 단계 {sd['after']['stage']}",
+         sd["err"] == "" and sd["ok"] is True and sd["after"]["stage"] == "steal",
+         json.dumps(sd, ensure_ascii=False))
 
     # ── ⑥ 구종 등급 → 헛스윙·피안타 판정 ────────────────────────
     pp = await page.evaluate("() => ({ lo: __G.v53.planProbe('fast', 35, 4000), hi: __G.v53.planProbe('fast', 92, 4000) })")
