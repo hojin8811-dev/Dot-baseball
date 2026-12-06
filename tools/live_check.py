@@ -3023,8 +3023,10 @@ async def v36_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     }""")
     aw, hm = end["score"].get(end["away"], 0), end["score"].get(end["home"], 0)
     line_sum = {k: sum(x for x in (end["line"].get(k) or []) if isinstance(x, int)) for k in (end["away"], end["home"])}
-    C.ck(f"{suf}v36 · 하이라이트 경기 9이닝 정상 종료(결과 오버레이)",
-         end["over"] and end["ov"] and end["inning"] >= 9 and end["ovTitle"] in ("승리!", "패배", "무승부"),
+    # v50 — 점수차 콜드게임(7회)도 정상 종료로 본다
+    cold = bool(end["res"] and ("콜드" in str(end["res"].get("reason") or "") or abs(aw - hm) >= 10))
+    C.ck(f"{suf}v36 · 하이라이트 경기 9이닝(콜드게임 포함) 정상 종료(결과 오버레이)",
+         end["over"] and end["ov"] and (end["inning"] >= 9 or cold) and end["ovTitle"] in ("승리!", "패배", "무승부"),
          json.dumps({k: end[k] for k in ("over", "inning", "half", "ovTitle")}, ensure_ascii=False))
     C.ck(f"{suf}v36 · 최종 스코어 일관성(보드 = 이닝 스트립 합 = 결과 오버레이)",
          end["ovScore"] == f"{aw} : {hm}" and end["board"] == [str(aw), str(hm)]
@@ -3165,7 +3167,7 @@ async def v37_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          and "컨택" in co["focus"]["bat"] and "파워" in co["focus"]["bat"] and "선구" in co["focus"]["bat"],
          json.dumps(co["focus"], ensure_ascii=False))
     # S 투코 선임 → 가중치 1.3 · 훈련에서 전문 분야(구위/제구/변화) 성장
-    await page.evaluate("() => { try { __G.addFunds(2000); __G.v43.addFame(40); } catch (e) {} }")
+    await page.evaluate("() => { try { __G.addFunds(4000); __G.v43.addFame(60); } catch (e) {} }")   # v50 — S급(3,400만·명성 55)도 선임 가능하게
     # v50 — 이번 시즌 매물에서 **가장 높은 등급**의 투코를 선임(매물은 시즌마다 추첨)
     hired = await page.evaluate("""() => { __G.v49.marketOpen();
       const list = __G.v50.market.pit.slice().sort((a, b) => ({S:0,A:1,B:2,C:3}[a.tier] - {S:0,A:1,B:2,C:3}[b.tier]));
