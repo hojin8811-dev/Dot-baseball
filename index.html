@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v51 고교야구</title>
+<title>꼬마베이스볼 · v52 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -3507,7 +3507,7 @@ body.adminOn #venueTag{right:96px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v51</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v52</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -4279,13 +4279,13 @@ function seasonStatRecalc(p) {
 function seasonStatReset(p) {
   if (!p) return p;
   if (p.role) { p.outs = 0; p.ip = 0; p.er = 0; p.w = 0; p.l = 0; p.k = 0; }
-  else { p.ab = 0; p.h = 0; p.hr = 0; p.rbi = 0; }
+  else { p.ab = 0; p.h = 0; p.hr = 0; p.rbi = 0; p.sb = 0; }
   return seasonStatRecalc(p);
 }
 function careerOf(p) {
   if (!p) return null;
   const c = (p.car && typeof p.car === 'object') ? p.car : (p.car = {});
-  ['ab', 'h', 'hr', 'rbi', 'outs', 'er', 'w', 'l', 'k', 'g'].forEach(k => { c[k] = Number(c[k]) || 0; });
+  ['ab', 'h', 'hr', 'rbi', 'sb', 'outs', 'er', 'w', 'l', 'k', 'g'].forEach(k => { c[k] = Number(c[k]) || 0; });
   return c;
 }
 function careerLine(p) {
@@ -4298,11 +4298,12 @@ function careerLine(p) {
 }
 function statAddBat(p, l) {
   if (!p || !l) return;
-  const ab = l.ab | 0, h = l.h | 0, hr = l.hr | 0, rbi = l.rbi | 0;
-  if (!(ab || h || hr || rbi)) return;
+  const ab = l.ab | 0, h = l.h | 0, hr = l.hr | 0, rbi = l.rbi | 0, sb = l.sb | 0;
+  if (!(ab || h || hr || rbi || sb)) return;
   p.ab = (p.ab | 0) + ab; p.h = (p.h | 0) + h; p.hr = (p.hr | 0) + hr; p.rbi = (p.rbi | 0) + rbi;
+  p.sb = (p.sb | 0) + sb;                       /* v52 — 시즌 도루 */
   const c = careerOf(p);
-  c.ab += ab; c.h += h; c.hr += hr; c.rbi += rbi;
+  c.ab += ab; c.h += h; c.hr += hr; c.rbi += rbi; c.sb += sb;
   seasonStatRecalc(p);
 }
 function statAddPit(p, l) {
@@ -4326,7 +4327,7 @@ function statApplyBox(bb, pb) {
     const p = CLUB.bat.find(x => x.name === n);
     if (!p) return;
     const l = bb[n];
-    if (!(l.ab || l.bb || l.h)) return;
+    if (!(l.ab || l.bb || l.h || l.sb)) return;
     statAddBat(p, l);
     careerOf(p).g += 1;
     nb++;
@@ -4763,9 +4764,19 @@ function seasonSetStarter(name) {
   seasonSave();
   return true;
 }
+/* v52 — 빠른 시뮬도 팀 **평균 수비·주력**이 득점에 소폭 일관되게 반영된다(라인업 9명 기준) */
+function teamRate52(k) {
+  const t = TEAMS[k] || {};
+  const ls = (t.lineup || []).filter(Boolean);
+  const avg = i => ls.length ? ls.reduce((s, p) => s + ((p.stats && p.stats[i]) ? p.stats[i][1] : 65), 0) / ls.length : 65;
+  return { str: t.str == null ? .55 : t.str, def: avg(4), spd: avg(3) };
+}
+function quickRuns52(str, spd, def) {
+  return clamp(Math.round(4.1 + (str - .55) * 8 + (spd - 65) * .035 - (def - 65) * .030 + (Math.random() - .5) * 5), 0, 16);
+}
 function quickGame(a, h) {
-  const f = k => clamp(Math.round(4.1 + ((TEAMS[k] ? TEAMS[k].str : .55) - .55) * 8 + (Math.random() - .5) * 5), 0, 16);
-  let aw = f(a), hm = f(h), inn = 9;
+  const A = teamRate52(a), H = teamRate52(h);
+  let aw = quickRuns52(A.str, A.spd, H.def), hm = quickRuns52(H.str, H.spd, A.def), inn = 9;
   while (aw === hm && inn < MAX_INN) { inn++; if (Math.random() < .45) aw++; if (Math.random() < .45) hm++; }
   if (aw === hm) { if (Math.random() < .5) aw++; else hm++; }
   return { aw, hm };
@@ -8932,7 +8943,7 @@ function boxInit() {
   [st.away, st.home].forEach(k => {
     const r = st.roster[k], m = st.bbox[k] = {};
     (r.lineup || []).concat(r.bench || []).forEach(p => {
-      m[p.name] = { ab: 0, h: 0, hr: 0, rbi: 0, r: 0, bb: 0, k: 0 };
+      m[p.name] = { ab: 0, h: 0, hr: 0, rbi: 0, sb: 0, r: 0, bb: 0, k: 0 };
     });
     const p0 = st.pit[k] && st.pit[k].p;
     st.pbox[k] = p0 ? [{ name: p0.name, num: p0.num, role: p0.role, started: true,
@@ -8942,7 +8953,7 @@ function boxInit() {
 function bBox(k, name) {
   const m = st.bbox && st.bbox[k];
   if (!m) return null;
-  return m[name] || (m[name] = { ab: 0, h: 0, hr: 0, rbi: 0, r: 0, bb: 0, k: 0 });
+  return m[name] || (m[name] = { ab: 0, h: 0, hr: 0, rbi: 0, sb: 0, r: 0, bb: 0, k: 0 });
 }
 function pBox(k) {
   const a = st.pbox && st.pbox[k];
@@ -8965,7 +8976,7 @@ function gameMvp() {
       if (!l.ab && !l.bb) continue;
       const sc = l.h * 2 + l.hr * 3 + l.rbi * 1.5 + l.r * .8 - (l.ab - l.h) * .18 + (k === w ? 2.6 : 0);
       cands.push({ kind: 'bat', name: nm, team: k, win: k === w, sc,
-        text: `${l.ab}타수 ${l.h}안타 ${l.hr ? l.hr + '홈런 ' : ''}${l.rbi}타점 ${l.r}득점` });
+        text: `${l.ab}타수 ${l.h}안타 ${l.hr ? l.hr + '홈런 ' : ''}${l.rbi}타점 ${l.sb ? (l.sb | 0) + '도루 ' : ''}${l.r}득점` });
     }
     ((st.pbox && st.pbox[k]) || []).forEach(pl => {
       if (!pl.outs) return;
@@ -9032,9 +9043,14 @@ function pathFor(from, to) {
   for (let i = from + 1; i <= to; i++) pts.push(basePoint(i));
   return pts;
 }
-function spawnRunner(team, from, to, delay = 0, name = null, safe = true) {
+function spawnRunner(team, from, to, delay = 0, name = null, safe = true, spd = null) {
   if (to <= from) return;
-  A.runners.push({ team, name, pts: pathFor(from, to), t: -delay * .25, run: 0, dur: 1.15 + (to - from) * .16, done: false, from, to, trail: [], safe: !!safe });
+  /* v52 — 주자의 **주력**이 실제 이동 시간을 바꾼다(spd 95 ≈ −18% · 40 ≈ +12%).
+     발걸음 빈도(stride)도 같은 비율로 올라가 폰 화면에서 속도 차이가 눈에 보인다. */
+  const mul = runMul52(spd == null ? 70 : spd);
+  A.runners.push({ team, name, spd: spd == null ? 70 : spd, stride: 1 / mul,
+    pts: pathFor(from, to), t: -delay * .25, run: 0, dur: (1.15 + (to - from) * .16) * mul,
+    done: false, from, to, trail: [], safe: !!safe });
 }
 
 /* ── 9. 시퀀스 엔진 ───────────────────────────────────── */
@@ -9425,7 +9441,7 @@ function drawFielders() {
     const dir = Math.atan2(home.y - gy, home.x - cx);
     const breathe = Math.sin(st.clock * 1.9 + i) * .38;
     /* v42 — 추격 달리기 보빙을 키우고, 포구 순간에는 글러브 쪽으로 몸이 톡 뜬다 */
-    const hop = run > 0 ? Math.abs(Math.sin(st.clock * 11 + i)) * 3.2 * run : 0;
+    const hop = run > 0 ? Math.abs(Math.sin(st.clock * 11 * (p.stride || 1) + i)) * 3.2 * run : 0;
     const cj = clamp(cch, 0, 1) * 2.4;
     if (!v) drawTrailDots(TRAILS[k], r, 'rgba(226,242,200,ALPHA)');
     /* v20 — 본 캐릭터도 16비트 치비 스프라이트. 공 쪽으로 자연스럽게 좌우 반전 */
@@ -9990,14 +10006,15 @@ function drawRunnersTokens() {
     if (r.t < 0) return;
     const pos = runnerXY(r);
     drawTrailDots(r.trail, tokenR('run'), 'rgba(226,242,200,ALPHA)');
-    const hop = Math.abs(Math.sin(r.run * Math.PI * 3.2)) * 4.6;
+    /* v52 — 발 빠른 주자는 발걸음도 빠르게(프레임 전환 주기 = 9.4 × stride) */
+    const hop = Math.abs(Math.sin(r.run * Math.PI * 3.2 * (r.stride || 1))) * 4.6;
     const fade = r.t > r.dur ? clamp(1 - (r.t - r.dur) / .35, 0, 1) : 1;
     const dir = Math.atan2(r.pts[r.pts.length - 1].y - pos.y, r.pts[r.pts.length - 1].x - pos.x);
     /* v42 — 마지막 22%에서 슬라이딩(몸을 낮게 기울인다) */
     const sl = r.run > .78 ? clamp((r.run - .78) / .18, 0, 1) : 0;
     const faceR = Math.cos(dir) < 0 ? -1 : 1;
     drawRunnerToken(key, r.name, pos.x, pos.y + 2 + sl * 1.6, { face: faceR, moving: true, hop: hop * (1 - sl * .8),
-      alpha: fade, tilt: -faceR * sl * .5, seed: (r.name || '').length });
+      alpha: fade, tilt: -faceR * sl * .5, seed: (r.name || '').length + ((r.stride || 1) - 1) * st.clock * 9.4 });
     /* v42 — 달리는 동안 발밑 흙먼지 */
     if (r.t > 0 && r.run < .9 && Math.random() < .35) m42Dust(pos.x, pos.y + 2, 1, .7, 'rgba(214,190,152,.6)');
   });
@@ -10254,6 +10271,79 @@ const TUNE = Object.assign({
   homer: .008, extraAdv: .40
 }, window.__TUNE || {});
 
+/* ══ v52 — **수비력·주력이 실제 경기 판정에 들어간다** ══════════════════════
+   · 타구 담당 야수(내야/외야 · 타구 방향)의 **수비(def)**·**주력(spd)** 이 포구 범위를 만든다
+     - 내야 땅볼·직선타: 수비 비중 크게(def .0032) + 주력 보조(spd .0014)
+     - 외야 뜬공·직선타: 주력 비중 크게(spd .0028) + 수비(.0024) — 발 빠른 외야수가 안타성 타구를 쫓아 잡는다
+   · 실책은 담당 야수 수비력에 반비례(65 → 3.8% · 90 이상 → 1.2% · 40 이하 → 7.6%, 전력분석실 감소는 그대로 곱)
+   · 내야안타·추가 진루·도루·주루 속도는 **주자 주력**
+   · 포수 수비력은 **포구 실패(포일/패스트볼)** 와 **도루 저지율**에 반영 */
+const D52 = Object.assign({
+  infDef: .0032, infSpd: .0014, outSpd: .0028, outDef: .0024,   /* 포구 범위 계수 */
+  catchMin: .14, catchMax: .93,
+  errBase: .038, errSlope: .0015, errMin: .012, errMax: .085,    /* 실책률 */
+  infHitSpd: .005, infHitMax: .14,                               /* 내야안타 */
+  extraAdv: .006, extraMin: .18, extraMax: .72,                  /* 추가 진루 */
+  stealSpd: .0060, stealCat: .0052, stealMin: .26, stealMax: .94, /* 도루 */
+  aiStealRate: .0045, aiStealMinSpd: 72,                          /* AI 자동 도루(투구당) */
+  pbBase: .0255, pbSlope: .00085, pbMin: .004, pbMax: .055,       /* 포수 포구 실패 */
+  runSpdW: .007, runMin: .82, runMax: 1.14,                       /* 주루 이동 시간(주력 70 = 기준) */
+  strideW: .006, strideMin: .85, strideMax: 1.20                  /* 야수 발걸음 빈도(주력 70 = 기준) */
+}, window.__D52 || {});
+const cond52Of = p => { try { return p ? condMod(p) : 0; } catch (e) { return 0; } };
+function def52(p) { return (p && p.stats && p.stats[4] ? p.stats[4][1] : 65) + cond52Of(p); }
+function spd52(p) { return (p && p.stats && p.stats[3] ? p.stats[3][1] : 65) + cond52Of(p); }
+/* 타구 담당 야수의 수비·주력이 포구 확률에 더하는 보정 */
+function fieldTalent52(kind, def, spd) {
+  return kind === 'out'
+    ? (spd - 65) * D52.outSpd + (def - 65) * D52.outDef
+    : (def - 65) * D52.infDef + (spd - 65) * D52.infSpd;
+}
+function catchChance52(baseCatch, shiftAdj, traitAdj, kind, def, spd) {
+  return clamp(baseCatch + shiftAdj + traitAdj + fieldTalent52(kind, def, spd), D52.catchMin, D52.catchMax);
+}
+/* 실책 확률 — 수비력에 반비례 */
+function errChance52(def) {
+  return clamp(D52.errBase - (def - 65) * D52.errSlope, D52.errMin, D52.errMax);
+}
+/* 주루 이동 시간 배율 — 발 빠른 주자는 씽씽, 느린 주자는 조금 느리게 */
+function runMul52(spd) {
+  return clamp(1 - ((Number(spd) || 70) - 70) * D52.runSpdW, D52.runMin, D52.runMax);
+}
+/* 도루 성공 확률 — 주자 주력 vs 포수 수비(어깨) */
+function stealChance52(spd, cdef, opt) {
+  const o = opt || {};
+  return clamp(.68 + (o.mgr || 0) + ((Number(spd) || 70) - 70) * D52.stealSpd - ((Number(cdef) || 70) - 70) * D52.stealCat
+    - (o.pctrl ? (o.pctrl - 70) * .0015 : 0) + (o.bonus || 0), D52.stealMin, D52.stealMax);
+}
+/* AI 자동 도루 시도 확률(투구당) — 발 빠른 주자만 이따금 */
+function aiStealChance52(spd, late) {
+  const s = Number(spd) || 70;
+  if (s < D52.aiStealMinSpd) return 0;
+  return clamp((s - 68) * D52.aiStealRate * (late ? 1.3 : 1), 0, .12);
+}
+/* 포수 포구 실패(포일/패스트볼) — 수비력에 반비례 + 변화구 낙차 */
+function pbChance52(cdef, pt) {
+  const drop = pt && pt.drop ? pt.drop : 2;
+  const risk = clamp((drop - 2) / 28, 0, 1);          /* 직구 0 · 슬라이더 .29 · 체인지 .5 · 커브 .86 · 포크 1 */
+  const base = clamp(D52.pbBase - ((Number(cdef) || 70) - 65) * D52.pbSlope, D52.pbMin, D52.pbMax);
+  return clamp(base * (.78 + risk * .42), 0, .16);
+}
+/* 야수 발걸음 빈도 — 주력이 좋은 야수는 보폭·보빙이 빠르다 */
+function stride52(p) {
+  return clamp(1 + (spd52(p) - 70) * D52.strideW, D52.strideMin, D52.strideMax);
+}
+/* 타구 방향·높이로 담당 야수를 정한다 — 내야는 화면 왼쪽(유격·3루)/오른쪽(2루·1루), 외야는 좌·중·우 */
+function respSlot52(type, zone, hitSign) {
+  const left = hitSign < 0;
+  if (zone === 'homer' || zone === 'out') {
+    if (type === 'fly') return Math.random() < .62 ? (left ? 'fLF' : 'fRF') : 'fCF';
+    return Math.random() < .50 ? (left ? 'fLF' : 'fRF') : 'fCF';
+  }
+  if (type === 'ground') return left ? (Math.random() < .56 ? 'fSS' : 'f3B') : (Math.random() < .56 ? 'f2B' : 'f1B');
+  return left ? 'fSS' : 'f2B';   /* 내야 라인드라이브는 키스톤 쪽 */
+}
+
 const PITCH_AN = {
   fast: [['직구로 정면 승부를 겁니다.', '힘으로 누르려는 선택이네요.']],
   slider: [['슬라이더, 바깥쪽을 노립니다.', '왼쪽 타자에겐 위협적인 각도입니다.']],
@@ -10438,11 +10528,16 @@ function planPlay(pt) {
   else if (shift !== 'normal') shiftAdj = -.08;
 
   const baseCatch = type === 'ground' ? TUNE.catchGround : type === 'liner' ? TUNE.catchLiner : TUNE.catchFly;
-  let willCatch = Math.random() < clamp(baseCatch + shiftAdj + MK.cch, .16, .92);
+  /* v52 — 타구 담당 야수를 정해 그 선수의 **수비력·주력**으로 포구 범위를 만든다 */
+  const respSlot = respSlot52(type, zone, hitSign);
+  const respP = slotPlayer(respSlot);
+  const respDef = def52(respP), respSpd = spd52(respP);
+  const kind52 = zone === 'out' || zone === 'homer' ? 'out' : 'in';
+  let willCatch = Math.random() < catchChance52(baseCatch, shiftAdj, MK.cch, kind52, respDef, respSpd);
 
   let error = false;
-  /* v33 — 전력분석실: 수비 위치·상대 분석으로 실책 확률 −6%/★ (내 팀 수비일 때) */
-  const errP = .04 * (fk === st.my ? 1 - facLv('mgr') * .05 : 1);
+  /* v52 — 실책률은 담당 야수의 **수비력에 반비례**(전력분석실 감소는 그대로 곱) */
+  const errP = errChance52(respDef) * (fk === st.my ? 1 - facLv('mgr') * .05 : 1);
   if (willCatch && Math.random() < errP) { willCatch = false; error = true; }
 
   /* v10 — 병살타 · 희생플라이 */
@@ -10461,7 +10556,17 @@ function planPlay(pt) {
   else if (type === 'liner') { dist = Math.round(rand(55, 100)); ev = Math.round(120 + power * .18 + rand(-6, 8)); }
   else { dist = Math.round(rand(12, 48)); ev = Math.round(80 + power * .16 + rand(-6, 8)); }
 
-  return { kind: 'hit', type, zone, willCatch, error, hitSign, pt, doublePlay, sacFly, dist, ev };
+  /* v52 — 발 빠른 타자의 **내야안타**: 잡힐 땅볼이라도 타구가 깊고 주력이 좋으면 1루에서 살아난다 */
+  let infSingle = false;
+  if (type === 'ground' && willCatch && !doublePlay) {
+    const bSpd = spd52(b);
+    const deep = clamp((dist - 18) / 30, 0, 1);
+    const pInf = clamp((bSpd - 70) * D52.infHitSpd, 0, D52.infHitMax) * (.40 + .60 * deep);
+    if (Math.random() < pInf) { willCatch = false; infSingle = true; }
+  }
+
+  return { kind: 'hit', type, zone, willCatch, error, infSingle, hitSign, pt, doublePlay, sacFly, dist, ev,
+    respSlot: respSlot, respName: (respP && respP.name) || '', respDef: Math.round(respDef), respSpd: Math.round(respSpd) };
 }
 
 /* ── 14. 투구 실행 ─────────────────────────────────────── */
@@ -10639,6 +10744,8 @@ function resolvePitch(plan, glovePt) {
       setZoneRes('볼', 'ball');
       say('볼! 바깥쪽으로 빠집니다.', anPick('ball'), 1.4);
       sfx.call('ball');
+      /* v52 — 볼넷이 아닌 볼에서 포수가 놓치면 주자가 한 루씩(볼카운트는 그대로) */
+      if (st.ball < 3 && catcherPB52(plan.pt)) { addBall(); return; }
       addBall();
     }
     return;
@@ -10660,6 +10767,8 @@ function resolvePitch(plan, glovePt) {
     setZoneRes('헛스윙', 'miss');
     say(`헛스윙! ${PITCHES[plan.pt.key].label}에 방망이가 돌았습니다.`, anPick('strike'), 1.4);
     sfx.call('strike');
+    /* v52 — 3구째 헛스윙에서 포수가 놓치면 낫아웃 */
+    if (st.strike >= 2 && droppedThird52(plan.pt)) return;
     addStrike();
     return;
   }
@@ -10744,8 +10853,12 @@ function startHit(plan, contactPt) {
   const target = aim.target, apex = aim.apex, dur = aim.dur;
   const chaseKey = aim.chaseKey, fielderKey = aim.fielderKey;
   const start = { x: contactPt.x, y: contactPt.y };
-  if (chaseKey) A.fielders[chaseKey] = { tx: target.x, ty: target.y, sx: SLOTS[chaseKey].x * W + (P[chaseKey].ox || 0),
-    sy: SLOTS[chaseKey].y * H + (P[chaseKey].oy || 0), t: 0, dur: Math.max(.12, dur) };
+  if (chaseKey) {
+    /* v52 — 쫓아가는 야수의 **주력**으로 발걸음 빈도를 맞춘다(도착 시간은 v51 규칙 그대로) */
+    P[chaseKey].stride = stride52(slotPlayer(chaseKey));
+    A.fielders[chaseKey] = { tx: target.x, ty: target.y, sx: SLOTS[chaseKey].x * W + (P[chaseKey].ox || 0),
+      sy: SLOTS[chaseKey].y * H + (P[chaseKey].oy || 0), t: 0, dur: Math.max(.12, dur), stride: P[chaseKey].stride };
+  }
   /* v51 — 잡히는 타구는 **공이 떨어지는 지점에서 외야수가 기다리는 자세로 잡는다**.
      글러브 높이를 미리 고정 좌표(슬롯 y)로 잡아 두던 것을 낙구 지점(target) 기준으로 바꿔,
      공·야수의 도착 지점과 시점이 한 곳에서 맞는다. */
@@ -10764,7 +10877,7 @@ function startHit(plan, contactPt) {
       BALLTRACE.hit = { type: plan.type, catch: !!(plan.willCatch && fielderKey), hops, liftMax: 0, bounces: 0, prevLift: 0, endGap: null,
         catchPt: catchPt ? { x: Math.round(catchPt.x), y: Math.round(catchPt.y) } : null, sc0: 1.05, scEnd: 0 };
       const bm = runs.moves.find(m => m.from === 0);
-      if (bm) spawnRunner(battingKey(), 0, bm.to, 0, bm.name, !plan.willCatch);
+      if (bm) spawnRunner(battingKey(), 0, bm.to, 0, bm.name, !plan.willCatch, bm.spd);
     }
   });
   steps.push({
@@ -10817,6 +10930,7 @@ function hitCaption(plan) {
   const d = plan.dist ? ` · ${plan.dist}m ${plan.ev}km/h` : '';
   if (plan.bunt) return '번트! 내야로 굴려 주자를 보냅니다.';
   if (plan.buntSingle) return '번트! 1루에 살아나갑니다!';
+  if (plan.infSingle) return '발이 빠릅니다! 1루 세이프, 내야안타!' + d;
   if (plan.error) return '타구가 야수 글러브를 빠져나갑니다!';
   if (plan.type === 'homer') return '장타!! 담장을 넘어갑니다! 홈런!' + d;
   if (plan.type === 'fly') return plan.willCatch ? '높이 떴습니다! 외야수가 자리 잡습니다.' : '외야 깊숙한 곳으로! 떨어집니다!' + d;
@@ -10881,10 +10995,15 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
       say(`홈런!!! ${plan.dist}m · 타구속도 ${plan.ev}km/h!`, anPick('homer'), 2.4);
       crowdBurst(1, 3.4);
       callBanner('HOME RUN!', `${plan.dist}m · ${plan.ev}km/h · ${curBatter().name}`, 'homer');
+    } else if (plan.infSingle) {
+      /* v52 — 발 빠른 타자의 내야안타 */
+      say(`발이 빠릅니다! ${curBatter().name} 1루 세이프, 내야안타!`, anPick('hit'), 2.2);
+      crowdBurst(.58, 1.5);
+      callBanner('INFIELD HIT!', `${curBatter().name} · 내야안타`, 'hit');
     } else if (plan.error) {
-      say('실책! 야수의 송구가 빗나갑니다!', anPick('out'), 2.2);
+      say(plan.respName ? `실책! ${plan.respName}의 송구가 빗나갑니다!` : '실책! 야수의 송구가 빗나갑니다!', anPick('out'), 2.2);
       crowdBurst(.55, 1.4);
-      callBanner('SAFE!', '실책으로 살아났습니다', 'safe');
+      callBanner('SAFE!', plan.respName ? `${plan.respName} 실책으로 살아났습니다` : '실책으로 살아났습니다', 'safe');
     } else {
       const bm = runs.moves.find(m => m.from === 0);
       const bt = bm ? bm.to : 1;
@@ -10966,7 +11085,7 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
     {
     name: 'run', dur: 1.1,
     onStart() {
-      runs.moves.filter(m => m.from !== 0).forEach((m, i) => spawnRunner(bk, m.from, m.to, i * .12, m.name));
+      runs.moves.filter(m => m.from !== 0).forEach((m, i) => spawnRunner(bk, m.from, m.to, i * .12, m.name, true, m.spd));
       if (!out && runs.runs > 0) {
         /* 주요 장면만 — 홈런 / 멀티 득점 / 득점권 적시타 */
         const big = plan.type === 'homer' || runs.runs >= 2 || !!(st.bases[1] || st.bases[2]);
@@ -10992,19 +11111,19 @@ function advanceBases(adv, batterAdv, bk, batterObj) {
   const runners = [];
   for (let i = 2; i >= 0; i--) if (st.bases[i]) runners.push({ from: i + 1, o: st.bases[i] });
   runners.forEach(({ from, o }) => {
-    /* 발 빠른 주자는 추가 진루 확률이 높다 */
-    const extra = TUNE.extraAdv + Math.max(0, ((o.spd || 70) - 70)) * .004;
+    /* v52 — 발 빠른 주자는 추가 진루 확률이 높고, 느린 주자는 낮다(홈 쇄도 포함) */
+    const extra = clamp(TUNE.extraAdv + ((o.spd || 70) - 65) * D52.extraAdv, D52.extraMin, D52.extraMax);
     let to = from + adv + (Math.random() < extra ? 1 : 0);
-    if (to >= 4) { runs++; moves.push({ team: bk, from, to: 4, name: o.name }); return; }
+    if (to >= 4) { runs++; moves.push({ team: bk, from, to: 4, name: o.name, spd: o.spd }); return; }
     while (to > 1 && nb[to - 1]) to--;
-    nb[to - 1] = o; moves.push({ team: bk, from, to, name: o.name });
+    nb[to - 1] = o; moves.push({ team: bk, from, to, name: o.name, spd: o.spd });
   });
   if (batterAdv > 0) {
     let to = batterAdv;
     while (to > 1 && nb[to - 1]) to--;
     if (to >= 4) runs++;
     else nb[to - 1] = batterObj;
-    moves.push({ team: bk, from: 0, to: Math.min(4, to), name: batterObj.name });
+    moves.push({ team: bk, from: 0, to: Math.min(4, to), name: batterObj.name, spd: batterObj.spd });
   }
   return { moves, runs, newBases: nb };
 }
@@ -11022,8 +11141,10 @@ function computeRuns(plan) {
     const nb = st.bases.slice();
     const moves = [];
     let runs = 0;
-    if (nb[2]) { runs++; moves.push({ team: bk, from: 3, to: 4, name: nb[2].name }); nb[2] = null; }
-    if (nb[1] && Math.random() < .35) { moves.push({ team: bk, from: 2, to: 3, name: nb[1].name }); nb[2] = nb[1]; nb[1] = null; }
+    if (nb[2]) { runs++; moves.push({ team: bk, from: 3, to: 4, name: nb[2].name, spd: nb[2].spd }); nb[2] = null; }
+    /* v52 — 2루 주자도 주력에 따라 태그업 진루 */
+    const tagP = nb[1] ? clamp(.28 + ((nb[1].spd || 70) - 65) * D52.extraAdv, .10, .58) : 0;
+    if (nb[1] && Math.random() < tagP) { moves.push({ team: bk, from: 2, to: 3, name: nb[1].name, spd: nb[1].spd }); nb[2] = nb[1]; nb[1] = null; }
     return { moves, runs, newBases: nb, batterOut: true, sf: true };
   }
   if (plan.willCatch) {
@@ -11032,8 +11153,18 @@ function computeRuns(plan) {
     let runs = 0;
     const thirdOut = (st.outs + 1 >= 3);
     const deep = plan.type !== 'ground';
-    if (!thirdOut && nb[2] && deep && Math.random() < .55) {
-      runs++; moves.push({ team: bk, from: 3, to: 4, name: nb[2].name }); nb[2] = null;
+    /* v52 — 3루 주자 태그업 홈 쇄도도 주력에 따라 갈린다 */
+    const tagHome = nb[2] ? clamp(.50 + ((nb[2].spd || 70) - 65) * D52.extraAdv, .22, .80) : 0;
+    if (!thirdOut && nb[2] && deep && Math.random() < tagHome) {
+      runs++; moves.push({ team: bk, from: 3, to: 4, name: nb[2].name, spd: nb[2].spd }); nb[2] = null;
+    }
+    /* v52 — 2루 주자의 태그업 3루 진루(외야 플라이·라인드라이브) */
+    if (!thirdOut && nb[1] && !nb[2] && deep) {
+      const tag3 = clamp(.18 + ((nb[1].spd || 70) - 65) * D52.extraAdv, .05, .45);
+      if (Math.random() < tag3) {
+        moves.push({ team: bk, from: 2, to: 3, name: nb[1].name, spd: nb[1].spd });
+        nb[2] = nb[1]; nb[1] = null;
+      }
     }
     return { moves, runs, newBases: nb, batterOut: true };
   }
@@ -11061,7 +11192,8 @@ function addScore(bk, n, plan, scorers) {
   st.line[bk][st.inning - 1] = st.halfRuns;
   /* v10 — 타점 · 득점 기록 */
   if (st.bbox) {
-    if (!plan || !plan.error) {
+    /* v52 — 포일/폭투·도루로 들어온 점수는 타점이 아니다(noRbi) */
+    if ((!plan || !plan.error) && !(plan && plan.noRbi)) {
       const bb = bBox(bk, curBatter().name);
       if (bb) bb.rbi += n;
     }
@@ -11135,15 +11267,75 @@ function walk(intentional) {
   let runs = 0; const scorers = [];
   if (nb[0]) {
     if (nb[1]) {
-      if (nb[2]) { runs++; scorers.push(nb[2].name); spawnRunner(bk, 3, 4, 0, nb[2].name); }
-      nb[2] = nb[1]; spawnRunner(bk, 2, 3, .05, nb[1].name);
+      if (nb[2]) { runs++; scorers.push(nb[2].name); spawnRunner(bk, 3, 4, 0, nb[2].name, true, nb[2].spd); }
+      nb[2] = nb[1]; spawnRunner(bk, 2, 3, .05, nb[1].name, true, nb[1].spd);
     }
-    nb[1] = nb[0]; spawnRunner(bk, 1, 2, .1, nb[0].name);
+    nb[1] = nb[0]; spawnRunner(bk, 1, 2, .1, nb[0].name, true, nb[0].spd);
   }
   nb[0] = { name: b.name, spd: (b.stats && b.stats[3]) ? b.stats[3][1] : 70 };
   st.bases = nb;
   if (runs) addScore(bk, runs, { type: 'walk' }, scorers);
   updateHud(); endPlay();
+}
+
+/* ── 17b. v52 — 포수 포구 실패(포일/패스트볼) ────────────
+   포수의 **수비력**이 낮을수록, 변화구 낙차가 클수록 공이 뒤로 빠진다.
+   주자가 있으면 한 루씩 진루하고, 낫아웃(3구째 헛스윙)에서는 타자까지 1루로 달린다. */
+function pbAdvance52(kind) {
+  const bk = battingKey();
+  const nb = st.bases.slice();
+  let runs = 0; const scorers = [];
+  for (let i = 2; i >= 0; i--) {
+    if (!nb[i]) continue;
+    const o = nb[i];
+    nb[i] = null;
+    if (i === 2) { runs++; scorers.push(o.name); spawnRunner(bk, 3, 4, .02, o.name, true, o.spd); }
+    else { nb[i + 1] = o; spawnRunner(bk, i + 1, i + 2, .02, o.name, true, o.spd); }
+  }
+  st.bases = nb;
+  st.cnt.pb52 = (st.cnt.pb52 || 0) + 1;
+  say(kind === 'k3' ? '낫아웃! 공이 뒤로 빠지며 주자가 진루합니다!' : '포수 포구 실패! 공이 뒤로 빠지며 주자가 진루합니다!',
+    '포일/폭투로 주자가 한 루씩 움직입니다.', 2.2);
+  callBanner(kind === 'k3' ? 'WILD PITCH!' : 'PASSED BALL', '포수 포구 실패 · 주자 진루', 'safe');
+  if (runs) addScore(bk, runs, { type: 'pb', noRbi: true }, scorers);
+  updateHud();
+  return true;
+}
+/* 볼 · 파울 아닌 **볼(볼카운트)** 에서 포구 실패 → 주자 진루 (볼카운트는 그대로 진행) */
+function catcherPB52(pt) {
+  if (!st.bases || !st.bases.some(Boolean)) return false;
+  const cat = slotPlayer('cat');
+  if (Math.random() >= pbChance52(def52(cat), pt)) return false;
+  return pbAdvance52('pb');
+}
+/* 3구째 헛스윙 — 공을 놓치면 낫아웃: 1루가 비면 타자 세이프, 차 있으면 타자 아웃 + 주자 진루 */
+function droppedThird52(pt) {
+  const cat = slotPlayer('cat');
+  if (Math.random() >= pbChance52(def52(cat), pt)) return false;
+  const bk = battingKey(), b = curBatter();
+  st.cnt.k++;
+  const bb = bBox(bk, b.name); if (bb) bb.ab++;
+  const pbx = pBox(fieldingKey()); if (pbx) pbx.k++;
+  st.ball = 0; st.strike = 0;
+  if (!st.bases[0]) {
+    st.cnt.pb52 = (st.cnt.pb52 || 0) + 1;
+    const nb = st.bases.slice();
+    nb[0] = { name: b.name, spd: spd52(b) };
+    st.bases = nb;
+    spawnRunner(bk, 0, 1, 0, b.name, true, spd52(b));
+    say(`낫아웃! ${b.name} 1루로 달려 세이프!`, '포수가 공을 놓쳤습니다.', 2.2);
+    callBanner('STRIKE 3 · SAFE!', `${b.name} 낫아웃 출루`, 'safe');
+    crowdBurst(.55, 1.5);
+    updateHud(); endPlay();
+    return true;
+  }
+  st.outs++;
+  const pb2 = pBox(fieldingKey()); if (pb2) pb2.outs++;
+  pbAdvance52('k3');
+  say(`낫아웃 삼진! ${b.name} 아웃`, '1루가 차 있어 타자는 아웃입니다.', 1.8);
+  sfx.call('out');
+  endPlay();
+  return true;
 }
 
 /* ── 18. 도루 ─────────────────────────────────────────── */
@@ -11160,16 +11352,22 @@ function doSteal(key, quiet) {
   const runner = st.bases[from - 1];
   const catcher = slotPlayer('cat');
   const p = curPitcher();
-  const chance = clamp(.68 + (bk === st.my ? facLv('mgr') * .02 : 0) + ((runner.spd || 70) - 70) * .004 - (catcher.stats[4][1] - 70) * .0035 - (p.stats[1][1] - 70) * .0015
-    + (hasT(runner, 'pinchRun') ? .12 : 0) + (hasT(runner, 'fiveTool') ? .05 : 0)
-    - (hasT(catcher, 'defC') ? .06 : 0), .30, .94);
+  /* v52 — 주자 **주력**이 높을수록, 포수 **수비(어깨)** 가 낮을수록 성공률이 뚜렷하게 올라간다 */
+  const chance = stealChance52(runner.spd || 70, def52(catcher), {
+    mgr: bk === st.my ? facLv('mgr') * .02 : 0,
+    pctrl: p.stats[1][1],
+    bonus: (hasT(runner, 'pinchRun') ? .12 : 0) + (hasT(runner, 'fiveTool') ? .05 : 0)
+      - (hasT(catcher, 'defC') ? .06 : 0)
+  });
   const ok = Math.random() < chance;
   const to = from + 1;
   if (!quiet) say(`${runner.name}, 도루 시도!`, '주자가 과감하게 움직입니다.', 1.4);
   st.stage = 'steal';
+  /* v52 — 발 빠른 주자의 도루는 포수 송구보다 빨리 도착한다(연출 시간도 주력에 맞춘다) */
+  const stealDur = clamp(1.05 - ((runner.spd || 70) - 65) * .003, .88, 1.10);
   runSeq([{
-    name: 'steal', dur: 1.05,
-    onStart() { spawnRunner(bk, from, to, 0, runner.name, ok); },
+    name: 'steal', dur: stealDur,
+    onStart() { spawnRunner(bk, from, to, 0, runner.name, ok, runner.spd); },
     /* v25 — 포수 송구: 미트에서 2루(3루)로 공이 날아간다 */
     onUpdate(p) {
       if (p > .62) { A.ball.on = false; return; }
@@ -11185,10 +11383,12 @@ function doSteal(key, quiet) {
     onEnd() {
       st.bases[from - 1] = null;
       if (ok) {
-        if (to >= 4) { addScore(bk, 1); }
+        if (to >= 4) { addScore(bk, 1, { noRbi: true }); }
         else st.bases[to - 1] = runner;
         say(`도루 성공! ${runner.name} ${to >= 4 ? '홈으로' : to + '루'} 진루!`, '주루 센스가 돋보입니다.', 1.8);
         callBanner('SAFE!', `${runner.name} 도루 성공 · ${to >= 4 ? '홈' : to + '루'}`, 'safe');
+        /* v52 — 도루를 박스스코어·시즌·통산 기록에 남긴다 */
+        const sbb = bBox(bk, runner.name); if (sbb) sbb.sb = (sbb.sb | 0) + 1;
         crowdBurst(.55, 1.4);
         /* v42 — 주간 미션: 내 팀 도루 성공 */
         if (bk === st.my && hasClub()) misEvent('sb', 1);
@@ -11807,6 +12007,14 @@ function aiOffense() {
   const late = st.inning >= 7;
   const gap = Math.abs((st.score[st.away] || 0) - (st.score[st.home] || 0));
   st.ord[bk] = '';
+  /* v52 — 발 빠른 주자의 **AI 자동 도루**: 투구 전에 이따금 과감하게 뛴다(성공/실패·도루 기록 그대로) */
+  if (st.stage === 'idle' && st.outs < 2) {
+    const cand = (!st.bases[1] && st.bases[0]) ? 1 : (!st.bases[2] && st.bases[1]) ? 2 : 0;
+    const rn = cand ? st.bases[cand - 1] : null;
+    if (rn && Math.random() < aiStealChance52(rn.spd || 70, late)) {
+      if (doSteal(bk, true)) return;
+    }
+  }
   if (late && gap <= 2 && st.outs < 2 && !st.bases[1] && st.bases[0] && Math.random() < .22) {
     st.ord[bk] = 'bunt';
     say('상대 벤치, 번트 지시를 냅니다.', '한 점을 노리는 선택입니다.', 1.6);
@@ -15697,10 +15905,10 @@ function openDetail(pid, pObj, list) {
   const cl = careerLine(p);
   const season = isP
     ? `방어율 <b>${p.era}</b> · <b>${p.w | 0}승 ${p.l | 0}패</b> · <b>${p.k | 0}삼진</b> · <b>${Number(p.ip) || 0}</b>이닝 · ${p.kmh}km/h`
-    : `타율 <b>${p.avg}</b> · <b>${p.ab | 0}타수 ${p.h | 0}안타</b> · <b>${p.hr | 0}홈런</b> · <b>${p.rbi | 0}타점</b>`;
+    : `타율 <b>${p.avg}</b> · <b>${p.ab | 0}타수 ${p.h | 0}안타</b> · <b>${p.hr | 0}홈런</b> · <b>${p.rbi | 0}타점</b> · <b>${p.sb | 0}도루</b>`;
   const carLine = isP
     ? `방어율 <b>${cl.era}</b> · <b>${cl.w}승 ${cl.l}패</b> · <b>${cl.k}삼진</b> · <b>${cl.ip}</b>이닝`
-    : `타율 <b>${cl.avg}</b> · <b>${cl.ab}타수 ${cl.h}안타</b> · <b>${cl.hr}홈런</b> · <b>${cl.rbi}타점</b>`;
+    : `타율 <b>${cl.avg}</b> · <b>${cl.ab}타수 ${cl.h}안타</b> · <b>${cl.hr}홈런</b> · <b>${cl.rbi}타점</b> · <b>${cl.sb | 0}도루</b>`;
   const statBlock = mine
     ? `<div class="pdSeason"><i class="lb">이번 시즌</i>${season}</div>
        <div class="pdSeason car"><i class="lb">통산 ${cl.g}경기</i>${carLine}</div>`
@@ -17754,6 +17962,132 @@ window.__G = {
     }
   },
 
+  /* ══ v52 — 수비력·주력이 경기 판정·모션에 반영 ═════════════════════════ */
+  v52: {
+    get model() { return Object.assign({}, D52); },
+    /* 순수 모델 — 화면 판정과 같은 함수를 그대로 부른다 */
+    talent(def, spd, kind) { return Math.round(fieldTalent52(kind || 'in', Number(def), Number(spd)) * 1000) / 1000; },
+    errRate(def) { return Math.round(errChance52(Number(def)) * 1000) / 1000; },
+    catchChance(def, spd, type) {
+      const t = type || 'ground';
+      const base = t === 'fly' ? TUNE.catchFly : t === 'liner' ? TUNE.catchLiner : TUNE.catchGround;
+      const kind = t === 'fly' ? 'out' : t === 'liner' ? 'out' : 'in';
+      return Math.round(catchChance52(base, 0, 0, kind, Number(def), Number(spd)) * 1000) / 1000;
+    },
+    infSingleRate(spd) { return Math.round(clamp((Number(spd) - 70) * D52.infHitSpd, 0, D52.infHitMax) * 1000) / 1000; },
+    extraChance(spd) { return Math.round(clamp(TUNE.extraAdv + (Number(spd) - 65) * D52.extraAdv, D52.extraMin, D52.extraMax) * 1000) / 1000; },
+    stealChance(spd, cdef, pctrl) { return Math.round(stealChance52(spd, cdef, { pctrl: pctrl }) * 1000) / 1000; },
+    pbChance(cdef, pitch) { return Math.round(pbChance52(Number(cdef), PITCHES[pitch || 'fast']) * 1000) / 1000; },
+    aiStealChance(spd, late) { return Math.round(aiStealChance52(spd, !!late) * 1000) / 1000; },
+    runMul(spd) { return Math.round(runMul52(spd) * 1000) / 1000; },
+    runnerDur(from, to, spd) { return Math.round((1.15 + (Math.max(0, (to | 0) - (from | 0))) * .16) * runMul52(spd) * 100) / 100; },
+    stride(spd) { return Math.round(stride52({ stats: [[0, 65], [0, 65], [0, 65], [0, Number(spd)], [0, 65], [0, 65]] }) * 1000) / 1000; },
+    /* 실제 planPlay로 뽑은 포구율·실책률·내야안타 — 담당 야수(또는 타자) 능력치를 잠시 바꿔 비교한다 */
+    patchStats(def, spd, catDef) {
+      const r = rosterOf(fieldingKey()), keep = [];
+      (r.lineup || []).forEach(p => {
+        if (!p || !p.stats) return;
+        keep.push([p, p.stats[3][1], p.stats[4][1]]);
+        p.stats[3][1] = Number(spd); p.stats[4][1] = Number(def);
+      });
+      return () => keep.forEach(k => { k[0].stats[3][1] = k[1]; k[0].stats[4][1] = k[2]; });
+    },
+    planProbe(n, opt) {
+      const o = opt || {}, N = Math.max(1, n || 1200);
+      const keepStage = st.stage, keepOrd = Object.assign({}, st.ord || {});
+      const b = curBatter(), bKeep = b.stats[3][1];
+      if (o.bSpd != null) b.stats[3][1] = Number(o.bSpd);
+      if (o.def != null || o.spd != null) { const un = this.patchStats(o.def == null ? 65 : Number(o.def), o.spd == null ? 65 : Number(o.spd)); st.__un52 = un; }
+      let catch_ = 0, err = 0, infS = 0, hit = 0, byType = {};
+      try {
+        for (let i = 0; i < N; i++) {
+          const plan = planPlay(o.pitch ? PITCHES[o.pitch] : PITCHES.fast);
+          if (plan.kind !== 'hit') continue;
+          hit++; byType[plan.type] = (byType[plan.type] || 0) + 1;
+          if (plan.willCatch) catch_++;
+          if (plan.error) err++; else if (plan.infSingle) infS++;
+        }
+      } finally {
+        if (st.__un52) { st.__un52(); st.__un52 = null; }
+        b.stats[3][1] = bKeep; st.stage = keepStage; st.ord = keepOrd;
+      }
+      return { n: N, hits: hit, catchRate: hit ? Math.round(catch_ / hit * 1000) / 1000 : 0,
+        errRate: Math.round(err / Math.max(1, catch_ + err) * 1000) / 1000,
+        errOfAll: Math.round(err / N * 1000) / 1000, infSingle: infS, byType: byType };
+    },
+    /* 실제 주루 연출 시간 — spawnRunner가 만든 러너의 dur·stride */
+    liveRun(spd) {
+      A.runners.length = 0;
+      spawnRunner(st.my || MY, 1, 3, 0, '검수 주자', true, Number(spd));
+      const r = A.runners[A.runners.length - 1];
+      const out = r ? { dur: Math.round(r.dur * 1000) / 1000, stride: Math.round(r.stride * 1000) / 1000 } : null;
+      A.runners.length = 0;
+      return out;
+    },
+    /* 포구 실패가 실제로 주자를 한 루씩 옮기는지 (1·2루 → 2·3루) */
+    pbApply() {
+      const keep = st.bases.slice(), outs = st.outs;
+      st.bases = [{ name: '1루주자', spd: 70 }, { name: '2루주자', spd: 70 }, null];
+      pbAdvance52('pb');
+      const out = st.bases.map(x => x ? x.name : null);
+      const n = st.cnt.pb52 | 0;
+      st.bases = keep; st.outs = outs; A.runners.length = 0; updateHud();
+      return { bases: out, pb: n };
+    },
+    /* 실제 도루 시퀀스 1회 — 시작 여부·판정 단계 */
+    stealLive(spd, cdef) {
+      st.bases = [{ name: '검수 주자', spd: Number(spd) || 70 }, null, null];
+      st.outs = 0; st.half = st.my === st.away ? 'top' : 'bottom'; st.stage = 'idle';
+      const run = st.bases[0];
+      const cat = slotPlayer('cat'), catKeep = cat.stats[4][1];
+      if (cdef != null) cat.stats[4][1] = Number(cdef);
+      const chance = stealChance52(run.spd, def52(cat), {});
+      const started = doSteal(battingKey(), true);
+      cat.stats[4][1] = catKeep;
+      return { started: started, chance: Math.round(chance * 1000) / 1000, stage: st.stage };
+    },
+    stealState() {
+      const bb = st.bbox && st.bbox[battingKey()];
+      let sb = 0; if (bb) Object.keys(bb).forEach(n => { sb += bb[n].sb | 0; });
+      return { stage: st.stage, outs: st.outs, bases: st.bases.map(x => x ? x.name : null), sb: sb };
+    },
+    /* AI 자동 도루 시도 — 실제 aiOffense 결정을 여러 번 돌려 시도율을 잰다 */
+    aiStealProbe(spd, n) {
+      const N = Math.max(1, n || 2000);
+      let t = 0;
+      for (let i = 0; i < N; i++) if (Math.random() < aiStealChance52(spd, false)) t++;
+      return { n: N, p: Math.round(aiStealChance52(spd, false) * 1000) / 1000, hits: t };
+    },
+    /* 빠른 시뮬 — 같은 팀 전력에서 수비·주력만 바꿔 평균 득점을 비교 */
+    quickRuns(str, spd, def, n) {
+      const N = Math.max(1, n || 600);
+      let s = 0; for (let i = 0; i < N; i++) s += quickRuns52(str, spd, def);
+      return Math.round(s / N * 100) / 100;
+    },
+    get quickTeams() {
+      return { my: teamRate52(st.my || MY), opp: AI_KEYS.length ? teamRate52(AI_KEYS[0]) : null };
+    },
+    get sbLog() {
+      const out = [];
+      ['away', 'home'].forEach(k => {
+        const bb = (st.bbox && st.bbox[st[k]]) || {};
+        Object.keys(bb).forEach(n => { if (bb[n].sb) out.push({ team: k, name: n, sb: bb[n].sb }); });
+      });
+      return out;
+    },
+    get clubSb() { return CLUB ? CLUB.bat.map(p => ({ name: p.name, sb: p.sb | 0, carSb: (careerOf(p) || {}).sb | 0 })) : []; },
+    /* 시즌·통산 도루 누적이 실제로 쌓이는지(2도루를 넣었다가 원복) */
+    sbApply() {
+      if (!CLUB || !CLUB.bat.length) return null;
+      const p = CLUB.bat[0];
+      const b0 = p.sb | 0, c0 = (careerOf(p) || {}).sb | 0;
+      statAddBat(p, { ab: 0, h: 0, hr: 0, rbi: 0, sb: 2 });
+      const out = { name: p.name, before: b0, after: p.sb | 0, carBefore: c0, carAfter: (careerOf(p) || {}).sb | 0 };
+      p.sb = b0; careerOf(p).sb = c0;
+      return out;
+    }
+  },
+
   chase() {
     const out = [];
     for (const k in A.fielders) {
@@ -18990,7 +19324,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 51;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v51) */
+const ASSET_V = 52;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v52) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -19550,7 +19884,7 @@ function chibiFldFrame(seed, run, cch, dive) {
   if (P[seed] && P[seed].thr && st.clock - P[seed].thr < .62) return 'ff_4';
   /* v35 — 서서/몸을 숙여 잡는 일반 포구(땅볼·뜬공·제자리 포구) */
   if (cch > .22) return 'ff_0';
-  if (run > .04) return (((st.clock * 8.6 + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2';
+  if (run > .04) return (((st.clock * 8.6 * ((P[seed] && P[seed].stride) || 1) + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2';
   return 'ff_0';
 }
 function chibiCatFrame() {
@@ -21055,7 +21389,7 @@ function myGameMvp() {
     const l = bb[nm] || {};
     if (!l.ab && !l.bb) continue;
     cands.push({ kind: 'bat', name: nm, sc: l.h * 2 + l.hr * 3 + l.rbi * 1.5 + l.r * .8,
-      text: `${l.ab}타수 ${l.h}안타 ${l.hr ? l.hr + '홈런 ' : ''}${l.rbi}타점 ${l.r}득점` });
+      text: `${l.ab}타수 ${l.h}안타 ${l.hr ? l.hr + '홈런 ' : ''}${l.rbi}타점 ${l.sb ? (l.sb | 0) + '도루 ' : ''}${l.r}득점` });
   }
   ((st.pbox && st.pbox[MY]) || []).forEach(pl => {
     if (!pl.outs && !pl.started) return;
@@ -24567,7 +24901,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=51', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=52', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
