@@ -6704,10 +6704,16 @@ async def v55_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
       return { over: st.over, mineN: mine.length, mineP: mine.reduce((n, x) => n + (x.pitches | 0), 0),
         mineOut: mine.reduce((n, x) => n + (x.outs | 0), 0), oppN: opp.length,
         oppP: opp.reduce((n, x) => n + (x.pitches | 0), 0), oppOut: opp.reduce((n, x) => n + (x.outs | 0), 0),
+        maxOut: Math.max(0, ...mine.concat(opp).map(x => x.outs | 0)),
+        pitH: mine.concat(opp).reduce((n, x) => n + (x.h | 0), 0),
+        teamH: (st.hits[st.away] | 0) + (st.hits[st.home] | 0),
         log: (st.autoPenLog || []).length, conds: CLUB.pit.map(p => Math.round(p.cond)) }; }""")
     C.ck(f"{suf}v55 · 관리자 스킵도 실제 투구 수를 남긴다 — 우리 {post['mineP']}구·아웃 {post['mineOut']} · 상대 {post['oppP']}구·아웃 {post['oppOut']}",
          sk and not sk.get("err") and post["over"] and post["mineP"] > 30 and post["oppP"] > 30 and post["oppOut"] >= 18,
          json.dumps({"skip": sk, "post": post}, ensure_ascii=False)[:420])
+    C.ck(f"{suf}v55 · 스킵 박스스코어 정합 — 한 투수 최다 아웃 {post['maxOut']}(연장 포함 ≤36) · 투수별 안타 합 {post['pitH']} · 팀 안타 {post['teamH']}",
+         post["maxOut"] <= 36 and post["pitH"] > 0 and post["pitH"] >= post["teamH"] - 2,
+         json.dumps({k: post[k] for k in ("maxOut", "pitH", "teamH", "mineOut", "oppOut")}, ensure_ascii=False))
     C.ck(f"{suf}v55 · 스킵 경기에도 자동 불펜이 돈다 — 교체 {post['log']}회 · 우리 투수 {pre['pbox']}→{post['mineN']}명",
          post["mineN"] >= 2, json.dumps(post, ensure_ascii=False)[:320])
     C.ck(f"{suf}v55 · 스킵 경기 투수 체력이 실제 투구 수만큼 준다 — {pre['conds']} → {post['conds']}",

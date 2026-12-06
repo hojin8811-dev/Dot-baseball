@@ -14549,16 +14549,19 @@ function adminSkipNow() {
    스킵한 경기는 경기 후 투수 체력(condGameConsume ← st.pbox pitches)이 거의 안 깎였다.
    한 하프이닝당 13~17구 · 아웃 3개 · 체력 소모를 실제 투구와 같은 식으로 쌓고,
    **수비 팀**은 자동 불펜 규칙(선발 60구·중계 30구·9회)까지 그대로 태운다(v55 — 상대 팀 포함). */
-function adminSkipHalfPitches(fldK, inn) {
+function adminSkipHalfPitches(fldK, inn, already) {
   const keep = { inn: st.inning, half: st.half, stage: st.stage };
   st.inning = inn;
   st.half = (fldK === st.home) ? 'top' : 'bottom';
   st.stage = 'idle';
   const mine = fldK === st.my;
   const want = 13 + ((Math.random() * 5) | 0);      /* 한 하프이닝 13~17구 */
-  /* 3아웃을 투구 사이에 고르게 배분 */
+  /* v55 — 스킵을 하프이닝 도중에 눌렀으면 이미 잡힌 아웃(already)을 빼고 남은 아웃만 채운다.
+     (예전엔 1아웃 뒤 스킵해도 3아웃을 더해 그 이닝에 4아웃 → 투수 '10이닝'처럼 초과 표기) */
+  const needOut = Math.max(0, 3 - Math.min(3, already | 0));
+  /* 남은 아웃을 투구 사이에 고르게 배분 */
   const outAt = {};
-  for (let o = 0; o < 3; o++) {
+  for (let o = 0; o < needOut; o++) {
     let idx = 1 + ((Math.random() * want) | 0), g = 0;
     while (outAt[idx] && g++ < 30) idx = 1 + ((Math.random() * want) | 0);
     outAt[idx] = 1;
@@ -14609,7 +14612,18 @@ function adminSkipGame() {
   };
   const addHalf = (k, n, inn) => {
     st.score[k] = (st.score[k] || 0) + n;
-    st.hits[k] = (st.hits[k] || 0) + n + (Math.random() < .52 ? 1 : 0);
+    const hh = n + (Math.random() < .52 ? 1 : 0);
+    st.hits[k] = (st.hits[k] || 0) + hh;
+    /* v55 — 스킵한 이닝의 안타·볼넷·삼진도 **그 이닝을 던진 투수 박스**에 적는다
+       (예전엔 팀 기록만 올라가 MVP 줄이 '0피안타 0탈삼진'으로 보였다) */
+    const fld = k === st.away ? st.home : st.away;
+    const pb = pBox(fld);
+    if (pb) {
+      pb.h = (pb.h | 0) + hh;
+      const kk = Math.random() < .45 ? 1 : 0;
+      const bb = Math.random() < .22 ? 1 : 0;
+      pb.k = (pb.k | 0) + kk; pb.bb = (pb.bb | 0) + bb;
+    }
     if (Math.random() < .14) { const o = k === st.away ? st.home : st.away; st.errors[o] = (st.errors[o] || 0) + 1; }
     if (!st.line[k]) st.line[k] = [];
     while (st.line[k].length < inn) st.line[k].push(null);
@@ -14621,7 +14635,7 @@ function adminSkipGame() {
     const fldK = half === 'top' ? st.home : st.away;
     /* v54 — 이 하프이닝의 투구(구수·아웃·체력·자동 불펜)를 먼저 쌓고 점수를 붙인다 */
     const runs = addRuns(batK, fldK);
-    adminSkipHalfPitches(fldK, inn);
+    adminSkipHalfPitches(fldK, inn, guard === 1 ? (st.outs | 0) : 0);
     addHalf(batK, runs, inn);
     if (runs > 0) { const pbx = pBox(fldK); if (pbx) { pbx.r = (pbx.r | 0) + runs; pbx.er = (pbx.er | 0) + runs; } }
     if (half === 'top') {
