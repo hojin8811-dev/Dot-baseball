@@ -15797,7 +15797,10 @@ function tired58() {
     seen[p.pid] = 1; out.bat.push(p);
   });
   out.bat.sort((a, b) => condPct(a) - condPct(b));
-  const sp = findP1(CLUB.starter);
+  /* v59 — 오늘 선발이 휴식 중이면 실제로 나설 선발(pickStarter)의 체력을 알린다
+     (마운드 시트·시즌 탭 카드와 같은 선수를 가리키게) */
+  const sp0 = findP1(CLUB.starter);
+  const sp = (sp0 && SEASON.d && seasonRestOf(sp0.name) > 0) ? (pickStarter(MY) || sp0) : sp0;
   if (sp && condPct(sp) < TIRED58 && !seen[sp.pid]) out.pit.push(sp);
   out.n = out.bat.length + out.pit.length;
   out.names = out.bat.concat(out.pit).map(p => ({ name: p.name, cond: condPct(p), role: p.role ? '투수' : (p.pos || '') }));
