@@ -1,2 +1,5 @@
 work/
 *.pyc
+/preview/*
+!/preview/bgm-game.wav
+!/preview/bgm-hub.wav
