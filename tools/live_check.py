@@ -43,7 +43,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v60"
+TAG = "v61"
 VER = int(TAG[1:])
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
@@ -7755,7 +7755,7 @@ async def v60_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
     C.ck(f"{suf}v60 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 v60 · manifest ?v=60 · 세이브 c.v 38",
          TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER and ver["save"] == 38
-         and "dot-baseball-v60a-20261209" in swtxt and "?v=60" in man,
+         and "dot-baseball-v61a-20261209" in swtxt and "?v=61" in man,
          json.dumps({k: ver[k] for k in ("title", "brand", "asset", "save")}, ensure_ascii=False))
 
     # ── 장식 제거(금테 꺾쇠·리벳) ────────────────────────────────────
@@ -7855,6 +7855,214 @@ async def v60_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     return C
 
 
+async def v61_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False):
+    """v61 — 콘텐츠 대개편.
+    ① 웹툰 이벤트 컷 8종(그림·대사·선택지) ② 5회 클리닝 타임 팀 토크(실제 판정 반영)
+    ③ 라커룸 청춘 이벤트 ④ 매니저 브리핑(홈 히어로 하단 · 스크롤 0) · 경기 중 돌발 제보
+    ⑤ 홈런·끝내기·9회 2사 삼진 도파민 컷인."""
+    C = Checks()
+    suf = "390×680 · " if phone else ""
+    ctx, page = await new_page(browser, target, vw, vh, errs, failed, bad_resp)
+    await make_club(page, 4)
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} const o = document.getElementById('overlay'); if (o) o.classList.add('hidden'); __G.showHub('dash'); }")
+    await page.wait_for_timeout(500)
+
+    # ── 버전 ────────────────────────────────────────────────────────
+    ver = await page.evaluate("() => ({ ver: __G.v61.ver, save: CLUB.v })")
+    swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+    man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
+    C.ck(f"{suf}v61 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 v61 · manifest ?v=61 · 세이브 c.v 38",
+         TAG in ver["ver"]["title"] and ver["ver"]["brand"] == TAG and ver["ver"]["asset"] == VER
+         and ver["save"] == 38 and "dot-baseball-v61a-20261209" in swtxt and "?v=61" in man,
+         json.dumps(ver, ensure_ascii=False))
+
+    # ── ① 웹툰 이벤트 데이터 8종 ────────────────────────────────────
+    evs = await page.evaluate("() => __G.v61.events")
+    C.ck(f"{suf}v61 · 웹툰 이벤트 {len(evs)}종 — 전부 전용 일러스트(wc_*) · 대사 3+ · 선택지 2~3",
+         len(evs) >= 8 and all(e["art"].startswith("wc_") for e in evs)
+         and all(e["beats"] >= 3 for e in evs) and all(2 <= len(e["opts"]) <= 3 for e in evs),
+         json.dumps([(e["id"], e["art"], e["beats"], len(e["opts"])) for e in evs], ensure_ascii=False))
+
+    # ── ② 이벤트 컷 UI — 그림·대사·선택지·효과 ──────────────────────
+    await page.evaluate("() => __G.v61.open('night_cage', 'check')")
+    await page.wait_for_timeout(420)
+    w0 = await page.evaluate("() => __G.v61.wcut")
+    art = await page.evaluate("""() => { const im = document.getElementById('wcImg');
+      return { src: im.getAttribute('src'), w: im.naturalWidth, h: im.naturalHeight, shown: im.currentSrc || '' }; }""")
+    C.ck(f"{suf}v61 · 컷이 열린다 — «{w0['title']}» · 대사 {w0['bubbles']}/{w0['nBeats']} · 일러스트 {art['w']}×{art['h']} · 화면 {not w0['hidden']}",
+         w0["open"] and not w0["hidden"] and w0["art"].find("wc_") >= 0 and art["w"] >= 700 and art["h"] >= 900,
+         json.dumps({"w": w0, "art": art}, ensure_ascii=False)[:300])
+
+    # 마지막 대사까지 → 선택지 공개
+    for _ in range(4):
+        await page.evaluate("() => __G.v61.next(1)")
+        await page.wait_for_timeout(120)
+    w1 = await page.evaluate("() => __G.v61.wcut")
+    C.ck(f"{suf}v61 · 대사 3개 뒤 선택지 {len(w1['opts'])}개 공개 · 안내문 «{w1['note'][:24]}»",
+         len(w1["opts"]) == 3 and all("—" != o for o in w1["opts"]) and len(w1["note"]) > 6,
+         json.dumps(w1["opts"], ensure_ascii=False))
+
+    # 효과 — 컨택·컨디션·운영비가 실제 세이브에
+    before = await page.evaluate("""() => { const b = CLUB.bat; const w = CLUB.wc || {}; return {
+      con: b.reduce((n, p) => n + (p.stats[0][1] | 0), 0),
+      cond: [...CLUB.bat, ...CLUB.pit].reduce((n, p) => n + (p.cond == null ? 100 : p.cond), 0),
+      funds: CLUB.funds, n: w.n | 0, log: (w.log || []).length, last: w.last || '' }; }""")
+    ch = await page.evaluate("() => __G.v61.choose(0)")
+    await page.wait_for_timeout(320)
+    after = await page.evaluate("""() => { const b = CLUB.bat; const w = CLUB.wc || {}; return {
+      con: b.reduce((n, p) => n + (p.stats[0][1] | 0), 0),
+      cond: [...CLUB.bat, ...CLUB.pit].reduce((n, p) => n + (p.cond == null ? 100 : p.cond), 0),
+      funds: CLUB.funds, n: w.n | 0, log: (w.log || []).length, last: w.last || '' }; }""")
+    w2 = await page.evaluate("() => __G.v61.wcut")
+    C.ck(f"{suf}v61 · 선택 «{ch['choice']}» → 타격 컨택 +{after['con'] - before['con']} · 컨디션 {after['cond'] - before['cond']} · "
+         f"세이브 기록 {before['log']}→{after['log']}«{after['last']}» · 결과 카드 «{w2['result'][:26]}»",
+         ch and ch["i"] == 0 and after["con"] > before["con"] and after["cond"] < before["cond"]
+         and after["last"] == "night_cage" and after["log"] >= 1 and len(w2["result"]) > 4,
+         json.dumps({"ch": ch, "b": before, "a": after}, ensure_ascii=False)[:300])
+    await page.evaluate("() => __G.v61.close()")
+    await page.wait_for_timeout(250)
+    C.ck(f"{suf}v61 · 컷을 닫으면 화면이 돌아온다 — #wcut hidden { await page.evaluate('() => document.getElementById(\"wcut\").classList.contains(\"hidden\")') }",
+         await page.evaluate("() => document.getElementById('wcut').classList.contains('hidden')"))
+    await page.evaluate("() => __G.v61.open('senior', 'check')")
+    await page.wait_for_timeout(340)
+    senior = await page.evaluate("() => __G.v61.wcut")
+    await page.evaluate("() => __G.v61.close()")
+    C.ck(f"{suf}v61 · 두 번째 컷도 다른 그림·대사로 — «{senior['title']}» · {senior['art'].split('/')[-1]}",
+         senior["open"] and "senior" in senior["art"] and senior["title"] != w0["title"],
+         json.dumps({"t": senior["title"], "a": senior["art"]}, ensure_ascii=False))
+
+    # ── ④ 매니저 브리핑 — 홈 히어로 하단(스크롤 0) ──────────────────
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} __G.showHub('dash'); }")
+    await page.wait_for_timeout(420)
+    br = await page.evaluate("""() => {
+      const b = document.getElementById('hubBody'), f = document.querySelector('.vhBrief'), h = document.querySelector('.vhHero');
+      const i = f ? f.querySelector('i') : null, s = f ? f.querySelector('.t span') : null;
+      const cut = e => e ? (e.scrollWidth > e.clientWidth + 1) : null;
+      const rb = e => { const r = e.getBoundingClientRect(); return { y: Math.round(r.y), h: Math.round(r.height), b: Math.round(r.bottom) }; };
+      const d = __G.v61.brief;
+      return { has: !!f, scroll: b.scrollHeight - b.clientHeight, ofx: b.scrollWidth - b.clientWidth,
+        card: f ? rb(f) : null, hero: h ? rb(h) : null, keyCut: cut(i), tipCut: cut(s),
+        key: i ? i.innerText : '', tip: s ? s.innerText : '', who: d ? d.who : '', head: d ? d.head : '',
+        advice: d ? d.advice : '' }; }""")
+    C.ck(f"{suf}v61 · 홈 매니저 브리핑 — «{br['who']} · {br['head']}» · 히어로 안({br['card']['b'] if br['card'] else 0}≤{br['hero']['b'] if br['hero'] else 0}) · "
+         f"스크롤 {br['scroll']} · 잘림 {br['keyCut']}/{br['tipCut']}",
+         br["has"] and br["card"]["b"] <= br["hero"]["b"] + 1 and br["scroll"] == 0 and br["ofx"] <= 0
+         and not br["keyCut"] and not br["tipCut"] and len(br["tip"]) > 8,
+         json.dumps(br, ensure_ascii=False)[:400])
+    C.ck(f"{suf}v61 · 브리핑 내용 — 핵심 «{br['key'][:30]}» · 한 줄 «{br['tip'][:30]}» · 조언 «{br['advice'][:28]}»",
+         len(br["key"]) > 6 and br["advice"] and "상대" in br["key"],
+         json.dumps({"k": br["key"], "a": br["advice"]}, ensure_ascii=False)[:300])
+    mb = await page.evaluate("() => { __G.v61.openBrief(); const b = document.getElementById('mBody'); return { show: document.getElementById('modal').classList.contains('show'), rows: document.querySelectorAll('#mBody .mbRow').length, txt: b.innerText.replace(/\\s+/g,' ').slice(0, 120) }; }")
+    await page.wait_for_timeout(240)
+    C.ck(f"{suf}v61 · 브리핑 상세 — 항목 {mb['rows']}개(상대 전력·우리 컨디션·오늘의 작전)",
+         mb["show"] and mb["rows"] == 3 and "상대 전력" in mb["txt"], json.dumps(mb, ensure_ascii=False)[:280])
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} }")
+    await page.wait_for_timeout(200)
+
+    # ── ② 5회 클리닝 타임 팀 토크 — 실제 판정 반영 ──────────────────
+    await page.evaluate("() => { __G.start(MY, AI_KEYS[0]); }")
+    await page.wait_for_timeout(4200)
+    await page.evaluate("() => { __G.auto(false); }")
+    talk = await page.evaluate("() => __G.v61.talkNow()")
+    await page.wait_for_timeout(340)
+    tw0 = await page.evaluate("() => __G.v61.wcut")
+    for _ in range(5):
+        await page.evaluate("() => __G.v61.next(1)")
+        await page.wait_for_timeout(110)
+    tw1 = await page.evaluate("() => __G.v61.wcut")
+    C.ck(f"{suf}v61 · 5회 클리닝 타임 — «{tw0['title']}» · 대사 {tw0['nBeats']} · 토크 {len(tw1['opts'])}종(추천 1)",
+         tw0["open"] and tw0["mode"] == "talk" and tw0["nBeats"] >= 3 and len(tw1["opts"]) == 4
+         and any(o.startswith("추천") for o in tw1["opts"]),
+         json.dumps(tw1["opts"], ensure_ascii=False)[:300])
+    # 제구 토크(3번째) — 우리 투수 판정에 +5 / +3
+    await page.evaluate("() => __G.v61.choose(2)")
+    await page.wait_for_timeout(260)
+    st_talk = await page.evaluate("() => __G.v61.talk")
+    await page.evaluate("() => __G.v61.close()")
+    await page.wait_for_timeout(300)
+    # 실제 투구를 한 번 태워 판정 보정이 코드에 실렸는지 본다(top 6회 = 우리 수비)
+    got = None
+    for _ in range(6):
+        await page.evaluate("() => { try { __G.pitch('fast'); } catch (e) {} }")
+        await page.wait_for_timeout(700)
+        got = await page.evaluate("() => ({ d: __G.v61.talkDbg, b: __G.v61.talkBase })")
+        if got and got.get("d") and got["d"].get("arm"):
+            break
+    d, b0 = (got or {}).get("d"), (got or {}).get("b")
+    # 팀 토크 보정은 판정 상한(99)에서 잘린다 — 상한을 포함해 비교한다.
+    ok_talk = bool(d and b0 and d.get("k") == "mound"
+                   and abs(d["ctrl"] - min(99, b0["ctrl"] + 5)) <= 0.06
+                   and abs(d["stuff"] - min(99, b0["stuff"] + 3)) <= 0.06
+                   and (d["ctrl"] > b0["ctrl"] or b0["ctrl"] >= 98.95))
+    C.ck(f"{suf}v61 · 팀 토크 «{st_talk['label'] if st_talk else '—'}» → 투구 판정 제구 {b0['ctrl'] if b0 else '—'}→{d['ctrl'] if d else '—'} · "
+         f"구위 {b0['stuff'] if b0 else '—'}→{d['stuff'] if d else '—'} (코드 경로 실측 · 상한 99)",
+         ok_talk, json.dumps({"talk": st_talk, "dbg": d, "base": b0}, ensure_ascii=False)[:400])
+    chip = await page.evaluate("() => { const c = document.getElementById('talkChip'); return { on: c.classList.contains('on'), t: c.innerText.replace(/\\s+/g,' ') }; }")
+    C.ck(f"{suf}v61 · 경기 화면에 팀 토크 칩 «{chip['t']}»", chip["on"] and "제구" in chip["t"], json.dumps(chip, ensure_ascii=False))
+
+    # ── ④ 경기 중 매니저 돌발 제보 ──────────────────────────────────
+    rep = await page.evaluate("() => __G.v61.reportForce('pen')")
+    await page.wait_for_timeout(320)
+    rv = await page.evaluate("""() => { const e = document.getElementById('mgrRep'); const r = e.getBoundingClientRect();
+      const f = document.getElementById('fieldWrap').getBoundingClientRect();
+      return { show: e.classList.contains('show'), hidden: e.classList.contains('hidden'), t: e.innerText.replace(/\\s+/g,' '),
+        inField: r.top >= f.top - 1 && r.bottom <= f.bottom + 1, h: Math.round(r.height), warn: e.classList.contains('warn') }; }""")
+    C.ck(f"{suf}v61 · 돌발 제보 — «{rv['t'][:34]}» · 경기장 안({rv['h']}px) · 경고 {rv['warn']}",
+         rv["show"] and not rv["hidden"] and rv["inField"] and "불펜" in rv["t"], json.dumps(rv, ensure_ascii=False)[:300])
+
+    # ── ⑤ 도파민 컷인 ──────────────────────────────────────────────
+    fx1 = await page.evaluate("() => __G.v61.cut('homer', '노우찬 · 118m · 152km/h')")
+    await page.wait_for_timeout(320)
+    bx = await page.evaluate("""() => { const e = document.getElementById('bigCut'); const t = document.getElementById('bcT');
+      return { show: e.classList.contains('show'), noart: e.classList.contains('noart'), t: t.innerText.replace(/\\s+/g,' '),
+        img: document.getElementById('bcImg').getAttribute('src'), sub: document.getElementById('bcS').textContent }; }""")
+    C.ck(f"{suf}v61 · 홈런 컷인 — «{bx['t']}» · «{bx['sub']}» · 그림 {bx['img'].split('/')[-1]}",
+         bx["show"] and "홈런" in bx["t"] and "HOME RUN" in bx["t"] and not bx["noart"] and "walkoff_climax" in bx["img"],
+         json.dumps(bx, ensure_ascii=False)[:300])
+    await page.wait_for_timeout(1700)
+    fx2 = await page.evaluate("() => __G.v61.cut('k', '헛스윙 삼진 · 9회 2사')")
+    await page.wait_for_timeout(260)
+    bk = await page.evaluate("""() => { const e = document.getElementById('bigCut');
+      return { show: e.classList.contains('show'), noart: e.classList.contains('noart'), t: document.getElementById('bcT').innerText.replace(/\\s+/g,' ') }; }""")
+    C.ck(f"{suf}v61 · 삼진 컷인 — «{bk['t']}» · 그림 없는 타입 {bk['noart']}",
+         bk["show"] and "삼진" in bk["t"] and bk["noart"], json.dumps(bk, ensure_ascii=False)[:200])
+    # 실제 타구 경로(홈런) — startHit → arrival → 컷인
+    before_n = await page.evaluate("() => __G.v61.fx.n")
+    await page.evaluate("() => { try { __G.v61.homerTest(); } catch (e) {} }")
+    await page.wait_for_timeout(3600)
+    aft = await page.evaluate("() => ({ n: __G.v61.fx.n, last: __G.v61.fx.last })")
+    C.ck(f"{suf}v61 · 홈런은 실제 타구 경로에서도 컷인 — {before_n}→{aft['n']} «{(aft['last'] or {}).get('sub', '')}»",
+         aft["n"] > before_n and (aft["last"] or {}).get("kind") == "homer",
+         json.dumps(aft, ensure_ascii=False)[:260])
+
+    # ── 360×800 (폰 최소 폭) ────────────────────────────────────────
+    if not phone:
+        c2, p2 = await new_page(browser, target, 360, 800, errs, failed, bad_resp)
+        await make_club(p2, 4)
+        await p2.evaluate("() => { try { __G.closeModal(); } catch (e) {} const o = document.getElementById('overlay'); if (o) o.classList.add('hidden'); __G.showHub('dash'); }")
+        await p2.wait_for_timeout(420)
+        h3 = await p2.evaluate("""() => { const b = document.getElementById('hubBody'), f = document.querySelector('.vhHero');
+          const i = f.querySelector('.vhBrief i'), s = f.querySelector('.vhBrief .t span');
+          return { scroll: b.scrollHeight - b.clientHeight, ofx: b.scrollWidth - b.clientWidth,
+            keyCut: i.scrollWidth > i.clientWidth + 1, tipCut: s.scrollWidth > s.clientWidth + 1 }; }""")
+        await p2.evaluate("() => __G.v61.open('brief', 'check')")
+        await p2.wait_for_timeout(300)
+        for _ in range(4):
+            await p2.evaluate("() => __G.v61.next(1)")
+            await p2.wait_for_timeout(110)
+        w3 = await p2.evaluate("""() => { const o = [...document.querySelectorAll('#wcOpts .wcOpt')];
+          const last = o.length ? o[o.length - 1].getBoundingClientRect().bottom : 0;
+          return { n: o.length, last: Math.round(last), vh: innerHeight }; }""")
+        C.ck(f"360×800 · v61 — 홈 스크롤 {h3['scroll']} · 브리핑 잘림 {h3['keyCut']}/{h3['tipCut']} · 컷 선택지 {w3['n']}개 끝 {w3['last']}≤{w3['vh']}",
+             h3["scroll"] == 0 and h3["ofx"] <= 0 and not h3["keyCut"] and not h3["tipCut"]
+             and w3["n"] >= 2 and w3["last"] <= w3["vh"],
+             json.dumps({"h": h3, "w": w3}, ensure_ascii=False))
+        await c2.close()
+
+    await ctx.close()
+    return C
+
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     only = None
@@ -7889,6 +8097,8 @@ async def main():
                       f"checks={len(AC.items)} fails={len(fails)} {fails[:6]}", flush=True)
                 return 0 if AC.all() else 1
             mainC = await main_pass(b, target, errs, failed, bad_resp) if want("main") else Checks()
+            v61C = await v61_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v61") else Checks()
+            v61pC = await v61_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v61") else Checks()
             v60C = await v60_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v60") else Checks()
             v60pC = await v60_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v60") else Checks()
             v35C = await v35_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v35") else Checks()
@@ -7986,11 +8196,11 @@ async def main():
         print(f"[all] consoleErrors={len(errs)} {json.dumps(errs[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] requestFailed={len(failed)} {json.dumps(failed[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] http>=400={len(bad_resp)} {json.dumps(bad_resp[:8], ensure_ascii=False)}", flush=True)
-        for C in (mainC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC):
+        for C in (mainC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC):
             for name, ok, detail in C.items:
                 if not ok:
                     print(f"[fail-detail] {name}: {detail}", flush=True)
-        ok = (mainC.all() and v60C.all() and v60pC.all() and v35C.all() and v35pC.all() and v36C.all() and v36pC.all()
+        ok = (mainC.all() and v61C.all() and v61pC.all() and v60C.all() and v60pC.all() and v35C.all() and v35pC.all() and v36C.all() and v36pC.all()
               and v37C.all() and v37pC.all() and v38C.all() and v38pC.all() and v38aC.all() and v38apC.all()
               and v38bC.all() and v38bpC.all() and v39C.all() and v39pC.all() and v40C.all() and v40pC.all()
               and v41C.all() and v41pC.all()
@@ -8000,8 +8210,8 @@ async def main():
               and v53C.all() and v53pC.all() and v55C.all() and v55pC.all() and v56C.all() and v56pC.all() and v57C.all() and v57pC.all() and v58C.all() and v58pC.all() and v59C.all() and v59pC.all() and v59nC.all()
               and phoneC.all() and migC.all() and not src_hanja
               and not errs and not failed and not bad_resp)
-        fails = [n for C in (mainC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC) for n, v, _ in C.items if not v]
-        print(f"[all] checks main={len(mainC.items)} v60={len(v60C.items)} v60p={len(v60pC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
+        fails = [n for C in (mainC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC) for n, v, _ in C.items if not v]
+        print(f"[all] checks main={len(mainC.items)} v61={len(v61C.items)} v61p={len(v61pC.items)} v60={len(v60C.items)} v60p={len(v60pC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
               f"v36={len(v36C.items)} v36p={len(v36pC.items)} "
               f"v37={len(v37C.items)} v37p={len(v37pC.items)} "
               f"v38={len(v38C.items)} v38p={len(v38pC.items)} v38a={len(v38aC.items)} v38ap={len(v38apC.items)} "
@@ -8017,7 +8227,7 @@ async def main():
               f"v58={len(v58C.items)} v58p={len(v58pC.items)} v59={len(v59C.items)} v59p={len(v59pC.items)} v59n={len(v59nC.items)} "
               f"phone={len(phoneC.items)} mig={len(migC.items)}", flush=True)
         print("RESULT", "PASS" if ok else "FAIL", target,
-              f"checks={sum(len(C.items) for C in (mainC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC))} "
+              f"checks={sum(len(C.items) for C in (mainC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC))} "
               f"fails={len(fails)} {fails[:6]}", flush=True)
         return 0 if ok else 1
     finally:

@@ -1,7 +1,7 @@
-/*! 꼬마베이스볼 v60 — 서비스워커(오프라인 캐시 · 네트워크 우선)
+/*! 꼬마베이스볼 v61 — 서비스워커(오프라인 캐시 · 네트워크 우선)
     온라인이면 항상 최신 파일을 받아 쓰고(캐시가 낡아 업데이트가 안 보이는 일 없음),
     오프라인이거나 끊기면 마지막으로 받아 둔 파일로 연다. 캐시 이름은 버전마다 새로 쓴다. */
-var CACHE = 'dot-baseball-v60a-20261209';
+var CACHE = 'dot-baseball-v61a-20261209';
 var PRECACHE = ['./', './index.html', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',
   './assets/favicon.png', './assets/apple-touch-icon.png'];

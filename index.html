@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v60 고교야구</title>
+<title>꼬마베이스볼 · v61 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -15,7 +15,7 @@
     --sans:"Noto Sans CJK KR","Apple SD Gothic Neo",system-ui,sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%;background:#04060a;overflow:hidden;
+  html,body{margin:0;padding:0;height:100%;background:#101419;overflow:hidden;
     font-family:var(--sans);color:#f3e9d4;user-select:none;-webkit-user-select:none}
   body{display:flex;align-items:center;justify-content:center}
 
@@ -151,7 +151,7 @@
   /* 리플레이 */
   #replay{position:absolute;inset:0;z-index:6;pointer-events:none;display:none}
   #replay.on{display:block}
-  .rpBarT,.rpBarB{position:absolute;left:0;right:0;height:0;background:#04060a;transition:height .28s}
+  .rpBarT,.rpBarB{position:absolute;left:0;right:0;height:0;background:#101419;transition:height .28s}
   .rpBarT{top:0} .rpBarB{bottom:0}
   #replay.on .rpBarT,#replay.on .rpBarB{height:30px}
   .rpTop{position:absolute;left:8px;top:36px;display:flex;align-items:center;gap:6px}
@@ -161,7 +161,7 @@
   @keyframes rpblink{0%,100%{opacity:1}50%{opacity:.45}}
   .rpSpeed{font-size:10px;font-weight:800;color:#ffe9a8;background:rgba(6,10,18,.8);
     border:1px solid rgba(255,220,150,.35);border-radius:4px;padding:3px 6px;letter-spacing:.06em}
-  .rpKind{font-size:9.5px;color:#cfd8e8;background:rgba(6,10,18,.7);border-radius:4px;padding:3px 6px}
+  .rpKind{font-size:9.5px;color:#e0d5bd;background:rgba(6,10,18,.7);border-radius:4px;padding:3px 6px}
   .rpSkip{position:absolute;right:8px;top:36px;pointer-events:auto;cursor:pointer;
     font-size:10px;font-weight:800;color:#f3e9d4;background:rgba(8,12,20,.82);
     border:1px solid rgba(255,220,150,.45);border-radius:4px;padding:4px 9px;font-family:var(--sans)}
@@ -1049,7 +1049,7 @@ html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callo
 body{background:radial-gradient(circle at 50% -12%,#15263c,#03060a 62%)}
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text}
-#app{background:linear-gradient(180deg,#0b1420 0%,#060b11 46%,#080d13 100%);
+#app{background:linear-gradient(180deg,#0b1420 0%,#060b11 46%,#161e27 100%);
   box-shadow:0 0 0 1px #2a3546,0 0 0 5px #0a0e14,0 0 46px rgba(0,0,0,.85)}
 /* LCD 스캔라인 + 비네트 (조작은 통과) */
 #app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:95;
@@ -1088,10 +1088,10 @@ input,textarea{-webkit-user-select:text;user-select:text}
   text-shadow:none;box-shadow:var(--bev-sm);opacity:.7}
 .ghost,.ghost2,.ovbox button.g,.pdBtn.alt,.mkGo.alt,.ovbox .ovtab{
   background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 22%),var(--mt);
-  color:#b9c8da;border-top-color:rgba(255,255,255,.16)}
+  color:#d0c5ae;border-top-color:rgba(255,255,255,.16)}
 
 /* ── 2. 상단 HUD · 브랜드 · 툴바 ───────────────────────────────────── */
-#hud{padding:4px 6px 0;background:linear-gradient(180deg,#1a2636 0%,#101a25 40%,#0a111a 100%);
+#hud{padding:4px 6px 0;background:linear-gradient(180deg,#2d3644 0%,#252e3c 40%,#0a111a 100%);
   border-bottom:1px solid #05080d;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 2px 10px rgba(0,0,0,.6)}
 .hrow1{height:23px;gap:6px}
@@ -1138,7 +1138,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .atkBadge.def{color:#eaf4ff;border-color:#0d2237;background:linear-gradient(180deg,#4a7cb4,#1c3a5c 70%,#122740);
   box-shadow:inset 0 1px 0 rgba(190,225,255,.55),0 1px 0 #06101c,0 0 8px rgba(90,160,255,.28)}
 .bases{margin-top:4px}
-.bases i{width:9px;height:9px;background:#0a1017;border:1px solid #3c4f66;border-radius:1px;
+.bases i{width:9px;height:9px;background:#182029;border:1px solid #3c4f66;border-radius:1px;
   box-shadow:inset 0 1px 2px #000}
 .bases i.on{background:linear-gradient(180deg,#fff0bf,#ffc247);border-color:#ffeab8;
   box-shadow:0 0 8px rgba(255,190,80,.9),inset 0 0 3px #fff}
@@ -1165,7 +1165,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .counts .cnt b{display:none}
 
 /* ── 4. 이닝 스코어 스트립 ────────────────────────────────────────── */
-#line{margin-top:4px;padding:2px 4px 3px;border-radius:2px;background:linear-gradient(180deg,#0e1721,#070c12);
+#line{margin-top:4px;padding:2px 4px 3px;border-radius:2px;background:linear-gradient(180deg,#212a37,#070c12);
   border:1px solid #05080d;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(217,180,94,.13),inset 0 -5px 12px rgba(0,0,0,.7)}
 .lsRow.hd span{font-size:7.5px;color:#6c8098;letter-spacing:.10em;font-weight:800}
@@ -1213,10 +1213,10 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .rpSkip{border-radius:2px;color:#e8dcc0}
 
 /* ── 6. 하단 감독석 ───────────────────────────────────────────────── */
-#lower{padding:4px 6px 6px;gap:4px;background:linear-gradient(180deg,#0b141e,#070b11 60%,#0a0f15);
+#lower{padding:4px 6px 6px;gap:4px;background:linear-gradient(180deg,#0b141e,#141b23 60%,#171f27);
   box-shadow:inset 0 8px 20px rgba(0,0,0,.7);border-top:1px solid #05080d}
 .pcard{position:relative;border-radius:2px;gap:5px;padding:4px;border:1px solid #05080d;
-  background:var(--br),linear-gradient(160deg,var(--sc-a,#20303f),var(--sc-b,#0a1119) 78%);
+  background:var(--br),linear-gradient(160deg,var(--sc-a,#20303f),var(--sc-b,#1a222b) 78%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -6px 12px rgba(0,0,0,.6),0 2px 0 #04070b}
 .pcard::before{content:"";position:absolute;inset:1px;background:var(--brk);opacity:.4;pointer-events:none}
 .pwrap{border-radius:1px;border:1px solid rgba(0,0,0,.9);
@@ -1242,12 +1242,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .stam i.warn{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.55) 0 1px,transparent 1px 4px),linear-gradient(180deg,#ffd98a,#e09a26)}
 .stam i.low{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.55) 0 1px,transparent 1px 4px),linear-gradient(180deg,#ff9f8a,#cf3b2c)}
 .sgrid{gap:2px}
-.sc{border-radius:1px;background:linear-gradient(180deg,#111a24,#080d13);border:1px solid #05080d;
+.sc{border-radius:1px;background:linear-gradient(180deg,#111a24,#161e27);border:1px solid #05080d;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .sc i{color:#7d90a6}
 .sc b{color:#dbe7f5}
 #booth{height:54px;border-radius:2px;padding:4px 8px;
-  background:var(--br),linear-gradient(180deg,#1a2838,#0a1119);
+  background:var(--br),linear-gradient(180deg,#1a2838,#1a222b);
   border:1px solid #05080d;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(217,180,94,.18),inset 0 -6px 12px rgba(0,0,0,.6)}
 .btag{border-radius:1px;font-weight:900;letter-spacing:.06em;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
@@ -1294,7 +1294,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* ── 7. 모달 · 순위표 ─────────────────────────────────────────────── */
 #modal{background:rgba(3,5,9,.84);backdrop-filter:blur(3px)}
 .mBox{position:relative;border-radius:3px;border:1px solid #05080d;
-  background:var(--br),linear-gradient(180deg,#1d2a3a,#0a1119 62%,#080d13);
+  background:var(--br),linear-gradient(180deg,#1d2a3a,#1a222b 62%,#161e27);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1.5px rgba(217,180,94,.42),0 22px 54px rgba(0,0,0,.85)}
 .mBox::before{content:"";position:absolute;inset:3px;background:var(--brk);opacity:.7;pointer-events:none}
 .mHead{padding:8px 10px;border-bottom:1px solid #05080d;
@@ -1331,7 +1331,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .ccRow .hire{flex:0 0 auto;font:800 10.5px var(--sans);padding:6px 8px;border-radius:5px;white-space:nowrap}
 .mBody{padding:7px 9px 9px;gap:5px}
 .mNote{color:#7d90a6;font-size:9.5px}
-.prow2{border-radius:2px;border:1px solid #05080d;background:linear-gradient(160deg,#18242f,#0a1119);
+.prow2{border-radius:2px;border:1px solid #05080d;background:linear-gradient(160deg,#18242f,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 rgba(0,0,0,.6)}
 .prow2:hover{border-color:#7a5c1c;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 10px rgba(217,180,94,.18)}
 .prow2.cur{border-color:#3f7a4c;background:linear-gradient(160deg,#16261c,#0a130d)}
@@ -1376,11 +1376,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .tcard:hover{border-color:#3c5372}
 .tcard .logo{width:44px;height:44px;box-shadow:0 0 0 1px #0a1119,0 0 0 2px rgba(217,180,94,.30),inset 0 0 0 1px rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.7)}
 .tcard .nm{font-size:14px;color:#eef4fb;letter-spacing:.01em}
-.tcard .ab{color:#8296ac;letter-spacing:.14em}
+.tcard .ab{color:#a2978a;letter-spacing:.14em}
 .tcard .rec{font-family:var(--num);font-size:10.5px;color:#c2a86e}
 .tcard.mine{border-color:#8a6423;background:linear-gradient(180deg,rgba(255,215,130,.16),transparent 30%),linear-gradient(180deg,#2e3a49,#101a24 80%);
   box-shadow:inset 0 1px 0 rgba(255,235,180,.4),inset 0 0 0 1px rgba(255,210,120,.45),0 0 16px rgba(255,200,90,.22)}
-.tcard.rival{border-color:#2f5b86;background:linear-gradient(180deg,rgba(140,200,255,.14),transparent 30%),linear-gradient(180deg,#243448,#0d1620 80%);
+.tcard.rival{border-color:#2f5b86;background:linear-gradient(180deg,rgba(140,200,255,.14),transparent 30%),linear-gradient(180deg,#243448,#202935 80%);
   box-shadow:inset 0 1px 0 rgba(200,230,255,.35),inset 0 0 0 1px rgba(140,200,255,.4),0 0 16px rgba(90,160,255,.18)}
 .tcard .tagme,.tcard .tagrv{border-bottom-right-radius:2px;letter-spacing:.06em;top:0}
 .vsRow{gap:5px}
@@ -1408,38 +1408,38 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .scBody{padding:5px 14px 7px;gap:6px}
 .scFoot .hint{color:#7d90a6}
 .cwPreview{border-radius:2px;padding:9px 11px;border:1px solid #05080d;
-  background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 30%),linear-gradient(150deg,#2a3a4e,#0a1119);
+  background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 30%),linear-gradient(150deg,#2a3a4e,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(217,180,94,.30),0 2px 0 #04070b}
 .cwPreview .big{box-shadow:0 0 0 1px #0a1119,0 0 0 3px rgba(217,180,94,.38),0 4px 14px rgba(0,0,0,.7)}
 .cwPreview .nm{color:#f4f8fd}
 .cwPreview .ab{color:#7fa8dd;letter-spacing:.20em}
 .cwPreview .lgn{color:#8296ac}
 .fLab{color:#8fa3ba;letter-spacing:.08em}
-.fIn{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#0a0f15,#05080d);
+.fIn{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#171f27,#05080d);
   box-shadow:inset 0 2px 5px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06);color:#f2e7cd;font-weight:700}
 .fIn:focus{outline:0;border-color:#8a6423;box-shadow:inset 0 2px 5px rgba(0,0,0,.9),0 0 0 1px rgba(217,180,94,.5)}
 .fIn::placeholder{color:#5c6c80}
 .sw{border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 2px rgba(0,0,0,.8)}
 .sw.sel{border-color:#ffe9b4;box-shadow:0 0 10px rgba(255,220,150,.55),inset 0 0 0 1px #000}
 .logoGrid{gap:7px}
-.lgCell{border-radius:2px;background:linear-gradient(180deg,#1d2a3a,#080d13);border:1px solid #05080d;
+.lgCell{border-radius:2px;background:linear-gradient(180deg,#1d2a3a,#161e27);border:1px solid #05080d;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .lgCell img{border-radius:1px}
 .lgCell.sel{border-color:#ffcf6a;box-shadow:0 0 12px rgba(255,200,90,.5),inset 0 0 0 1px rgba(255,220,150,.7)}
 .prog{height:7px;border-radius:1px;background:#060a0f;border:1px solid #05080d;box-shadow:inset 0 1px 3px #000}
 .prog i{background:linear-gradient(90deg,#a87d2c,#ffcf6a)}
 .stg{border-radius:2px;border:1px solid #05080d;padding:8px 9px;
-  background:var(--br),linear-gradient(160deg,#1a2634,#080d13 80%);
+  background:var(--br),linear-gradient(160deg,#1a2634,#161e27 80%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(217,180,94,.10)}
 .stgH b{color:#ffe9b4;font-size:13px;letter-spacing:.06em}
 .stgH i{color:#8296ac}
 .stgH .cnt{color:#8fd6a0;font-family:var(--num);background:none;border:0;box-shadow:none;padding:0;height:auto;font-size:9.5px;font-weight:800}
 .bt{height:34px;border-radius:2px;font-size:11.5px}
 .chip{height:30px;border-radius:2px;font-size:10.5px;font-weight:800;color:#a9bacd;
-  background:linear-gradient(180deg,#16222f,#0a1119);border:1px solid #05080d;
+  background:linear-gradient(180deg,#2b3543,#1a222b);border:1px solid #05080d;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
 .chip.sel{color:#231502;background:linear-gradient(180deg,#ffe9b0,#d3a748);border-color:#8a6423;box-shadow:inset 0 1px 0 #fff6d8}
-.mc{border-radius:2px;border:1px solid #05080d;background:linear-gradient(160deg,#18232f,#0a1119);
+.mc{border-radius:2px;border:1px solid #05080d;background:linear-gradient(160deg,#18232f,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .mc .pos{border-radius:1px;background:linear-gradient(180deg,#ffe9b0,#d3a748)}
 .mc .pos.p{background:linear-gradient(180deg,#a9ecc0,#4fae72)}
@@ -1450,7 +1450,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* ── 10. 구단 허브 ────────────────────────────────────────────────── */
 #hub{background:linear-gradient(180deg,#0a131d 0%,#05080d 100%)}
 .hubHead{position:relative;padding:8px 12px;border-bottom:1px solid #05080d;
-  background:var(--br),linear-gradient(180deg,#22303f 0%,#111a25 55%,#0a1119 100%);
+  background:var(--br),linear-gradient(180deg,#22303f 0%,#111a25 55%,#1a222b 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(217,180,94,.16),0 3px 10px rgba(0,0,0,.6)}
 .hubHead::before{content:"";position:absolute;inset:2px;background:var(--brk);opacity:.45;pointer-events:none}
 .hubHead .hlg{box-shadow:0 0 0 1px #0a1119,0 0 0 3px rgba(217,180,94,.34),0 3px 10px rgba(0,0,0,.7)}
@@ -1461,7 +1461,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .moneyBox b.low{color:#ff9a86}
 .hubBody{padding:9px 12px 15px;gap:7px;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
-.hubTabs{border-top:1px solid #05080d;background:linear-gradient(180deg,#16222f,#080d13);
+.hubTabs{border-top:1px solid #05080d;background:linear-gradient(180deg,#2b3543,#161e27);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 -4px 12px rgba(0,0,0,.5)}
 .hubTabs button{height:56px;color:#7d90a6;gap:2px;border-top:2px solid transparent;position:relative}
 .hubTabs button svg{width:16px;height:16px;display:block;margin-bottom:1px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -1478,7 +1478,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .lkSort i{color:#6d8098}
 .lkList{gap:5px}
 .lkRow{border-radius:2px;padding:5px 7px;border:1px solid #05080d;
-  background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 26%),linear-gradient(160deg,#18232f,#0a1119);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 26%),linear-gradient(160deg,#18232f,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 rgba(0,0,0,.5)}
 .lkRow img{border-radius:1px;box-shadow:0 0 0 1px rgba(217,180,94,.28),0 1px 3px rgba(0,0,0,.7)}
 .lkRow .l1 b{color:#eef4fb}
@@ -1499,13 +1499,13 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .lkRow.ln .pos.dh{background:linear-gradient(180deg,#5c7434,#3b4d1f)}
 .lnSec{color:#8fa3ba;letter-spacing:.10em}
 .lnSec i{color:#6d8098}
-.armCell{border-radius:2px;border:1px solid #05080d;background:linear-gradient(160deg,#18232f,#0a1119);
+.armCell{border-radius:2px;border:1px solid #05080d;background:linear-gradient(160deg,#18232f,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .armCell.on{border-color:#3f7a4c;background:linear-gradient(160deg,#16261c,#0a130d);box-shadow:inset 0 1px 0 rgba(160,240,180,.25),0 0 10px rgba(90,210,120,.25)}
 .armCell .nm{color:#eef4fb}
 .armCell .mt{color:#8296ac}
 .lbSum{border-radius:2px;border:1px solid #05080d;padding:8px 10px;
-  background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 24%),linear-gradient(160deg,#16212d,#0a1119);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 24%),linear-gradient(160deg,#16212d,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(217,180,94,.08)}
 .lbSum .t{color:#8fa3ba;font-size:9px;font-weight:900;letter-spacing:.14em;position:relative;padding-left:8px;margin-bottom:6px}
 .lbSum .t::before{content:"";position:absolute;left:0;top:1px;bottom:1px;width:2px;background:linear-gradient(180deg,#ffcf6a,#8a6423)}
@@ -1518,7 +1518,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .pw b.nm2{font-family:var(--sans);color:#e8eef7}
 .dPit{color:#8fc6ff;font-size:10px}
 .rvRow{gap:4px}
-.rv{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#16222f,#0a1119);
+.rv{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#2b3543,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .rv img{box-shadow:0 0 0 1px rgba(217,180,94,.22)}
 .rv b{color:#c3d2e2;font-size:10px}
@@ -1535,7 +1535,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .moneyCard b{font-family:var(--num);font-size:24px;color:#ffe29a;text-shadow:0 0 12px rgba(255,180,60,.35)}
 .moneyCard span{color:#8b9fb6}
 .facGrid{gap:7px}
-.fac{border-radius:2px;border:1px solid #05080d;padding:8px;background:linear-gradient(160deg,#18232f,#0a1119);
+.fac{border-radius:2px;border:1px solid #05080d;padding:8px;background:linear-gradient(160deg,#18232f,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 rgba(0,0,0,.5)}
 .fac.max{border-color:#3f7a4c}
 .fic{border-radius:2px;background:linear-gradient(160deg,#ffe9b0,#c99f45);color:#231502;
@@ -1547,16 +1547,16 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .fac .up{height:28px;border-radius:2px;font-size:11px}
 .nextV{border-radius:2px;border:1px dashed rgba(217,180,94,.28);background:rgba(6,10,16,.5)}
 .nextV .t{color:#8fa3ba;letter-spacing:.12em}
-.nx{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#16222f,#0a1119);
+.nx{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#2b3543,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .nx b{color:#e8eef7}
 .nx span{color:#7d90a6}
 .lcard{border-radius:2px;padding:10px 12px;border:1px solid #05080d;
-  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 24%),linear-gradient(160deg,#18232f,#0a1119);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 24%),linear-gradient(160deg,#18232f,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 0 #04070b}
 .lcard b{color:#e8eef7;font-size:14px}
 .lcard b em{color:#8fd6a0}
-.lcard span{color:#8296ac;font-size:9.5px}
+.lcard span{color:#a2978a;font-size:9.5px}
 .lcard.main{border-color:#8a6423;background:linear-gradient(180deg,rgba(255,215,130,.16),transparent 30%),linear-gradient(160deg,#2e3a49,#101a24);
   box-shadow:inset 0 1px 0 rgba(255,235,180,.35),inset 0 0 0 1px rgba(255,210,120,.4),0 0 16px rgba(255,200,90,.18)}
 .lbRank .rr{color:#c3d2e2}
@@ -1564,7 +1564,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .lbRank .rk{color:#8fa3ba;font-family:var(--num)}
 .lbRank .w{color:#ffcf6a;font-family:var(--num)}
 .dClub{border-radius:2px;padding:10px 12px;border:1px solid #05080d;
-  background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 26%),linear-gradient(150deg,#28384c,#0a1119);
+  background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 26%),linear-gradient(150deg,#28384c,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(217,180,94,.26),0 2px 0 #04070b}
 .dClub img.lg{box-shadow:0 0 0 1px #0a1119,0 0 0 3px rgba(217,180,94,.32)}
 .dClub .nm{color:#f4f8fd;font-size:16px}
@@ -1580,7 +1580,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .pdTop .tag.main{background:linear-gradient(180deg,#a9ecc0,#4fae72);color:#04200f}
 .pdTop .tag.bench{background:linear-gradient(180deg,#8fa3ba,#4a5f7a);color:#eef4ff}
 .pdTop .tag.farm{background:linear-gradient(180deg,#7fa8dd,#2c4f78);color:#eaf4ff}
-.pdOv span{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#141e29,#0a1119);
+.pdOv span{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#141e29,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .pdOv i{color:#8fa3ba;letter-spacing:.08em}
 .pdOv b{font-family:var(--num);color:#ffcf6a}
@@ -1588,7 +1588,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .pdb .bar{border-radius:1px;background:#060a0f;border:1px solid #05080d;box-shadow:inset 0 1px 2px #000}
 .pdb .bar i{background:linear-gradient(90deg,#a87d2c,#ffcf6a)}
 .pdb b{color:#ffcf6a;font-family:var(--num)}
-.pdSeason{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#141e29,#0a1119);
+.pdSeason{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#141e29,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07);color:#c3d2e2}
 .pdSeason b{color:#ffcf6a}
 .pdSeason .lb{display:inline-block;margin-right:6px;padding:0 4px;border-radius:3px;font-style:normal;
@@ -1600,7 +1600,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .pdLab{color:#8fa3ba;letter-spacing:.12em}
 #pick{background:rgba(3,5,9,.88)}
 .pickBox{border-radius:3px;border:1px solid #05080d;
-  background:linear-gradient(180deg,#1d2a3a,#0a1119);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1.5px rgba(217,180,94,.4),0 22px 50px rgba(0,0,0,.85)}
+  background:linear-gradient(180deg,#1d2a3a,#1a222b);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1.5px rgba(217,180,94,.4),0 22px 50px rgba(0,0,0,.85)}
 .pickHead{font-family:var(--sans);font-size:14px;font-weight:900;letter-spacing:.10em;color:#ffe9b4;
   border-bottom:1px solid #05080d;box-shadow:inset 0 -1px 0 rgba(217,180,94,.28);background:linear-gradient(180deg,rgba(255,255,255,.08),transparent)}
 
@@ -1619,11 +1619,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #modal.mk .mBox{width:min(96%,418px)}
 .mkTabs{padding:1px 0 4px;background:linear-gradient(180deg,#101a25 72%,rgba(16,26,37,.9))}
 .mkTb{height:32px;border-radius:2px;font-size:12px}
-.mkQ{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#0a0f15,#05080d);
+.mkQ{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#171f27,#05080d);
   box-shadow:inset 0 2px 5px rgba(0,0,0,.9);color:#e8eef7;font-size:12px}
 .mkQ:focus{border-color:#8a6423;box-shadow:inset 0 2px 5px rgba(0,0,0,.9),0 0 0 1px rgba(217,180,94,.45)}
 .mkRow{border-radius:2px;padding:5px 6px;border:1px solid #05080d;
-  background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 26%),linear-gradient(160deg,#18232f,#0a1119);
+  background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 26%),linear-gradient(160deg,#18232f,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .mkRow img.fc{border-radius:1px;box-shadow:0 0 0 1px rgba(217,180,94,.26)}
 .mkRow .l1 b{color:#eef4fb}
@@ -1636,7 +1636,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .mkBar{color:#8296ac}
 .mkBar i{color:#6d8098}
 .mkStat{border-radius:2px;padding:7px 9px;border:1px solid #05080d;
-  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 26%),linear-gradient(150deg,#2e3a49,#0a1119);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 26%),linear-gradient(150deg,#2e3a49,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(217,180,94,.18)}
 .mkStat .nm{color:#f4f8fd}
 .mkStat .mt{color:#a9bacd}
@@ -1647,18 +1647,18 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .gTxt{color:#ffcf6a}
 .gTxt .p{font-family:var(--num)}
 .gTxt .v{color:#8296ac}
-.cashRow{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#101a25,#080d13);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.cashRow{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#252e3c,#161e27);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .cashRow .lb{color:#a9bacd}
 .cashRow b{font-family:var(--num);color:#ffcf6a}
 .cashRow span.hint{color:#6d8098}
-.mkMine{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#16222f,#0a1119);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.mkMine{border-radius:2px;border:1px solid #05080d;background:linear-gradient(180deg,#2b3543,#1a222b);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .mkMine.on{border-color:#3f7a4c;background:linear-gradient(160deg,#16261c,#0a130d)}
 .mkMine .l1 b{color:#eef4fb}
 .mkMine .l2{color:#8296ac}
 .mkMine .val{color:#ffcf6a;font-family:var(--num)}
 .mkGo{height:40px;border-radius:2px;font-size:13.5px}
 .drHead{border-radius:2px;padding:8px 9px;border:1px solid #05080d;
-  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 26%),linear-gradient(150deg,#28384c,#0a1119);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 26%),linear-gradient(150deg,#28384c,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(217,180,94,.22)}
 .drHead .rd{font-family:var(--sans);font-size:17px;font-weight:900;color:#ffe9b4;letter-spacing:.06em}
 .drHead .mt{color:#a9bacd}
@@ -1679,7 +1679,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* ── 13. 경기 종료 · MVP · 박스스코어 · 트로피 ────────────────────── */
 #overlay{background:rgba(3,5,9,.86);backdrop-filter:blur(3px)}
 .ovbox{position:relative;border-radius:3px;border:1px solid #05080d;
-  background:var(--br),linear-gradient(180deg,#22303f,#0d1620 42%,#080d13);
+  background:var(--br),linear-gradient(180deg,#22303f,#202935 42%,#161e27);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1.5px rgba(217,180,94,.45),0 24px 56px rgba(0,0,0,.85)}
 .ovbox::before{content:"";position:absolute;inset:3px;background:var(--brk);opacity:.65;pointer-events:none}
 .ovbox h2{font-family:var(--sans);font-size:21px;font-weight:900;letter-spacing:.16em;color:#ffe9b4;
@@ -1724,7 +1724,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .szTop .rk{color:#8fa3ba}
 .szTop .rk b{display:block;font-family:var(--num);font-size:18px;color:#ffcf6a;padding-right:2px}
 .szCard{border-radius:2px;border:1px solid #05080d;padding:8px 9px;
-  background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 24%),linear-gradient(160deg,#16212d,#0a1119);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 24%),linear-gradient(160deg,#16212d,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(217,180,94,.08)}
 .szCard .mh{color:#8fa3ba;letter-spacing:.12em}
 .szCard .mh .tag{color:#7d90a6}
@@ -1734,7 +1734,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .szRow .vs{font-family:var(--num);color:#ffcf6a}
 .szRow .vs svg{width:18px;height:18px;color:#ffcf6a;display:block}
 .rotRow{gap:4px}
-.armChip{border-radius:2px;border:1px solid #05080d;background:linear-gradient(170deg,#18232f,#0a1119);
+.armChip{border-radius:2px;border:1px solid #05080d;background:linear-gradient(170deg,#18232f,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .armChip .an{color:#dbe7f5}
 .armChip .ar{color:#7d90a6}
@@ -1750,7 +1750,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .rchip.w{color:#9fe0a8;border-color:rgba(140,230,160,.28)}
 .rchip.l{color:#ffb0a2;border-color:rgba(255,140,120,.26)}
 .bracket{gap:4px}
-.bkt{padding:4px 6px;border-radius:2px;border:1px solid #05080d;background:linear-gradient(170deg,#16212d,#0a1119);
+.bkt{padding:4px 6px;border-radius:2px;border:1px solid #05080d;background:linear-gradient(170deg,#16212d,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .bkt .bl{color:#7fa8dd;letter-spacing:.10em}
 .bkt .bs{color:#c3d2e2}
@@ -1792,7 +1792,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .stars.big svg{width:11px;height:11px}
 .drHead .stars{justify-content:flex-end;margin-top:3px}
 /* 감독 지시 바텀시트 — 불투명 메탈 + 손잡이 */
-#menu{background:var(--br),linear-gradient(180deg,#1a2635 0%,#111b26 40%,#0a1119 100%);
+#menu{background:var(--br),linear-gradient(180deg,#1a2635 0%,#27303e 40%,#1a222b 100%);
   border-top:1px solid rgba(217,180,94,.55);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 -10px 26px rgba(0,0,0,.8)}
 #menu::before{content:"";position:absolute;left:50%;top:4px;transform:translateX(-50%);
@@ -2015,7 +2015,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .vhRkRow.me .pct{color:#ffd166}
 .vhRkFoot{margin-top:auto;padding-top:5px}
 .vhRkFoot button{width:100%;height:23px;border-radius:3px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2px;
-  border:1px solid rgba(255,220,150,.42);background:linear-gradient(180deg,#1b2a3d,#0a1119);
+  border:1px solid rgba(255,220,150,.42);background:linear-gradient(180deg,#1b2a3d,#1a222b);
   color:#ffe9b4;font-family:var(--sans);font-size:8.5px;font-weight:900;letter-spacing:.01em;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 #04070b}
 .vhRkFoot button:active{transform:translateY(1px)}
@@ -2056,7 +2056,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 
 /* 명예의전당 */
 .hofTop{display:flex;align-items:center;gap:10px;padding:10px;border-radius:4px;
-  border:1px solid rgba(255,220,150,.45);background:radial-gradient(120% 120% at 0% 0%,rgba(255,200,90,.22),transparent 60%),linear-gradient(160deg,#1b2436,#0a1119);
+  border:1px solid rgba(255,220,150,.45);background:radial-gradient(120% 120% at 0% 0%,rgba(255,200,90,.22),transparent 60%),linear-gradient(160deg,#1b2436,#1a222b);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 .hofTop svg{flex:0 0 auto;width:46px;height:46px;color:#ffd166;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
 .hofTop .n{min-width:0}
@@ -2320,7 +2320,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media (max-height: 520px) { .trRes .wtStrip { display: none } }
 .trResC{display:flex;flex-wrap:wrap;gap:2px 3px;margin:0 0 3px}
 .trResC span{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border-radius:7px;
-  border:1px solid rgba(150,180,215,.30);background:rgba(10,16,28,.72);
+  border:1px solid rgba(150,180,215,.30);background:rgba(24,29,36,.72);
   font:800 7.5px "Noto Sans CJK KR",sans-serif;color:#b9cbe2;white-space:nowrap}
 .trResC span.on{border-color:rgba(255,209,102,.72);color:#ffe9b4;background:linear-gradient(180deg,rgba(58,42,17,.92),rgba(14,10,4,.95))}
 .trResC span i{font-style:normal;color:#ffd166}
@@ -2403,7 +2403,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .ofChips span.none b{color:#ffd166}
 .ofRoster{display:flex;flex-direction:column;gap:2px}
 .ofRow{display:flex;align-items:center;gap:6px;width:100%;padding:4px 6px;cursor:pointer;text-align:left;font-family:var(--sans);
-  border:1px solid rgba(255,220,150,.14);border-radius:3px;background:linear-gradient(180deg,#151f2b,#0a1017);color:#e8eef6}
+  border:1px solid rgba(255,220,150,.14);border-radius:3px;background:linear-gradient(180deg,#151f2b,#182029);color:#e8eef6}
 .ofRow:active{transform:translateY(1px)}
 .ofRow img{flex:0 0 auto;width:26px;height:26px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(217,180,94,.45)}
 .ofRow .w{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:0}
@@ -2452,7 +2452,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* v48 — 그림이 도착하기 전 **시커먼 빈 상자**로 보이던 것(시즌 결과 모달 2·3번째 컷):
    바탕을 금빛 도트 판으로 깔고 '컷 준비 중'을 그림 **아래**에 둔다. 그림이 그 위를 덮으면 저절로 가려진다. */
 .scnB{position:relative;height:auto;min-height:76px;overflow:hidden;border-radius:2px;
-  background:radial-gradient(rgba(217,180,94,.15) 1px,transparent 1.4px) 0 0/4px 4px,linear-gradient(180deg,#0e1620,#070b11);
+  background:radial-gradient(rgba(217,180,94,.15) 1px,transparent 1.4px) 0 0/4px 4px,linear-gradient(180deg,#0e1620,#141b23);
   border:1px solid #5d4318;box-shadow:inset 0 0 0 1px rgba(255,220,150,.12),0 2px 8px rgba(0,0,0,.55)}
 .scnB::before{content:"컷 준비 중";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:0;
   text-align:center;font:900 9px var(--sans);letter-spacing:.18em;color:#8a7c5e;pointer-events:none}
@@ -2474,7 +2474,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .ciStage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 34%;
   transition:opacity .28s ease}
 /* v26 — 16:9 단일 컷(출정식·라이벌·합숙·동계·스카우트·끝내기)은 잘리지 않게 통째로 보여 준다 */
-#cine.cut .ciStage{flex:0 0 auto;aspect-ratio:16/9;margin:auto 0 92px;background:#04060a;overflow:visible;
+#cine.cut .ciStage{flex:0 0 auto;aspect-ratio:16/9;margin:auto 0 92px;background:#101419;overflow:visible;
   box-shadow:0 0 0 1px rgba(217,180,94,.32),0 8px 26px rgba(0,0,0,.6)}
 #cine.cut .ciStage img{object-fit:contain;object-position:center center}
 #cine.cut .ciCap{top:100%;bottom:auto;padding:10px 18px 0}
@@ -2545,7 +2545,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .vhMgr .t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
 .vhMgr .t b{display:flex;align-items:baseline;gap:5px;font-size:11.5px;font-weight:900;color:#ffe9b4;min-width:0}
 .vhMgr .t b em{font-style:normal;font-size:8.5px;font-weight:800;color:#9fb8d4;white-space:nowrap}
-.vhMgr .t i{font-style:normal;font-size:9.5px;color:#cfd8e8;line-height:1.35;
+.vhMgr .t i{font-style:normal;font-size:9.5px;color:#e0d5bd;line-height:1.35;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 .vhMgr .t .ef{font-size:8.5px;font-weight:800;color:#8fd6a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vhMgr .go2{flex:0 0 auto;padding:3px 7px;border-radius:2px;font-size:9px;font-weight:900;color:#241503;
@@ -2563,7 +2563,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .trMgr b{flex:0 0 auto;font-size:10.5px;font-weight:900;color:#ffe9b4}
 .trMgr i{flex:0 0 auto;font-style:normal;font-size:8px;font-weight:900;color:#ffd166;border:1px solid rgba(255,210,130,.4);border-radius:2px;padding:0 3px}
 .trMgr em{flex:0 0 auto;font-style:normal;font-size:8.5px;font-weight:800;color:#8fd6a0}
-.trMgr .say{display:block;font-size:9px;line-height:1.34;color:#cfd8e8;word-break:keep-all}
+.trMgr .say{display:block;font-size:9px;line-height:1.34;color:#e0d5bd;word-break:keep-all}
 /* 매니저 모달 */
 .mgrBig{display:flex;gap:9px;align-items:center;padding:7px 8px;border-radius:3px;
   border:1px solid rgba(200,162,83,.5);background:linear-gradient(180deg,rgba(255,232,170,.10),rgba(8,12,18,.86))}
@@ -2589,11 +2589,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .mgrPick .w .ln{display:block;font-size:9px;color:#c3cfdd;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mgrPick .st{flex:0 0 auto;font-size:8.5px;font-weight:900;color:#241503;padding:2px 5px;border-radius:2px;
   background:linear-gradient(180deg,#ffe9a8,#d3a748);border:1px solid #4a3410}
-.mgrPick:not(.on) .st{color:#cfd8e8;background:#1a2434;border-color:rgba(150,180,220,.3)}
+.mgrPick:not(.on) .st{color:#e0d5bd;background:#1a2434;border-color:rgba(150,180,220,.3)}
 /* 응원전 치어리더 컷신 (비차단 · 약 2초 · 터치 통과) */
 #cheerCut{position:absolute;left:8px;right:8px;top:6px;z-index:58;pointer-events:none;
   display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:3px;
-  border:1px solid #c8a253;background:linear-gradient(90deg,rgba(10,16,26,.95),rgba(38,26,8,.93));
+  border:1px solid #c8a253;background:linear-gradient(90deg,rgba(24,29,36,.95),rgba(38,26,8,.93));
   box-shadow:0 6px 22px rgba(0,0,0,.72),inset 0 0 0 1px rgba(255,230,170,.22);
   opacity:0;transform:translateY(-9px);transition:opacity .22s,transform .22s}
 #cheerCut.hidden{display:none}
@@ -2601,7 +2601,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #cheerCut img{flex:0 0 auto;width:76px;height:54px;object-fit:cover;object-position:center 30%;border-radius:2px}
 #cheerCut .tx{flex:1 1 auto;min-width:0}
 #cheerCut .tx b{display:block;font-family:var(--serif);font-size:13px;letter-spacing:.02em;color:#ffe9a8;text-shadow:0 1px 4px #000}
-#cheerCut .tx span{display:block;font-size:9px;font-weight:900;color:#cfd8e8;margin-top:1px}
+#cheerCut .tx span{display:block;font-size:9px;font-weight:900;color:#e0d5bd;margin-top:1px}
 /* 동급생 이벤트 반응 대사 */
 .evReact{margin-top:6px;padding:6px 8px;border-radius:2px;border-left:2px solid #e0a0a0;
   background:rgba(224,160,160,.10);font-size:10px;line-height:1.6;color:#f0e0dc}
@@ -2629,7 +2629,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .vhSchool .t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
 .vhSchool .t b{display:flex;align-items:baseline;gap:5px;font-size:11.5px;font-weight:900;color:#e8f1ff;min-width:0}
 .vhSchool .t b em{font-style:normal;font-size:8.5px;font-weight:800;color:#9fb8d4;white-space:nowrap}
-.vhSchool .t i{font-style:normal;font-size:9.5px;color:#cfd8e8;line-height:1.35;
+.vhSchool .t i{font-style:normal;font-size:9.5px;color:#e0d5bd;line-height:1.35;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 .vhSchool .t .ef{display:flex;gap:3px;flex-wrap:wrap}
 .vhSchool .go2{flex:0 0 auto;padding:3px 7px;border-radius:2px;font-size:9px;font-weight:900;color:#eaf3ff;
@@ -2687,7 +2687,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .diaBn b{font:800 8.5px "Noto Sans CJK KR",sans-serif;color:#f2e6cc;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .diaBn i{font:600 7px "Noto Sans CJK KR",sans-serif;color:#9fb4d0;font-style:normal;line-height:1.15;text-align:center;white-space:nowrap}
 .diaOrder{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-bottom:4px}
-.diaOd{font:700 9.5px "Noto Sans CJK KR",sans-serif;color:#dbe8f8;background:rgba(10,16,28,.72);
+.diaOd{font:700 9.5px "Noto Sans CJK KR",sans-serif;color:#dbe8f8;background:rgba(24,29,36,.72);
   border:1px solid rgba(160,190,230,.2);border-radius:5px;padding:4px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .diaOd b{color:#ffd166;margin-right:4px;font-weight:800}
 .ccRow:active{filter:brightness(1.12)}
@@ -2786,7 +2786,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .vhStat.cal b{font-size:12px;letter-spacing:-.03em}
 /* v43 — 운영 탭 주간 구단 운영 메뉴 3종 */
 .opsWk{margin:2px 0 6px;padding:8px;border-radius:3px;border:1px solid rgba(217,180,94,.34);
-  background:linear-gradient(170deg,#182430,#0a1017);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  background:linear-gradient(170deg,#182430,#182029);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .owH{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
 .owH b{font:900 11px var(--sans);color:#ffe9b4;letter-spacing:.02em}
 .owH i{margin-left:auto;font-style:normal;font:800 8.5px var(--sans);color:#8d7c60}
@@ -2912,7 +2912,7 @@ body.adminOn #venueTag{right:96px}
 #trCards{display:flex;flex-direction:column;gap:2px;margin:4px 0 2px;max-height:32dvh;overflow:auto}
 .pzList{display:flex;flex-direction:column;gap:3px;margin-top:3px}
 .pzRow{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:2px;
-  background:rgba(10,16,26,.62);border:1px solid rgba(160,190,230,.18);font:700 10px var(--sans);color:#dbe8f8}
+  background:rgba(24,29,36,.62);border:1px solid rgba(160,190,230,.18);font:700 10px var(--sans);color:#dbe8f8}
 .pzRow b{margin-left:auto;font-family:var(--num);color:#ffd166;font-size:11.5px}
 .pzRow em{font-style:normal;font-size:9px;color:#8fd6a0;font-weight:800;min-width:50px;text-align:right}
 .pzRow.on{border-color:#ffcf6a;background:linear-gradient(180deg,rgba(80,56,16,.92),rgba(24,16,8,.92))}
@@ -2920,7 +2920,7 @@ body.adminOn #venueTag{right:96px}
 /* 스코어보드 아래 모드 토글 — [⚡ 하이라이트] [📺 풀경기] + 지금 상태 */
 #modeRow{display:flex;align-items:center;gap:4px;margin-top:3px;padding:0 4px 1px;height:20px}
 #modeRow .mb{display:flex;align-items:center;justify-content:center;gap:2px;height:18px;padding:0 7px;border-radius:2px;
-  border:1px solid #22303f;background:linear-gradient(180deg,#0c141d,#05080d);color:#93a8c0;
+  border:1px solid #22303f;background:linear-gradient(180deg,#1d2530,#05080d);color:#93a8c0;
   font:800 9.5px var(--sans);letter-spacing:.01em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 #modeRow .mb.on{border-color:#ffcf6a;color:#221604;background:linear-gradient(180deg,#ffe9b0,#d3a748);
@@ -2970,7 +2970,7 @@ body.adminOn #venueTag{right:96px}
 .homeOne>.vhHero{flex:1 1 auto;display:flex;min-height:236px;height:auto}
 .homeOne>.vhHero>.vhHeroIn{flex:1 1 auto}
 .vhInfoBtn{position:absolute;right:6px;top:6px;z-index:3;display:flex;align-items:center;gap:3px;height:19px;padding:0 7px;
-  border-radius:2px;border:1px solid rgba(255,220,150,.46);background:linear-gradient(180deg,rgba(28,40,58,.92),rgba(7,12,19,.94));
+  border-radius:2px;border:1px solid rgba(255,220,150,.46);background:linear-gradient(180deg,rgba(28,40,58,.92),rgba(18,23,29,.94));
   color:#e6d3a8;font:800 9px var(--sans);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .vhInfoBtn:active{transform:translateY(1px)}
 .vhStat b.st2{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.04}
@@ -3067,7 +3067,7 @@ body.adminOn #venueTag{right:96px}
   background:linear-gradient(180deg,#ffe9b0,#d3a748);color:#231502;font:900 10px var(--sans);cursor:pointer;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .misRow .mrBtn:active{transform:translateY(1px)}
-.misRow .mrBtn.off{border-color:rgba(140,160,190,.35);background:linear-gradient(180deg,#1a2532,#0a1119);color:#8fa6c2;cursor:default}
+.misRow .mrBtn.off{border-color:rgba(140,160,190,.35);background:linear-gradient(180deg,#1a2532,#1a222b);color:#8fa6c2;cursor:default}
 .misRow .mrBtn.off:active{transform:none}
 .misNotes{margin-top:2px;font:800 8.5px/1.5 var(--sans);color:#9fb6d4;word-break:keep-all}
 /* v42 — 결과 화면 라이벌 더비 승리 배지 */
@@ -3089,12 +3089,12 @@ body.adminOn #venueTag{right:96px}
 .boonCard em{font-style:normal;font-weight:900;color:#ffe9b4}
 .homeOne.hasMis>.vhHero{min-height:196px}
 .homeLinks{display:flex;gap:5px}.homeLinks button{flex:1 1 0;height:28px;border-radius:3px;border:1px solid rgba(217,180,94,.30);
-  background:linear-gradient(180deg,#16222f,#0a1119);color:#c9d8ea;font:800 9.5px var(--sans);cursor:pointer;
+  background:linear-gradient(180deg,#2b3543,#1a222b);color:#c9d8ea;font:800 9.5px var(--sans);cursor:pointer;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .homeLinks button:active{transform:translateY(1px)}
 .siCuts{display:flex;gap:5px;margin-top:7px}
 .siCuts button{flex:1 1 0;display:flex;align-items:center;gap:5px;height:36px;padding:0 9px;border-radius:3px;
-  border:1px solid rgba(217,180,94,.42);background:linear-gradient(180deg,#1b2836,#0a1119);color:#f2e6c8;
+  border:1px solid rgba(217,180,94,.42);background:linear-gradient(180deg,#1b2836,#1a222b);color:#f2e6c8;
   font:800 11px var(--sans);cursor:pointer;text-align:left;touch-action:manipulation}
 .siCuts button em{margin-left:auto;font-style:normal;font-size:9px;font-weight:900;color:#8fb2e8}
 .siCuts button:active{transform:translateY(1px)}
@@ -3120,12 +3120,12 @@ body.adminOn #venueTag{right:96px}
 .dsHead span{flex:1 1 auto;min-width:0;font:700 9.5px var(--sans);color:#c9d8ea;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dsHead .dsDet{flex:0 0 auto;height:22px;padding:0 6px;border-radius:2px;border:1px solid rgba(143,178,232,.55);
-  background:linear-gradient(180deg,#1d2b3c,#0a1119);color:#cfe0f5;font:800 9px var(--sans);cursor:pointer}
+  background:linear-gradient(180deg,#1d2b3c,#1a222b);color:#cfe0f5;font:800 9px var(--sans);cursor:pointer}
 .dsHead .dsX{flex:0 0 auto;height:22px;padding:0 6px;border-radius:2px;border:1px solid rgba(200,120,110,.55);
   background:linear-gradient(180deg,#2a1a1a,#120b0b);color:#ffd0c8;font:800 9px var(--sans);cursor:pointer}
 .dsList{max-height:190px;overflow-y:auto;padding:4px 5px;display:flex;flex-direction:column;gap:3px}
 .dsRow{display:flex;align-items:center;gap:6px;width:100%;padding:4px 6px;border-radius:2px;cursor:pointer;
-  border:1px solid rgba(140,170,205,.22);background:linear-gradient(180deg,#16222f,#0a1119);text-align:left;
+  border:1px solid rgba(140,170,205,.22);background:linear-gradient(180deg,#2b3543,#1a222b);text-align:left;
   -webkit-tap-highlight-color:transparent}
 .dsRow.fit{border-color:rgba(255,209,102,.55);background:linear-gradient(180deg,#2a2415,#12100a)}
 .dsRow.on{border-color:#8fd6a0;background:linear-gradient(180deg,#16261c,#0a130d)}
@@ -3141,7 +3141,7 @@ body.adminOn #venueTag{right:96px}
 .lnRow.lnOn{border-color:#ffd166;background:linear-gradient(160deg,#3a2c12,#171006)}
 .lnHint{margin-left:5px;font:800 8px var(--sans);color:#241703;background:#ffd166;border-radius:2px;padding:1px 3px}
 .lnInfo{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1px solid rgba(160,190,230,.45);
-  background:linear-gradient(180deg,#1d2b3c,#0a1119);color:#cfe0f5;font:900 11px var(--sans);cursor:pointer;
+  background:linear-gradient(180deg,#1d2b3c,#1a222b);color:#cfe0f5;font:900 11px var(--sans);cursor:pointer;
   -webkit-tap-highlight-color:transparent}
 .lnInfo:active{transform:translateY(1px)}
 .armGrp{margin-bottom:5px}
@@ -3152,7 +3152,7 @@ body.adminOn #venueTag{right:96px}
 .armEmpty{display:grid;place-items:center;height:34px;border-radius:2px;border:1px dashed rgba(140,170,205,.3);color:#5f7288;font:800 10px var(--sans)}
 .pdNav{display:flex;align-items:center;gap:5px;margin:0 0 6px}
 .pdNav button{flex:0 0 auto;height:26px;padding:0 8px;border-radius:2px;border:1px solid rgba(217,180,94,.55);
-  background:linear-gradient(180deg,#1d2b3c,#0a1119);color:#f2e6c8;font:800 10px var(--sans);cursor:pointer}
+  background:linear-gradient(180deg,#1d2b3c,#1a222b);color:#f2e6c8;font:800 10px var(--sans);cursor:pointer}
 .pdNav button:active{transform:translateY(1px)}
 .pdNav span{flex:1 1 auto;text-align:center;font:700 9.5px var(--sans);color:#a9c0dd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -3280,7 +3280,7 @@ body.adminOn #venueTag{right:96px}
 .repBar b{font-size:10px;font-weight:900;color:#ffe9b4;letter-spacing:.02em;white-space:nowrap}
 .repBar b i{font-style:normal;margin-left:4px;font-size:8px;font-weight:900;color:#241503;background:#ffd166;
   border-radius:2px;padding:0 3px}
-.repBar span{font-size:9px;font-weight:800;color:#cfd8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repBar span{font-size:9px;font-weight:800;color:#e0d5bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .repBar em{flex:0 0 auto;font-style:normal;font-size:8.5px;font-weight:900;color:#241503;
   background:linear-gradient(180deg,#ffe9a8,#d3a748);border:1px solid #4a3410;border-radius:2px;padding:3px 6px}
 /* ② 매니저 보고 모달 */
@@ -3315,7 +3315,7 @@ body.adminOn #venueTag{right:96px}
 .repEv .ef{margin-top:3px;font-size:9px;font-weight:900;color:#8fd6a0}
 .repEv .ch{display:flex;gap:5px;margin-top:6px}
 .repEv .ch button{flex:1 1 0;height:31px;border-radius:3px;cursor:pointer;font:800 10.5px var(--sans);
-  border:1px solid rgba(217,180,94,.6);background:linear-gradient(180deg,#1c2836,#0a1119);color:#f2e6c8;
+  border:1px solid rgba(217,180,94,.6);background:linear-gradient(180deg,#1c2836,#1a222b);color:#f2e6c8;
   touch-action:manipulation}
 .repEv .ch button.main{border-color:#4a3410;color:#241503;background:linear-gradient(180deg,#ffe9b0,#d3a748 64%,#a87d2c)}
 .repEv .ch button:active{transform:translateY(1px)}
@@ -3327,7 +3327,7 @@ body.adminOn #venueTag{right:96px}
 .repActs button{flex:1 1 0;height:36px;border-radius:3px;cursor:pointer;font:900 12px var(--sans);
   border:1px solid #4a3410;color:#241503;background:linear-gradient(180deg,#ffe9b0,#d3a748 64%,#a87d2c);
   box-shadow:inset 0 1px 0 #fff8dd;touch-action:manipulation}
-.repActs button.g{color:#e8dcc0;border-color:rgba(217,180,94,.45);background:linear-gradient(180deg,#1b2836,#0a1119);box-shadow:none}
+.repActs button.g{color:#e8dcc0;border-color:rgba(217,180,94,.45);background:linear-gradient(180deg,#1b2836,#1a222b);box-shadow:none}
 .repActs button:active{transform:translateY(1px)}
 /* ③ 스페셜 매니저 잠금 슬롯(추후 일러스트·해금) */
 .mgrSp{display:flex;align-items:center;gap:8px;width:100%;margin-top:5px;padding:6px 7px;border-radius:3px;text-align:left;
@@ -3353,7 +3353,7 @@ body.adminOn #venueTag{right:96px}
   background:rgba(140,100,190,.12);font-size:9px;line-height:1.55;color:#d9cdee;word-break:keep-all}
 .mgrBaseT{margin:10px 0 3px}
 .mgTutBtn{display:flex;align-items:center;gap:5px;width:100%;height:28px;margin-top:4px;padding:0 8px;cursor:pointer;
-  border-radius:2px;border:1px solid rgba(217,180,94,.36);background:linear-gradient(180deg,#16222f,#0a1119);
+  border-radius:2px;border:1px solid rgba(217,180,94,.36);background:linear-gradient(180deg,#2b3543,#1a222b);
   color:#e8dcc0;font:800 9.5px var(--sans);touch-action:manipulation}
 .mgTutBtn em{margin-left:auto;font-style:normal;font-size:8.5px;font-weight:900;color:#8fb2e8}
 .mgTutBtn:active{transform:translateY(1px)}
@@ -3401,7 +3401,7 @@ body.adminOn #venueTag{right:96px}
 .shopCmd{display:flex;gap:5px;margin-top:7px}
 .shopCmd button{flex:1 1 0;height:29px;border-radius:3px;cursor:pointer;font:900 10.5px var(--sans);touch-action:manipulation;
   border:1px solid rgba(255,209,102,.72);color:#231703;background:linear-gradient(180deg,#ffe9a8,#d9b45e)}
-.shopCmd button.ghost{background:linear-gradient(180deg,#1b2635,#0a1119);color:#c9d8ea;border-color:rgba(150,190,240,.38)}
+.shopCmd button.ghost{background:linear-gradient(180deg,#1b2635,#1a222b);color:#c9d8ea;border-color:rgba(150,190,240,.38)}
 .shopCmd button:active{transform:translateY(1px)}
 .shopNote{margin-top:6px;font:600 9px/1.5 var(--sans);color:#8b9cb2;word-break:keep-all}
 /* ── 전체 화면 웹툰 컷신(홈 휴식·회식) ── */
@@ -3432,7 +3432,7 @@ body.adminOn #venueTag{right:96px}
 #webtoon .wtFoot{display:flex;gap:5px;margin-top:8px}
 #webtoon .wtFoot button{flex:1 1 0;height:36px;border-radius:3px;cursor:pointer;font:900 12px var(--sans);touch-action:manipulation;
   border:1px solid rgba(255,209,102,.75);color:#231703;background:linear-gradient(180deg,#ffe9a8,#d9b45e)}
-#webtoon .wtFoot button.ghost{background:linear-gradient(180deg,#1b2635,#0a1119);color:#c9d8ea;border-color:rgba(150,190,240,.38)}
+#webtoon .wtFoot button.ghost{background:linear-gradient(180deg,#1b2635,#1a222b);color:#c9d8ea;border-color:rgba(150,190,240,.38)}
 #webtoon .wtFoot button:active{transform:translateY(1px)}
 /* ── 인라인 웹툰 컷(훈련장 결과 · 운영실 · 매니저 보고) ── */
 .wtStrip{position:relative;margin:5px 0 6px;min-height:80px;border-radius:3px;overflow:hidden;border:1px solid rgba(255,209,102,.45);background:#080b11}
@@ -3546,7 +3546,7 @@ body.adminOn #venueTag{right:96px}
 .ccSig{color:#8fd6ff;font-weight:900}
 .ccLock{margin:2px 0 0;padding:3px 6px;border-radius:2px;border:1px solid rgba(255,209,102,.32);
   background:rgba(38,28,10,.7);font:800 8.5px var(--sans);color:#ffd166}
-.ccLock.off{border-color:rgba(160,190,230,.22);background:rgba(10,16,28,.7);color:#a9c0dd}
+.ccLock.off{border-color:rgba(160,190,230,.22);background:rgba(24,29,36,.7);color:#a9c0dd}
 /* ══ v58 — 지친 주전 경고 한 줄 (홈 · 시즌 탭 · 오늘의 마운드) ══════════
    체력이 바닥인 주전이 그대로 나가는 것을 막는 알림. 색은 전광판 LED 톤(앰버)으로
    상태 알림과 같은 계열, 누르면 다이아몬드 교체 화면으로 간다. */
@@ -3600,7 +3600,7 @@ body.adminOn #venueTag{right:96px}
   --cl:#bd6f4d; --gr:#3f8f68; --rd:#c9543f;
   --num:"Noto Sans CJK KR","Noto Sans KR",system-ui,sans-serif;
 }
-body{background:#04070a;color:var(--tx)}
+body{background:#101419;color:var(--tx)}
 #app{background:
   radial-gradient(120% 60% at 50% -8%,rgba(46,86,120,.16),transparent 62%),
   linear-gradient(180deg,#080d13 0%,#05080c 100%)}
@@ -3610,19 +3610,19 @@ body{background:#04070a;color:var(--tx)}
 .vhSecT,.lnSec,.lbSum .t,.mNote,.lkFoot{letter-spacing:.02em}
 
 /* ── 상단 HUD (경기) ───────────────────────────────────────────────── */
-#hud{padding:5px 8px 0;background:linear-gradient(180deg,#0a1119 0%,#070b11 100%);
+#hud{padding:5px 8px 0;background:linear-gradient(180deg,#1a222b 0%,#141b23 100%);
   border-bottom:1px solid var(--ln);box-shadow:none}
 .hrow1{height:24px;gap:6px}
 .brand{gap:6px}
 .brand .crest{width:20px;height:20px;background:none;
   box-shadow:0 0 0 1px rgba(170,200,235,.18);border-radius:4px}
-.brand b{font-size:11.5px;font-weight:800;color:#dce6f2;letter-spacing:.01em}
-.brand i{font-size:7.5px;color:#5e7186;letter-spacing:.08em;font-weight:700;
+.brand b{font-size:11.5px;font-weight:800;color:#f2ebd9;letter-spacing:.01em}
+.brand i{font-size:7.5px;color:#7c7466;letter-spacing:.08em;font-weight:700;
   border:1px solid rgba(148,178,212,.18);border-radius:3px;padding:0 3px;line-height:1.5}
 .admTag{border-radius:2px}
 .topbtns{gap:3px}
 .tbtn{height:22px;padding:0 5px;border-radius:5px;border:1px solid var(--ln);
-  background:linear-gradient(180deg,#111b26,#0a1119);color:#a9bbd0;
+  background:linear-gradient(180deg,#27303e,#1a222b);color:#c3b9a5;
   font-size:9.5px;font-weight:700;letter-spacing:.01em;box-shadow:none}
 .tbtn:active{transform:translateY(1px);background:#0d151e}
 .tbtn.on{border-color:var(--br);color:#1a1305;background:linear-gradient(180deg,#e6cfa4,#bd9a5e)}
@@ -3634,7 +3634,7 @@ body{background:#04070a;color:var(--tx)}
 
 /* ── 스코어보드 = 중계 전광판 ─────────────────────────────────────── */
 #board{margin-top:5px;padding:0;border-radius:9px;border:1px solid var(--ln2);
-  background:linear-gradient(180deg,#0d1620 0%,#0a1017 100%);
+  background:linear-gradient(180deg,#202935 0%,#182029 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
 #board::before,#board::after{display:none}
 .sb-row{display:grid;grid-template-columns:1fr 62px 1fr;align-items:stretch;gap:0;padding:0}
@@ -3645,7 +3645,7 @@ body{background:#04070a;color:var(--tx)}
 .team.mine{box-shadow:none!important}
 .team .lg{width:23px;height:23px;border-radius:4px;background:none;
   box-shadow:0 0 0 1px rgba(170,200,235,.16)}
-.team .tname{font-size:12.5px;font-weight:800;color:#cfdcea;letter-spacing:-.01em;
+.team .tname{font-size:12.5px;font-weight:800;color:#eee6d3;letter-spacing:-.01em;
   text-shadow:none;min-width:0}
 .team.home .tname{text-align:right}
 .team.mine .tname{color:#fff}
@@ -3656,12 +3656,12 @@ body{background:#04070a;color:var(--tx)}
 .team.mine .score{color:var(--br2)}
 .sb-center{flex:0 0 62px;padding:5px 0 4px;border-left:1px solid var(--ln);border-right:1px solid var(--ln);
   background:rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.inning{font-size:11px;font-weight:800;color:#dbe6f3;letter-spacing:.02em;text-shadow:none;gap:2px}
+.inning{font-size:11px;font-weight:800;color:#f2ebd9;letter-spacing:.02em;text-shadow:none;gap:2px}
 .inning .tri{color:var(--br2);font-size:7.5px}
 .atkBadge{margin-top:0;height:12px;line-height:10px;padding:0 5px;border-radius:2px;
   font-size:8.5px;font-weight:800;letter-spacing:.02em;border:1px solid rgba(192,160,108,.5);
   color:#241a08;background:linear-gradient(180deg,#e3caa0,#bd9a5e);box-shadow:none}
-.atkBadge.def{color:#dbe9f8;border-color:rgba(140,175,215,.42);
+.atkBadge.def{color:#f2ecdc;border-color:rgba(140,175,215,.42);
   background:linear-gradient(180deg,#274157,#182b3c);box-shadow:none}
 .bases{width:30px;height:26px;margin-top:3px;transform:scale(.9)}
 .bases i{width:9px;height:9px;background:#101a24;border:1px solid #34465a;border-radius:0;box-shadow:none}
@@ -3670,14 +3670,14 @@ body{background:#04070a;color:var(--tx)}
 
 /* 투수·카운트 줄 */
 .sb-sub{margin-top:0;padding:4px 8px;height:24px;border-top:1px solid var(--ln);gap:6px;background:rgba(0,0,0,.12)}
-.pside{color:#93a6bc;font-size:10.5px;gap:5px}
+.pside{color:#b3a996;font-size:10.5px;gap:5px}
 .flag{width:14px;height:14px;border-radius:3px;font-size:8px;font-weight:800;box-shadow:none}
 .pside b{color:#dfeaf6;font-family:var(--num);font-weight:700}
-.pside .nm{color:#eaf2fb;font-weight:700;font-size:11px}
+.pside .nm{color:#f8f2e2;font-weight:700;font-size:11px}
 .pside .kmh{color:var(--br2);font-family:var(--num);font-weight:800;font-size:11px;text-shadow:none}
 .counts{gap:4px}
-.counts .cnt{height:17px;padding:0 5px;border-radius:3px;gap:3px;color:#7b8ea4;
-  background:#0b131b;border:1px solid var(--ln);box-shadow:none}
+.counts .cnt{height:17px;padding:0 5px;border-radius:3px;gap:3px;color:#9a9182;
+  background:#1b232c;border:1px solid var(--ln);box-shadow:none}
 .counts .cnt i{font-size:8px;font-weight:800;letter-spacing:.04em;color:#7f92a8}
 .counts .cnt .leds em{width:4px;height:4px;border-radius:50%;background:#1e2b39;box-shadow:none}
 .counts .cnt .leds em.on{background:var(--br2);box-shadow:none}
@@ -3720,44 +3720,44 @@ body{background:#04070a;color:var(--tx)}
 #derbyBar i{font-size:8px;color:#8d6455}
 
 /* ── 야구장 오버레이 배지 ─────────────────────────────────────────── */
-#live,#camTag,#venueTag{border-radius:3px;background-image:none;background-color:rgba(6,11,17,.86);
+#live,#camTag,#venueTag{border-radius:3px;background-image:none;background-color:rgba(16,21,27,.86);
   box-shadow:none;border:1px solid var(--ln2);backdrop-filter:blur(2px)}
 #live{color:#e8b9ae;letter-spacing:.2em;padding:2px 7px 2px 5px}
 #live i{background:#d9583f;border-radius:50%;box-shadow:none}
 #camTag{color:#9db9d6;font-size:7.5px;letter-spacing:.12em}
 #venueTag{color:#dcc9a4;font-size:8px;letter-spacing:.08em;border-color:rgba(192,160,108,.32)}
-#idLegend{background:rgba(6,11,17,.8);border:1px solid var(--ln);border-radius:3px;box-shadow:none}
+#idLegend{background:rgba(16,21,27,.8);border:1px solid var(--ln);border-radius:3px;box-shadow:none}
 #zoneMini{border-radius:5px;border:1px solid var(--ln2);background:rgba(5,10,16,.76);box-shadow:none}
 #zoneMini .zTop{border-bottom:1px solid var(--ln)}
-#zoneMini .zType{color:#dbe6f3;font-weight:800}
+#zoneMini .zType{color:#f2ebd9;font-weight:800}
 #zoneMini .zKmh{color:var(--br2);font-family:var(--num)}
 #zoneMini .zRes{color:#9fb4cb}
 
 /* ── 하단 감독석: 선수 카드 ───────────────────────────────────────── */
-#lower{padding:4px 6px 6px;gap:4px;background:linear-gradient(180deg,#080d13,#05080c);box-shadow:inset 0 1px 0 var(--ln)}
-.pcard{border-radius:8px;border:1px solid var(--ln2);background:linear-gradient(180deg,#0f1923,#0a1119);
+#lower{padding:4px 6px 6px;gap:4px;background:linear-gradient(180deg,#161e27,#121821);box-shadow:inset 0 1px 0 var(--ln)}
+.pcard{border-radius:8px;border:1px solid var(--ln2);background:linear-gradient(180deg,#0f1923,#1a222b);
   box-shadow:none}
 .pcard.mine{border-color:rgba(192,160,108,.45);background:linear-gradient(180deg,#111a22,#0a1119)}
 .pcard.rival{border-color:rgba(148,178,212,.2)}
-.pcard .pwrap{background:#0b131c;border-radius:6px 0 0 6px}
+.pcard .pwrap{background:#1c242e;border-radius:6px 0 0 6px}
 .pcard .grd{border-radius:3px;font-weight:800}
 .ctag{border-radius:2px;font-size:8.5px;font-weight:800;letter-spacing:0;padding:1px 3px}
 .ctag.mine{color:#241a08;background:linear-gradient(180deg,#e3caa0,#bd9a5e)}
 .ctag.rival{color:#cfe0f1;background:#28405a}
-.pcard .role{font-size:8px;color:#8296ac;background:none;border:0;padding:0;letter-spacing:-.01em}
+.pcard .role{font-size:8px;color:#a2978a;background:none;border:0;padding:0;letter-spacing:-.01em}
 .pcard .prow .nm{font-size:13.5px;font-weight:800;color:#f2f7fd}
 .pcard .ovr{font-size:9px;color:#8296ac}
 .pcard .ovr b{font-family:var(--num);font-size:12px;color:#e6eef8}
 .pcard .barrow .lbl{font-size:8.5px;color:#8296ac}
 .pcard .stam{height:5px;border-radius:2px;background:#16222e;box-shadow:none}
-.pcard .sgrid .sc{border-radius:2px;background:#0b131c;border:1px solid rgba(148,178,212,.08)}
+.pcard .sgrid .sc{border-radius:2px;background:#1c242e;border:1px solid rgba(148,178,212,.08)}
 .pcard .sgrid .sc i{font-size:8px;color:#7f93a9}
 .pcard .sgrid .sc b{font-family:var(--num);font-size:10.5px;color:#d7e3f0}
-.pcard .num{background:rgba(6,11,17,.8);border:1px solid var(--ln2);border-radius:2px;font-family:var(--num)}
-.pcard .gr{background:rgba(6,11,17,.82);border:1px solid rgba(148,178,212,.18);color:#b9cadb;border-radius:2px}
+.pcard .num{background:rgba(16,21,27,.8);border:1px solid var(--ln2);border-radius:2px;font-family:var(--num)}
+.pcard .gr{background:rgba(16,21,27,.82);border:1px solid rgba(148,178,212,.18);color:#b9cadb;border-radius:2px}
 
 /* 해설 */
-#booth{background:#080d13;border:1px solid var(--ln);border-radius:7px}
+#booth{background:#161e27;border:1px solid var(--ln);border-radius:7px}
 #booth .btag{border-radius:2px;font-size:8px;font-weight:800;letter-spacing:.04em}
 #booth .btag.c{background:#28405a;color:#d5e6f7;border:0}
 #booth .btag.a{background:#2a2317;color:#e3cf9f;border:0}
@@ -3766,14 +3766,14 @@ body{background:#04070a;color:var(--tx)}
 
 /* 감독 지시 버튼 */
 #actions{gap:5px}
-.mbtn{border-radius:8px;border:1px solid var(--ln2);background:linear-gradient(180deg,#111b26,#0b131c);
+.mbtn{border-radius:8px;border:1px solid var(--ln2);background:linear-gradient(180deg,#27303e,#1c242e);
   box-shadow:none;color:#dbe6f3}
 .mbtn:active{background:#0e1823;transform:translateY(1px)}
 .mbtn .lb{font-size:13px;font-weight:800;color:#e7eefa;letter-spacing:-.01em}
 .mbtn .sub{font-size:8.5px;color:#8296ac}
 .mbtn .mic{color:#9fb4cb;background:none;border:0;box-shadow:none}
 .mbtn .dot{background:var(--br);box-shadow:none}
-#menu{background:linear-gradient(180deg,#101a25,#080d13);border-top:1px solid var(--ln3);box-shadow:0 -8px 24px rgba(0,0,0,.6)}
+#menu{background:linear-gradient(180deg,#252e3c,#161e27);border-top:1px solid var(--ln3);box-shadow:0 -8px 24px rgba(0,0,0,.6)}
 #menu::before{background:rgba(178,206,236,.22);width:34px;height:3px}
 
 /* ══ 구단 허브 껍데기 — 야구부 사무실의 밤 톤 ═════════════════════════ */
@@ -3781,14 +3781,14 @@ body{background:#04070a;color:var(--tx)}
   radial-gradient(90% 40% at 50% 0%,rgba(40,74,104,.20),transparent 70%),
   linear-gradient(180deg,#0a1119 0%,#070b11 46%,#05080c 100%)}
 .hubHead{padding:8px 11px;gap:9px;border-bottom:1px solid var(--ln);
-  background:linear-gradient(180deg,#0d1620,#0a1119);box-shadow:none}
-.hubHead .hlg{flex:0 0 42px;width:42px;height:42px;border-radius:6px;background:#0b131c;
+  background:linear-gradient(180deg,#202935,#1a222b);box-shadow:none}
+.hubHead .hlg{flex:0 0 42px;width:42px;height:42px;border-radius:6px;background:#1c242e;
   box-shadow:none;border:1px solid var(--ln2)}
 .hubHead .id{gap:0}
 .hubHead .nm{font-size:16px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em;gap:5px}
 .hubHead .nm i{font-size:9.5px;font-weight:800;color:#cbb282;letter-spacing:.03em;
   padding:1px 5px;border-radius:3px;border:1px solid rgba(192,160,108,.34);background:rgba(192,160,108,.10)}
-.hubHead .sub{font-size:9.5px;font-weight:600;color:#8296ac;margin-top:3px;letter-spacing:.01em}
+.hubHead .sub{font-size:9.5px;font-weight:600;color:#a2978a;margin-top:3px;letter-spacing:.01em}
 .moneyBox{display:flex;align-items:center;gap:6px;padding:0;border-radius:0;text-align:right;
   border:0;background:none;box-shadow:none}
 .moneyBox svg{width:15px;height:15px;opacity:.9}
@@ -3825,7 +3825,7 @@ body{background:#04070a;color:var(--tx)}
 .vhHeroT{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.02em;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .vhHeroT svg{width:18px;height:18px;filter:none;opacity:.9}
 .vhInfoBtn{height:20px;border-radius:3px;border:1px solid var(--ln2);background:rgba(8,13,19,.72);
-  color:#c5d3e2;font:700 9px var(--sans);backdrop-filter:blur(3px)}
+  color:#dbd0b8;font:700 9px var(--sans);backdrop-filter:blur(3px)}
 .vhStats{grid-template-columns:repeat(4,1fr);gap:0;margin:auto -9px 0;padding:0;
   background:linear-gradient(180deg,rgba(6,10,16,.72),rgba(6,10,16,.94));
   border-top:1px solid var(--ln);border-radius:0}
@@ -3837,7 +3837,7 @@ body{background:#04070a;color:var(--tx)}
 .vhStat b.st2 em{font-family:var(--num);font-size:15px;font-weight:800;color:var(--br2);text-shadow:none}
 .vhStat span{font-size:9px;font-weight:600;color:#7d90a6;letter-spacing:.02em;margin-top:1px}
 .vhNext{margin:0 -9px;border:0;border-top:1px solid var(--ln);border-radius:0;height:38px;padding:0 10px;
-  background:linear-gradient(180deg,rgba(14,21,30,.88),rgba(9,14,20,.96));box-shadow:none}
+  background:linear-gradient(180deg,rgba(14,21,30,.88),rgba(21,26,32,.96));box-shadow:none}
 .vhNext .k{font-size:9.5px;font-weight:800;color:#a08b62;letter-spacing:.02em}
 .vhNext .tm{font-size:11.5px;font-weight:700;color:#dfe9f4}
 .vhNext .tm img{width:19px;height:19px}
@@ -3855,14 +3855,14 @@ body{background:#04070a;color:var(--tx)}
   background:linear-gradient(180deg,#e2c894 0%,#c9a469 52%,#b18c50 100%);
   box-shadow:inset 0 1px 0 rgba(255,248,226,.55),0 1px 0 rgba(0,0,0,.4)}
 .haBtn.play2 span{color:#4d3a12}
-.haBtn.train2{border:1px solid var(--ln2);color:#e6eef8;
-  background:linear-gradient(180deg,#131f2b,#0b131c);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.haBtn.train2{border:1px solid var(--ln2);color:#f7f0dd;
+  background:linear-gradient(180deg,#293240,#1c242e);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .haBtn.train2 b{color:#e9f0f8}
 .haBtn.train2 span{color:#8fd6a0}
 
 /* 홈 정보 줄: 사기·미션 */
 .moodBar{border-radius:8px;border:1px solid var(--ln);padding:6px 9px 7px;
-  background:linear-gradient(180deg,#0f1822,#0a1119);box-shadow:none}
+  background:linear-gradient(180deg,#232c39,#1a222b);box-shadow:none}
 .moodLb{font-size:9.5px;font-weight:700;color:#93a6bc}
 .moodVal{font-family:var(--num);font-size:15px;font-weight:800;color:#eaf1f9}
 .moodBadge{border-radius:2px;font-weight:800}
@@ -3871,17 +3871,17 @@ body{background:#04070a;color:var(--tx)}
 .moodBadge.low{color:#f0c1b4;background:rgba(189,90,64,.18);border:1px solid rgba(200,110,84,.45)}
 .moodFx{border-radius:2px;font-weight:800}
 .moodBtns button{height:30px;border-radius:5px;border:1px solid var(--ln2);
-  background:linear-gradient(180deg,#111b26,#0b131c);color:#dbe6f3;font-weight:700;box-shadow:none}
+  background:linear-gradient(180deg,#27303e,#1c242e);color:#f2ebd9;font-weight:700;box-shadow:none}
 .moodBtns button i{color:#8296ac}
 .moodBtns button.rest{border-color:rgba(94,180,130,.34);box-shadow:none}
 .moodBtns button.feast{border-color:rgba(192,160,108,.34);box-shadow:none}
 .moodTrack{height:2px;background:rgba(148,178,212,.14);border-radius:1px}
 .misBar{border-radius:8px;border:1px solid var(--ln);padding:5px 9px;
-  background:linear-gradient(180deg,#0f1822,#0a1119);box-shadow:none}
-.misBar.ready{border-color:rgba(192,160,108,.5);background:linear-gradient(180deg,rgba(192,160,108,.14),#0a1119);box-shadow:none}
+  background:linear-gradient(180deg,#232c39,#1a222b);box-shadow:none}
+.misBar.ready{border-color:rgba(192,160,108,.5);background:linear-gradient(180deg,rgba(192,160,108,.14),#1a222b);box-shadow:none}
 .misBar .mbT{font-size:9.5px;font-weight:800;color:#e8d7b4}
 .misBar .mbT i{background:rgba(192,160,108,.22);color:#e8d7b4;border:1px solid rgba(192,160,108,.4);border-radius:2px;font-weight:800}
-.misBar .mbT em{color:#8296ac;font-size:8.5px}
+.misBar .mbT em{color:#a2978a;font-size:8.5px}
 .misBar .mbP i{height:2px;border-radius:1px;background:rgba(148,178,212,.16)}
 .misBar .mbP i b{background:var(--br2);border-radius:1px}
 .misBar .mbGo{min-height:22px;border-radius:3px;background:linear-gradient(180deg,#e2c894,#bd9a5e);
@@ -3890,59 +3890,59 @@ body{background:#04070a;color:var(--tx)}
 
 /* 홈 하단 링크 */
 .homeLinks{gap:5px}
-.homeLinks button{height:29px;border-radius:6px;border:1px solid var(--ln);color:#a9bbcf;
-  background:linear-gradient(180deg,#0f1822,#0a1119);font-weight:700;box-shadow:none}
-.homeLinks button:active{background:#0d151e;color:#dbe6f3}
+.homeLinks button{height:29px;border-radius:6px;border:1px solid var(--ln);color:#c3b9a5;
+  background:linear-gradient(180deg,#232c39,#1a222b);font-weight:700;box-shadow:none}
+.homeLinks button:active{background:#1f2732;color:#dbe6f3}
 
 /* ── 공용: 칩·버튼·섹션 머리 ──────────────────────────────────────── */
 .chip{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 9px;border-radius:4px;
-  border:1px solid var(--ln);background:#0e1721;color:#96a9be;font:700 10.5px var(--sans);
+  border:1px solid var(--ln);background:#212a37;color:#b6ac99;font:700 10.5px var(--sans);
   letter-spacing:.01em;cursor:pointer;white-space:nowrap;box-shadow:none}
 .chip.sel{border-color:rgba(192,160,108,.65);background:rgba(192,160,108,.16);color:#f0dcb6;font-weight:800}
 .chip:active{transform:translateY(1px)}
 .go{border-radius:7px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);
   color:#1a1204;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,248,226,.5)}
 .go:disabled{background:#101820;border-color:var(--ln);color:#5d6f84;box-shadow:none}
-.mini{border-radius:6px;border:1px solid var(--ln2);background:#0e1721;color:#cdd9e7;font-weight:700}
-.ghost2{border-radius:6px;border:1px solid var(--ln2);background:#0e1721;color:#c5d3e2;font-weight:700}
+.mini{border-radius:6px;border:1px solid var(--ln2);background:#212a37;color:#e0d5bd;font-weight:700}
+.ghost2{border-radius:6px;border:1px solid var(--ln2);background:#212a37;color:#dbd0b8;font-weight:700}
 
 /* ── 모달 / 시트 ──────────────────────────────────────────────────── */
 #modal{background:rgba(3,6,10,.78);backdrop-filter:blur(4px)}
-.mBox{border-radius:12px;border:1px solid var(--ln3);background:linear-gradient(180deg,#101a25,#080d13);
+.mBox{border-radius:12px;border:1px solid var(--ln3);background:linear-gradient(180deg,#252e3c,#161e27);
   box-shadow:0 20px 50px rgba(0,0,0,.72)}
 .mHead{padding:12px 13px 10px;border-bottom:1px solid var(--ln);
   background:linear-gradient(180deg,rgba(255,255,255,.03),transparent)}
 .mHead h3{font-size:15px;font-weight:800;color:#f2f7fd;letter-spacing:-.01em}
-.mHead .sub{font-size:9.5px;color:#8296ac;margin-top:2px}
-.mHead .x{width:26px;height:26px;border-radius:5px;border:1px solid var(--ln);background:#0d1620;color:#a9bbcf}
+.mHead .sub{font-size:9.5px;color:#a2978a;margin-top:2px}
+.mHead .x{width:26px;height:26px;border-radius:5px;border:1px solid var(--ln);background:#202935;color:#a9bbcf}
 .mBody{padding:11px 12px 13px}
 .mNote{font-size:9.5px;color:#8296ac}
 .vhSecT{font-size:9.5px;font-weight:800;color:#8fa1b8}
 .vhSecT::before{background:var(--br);width:2px;height:9px}
 .vhSecT em{color:#66798f}
 .pdBtn{border-radius:6px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);color:#1a1204}
-.pdBtn.alt{border-color:var(--ln2);background:#0e1721;color:#cdd9e7}
-.pdOv span{border:1px solid var(--ln);background:#0b131c;border-radius:6px}
+.pdBtn.alt{border-color:var(--ln2);background:#212a37;color:#cdd9e7}
+.pdOv span{border:1px solid var(--ln);background:#1c242e;border-radius:6px}
 .pdOv i{color:#8296ac}
 .pdOv b{color:#eaf1f9;font-family:var(--num)}
-.pdb .bar{height:6px;border-radius:3px;background:#0b131c;border:1px solid rgba(148,178,212,.1)}
+.pdb .bar{height:6px;border-radius:3px;background:#1c242e;border:1px solid rgba(148,178,212,.1)}
 .pdb .bar i{background:linear-gradient(90deg,#8f7340,#d3b483);border-radius:3px}
-.pdb b{color:#dbe6f3;font-family:var(--num)}
+.pdb b{color:#f2ebd9;font-family:var(--num)}
 .pdTop .pdPort{border-radius:6px;border:1px solid var(--ln2);background:#0b131c}
 .pdTop .nm{font-size:16px;color:#f2f7fd}
 .pdTop .mt{color:#8fa1b8}
 .pdTop .tag{border-radius:2px;font-weight:800}
-.pdSeason{border-radius:6px;border:1px solid var(--ln);background:#0b131c;color:#b8c8da}
+.pdSeason{border-radius:6px;border:1px solid var(--ln);background:#1c242e;color:#b8c8da}
 .pdSeason b{color:#e8d7b4}
-.pdSlots button{border-radius:4px;border:1px solid var(--ln);background:#0e1721;color:#c5d3e2}
+.pdSlots button{border-radius:4px;border:1px solid var(--ln);background:#212a37;color:#c5d3e2}
 .pdSlots button.on{border-color:#8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);color:#1a1204}
 .pdLab{color:#8296ac}
 #pick{background:rgba(3,6,10,.82);backdrop-filter:blur(3px)}
-.pickBox{border-radius:12px;border:1px solid var(--ln3);background:linear-gradient(180deg,#101a25,#080d13);box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.pickBox{border-radius:12px;border:1px solid var(--ln3);background:linear-gradient(180deg,#252e3c,#161e27);box-shadow:0 20px 50px rgba(0,0,0,.7)}
 .pickHead{font-size:13.5px;font-weight:800;color:#f2f7fd;padding:11px 12px;border-bottom:1px solid var(--ln);font-family:var(--sans)}
 
 /* 토스트 */
-#toast{background:rgba(8,13,19,.96);border:1px solid var(--ln3);border-radius:6px;color:#e6eef8;
+#toast{background:rgba(8,13,19,.96);border:1px solid var(--ln3);border-radius:6px;color:#f7f0dd;
   font-size:10.5px;box-shadow:0 8px 20px rgba(0,0,0,.55)}
 
 /* ══ v60-c — 금테 꺾쇠(메탈 프레임) 제거 · 서체 통일 ═══════════════════════
@@ -3957,25 +3957,25 @@ body{background:#04070a;color:var(--tx)}
 /* 창단(오프닝) 화면 */
 #create{background:linear-gradient(180deg,#0a1119,#05080c)}
 .scHead{padding:13px 14px 11px;border-bottom:1px solid var(--ln);
-  background:linear-gradient(180deg,#0d1620,#0a1119);box-shadow:none}
+  background:linear-gradient(180deg,#202935,#1a222b);box-shadow:none}
 .scHead h2{font-family:var(--sans);font-size:18px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em}
 .scHead .step{font-size:9.5px;font-weight:800;color:#8fa1b8;letter-spacing:.08em;
   border:1px solid var(--ln);border-radius:3px;padding:2px 6px;background:#0b131c}
 .scBody{padding:11px 12px 12px;gap:9px}
 .scFoot{padding:10px 12px 12px;border-top:1px solid var(--ln);background:#080d13}
 .scFoot .hint{font-size:9px;color:#7d90a6}
-.schTop{border-radius:9px;border:1px solid var(--ln2);background:linear-gradient(180deg,#111b26,#0b131c);padding:10px}
+.schTop{border-radius:9px;border:1px solid var(--ln2);background:linear-gradient(180deg,#27303e,#1c242e);padding:10px}
 .schTop .nm{font-size:15px;font-weight:800;color:#f2f7fd}
 .schTop .ab,.schTop .lgn{font-size:9px;color:#8296ac}
-.schFeat{border-radius:8px;border:1px solid var(--ln);background:#0b131c;padding:9px 10px}
+.schFeat{border-radius:8px;border:1px solid var(--ln);background:#1c242e;padding:9px 10px}
 .schFeat p{font-size:10px;line-height:1.6;color:#b8c8da}
 .schFeat .sfT{font-size:8.5px;color:#8fa1b8}
 .schFeat .sfLine{font-size:9px;color:#cbb282;font-style:normal}
-.schSearch .fIn{border-radius:6px;border:1px solid var(--ln);background:#0b131c;color:#e6eef8;
+.schSearch .fIn{border-radius:6px;border:1px solid var(--ln);background:#1c242e;color:#f7f0dd;
   font-size:11px;padding:0 9px;height:32px}
 .schSearch .cnt{font-size:9px;color:#708499}
 .schRegions .chip{height:23px;padding:0 8px;font-size:10px}
-.schRow{border-radius:7px;border:1px solid var(--ln);background:#0b131c;box-shadow:none}
+.schRow{border-radius:7px;border:1px solid var(--ln);background:#1c242e;box-shadow:none}
 .schRow.sel{border-color:rgba(192,160,108,.62);background:rgba(192,160,108,.10)}
 .schRow b{font-size:12.5px;font-weight:700;color:#e8f0fa}
 .schRow i{font-size:8.5px;color:#8296ac}
@@ -3989,16 +3989,16 @@ body{background:#04070a;color:var(--tx)}
 .sHead h1{font-family:var(--sans);font-size:19px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em}
 .sHead h1 span{font-size:8.5px;color:#708499;letter-spacing:.14em}
 .sHead .sub,.sHead .feat{font-size:9px;color:#7d90a6}
-.selBadges .badge{border-radius:4px;border:1px solid var(--ln);background:#0e1721;font-size:9px;color:#a9bbcf}
+.selBadges .badge{border-radius:4px;border:1px solid var(--ln);background:#212a37;font-size:9px;color:#a9bbcf}
 .selBadges .badge b{color:#e6eef8}
 #teamGrid .team{border-radius:7px;border:1px solid var(--ln);background:#0b131c}
 .vsRow .vsc{border-radius:7px;border:1px solid var(--ln2);background:#0e1721}
 .sFoot .play{border-radius:7px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);color:#1a1204;font-weight:800}
-.sFoot .ghost{border-radius:6px;border:1px solid var(--ln2);background:#0e1721;color:#c5d3e2}
+.sFoot .ghost{border-radius:6px;border:1px solid var(--ln2);background:#212a37;color:#c5d3e2}
 
 /* 경기 종료 오버레이 */
 #overlay{background:rgba(3,6,10,.84)}
-.ovbox{border-radius:12px;border:1px solid var(--ln3);background:linear-gradient(180deg,#101a25,#080d13);
+.ovbox{border-radius:12px;border:1px solid var(--ln3);background:linear-gradient(180deg,#252e3c,#161e27);
   box-shadow:0 20px 50px rgba(0,0,0,.7)}
 .ovbox h2{font-family:var(--sans);font-size:20px;font-weight:800;color:#f2f7fd;letter-spacing:-.01em}
 .ovbox .fin{font-size:10.5px;color:#8fa1b8}
@@ -4006,8 +4006,8 @@ body{background:#04070a;color:var(--tx)}
 .ovbox .rec{font-size:10px;color:#9fb4cb}
 .ovbox button{border-radius:6px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);
   color:#1a1204;font-weight:800;box-shadow:none}
-.ovbox button.g{border-color:var(--ln2);background:#0e1721;color:#c5d3e2}
-.ovtabs .ovtab{border-radius:4px;border:1px solid var(--ln);background:#0e1721;color:#a9bbcf}
+.ovbox button.g{border-color:var(--ln2);background:#212a37;color:#c5d3e2}
+.ovtabs .ovtab{border-radius:4px;border:1px solid var(--ln);background:#212a37;color:#a9bbcf}
 .ovtabs .ovtab.on{border-color:rgba(192,160,108,.6);background:rgba(192,160,108,.16);color:#f0dcb6}
 
 /* 트로피 */
@@ -4017,7 +4017,7 @@ body{background:#04070a;color:var(--tx)}
 
 /* 인트로/컷신/웹툰/첫 안내 공통 바 */
 #intro .ciBar,#cine .ciBar,#mgrTut .ciBar{border-top:1px solid var(--ln);background:rgba(6,11,17,.92)}
-.ciBar .ghost{border-radius:6px;border:1px solid var(--ln2);background:#0e1721;color:#c5d3e2}
+.ciBar .ghost{border-radius:6px;border:1px solid var(--ln2);background:#212a37;color:#c5d3e2}
 .ciBar .main{border-radius:6px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);color:#1a1204;font-weight:800}
 #intro .ciHead,#cine .ciHead{border-bottom:1px solid var(--ln);background:rgba(6,11,17,.66)}
 #intro .ciHead b,#cine .ciHead b{font-family:var(--sans);font-weight:800;color:#e8d7b4;letter-spacing:.02em}
@@ -4057,16 +4057,16 @@ body{background:#04070a;color:var(--tx)}
 /* 매치 센터 — 다음 경기 */
 .vhNext{position:relative;margin:12px -10px 0;height:66px;padding:0 12px;border-radius:0;
   border-top:1px solid rgba(160,192,226,.16);border-bottom:1px solid rgba(160,192,226,.16);
-  background:linear-gradient(180deg,rgba(9,16,24,.72),rgba(8,14,21,.86));box-shadow:none;
+  background:linear-gradient(180deg,rgba(22,28,34,.72),rgba(20,25,31,.86));box-shadow:none;
   display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
 .vhNext .k{position:absolute;left:0;right:0;top:5px;text-align:center;font-size:8.5px;font-weight:700;
-  color:#93a6bc;letter-spacing:.06em;pointer-events:none}
+  color:#b3a996;letter-spacing:.06em;pointer-events:none}
 .vhNext .tm{display:flex;align-items:center;gap:7px;min-width:0;margin-top:6px}
 .vhNext .tm img{width:26px;height:26px;flex:0 0 auto}
 .vhNext .tm span{font-size:13px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vhNext .tm.r{justify-content:flex-end;text-align:right}
-.vhNext b{margin-top:6px;font-size:10px;font-weight:800;color:#93a6bc;letter-spacing:.06em;
+.vhNext b{margin-top:6px;font-size:10px;font-weight:800;color:#b3a996;letter-spacing:.06em;
   border:1px solid rgba(160,192,226,.2);border-radius:3px;padding:2px 5px;background:rgba(6,11,17,.5)}
 .vhNext .chev{display:none}
 
@@ -4089,15 +4089,15 @@ body{background:#04070a;color:var(--tx)}
 /* ══ v60-e — 라커룸 · 시즌 · 감독실 · 운영 ================================= */
 
 /* ── 공통 세그먼트(탭) ─────────────────────────────────────────────── */
-.lkTabs,.diaSw{gap:3px;padding:3px;border-radius:8px;background:#0a1119;border:1px solid var(--ln)}
+.lkTabs,.diaSw{gap:3px;padding:3px;border-radius:8px;background:#1a222b;border:1px solid var(--ln)}
 .lkTb,.diaSw button{height:32px;border-radius:6px;border:1px solid transparent;background:none;
-  color:#8b9db4;font:700 12px var(--sans);letter-spacing:-.01em;box-shadow:none;flex:1 1 0}
+  color:#a9a08f;font:700 12px var(--sans);letter-spacing:-.01em;box-shadow:none;flex:1 1 0}
 .lkTb.on,.diaSw button.on{border-color:rgba(192,160,108,.55);background:rgba(192,160,108,.16);
   color:#f0dcb6;font-weight:800;box-shadow:none}
 .diaSw{margin:0 0 7px}
 .diaSw button{flex:0 0 auto;padding:0 14px}
 .lkActs{margin:0 0 8px;gap:8px}
-.lkReco{height:30px;border-radius:6px;border:1px solid var(--ln2);background:#101a25;color:#cdd9e7;
+.lkReco{height:30px;border-radius:6px;border:1px solid var(--ln2);background:#252e3c;color:#e0d5bd;
   font:700 11.5px var(--sans);box-shadow:none}
 .lkReco .actIc{color:var(--br2)}
 .lkCap{font-size:9px;color:#8296ac}
@@ -4121,10 +4121,10 @@ body{background:#04070a;color:var(--tx)}
   box-shadow:0 4px 10px rgba(0,0,0,.45)}
 .diaCard.pick{border-color:rgba(192,160,108,.85);box-shadow:0 0 0 1px rgba(192,160,108,.5),0 4px 10px rgba(0,0,0,.5)}
 .diaCard img{width:34px;height:34px;border-radius:50%;border:1px solid rgba(178,206,236,.28);background:#0b131c}
-.diaPos{font:800 8.5px var(--sans);color:#93a6bc;letter-spacing:.04em}
+.diaPos{font:800 8.5px var(--sans);color:#b3a996;letter-spacing:.04em}
 .diaNm{font:800 10.5px var(--sans);color:#f2f7fd;letter-spacing:-.01em}
-.diaOv{font:700 9px var(--sans);color:#93a6bc;gap:3px}
-.diaGr{color:#cdd9e7;font-weight:700}
+.diaOv{font:700 9px var(--sans);color:#b3a996;gap:3px}
+.diaGr{color:#e0d5bd;font-weight:700}
 .diaCard .grd{width:12px;height:12px;border-radius:2px;font-size:8px;font-weight:800}
 .diaNo{top:3px;left:3px;right:auto;min-width:10px;height:10px;border-radius:2px;
   font:800 7px var(--sans);color:#1a1204;background:rgba(192,160,108,.9);box-shadow:none}
@@ -4133,7 +4133,7 @@ body{background:#04070a;color:var(--tx)}
   border:1px solid rgba(160,192,226,.28);line-height:1;display:grid;place-items:center}
 .diaCard .cbWrap{margin-top:0}
 .diaCard .cbar{height:3px}
-.diaSec{margin:9px 0 5px;font:800 12px var(--sans);color:#e6eef8;display:flex;align-items:baseline;gap:6px;
+.diaSec{margin:9px 0 5px;font:800 12px var(--sans);color:#f7f0dd;display:flex;align-items:baseline;gap:6px;
   padding-bottom:5px;border-bottom:1px solid var(--ln)}
 .diaSec i{font:600 9px var(--sans);color:#7d90a6}
 .diaBench{grid-template-columns:repeat(3,1fr);gap:5px}
@@ -4142,7 +4142,7 @@ body{background:#04070a;color:var(--tx)}
 .diaBn b{font:800 10px var(--sans);color:#e8f0fa}
 .diaBn i{font:600 8px var(--sans);color:#8296ac}
 .diaOrder{grid-template-columns:repeat(3,1fr);gap:4px}
-.diaOd{font:600 9.5px var(--sans);color:#b8c8da;background:#0b131c;border:1px solid var(--ln);
+.diaOd{font:600 9.5px var(--sans);color:#b8c8da;background:#1c242e;border:1px solid var(--ln);
   border-radius:4px;padding:5px 6px}
 .diaOd b{color:var(--br2);margin-right:4px;font-weight:800}
 
@@ -4153,7 +4153,7 @@ body{background:#04070a;color:var(--tx)}
 .lkRow{padding:6px 8px;border-radius:8px;gap:8px;border:1px solid var(--ln);background:#0b131c}
 .lkRow img{flex:0 0 34px;width:34px;height:34px;border-radius:6px;border:1px solid rgba(160,192,226,.18)}
 .lkRow .l1 b{font-size:13px;font-weight:800;color:#eef4fb}
-.lkRow .l2{font-size:9px;color:#8296ac;margin-top:1px}
+.lkRow .l2{font-size:9px;color:#a2978a;margin-top:1px}
 .lkRow .tag{font-size:7.5px;font-weight:800;border-radius:2px;padding:0 3px;line-height:1.7}
 .lkRow .tag.main{background:rgba(63,143,104,.85);color:#eafff2}
 .lkRow .tag.bench{background:#2b3b4d;color:#c5d3e2}
@@ -4162,7 +4162,7 @@ body{background:#04070a;color:var(--tx)}
 .lkRow .ov b{font-family:var(--num);font-size:15px;font-weight:800;color:#eef4fb}
 .lkRow .ov i{font-size:9px;color:#6f8a6f}
 .lkRow .det,.lkRow .mv2,.lkRow .mv3{height:24px;border-radius:4px;border:1px solid var(--ln2);
-  background:#0e1721;color:#c5d3e2;font-weight:700;font-size:9.5px}
+  background:#212a37;color:#dbd0b8;font-weight:700;font-size:9.5px}
 .lkRow .det{border-color:rgba(192,160,108,.4);color:#e8d7b4}
 .lkRow.ln .od{color:var(--br2)}
 .lkRow.ln .pos{background:#7d3a31;border-radius:2px;font-size:8.5px;font-weight:800}
@@ -4171,12 +4171,12 @@ body{background:#04070a;color:var(--tx)}
 .lkFoot b{color:#cbb282}
 .lnSec{font-size:9.5px;color:#8fa1b8;border-bottom:1px solid var(--ln);padding-bottom:4px}
 .lnSec i{color:#66798f;font-size:9px}
-.armCell{border-radius:7px;border:1px solid var(--ln);background:#0b131c;padding:5px 7px}
+.armCell{border-radius:7px;border:1px solid var(--ln);background:#1c242e;padding:5px 7px}
 .armCell.on{border-color:rgba(63,143,104,.6);background:rgba(63,143,104,.10);box-shadow:none}
 .armCell .nm{font-size:11px;color:#e8f0fa}
 .armCell .mt{font-size:8.5px;color:#8296ac}
-.lbSum{border-radius:8px;border:1px solid var(--ln);background:#0b131c;padding:9px 10px}
-.lbSum .t{font-size:9px;color:#8296ac;font-weight:700;margin-bottom:6px}
+.lbSum{border-radius:8px;border:1px solid var(--ln);background:#1c242e;padding:9px 10px}
+.lbSum .t{font-size:9px;color:#a2978a;font-weight:700;margin-bottom:6px}
 .lbOrder span{font-size:9.5px;color:#b8c8da}
 .lbOrder span i{color:var(--br2)}
 .lbOrder span em{color:#7f9dc4;font-size:8.5px}
@@ -4192,37 +4192,37 @@ body{background:#04070a;color:var(--tx)}
 .pvGrpH b{font-size:11px;font-weight:800;color:#dbe6f3}
 .pvGrpH i{font-size:9px;color:#708499}
 .pvGrpH span{font-size:9px;color:#8296ac}
-.pvCard{border-radius:8px;border:1px solid var(--ln);background:#0b131c;padding:7px}
+.pvCard{border-radius:8px;border:1px solid var(--ln);background:#1c242e;padding:7px}
 .pvCard.today{border-color:rgba(192,160,108,.6);background:linear-gradient(180deg,rgba(192,160,108,.10),#0b131c)}
 .pvCard.pick{border-color:rgba(192,160,108,.85);box-shadow:none}
-.pvRole{font-size:8.5px;font-weight:800;color:#93a6bc;background:#101a25;border:1px solid var(--ln);
+.pvRole{font-size:8.5px;font-weight:800;color:#b3a996;background:#252e3c;border:1px solid var(--ln);
   border-radius:2px;padding:1px 4px}
 .pvToday{font-size:8px;font-weight:800;color:#1a1204;background:linear-gradient(180deg,#e2c894,#bd9a5e);
   border-radius:2px;padding:1px 4px;font-style:normal}
 .pvNm{font-size:12px;font-weight:800;color:#eef4fb}
 .pvOv{font-size:9px;color:#93a6bc}
-.pvSt span{border-radius:3px;background:#101a25;border:1px solid var(--ln)}
+.pvSt span{border-radius:3px;background:#252e3c;border:1px solid var(--ln)}
 .pvSt span i{font-size:8px;color:#7d90a6}
 .pvSt span b{font-size:10px;color:#cfdbe8;font-family:var(--num)}
-.pvPanel{border-radius:8px;border:1px solid var(--ln2);background:#0d1620;padding:9px 10px}
+.pvPanel{border-radius:8px;border:1px solid var(--ln2);background:#202935;padding:9px 10px}
 .pvPanel .ph b{font-size:12.5px;color:#f2f7fd}
 .pvPanel .ph span{font-size:9px;color:#8296ac}
-.pvPanel .pr button{border-radius:4px;border:1px solid var(--ln);background:#0e1721;color:#a9bbcf;font-size:9.5px}
+.pvPanel .pr button{border-radius:4px;border:1px solid var(--ln);background:#212a37;color:#c3b9a5;font-size:9.5px}
 .pvPanel .pr button.on{border-color:rgba(192,160,108,.6);background:rgba(192,160,108,.16);color:#f0dcb6}
-.pvPanel .pa button{border-radius:4px;border:1px solid var(--ln2);background:#0e1721;color:#c5d3e2;font-size:9.5px}
+.pvPanel .pa button{border-radius:4px;border:1px solid var(--ln2);background:#212a37;color:#dbd0b8;font-size:9.5px}
 .pvPanel .note{font-size:9px;color:#708499}
 
 /* ── 시즌 ─────────────────────────────────────────────────────────── */
 .szTop{align-items:flex-start;padding:2px 1px 0}
 .szTop .ph{font-family:var(--sans);font-size:18px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em}
 .szTop .ph span{font-family:var(--sans);font-size:8.5px;font-weight:700;color:#708499;letter-spacing:.06em;margin-bottom:3px}
-.szTop .rk{font-size:8.5px;color:#8296ac;font-weight:600}
+.szTop .rk{font-size:8.5px;color:#a2978a;font-weight:600}
 .szTop .rk b{font-family:var(--num);font-size:19px;font-weight:800;color:#e8d7b4;letter-spacing:-.02em}
-.szProg{display:flex;align-items:baseline;gap:4px;font-size:9.5px;color:#8296ac;padding:0 1px}
+.szProg{display:flex;align-items:baseline;gap:4px;font-size:9.5px;color:#a2978a;padding:0 1px}
 .szProg b{font-family:var(--num);font-size:13px;color:#e6eef8}
 .szProg i{margin-left:auto;font-style:normal;font-size:9px;color:#708499}
-.szCal{border-radius:7px;border:1px solid var(--ln);background:#0b131c;padding:7px 9px}
-.szCal b{font-size:11px;font-weight:800;color:#e6eef8;display:flex;align-items:center;gap:5px}
+.szCal{border-radius:7px;border:1px solid var(--ln);background:#1c242e;padding:7px 9px}
+.szCal b{font-size:11px;font-weight:800;color:#f7f0dd;display:flex;align-items:center;gap:5px}
 .szCal span{font-size:9px;color:#8296ac}
 .szCal i{font-size:8.5px;color:#66798f}
 .calStrip{border-radius:6px;overflow:hidden;border:1px solid var(--ln)}
@@ -4233,7 +4233,7 @@ body{background:#04070a;color:var(--tx)}
 .tourAlert b{font-size:8.5px;font-weight:800;color:#f0c0a8;background:rgba(189,111,77,.24);
   border-radius:2px;padding:1px 5px}
 .tourAlert span{font-size:9px;color:#c0a596}
-.szCard{border-radius:9px;border:1px solid var(--ln2);background:linear-gradient(180deg,#111b26,#0b131c);padding:10px 11px}
+.szCard{border-radius:9px;border:1px solid var(--ln2);background:linear-gradient(180deg,#27303e,#1c242e);padding:10px 11px}
 .szCard .mh{font-size:8.5px;font-weight:800;color:#8fa1b8;letter-spacing:.06em}
 .szCard .mh .tag{font-size:8.5px;color:#708499;font-weight:600}
 .szRow .t b{font-size:13px;font-weight:800;color:#eef4fb}
@@ -4243,10 +4243,10 @@ body{background:#04070a;color:var(--tx)}
 .szRow .tg img{width:30px;height:30px}
 #hubBody .go{border-radius:8px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);
   color:#1a1204;font-size:14px;font-weight:800;height:44px;box-shadow:inset 0 1px 0 rgba(255,248,226,.5)}
-#hubBody .go.alt{background:#0e1721;border-color:var(--ln2);color:#c5d3e2;box-shadow:none}
+#hubBody .go.alt{background:#212a37;border-color:var(--ln2);color:#dbd0b8;box-shadow:none}
 #hubBody .go.adm{background:#221a10;border-color:rgba(192,160,108,.35);color:#cbb282}
-#hubBody .mini{border-radius:7px;border:1px solid var(--ln);background:#0b131c;color:#a9bbcf;height:32px}
-.rotRow .armChip{border-radius:6px;border:1px solid var(--ln);background:#0b131c;padding:6px 4px}
+#hubBody .mini{border-radius:7px;border:1px solid var(--ln);background:#1c242e;color:#c3b9a5;height:32px}
+.rotRow .armChip{border-radius:6px;border:1px solid var(--ln);background:#1c242e;padding:6px 4px}
 .rotRow .armChip.sel{border-color:rgba(192,160,108,.7);background:rgba(192,160,108,.14)}
 .rotRow .armChip.tired{opacity:.62}
 .rotRow .armChip .an{font-size:10.5px;font-weight:800;color:#e6eef8}
@@ -4260,32 +4260,32 @@ body{background:#04070a;color:var(--tx)}
 .tourStep .nm{font-size:9.5px;color:#c5d3e2}
 .tourStep.win{border-color:rgba(63,143,104,.4)}
 .tourStep.lose{border-color:rgba(189,111,77,.34)}
-.rchip{border-radius:3px;border:1px solid var(--ln);background:#0b131c;font-size:8.5px;color:#a9bbcf}
+.rchip{border-radius:3px;border:1px solid var(--ln);background:#1c242e;font-size:8.5px;color:#a9bbcf}
 .rchip.w{border-color:rgba(63,143,104,.4);color:#b6e0c5}
 .rchip.l{border-color:rgba(189,111,77,.34);color:#e8b6a4}
 
 /* ── 감독실 ───────────────────────────────────────────────────────── */
 .ofLead span i{font-size:8.5px;font-weight:800;color:#708499;letter-spacing:.06em;display:block}
 .ofLead span b{font-size:15px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em}
-.ofLead em{font-size:9px;color:#8296ac;font-style:normal}
+.ofLead em{font-size:9px;color:#a2978a;font-style:normal}
 .ofSec{border-bottom:1px solid var(--ln);padding-bottom:5px;margin-top:4px}
 .ofSec b{font-size:12px;font-weight:800;color:#e6eef8}
 .ofSec i{font-size:9px;color:#708499}
 .ofCoaches{gap:6px}
-.ofCard{border-radius:9px;border:1px solid var(--ln);background:#0b131c;padding:9px 10px;box-shadow:none}
+.ofCard{border-radius:9px;border:1px solid var(--ln);background:#1c242e;padding:9px 10px;box-shadow:none}
 .ofCv{width:30px;height:30px;border-radius:50%;font-size:11px;font-weight:800;
   color:#f2f7fd;background:var(--oc);box-shadow:none}
 .ofNm b{font-size:12.5px;font-weight:800;color:#eef4fb}
 .ofNm em{font-size:9px;color:#8296ac}
-.ofTier{font-size:8px;border-radius:2px;background:#16222f;color:#a9bbcf;padding:1px 4px;font-style:normal}
+.ofTier{font-size:8px;border-radius:2px;background:#2b3543;color:#c3b9a5;padding:1px 4px;font-style:normal}
 .ofBtn{height:28px;border-radius:5px;border:1px solid rgba(192,160,108,.5);background:rgba(192,160,108,.12);
   color:#f0dcb6;font:700 11px var(--sans)}
 .ofStyle{font-size:11px;font-weight:700;color:#dbe6f3}
-.ofChips span{border-radius:3px;background:#101a25;border:1px solid var(--ln)}
+.ofChips span{border-radius:3px;background:#252e3c;border:1px solid var(--ln)}
 .ofChips span i{font-size:8px;color:#7d90a6}
 .ofChips span b{font-size:9.5px;color:#cfe0f1}
 .ofLock{font-size:8.5px;color:#708499}
-.ofRow{border-radius:7px;border:1px solid var(--ln);background:#0b131c;padding:5px 8px}
+.ofRow{border-radius:7px;border:1px solid var(--ln);background:#1c242e;padding:5px 8px}
 .ofRow img{width:30px;height:30px;border-radius:5px}
 .ofRow .w b{font-size:12px;font-weight:800;color:#eef4fb}
 .ofRow .w i{font-size:8.5px;color:#8296ac}
@@ -4301,14 +4301,14 @@ body{background:#04070a;color:var(--tx)}
 .scVisit button{border-radius:5px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);color:#1a1204}
 
 /* ── 운영 ─────────────────────────────────────────────────────────── */
-.moneyCard{border-radius:9px;border:1px solid var(--ln);background:linear-gradient(180deg,#111b26,#0b131c);
+.moneyCard{border-radius:9px;border:1px solid var(--ln);background:linear-gradient(180deg,#27303e,#1c242e);
   padding:11px 12px;box-shadow:none}
-.moneyCard i{font-size:8.5px;color:#8296ac;letter-spacing:.06em}
+.moneyCard i{font-size:8.5px;color:#a2978a;letter-spacing:.06em}
 .moneyCard b{font-family:var(--num);font-size:24px;font-weight:800;color:#f0dcb6;letter-spacing:-.02em}
-.moneyCard span{font-size:9px;color:#8296ac;line-height:1.6}
+.moneyCard span{font-size:9px;color:#a2978a;line-height:1.6}
 .opsRow,.opRow{border-radius:7px;border:1px solid var(--ln);background:#0b131c}
 .facGrid{gap:6px}
-.fac{border-radius:9px;border:1px solid var(--ln);background:#0b131c;padding:9px;gap:4px;box-shadow:none}
+.fac{border-radius:9px;border:1px solid var(--ln);background:#1c242e;padding:9px;gap:4px;box-shadow:none}
 .fac.max{border-color:rgba(63,143,104,.35)}
 .fic{width:26px;height:20px;border-radius:3px;font-family:var(--num);font-size:10px;font-weight:800;
   color:#cbb282;background:rgba(192,160,108,.12);border:1px solid rgba(192,160,108,.3);box-shadow:none;
@@ -4319,7 +4319,7 @@ body{background:#04070a;color:var(--tx)}
 .fac .now{font-size:8.5px;color:#708499}
 .fac .up{height:28px;border-radius:5px;border:1px solid rgba(192,160,108,.5);color:#f0dcb6;
   background:rgba(192,160,108,.12);font-size:10.5px;font-weight:700}
-.fac .up:disabled{background:#0d1620;border-color:var(--ln);color:#5d6f84}
+.fac .up:disabled{background:#202935;border-color:var(--ln);color:#5d6f84}
 .nextV{border-radius:8px;border:1px dashed var(--ln2);background:none}
 .nx{border-radius:6px;border:1px solid var(--ln);background:#0b131c}
 .nx b{font-size:11.5px;color:#e6eef8}
@@ -4339,15 +4339,15 @@ body{background:#04070a;color:var(--tx)}
   padding:0 1px 2px;scrollbar-width:none}
 .calStrip::-webkit-scrollbar{display:none}
 .calStrip i{flex:0 0 auto;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:4px;
-  border:1px solid var(--ln);background:#0b131c;font-style:normal;font-size:9.5px;font-weight:600;
+  border:1px solid var(--ln);background:#1c242e;font-style:normal;font-size:9.5px;font-weight:600;
   color:#7d90a6;white-space:nowrap}
 .calStrip i.now{border-color:rgba(192,160,108,.55);background:rgba(192,160,108,.16);color:#f0dcb6;font-weight:800}
 .calStrip i.done{color:#5f7186;border-color:rgba(148,178,212,.08)}
 
 /* 전국대회 배너 — 반짝임 제거, 야간 카드로 */
 .tourB{border-radius:8px;border:1px solid var(--ln2);padding:9px 10px;gap:10px;
-  background:linear-gradient(180deg,#111b26,#0b131c);box-shadow:none;margin:2px 0}
-.tourB.gsb,.tourB.drg{background:linear-gradient(180deg,#121a22,#0b131c);border-color:var(--ln2)}
+  background:linear-gradient(180deg,#27303e,#1c242e);box-shadow:none;margin:2px 0}
+.tourB.gsb,.tourB.drg{background:linear-gradient(180deg,#121a22,#1c242e);border-color:var(--ln2)}
 .tourB .tbArt{width:38px;height:38px}
 .tourB .tbArt svg{width:36px;height:36px}
 .tourB .tbTx b{font:800 13px var(--sans);color:#eef4fb;letter-spacing:-.01em}
@@ -4356,9 +4356,9 @@ body{background:#04070a;color:var(--tx)}
 .tourB.drg .tbTx span{color:#8296ac}
 .tourB .tbPrize{font:700 9px var(--sans);color:#cbb282}
 .tourB .tbShine{display:none}
-.cupCard{border-radius:9px;border:1px solid rgba(192,160,108,.4);background:linear-gradient(180deg,rgba(192,160,108,.10),#0b131c);
+.cupCard{border-radius:9px;border:1px solid rgba(192,160,108,.4);background:linear-gradient(180deg,rgba(192,160,108,.10),#1c242e);
   box-shadow:none;padding:9px 10px}
-.cupCard.drg{border-color:rgba(120,168,214,.4);background:linear-gradient(180deg,rgba(86,138,190,.10),#0b131c);box-shadow:none}
+.cupCard.drg{border-color:rgba(120,168,214,.4);background:linear-gradient(180deg,rgba(86,138,190,.10),#1c242e);box-shadow:none}
 .cupCard .ccTx b{font:800 14px var(--sans);color:#f0dcb6}
 .cupCard .ccTx span{font:600 9px var(--sans);color:#8296ac}
 .cupCard .ccShine{display:none}
@@ -4367,28 +4367,28 @@ body{background:#04070a;color:var(--tx)}
 .schTop{padding:11px;gap:11px;align-items:center}
 .schTop .tbadge.big img{width:52px;height:52px}
 .schTop .nm{font-size:16px;font-weight:800;letter-spacing:-.02em}
-.schTop .ab{font-size:9.5px;color:#8296ac;margin-top:3px}
+.schTop .ab{font-size:9.5px;color:#a2978a;margin-top:3px}
 .schTop .lgn{font-size:9px;color:#66798f}
-.schFeat p{font-size:10px;color:#a9bbcf;line-height:1.62}
+.schFeat p{font-size:10px;color:#c3b9a5;line-height:1.62}
 .schFeat .sfT{display:block;margin-top:6px;font-size:8.5px;color:#7d90a6}
 .schFeat .sfLine{display:block;margin-top:3px;font-size:9px;color:#cbb282}
 .schFeat.dim p{color:#7d90a6}
 .schSearch{gap:6px}
-.schSearch .fIn{height:34px;background:#0b131c;border:1px solid var(--ln);border-radius:6px;font-size:11px;color:#e6eef8}
+.schSearch .fIn{height:34px;background:#1c242e;border:1px solid var(--ln);border-radius:6px;font-size:11px;color:#e6eef8}
 .schSearch .fIn::placeholder{color:#5f7186}
 .schSearch .cnt{font-size:8.5px;color:#66798f;white-space:nowrap}
 .schRegions{gap:4px;flex-wrap:wrap}
-.schRow{padding:7px 9px;gap:9px;border-radius:7px;border:1px solid var(--ln);background:#0b131c;
+.schRow{padding:7px 9px;gap:9px;border-radius:7px;border:1px solid var(--ln);background:#1c242e;
   box-shadow:none;position:relative}
 .schRow.sel{border-color:rgba(192,160,108,.6);background:rgba(192,160,108,.10);box-shadow:inset 2px 0 0 var(--br)}
 .schRow .w b{font-size:13px;font-weight:800;color:#eef4fb;letter-spacing:-.01em}
-.schRow .w i{font-size:8.5px;color:#8296ac;font-style:normal}
-.schRow .w .stlLine{color:#a9bbcf;font-style:normal}
+.schRow .w i{font-size:8.5px;color:#a2978a;font-style:normal}
+.schRow .w .stlLine{color:#c3b9a5;font-style:normal}
 .schRow .stlRow{gap:3px;margin-top:3px}
 .schRow .km{font-size:8px;font-weight:700;color:#8fa1b8;border:1px solid var(--ln);border-radius:2px;
   padding:1px 4px;background:#0e1721}
 .schRow .tbadge img{width:32px;height:32px}
-.stlChip{font-size:8px;font-weight:700;color:#a9bbcf;background:#101a25;border:1px solid var(--ln);
+.stlChip{font-size:8px;font-weight:700;color:#c3b9a5;background:#252e3c;border:1px solid var(--ln);
   border-radius:2px;padding:1px 4px}
 .schMore,.schCustom{height:34px;border-radius:6px;font-size:10.5px;font-weight:700}
 .scFoot .hint b{color:#e8d7b4}
@@ -4400,7 +4400,7 @@ body{background:#04070a;color:var(--tx)}
 .mcCard .mt{font-size:9px;color:#8296ac}
 .stageCard,.stage .stageCard{border-radius:9px;border:1px solid var(--ln);background:#0b131c}
 .stageCard .hd b,.stageHd b{font-size:12.5px;font-weight:800;color:#eef4fb}
-.stageCard .bt,.stageHd .bt{border-radius:5px;border:1px solid var(--ln2);background:#0e1721;color:#c5d3e2;
+.stageCard .bt,.stageHd .bt{border-radius:5px;border:1px solid var(--ln2);background:#212a37;color:#dbd0b8;
   font-size:10.5px;font-weight:700}
 .stageCard .bt:disabled{opacity:.45}
 
@@ -4416,19 +4416,19 @@ body{background:#04070a;color:var(--tx)}
 /* 모달 표 · 목록 공통 */
 .mBody .sMini{height:29px}
 .mBody .sMini.hd{height:17px;font-size:8px}
-.hofRow{border-radius:6px;border:1px solid var(--ln);background:#0b131c;padding:7px 8px}
+.hofRow{border-radius:6px;border:1px solid var(--ln);background:#1c242e;padding:7px 8px}
 .hofRow .yr{color:#8fa1b8;font-family:var(--num)}
 .hofRow .ch{font-size:11px;color:#eef4fb}
 .hofRow .rc{font-size:9px;color:#8296ac}
 .hofProw{border-radius:6px;border:1px solid var(--ln);background:#0b131c}
-.hofEmpty{border-radius:6px;border:1px dashed var(--ln2);color:#8296ac;font-size:9.5px}
+.hofEmpty{border-radius:6px;border:1px dashed var(--ln2);color:#a2978a;font-size:9.5px}
 .gradRow{border-top:1px solid var(--ln);font-size:10px;color:#c5d3e2}
 .proRow{border-radius:6px;border:1px solid var(--ln);background:#0b131c}
 
 
 /* ══ v60-g — 구단 헤더 돈 표기 · 감독실 압축 · 운영 타일 ═════════════════ */
 .moneyBox{flex-direction:row;align-items:center;gap:6px}
-.moneyBox svg{color:#8b9db4;opacity:.85;width:14px;height:14px}
+.moneyBox svg{color:#a9a08f;opacity:.85;width:14px;height:14px}
 .moneyBox i{font-size:7.5px;color:#6c7f97;letter-spacing:.06em;margin-bottom:1px}
 .moneyBox b{font-size:14.5px;color:#e8d7b4;letter-spacing:-.01em}
 .moneyBox b.low{color:#e0a08e}
@@ -4560,13 +4560,393 @@ body{background:#04070a;color:var(--tx)}
   box-shadow:none;display:grid;place-items:center;color:#5f7488}
 .tbadge.big.empty svg{width:36px;height:36px;opacity:.85}
 
+
+/* ══ v61 — 콘텐츠 대개편 =====================================================
+   ① 웹툰 이벤트 컷(#wcut) ② 5회 클리닝 타임 팀 토크 ③ 라커룸 청춘 이벤트
+   ④ 매니저 브리핑(홈 히어로 하단) · 경기 중 돌발 제보(#mgrRep)
+   ⑤ 홈런·끝내기·삼진 도파민 컷인(#bigCut)
+   톤은 v60 나이트 스타디움 그대로 — 딥 네이비 · 1px 헤어라인 · 브라스 강조 하나.
+   보라/네온 그라데이션 0(검수 v60 aiTint 가 #hub·#hud 를 계속 훑는다).
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ① 홈 — 매니저 브리핑 (히어로 하단 여백에 얹는다 · 스크롤 0) ───────────── */
+.vhHero{position:relative}
+.vhBrief{position:absolute;left:10px;right:10px;bottom:9px;z-index:3;
+  display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left;cursor:pointer;
+  border-radius:8px;border:1px solid rgba(192,160,108,.40);
+  background:linear-gradient(180deg,rgba(10,17,26,.93),rgba(6,11,17,.97));
+  box-shadow:0 6px 16px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,240,200,.09);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.vhBrief:active{transform:translateY(1px)}
+.vhBrief>img{flex:0 0 auto;width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:center 20%;
+  box-shadow:0 0 0 1px #0a1119,0 0 0 2px rgba(192,160,108,.46)}
+.vhBrief .t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.vhBrief .t b{display:flex;align-items:center;gap:4px;font:800 9.5px var(--sans);color:#e6cfa4;letter-spacing:.01em}
+.vhBrief .t b em{font-style:normal;font:800 8px var(--sans);color:#9db2c8;letter-spacing:.08em;
+  border:1px solid rgba(160,192,226,.26);border-radius:2px;padding:1px 3px}
+.vhBrief .t i{font-style:normal;font:700 10.5px var(--sans);color:#eef4fb;line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.vhBrief .t span{font:600 9px var(--sans);color:#a4b6c9;line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.vhBrief .go2{flex:0 0 auto;padding:3px 7px;border-radius:3px;font:800 9px var(--sans);color:#1a1204;
+  background:linear-gradient(180deg,#e6cd9a,#b9945a);border:1px solid #6b5424}
+.vhBrief .dot{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:var(--br,#c0a06c);
+  box-shadow:0 0 0 3px rgba(192,160,108,.16)}
+
+/* 매니저 브리핑 상세(모달 안) */
+.mbRow{display:flex;gap:7px;padding:5px 0;border-top:1px solid var(--ln)}
+.mbRow:first-child{border-top:0}
+.mbRow>b{flex:0 0 66px;font:800 9.5px var(--sans);color:#c9ae7c;letter-spacing:.02em;padding-top:1px}
+.mbRow>div{flex:1 1 auto;min-width:0;font:600 10.5px var(--sans);color:#e6eef8;line-height:1.5;word-break:keep-all}
+.mbRow>div span{display:block;color:#9db2c8;font-weight:600;font-size:9.5px}
+.mbRow em{font-style:normal;color:#e8cfa2;font-weight:800}
+.mbHead{display:flex;align-items:center;gap:8px;padding:2px 0 7px}
+.mbHead img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:center 20%;
+  box-shadow:0 0 0 1px #0a1119,0 0 0 2px rgba(192,160,108,.45)}
+.mbHead .n{flex:1 1 auto;min-width:0}
+.mbHead .n b{display:block;font:800 12px var(--sans);color:#f2f7fd}
+.mbHead .n span{display:block;font:700 9.5px var(--sans);color:#95a9bf}
+.mbHead .tag{flex:0 0 auto;font:800 8.5px var(--sans);color:#e6cfa4;letter-spacing:.08em;
+  border:1px solid rgba(192,160,108,.42);border-radius:2px;padding:2px 5px}
+
+/* ②③ 웹툰 컷 (#wcut) — 그림 + 대사 + 선택지 ───────────────────────────── */
+#wcut{position:absolute;inset:0;z-index:74;display:flex;flex-direction:column;background:#04070c}
+#wcut.hidden{display:none}
+#wcut .wcStage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#060b12}
+#wcut .wcStage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+#wcut .wcVeil{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(4,7,12,.80) 0%,rgba(4,7,12,.18) 22%,rgba(4,7,12,.30) 54%,rgba(4,7,12,.94) 88%,#04070c 100%)}
+#wcut .wcTop{position:relative;z-index:3;display:flex;align-items:center;gap:6px;padding:9px 11px 0}
+#wcut .wcKick{font:900 9px var(--sans);letter-spacing:.12em;color:#e2c795;
+  border:1px solid rgba(192,160,108,.48);border-radius:2px;padding:2px 6px;background:rgba(6,11,17,.72)}
+#wcut .wcCount{margin-left:auto;font:900 9px var(--sans);letter-spacing:.10em;color:#b9c8da;
+  text-shadow:0 1px 3px #000}
+#wcut .wcX{flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;cursor:pointer;
+  border-radius:4px;border:1px solid rgba(160,192,226,.24);background:rgba(8,13,20,.72);color:#cfdae8}
+#wcut .wcX svg{width:13px;height:13px}
+#wcut .wcHead{position:relative;z-index:3;padding:6px 14px 0}
+#wcut .wcHead h3{margin:0;font:800 19px var(--serif);letter-spacing:.02em;color:#fff4d8;
+  text-shadow:0 2px 10px rgba(0,0,0,.9);word-break:keep-all}
+#wcut .wcHead p{margin:3px 0 0;font:700 10px var(--sans);color:#d8c4a0;letter-spacing:.02em;
+  text-shadow:0 1px 6px rgba(0,0,0,.9)}
+/* 말풍선 — 그림 아래쪽에 겹쳐 올린다 */
+#wcut .wcBub{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;gap:5px;
+  padding:0 12px 12px}
+#wcut .bub{position:relative;max-width:88%;padding:6px 9px;border-radius:8px;border:1px solid rgba(160,192,226,.26);
+  background:linear-gradient(180deg,rgba(12,20,30,.94),rgba(7,12,19,.96));
+  box-shadow:0 4px 12px rgba(0,0,0,.5);animation:wcIn .18s ease-out}
+#wcut .bub.you{align-self:flex-end;border-color:rgba(192,160,108,.5);
+  background:linear-gradient(180deg,rgba(26,22,14,.95),rgba(14,12,8,.96))}
+#wcut .bub.nar{align-self:stretch;max-width:100%;border:0;border-left:2px solid rgba(192,160,108,.6);
+  border-radius:2px;background:rgba(6,11,17,.80);padding:5px 8px}
+#wcut .bub b{display:block;font:800 9px var(--sans);letter-spacing:.02em;color:#e2c795;margin-bottom:2px}
+#wcut .bub span{display:block;font:700 11px var(--sans);line-height:1.5;color:#f2f7fd;word-break:keep-all}
+#wcut .bub.nar span{font-weight:600;color:#d7e2ee;font-size:10.5px}
+#wcut .wcHint{position:absolute;left:0;right:0;bottom:2px;z-index:4;text-align:center;
+  font:900 8.5px var(--sans);letter-spacing:.10em;color:rgba(200,216,232,.6);pointer-events:none}
+#wcut .wcHint.hidden{display:none}
+@keyframes wcIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+#wcut .wcFoot{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;padding:9px 11px 11px;
+  border-top:1px solid var(--ln);background:rgba(6,11,17,.96)}
+#wcut .wcNote{font:700 9.5px var(--sans);color:#9db2c8;line-height:1.45;word-break:keep-all;
+  padding:5px 8px;border-radius:5px;border-left:2px solid rgba(192,160,108,.55);background:rgba(192,160,108,.07)}
+#wcut .wcNote.hidden{display:none}
+#wcut .wcOpts{display:flex;flex-direction:column;gap:5px}
+#wcut .wcOpts.hidden{display:none}
+#wcut .wcOpt{display:flex;flex-direction:column;gap:1px;text-align:left;cursor:pointer;
+  padding:7px 9px;border-radius:7px;border:1px solid rgba(160,192,226,.24);
+  background:linear-gradient(180deg,#101a25,#0a121b);color:#eef4fb}
+#wcut .wcOpt b{font:800 11.5px var(--sans);letter-spacing:-.01em}
+#wcut .wcOpt em{font-style:normal;font:700 9px var(--sans);color:#9fd6a8}
+#wcut .wcOpt:active{transform:translateY(1px)}
+#wcut .wcOpt.sel{border-color:rgba(192,160,108,.9);background:rgba(192,160,108,.16)}
+#wcut .wcGo{height:40px;border-radius:7px;cursor:pointer;font:800 12.5px var(--sans);
+  color:#1a1204;border:1px solid #8f7340;background:linear-gradient(180deg,#e6cd9a,#bd9a5e)}
+#wcut .wcGo:active{transform:translateY(1px)}
+#wcut .wcGo.hidden{display:none}
+#wcut .wcRes{display:flex;align-items:flex-start;gap:7px;padding:7px 9px;border-radius:6px;
+  border:1px solid rgba(192,160,108,.42);background:rgba(192,160,108,.10)}
+#wcut .wcRes b{flex:0 0 auto;font:900 9px var(--sans);color:#e6cfa4;letter-spacing:.06em;padding-top:1px}
+#wcut .wcRes span{font:700 10px var(--sans);color:#f2f7fd;line-height:1.5;word-break:keep-all}
+#wcut .wcRes.hidden{display:none}
+
+/* ④ 경기 중 매니저 돌발 제보 ─────────────────────────────────────────── */
+#mgrRep{position:absolute;left:8px;right:8px;top:44px;z-index:56;pointer-events:none;
+  display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:5px;
+  border:1px solid rgba(192,160,108,.55);
+  background:linear-gradient(90deg,rgba(8,13,21,.95),rgba(22,19,11,.94));
+  box-shadow:0 6px 20px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,230,170,.14);
+  opacity:0;transform:translateY(-8px);transition:opacity .22s,transform .22s}
+#mgrRep.hidden{display:none}
+#mgrRep.show{opacity:1;transform:none}
+#mgrRep>img{flex:0 0 auto;width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:center 20%;
+  box-shadow:0 0 0 1px #0a1119,0 0 0 2px rgba(192,160,108,.4)}
+#mgrRep .tx{flex:1 1 auto;min-width:0}
+#mgrRep .tx b{display:flex;align-items:center;gap:4px;font:800 9px var(--sans);color:#e2c795;letter-spacing:.02em}
+#mgrRep .tx b em{font-style:normal;font:800 8px var(--sans);color:#0e1620;background:#d9bd86;
+  border-radius:2px;padding:0 3px;letter-spacing:.04em}
+#mgrRep .tx span{display:block;font:700 10px var(--sans);color:#f2f7fd;line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mgrRep.warn{border-color:rgba(224,110,80,.6)}
+#mgrRep.warn .tx b em{background:#e0805f}
+
+/* ⑤ 도파민 컷인 — 홈런 · 끝내기 · 삼진 ──────────────────────────────── */
+#bigCut{position:absolute;left:0;right:0;top:0;bottom:0;z-index:60;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .16s}
+#bigCut.hidden{display:none}
+#bigCut.show{opacity:1}
+#bigCut .bcIn{position:relative;width:100%;transform:translateX(110%);transition:transform .30s cubic-bezier(.16,.9,.3,1)}
+#bigCut.show .bcIn{transform:none}
+#bigCut .bcImg{position:relative;width:100%;height:186px;overflow:hidden;
+  border-top:1px solid rgba(226,199,149,.7);border-bottom:1px solid rgba(226,199,149,.7);
+  box-shadow:0 12px 34px rgba(0,0,0,.7)}
+#bigCut .bcImg img{width:100%;height:100%;object-fit:cover;object-position:center 34%}
+#bigCut .bcImg::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(4,7,12,.92) 0%,rgba(4,7,12,.30) 40%,rgba(4,7,12,.12) 62%,rgba(4,7,12,.86) 100%)}
+#bigCut.noart .bcImg{display:none}
+#bigCut .bcTx{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:2;padding:0 14px;text-align:left}
+#bigCut.noart .bcTx{position:relative;top:auto;transform:none;padding:0;
+  border-top:1px solid rgba(226,199,149,.66);border-bottom:1px solid rgba(226,199,149,.66);
+  background:linear-gradient(90deg,rgba(8,13,21,0) 0%,rgba(8,13,21,.94) 18%,rgba(8,13,21,.94) 82%,rgba(8,13,21,0) 100%);
+  padding:16px 14px}
+#bigCut .bcTx b{display:block;font:900 30px var(--serif);letter-spacing:.04em;line-height:1.05;
+  color:#fff8dc;text-shadow:0 2px 0 #7a4a10,0 4px 16px rgba(0,0,0,.9)}
+#bigCut .bcTx b i{font-style:normal;font-size:13px;letter-spacing:.16em;color:#e2c795;display:block;
+  margin-bottom:2px;text-shadow:none}
+#bigCut .bcTx span{display:block;margin-top:4px;font:800 11px var(--sans);color:#eaf2fb;
+  text-shadow:0 1px 6px rgba(0,0,0,.95);word-break:keep-all}
+#bigCut .bcTx u{display:inline-block;margin-top:6px;text-decoration:none;font:900 9px var(--sans);
+  letter-spacing:.10em;color:#0e1620;background:#d9bd86;border-radius:2px;padding:2px 6px}
+#bigCut.knock .bcTx b{color:#d9ecff;text-shadow:0 2px 0 #0d2b45,0 4px 16px rgba(0,0,0,.9)}
+#bigCut.knock .bcTx u{background:#a8c8e8}
+#bigCut .bcFlash{position:absolute;inset:0;background:#fff;opacity:0;animation:bcFl .5s ease-out}
+@keyframes bcFl{0%{opacity:.55}100%{opacity:0}}
+
+/* 팀 토크 HUD 칩 — 지금 어떤 토크가 걸려 있는지 한 줄로 남긴다 */
+#talkChip{position:absolute;right:7px;bottom:6px;z-index:20;display:none;align-items:center;gap:4px;
+  padding:2px 7px;border-radius:3px;border:1px solid rgba(192,160,108,.5);background:rgba(8,13,21,.9);
+  font:800 8.5px var(--sans);color:#e6cfa4;letter-spacing:.02em}
+#talkChip.on{display:flex}
+#talkChip em{font-style:normal;color:#9fd6a8}
+
+/* ══ v61-T — 청춘·낭만 리터치 =================================================
+   호진 님 피드백: "ui 우리 고교야구 청춘 낭만이 테마인데.."
+   v60의 차가운 야간 먹색(딥 네이비 #05080c 중심)을 **따뜻한 슬레이트 네이비 ·
+   크림/아이보리 · 잔디 그린 · 황토 흙 · 따뜻한 앰버**로 올린다.
+   · 홈 히어로의 네이비 듀오톤(mix-blend-mode:color)을 끄고 노을·햇살을 살린다.
+   · 패널은 '차가운 검정' 대신 '따뜻한 밤' — 면은 유지하고 색온도만 올린다(가독성은 v60 그대로).
+   · 보라·네온 그라데이션은 계속 0.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 토큰 — 따뜻한 네이비/슬레이트 + 크림 + 잔디 + 앰버 --------------------- */
+:root{
+  --s0:#141a20; --s1:#171e25; --s2:#1b232b; --s3:#212a34; --s4:#28323d;
+  --ln:rgba(240,226,200,.15); --ln2:rgba(244,230,204,.26); --ln3:rgba(248,236,212,.36);
+  --hv:#fdf6e7; --tx:#e6dcc8; --mu:#b3a894; --mu2:#8b8272;
+  --br:#d8ab63; --br2:#f3d6a2; --br3:#8a6a34;
+  --cl:#c8895a; --gr:#69a877; --rd:#c9634a;
+}
+body{background:#11151a;color:var(--tx)}
+#app{background:
+  radial-gradient(150% 74% at 50% -14%,rgba(255,201,132,.20),transparent 62%),
+  radial-gradient(90% 46% at 4% 2%,rgba(128,188,216,.13),transparent 58%),
+  linear-gradient(180deg,#1c232a 0%,#181e24 52%,#14181d 100%)}
+
+/* ② 홈 히어로 — 네이비 듀오톤 해제(노을·햇살 그대로) ---------------------- */
+.vhHero{
+  background:
+    linear-gradient(180deg,rgba(26,22,18,.56) 0%,rgba(26,22,18,.08) 24%,rgba(22,20,18,.30) 58%,rgba(28,26,22,.90) 100%),
+    url(assets/hub/hero_stadium.webp) center 42%/cover no-repeat,
+    #22252a}
+.vhHero::after{display:none!important}
+.vhHeroT{color:#fff7e6;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.vhHeroS b{color:#fff8ea;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.vhHeroS,.vhHeroS span{color:#f0e3c9;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.vhInfoBtn{color:#f3e7cf;border-color:rgba(248,236,212,.28);background:rgba(28,24,20,.55)}
+.vhNext{background:linear-gradient(180deg,rgba(40,34,28,.72),rgba(28,26,22,.88));
+  border-top:1px solid rgba(248,236,212,.18);border-bottom:1px solid rgba(248,236,212,.14)}
+.vhNext .k{color:#e0c58f}
+.vhNext .tm span{color:#fdf6e7}
+.vhNext b{color:#c3b49a}
+.vhStats{background:linear-gradient(180deg,rgba(34,30,25,.72),rgba(26,24,21,.90));
+  border-top:1px solid rgba(248,236,212,.16)}
+.vhStat b{color:#fdf6e7}
+.vhStat span{color:#c0b39c}
+.vhStat b.st3{color:#f4dcae}
+.vhStat.hasCrown .crown path{fill:#ffd166}
+
+/* ③ 패널·카드 — '따뜻한 밤'으로(면·정렬·여백은 v60 그대로) --------------- */
+.hubHead{background:linear-gradient(180deg,#20262d,#161b21)}
+.hubTabs{background:linear-gradient(180deg,#1d242b,#151a20)}
+.moodBar,.misBar{background:linear-gradient(180deg,#212830,#191f26)}
+.homeLinks button,.haBtn.train2{background:linear-gradient(180deg,#222932,#181e25);
+  color:#dcd1bc;border-color:rgba(240,226,200,.16)}
+.haBtn.train2 b{color:#fdf6e7}
+.homeLinks button:active{background:#28303a;color:#fff8ea}
+.moodVal{color:#fdf6e7}
+.moodLb{color:#bdb19c}
+.misBar .mbT{color:#f0dcb4}
+.chip,.mini,.ghost2,.lkReco,.lkTb{background:#1d242c;color:#c9bfab;border-color:rgba(240,226,200,.16)}
+.chip.sel,.lkTb.on{background:rgba(216,171,99,.20);border-color:rgba(216,171,99,.6);color:#f7e5c2}
+.mBox{background:linear-gradient(180deg,#20272f,#171d24);border-color:rgba(246,232,204,.26)}
+.mHead{background:linear-gradient(180deg,#242b34,#1b2229)}
+#modal.show .mBox{box-shadow:0 18px 48px rgba(0,0,0,.6),0 0 0 1px rgba(246,232,204,.10)}
+
+/* 라커룸 = 야간 그라운드의 초록을 청춘 잔디로 한 단계 밝게 */
+.diaWrap{background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 16px,rgba(0,0,0,.045) 16px 32px),
+  radial-gradient(ellipse at 50% 56%,#3a7a4e 0%,#23543a 58%,#14301f 100%)}
+.diaCard{background:linear-gradient(180deg,rgba(36,42,48,.96),rgba(24,29,34,.98));
+  border-color:rgba(240,226,200,.20)}
+.diaNm{color:#fdf6e7}
+.diaOv,.diaPos{color:#c3b7a2}
+.diaDiamond{background:linear-gradient(165deg,#8a5a3a,#63412a 70%,#4d3220)}
+.diaDiamond::after{background:linear-gradient(165deg,#3d8351,#255a36)}
+
+/* 시즌·감독실·운영 카드 */
+.sMini,.ofCard,.ofRow,.fac,.opsWk,.tourB,.scVisit{background:#1f262e;border-color:rgba(240,226,200,.16)}
+.sMini.me{background:rgba(216,171,99,.14)}
+.calStrip i{color:#c6bba7}
+
+/* ④ 경기 화면 — 전광판·감독석·카드도 같은 온도 --------------------------- */
+#hud{background:linear-gradient(180deg,#1d242c 0%,#14191f 100%)}
+#board{background:linear-gradient(180deg,#232a33 0%,#1a2027 100%);border-color:rgba(246,232,204,.22)}
+.sb-center{background:rgba(0,0,0,.14)}
+.team .tname{color:#efe6d4}
+.team.mine .tname{color:#fff8ea}
+.inning{color:#f4ecdc}
+.pside{color:#c1b6a2}
+.pside .nm{color:#fdf6e7}
+.bases i{background:#2a3239;border-color:#4a5259}
+.bases i[data-b="0"]{background:#38424a;border-color:#4a555d}
+#lower{background:linear-gradient(180deg,#1a2027,#12171c)}
+.pcard{background:linear-gradient(180deg,#252c35,#1a2027)}
+.pcard .nm{color:#fdf6e7}
+.mbtn{background:linear-gradient(180deg,#242b34,#1a2029);color:#e2d8c5}
+#line{background:#1a2027}
+.rpTop,.rpBarT,.rpBarB{background:#1a2027}
+
+/* ⑤ 새 컴포넌트도 같은 온도(웹툰 컷·브리핑·제보·컷인) -------------------- */
+.vhBrief{background:linear-gradient(180deg,rgba(40,34,28,.92),rgba(26,24,21,.96));
+  border-color:rgba(216,171,99,.46)}
+.vhBrief .t b{color:#f0d5a6}
+.vhBrief .t i{color:#fff8ea}
+.vhBrief .t span{color:#c6b9a2}
+.vhBrief .go2{background:linear-gradient(180deg,#f0dcb0,#c9a468);border-color:#7d6130;color:#241a06}
+#wcut{background:#11151a}
+#wcut .wcVeil{background:linear-gradient(180deg,rgba(20,18,16,.72) 0%,rgba(20,18,16,.10) 22%,rgba(18,18,18,.26) 54%,rgba(24,22,20,.92) 88%,#11151a 100%)}
+#wcut .wcKick{color:#f0d5a6;border-color:rgba(216,171,99,.52);background:rgba(28,24,20,.66)}
+#wcut .wcHead h3{color:#fff8ea}
+#wcut .wcHead p{color:#e6d2ac}
+#wcut .bub{background:linear-gradient(180deg,rgba(34,32,28,.94),rgba(24,23,21,.96));
+  border-color:rgba(246,232,204,.28)}
+#wcut .bub.you{background:linear-gradient(180deg,rgba(48,38,24,.95),rgba(30,26,18,.96));
+  border-color:rgba(216,171,99,.55)}
+#wcut .bub b{color:#f0d5a6}
+#wcut .bub span{color:#fff8ea}
+#wcut .bub.nar{background:rgba(24,22,20,.80);border-left-color:rgba(216,171,99,.7)}
+#wcut .bub.nar span{color:#efe3cb}
+#wcut .wcFoot{background:rgba(24,22,20,.97);border-top-color:rgba(240,226,200,.16)}
+#wcut .wcNote{background:rgba(216,171,99,.10);color:#d6c8ad}
+#wcut .wcOpt{background:linear-gradient(180deg,#262d36,#1b2128);border-color:rgba(240,226,200,.22);color:#fff8ea}
+#wcut .wcOpt em{color:#9ed8a8}
+#wcut .wcGo{background:linear-gradient(180deg,#f0dcb0,#c9a468);border-color:#7d6130;color:#241a06}
+#wcut .wcRes{background:rgba(216,171,99,.13);border-color:rgba(216,171,99,.46)}
+#wcut .wcRes b{color:#f0d5a6}
+#wcut .wcRes span{color:#fff8ea}
+#wcut .wcX{background:rgba(28,24,20,.66);border-color:rgba(246,232,204,.26);color:#f0e4cd}
+#mgrRep{background:linear-gradient(90deg,rgba(28,24,20,.95),rgba(46,36,22,.94));
+  border-color:rgba(216,171,99,.58)}
+#mgrRep .tx b{color:#f0d5a6}
+#mgrRep .tx span{color:#fff8ea}
+#bigCut .bcTx b{color:#fffaea}
+
+/* ⑥ 남은 차가운 글씨색 정리 -------------------------------------------- */
+.vhStat span,.moodLb,.misBar .mbT em,.lkFoot,.mNote,.hofRow .rc,.ofLead em{color:#c0b39c}
+.brand b{color:#f6eeda}
+.tbtn{background:linear-gradient(180deg,#242b34,#191f26);color:#c9bfab;border-color:rgba(240,226,200,.15)}
+
+/* ⑦ 남은 어두운 조각 마감 — 하이라이트 티커·토스트·지시 메뉴·드래프트/시즌 카드 */
+.hfBox{background:linear-gradient(180deg,#232a33,#1a2028);border-color:rgba(246,232,204,.22)}
+.hfTop b{color:#f0d5a6}
+.hfScore b,.hfScore span{color:#fdf6e7}
+.hfWho,.hfLast,.hfHint{color:#c3b7a2}
+#hlBanner{background:linear-gradient(180deg,rgba(40,34,26,.96),rgba(28,25,21,.96))}
+#toast{background:rgba(38,32,25,.96);color:#fff8ea;border-color:rgba(246,232,204,.22)}
+#menu{background:linear-gradient(180deg,#252c35,#1a2027)}
+#menu .mh{color:#f0d5a6}
+#menu button{color:#eee2cc}
+.repScore{background:#222932}
+.tourB{background:linear-gradient(180deg,#2a2a2c,#1c1e21)}
+.trophy .trBox,.ovbox{background:linear-gradient(180deg,#242b34,#1a2027);border-color:rgba(246,232,204,.24)}
+.mkTabs,.cashRow{background:#212831}
+.selBadges .badge{background:#202831}
+#select,#create{background:
+  radial-gradient(120% 50% at 50% -6%,rgba(255,200,130,.16),transparent 60%),
+  linear-gradient(180deg,#1d242c,#141a20)}
+.screen{background:linear-gradient(180deg,#1d242c,#151b21)}
+.stg,.lgCell{background:#1f262e}
+/* 청춘 한 스푼 — 히어로 위쪽에 옅은 하늘빛(노을만 남으면 세피아처럼 보인다) */
+.vhHero{background:
+  linear-gradient(180deg,rgba(150,200,232,.16) 0%,rgba(150,200,232,0) 26%),
+  linear-gradient(180deg,rgba(28,24,19,.50) 0%,rgba(28,24,19,.06) 26%,rgba(24,21,18,.26) 58%,rgba(30,27,22,.90) 100%),
+  url(assets/hub/hero_stadium.webp) center 42%/cover no-repeat,
+  #2a2c2e}
+
+/* ⑧ 한 단계 더 따뜻하게 — 허브 껍데기·패널 바탕을 '해 질 녘 교정' 온도로 */
+#hub{background:
+  radial-gradient(120% 56% at 50% -8%,rgba(255,199,126,.16),transparent 60%),
+  radial-gradient(80% 40% at 92% 6%,rgba(120,180,214,.10),transparent 62%),
+  linear-gradient(180deg,#232a31 0%,#1d232a 52%,#181d23 100%)}
+#app{background:
+  radial-gradient(150% 70% at 50% -12%,rgba(255,203,136,.18),transparent 62%),
+  radial-gradient(90% 44% at 4% 0%,rgba(130,190,216,.12),transparent 58%),
+  linear-gradient(180deg,#232a31 0%,#1d2329 55%,#181d22 100%)}
+.hubHead{background:linear-gradient(180deg,#2b333c 0%,#232a32 60%,#1f262d 100%)}
+.hubTabs{background:linear-gradient(180deg,#242b33 0%,#1c2229 100%)}
+.moodBar,.misBar,.homeLinks button,.haBtn.train2{background:linear-gradient(180deg,#2a313a,#20262d)}
+#board{background:linear-gradient(180deg,#2c333c 0%,#232a32 100%)}
+#lower{background:linear-gradient(180deg,#232a31,#191e24)}
+.pcard{background:linear-gradient(180deg,#2d343d,#222931)}
+.mbtn{background:linear-gradient(180deg,#2b323b,#212830)}
+.diaCard{background:linear-gradient(180deg,rgba(45,52,60,.96),rgba(30,36,42,.98))}
+.mBox{background:linear-gradient(180deg,#2a313a,#1f252c)}
+.mHead{background:linear-gradient(180deg,#2e353f,#242b33)}
+.ofCard,.fac,.opsWk,.sMini,.scVisit{background:#29313a}
+.chip,.mini,.ghost2,.lkReco{background:#29313a}
+
+/* ⑨ '청춘 수첩' — 매니저 브리핑은 야구장 사진 위의 크림색 쪽지로(따뜻함이 한 번에 보이게) */
+.vhBrief{background:linear-gradient(180deg,rgba(253,247,235,.97),rgba(240,229,208,.97));
+  border-color:rgba(216,171,99,.85);
+  box-shadow:0 8px 20px rgba(24,16,8,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+.vhBrief>img{box-shadow:0 0 0 1px rgba(120,92,48,.45),0 0 0 3px rgba(255,250,238,.9)}
+.vhBrief .t b{color:#8a6a34}
+.vhBrief .t b em{color:#8a7a5e;border-color:rgba(138,106,52,.34)}
+.vhBrief .t i{color:#2f2618}
+.vhBrief .t span{color:#6d5f48}
+.vhBrief .go2{background:linear-gradient(180deg,#e9c485,#c79a52);border-color:#8a6a34;color:#241a06}
+
+/* ⑩ 패널 한 톤 더 밝게 + 상단 바를 '해 질 녘 교정' 색으로 */
+.hubHead{background:linear-gradient(180deg,#363e48 0%,#2a323b 62%,#242b33 100%)}
+.moodBar,.misBar,.homeLinks button,.haBtn.train2{background:linear-gradient(180deg,#323a44,#262d35)}
+.chip,.mini,.ghost2,.lkReco{background:#333b45;color:#d8cdb8}
+.lkTb{background:#2b333c}
+.hubTabs{background:linear-gradient(180deg,#2b333c 0%,#232a32 100%)}
+#board{background:linear-gradient(180deg,#333b45 0%,#28303a 100%)}
+.pcard{background:linear-gradient(180deg,#343c46,#282f38)}
+#lower{background:linear-gradient(180deg,#2a323b,#1f252c)}
+.mbtn{background:linear-gradient(180deg,#323a44,#262d36)}
+.mBox{background:linear-gradient(180deg,#313942,#252c34)}
+.ofCard,.fac,.opsWk,.sMini,.scVisit{background:#2f373f}
+
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v60</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v61</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -4629,6 +5009,10 @@ body{background:#04070a;color:var(--tx)}
       <div class="tx"><b id="cheerCutT">짝짝짝!</b><span id="cheerCutS"></span></div>
     </div>
     <div id="live"><i></i>LIVE</div>
+    <!-- v61 — 매니저 돌발 제보(비차단) -->
+    <div id="mgrRep" class="hidden" aria-hidden="true"><img src="assets/scenes/mgr_1.webp" alt="">
+      <div class="tx"><b>한서연 <em>제보</em></b><span></span></div></div>
+    <div id="talkChip"></div>
     <div id="idLegend"><span class="dt m"></span>내 팀<span class="sp"></span><span class="dt r"></span>상대</div>
     <div id="camTag">CAM</div>
     <div id="venueTag"><i></i><span id="venueTxt">전국대회 스타디움</span></div>
@@ -4680,6 +5064,18 @@ body{background:#04070a;color:var(--tx)}
       </div>
       <button class="rpSkip" id="rpSkip">건너뛰기 ›</button>
       <div class="rpBar"><i id="rpBar"></i></div>
+    </div>
+    <!-- v61 — 홈런·끝내기·삼진 도파민 컷인 -->
+    <div id="bigCut" class="hidden" aria-hidden="true">
+      <div class="bcIn">
+        <div class="bcImg"><img id="bcImg" src="assets/scenes/walkoff_climax.webp" alt=""></div>
+        <div class="bcTx">
+          <b id="bcT"><i>HOME RUN</i>홈런!</b>
+          <span id="bcS"></span>
+          <u id="bcU">배트 플립</u>
+        </div>
+        <div class="bcFlash" id="bcFlash"></div>
+      </div>
     </div>
   </section>
 
@@ -4858,6 +5254,41 @@ body{background:#04070a;color:var(--tx)}
       <p class="wtLine" id="wtLine">—</p>
       <div class="wtChips" id="wtChips"></div>
       <div class="wtFoot"><button id="wtOk">확인</button></div>
+    </div>
+  </div>
+
+  <!-- v61 — 웹툰 이벤트 컷(라커룸 청춘 · 5회 클리닝 타임 팀 토크) -->
+  <div id="wcut" class="hidden" aria-label="웹툰 이벤트 컷">
+    <div class="wcStage" id="wcStage">
+      <img id="wcImg" src="assets/scenes/wc_dugout_talk.webp" alt="">
+      <div class="wcVeil"></div>
+      <div class="wcTop">
+        <span class="wcKick" id="wcKick">라커룸 · 청춘</span>
+        <span class="wcCount" id="wcCount">1 / 3</span>
+        <button class="wcX" id="wcX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="wcHead"><h3 id="wcTitle">5회 클리닝 타임</h3><p id="wcSub">—</p></div>
+      <div class="wcBub" id="wcBub"></div>
+      <div class="wcHint" id="wcHint">화면을 누르면 다음 대사</div>
+    </div>
+    <div class="wcFoot">
+      <div class="wcNote hidden" id="wcNote"></div>
+      <div class="wcRes hidden" id="wcRes"><b>결과</b><span id="wcResT"></span></div>
+      <div class="wcOpts hidden" id="wcOpts"></div>
+      <button class="wcGo hidden" id="wcGo">다음</button>
+    </div>
+  </div>
+
+  <!-- v61 — 홈런·끝내기·삼진 도파민 컷인 -->
+  <div id="bigCut" class="hidden" aria-hidden="true">
+    <div class="bcIn">
+      <div class="bcImg"><img id="bcImg" src="assets/scenes/walkoff_climax.webp" alt=""></div>
+      <div class="bcTx">
+        <b id="bcT"><i>HOME RUN</i>홈런!</b>
+        <span id="bcS"></span>
+        <u id="bcU">배트 플립</u>
+      </div>
+      <div class="bcFlash" id="bcFlash"></div>
     </div>
   </div>
 
@@ -11903,7 +12334,7 @@ function planPlay(pt) {
   /* v53 — 타자 멘탈: 득점권(2·3루) 찬스에서 클러치 타격 */
   const bMental = (b.stats && b.stats[5]) ? (Number(b.stats[5][1]) || 70) : 70;
   const bAdj = mentalBat53(bMental, rispP);
-  const contact = b.stats[0][1] + condMod(b) + bAdj.c, power = b.stats[1][1] + condMod(b) * .6, eye = b.stats[2][1] + condMod(b) * .5 + bAdj.e;
+  let contact = b.stats[0][1] + condMod(b) + bAdj.c, power = b.stats[1][1] + condMod(b) * .6, eye = b.stats[2][1] + condMod(b) * .5 + bAdj.e;
   /* v51 — 타자 집중력이 낮으면 컨택·선구안 보정이 내려간다(60% 미만 · 35% 미만 두 단계) */
   const fPen = focusPenalty(focusOf(b));
   const ord = st.ord[bk] || '';
@@ -11911,6 +12342,22 @@ function planPlay(pt) {
   const effHand = batterHandEff();   /* v27 — p.bt 기준 타석 손 */
   /* v23 — 개성 특성 보정 */
   const MK = traitMods(b, st.pit[fk] && st.pit[fk].p);
+  /* v61 — 5회 클리닝 타임 팀 토크. 고른 한마디가 이 경기 후반 판정(컨택·파워·선구·제구·구위)에 실린다. */
+  const TKB = st.talk;
+  st.dbg61b = { contact: Math.round(contact * 10) / 10, power: Math.round(power * 10) / 10,
+    eye: Math.round(eye * 10) / 10, ctrl: Math.round(P_.ctrl * 10) / 10, stuff: Math.round(P_.stuff * 10) / 10 };
+  if (TKB) {
+    const c0 = contact;
+    if (bk === st.my) { contact += TKB.contact || 0; power += TKB.power || 0; eye += TKB.eye || 0; }
+    if (fk === st.my) {
+      P_.ctrl = clamp(P_.ctrl + (TKB.ctrl || 0), 10, 99);
+      P_.stuff = clamp(P_.stuff + (TKB.stuff || 0), 10, 99);
+    }
+    st.dbg61 = { k: TKB.k, c0: Math.round(c0 * 10) / 10, contact: Math.round(contact * 10) / 10,
+      power: Math.round(power * 10) / 10, eye: Math.round(eye * 10) / 10,
+      ctrl: Math.round(P_.ctrl * 10) / 10, stuff: Math.round(P_.stuff * 10) / 10,
+      mine: bk === st.my, arm: fk === st.my };
+  }
 
   /* 번트 지시 — 작전 장인은 성공률이 높다 */
   if (ord === 'bunt' && st.outs < 2) {
@@ -12279,7 +12726,7 @@ function startHit(plan, contactPt) {
   shake(plan.type === 'homer' ? 7 : 4.5);
   A.flash = plan.type === 'homer' ? .42 : .13;
   sfx.bat(plan.type === 'homer' ? 1 : plan.willCatch ? .45 : .72);
-  if (plan.type === 'homer') { sfx.horn(); crowdBurst(1, 3.2); }
+  if (plan.type === 'homer') { sfx.horn(); crowdBurst(1, 3.2); try { bigHitPunch(plan, contactPt); } catch (e) {} }
   else crowdBurst(plan.willCatch ? .3 : .6, 1.6);
 
   const aim = hitAim(plan);
@@ -12428,6 +12875,11 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
       say(`홈런!!! ${plan.dist}m · 타구속도 ${plan.ev}km/h!`, anPick('homer'), 2.4);
       crowdBurst(1, 3.4);
       callBanner('HOME RUN!', `${plan.dist}m · ${plan.ev}km/h · ${curBatter().name}`, 'homer');
+      /* v61 — 홈런은 화면 컷인까지(우리 팀 = 배트 플립 · 상대 = 실점 경고) */
+      try {
+        bigCut('homer', { sub: `${curBatter().name} · ${plan.dist}m · ${plan.ev}km/h`,
+          tag: bk === st.my ? '배트 플립' : (((TEAMS[bk] || {}).name || '상대') + ' 홈런') });
+      } catch (e) {}
     } else if (plan.infSingle) {
       /* v52 — 발 빠른 타자의 내야안타 */
       say(`발이 빠릅니다! ${curBatter().name} 1루 세이프, 내야안타!`, anPick('hit'), 2.2);
@@ -12668,6 +13120,12 @@ function strikeout() {
   setZoneRes('헛스윙', 'miss');
   say(`삼진 아웃! ${b.name} 방망이가 헛돕니다.`, anPick('k'), 2);
   callBanner('STRIKE OUT!', `${b.name} · 헛스윙 삼진`, 'k');
+  /* v61 — 9회 2사 삼진(우리 수비) = 도파민 컷인 */
+  try {
+    if (st.inning >= 9 && st.outs >= 3 && fieldingKey() === st.my) {
+      bigCut('k', { sub: `${b.name} 헛스윙 삼진 · ${st.inning}회 2사 위기 탈출`, tag: '위기 탈출' });
+    }
+  } catch (e) {}
   sfx.call('out');
   crowdBurst(.62, 1.6);
   v18Cheer(fieldingKey(), '삼진!');
@@ -12911,6 +13369,8 @@ function afterPlay() {
   if (bk === st.my) clutchCheck();
   /* v54 — 자동 불펜 운영: 이 타석이 끝난 뒤(수비 중) 투구수·9회 규칙을 판단해 교체 */
   autoPenCheck();
+  /* v61 — 득점권·위기·교체 타이밍에 매니저가 짧게 제보한다 */
+  try { mgrRepCheck(); } catch (e) {}
 }
 /* v38b — [B-06] 콜드게임: 5~6회 15점차 · 7회부터 10점차 */
 function checkCold() {
@@ -12977,6 +13437,8 @@ function endHalf() {
     onEnd() { st.stage = 'idle'; updateHud();
       /* v54 — 이닝이 바뀌어 우리 수비가 시작될 때 자동 불펜 규칙(9회 마무리 등판 등) */
       try { autoPenCheck(); } catch (e) {}
+      /* v61 — 5회말 종료 = 클리닝 타임. 6회초로 넘어가기 전에 감독이 팀 토크를 고른다 */
+      try { cleanTalkCheck(); } catch (e) {}
     }
   }]);
 }
@@ -12988,6 +13450,12 @@ function finishGame(reason) {
   A.runners.length = 0;
   const aw = st.score[st.away] || 0, hm = st.score[st.home] || 0;
   let winner = null, loser = null;
+  /* v61 — 끝내기 승리는 화면을 한 번 태운다 */
+  try {
+    if (reason === '끝내기' && hm > aw && st.home === st.my) {
+      bigCut('walkoff', { sub: (TEAMS[st.away] || {}).name + ' ' + aw + ' : ' + hm + ' ' + (TEAMS[st.home] || {}).name + ' · 9회말', tag: '끝내기 승리' });
+    }
+  } catch (e) {}
   if (aw !== hm) {
     winner = aw > hm ? st.away : st.home;
     loser = winner === st.away ? st.home : st.away;
@@ -13785,6 +14253,11 @@ function update(dt, seqDt) {
     st.pendingUI = null;
     if (kind === 'bullpen') openBullpen(); else openBench();
   }
+  /* v61 — 6회초로 넘어오는 순간(하이라이트·라이브 모두) 5회 클리닝 타임 팀 토크 */
+  if (st.started && !st.over && !st.paused && st.stage === 'idle' && !st.talkDone
+      && st.inning >= 6 && st.half === 'top') {
+    try { cleanTalkCheck(); } catch (e) {}
+  }
 
   if (A.ring) {
     A.ring.t += dt;
@@ -14073,6 +14546,8 @@ function setupMatch(mine, rival, startAuto, venue) {
   setVenue(venue || 'stadium', !!startAuto);
   st.my = mine; st.home = mine; st.away = rival;
   st.inning = 1; st.half = 'top'; st.outs = 0; st.ball = 0; st.strike = 0;
+  /* v61 — 팀 토크·컷 상태는 경기마다 새로 시작한다 */
+  st.talk = null; st.talkDone = false; st.dbg61 = null; st.dbg61b = null;
   st.score = {}; st.line = {}; st.hits = {}; st.errors = {};
   st.roster = {}; st.pit = {}; st.ord = {}; st.shift = {}; st.batIdx = {};
   st.score[mine] = 0; st.score[rival] = 0;
@@ -14962,6 +15437,8 @@ function migrateClub(c) {
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
   c.v = 38;
+  /* v61 — 웹툰 이벤트 진행 상태(CLUB.wc). 옛 세이브는 0에서 시작한다. */
+  wcMigrate(c);
   /* v38 — 첫 매니저 안내는 기존 세이브에서는 ‘이미 본 것’으로 둔다(갑자기 뜨지 않게) */
   if (!c.tut || typeof c.tut !== 'object') c.tut = { mgr: 1 };
   if (c.tut.mgr == null) c.tut.mgr = 1;
@@ -16199,6 +16676,7 @@ function showHub(tab) {
   $('hub').classList.remove('hidden');
   renderHub();
   v18AfterHub();
+  try { wcAfterHubRetry(); } catch (e) {}
   syncButtons();
   bgmSync();
   /* v38 — 첫 매니저 안내(최초 1회) · 경기 후 매니저 보고 자동 열기 */
@@ -16943,6 +17421,7 @@ function hubDash() {
             <div class="vhStat"><b>${gpNow} / ${SEASON_MAX_GAMES}</b><span>시즌 경기</span></div>
           </div>
         </div>
+        ${vhBriefHtml()}
       </section>
       <div class="homeActs">
         <button class="haBtn play2" data-act="homeplay"><b>${actIc('ball')}플레이 볼</b><span>${playSub}</span></button>
@@ -19013,6 +19492,7 @@ function closeLayer(id) {
   if (id === 'cine') return closeCine();
   if (id === 'mgrTut') { closeMgrTut(true); return; }
   if (id === 'webtoon') { closeCut(true); return; }
+  if (id === 'wcut') { wcutClose(true); return; }
 }
 function pauseGameForBack() {
   if (!gameVisible()) return;
@@ -19326,7 +19806,777 @@ document.addEventListener('click', e => {
 })();
 
 /* ── 27. 검수용 훅 ────────────────────────────────────── */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v61 — 《꼬마베이스볼》 콘텐츠 대개편 (호진 님 지시: "일러스트 추가해서
+   이벤트같은거 우리가 첫4씬처럼 웹툰화")
+   ① 웹툰 이벤트 컷(#wcut) — 오프닝 4씬과 같은 화풍의 전용 일러스트 8종
+      (assets/scenes/wc_*.webp) + 대사 + 선택지. 홈/훈련/경기 후에 확률 발생.
+   ② 5회 클리닝 타임 팀 토크 — 6회초 진입 직전, 점수 차·투수 체력·분위기로
+      다른 4가지. 고른 토크는 **그 경기 후반 판정**에 실제로 실린다(planPlay).
+   ③ 라커룸 청춘 돌발 이벤트 8종 — 체력/사기/능력치/자금/특성 변화.
+   ④ 매니저 브리핑(홈 히어로 하단 · 스크롤 0) · 경기 중 돌발 제보(#mgrRep).
+   ⑤ 홈런·끝내기·9회 2사 삼진 도파민 컷인(#bigCut) · 배트 플립 연출.
+   세이브는 c.v 38 그대로. 새 상태는 CLUB.wc / st.talk (없으면 안전 기본값).
+   ══════════════════════════════════════════════════════════════════════════ */
+const V61_ART = {
+  night_cage: 'wc_night_cage', ramen: 'wc_latenight_ramen', bullpen: 'wc_bullpen_ace',
+  brief: 'wc_mgr_brief', celebrate: 'wc_locker_celeb', senior: 'wc_senior_summer',
+  rain_rest: 'wc_rain_rest', dugout: 'wc_dugout_talk'
+};
+
+/* ── html 조각 도우미 ───────────────────────────────────────────────── */
+function wcEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function wcFaces(n) { return n <= 2 ? 'sm' : ''; }
+
+/* ── 웹툰 컷 상태 ───────────────────────────────────────────────────── */
+const WCUT = { open: false, mode: 'event', id: '', def: null, beat: 0, ask: false,
+  result: '', play: '', gameHold: false, savedAuto: true, from: '', n: 0 };
+
+function wcutBubblesHtml(def, upto) {
+  const bs = (def.beats || []).slice(0, upto + 1);
+  return bs.map(b => {
+    if (b.nar) return `<div class="bub nar"><span>${wcEsc(b.nar)}</span></div>`;
+    const side = b.you ? ' you' : '';
+    return `<div class="bub${side}">${b.w ? `<b>${wcEsc(b.w)}</b>` : ''}<span>${wcEsc(b.t || '')}</span></div>`;
+  }).join('');
+}
+function wcutPaint() {
+  const d = WCUT.def;
+  if (!d) return;
+  const n = (d.beats || []).length;
+  $('wcKick').textContent = d.kick || '라커룸 · 청춘';
+  $('wcTitle').textContent = d.title || '';
+  $('wcSub').textContent = d.sub || '';
+  $('wcCount').textContent = (Math.min(WCUT.beat + 1, n) || 1) + ' / ' + (n || 1);
+  $('wcBub').innerHTML = wcutBubblesHtml(d, WCUT.beat);
+  const last = WCUT.beat >= n - 1;
+  $('wcHint').classList.toggle('hidden', last || WCUT.ask || !!WCUT.result);
+  /* 선택지 · 결과 · 다음 버튼 */
+  const opts = $('wcOpts'), res = $('wcRes'), go = $('wcGo'), note = $('wcNote');
+  if (WCUT.result) {
+    opts.classList.add('hidden');
+    res.classList.remove('hidden');
+    $('wcResT').textContent = WCUT.result;
+    go.textContent = WCUT.mode === 'talk' ? '경기 재개' : '확인';
+    go.classList.remove('hidden');
+  } else if (WCUT.ask) {
+    res.classList.add('hidden');
+    opts.classList.remove('hidden');
+    opts.innerHTML = (d.opts || []).map((o, i) => `<button class="wcOpt" data-wcopt="${i}">
+      <b>${wcEsc(o.label)}</b><em>${wcEsc(o.hint || '')}</em></button>`).join('');
+    go.classList.add('hidden');
+  } else {
+    res.classList.add('hidden');
+    opts.classList.add('hidden');
+    go.textContent = last ? '선택하기' : '다음';
+    go.classList.remove('hidden');
+  }
+  note.classList.toggle('hidden', !d.note);
+  if (d.note) note.textContent = d.note;
+}
+function wcutOpen(def, o) {
+  o = o || {};
+  if (!def) return null;
+  WCUT.open = true; WCUT.mode = o.mode || 'event'; WCUT.id = def.id || '';
+  WCUT.def = def; WCUT.beat = 0; WCUT.ask = false; WCUT.result = ''; WCUT.from = o.from || '';
+  WCUT.gameHold = !!o.game;
+  if (WCUT.gameHold && st.started && !st.over) {
+    WCUT.savedAuto = !!st.auto;
+    st.paused = true; st.auto = false;
+    try { syncButtons(); } catch (e) {}
+  }
+  $('wcImg').src = 'assets/scenes/' + (def.art || V61_ART.dugout) + '.webp';
+  $('wcut').classList.remove('hidden');
+  wcutPaint();
+  navPush('wcut');
+  try { sfxUnlock(); sfx.ui(); } catch (e) {}
+  WCUT.n++;
+  return { id: WCUT.id, mode: WCUT.mode, beats: (def.beats || []).length, opts: (def.opts || []).length };
+}
+function wcutNext(d) {
+  if (!WCUT.open || WCUT.result || WCUT.ask) return false;
+  const n = (WCUT.def.beats || []).length;
+  if (WCUT.beat >= n - 1) { WCUT.ask = true; wcutPaint(); try { sfx.ui(); } catch (e) {} return true; }
+  WCUT.beat = clamp(WCUT.beat + (d || 1), 0, n - 1);
+  wcutPaint();
+  try { sfx.ui(); } catch (e) {}
+  return true;
+}
+function wcutChoose(i) {
+  if (!WCUT.open || !WCUT.ask || WCUT.result) return null;
+  const d = WCUT.def, o = (d.opts || [])[i];
+  if (!o) return null;
+  const msg = (typeof o.fn === 'function' ? o.fn() : '') || '';
+  WCUT.result = msg || '반영되었습니다.';
+  WCUT.ask = false;
+  wcutPaint();
+  try { sfx.ui(); } catch (e) {}
+  return { id: WCUT.id, choice: o.label, msg: WCUT.result, i: i };
+}
+function wcutClose(quiet) {
+  if (!WCUT.open) return false;
+  WCUT.open = false;
+  $('wcut').classList.add('hidden');
+  if (WCUT.gameHold) {
+    WCUT.gameHold = false;
+    if (st.started && !st.over) {
+      st.paused = false; st.auto = WCUT.savedAuto; autoTimer = 0;
+      st.stage = st.stage === 'over' ? 'over' : 'idle';
+      try { syncButtons(); } catch (e) {}
+    }
+  }
+  WCUT.def = null; WCUT.result = ''; WCUT.ask = false;
+  if (!quiet) { try { sfx.ui(); } catch (e) {} }
+  return true;
+}
+$('wcX').addEventListener('click', () => wcutClose());
+$('wcGo').addEventListener('click', () => {
+  if (WCUT.result) { wcutClose(); return; }
+  wcutNext(1);
+});
+$('wcStage').addEventListener('click', (e) => {
+  if (e.target && e.target.id === 'wcX') return;
+  if (WCUT.result) { wcutClose(); return; }
+  if (WCUT.ask) return;
+  wcutNext(1);
+});
+$('wcOpts').addEventListener('click', (e) => {
+  const b = e.target && e.target.closest ? e.target.closest('[data-wcopt]') : null;
+  if (!b) return;
+  wcutChoose(Number(b.getAttribute('data-wcopt')));
+});
+
+/* ── 공용 효과 도우미 ──────────────────────────────────────────────── */
+function wcAll() { return hasClub() ? CLUB.bat.concat(CLUB.pit) : []; }
+function wcBat() { return hasClub() ? CLUB.bat : []; }
+function wcPit() { return hasClub() ? CLUB.pit : []; }
+function wcFunds(d) { if (!hasClub()) return; CLUB.funds = R2((CLUB.funds || 0) + d); }
+function wcReady(d) { if (!hasClub()) return; CLUB.ready = clamp((CLUB.ready || 0) + d, 0, 4); }
+function wcMana(d) { if (!hasClub()) return 0; let k = 0; wcAll().forEach(p => { if (bumpStat(p, '멘탈', d)) k++; }); return k; }
+function wcWeakest(list, label) {
+  const arr = (list || []).slice().filter(p => p && p.stats);
+  if (!arr.length) return null;
+  arr.sort((a, b) => (a.ovr | 0) - (b.ovr | 0));
+  return arr[0];
+}
+/* 특성 부여 — 이미 있으면 아무 일도 없다(중복 0) */
+function wcGrant(p, key) {
+  if (!p || !TRAITS[key]) return false;
+  if (!Array.isArray(p.traits)) p.traits = [];
+  if (p.traits.indexOf(key) >= 0) return false;
+  p.traits.push(key);
+  return true;
+}
+function wcGiveTrait(list, key, n) {
+  let k = 0;
+  (list || []).forEach(p => { if (k < (n || 1) && !hasT(p, key)) { if (wcGrant(p, key)) k++; } });
+  return k;
+}
+function wcCommit() {
+  if (!hasClub()) return;
+  try { saveClub(); applyClub(); } catch (e) {}
+  try { if (!$('hub').classList.contains('hidden')) renderHub(); } catch (e) {}
+}
+
+/* ══ ③ 라커룸 청춘 돌발 이벤트 8종 ══════════════════════════════════ */
+const WC_EVENTS = [
+  { id: 'night_cage', art: V61_ART.night_cage, kick: '라커룸 · 야간 특타', title: '조명 아래 마지막 스윙',
+    sub: '밤 10시 · 불 켜진 타격 케이지',
+    beats: [
+      { nar: '해가 진 뒤에도 케이지 조명은 꺼지지 않는다. 방망이 소리가 운동장 끝까지 울린다.' },
+      { w: '한서연', t: '감독님, 다들 안 들어가요. 오늘 스윙이 이상하다고 서로 붙잡고 있어요.' },
+      { w: '3학년 주장', t: '한 30개만 더 칠게요. 내일 상대 투수가 빠른데, 오늘 감을 놓치기 싫어서요.' }
+    ],
+    note: '특타는 성장이 크지만 다음 경기 체력이 깎입니다.',
+    opts: [
+      { label: '불 끄고 다 같이 30개만', hint: '타격조 컨택 +1 · 컨디션 -8 · 준비도 +1',
+        fn: () => { const k = grpBump('bat', ['컨택'], 1); condAll(-8); wcReady(1); wcCommit();
+          return '조명 아래 30개를 채우고 들어왔습니다. 타격조 컨택 +1(' + k + '명) · 컨디션 -8 · 준비도 +1'; } },
+      { label: '한 명씩 폼만 고쳐 준다', hint: '가장 어린 타자 파워 +2 · 컨디션 -3',
+        fn: () => { const p = wcWeakest(wcBat()); const ok = p ? bumpStat(p, '파워', 2) : false; condAll(-3); wcCommit();
+          return (p ? p.name + '의 스윙 궤도를 잡아 줬습니다. 파워 +' + (ok ? 2 : 1) : '폼을 봐 줬습니다') + ' · 컨디션 -3'; } },
+      { label: '오늘은 여기까지', hint: '전 선수 컨디션 +4 · 준비도 +1',
+        fn: () => { condAll(4); wcReady(1); wcCommit(); return '“내일이 더 중요하다.” 불을 끄자 선수들이 아쉬워하면서도 웃었습니다. 컨디션 +4 · 준비도 +1'; } }
+    ] },
+  { id: 'ramen', art: V61_ART.ramen, kick: '라커룸 · 야식', title: '에이스의 라면 한 그릇',
+    sub: '야구부 부실 · 스탠드 조명 하나',
+    beats: [
+      { nar: '부실 문틈으로 라면 냄새가 샌다. 내일 선발인 에이스가 젓가락을 들고 있다.' },
+      { w: '에이스', t: '죄송해요… 배가 너무 고파서요. 하나만 먹고 잘게요.' },
+      { w: '한서연', t: '라면 국물은 다음 날 얼굴이 붓는다고 했잖아요. 그래도… 다들 똑같이 먹는 건 반대 안 해요.' }
+    ],
+    note: '야식은 사기를 올리지만 운영비가 나갑니다.',
+    opts: [
+      { label: '다 같이 한 그릇씩', hint: '전 선수 컨디션 +6 · 운영비 -8만원',
+        fn: () => { condAll(6); wcFunds(-8); wcCommit(); return '부실이 웃음으로 가득 찼습니다. 컨디션 +6 · 운영비 -8만원'; } },
+      { label: '라면 대신 삶은 달걀', hint: '투수조 체력 +1 · 컨디션 +3 · 운영비 -12만원',
+        fn: () => { wcPit().forEach(p => bumpStat(p, '체력', 1)); condAll(3); wcFunds(-12); wcCommit();
+          return '삶은 달걀과 우유로 바꿨습니다. 투수조 체력 +1 · 컨디션 +3 · 운영비 -12만원'; } },
+      { label: '불 끄고 재우기', hint: '전 선수 컨디션 +8',
+        fn: () => { condAll(8); wcCommit(); return '“내일 아침에 두 그릇 사 줄게.” 불이 꺼지고 코 고는 소리가 들렸습니다. 컨디션 +8'; } }
+    ] },
+  { id: 'bullpen', art: V61_ART.bullpen, kick: '라커룸 · 불펜', title: '비 오는 불펜의 투혼',
+    sub: '우천 · 덮개 아래 마운드',
+    beats: [
+      { nar: '비가 내리는 밤, 불펜 덮개 아래에서만 흙이 마르고 있다. 마무리 투수가 혼자 공을 던진다.' },
+      { w: '마무리', t: '오늘 제구가 안 잡혀서요. 비 오는 날은 미끄러워서 더 그래요.' },
+      { w: '한서연', t: '한 시간째예요. 말리면 안 좋아할 텐데… 감독님이 말해 주세요.' }
+    ],
+    note: '불펜을 혹사하면 다음 경기 체력이 크게 깎입니다.',
+    opts: [
+      { label: '투수 코치를 붙인다', hint: '불펜 제구 +2 · 컨디션 -6',
+        fn: () => { const k = wcPit().filter(p => p.role && p.role !== '선발').reduce((n, p) => n + (bumpStat(p, '제구', 2) ? 1 : 0), 0);
+          condAll(-6); wcCommit(); return '투수 코치가 폼을 잡아 줬습니다. 불펜 제구 +2(' + k + '명) · 컨디션 -6'; } },
+      { label: '오늘은 공을 빼앗는다', hint: '마무리 컨디션 +12 · 사기 +1',
+        fn: () => { const cl = wcPit().find(p => p.role === '마무리'); if (cl) cl.cond = clamp((cl.cond == null ? 100 : cl.cond) + 12, 10, 100);
+          wcMana(1); wcCommit(); return (cl ? cl.name + '을(를) 먼저 재웠습니다. ' : '') + '컨디션 +12 · 멘탈 +1'; } },
+      { label: '끝까지 지켜본다', hint: '마무리 멘탈 +1 · 각성 포인트',
+        fn: () => { const cl = wcPit().find(p => p.role === '마무리') || wcPit()[0];
+          let s = 0; if (cl) { bumpStat(cl, '멘탈', 1); s = awakenAdd(cl, 'train', .6) || 0; }
+          wcCommit(); return (cl ? cl.name + '이(가) ' : '') + '끝까지 던지고 웃었습니다. 멘탈 +1' + (s ? ' · 각성 ' + s + '단계' : ' · 각성 포인트'); } }
+    ] },
+  { id: 'brief', art: V61_ART.brief, kick: '라커룸 · 작전', title: '매니저의 작전 브리핑',
+    sub: '더그아웃 · 화이트보드 앞',
+    beats: [
+      { nar: '한서연이 화이트보드에 다이아몬드를 그리고, 상대 투수의 구종 표를 붙였다.' },
+      { w: '한서연', t: '이 투수, 초구는 거의 직구예요. 볼카운트가 몰리면 슬라이더만 던져요. 표로 뽑아 봤어요.' },
+      { w: '타격조', t: '그럼 초구를 그냥 보라는 거예요? 저흰 초구에 강한데.' }
+    ],
+    note: '분석을 따르면 선구안이, 감을 따르면 사기가 오릅니다.',
+    opts: [
+      { label: '표대로 초구는 버린다', hint: '타격조 선구안 +1 · 준비도 +1',
+        fn: () => { const k = grpBump('bat', ['선구'], 1); wcReady(1); wcCommit();
+          return '초구를 버리고 2구부터 승부합니다. 타격조 선구 +1(' + k + '명) · 준비도 +1'; } },
+      { label: '분석은 참고만, 초구 승부', hint: '타격조 파워 +1 · 멘탈 +1',
+        fn: () => { grpBump('bat', ['파워'], 1); wcMana(1); wcCommit(); return '“초구에 오면 친다.” 타격조 파워 +1 · 멘탈 +1'; } },
+      { label: '작전 훈련을 붙인다', hint: '타자 1명에게 ‘작전 장인’ 특성',
+        fn: () => { const k = wcGiveTrait(wcBat(), 'smallball', 1); wcReady(1); wcCommit();
+          return k ? '희생타 연습을 붙였습니다. 타자 1명이 ‘작전 장인’이 되었습니다 · 준비도 +1'
+                   : '이미 작전에 능한 선수들이었습니다. 준비도 +1'; } }
+    ] },
+  { id: 'celebrate', art: V61_ART.celebrate, kick: '라커룸 · 승리', title: '물 세례와 수건',
+    sub: '경기 후 · 라커룸',
+    beats: [
+      { nar: '이긴 날의 라커룸은 늘 물이 튄다. 누군가 배트를 들고 노래를 부르고 있다.' },
+      { w: '한서연', t: '수건 다 젖었어요! …근데 다들 얼굴이 너무 좋아서 뭐라 못 하겠네요.' },
+      { w: '1학년', t: '감독님도 한 번 맞으세요! 이거 안 맞으면 다음 경기 못 이겨요!' }
+    ],
+    note: '축승은 사기를 크게 올립니다. 내일 컨디션과 바꿀 수도 있습니다.',
+    opts: [
+      { label: '다 같이 물 세례', hint: '전 선수 컨디션 +4 · 멘탈 +1',
+        fn: () => { condAll(4); wcMana(1); wcCommit(); return '감독실까지 물이 튀었습니다. 컨디션 +4 · 멘탈 +1'; } },
+      { label: '축하는 10분만, 스트레칭', hint: '전 선수 컨디션 +8',
+        fn: () => { condAll(8); wcCommit(); return '10분 뒤 다 같이 바닥에 누워 스트레칭. 컨디션 +8'; } },
+      { label: '오늘은 아무것도 시키지 않는다', hint: '전 선수 각성 포인트 · 멘탈 +1',
+        fn: () => { let s = 0; wcAll().forEach(p => { s += (awakenAdd(p, 'clutch', .4) ? 1 : 0); }); wcMana(1); wcCommit();
+          return '아무 말 없이 나가라고 했습니다. 조용히 웃으며 돌아갔습니다. 멘탈 +1 · 각성 포인트'; } }
+    ] },
+  { id: 'senior', art: V61_ART.senior, kick: '라커룸 · 마지막 여름', title: '3학년의 마지막 여름',
+    sub: '노을 진 더그아웃',
+    beats: [
+      { nar: '3학년 두 명이 더그아웃 난간에 기대 서 있다. 유니폼 소매에 흙이 묻어 있다.' },
+      { w: '3학년', t: '감독님, 저희 마지막 여름이잖아요. 후배들한테 뭐라도 남기고 싶어요.' },
+      { w: '한서연', t: '…선배들 표정이 처음 봤을 때랑 달라요. 감독님이 뭐라고 해 주세요.' }
+    ],
+    note: '3학년은 이번 시즌이 끝나면 졸업합니다.',
+    opts: [
+      { label: '3학년을 끝까지 기용한다', hint: '3학년 멘탈 +2 · 각성 포인트',
+        fn: () => { let k = 0; wcAll().filter(p => p.grade === 3).forEach(p => { bumpStat(p, '멘탈', 2); awakenAdd(p, 'clutch', .6); k++; });
+          wcCommit(); return '“마지막까지 네가 뛴다.” 3학년 ' + k + '명 멘탈 +2 · 각성 포인트'; } },
+      { label: '후배들에게 기술을 넘긴다', hint: '1·2학년 전원 능력 +1 · 준비도 +1',
+        fn: () => { let k = 0; wcAll().filter(p => p.grade !== 3).forEach(p => {
+            const lb = p.role ? '제구' : '컨택'; if (bumpStat(p, lb, 1)) k++; }); wcReady(1); wcCommit();
+          return '선배들이 하나씩 붙잡고 가르쳤습니다. 1·2학년 ' + k + '명 성장 · 준비도 +1'; } },
+      { label: '조용히 지켜본다', hint: '전 선수 멘탈 +1 · 준비도 +1',
+        fn: () => { wcMana(1); wcReady(1); wcCommit(); return '말없이 옆에 서서 같이 노을을 봤습니다. 멘탈 +1 · 준비도 +1'; } }
+    ] },
+  { id: 'rain_rest', art: V61_ART.rain_rest, kick: '라커룸 · 우천', title: '비 오는 날의 체육관',
+    sub: '장대비 · 실내 체육관',
+    beats: [
+      { nar: '운동장이 물에 잠겼다. 체육관 창문에 빗줄기가 부딪히고, 선수들이 벽에 기대 앉아 있다.' },
+      { w: '한서연', t: '오늘은 운동장을 못 써요. 다들 몸이 무거워 보이는데… 어떻게 할까요?' },
+      { w: '2학년', t: '저는 그냥 쉬고 싶어요. 솔직히요.' }
+    ],
+    note: '쉬는 것도 훈련입니다.',
+    opts: [
+      { label: '푹 쉬게 한다', hint: '전 선수 컨디션 +10',
+        fn: () => { condAll(10); wcCommit(); return '체육관 매트에서 다 같이 누웠습니다. 컨디션 +10'; } },
+      { label: '실내 웨이트', hint: '전 선수 체력 +1 · 컨디션 -4',
+        fn: () => { let k = 0; wcAll().forEach(p => { const lb = p.role ? '체력' : '주력'; if (bumpStat(p, lb, 1)) k++; });
+          condAll(-4); wcCommit(); return '빗소리에 맞춰 스쿼트를 셌습니다. ' + k + '명 성장 · 컨디션 -4'; } },
+      { label: '영상으로 상대 분석', hint: '타격조 선구안 +1 · 준비도 +1',
+        fn: () => { grpBump('bat', ['선구'], 1); wcReady(1); wcCommit(); return '프로젝터로 상대 투수를 돌려 봤습니다. 타격조 선구 +1 · 준비도 +1'; } }
+    ] },
+  { id: 'dugout', art: V61_ART.dugout, kick: '라커룸 · 더그아웃', title: '경기 전 더그아웃 미팅',
+    sub: '경기 시작 40분 전',
+    beats: [
+      { nar: '경기 전 더그아웃. 선수들이 장갑을 끼고 감독의 말을 기다린다.' },
+      { w: '한서연', t: '상대 선발 오늘 구위 좋대요. 초반에 점수를 못 내면 힘들어질 것 같아요.' },
+      { w: '주장', t: '감독님, 오늘 어떻게 갈까요?' }
+    ],
+    note: '경기 전 한마디가 초반 타석 판정에 남습니다.',
+    opts: [
+      { label: '“초반부터 달린다”', hint: '타격조 파워 +1 · 준비도 +1',
+        fn: () => { grpBump('bat', ['파워'], 1); wcReady(1); wcCommit(); return '주루·강공 사인을 미리 맞췄습니다. 타격조 파워 +1 · 준비도 +1'; } },
+      { label: '“작전으로 간다”', hint: '타자 1명 ‘작전 장인’ · 준비도 +1',
+        fn: () => { const k = wcGiveTrait(wcBat(), 'smallball', 1); wcReady(1); wcCommit();
+          return (k ? '번트·진루타 사인을 몸에 익혔습니다. ‘작전 장인’ 1명' : '작전은 이미 몸에 익어 있습니다') + ' · 준비도 +1'; } },
+      { label: '“편하게, 네 공만 던져라”', hint: '전 선수 멘탈 +1 · 컨디션 +3',
+        fn: () => { wcMana(1); condAll(3); wcCommit(); return '“오늘은 네가 제일 편한 공을 던져.” 멘탈 +1 · 컨디션 +3'; } }
+    ] }
+];
+const WC_BY_ID = {};
+WC_EVENTS.forEach(e => { WC_BY_ID[e.id] = e; });
+
+function wcState() {
+  if (!hasClub()) return { n: 0, shown: 0, last: '', log: [], at: 0 };
+  if (!CLUB.wc || typeof CLUB.wc !== 'object') CLUB.wc = { n: 0, shown: 0, last: '', log: [], at: 0 };
+  if (!Array.isArray(CLUB.wc.log)) CLUB.wc.log = [];
+  return CLUB.wc;
+}
+/* 문맥 가중 — 지금 팀 상태에 어울리는 컷이 먼저 나온다 */
+function wcPick() {
+  const w = wcState();
+  const all = wcAll();
+  const cond = condAvg();
+  const pool = [];
+  WC_EVENTS.forEach(e => {
+    if (e.id === w.last) return;
+    let wt = 3;
+    if (cond < 62 && (e.id === 'rain_rest' || e.id === 'ramen' || e.id === 'celebrate')) wt += 4;
+    if (cond >= 85 && (e.id === 'night_cage' || e.id === 'brief')) wt += 3;
+    if (all.some(p => p.role === '마무리' && (p.cond == null ? 100 : p.cond) < 70) && e.id === 'bullpen') wt += 4;
+    if (all.some(p => p.grade === 3) && e.id === 'senior') wt += 2;
+    if (SEASON.d && SEASON.d.phase !== 'done' && e.id === 'dugout') wt += 2;
+    for (let i = 0; i < wt; i++) pool.push(e.id);
+  });
+  const pick = pool[(hashStr((CLUB.name || '') + '|wc|' + (w.n | 0) + '|' + v18GamesPlayed()) >>> 0) % pool.length];
+  return WC_BY_ID[pick] || WC_EVENTS[0];
+}
+function wcFire(def, from) {
+  if (!hasClub() || !def) return null;
+  const w = wcState();
+  w.n = (w.n | 0) + 1;
+  w.shown = v18GamesPlayed();
+  w.last = def.id;
+  w.at = Date.now();
+  w.log.push({ id: def.id, at: new Date().toISOString().slice(0, 16) });
+  if (w.log.length > 24) w.log.shift();
+  try { saveClub(); } catch (e) {}
+  return wcutOpen(def, { mode: 'event', from: from || '' });
+}
+/* 경기·훈련·홈 진입에서 부르는 확률 판정 */
+let WC_TICK = 0;
+function wcAfterHub(kind, force) {
+  if (!hasClub()) return false;
+  clearTimeout(WC_TICK);
+  WC_TICK = setTimeout(() => {
+    if (!hasClub() || WCUT.open) return;
+    if (!$('wcut').classList.contains('hidden')) return;
+    if (st.started && !st.over) return;
+    if ($('hub').classList.contains('hidden')) return;
+    if (document.querySelector('#modal.show') || !$('train').classList.contains('hidden')
+        || !$('select').classList.contains('hidden') || !$('overlay').classList.contains('hidden')
+        || !$('intro').classList.contains('hidden') || !$('cine').classList.contains('hidden')
+        || !$('mgrTut').classList.contains('hidden')) return;
+    const w = wcState();
+    const gap = v18GamesPlayed() - (w.shown | 0);
+    const now = Date.now();
+    if (!force) {
+      if (gap < 1) return;
+      if (now - (w.at | 0) < 90000) return;
+      const p = kind === 'train' ? .30 : gap >= 4 ? 1 : .50;
+      if (Math.random() > p) return;
+    }
+    wcFire(wcPick(), kind);
+  }, kind === 'train' ? 2200 : 2600);
+  return true;
+}
+/* 홈에 돌아왔을 때 — 매니저 보고가 먼저 뜨고, 화면이 잠시 머문 뒤에만 컷을 연다
+   (연속 조작·화면 이동 중에 불쑥 뜨지 않게 2.6초 뒤부터 확인한다) */
+function wcAfterHubRetry() {
+  [2600, 4400, 6400].forEach(ms => setTimeout(() => { wcAfterHub('hub'); }, ms));
+}
+
+/* ══ ② 5회 클리닝 타임 팀 토크 ══════════════════════════════════════
+   실경기 6회초로 넘어가기 직전(5회말 종료)에 감독이 벤치에서 한마디를 고른다.
+   고른 토크는 그 경기 후반 타석·투구 판정에 그대로 실린다(planPlay → st.talk). */
+const CLEAN_TALK = [
+  { k: 'aggro', label: '“초구부터 과감하게”', hint: '타선 컨택 +2 · 파워 +6',
+    line: '5회까지 충분히 봤다. 남은 이닝은 초구부터 세게 간다.',
+    eff: { contact: 2, power: 6 },
+    say: '“상대도 사람이다. 초구에 들어오면 그걸 노려라.”' },
+  { k: 'eye', label: '“볼을 고르고 투구 수를 늘려라”', hint: '선구안 +6 · 컨택 +2 · 상대 투수 체력 -12%',
+    line: '공을 고르게 하면 상대 선발이 6회에 무너진다.',
+    eff: { eye: 6, contact: 2, fat: .12 },
+    say: '“한 번 더 던지게 만들어라. 볼넷도 점수다.”' },
+  { k: 'mound', label: '“마운드에서 버텨라”', hint: '우리 투수 제구 +5 · 구위 +3',
+    line: '수비와 투수가 버티면 후반에 반드시 기회가 온다.',
+    eff: { ctrl: 5, stuff: 3 },
+    say: '“제구만 살아 있으면 뒤가 있다. 낮게, 낮게.”' },
+  { k: 'mood', label: '“웃으면서 하자”', hint: '전 타자 집중력 회복 · 컨택 +2 · 제구 +2',
+    line: '여기까지 온 것만으로 충분하다. 표정부터 풀자.',
+    eff: { contact: 2, eye: 2, ctrl: 2, focus: 1 },
+    say: '“어깨에 힘 빼고, 네가 제일 좋아하는 야구 하자.”' }
+];
+function cleanTalkCtx() {
+  const diff = (st.score[st.my] | 0) - (st.score[st.my === st.home ? st.away : st.home] | 0);
+  const pit = st.pit[st.my] ? st.pit[st.my].p : null;
+  const stam = st.pit[st.my] ? st.pit[st.my].stam : 1;
+  let pick = 'mood';
+  if (diff <= -2) pick = 'aggro';
+  else if (diff >= 2) pick = 'mound';
+  else if (stam < .42) pick = 'mound';
+  else if (diff < 0) pick = 'eye';
+  return { diff: diff, stam: Math.round((stam || 0) * 100), pick: pick };
+}
+function cleanTalkCheck() {
+  if (!st.started || st.over || SIM) return false;
+  if (st.talkDone || st.talk) return false;
+  if (st.inning < 6 || st.half !== 'top') return false;
+  st.talkDone = true;
+  const ctx = cleanTalkCtx();
+  const def = {
+    id: 'clean_talk', mode: 'talk', art: V61_ART.dugout,
+    kick: '5회 클리닝 타임 · 팀 토크', title: '더그아웃의 5회',
+    sub: st.inning - 1 + '회말 종료 · ' + (TEAMS[st.away] || {}).name + ' ' + (st.score[st.away] | 0) + ' : '
+      + (st.score[st.home] | 0) + ' ' + (TEAMS[st.home] || {}).name,
+    beats: [
+      { nar: '파울 라인을 따라 관중이 걸어 다니고, 잔디가 새로 깔린다. 그라운드키퍼가 마지막 흙을 다진다.' },
+      { w: '한서연', t: '감독님, 5회가 끝났어요. ' + (ctx.diff === 0 ? '동점이에요.' : ctx.diff > 0 ? ctx.diff + '점 앞서요.' : Math.abs(ctx.diff) + '점 뒤져요.')
+          + ' 선발 투구 수가 ' + (st.pit[st.my] ? (st.pit[st.my].pitches | 0) : 0) + '개라 체력 ' + ctx.stam + '%예요.' },
+      { w: '주장', t: '후반 어떻게 갈까요, 감독님.' },
+      { nar: '선수들이 물병을 내려놓고 감독을 본다. 목소리 하나로 남은 네 이닝의 방향이 정해진다.' }
+    ],
+    note: '고른 토크는 이 경기 후반 판정에 그대로 적용됩니다.',
+    opts: CLEAN_TALK.map(t => ({
+      label: (t.k === ctx.pick ? '추천 · ' : '') + t.label,
+      hint: t.hint,
+      fn: () => cleanTalkApply(t)
+    }))
+  };
+  return wcutOpen(def, { mode: 'talk', game: true, from: 'cleaning' });
+}
+function cleanTalkApply(t) {
+  if (!t) return '';
+  const eff = t.eff || {};
+  st.talk = { k: t.k, label: t.label, line: t.line,
+    contact: eff.contact || 0, power: eff.power || 0, eye: eff.eye || 0,
+    ctrl: eff.ctrl || 0, stuff: eff.stuff || 0, at: st.inning };
+  /* 상대 투수 체력 소모 — 공을 고르게 하면 실제로 투구 수가 늘어난다 */
+  if (eff.fat) {
+    const pk = st.my === st.home ? st.away : st.home;
+    if (st.pit[pk]) {
+      st.pit[pk].stam = clamp(st.pit[pk].stam - eff.fat, 0, 1);
+      st.pit[pk].pitches = (st.pit[pk].pitches | 0) + Math.round(eff.fat * 22);
+    }
+  }
+  /* 집중력 회복 — 타자 전원 focus 1.0 */
+  if (eff.focus) {
+    try { rosterOf(st.my).lineup.forEach(p => focusSet(p, 1)); } catch (e) {}
+  }
+  try { talkChipPaint(); } catch (e) {}
+  try { sfx.cheer(.45, 1.4); } catch (e) {}
+  return '“' + t.say.replace(/“|”/g, '') + '” — ' + t.hint;
+}
+/* 검수·자동 진행용 — 컷이 유저 입력을 기다리고 있으면 추천안으로 넘기고 닫는다
+   (경기 엔진의 `__G.sim`/`__G.v36.fast` 가 승부처 배너를 감독 위임으로 넘기는 것과 같은 규칙) */
+function v61AutoResolve() {
+  if (!WCUT.open) return false;
+  if (!WCUT.result) {
+    const opts = (WCUT.def && WCUT.def.opts) || [];
+    if (!WCUT.ask) { WCUT.beat = Math.max(0, ((WCUT.def && WCUT.def.beats) || []).length - 1); WCUT.ask = true; wcutPaint(); }
+    if (WCUT.ask && opts.length) {
+      let i = opts.findIndex(o => String(o.label || '').indexOf('추천') === 0);
+      if (i < 0) i = 0;
+      wcutChoose(i);
+    }
+  }
+  wcutClose(true);
+  return true;
+}
+function talkChipPaint() {
+  const el = $('talkChip');
+  if (!el) return;
+  if (!st.talk || !st.started || st.over) { el.classList.remove('on'); return; }
+  const t = st.talk;
+  const bits = [];
+  if (t.contact) bits.push('컨택 +' + t.contact);
+  if (t.power) bits.push('파워 +' + t.power);
+  if (t.eye) bits.push('선구 +' + t.eye);
+  if (t.ctrl) bits.push('제구 +' + t.ctrl);
+  if (t.stuff) bits.push('구위 +' + t.stuff);
+  el.innerHTML = '팀 토크 <em>' + wcEsc(bits.join(' · ')) + '</em>';
+  el.classList.add('on');
+}
+
+/* ══ ④ 매니저 브리핑 — 홈 히어로 하단 ═════════════════════════════════ */
+function mgrBriefData() {
+  if (!hasClub()) return null;
+  const m = nextMatchup();
+  const opp = m ? (TEAMS[m.opp] || {}) : null;
+  const mgr = myMgr();
+  const all = wcAll();
+  const cond = condAvg();
+  const low = all.filter(p => (p.cond == null ? 100 : p.cond) < 70)
+    .sort((a, b) => (a.cond == null ? 100 : a.cond) - (b.cond == null ? 100 : b.cond)).slice(0, 3);
+  const sp = m ? pickStarter(MY) : null;
+  const spRest = sp ? seasonRestOf(sp.name) : 0;
+  const spCond = sp ? condPct(sp) : 0;
+  /* 상대 핵심 — 야수 최고 OVR · 선발 최고 구위 */
+  let bat = null, arm = null;
+  if (opp && opp.lineup) bat = opp.lineup.slice().sort((a, b) => (b.ovr | 0) - (a.ovr | 0))[0] || null;
+  if (opp && opp.rotation) arm = opp.rotation.slice().sort((a, b) => (b.ovr | 0) - (a.ovr | 0))[0] || null;
+  const rec = opp && opp.rec ? opp.rec.w + '승 ' + opp.rec.l + '패' : '—';
+  const head = m && opp ? opp.name + ' · ' + (m.type === 'tour' ? '전국대회' : m.type === 'pr' ? '연습경기' : '권역 주말리그') : '다음 경기 없음';
+  const key = arm
+    ? '상대 에이스 ' + arm.name + ' ' + (arm.ovr | 0) + ' — ' + (arm.hand === '좌' ? '좌완' : '우완') + ' ' + (arm.kmh ? Math.round(arm.kmh) + 'km/h' : '') + ' 주의'
+    : bat ? '상대 중심 ' + bat.name + ' ' + (bat.ovr | 0) + ' — 장타 경계' : '상대 전력 분석 중';
+  const tipBits = [];
+  tipBits.push(low.length ? '지친 선수 ' + low.length + '명' : '전원 컨디션 양호');
+  if (sp) tipBits.push('오늘 선발 ' + sp.name + (spRest > 0 ? ' 휴식 ' + spRest + '경기' : ' ' + spCond + '%'));
+  const tip = tipBits.join(' · ');
+  /* 오늘의 한마디 — 문맥으로 고른다 */
+  let advice;
+  if (!m) advice = '시즌이 끝났습니다. 다음 시즌 준비를 시작해요.';
+  else if (spRest > 0) advice = '오늘 선발은 ' + sp.name + '이(가) ' + spRest + '경기 쉬었어요. 다른 투수를 세우거나 마운드에서 바꿔야 해요.';
+  else if (cond < 62) advice = '선수들이 지쳐 있어요. 경기 전 팀 휴식 한 번이 좋겠어요.';
+  else if (low.length >= 3) advice = low[0].name + '·' + (low[1] ? low[1].name : '') + ' 등 ' + low.length + '명이 지쳐 있어요. 선발에서 빼는 것도 방법이에요.';
+  else if (arm && (arm.ovr | 0) >= 80) advice = '상대 에이스가 강해요. 초구부터 승부하기보다 투구 수를 늘려 6회를 노려요.';
+  else if (cond >= 85) advice = '전체 컨디션이 최상이에요. 오늘은 밀어붙여도 좋아요.';
+  else advice = '지금 페이스면 충분해요. 수비 실책만 줄이면 이길 수 있어요.';
+  return { who: mgr.name, role: mgr.role, art: mgrArtUrl(mgr), head: head, key: key, tip: tip, advice: advice,
+    oppName: opp ? opp.name : '', oppRec: rec, cond: cond, low: low.map(p => ({ name: p.name, cond: p.cond == null ? 100 : p.cond })),
+    starter: sp ? { name: sp.name, rest: spRest, cond: spCond } : null,
+    oppBat: bat ? { name: bat.name, ovr: bat.ovr | 0 } : null, oppArm: arm ? { name: arm.name, ovr: arm.ovr | 0, kmh: Math.round(arm.kmh || 0) } : null };
+}
+function vhBriefHtml() {
+  const d = mgrBriefData();
+  if (!d) return '';
+  return `<button class="vhBrief" data-act="mgrbrief">
+    <img src="${d.art}" alt="">
+    <span class="t">
+      <b>${d.who}<em>매니저 브리핑</em></b>
+      <i>${d.key}</i>
+      <span>${d.tip}</span>
+    </span>
+    <span class="go2">자세히</span></button>`;
+}
+function openMgrBrief() {
+  const d = mgrBriefData();
+  if (!d) return null;
+  openModal('매니저 브리핑', d.head, `
+    <div class="mbHead"><img src="${d.art}" alt="">
+      <div class="n"><b>${d.who}</b><span>${d.role} · 오늘의 브리핑</span></div>
+      <span class="tag">BRIEFING</span></div>
+    <div class="mbRow"><b>상대 전력</b><div>${d.oppName} · ${d.oppRec}
+      <span>${d.oppArm ? '에이스 ' + d.oppArm.name + ' OVR ' + d.oppArm.ovr + (d.oppArm.kmh ? ' · ' + d.oppArm.kmh + 'km/h' : '') : '선발 정보 없음'}
+      ${d.oppBat ? ' / 중심 타자 ' + d.oppBat.name + ' OVR ' + d.oppBat.ovr : ''}</span></div></div>
+    <div class="mbRow"><b>우리 컨디션</b><div>팀 평균 <em>${d.cond}</em>${d.starter ? ' · 오늘 선발 ' + d.starter.name + ' ' + d.starter.cond + '%' + (d.starter.rest > 0 ? ' (휴식 ' + d.starter.rest + '경기)' : '') : ''}
+      <span>${d.low.length ? '지친 선수 ' + d.low.map(p => p.name + ' ' + p.cond).join(' · ') : '전원 컨디션 70 이상'}</span></div></div>
+    <div class="mbRow"><b>오늘의 작전</b><div>${d.advice}<span>경기 중에도 매니저가 득점권·교체 타이밍에 짧게 알려 드려요.</span></div></div>
+    <div class="mNote">브리핑은 오늘 경기 기준입니다. 선수 컨디션·선발이 바뀌면 다시 계산됩니다.</div>
+    <button class="mkGo" data-sen="ok" style="margin-top:6px">확인</button>`);
+  $('modal').classList.add('mk');
+  return d;
+}
+
+/* ④ 경기 중 돌발 제보 ─────────────────────────────────────────────── */
+const MGRREP = { on: false, n: 0, lastT: -99, timer: 0, last: null };
+function mgrRepShow(text, sub, warn, kind) {
+  const el = $('mgrRep');
+  if (!el) return null;
+  const mgr = hasClub() ? myMgr() : { name: '매니저' };
+  el.querySelector('img').src = hasClub() ? mgrArtUrl(mgr) : 'assets/scenes/mgr_1.webp';
+  el.querySelector('b').innerHTML = wcEsc(mgr.name) + ' <em>제보</em>';
+  el.querySelector('span').textContent = text;
+  el.classList.toggle('warn', !!warn);
+  el.classList.remove('hidden');
+  void el.offsetWidth;
+  el.classList.add('show');
+  clearTimeout(MGRREP.timer);
+  MGRREP.timer = setTimeout(() => {
+    MGRREP.on = false;
+    el.classList.remove('show');
+    setTimeout(() => { if (!MGRREP.on) el.classList.add('hidden'); }, 260);
+  }, 4600);
+  MGRREP.on = true; MGRREP.n++;
+  MGRREP.lastT = st.clock || 0;
+  MGRREP.last = { kind: kind || '', text: text, sub: sub || '', warn: !!warn };
+  return MGRREP.last;
+}
+function mgrRepCheck() {
+  if (!hasClub() || !st.started || st.over || SIM || WCUT.open) return false;
+  if (MGRREP.n >= 4) return false;
+  if ((st.clock || 0) - MGRREP.lastT < 34) return false;
+  const myBat = battingKey() === st.my;
+  const risp = !!(st.bases[1] || st.bases[2]);
+  const mine = st.my === st.home ? st.home : st.my;
+  const stam = st.pit[st.my] ? st.pit[st.my].stam : 1;
+  if (fieldingKey() === st.my && stam < .42 && st.inning >= 5 && st.pit[st.my] && st.pit[st.my].p) {
+    const p = st.pit[st.my].p;
+    return mgrRepShow('“' + p.name + ' 투구 수 ' + (st.pit[st.my].pitches | 0) + '개, 체력 ' + Math.round(stam * 100) + '%. 불펜 준비됐어요.”',
+      '교체 타이밍', true, 'pen');
+  }
+  if (myBat && risp && st.outs < 3) {
+    const b = curBatter();
+    return mgrRepShow('“' + (st.outs === 2 ? '2사' : st.outs + '사') + ' 득점권, ' + b.name + ' 선구안 믿어요. 볼이면 그냥 보내요.”',
+      '득점권 작전', false, 'chance');
+  }
+  if (!myBat && risp) {
+    return mgrRepShow('“한 점만 막으면 흐름이 우리 쪽이에요. 낮게, 바깥쪽으로.”',
+      '위기 수비', true, 'crisis');
+  }
+  return false;
+}
+
+/* ══ ⑤ 도파민 컷인 — 홈런 · 끝내기 · 삼진 ═══════════════════════════ */
+const BIGFX = { on: false, n: 0, last: null, timer: 0 };
+function bigCut(kind, d) {
+  d = d || {};
+  const el = $('bigCut');
+  if (!el) return null;
+  const noArt = kind === 'k';
+  el.classList.toggle('noart', noArt);
+  el.classList.toggle('knock', kind === 'k');
+  if (!noArt) $('bcImg').src = 'assets/scenes/' + (d.img || 'walkoff_climax') + '.webp';
+  const kick = kind === 'homer' ? 'HOME RUN' : kind === 'walkoff' ? 'SAYONARA' : 'STRIKE THREE';
+  const title = kind === 'homer' ? '홈런!' : kind === 'walkoff' ? '끝내기!' : '삼진!';
+  $('bcT').innerHTML = '<i>' + kick + '</i>' + title;
+  $('bcS').textContent = d.sub || '';
+  $('bcU').textContent = d.tag || (kind === 'homer' ? '배트 플립' : kind === 'walkoff' ? '끝내기 승리' : '위기 탈출');
+  el.classList.remove('hidden');
+  void el.offsetWidth;
+  el.classList.add('show');
+  /* 같은 순간 캔버스 콜배너(HOME RUN!)·응원 컷신이 겹치지 않게 비켜 준다 */
+  try { CALLB.t = -1; } catch (e) {}
+  try {
+    const cc = $('cheerCut');
+    if (cc && !cc.classList.contains('hidden')) { cc.classList.remove('show'); cc.classList.add('hidden'); CHEERCUT.on = false; clearTimeout(CHEERCUT.timer); }
+  } catch (e) {}
+  /* 플래시 — 화면을 한 번 태운다 */
+  try {
+    const f = $('bcFlash');
+    if (f) { f.style.animation = 'none'; void f.offsetWidth; f.style.animation = ''; }
+    A.flash = Math.max(A.flash, kind === 'k' ? .18 : .34);
+    shake(kind === 'k' ? 3 : 5);
+  } catch (e) {}
+  clearTimeout(BIGFX.timer);
+  BIGFX.timer = setTimeout(() => {
+    BIGFX.on = false;
+    el.classList.remove('show');
+    setTimeout(() => { if (!BIGFX.on) el.classList.add('hidden'); }, 320);
+  }, kind === 'k' ? 1250 : 1700);
+  BIGFX.on = true; BIGFX.n++;
+  BIGFX.last = { kind: kind, sub: d.sub || '', tag: $('bcU').textContent };
+  return BIGFX.last;
+}
+/* 타격 순간 — 홈런이면 히트스톱·충격·파티클을 한 단계 더 */
+function bigHitPunch(plan, contactPt) {
+  if (!plan) return;
+  if (plan.type !== 'homer') return;
+  try {
+    m42Hitstop(.17);
+    impactRing(contactPt.x, contactPt.y, 2.2);
+    burst(contactPt.x, contactPt.y, 26, 'rgba(255,246,214,.98)', 210, .62);
+    burst(contactPt.x, contactPt.y + 8, 14, 'rgba(204,150,84,.9)', 140, .8);
+    A.flash = Math.max(A.flash, .5);
+    shake(8.5);
+  } catch (e) {}
+}
+
+/* ── 세이브 이관 · 상태 기본값 ────────────────────────────────────── */
+function wcMigrate(c) {
+  if (!c || typeof c !== 'object') return;
+  if (!c.wc || typeof c.wc !== 'object') c.wc = { n: 0, shown: 0, last: '', log: [], at: 0 };
+  if (!Array.isArray(c.wc.log)) c.wc.log = [];
+  if (typeof c.wc.n !== 'number') c.wc.n = 0;
+  if (typeof c.wc.shown !== 'number') c.wc.shown = 0;
+  if (typeof c.wc.at !== 'number') c.wc.at = 0;
+}
+
+/* ── 홈 브리핑 액션 연결 ──────────────────────────────────────────── */
+document.addEventListener('click', (e) => {
+  const t = e.target && e.target.closest ? e.target.closest('[data-act="mgrbrief"]') : null;
+  if (!t) return;
+  e.preventDefault();
+  openMgrBrief();
+}, true);
+
+/* ── 검수·시연용 훅 ───────────────────────────────────────────────── */
+window.__V61 = {
+    get ver() {
+      return { title: document.title, brand: (document.querySelector('.brand i') || {}).textContent || '',
+        asset: (typeof ASSET_V !== 'undefined' ? ASSET_V : null),
+        sw: (document.querySelector('script[src*=sw]') || {}).src || '' };
+    },
+    get events() {
+      return WC_EVENTS.map(e => ({ id: e.id, title: e.title, art: e.art, kick: e.kick,
+        beats: (e.beats || []).length, opts: (e.opts || []).map(o => o.label) }));
+    },
+    get state() { return hasClub() ? Object.assign({}, wcState()) : null; },
+    get wcut() {
+      const d = WCUT.def || {};
+      const n = (d.beats || []).length;
+      return { open: WCUT.open, mode: WCUT.mode, id: WCUT.id, beat: WCUT.beat, nBeats: n,
+        ask: WCUT.ask, result: WCUT.result, title: d.title || '',
+        art: $('wcImg') ? ($('wcImg').getAttribute('src') || '') : '',
+        bubbles: document.querySelectorAll('#wcBub .bub').length,
+        bubText: [...document.querySelectorAll('#wcBub .bub')].map(b => b.innerText.replace(/\s+/g, ' ').trim()),
+        opts: [...document.querySelectorAll('#wcOpts .wcOpt')].map(b => b.innerText.replace(/\s+/g, ' ').trim()),
+        note: $('wcNote') ? ($('wcNote').classList.contains('hidden') ? '' : $('wcNote').textContent) : '',
+        hidden: $('wcut').classList.contains('hidden') };
+    },
+    open(id, from) { const d = WC_BY_ID[id]; return d ? wcFire(d, from || 'test') : null; },
+    close() { return wcutClose(true); },
+    next(d) { return wcutNext(d || 1); },
+    choose(i) { return wcutChoose(i); },
+    fire(kind) { return wcAfterHub(kind || 'hub', true); },
+    get talk() { return st.talk || null; },
+    get talkCtx() { return st.started ? cleanTalkCtx() : null; },
+    talkNow() { if (!st.started || st.over) return null; st.talk = null; st.talkDone = false; st.inning = 6; st.half = 'top'; return cleanTalkCheck(); },
+    endHalf() { try { endHalf(); return true; } catch (e) { return false; } },
+    autoResolve() { return v61AutoResolve(); },
+    get talkDbg() { return st.dbg61 || null; },
+    get talkBase() { return st.dbg61b || null; },
+    get brief() { return mgrBriefData(); },
+    openBrief() { return openMgrBrief(); },
+    get report() { return { on: MGRREP.on, n: MGRREP.n, last: MGRREP.last }; },
+    reportForce(kind) {
+      if (kind === 'pen') return mgrRepShow('“불펜 준비됐어요. 교체 타이밍입니다.”', '교체 타이밍', true, 'pen');
+      if (kind === 'crisis') return mgrRepShow('“한 점만 막으면 흐름이 우리 쪽이에요.”', '위기 수비', true, 'crisis');
+      return mgrRepShow('“득점권이에요. 볼이면 그냥 보내요.”', '득점권 작전', false, 'chance');
+    },
+    get fx() { return { on: BIGFX.on, n: BIGFX.n, last: BIGFX.last }; },
+    cut(kind, sub) { return bigCut(kind || 'homer', { sub: sub }); },
+    get cleanTalk() { return CLEAN_TALK.map(t => ({ k: t.k, label: t.label, hint: t.hint, eff: t.eff })); },
+    /* 실제 타구 경로로 홈런을 태운다 — arrival → bigCut 까지 그대로 */
+    homerTest() {
+      if (!st.started || st.over) return null;
+      const plan = { kind: 'hit', type: 'homer', willCatch: false, zone: 'homer', hitSign: 1,
+        dist: 118, ev: 152, forceDive: false, pt: PITCHES.fast };
+      st.auto = false; st.paused = false;
+      st.half = 'bottom'; st.outs = 0; st.strike = 0; st.ball = 0;
+      if (st.stage !== 'idle') { st.stage = 'idle'; st.seq = []; st.step = null; }
+      A.swing = -1; A.ball.on = false; A.fielders = {};
+      startHit(plan, { x: W * .5, y: H * .72 });
+      return { n: BIGFX.n, last: BIGFX.last };
+    },
+    /* 9회 2사 삼진(우리 수비) 경로 */
+    kTest() {
+      if (!st.started || st.over) return null;
+      try {
+        st.inning = 9; st.half = 'top'; st.outs = 2; st.strike = 2;
+        strikeout();
+      } catch (e) { return { err: String(e) }; }
+      return { n: BIGFX.n, last: BIGFX.last };
+    },
+    get fxOn() { return { on: BIGFX.on, n: BIGFX.n, hidden: $('bigCut').classList.contains('hidden') }; }
+};
+
 window.__G = {
+  get v61() { return window.__V61; },
   get phase() { return st.stage; },
   /* v11 — 일러스트 풀(170종) 상태·배정. 부팅에는 칩만 받고 초상화는 지연 로딩한다.
      검수는 `await __G.arts.ensure()` 로 초상화 120장을 모두 받은 뒤 missing을 본다. */
@@ -19686,6 +20936,8 @@ window.__G = {
   sim(sec) {
     const dt = .016; let t = 0, replays = 0;
     SIM = true;
+    /* v61 — 열려 있는 웹툰 컷(5회 팀 토크 등)은 추천안으로 정리하고 시작한다(일시정지 잔류 0) */
+    if (typeof WCUT !== 'undefined' && WCUT.open) v61AutoResolve();
     const wasPaused = st.paused;
     /* v36 — 검수용 시간 진행은 하이라이트 건너뛰기 없이 기존 라이브 경로로 돌린다 */
     const hlKeep = { mode: HL.mode, auto: HL.autoSwitch };
@@ -19695,6 +20947,8 @@ window.__G = {
       if (REP.on) { endReplay(); replays++; }
       /* 검수용 시간 진행 — 승부처 배너는 유저 입력을 기다리므로 여기서만 감독 위임으로 넘긴다 */
       if (st.clutch && st.clutch.ask) clutchDelegate(true);
+      /* v61 — 웹툰 컷(5회 팀 토크 등)도 유저 입력을 기다린다. 검수 시간 진행에서는 추천안으로 넘긴다. */
+      if (typeof WCUT !== 'undefined' && WCUT.open) v61AutoResolve();
       update(dt); t += dt;
     }
     SIM = false;
@@ -21731,7 +22985,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 60;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 61;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -22900,6 +24154,7 @@ function runTraining() {
   toast(gains.length || RES.awaken.length
     ? `훈련 완료 · ${gains.length}명 성장${RES.newPitch.length ? ` · 새 구종 ${RES.newPitch.length}` : ''}${RES.focusN ? ` · ★집중 ${RES.focusN}명` : ''}${RES.big ? ` (대성공 ${RES.big})` : ''}${RES.special.length ? ` · 특훈 ${RES.special.length}` : ''}${RES.awaken.length ? ` · 각성 ${RES.awaken.length}` : ''}${RES.alt ? ` · 대체 ${RES.alt}` : ''}${RES.capAwk ? ` · 상한 각성 +${RES.capAwk}` : ''} · 준비도 +${CLUB.ready} · ${mgr.name} “오늘도 수고했어요!”`
     : `훈련 완료 · 이번엔 성장이 없었습니다 · ${mgr.name} “괜찮아요, 내일 또 하죠!”`);
+  try { wcAfterHub('train'); } catch (e) {}
   return { gains: gains.length, labels: gains.map(x => x.label), deltas: gains.map(x => x.delta), left: CLUB.train.left, ready: CLUB.ready, cond: condAvg(),
     lucky: RES.lucky, big: RES.big, special: RES.special.length, awaken: RES.awaken.length,
     newPitch: RES.newPitch.slice(), pitchUp: RES.pitchUp.slice(),
@@ -27057,6 +28312,7 @@ Object.assign(__G, {
       const want = Math.max(1, n | 0); let did = 0, guard = 0;
       while (did < want && guard++ < want + 8) {
         if (st.over) break;
+        if (typeof WCUT !== 'undefined' && WCUT.open) v61AutoResolve();
         if (st.stage !== 'idle') { st.seq = []; st.step = null; st.stage = 'idle'; }
         hlSimPA(); did++;
       }
@@ -27833,7 +29089,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=60', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=61', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
