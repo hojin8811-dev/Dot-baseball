@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v62 고교야구</title>
+<title>꼬마베이스볼 · v63 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -5860,13 +5860,538 @@ body{background:radial-gradient(circle at 50% -12%,#fbf8f0,#e9e5da 68%)}
 #hlFast .hfWho,#hlFast .hfLast,#hlFast .hfHint{font-size:9px!important;line-height:1.35!important}
 #hlFast .hfHint{display:none!important}
 
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v63 — 《꼬마베이스볼》 '청춘 라이트' 마감 (호진 님: v62 실플레이 전수조사)
+   v62에서 빠진 화면들의 **다크 테마 잔재**를 전부 걷어내고, 흰 종이/유니폼
+   네이비/잔디 그린/실밥 레드의 한 톤으로 맞춘다. 글씨 대비는 전 화면 4.5:1
+   이상. 레이아웃·동작·밸런스는 건드리지 않는다(색·표면·여백만).
+   ══════════════════════════════════════════════════════════════════════════ */
+:root{
+  --mute:#5b6a82;        /* 보조 글씨 — 흰 바탕 5.48:1 */
+  --mute2:#46587a;       /* --ink2와 같은 톤 */
+  --paper:#fff;
+  --cream2:#faf8f4;
+  --goldInk:#8a5a1c;     /* 흰 바탕 5.90:1 */
+  --greenInk:#1f6b3a;    /* 흰 바탕 6.52:1 */
+}
+
+/* ── 공통: 구단 헤더·하단 탭 ───────────────────────────────────────────── */
+#hubSeason{background:#fff6e6!important;color:var(--goldInk)!important;border:1px solid #e8c48c!important;
+  border-radius:4px!important;padding:0 5px!important;font-weight:900!important}
+.moneyBox i{color:var(--mute)!important}
+.hubHead .sub{color:var(--mute2)!important}
+.hubTabs button{color:var(--mute2)!important}
+.hubTabs button b{color:var(--mute2)!important}
+.hubTabs button i{color:var(--mute)!important}
+.hubTabs button svg{stroke:var(--mute)!important}
+.hubTabs button.on{background:#e7eff8!important;color:var(--ink)!important}
+.hubTabs button.on b{color:var(--ink)!important}
+.hubTabs button.on i{color:var(--mute2)!important}
+.hubTabs button.on svg{stroke:var(--navy)!important;filter:none!important}
+.hubTabs button::after{background:var(--navy)!important}
+
+/* 공통 보조 글씨 — 흰 바탕에서 3.4:1로 흐리던 회색을 한 단계 진하게 */
+.vhStat span,.vhStat b.st2 i,.lkCap,.diaSwN,.lkFoot,.ofLead span i,.ofSec>i,
+.szTop .ph span,.szProg i,.sMini.hd,.pvLead i,.pvGrpH i,.pvGrpH span,
+.moneyCard i,.fac .now,.owH i,.opLead,.ofLock,.ofLock.soon{color:var(--mute)!important}
+.hfHint,.hfWho,.hfLast{color:var(--mute2)!important}
+
+/* 금색(다크 테마) 글씨 → 잉크/앰버 잉크 */
+.szTop .rk b,.diagold,.calStrip i.now{color:var(--goldInk)!important}
+.calStrip i{background:#fff!important;border-color:#e2dccf!important;color:var(--mute2)!important}
+.calStrip i.done{background:#eef5ea!important;color:var(--greenInk)!important;border-color:#cfe3d5!important}
+.calStrip i.now{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+
+/* ── 1. 권역 순위 모달 ─────────────────────────────────────────────────── */
+table.stand th{color:var(--mute2)!important;font-weight:900!important}
+table.stand td{color:var(--ink)!important}
+table.stand td.rk{color:var(--goldInk)!important;font-weight:900!important}
+table.stand td.tm{color:var(--ink)!important;font-weight:900!important}
+table.stand td.pct{color:var(--ink)!important;font-weight:900!important}
+table.stand td.form{color:var(--mute2)!important}
+table.stand tr.me{background:#fff8ec!important}
+table.stand tr.me td{color:var(--ink)!important;background:#fff8ec!important}
+table.stand tr.me td.tm{color:var(--navy)!important}
+table.stand tr.me td.pct{color:#a35f18!important}
+.grpLead{border-bottom:1px solid #efeade!important;background:#fff!important}
+.grpLead .g{color:var(--mute)!important}
+.grpLead .n{color:var(--ink)!important}
+.grpLead .r{color:var(--mute2)!important}
+.grpLead.me{background:#fff8ec!important}
+.grpLead.me .n{color:var(--goldInk)!important}
+
+/* ── 2. 라커룸 · 투수진 ────────────────────────────────────────────────── */
+.pvLead b{color:var(--ink)!important}
+.pvLead i{color:var(--mute)!important}
+.pvGrpH{border-bottom:1px solid #e2dccf!important}
+.pvGrpH b{color:var(--ink)!important;font-weight:900!important}
+.pvGrpH i{color:var(--mute)!important}
+.pvGrpH span{color:var(--mute)!important}
+.pvCard{background:#fff!important;border:1px solid #e2dccf!important;
+  box-shadow:0 2px 0 #e9e4d8!important}
+.pvCard.today{background:#fff8ec!important;border:2px solid var(--navy)!important;
+  box-shadow:0 2px 0 #d9d2c2!important}
+.pvCard.pick{box-shadow:0 0 0 2px rgba(26,43,76,.35)!important}
+.pvMid img{background:#fff!important;border:1px solid #e2dccf!important}
+.pvNm{color:var(--ink)!important}
+.pvOv{color:var(--mute)!important}
+.pvRole{background:#eef3f8!important;color:var(--mute2)!important;border:1px solid #d6dee9!important}
+.pvCard.today .pvRole{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+.pvToday{background:var(--amber)!important;color:#fff!important}
+.pvInfo{background:#fff!important;color:var(--navy)!important;border:1px solid var(--navy)!important}
+.pvSt span{background:var(--cream2)!important;border:1px solid #ece7db!important}
+.pvSt i{color:var(--mute)!important}
+.pvSt b{color:var(--ink)!important}
+.pvPanel{background:#fff!important;border:2px solid var(--navy)!important;box-shadow:0 2px 0 #e4dfd2!important}
+.pvPanel .ph b{color:var(--ink)!important}
+.pvPanel .ph span{color:var(--mute2)!important}
+.pvPanel .pr button,.pvPanel .pa button{background:#fff!important;border:1px solid #cfd6e2!important;color:var(--ink2)!important}
+.pvPanel .pr button.on{background:var(--navy)!important;border-color:var(--navy)!important;color:#fff!important}
+.pvPanel .note{color:var(--mute)!important}
+/* 등급 칩 — 다크 테마의 어두운 칩 위 어두운 글씨였던 것 */
+.grd,.grd.sm{background:#eef3f8!important;color:var(--ink)!important;border:1px solid #d6dee9!important}
+.grd.S{background:#fff6e6!important;color:var(--goldInk)!important;border-color:#e8c48c!important}
+.grd.A{background:#eef7f0!important;color:var(--greenInk)!important;border-color:#bfe0c9!important}
+.grd.B{background:#eef3f8!important;color:#2b4671!important;border-color:#cfdbe9!important}
+.grd.C,.grd.D{background:#f4f1e8!important;color:var(--mute2)!important;border-color:#e2dccf!important}
+/* 체력 100 등 초록 숫자 */
+.cbWrap em,.cbWrap em.hi,.diaBn em.hi,.pvCard em.hi,.mndRow em.hi{color:var(--greenInk)!important}
+.cbWrap i,.cbWrap .cb{background:#e6e1d3!important}
+
+/* ── 3. 감독실 · 코치 카드 ─────────────────────────────────────────────── */
+.ofCard .ofChips span.none{background:var(--cream2)!important;border:1px solid #ece7db!important}
+.ofCard .ofChips span.none i{color:var(--mute)!important}
+.ofCard .ofChips span.none b{color:var(--ink)!important}
+.ofBadge{color:var(--ink)!important;font-weight:900!important}
+.ofRow em,.ofRow i,.ofRow span{color:var(--mute2)!important}
+.coachCard em{color:var(--mute)!important}
+
+/* ── 4. 경기 결과 오버레이 ─────────────────────────────────────────────── */
+#overlay .ovtab{background:#fff!important;color:var(--navy)!important;
+  border:1.5px solid var(--navy)!important;box-shadow:none!important;opacity:1!important}
+#overlay .ovtab.on{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+.ovbox .mvp{background:linear-gradient(180deg,#fffdf6,#fdf3de)!important;border:2px solid var(--navy)!important;
+  border-radius:10px!important;padding:7px 9px!important}
+.ovbox .mvp .m1{color:var(--goldInk)!important}
+.ovbox .mvp .m2{color:var(--ink)!important;font-weight:900!important}
+.ovbox .mvp .m2 span{color:var(--mute2)!important}
+.ovbox .mvp .m3{color:#3a4a63!important}
+.ovbox .mvp .m4{color:var(--greenInk)!important}
+.ovbox .bxBlock{background:#fff!important;border:1px solid #efeade!important}
+.ovbox .bxT{color:var(--ink)!important;font-weight:900!important}
+.ovbox .bxT span{color:var(--mute2)!important}
+.ovbox .bxH span{color:var(--mute)!important}
+.ovbox .bxR span.nm{color:var(--ink)!important}
+.ovbox .bxR b{color:var(--ink)!important}
+.ovbox .bxR:nth-child(even){background:#faf8f4!important}
+.ovbox .fin,.ovbox .rec,.ovbox .scoreline,#ovText{color:var(--ink2)!important}
+.ovbox h2,#ovTitle{color:var(--ink)!important}
+.ovbox button{background:var(--navy)!important;color:#fff!important;border:0!important;
+  border-bottom:3px solid #0e1a30!important}
+.ovbox button.g{background:#fff!important;color:var(--ink)!important;
+  border:1px solid var(--line2)!important;border-bottom:3px solid #ddd6c6!important}
+
+/* ── 5. 경기 후 '매니저 보고' ───────────────────────────────────────────── */
+.mgrBig{background:linear-gradient(180deg,#fffdf6,#fbf1dc)!important;border:1px solid #e8c48c!important;
+  border-radius:8px!important}
+.mgrBig .w p{color:var(--ink)!important}
+.mgrBig .w em{color:var(--mute2)!important}
+.mgrToday{background:#faf8f4!important;border-left:3px solid var(--amber)!important}
+.mgrToday b{color:var(--goldInk)!important}
+.mgrToday{color:var(--ink2)!important}
+.mgrEff{color:var(--greenInk)!important}
+.repScore{background:#fff!important;border:2px solid var(--navy)!important;color:var(--ink)!important}
+.repScore b,.repScore .sc,#repScore{color:var(--ink)!important}
+.repScore .tag{background:var(--green)!important;color:#fff!important;border:0!important}
+.repScore.lose .tag{background:var(--red)!important;color:#fff!important;border:0!important}
+.repScore span{color:var(--ink2)!important}
+.repMvp,.repRow{background:#fff!important;border:1px solid #efeade!important;border-radius:6px!important}
+.repMvp b,.repRow b{color:var(--ink)!important}
+.repMvp span,.repRow span,.repRow i{color:var(--mute2)!important}
+.repNext{background:#fff8ec!important;border:1px solid #e8c48c!important;color:var(--ink2)!important}
+.repNext b{color:var(--ink)!important}
+#mBody .repLb,.repLb{color:var(--goldInk)!important}
+
+/* ── 6. 선수 상세 ──────────────────────────────────────────────────────── */
+.pdTop .tag{background:#eef3f8!important;color:var(--mute2)!important;border:1px solid #d6dee9!important}
+.pdTop .tag.main{background:var(--green)!important;color:#fff!important;border-color:var(--green)!important}
+.pdTop .tag.bench{background:#eef3f8!important;color:#2b4671!important;border-color:#cfdbe9!important}
+.pdTop .tag.farm{background:#eef1f6!important;color:#3a5075!important;border-color:#d3dbe7!important}
+.pdTrs .pdTr,.pdTr{background:var(--cream2)!important;border:1px solid #efeade!important}
+.pdTr b{color:var(--ink)!important}
+.pdTr span{color:var(--ink2)!important}
+.pdTrs .pdTr i{color:var(--mute)!important}
+.pdAwk,.pdAwkWrap .pdAwk{background:#faf8f4!important;border:1px solid #efeade!important}
+.awDesc,.pdAwk .awDesc{color:var(--mute2)!important}
+.pdTrain>b{color:var(--goldInk)!important}
+.pdTrain .pdCond{color:var(--mute2)!important}
+.pdLab{color:var(--mute)!important}
+.pdSeason{color:var(--ink2)!important}
+
+/* ── 7. 학교 정보 모달 ─────────────────────────────────────────────────── */
+.siTop,.siCuts button{background:#fff!important;border:1px solid #efeade!important;border-radius:8px!important}
+.siTop .n,.siTop b{color:var(--ink)!important}
+.siTop em,.siTop .siColor{color:var(--mute2)!important}
+.siDesc{color:#3a4a63!important}
+.siSt{background:var(--cream2)!important;border:1px solid #efeade!important}
+.siSt b{color:var(--ink)!important}
+.siSt em{color:var(--mute2)!important}
+.siSt span b{color:var(--ink)!important}
+.siSt span{color:var(--ink2)!important}
+.scnB.sm .lb{color:var(--goldInk)!important}
+.scnB.sm .lb em{color:var(--mute2)!important}
+.siCuts button{color:var(--ink)!important}
+.siCuts button em{color:var(--mute2)!important}
+/* 엠블럼 자리 — 회색 점선 박스(미완성처럼 보임) 제거 */
+.siTop .lgFrame,.siTop .emblem,.siTop>div:first-child,.siTop .siEm{
+  border:0!important;background:transparent!important;outline:0!important}
+.tbadge.big{border:0!important;background:transparent!important}
+
+/* ── 8. 코치 초빙(시장) 모달 ───────────────────────────────────────────── */
+.ccWrap .ccLock{background:#f4f1e8!important;border:1px dashed #cfc7b6!important;color:var(--mute2)!important}
+.ccMk{background:#fff8ec!important;border:1px dashed #e8c48c!important;color:var(--ink2)!important}
+.ccMk b{color:var(--goldInk)!important}
+.ccGuide{background:#faf8f4!important;border:1px solid #efeade!important;border-radius:8px!important}
+.ccGuide b,.ccGuide b.gh{color:var(--ink)!important}
+.ccGuide .lv{color:var(--mute2)!important}
+.ccGuide .lv b{color:var(--goldInk)!important}
+.ccGuide .bs,.ccGuide .bs span{color:var(--ink2)!important}
+.ccHead b.gn{color:var(--ink)!important;background:#eef3f8!important;border:1px solid #d6dee9!important;
+  border-radius:4px!important;padding:0 6px!important}
+.ccHead span.cur{color:var(--mute2)!important}
+.ccHead span.cur em{color:var(--goldInk)!important;background:#fff6e6!important;border-radius:3px!important;padding:0 4px!important}
+.ccHead i.ccN{color:var(--mute)!important}
+.ccCurEf{color:var(--greenInk)!important}
+.ccRow{background:#fff!important;border:1px solid #efeade!important;border-radius:8px!important}
+.ccRow.cur{background:#fff8ec!important;border-color:#e8c48c!important}
+.ccRow .w b{color:var(--ink)!important}
+.ccRow .w i,.ccRow .w span{color:var(--mute2)!important}
+.ccRow .ef span{color:var(--greenInk)!important}
+.ccRow .ccSig span{color:var(--mute2)!important}
+.hire{background:var(--navy)!important;color:#fff!important;border:0!important;
+  border-bottom:2px solid #0e1a30!important;border-radius:7px!important}
+.hire:disabled{background:#ece7db!important;color:#8a97a9!important;border:1px solid #ddd6c6!important}
+
+/* ── 9. 매니저 교체 모달 ───────────────────────────────────────────────── */
+.mgrBig{background:linear-gradient(180deg,#fffdf6,#fbf1dc)!important}
+.mgrPick{background:#fff!important;border:1px solid #efeade!important;border-radius:8px!important}
+.mgrPick.on{background:#fff8ec!important;border:2px solid var(--navy)!important}
+.mgrPick .w b{color:var(--ink)!important}
+.mgrPick .w b em{color:var(--mute2)!important}
+.mgrPick .w span{color:var(--mute2)!important}
+.mgrPick .w i{color:var(--greenInk)!important}
+.mgrPick .go2{background:#fff!important;color:var(--navy)!important;border:1px solid var(--navy)!important}
+.mgrPick.on .go2{background:var(--navy)!important;color:#fff!important}
+.mgrSp{background:#fff!important;border:1px solid #ddd6e8!important;border-radius:8px!important}
+.mgrSp .w b{color:var(--ink)!important}
+.mgrSp .w b em{color:#6b5a86!important}
+.mgrSp .w span{color:var(--mute2)!important}
+.mgrSp .w i{color:var(--mute)!important}
+.mgrSpNote{background:#f7f4fb!important;border-left:3px solid #9a7fd0!important;color:var(--ink2)!important}
+.mgrSpNote b{color:#5b4a78!important}
+.mgTutBtn{background:#faf8f4!important;border:1px solid #efeade!important;color:var(--ink2)!important}
+.mgTutBtn em{color:var(--mute2)!important}
+.mgrToday b{color:var(--goldInk)!important}
+
+/* ── 10. 주간 미션 모달 ────────────────────────────────────────────────── */
+.misHead{background:#fff8ec!important;border:1px solid #e8c48c!important}
+.misHead b{color:var(--goldInk)!important}
+.misHead span{color:var(--ink2)!important}
+.misHead em{background:var(--navy)!important;color:#fff!important}
+.misRow{background:#fff!important;border:1px solid #efeade!important;border-radius:8px!important}
+.misRow.done{background:#f2faf4!important;border-color:#bfe0c9!important}
+.misRow .mrW b{color:var(--ink)!important}
+.misRow .mrW span{color:var(--mute2)!important}
+.misRow .mrT b{color:var(--ink)!important}
+.misRow .mrT span{color:var(--mute)!important}
+.misRow .mrRw span{background:#f1f5fb!important;border:1px solid #d6dee9!important;color:var(--mute2)!important}
+.misRow .mrIc{background:#eef3f8!important;color:var(--navy)!important;border-color:#d6dee9!important}
+.mrBtn{background:var(--navy)!important;color:#fff!important;border:0!important}
+.mrBtn.off{background:#ece7db!important;color:#6b7b93!important;border:1px solid #ddd6c6!important}
+.misNotes{color:var(--mute)!important}
+
+/* ── 11. 창단식 STEP1 스타일 칩 · 현역 칩 · 설명문 ──────────────────────── */
+.stlChip,.schRow .stlChip,.schRow .stlChip.xs{background:#eef3f8!important;color:#2b4671!important;
+  border:1px solid #d6dee9!important;border-radius:4px!important}
+.stlChip.on{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+.schRow .km{background:#f4f1e8!important;color:var(--mute2)!important;border:1px solid #e2dccf!important;
+  border-radius:4px!important}
+.schRow.sel{border:2px solid var(--navy)!important;background:#fff!important}
+.schFeat p{color:#3a4a63!important}
+.schFeat .sfT{color:var(--mute2)!important}
+.schFeat em.sfLine{color:var(--goldInk)!important;background:#fff6e6!important;border:1px solid #e8c48c!important;
+  border-radius:4px!important;padding:1px 5px!important}
+.schRow .ab,.schTop .ab{color:var(--mute2)!important}
+.schTop .lgn{color:var(--mute2)!important}
+.schSearch .cnt{color:var(--mute2)!important}
+.schMore{background:#fff!important;border:1px solid #cfd6e2!important;color:var(--mute2)!important}
+#cwFoot .hint b{color:var(--ink)!important}
+.schRow .stlLine,.stlLine{display:none!important}   /* v63 — 칩과 중복되는 입력창 모양 제거 */
+
+/* ── 12. 시즌 — 학사력 7단계 칩 · 스크롤 힌트 ───────────────────────────── */
+.calStrip{position:relative;padding-right:14px!important}
+.calStrip::after{content:'›';position:absolute;right:0;top:50%;transform:translateY(-52%);
+  font:900 13px var(--sans);color:var(--navy);opacity:.55;pointer-events:none}
+.calStrip.atEnd::after{display:none}
+.calStrip i{font-weight:700!important}
+.tourAlert b{background:var(--amber)!important;color:#fff!important}
+.tourAlert span{color:var(--goldInk)!important}
+.lbSum .t,.lbSum .t i,.lbSum .t em{color:var(--mute2)!important}
+.pzRow em{color:var(--greenInk)!important}
+.sMini .pct{color:var(--mute2)!important}
+
+/* ── 13. 운영 ──────────────────────────────────────────────────────────── */
+.mkBar{color:var(--mute2)!important}
+.mkBar b{color:var(--ink)!important}
+.mkBar span{color:var(--mute2)!important}
+.coachCard .cAv{background:var(--navy)!important;color:#fff!important}
+
+/* ── 14. 오늘의 마운드 모달 ────────────────────────────────────────────── */
+.mndSum{background:var(--cream2)!important;border:1px solid #efeade!important;border-radius:8px!important}
+.mndRowSum{color:var(--ink2)!important}
+.mndRowSum span{color:var(--mute)!important}
+.mndRowSum b{color:var(--ink)!important}
+.mndRow{background:#fff!important;border:1px solid #efeade!important;border-radius:8px!important}
+.mndRow.isS{background:#f2faf4!important;border-color:#bfe0c9!important}
+.mndRow img{border:1px solid #e2dccf!important}
+.mndRow .w b{color:var(--ink)!important}
+.mndRow .w i{color:var(--mute2)!important}
+.mndRow .bt button{background:#fff!important;color:var(--navy)!important;border:1px solid #cfd6e2!important}
+.mndRow .bt button.on{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+.mndRow .bt button:disabled{background:#f4f1e8!important;color:#9aa5b4!important}
+.mndFoot{background:#fff!important;border-top:1px solid #efeade!important}
+.mndGo{background:var(--navy)!important;color:#fff!important;border:0!important;
+  border-bottom:3px solid #0e1a30!important;border-radius:9px!important}
+.mndCancel{background:#fff!important;color:var(--ink2)!important;border:1px solid #cfd6e2!important}
+.mndWarn58{background:#fff4e2!important;border:1px solid #e8c48c!important}
+.mndWarn58 b{color:var(--goldInk)!important}
+.mndWarn58 span{color:var(--ink)!important}
+.mndWarn58 i{color:var(--mute2)!important}
+
+/* ── 15. 훈련장 — 흰 종이 패널 · 실행 버튼을 첫 화면에 ──────────────────── */
+#train{background:var(--p1)!important}
+.trHead{background:#fff!important;border-bottom:2px solid var(--navy)!important}
+.trHead b{color:var(--ink)!important}
+.trHead .trSub,.trSub{color:var(--mute2)!important}
+.trX{background:#fff!important;border:1px solid var(--line2)!important;color:var(--ink2)!important}
+.trPanel{background:var(--p1)!important;color:var(--ink2)!important;padding:5px 8px 6px!important}
+.trMgr{background:#fff!important;border:1px solid #e2dccf!important;border-radius:7px!important;
+  box-shadow:0 2px 0 #e9e4d8!important}
+.trMgr .t1 b{color:var(--ink)!important}
+.trMgr .t1 i,.trMgr .t1 em,.trMgr .say{color:var(--mute2)!important}
+.trMgr .t1 em{color:var(--greenInk)!important}
+.trFocus{background:#fff!important;border:1px solid #e8c48c!important;border-radius:7px!important}
+.tfH b{color:var(--ink)!important}
+.tfH em{color:var(--goldInk)!important}
+.tfP{background:#faf8f4!important;border:1px solid #ece7db!important;color:var(--ink)!important}
+.tfP.on{background:#fff8ec!important;border:1px solid #d9822b!important;color:var(--ink)!important}
+.tfP i{color:var(--mute2)!important}
+.tfP.empty{background:#fff!important;border:1px dashed #cfc7b6!important;color:var(--mute2)!important}
+.trCol{background:#fff!important;border:1px solid #e2dccf!important;border-radius:7px!important;
+  box-shadow:0 2px 0 #e9e4d8!important}
+.trColH{border-bottom:1px solid #efeade!important}
+.trColH b,.trColH .tcTop b{color:var(--ink)!important}
+.trColH i{color:var(--goldInk)!important}
+.trColH span{color:var(--mute)!important}
+.trHint{color:var(--mute2)!important}
+.trH,.trColH .cnF,.trColH .cnS{color:var(--mute)!important}
+.trP{background:#fff!important;border:1px solid #f0ece2!important;border-radius:6px!important}
+.trP b{color:var(--ink)!important}
+.trP i,.trP span,.trP .trStar{color:var(--mute2)!important}
+.trP.on{background:#fff8ec!important;border-color:#d9822b!important}
+.trGo{background:transparent!important}
+.trMeta{color:var(--mute2)!important}
+.trMgr .cAv{background:var(--navy)!important;color:#fff!important}
+/* 실행 버튼 — 패널 하단에 붙여 스크롤 없이 보이게 */
+.trRun,.trGo button,#trGo{background:var(--navy)!important;color:#fff!important;border:0!important;
+  border-bottom:3px solid #0e1a30!important;border-radius:9px!important;box-shadow:0 3px 0 #d9d2c2!important}
+.trGo .trRun:disabled,#trGo:disabled{background:#ece7db!important;color:#8a97a9!important;border-bottom:3px solid #ddd6c6!important}
+
+/* ── 16. 경기 화면 — 비활성 지시 버튼 대비·빠른 진행 티커 위치 ───────────── */
+#actions .mbtn.off{background:#efeade!important;border:1px solid #ddd6c6!important;box-shadow:none!important}
+#actions .mbtn.off .lb{color:#55637c!important}
+#actions .mbtn.off .sub{color:#5b6a82!important}
+#actions .mbtn.off .dot{background:#b6ad99!important}
+/* 티커 — 내야를 가리지 않게 경기장 맨 위 납작한 띠로 */
+#hlFast{padding:0!important;align-items:flex-start!important;justify-content:center!important;
+  background:linear-gradient(180deg,rgba(242,239,230,.86) 0%,rgba(242,239,230,0) 100%)!important}
+#hlFast .hfBox{width:100%!important;max-width:100%!important;min-width:0!important;
+  padding:3px 9px 4px!important;border-radius:0 0 8px 8px!important;border:0!important;
+  border-bottom:2px solid var(--navy)!important;background:rgba(255,255,255,.97)!important;
+  box-shadow:0 2px 6px rgba(26,43,76,.14)!important;
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:2px 8px!important}
+#hlFast .hfTop{display:flex!important;align-items:center!important;gap:4px!important;flex:0 0 auto!important}
+#hlFast .hfScore{font-size:13px!important;flex:0 0 auto!important}
+#hlFast .hfWho{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;font-size:9px!important}
+#hlFast .hfLast{flex:1 1 100%!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;font-size:8.5px!important;padding:0!important;background:none!important}
+#hlFast .hfHint{display:none!important}
+#hlFast .hfTop b{font-size:8.5px!important}
+
+/* 컷인 — 밝은 그림 위 자막이 읽히게 어두운 판을 깐다 */
+#bigCut .bcTx{background:linear-gradient(90deg,rgba(9,16,28,.72) 0%,rgba(9,16,28,.42) 62%,rgba(9,16,28,0) 100%)!important;
+  padding:10px 14px 12px!important;border-radius:0 0 10px 10px!important}
+#bigCut .bcTx b{text-shadow:0 2px 4px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.9)!important}
+#bigCut .bcTx b i{color:#ffd27a!important}
+#bigCut .bcTx span{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.85)!important}
+#bigCut .bcTx u{background:var(--red)!important;color:#fff!important}
+#bigCut.knock .bcTx u{background:var(--navy)!important}
+
+/* ── 17. 360px — 구단 헤더 부제 잘림 ───────────────────────────────────── */
+@media (max-width:374px){
+  .hubHead .sub{font-size:9px!important;letter-spacing:-.02em!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}
+  .hubHead .id{min-width:0!important}
+  .calStrip{padding-right:12px!important}
+}
+
+/* ══ v63 보정 2 — 남은 회색(3.0~4.4:1) 잉크로 ════════════════════════════ */
+.mHead .sub,#mSub.sub{color:var(--mute)!important}
+#mBody .mNote,.mNote{color:var(--mute2)!important}
+.vhSecT em,.mgrBaseT em{color:var(--mute)!important}
+.diaBn i{color:var(--mute)!important}
+.szCal i,.szCard .mh .tag,.armChip .ar,.armChip .an{color:var(--mute)!important}
+.szTop .rk{color:var(--mute)!important}
+.opsGo .big span,.opsGo .t,.opsGo .btns .big span{color:var(--mute2)!important}
+.moodLb{color:var(--mute)!important}
+.rest i,.feast i{color:var(--mute2)!important}
+.moodFx.hi{color:#0f4a28!important}
+.misBar .mbArw{color:var(--goldInk)!important}
+.moneyCard span b{color:var(--goldInk)!important}
+#cwFoot .hint,#cwFoot span{color:var(--mute)!important}
+.mrBtn.off{background:#e6e0d2!important;color:#3f4d64!important;border:1px solid #d5cdbd!important}
+.ofBadge{background:#e4eefb!important;color:var(--ink)!important;border:1px solid #c9dcf2!important}
+.pvToday{background:var(--navy)!important;color:#fff!important}
+.tourAlert b{background:var(--navy)!important;color:#fff!important}
+.vhNext .vs,.vhNext b{background:var(--navy)!important;color:#fff!important;border-radius:4px!important;padding:0 5px!important}
+.vhBrief .t{background:rgba(255,253,246,.94)!important;border-radius:6px!important;padding:2px 6px!important}
+.vhBrief .t b{color:var(--goldInk)!important}
+.vhBrief .t b em{color:var(--mute2)!important}
+.vhBrief .t i,.vhBrief .t span{color:#3a4a63!important}
+.mgrSp .st{background:#f4f1e8!important;color:var(--mute2)!important;border:1px solid #e2dccf!important}
+.mgrSp .w b{color:var(--ink)!important}
+/* 시설 강화 확인 시트 */
+.fcWrap{display:flex;flex-direction:column;gap:6px}
+.fcHead{display:flex;align-items:center;gap:8px}
+.fcIc{flex:0 0 auto;width:34px;height:34px;border-radius:8px;background:var(--navy);color:#fff;
+  display:grid;place-items:center;font:900 14px var(--sans)}
+.fcT{display:flex;flex-direction:column;gap:1px;min-width:0}
+.fcT b{font:900 13px var(--sans);color:var(--ink)}
+.fcT i{font-style:normal;font:800 10px var(--sans);color:var(--goldInk)}
+.fcEff{display:flex;align-items:baseline;gap:6px;background:var(--cream2);border:1px solid #efeade;
+  border-radius:7px;padding:5px 8px}
+.fcEff span{flex:0 0 46px;font:800 9px var(--sans);color:var(--mute)}
+.fcEff b{font:800 11px var(--sans);color:var(--ink)}
+.fcEff.next{background:#f2faf4;border-color:#bfe0c9}
+.fcEff.next b{color:var(--greenInk)}
+.fcNow{font:700 9px/1.5 var(--sans);color:var(--mute)}
+.fcCost,.fcFund{display:flex;align-items:baseline;gap:6px;padding:2px 1px}
+.fcCost span,.fcFund span{flex:0 0 66px;font:800 9.5px var(--sans);color:var(--mute)}
+.fcCost b{font:900 14px var(--sans);color:var(--ink)}
+.fcFund b{font:800 11px var(--sans);color:var(--ink2)}
+.fcFund i{font-style:normal;font:700 9.5px var(--sans);color:var(--mute2);margin-left:auto}
+.fcWarn{background:#fff4e2;border:1px solid #e8c48c;border-radius:6px;padding:5px 8px;
+  font:800 9.5px/1.45 var(--sans);color:var(--goldInk)}
+.fcBtns{display:flex;gap:6px;margin-top:2px}
+.fcNo{flex:0 0 88px;height:38px;border-radius:9px;background:#fff;color:var(--ink2);
+  border:1px solid var(--line2);font:800 12px var(--sans)}
+.fcYes{flex:1 1 auto;height:38px;border-radius:9px;background:var(--navy);color:#fff;border:0;
+  border-bottom:3px solid #0e1a30;font:900 13px var(--sans);box-shadow:0 3px 0 #d9d2c2}
+.fcYes:disabled{background:#ece7db;color:#8a97a9;border:1px solid #ddd6c6;box-shadow:none}
+
+/* 훈련장 — 추천 배치 바를 흰 카드로, 실행 버튼은 패널 하단에 고정 */
+.trBulk button{background:#fff!important;color:var(--ink)!important;border:1px solid #cfd6e2!important;
+  box-shadow:0 2px 0 #e9e4d8!important;border-radius:7px!important;height:24px!important}
+.trBulk button svg{stroke:var(--amber)!important}
+.trGo{position:sticky!important;bottom:-1px;z-index:6!important;background:var(--p1)!important;
+  padding:4px 0 2px!important;margin-top:2px!important;box-shadow:0 -6px 10px rgba(242,239,230,.9)!important}
+.trRun{background:var(--navy)!important;color:#fff!important;border:0!important;
+  border-bottom:3px solid #0e1a30!important;border-radius:9px!important;box-shadow:0 3px 0 #d9d2c2!important}
+.trRun em{color:#c3d2e6!important;opacity:1!important}
+.trRun:disabled{background:#ece7db!important;color:#8a97a9!important;border:1px solid #ddd6c6!important;box-shadow:none!important}
+.trGo .trMeta{order:-1!important;font-size:8px!important;color:var(--mute)!important;margin-bottom:1px!important}
+
+/* 매니저 보고 — 회색 그라데이션 카드·금색 버튼 잔재 */
+.repTop{background:linear-gradient(180deg,#fffdf6,#fbf1dc)!important;border:1px solid #e8c48c!important;border-radius:8px!important}
+.repTop img{box-shadow:0 0 0 1px #fff,0 0 0 2px #e2dccf!important}
+.repTop b{color:var(--goldInk)!important}
+.repTop span{color:#3a4a63!important}
+.repRow{background:#fff!important;border:1px solid #efeade!important;border-left:3px solid var(--amber)!important;
+  border-radius:6px!important}
+.repRow i{color:var(--goldInk)!important}
+.repRow span{color:var(--ink2)!important}
+.repRow span b{color:var(--ink)!important}
+.repRow .mvpArt{border:1px solid #e2dccf!important}
+.repEv{background:#fff!important;border:1px solid #e2dccf!important;border-radius:8px!important}
+.repEv .et{color:var(--ink)!important}
+.repEv .et i{background:var(--red)!important;color:#fff!important}
+.repEv p,.repEv .ef{color:var(--ink2)!important}
+.repActs{display:flex;gap:6px;margin-top:6px}
+.repActs button{flex:1 1 0;background:var(--navy)!important;color:#fff!important;border:0!important;
+  border-bottom:3px solid #0e1a30!important;border-radius:9px!important;box-shadow:0 3px 0 #d9d2c2!important}
+.repActs button.g{flex:0 0 40%;background:#fff!important;color:var(--ink)!important;
+  border:1px solid var(--line2)!important;border-bottom:3px solid #ddd6c6!important}
+
+/* 학사력 7단계 — 가로 스크롤 대신 두 줄로 접어 마지막 칩이 잘리지 않게 */
+.calStrip{flex-wrap:wrap!important;overflow:visible!important;padding-right:0!important}
+.calStrip::after{display:none!important}
+.calStrip i{flex:0 0 auto!important}
+.mBtn{background:#fff!important;color:var(--navy)!important;border:1px solid #cfd6e2!important}
+.mBtn.on{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+.mBtn.off,.mBtn:disabled{background:#f4f1e8!important;color:#8a97a9!important;border:1px solid #ddd6c6!important}
+/* 일상 웹툰 카드 — 대사가 종이 위 크림색이던 것 */
+.wtCard .wtLine,#wtLine{color:var(--ink)!important;font-weight:700!important}
+#webtoon .wtWho em{color:var(--mute)!important}
+#webtoon .wtWho b{color:var(--ink)!important}
+#webtoon .wtChips span{color:var(--greenInk)!important}
+#webtoon .wtChips span.gold{color:var(--goldInk)!important}
+#wcut .wcHint{color:#fff!important;background:rgba(26,43,76,.82)!important;border-radius:4px!important;
+  padding:1px 6px!important;bottom:6px!important;text-shadow:none!important}
+/* 선수 상세 — 이전/다음 내비 · 각성/특성 보조 글씨 */
+.pdNav{background:var(--cream2)!important;border:1px solid #efeade!important;border-radius:8px!important}
+.pdNav button{background:#fff!important;color:var(--navy)!important;border:1px solid #cfd6e2!important;
+  border-radius:6px!important}
+.pdNav span{color:var(--mute)!important}
+.pdNav b{color:var(--ink)!important}
+.pdAwk .awG{background:#efeade!important}
+.pdAwk .awG i{background:var(--amber)!important}
+.awDesc,.pdAwk span,.pdAwk em{color:var(--mute2)!important}
+/* 선수 상세 — 능력 요약 칩 라벨·성장 기질·능력치 바 라벨 */
+.pdOv span{background:var(--cream2)!important;border:1px solid #ece7db!important}
+.pdOv i{color:var(--mute)!important}
+.pdOv b{color:var(--ink)!important}
+.pdBars .pdb span{color:var(--mute)!important}
+.pdBars .pdb b{color:var(--ink)!important}
+.pdGt{color:var(--greenInk)!important}
+/* 매니저 보고 — 돌발 이벤트 선택 버튼 */
+.repEv .ch button{background:#fff!important;color:var(--ink)!important;border:1px solid #cfd6e2!important;
+  border-radius:8px!important}
+.repEv .ch button.main{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+/* 선수 상세 — 컨디션/각성/한마디 남은 금색·회색 글씨 */
+.pdTrain .pdCond{color:var(--mute2)!important}
+.pdTrain .pdCond b{color:var(--ink)!important}
+.pdNote{background:var(--cream2)!important;border:1px solid #efeade!important;border-left:3px solid var(--amber)!important;
+  border-radius:8px!important}
+.pdNote span,.pdNote{color:var(--ink2)!important}
+.pdAwk .awT b{color:var(--greenInk)!important}
+.pdAwk .awD{color:var(--mute2)!important}
+.pdAwk .awD b{color:var(--goldInk)!important}
+.pdAwk .awG{background:#efeade!important}
+.pdAwk .awG i{background:var(--amber)!important}
+#hlFast .hfBox{max-height:64px!important;overflow:hidden!important}
+#hlFast .hfLast{line-height:1.2!important}
+/* 컷인은 항상 최상위 — 뒤 화면 UI가 가장자리로 비치지 않게 */
+#bigCut{z-index:130!important}
+
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v62</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v63</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -14301,6 +14826,16 @@ function checkCold() {
   if (st.inning >= 7 && diff >= 10) { finishGame('콜드게임 · 10점차'); return true; }
   return false;
 }
+/* v63 — 중계석 한 줄을 지금 이닝·공수로 맞춘다(하이라이트에서 1회초 문구가 남던 문제) */
+function boothInning() {
+  try {
+    if (!st.started || st.over) return;
+    const bt = battingTeam();
+    const inn = st.inning + '회' + (st.half === 'top' ? '초' : '말');
+    const mine = battingKey() === st.my;
+    sayC(inn + ' · ' + bt.name + ' 공격' + (mine ? ' — 우리 타선' : ' — 수비'), 2.2);
+  } catch (e) {}
+}
 function endHalf() {
   const bk = battingKey();
   /* v34 — 이닝이 끝나면 승부처 모드도 정리 */
@@ -14348,7 +14883,7 @@ function endHalf() {
   runSeq([{
     name: 'break', dur: hfast ? .24 : 1.45,
     onStart() {
-      if (hfast) { updateHud(); hlPaintFast(); return; }
+      if (hfast) { updateHud(); hlPaintFast(); boothInning(); return; }
       const next = battingTeam();
       say(`${st.inning}회${st.half === 'top' ? '초' : '말'} · 공수 교대! ${next.name} 공격`,
           st.inning >= 7 ? '후반으로 갈수록 한 점의 무게가 커집니다.' : anPick('generic'), 2.4);
@@ -14356,6 +14891,7 @@ function endHalf() {
       updateHud();
     },
     onEnd() { st.stage = 'idle'; updateHud();
+      try { boothInning(); } catch (e) {}
       /* v54 — 이닝이 바뀌어 우리 수비가 시작될 때 자동 불펜 규칙(9회 마무리 등판 등) */
       try { autoPenCheck(); } catch (e) {}
       /* v61 — 5회말 종료 = 클리닝 타임. 6회초로 넘어가기 전에 감독이 팀 토크를 고른다 */
@@ -15013,8 +15549,14 @@ let menuPaused = false;
 function openMenu(which) {
   const m = $('menu');
   if (!canManage()) { m.classList.add('hidden'); return toast('경기 중에만 지시할 수 있습니다'); }
-  /* v38b — [B-09] 투구 중에는 메뉴를 열지 않는다(열면 일시정지 + 도루 연타가 플레이를 덮어씀) */
-  if (!canAct()) { m.classList.add('hidden'); return toast('투구 중에는 지시할 수 없습니다. 이 플레이가 끝나면 열립니다'); }
+  /* v63 — 투구 중에 눌러도 막지 않는다. 지금 플레이를 그대로 두고, 끝나는 순간( idle )
+     시트를 자동으로 연다(도루 연타로 플레이가 덮어쓰이던 v38b 사고는 그대로 피한다). */
+  if (!canAct()) {
+    m.classList.add('hidden');
+    if (!st.started || st.over) return toast('경기 중에만 지시할 수 있습니다');
+    st.pendingMenu = which === 'order' ? 'order' : 'shift';
+    return toast('이 플레이가 끝나면 ' + (which === 'order' ? '작전' : '수비 시프트') + ' 지시가 열립니다');
+  }
   if (which === 'order') {
     if (battingKey() !== st.my) return toast('공격 중에만 작전을 지시할 수 있습니다');
     const o = st.ord[st.my] || '';
@@ -15173,6 +15715,12 @@ function update(dt, seqDt) {
     const kind = st.pendingUI;
     st.pendingUI = null;
     if (kind === 'bullpen') openBullpen(); else openBench();
+  }
+  /* v63 — 투구 중에 누른 작전/수비 시프트는 플레이가 끝난 직후 연다 */
+  if (st.pendingMenu && st.stage === 'idle' && !st.over && !$('modal').classList.contains('show')) {
+    const which = st.pendingMenu;
+    st.pendingMenu = null;
+    openMenu(which);
   }
   /* v61 — 6회초로 넘어오는 순간(하이라이트·라이브 모두) 5회 클리닝 타임 팀 토크 */
   if (st.started && !st.over && !st.paused && st.stage === 'idle' && !st.talkDone
@@ -15525,7 +16073,7 @@ function setupMatch(mine, rival, startAuto, venue) {
   HL.plays = 0; HL.live = 0; HL.fast = 0; HL.lastLive = null; HL.lastStep = null;
   st.over = false; st.auto = !!startAuto; st.paused = false;
   st.stage = 'idle'; st.step = null; st.seq = [];
-  st.result = null; st.speed = 0; st.delivered = 0; st.pendingUI = null;
+  st.result = null; st.speed = 0; st.delivered = 0; st.pendingUI = null; st.pendingMenu = null;
   /* v54 — 자동 불펜: 9회 판단은 경기당 1회 · 교체 이력은 검수용 */
   st.auto9 = false; st.autoPenLog = [];
   st.cnt = { pa: 0, k: 0, bb: 0, bip: 0, hit: 0, hr: 0 };
@@ -16940,7 +17488,7 @@ function schoolRowsHtml() {
   }
   return list.map(s => `<button class="schRow${wz.school === s.i ? ' sel' : ''}" data-school="${s.i}">
       ${hsBadge(s.i)}
-      <span class="w"><b>${s.n}</b><i>${s.r} · ${s.m} · <em class="stlLine">${schoolStyles(s.i).map(k => V26_STYLES[k].n).join('·') || '균형'}</em></i><span class="stlRow">${styleChipsHtml(s.i, 'xs')}</span></span>
+      <span class="w"><b>${s.n}</b><i>${s.r} · ${s.m}</i><span class="stlRow">${styleChipsHtml(s.i, 'xs')}</span></span>
       <span class="km">${s.k.indexOf('현역') === 0 ? '현역' : '전설'}</span>
     </button>`).join('') +
     (!wz.all && HS_SCHOOLS.filter(s => (wz.reg === '전체' || s.r === wz.reg) && (!q || s.n.indexOf(q) >= 0)).length > 40
@@ -18499,7 +19047,7 @@ function hubSeason() {
     ? '<div class="rchips"><span style="font-size:8px;color:#8d7c60;font-weight:800">최근</span>' +
       d.results.slice(-4).reverse().map(r =>
         `<span class="rchip ${r.w ? 'w' : r.tie ? '' : 'l'}">${r.type === 'pr' ? '연' : r.type === 'tour' ? r.r : r.r + 'R'} ${(TEAMS[r.opp] || {}).abbr || ''} ${r.sa}:${r.sh} ${r.tie ? '무' : r.w ? '승' : '패'}</span>`).join('') + '</div>'
-    : '<div style="font-size:9px;color:#8d7c60;padding:2px 2px 0">전반기 주말리그 7경기 → 춘계 연습 → 황금사자배 → 후반기 리그 → 하계 연습 → 청룡대기 → 추계 연습 순으로 한 해가 흐릅니다.</div>';
+    : '<div style="font-size:9px;color:#5b6a82;padding:2px 2px 0">전반기 주말리그 7경기 → 춘계 연습 → 황금사자배 → 후반기 리그 → 하계 연습 → 청룡대기 → 추계 연습 순으로 한 해가 흐릅니다.</div>';
   const seasonDone = d.phase === 'done';
   const blk = seasonBlock(d) || { short: '단계' };
   const practice = !!(m && m.practice);
@@ -18815,6 +19363,29 @@ function hubOffice() {
     <div class="lkFoot"><b>카드</b>를 누르면 학생 상세(능력치·개성·각성·훈련조) · 훈련조는 훈련장에서 걸을 수 있습니다</div>`;
 }
 
+/* v63 — 시설 강화 확인 시트(오터치로 수백만원이 즉시 나가던 것) */
+function facConfirm(k) {
+  const lv = facLv(k);
+  if (lv >= 5) return toast('이미 최대 레벨입니다');
+  const cost = UP_COST[lv];
+  const f = FACS.find(x => x.k === k) || { name: FAC_NAME[k] || k, eff: () => '', now: () => '' };
+  const have = CLUB.funds || 0;
+  const after = R2(have - cost);
+  const short = have < cost;
+  const html = `<div class="fcWrap">
+    <div class="fcHead"><span class="fcIc">${(f.ic || f.name.slice(0, 1))}</span>
+      <span class="fcT"><b>${f.name}</b><i>★${lv} → ★${lv + 1}</i></span></div>
+    <div class="fcEff"><span>지금</span><b>${f.now(lv)}</b></div>
+    <div class="fcEff next"><span>강화 후</span><b>${f.now(lv + 1)}</b></div>
+    <div class="fcCost"><span>강화 비용</span><b>${money(cost)}</b></div>
+    <div class="fcFund"><span>지금 운영비</span><b>${money(have)}</b><i>강화 후 ${money(after)}</i></div>
+    ${short ? `<div class="fcWarn">운영비가 ${money(cost - have)} 모자랍니다 · 동문회 후원이나 경기 수입을 먼저 채우세요</div>` : ''}
+    <div class="fcBtns"><button class="fcNo" data-fcno="1">취소</button>
+      <button class="fcYes" data-fcyes="${k}" ${short ? 'disabled' : ''}>${money(cost)} 강화하기</button></div>
+  </div>`;
+  openModal('시설 강화', `${f.name} ★${lv} → ★${lv + 1} · ${money(cost)}`, html);
+  return true;
+}
 function upgradeFac(k) {
   const lv = facLv(k);
   if (lv >= 5) return toast('이미 최대 레벨입니다');
@@ -19321,7 +19892,7 @@ $('hub').addEventListener('click', e => {
     misClaimAll();
     return;
   }
-  const el = e.target.closest('[data-tab],[data-lsub],[data-f],[data-g],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-act],[data-szarm],[data-mgr],[data-coach],[data-ofg],[data-ofgr],[data-dia],[data-swap],[data-lnsel],[data-cmp],[data-dv],[data-pv],[data-prole],[data-rot],[data-mstart],[data-mmid],[data-mclose],[data-mgo],[data-mcancel]');
+  const el = e.target.closest('[data-fcyes],[data-fcno],[data-tab],[data-lsub],[data-f],[data-g],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-act],[data-szarm],[data-mgr],[data-coach],[data-ofg],[data-ofgr],[data-dia],[data-swap],[data-lnsel],[data-cmp],[data-dv],[data-pv],[data-prole],[data-rot],[data-mstart],[data-mmid],[data-mclose],[data-mgo],[data-mcancel]');
   if (!el) return;
   const d = el.dataset;
   /* v50 — 라커룸 다이아몬드 야수 / 투수진 뷰 · 학년 필터 · 투수진 보직/로테이션 */
@@ -19382,7 +19953,9 @@ $('hub').addEventListener('click', e => {
     else { renderHub(); toast('선발 · ' + d.szarm); }
     return;
   }
-  if (d.up) { if (!tapOnce('fac:' + d.up, 650)) return; upgradeFac(d.up); return; }
+  if (d.up) { if (!tapOnce('fac:' + d.up, 650)) return; facConfirm(d.up); return; }
+  if (d.fcyes) { const k = d.fcyes; if (!tapOnce('facyes:' + k, 900)) return; closeModal(); upgradeFac(k); return; }
+  if (d.fcno) { closeModal(); return; }
   if (d.mis) { misClaim(d.mis); return; }
   /* v51 — 경기 전 마운드 점검(오늘 선발 · 중계/마무리 순서) */
   if (d.mstart) {
@@ -21576,6 +22149,7 @@ window.__V62 = {
 };
 
 window.__G = {
+  get v63() { return window.__V63; },
   get v61() { return window.__V61; },
   get v62() { return window.__V62; },
   get phase() { return st.stage; },
@@ -23986,7 +24560,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 62;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 63;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -30090,10 +30664,140 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=61', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=63', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
+
+/* v63 — 검수 훅 (live_check.py v63 항목이 쓴다) */
+window.__V63 = (function () {
+  const parse = c => {
+    if (!c) return null;
+    const m = c.match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const p = m[1].split(',').map(parseFloat);
+    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+  };
+  const over = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+  const bgOf = el => {
+    let stack = [], n = el;
+    while (n && n.nodeType === 1) {
+      const cs = getComputedStyle(n), c = parse(cs.backgroundColor);
+      if (c && c.a > 0.02) stack.push(c);
+      if (c && c.a > 0.98) break;
+      n = n.parentElement;
+    }
+    let base = { r: 255, g: 255, b: 255, a: 1 };
+    for (let i = stack.length - 1; i >= 0; i--) base = over(stack[i], base);
+    return base;
+  };
+  const lum = c => {
+    const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  };
+  const ratio = (a, b) => { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
+  const path = el => {
+    let p = [], n = el;
+    for (let i = 0; i < 3 && n && n.nodeType === 1; i++) {
+      p.unshift(n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') +
+        (typeof n.className === 'string' && n.className.trim() ? '.' + n.className.trim().split(/\s+/).join('.') : ''));
+      n = n.parentElement;
+    }
+    return p.join('>');
+  };
+  const scan = (sel, min) => {
+    min = min || 4.5;
+    const root = document.querySelector(sel || 'body');
+    if (!root) return { err: 'no ' + sel };
+    const out = [];
+    const walk = el => {
+      for (const ch of el.children) {
+        const tag = ch.tagName.toLowerCase();
+        if (tag === 'script' || tag === 'style' || tag === 'canvas') continue;
+        const cs = getComputedStyle(ch);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.1) continue;
+        const r = ch.getBoundingClientRect();
+        const own = [...ch.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        if (own && r.width > 1 && r.height > 1) {
+          const fc = parse(cs.color), bg = bgOf(ch);
+          const cr = fc ? ratio(over(fc, bg), bg) : 99;
+          if (cr < min) out.push({ t: ch.textContent.trim().slice(0, 26), sel: path(ch), r: Math.round(cr * 100) / 100,
+            c: cs.color, bg: 'rgb(' + Math.round(bg.r) + ',' + Math.round(bg.g) + ',' + Math.round(bg.b) + ')' });
+        }
+        walk(ch);
+      }
+    };
+    walk(root);
+    return { n: out.length, items: out.slice(0, 8) };
+  };
+  const cr = el => {
+    if (!el) return null;
+    const cs = getComputedStyle(el), bg = bgOf(el), fc = parse(cs.color);
+    return fc ? Math.round(ratio(over(fc, bg), bg) * 100) / 100 : null;
+  };
+  return {
+    get ver() {
+      return { title: document.title, brand: ($('brand') ? $('brand').textContent : ''), asset: ASSET_V,
+        sw: (document.querySelector('script[src*="sw.js"]') || {}).src || '' };
+    },
+    scan, ratio: cr,
+    get tabs() {
+      return [...document.querySelectorAll('#hubTabs button')].map(b => ({
+        t: b.querySelector('b').textContent, on: b.classList.contains('on'),
+        r: cr(b.querySelector('b')), bg: getComputedStyle(b).backgroundColor }));
+    },
+    get cards() {
+      const q = s => document.querySelector(s);
+      return { pvB: q('.pvLead b') ? cr(q('.pvLead b')) : null,
+        pvH: q('.pvGrpH b') ? cr(q('.pvGrpH b')) : null,
+        chip: q('.ofCard .ofChips span.none b') ? cr(q('.ofCard .ofChips span.none b')) : null };
+    },
+    get ovTabs() {
+      return [...document.querySelectorAll('#overlay .ovtab')].map(b => ({
+        t: b.textContent.trim(), on: b.classList.contains('on'),
+        color: getComputedStyle(b).color, bg: getComputedStyle(b).backgroundColor }));
+    },
+    get ticker() {
+      const e = document.getElementById('hlFast'), f = document.getElementById('fieldWrap');
+      if (!e || !f) return null;
+      const wasHidden = e.classList.contains('hidden');
+      if (wasHidden) e.classList.remove('hidden');   /* v63 — 숨김 상태에서도 규칙대로 놓이는지 잰다 */
+      const b = e.querySelector('.hfBox'), eb = b ? b.getBoundingClientRect() : null, fb = f.getBoundingClientRect();
+      const out = { show: true, box: eb ? [Math.round(eb.x), Math.round(eb.y), Math.round(eb.width), Math.round(eb.height)] : null,
+        field: [Math.round(fb.x), Math.round(fb.y), Math.round(fb.width), Math.round(fb.height)],
+        gap: eb ? Math.round(eb.y - fb.y) : null, h: eb ? Math.round(eb.height) : null };
+      if (wasHidden) e.classList.add('hidden');
+      return out;
+    },
+    get trainCta() {
+      const r = document.querySelector('#train .trRun');
+      if (!r) return null;
+      const b = r.getBoundingClientRect();
+      return { y: Math.round(b.y), bottom: Math.round(b.bottom), h: Math.round(b.height), vh: innerHeight,
+        visible: b.top >= 0 && b.bottom <= innerHeight + 1 };
+    },
+    get booth() {
+      const c = document.getElementById('capC');
+      return { txt: c ? c.textContent : '', inn: st.inning + '회' + (st.half === 'top' ? '초' : '말'), stage: st.stage };
+    },
+    get menuState() { return { open: !$('menu').classList.contains('hidden'), pending: st.pendingMenu || null, stage: st.stage }; },
+    facOpen(k) { facConfirm(k || 'train'); const b = document.querySelector('#mBody .fcYes'); return { open: $('modal').classList.contains('show'), title: (document.getElementById('mTitle') || {}).textContent, yes: b ? b.textContent.trim() : null, funds: CLUB.funds }; },
+    get funds() { return CLUB ? CLUB.funds : null; },
+    get seasonStrip() {
+      const c = document.querySelector('.calStrip');
+      if (!c) return null;
+      const chips = [...c.querySelectorAll('i')].map(i => { const r = i.getBoundingClientRect(); return { t: i.textContent, right: Math.round(r.right), top: Math.round(r.top) }; });
+      return { sw: c.scrollWidth, cw: c.clientWidth, rows: new Set(chips.map(x => x.top)).size, last: chips[chips.length - 1].t,
+        clipped: chips.filter(x => x.right > c.getBoundingClientRect().right + 1).length };
+    },
+    get head() {
+      const s = document.getElementById('hubSub');
+      if (!s) return null;
+      return { txt: s.textContent, sw: s.scrollWidth, cw: s.clientWidth, cut: s.scrollWidth > s.clientWidth + 1 };
+    }
+  };
+})();
+
 </script>
 </body>
 </html>
