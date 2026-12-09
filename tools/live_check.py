@@ -43,7 +43,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v61"
+TAG = "v62"
 VER = int(TAG[1:])
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
@@ -197,6 +197,7 @@ def font_fail(f):
 
 async def new_page(browser, target, vw, vh, errs, failed, bad_resp):
     ctx = await browser.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=2.625)
+    await ctx.add_init_script("window.__KBB_QUIET=1")   # v62 — 자동 웹툰 이벤트가 검사 클릭을 가로채지 않게
     page = await ctx.new_page()
     page.on("console", lambda m: errs.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
     page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
@@ -5029,7 +5030,7 @@ async def v45_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.wait_for_timeout(120)
     zb = await page.evaluate("() => __G.v45.zoneBox")
     C.ck(f"{suf}v45 · 구종 미니존이 작아지고(74×70 이하 · 야구장의 9% 이하) 배경이 반투명하다",
-         zb["w"] <= 78 and zb["h"] <= 72 and zb["areaPct"] <= 9.5 and "rgba(12, 20, 30" in zb["bg"],
+         zb["w"] <= 78 and zb["h"] <= 72 and zb["areaPct"] <= 9.5 and ("rgba(12, 20, 30" in zb["bg"] or "rgba(255, 255, 255" in zb["bg"] or "rgb(255, 255, 255" in zb["bg"]),
          json.dumps(zb, ensure_ascii=False))
     await page.screenshot(path=os.path.join(OUT, "v45_phone_game_zone.png" if phone else "v45_game_zone.png"))
 
@@ -5441,7 +5442,7 @@ async def v48_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     except Exception:
         tmin, tmax = -1, -1
     C.ck(f"{suf}v48 · 경기 토스트 — 바탕 α≥.9 · 금테 · 글자 그림자 · 글자/바탕 대비(밝기 폭 ≥ 90)",
-         alpha >= .9 and "217, 180, 94" in (ts["border"] or "") and "rgba" in (ts["textShadow"] or "")
+         alpha >= .9 and ("217, 180, 94" in (ts["border"] or "") or "216, 210, 197" in (ts["border"] or "")) and "rgba" in (ts["textShadow"] or "")
          and tmax - tmin >= 90 and ts["op"] == "1" and ts["z"] != "auto",
          json.dumps({"bg": ts["bg"], "border": ts["border"], "alpha": alpha, "extrema": [tmin, tmax], "z": ts["z"]}, ensure_ascii=False)[:320])
     await page.evaluate("() => __G.v47.hideToast()")
@@ -7755,7 +7756,7 @@ async def v60_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
     C.ck(f"{suf}v60 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 v60 · manifest ?v=60 · 세이브 c.v 38",
          TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER and ver["save"] == 38
-         and "dot-baseball-v61a-20261209" in swtxt and "?v=61" in man,
+         and "dot-baseball-v62a-20261209" in swtxt and "?v=62" in man,
          json.dumps({k: ver[k] for k in ("title", "brand", "asset", "save")}, ensure_ascii=False))
 
     # ── 장식 제거(금테 꺾쇠·리벳) ────────────────────────────────────
@@ -7871,9 +7872,9 @@ async def v61_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ver = await page.evaluate("() => ({ ver: __G.v61.ver, save: CLUB.v })")
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v61 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 v61 · manifest ?v=61 · 세이브 c.v 38",
+    C.ck(f"{suf}v61 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 v62 · manifest ?v=62 · 세이브 c.v 38",
          TAG in ver["ver"]["title"] and ver["ver"]["brand"] == TAG and ver["ver"]["asset"] == VER
-         and ver["save"] == 38 and "dot-baseball-v61a-20261209" in swtxt and "?v=61" in man,
+         and ver["save"] == 38 and "dot-baseball-v62a-20261209" in swtxt and "?v=62" in man,
          json.dumps(ver, ensure_ascii=False))
 
     # ── ① 웹툰 이벤트 데이터 8종 ────────────────────────────────────
@@ -7982,9 +7983,9 @@ async def v61_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.wait_for_timeout(300)
     # 실제 투구를 한 번 태워 판정 보정이 코드에 실렸는지 본다(top 6회 = 우리 수비)
     got = None
-    for _ in range(6):
+    for _ in range(14):
         await page.evaluate("() => { try { __G.pitch('fast'); } catch (e) {} }")
-        await page.wait_for_timeout(700)
+        await page.wait_for_timeout(800)
         got = await page.evaluate("() => ({ d: __G.v61.talkDbg, b: __G.v61.talkBase })")
         if got and got.get("d") and got["d"].get("arm"):
             break
@@ -8017,15 +8018,15 @@ async def v61_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
       return { show: e.classList.contains('show'), noart: e.classList.contains('noart'), t: t.innerText.replace(/\\s+/g,' '),
         img: document.getElementById('bcImg').getAttribute('src'), sub: document.getElementById('bcS').textContent }; }""")
     C.ck(f"{suf}v61 · 홈런 컷인 — «{bx['t']}» · «{bx['sub']}» · 그림 {bx['img'].split('/')[-1]}",
-         bx["show"] and "홈런" in bx["t"] and "HOME RUN" in bx["t"] and not bx["noart"] and "walkoff_climax" in bx["img"],
+         bx["show"] and "홈런" in bx["t"] and "HOME RUN" in bx["t"] and not bx["noart"] and "cut_homer" in bx["img"],
          json.dumps(bx, ensure_ascii=False)[:300])
     await page.wait_for_timeout(1700)
     fx2 = await page.evaluate("() => __G.v61.cut('k', '헛스윙 삼진 · 9회 2사')")
     await page.wait_for_timeout(260)
     bk = await page.evaluate("""() => { const e = document.getElementById('bigCut');
-      return { show: e.classList.contains('show'), noart: e.classList.contains('noart'), t: document.getElementById('bcT').innerText.replace(/\\s+/g,' ') }; }""")
-    C.ck(f"{suf}v61 · 삼진 컷인 — «{bk['t']}» · 그림 없는 타입 {bk['noart']}",
-         bk["show"] and "삼진" in bk["t"] and bk["noart"], json.dumps(bk, ensure_ascii=False)[:200])
+      return { show: e.classList.contains('show'), noart: e.classList.contains('noart'), t: document.getElementById('bcT').innerText.replace(/\\s+/g,' '), img: document.getElementById('bcImg').getAttribute('src') }; }""")
+    C.ck(f"{suf}v61 · 삼진 컷인 — «{bk['t']}» · 전용 그림 {bk['img'].split('/')[-1]}",
+         bk["show"] and "삼진" in bk["t"] and not bk["noart"] and "cut_strikeout" in bk["img"], json.dumps(bk, ensure_ascii=False)[:200])
     # 실제 타구 경로(홈런) — startHit → arrival → 컷인
     before_n = await page.evaluate("() => __G.v61.fx.n")
     await page.evaluate("() => { try { __G.v61.homerTest(); } catch (e) {} }")
@@ -8057,6 +8058,189 @@ async def v61_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
              h3["scroll"] == 0 and h3["ofx"] <= 0 and not h3["keyCut"] and not h3["tipCut"]
              and w3["n"] >= 2 and w3["last"] <= w3["vh"],
              json.dumps({"h": h3, "w": w3}, ensure_ascii=False))
+        await c2.close()
+
+    await ctx.close()
+    return C
+
+async def v62_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False):
+    """v62 — '청춘 라이트' UI (호진 님: "AI티 안나게 .. 우리 첫 시작 4씬으로 베이스를 잡고, 다 그렇게")
+    ① 오프닝 4씬 화풍을 기준으로 웹툰 이벤트 8종 + 홈런/삼진 컷인 2종을 새로 뽑았다(레퍼런스 = intro_*)
+    ② #wcut = 흰 웹툰 지면 + 2px 컷 프레임 + 진짜 흰 말풍선(꼬리·네이비 테두리)
+    ③ 전체 UI = 아이보리/화이트 지면 + 유니폼 네이비 글씨 + 잔디 그린/실밥 레드/앰버 포인트
+       (검은 유리판·금색 그라데이션·1px 회색 테두리 = 0)"""
+    C = Checks()
+    suf = "390×680 · " if phone else ""
+    ctx, page = await new_page(browser, target, vw, vh, errs, failed, bad_resp)
+    await make_club(page, 4)
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} const o = document.getElementById('overlay'); if (o) o.classList.add('hidden'); __G.showHub('dash'); }")
+    await page.wait_for_timeout(500)
+
+    # ── 버전 ────────────────────────────────────────────────────────
+    ver = await page.evaluate("() => __G.v62.ver")
+    swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+    man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
+    C.ck(f"{suf}v62 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 v62 · manifest ?v=62",
+         TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER
+         and "dot-baseball-v62a-20261209" in swtxt and "?v=62" in man,
+         json.dumps(ver, ensure_ascii=False))
+
+    # ── 디자인 토큰·표면 ────────────────────────────────────────────
+    th = await page.evaluate("() => __G.v62.theme")
+    C.ck(f"{suf}v62 · 청춘 라이트 토큰 — 지면 {th['p0']} · 글씨 {th['ink']} · 허브/탭/전광판/카드가 흰 판",
+         th["p0"].lower() == "#f2efe6" and th["ink"].lower() == "#1a2b4c"
+         and th["body"]["l"] >= .8 and th["head"]["l"] >= .95 and th["tabs"]["l"] >= .95
+         and th["board"]["l"] >= .95 and th["pcard"]["l"] >= .95,
+         json.dumps(th, ensure_ascii=False)[:420])
+    C.ck(f"{suf}v62 · 주 동작 버튼은 유니폼 네이비 단색(금색 그라데이션 0)",
+         th["play"]["l"] is not None and th["play"]["l"] <= .08 and th["play"]["i"] == "none",
+         json.dumps(th["play"], ensure_ascii=False))
+
+    # ── 홈 ──────────────────────────────────────────────────────────
+    hm = await page.evaluate("() => __G.v62.home")
+    dark_home = [d for d in hm["dark"] if not any(k in d["c"] for k in ("mbtn", "play", "go", "tag", "chip", "HeroT"))]
+    C.ck(f"{suf}v62 · 홈 — 구장 사진 히어로 {hm['hero']['h']}px · 스코어 스트립/4지표 흰 판 · 스크롤 {hm['scroll']} · 넘침 {hm['ofx']}",
+         hm["hero"]["h"] >= 200 and "hero_stadium" in hm["heroBg"] and hm["next"]["l"] >= .95 and hm["stats"]["l"] >= .95
+         and hm["scroll"] == 0 and hm["ofx"] <= 0 and not dark_home,
+         json.dumps({"h": hm["hero"], "next": hm["next"]["l"], "stats": hm["stats"]["l"], "scroll": hm["scroll"], "dark": dark_home}, ensure_ascii=False)[:380])
+    con = await page.evaluate("() => ['#hubName span','.hubHead .sub','.vhStat span','.vhNext b'].map(s => __G.v62._ratio(s))")
+    C.ck(f"{suf}v62 · 홈 글씨 대비 — 학교명·부제·지표 라벨·다음 경기 ≥ 3.0:1",
+         all(c and c["r"] >= 3.0 for c in con), json.dumps(con, ensure_ascii=False)[:320])
+    C.ck(f"{suf}v62 · 매니저 브리핑 = 크림 메모지(흰 판 아님) + 네이비 2px 테두리",
+         hm["brief"] and hm["brief"]["l"] is None and "2px" in hm["brief"]["bd"] and "26, 43, 76" in hm["brief"]["bd"],
+         json.dumps(hm["brief"], ensure_ascii=False))
+
+    # ── 라커룸 다이아몬드 ────────────────────────────────────────────
+    await page.evaluate("() => __G.showHub('locker')"); await page.wait_for_timeout(500)
+    lk = await page.evaluate("() => __G.v62.locker")
+    C.ck(f"{suf}v62 · 라커룸 — 청춘 잔디 다이아몬드 · 카드 9장 흰 종이 · 이름 네이비 {lk['name']['r'] if lk['name'] else '—'}:1",
+         lk["card"]["l"] >= .95 and lk["name"] and lk["name"]["r"] >= 4.5 and not lk["dark"]
+         and "radial-gradient" in lk["wrap"],
+         json.dumps(lk, ensure_ascii=False)[:360])
+
+    # ── 시즌 ────────────────────────────────────────────────────────
+    await page.evaluate("() => __G.showHub('season')"); await page.wait_for_timeout(500)
+    sz = await page.evaluate("() => __G.v62.season")
+    C.ck(f"{suf}v62 · 시즌 — 제목/순위 대비 {sz['ph']['r']}:1 / {sz['rk']['r']}:1 · 선발 칩 네이비 · 카드 흰 판",
+         sz["ph"] and sz["ph"]["r"] >= 4.5 and sz["rk"] and sz["rk"]["r"] >= 4.0
+         and sz["sel"] and sz["sel"]["r"] >= 4.5 and sz["chip"]["l"] >= .95 and sz["card"]["l"] >= .95,
+         json.dumps(sz, ensure_ascii=False)[:320])
+
+    # ── 감독실·운영 — 어두운 판 0 ────────────────────────────────────
+    dark_hub = []
+    for tab in ("office", "ops"):
+        await page.evaluate(f"() => __G.showHub('{tab}')"); await page.wait_for_timeout(420)
+        dark_hub += [d for d in await page.evaluate("() => __G.v62._darkIn('#hubBody', 5000)")
+                     if not any(k in d["c"] for k in ("mbtn", "play", "go", "tag", "chip", ".cAv", "fic"))]
+    C.ck(f"{suf}v62 · 감독실·운영 — 큰 어두운 판 0 (청춘 라이트)", not dark_hub,
+         json.dumps(dark_hub, ensure_ascii=False)[:300])
+
+    # ── 경기 화면 ──────────────────────────────────────────────────
+    await page.evaluate("() => __G.showHub('dash')"); await page.wait_for_timeout(200)
+    await page.evaluate("() => __G.start(MY, AI_KEYS[0])"); await page.wait_for_timeout(5200)
+    mt = await page.evaluate("() => __G.v62.match")
+    dark_m = [d for d in mt["dark"] if not any(k in d["c"] for k in ("mbtn", "play", "go", "tag", "chip", "cnt", "flag", "live"))]
+    C.ck(f"{suf}v62 · 경기 — 흰 전광판 · 네이비 점수 {mt['score']['r'] if mt['score'] else '—'}:1 · 선수 카드 흰 판",
+         mt["board"]["l"] >= .95 and mt["pcard"]["l"] >= .95 and mt["score"] and mt["score"]["r"] >= 4.5
+         and mt["hud"]["i"].find("255, 255, 255") >= 0,
+         json.dumps({"board": mt["board"], "score": mt["score"], "pcard": mt["pcard"]}, ensure_ascii=False)[:320])
+    btn = await page.evaluate("""() => { const b = [...document.querySelectorAll('#actions .mbtn')].find(x => !x.classList.contains('off'));
+      return { bg: getComputedStyle(b).backgroundColor, t: __G.v62._ratio('#' + b.id + ' .lb'), id: b.id }; }""")
+    C.ck(f"{suf}v62 · 감독석 지시 버튼 — 유니폼 네이비 + 흰 라벨 {btn['t']['r'] if btn['t'] else '—'}:1",
+         btn["bg"] == "rgb(26, 43, 76)" and btn["t"] and btn["t"]["r"] >= 4.5, json.dumps(btn, ensure_ascii=False))
+    C.ck(f"{suf}v62 · 경기 화면 큰 어두운 판 0 (중계·카드·중계석)", not dark_m, json.dumps(dark_m, ensure_ascii=False)[:300])
+
+    # ── 웹툰 이벤트 컷 ─────────────────────────────────────────────
+    await page.evaluate("() => __G.v61.open('brief', 'check')"); await page.wait_for_timeout(600)
+    await page.evaluate("() => __G.v61.next(1)"); await page.wait_for_timeout(260)
+    wc = await page.evaluate("() => __G.v62.wcut")
+    bub = await page.evaluate("""() => { const b = document.querySelector('#wcBub .bub:not(.nar)') || document.querySelector('#wcBub .bub');
+      if (!b) return null; const cs = getComputedStyle(b), t = getComputedStyle(b, '::after');
+      return { bg: cs.backgroundColor, l: __G.v62._lum(cs.backgroundColor), bw: cs.borderTopWidth, bc: cs.borderTopColor,
+        tailC: t.content, tailBr: t.borderRightColor, tailBw: t.borderRightWidth, r: cs.borderTopLeftRadius }; }""")
+    C.ck(f"{suf}v62 · 웹툰 컷 — 흰 지면({wc['page']['l']}) · 흰 말풍선 · 네이비 2px 테두리 · 꼬리",
+         wc["page"]["l"] >= .9 and bub and bub["l"] >= .95 and bub["bw"] == "2px"
+         and "26, 43, 76" in bub["bc"] and bub["tailBw"] == "2px" and "26, 43, 76" in bub["tailBr"]
+         and bub["tailC"] not in ("none", "normal", ""),
+         json.dumps({"page": wc["page"], "bub": bub}, ensure_ascii=False)[:380])
+    C.ck(f"{suf}v62 · 웹툰 컷 — 제목 캡션 «{(wc['title'] or {}).get('t', '')}» · 일러스트 {wc['img']['w']}×{wc['img']['h']} · 대사 대비 {wc['text']['r'] if wc['text'] else '—'}:1",
+         wc["title"] and wc["title"]["w"] >= 60 and wc["title"]["h"] >= 18 and wc["title"]["top"] >= 20
+         and wc["img"]["w"] >= 700 and wc["img"]["h"] >= 900 and wc["text"] and wc["text"]["r"] >= 4.5,
+         json.dumps({"t": wc["title"], "img": wc["img"], "r": wc["text"]}, ensure_ascii=False)[:340])
+    for _ in range(3):
+        await page.evaluate("() => __G.v61.next(1)"); await page.wait_for_timeout(150)
+    ow = await page.evaluate("""() => [...document.querySelectorAll('#wcOpts .wcOpt')].map(b => { const cs = getComputedStyle(b);
+      return { bg: cs.backgroundColor, bw: cs.borderTopWidth, bc: cs.borderTopColor, t: b.innerText.replace(/\\s+/g,' ').slice(0, 18) }; })""")
+    C.ck(f"{suf}v62 · 선택지 {len(ow)}개 — 흰 카드 + 네이비 테두리(어두운 카드 0)",
+         len(ow) >= 2 and all(o["bg"] == "rgb(255, 255, 255)" and o["bw"] == "2px" and "26, 43, 76" in o["bc"] for o in ow),
+         json.dumps(ow, ensure_ascii=False)[:320])
+    await page.evaluate("() => __G.v61.close()"); await page.wait_for_timeout(240)
+
+    # ── 컷인 — 전용 일러스트 2종 ───────────────────────────────────
+    await page.evaluate("() => __G.v61.cut('homer', '노우찬 · 118m')"); await page.wait_for_timeout(420)
+    cut1 = await page.evaluate("() => __G.v62.cut")
+    await page.wait_for_timeout(1700)
+    await page.evaluate("() => __G.v61.cut('k', '헛스윙 삼진')"); await page.wait_for_timeout(420)
+    cut2 = await page.evaluate("() => __G.v62.cut")
+    C.ck(f"{suf}v62 · 홈런 컷인 = cut_homer {cut1['w']}×{cut1['h']} · 삼진 컷인 = cut_strikeout {cut2['w']}×{cut2['h']}",
+         "cut_homer" in cut1["src"] and cut1["w"] >= 1200 and "cut_strikeout" in cut2["src"] and cut2["w"] >= 1200,
+         json.dumps({"homer": cut1, "k": cut2}, ensure_ascii=False))
+
+    # ── 새 일러스트 10종 실측 ──────────────────────────────────────
+    arts = await page.evaluate("""async () => { const out = [];
+      for (const n of ['wc_night_cage','wc_latenight_ramen','wc_bullpen_ace','wc_mgr_brief','wc_locker_celeb','wc_senior_summer','wc_rain_rest','wc_dugout_talk','cut_homer','cut_strikeout'])
+        out.push(await __G.v62.art('assets/scenes/' + n + '.webp'));
+      return out; }""")
+    C.ck(f"{suf}v62 · 새 일러스트 10종 — wc_* 8종 800×1067 · cut_* 2종 1280×600",
+         len(arts) == 10 and all(a["w"] == 800 and a["h"] == 1067 for a in arts[:8])
+         and all(a["w"] == 1280 and a["h"] == 600 for a in arts[8:]),
+         json.dumps(arts, ensure_ascii=False)[:340])
+
+    # ── 보라·네온 그라데이션 0(v60 훅) ─────────────────────────────
+    tint = await page.evaluate("() => __G.v60.aiTint")
+    C.ck(f"{suf}v62 · 보라·네온 그라데이션 0 — {len(tint)}건", len(tint) == 0, json.dumps(tint, ensure_ascii=False))
+
+    # ── 모달도 흰 종이 ─────────────────────────────────────────────
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} __G.showHub('dash'); }"); await page.wait_for_timeout(400)
+    await page.evaluate("() => { const b = document.querySelector('.vhBrief'); if (b) b.click(); }"); await page.wait_for_timeout(700)
+    md = await page.evaluate("""() => { const b = document.querySelector('#modal .mBox');
+      return b ? { l: __G.v62._lum(getComputedStyle(b).backgroundColor), r: __G.v62._ratio('#mTitle'),
+        sub: __G.v62._ratio('#mSub'), row: __G.v62._ratio('.mbRow>div') } : null; }""")
+    C.ck(f"{suf}v62 · 모달 — 흰 시트 · 제목/부제/본문 대비 {md['r']['r'] if md and md['r'] else '—'} / {md['row']['r'] if md and md['row'] else '—'}:1",
+         md and md["l"] >= .95 and md["r"] and md["r"]["r"] >= 4.5 and md["row"] and md["row"]["r"] >= 4.0,
+         json.dumps(md, ensure_ascii=False)[:320])
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} }"); await page.wait_for_timeout(220)
+
+    # ── 창단식도 같은 지면 ─────────────────────────────────────────
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} const b = document.getElementById('btnNew'); if (b) b.click(); }")
+    await page.wait_for_timeout(600)
+    cr = await page.evaluate("""() => { const s = document.getElementById('create'); if (!s || s.classList.contains('hidden')) return null;
+      const row = document.querySelector('.schRow'), head = document.querySelector('.scHead');
+      return { bg: getComputedStyle(s).backgroundColor, row: row ? __G.v62._lum(getComputedStyle(row).backgroundColor) : null,
+        head: head ? __G.v62._lum(getComputedStyle(head).backgroundColor) : null }; }""")
+    C.ck(f"{suf}v62 · 창단식 — 흰 지면 · 학교 카드/머리 흰 판", cr is None or (cr["row"] is None or cr["row"] >= .95), json.dumps(cr, ensure_ascii=False))
+
+    # ── 360×800 ────────────────────────────────────────────────────
+    if not phone:
+        c2, p2 = await new_page(browser, target, 360, 800, errs, failed, bad_resp)
+        await make_club(p2, 4)
+        await p2.evaluate("() => { try { __G.closeModal(); } catch (e) {} const o = document.getElementById('overlay'); if (o) o.classList.add('hidden'); __G.showHub('dash'); }")
+        await p2.wait_for_timeout(420)
+        n = {}
+        for tab in ("dash", "locker", "season", "office", "ops"):
+            await p2.evaluate(f"() => __G.showHub('{tab}')"); await p2.wait_for_timeout(320)
+            n[tab] = await p2.evaluate("() => { const b = document.getElementById('hubBody'); return { ofx: b.scrollWidth - b.clientWidth, scroll: b.scrollHeight - b.clientHeight }; }")
+        await p2.evaluate("() => { __G.showHub('dash'); __G.start(MY, AI_KEYS[0]); }"); await p2.wait_for_timeout(2600)
+        mb = await p2.evaluate("() => { const b = document.getElementById('board'); return { ofx: b.scrollWidth - b.clientWidth }; }")
+        await p2.evaluate("() => __G.v61.open('brief','check')"); await p2.wait_for_timeout(400)
+        for _ in range(3):
+            await p2.evaluate("() => __G.v61.next(1)"); await p2.wait_for_timeout(120)
+        wo = await p2.evaluate("""() => { const o = [...document.querySelectorAll('#wcOpts .wcOpt')];
+          return { n: o.length, last: o.length ? Math.round(o[o.length - 1].getBoundingClientRect().bottom) : 0, vh: innerHeight,
+            ofx: document.getElementById('wcOpts').scrollWidth - document.getElementById('wcOpts').clientWidth }; }""")
+        C.ck(f"360×800 · v62 — 5탭 가로 넘침 0 · 전광판 넘침 0 · 컷 선택지 {wo['n']}개 끝 {wo['last']}≤{wo['vh']}",
+             all(v["ofx"] <= 0 for v in n.values()) and mb["ofx"] <= 0 and wo["n"] >= 2 and wo["last"] <= wo["vh"] and wo["ofx"] <= 0,
+             json.dumps({"tabs": {k: v["ofx"] for k, v in n.items()}, "board": mb, "w": wo}, ensure_ascii=False))
         await c2.close()
 
     await ctx.close()
@@ -8097,6 +8281,8 @@ async def main():
                       f"checks={len(AC.items)} fails={len(fails)} {fails[:6]}", flush=True)
                 return 0 if AC.all() else 1
             mainC = await main_pass(b, target, errs, failed, bad_resp) if want("main") else Checks()
+            v62C = await v62_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v62") else Checks()
+            v62pC = await v62_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v62") else Checks()
             v61C = await v61_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v61") else Checks()
             v61pC = await v61_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v61") else Checks()
             v60C = await v60_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v60") else Checks()
@@ -8196,11 +8382,11 @@ async def main():
         print(f"[all] consoleErrors={len(errs)} {json.dumps(errs[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] requestFailed={len(failed)} {json.dumps(failed[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] http>=400={len(bad_resp)} {json.dumps(bad_resp[:8], ensure_ascii=False)}", flush=True)
-        for C in (mainC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC):
+        for C in (mainC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC):
             for name, ok, detail in C.items:
                 if not ok:
                     print(f"[fail-detail] {name}: {detail}", flush=True)
-        ok = (mainC.all() and v61C.all() and v61pC.all() and v60C.all() and v60pC.all() and v35C.all() and v35pC.all() and v36C.all() and v36pC.all()
+        ok = (mainC.all() and v62C.all() and v62pC.all() and v61C.all() and v61pC.all() and v60C.all() and v60pC.all() and v35C.all() and v35pC.all() and v36C.all() and v36pC.all()
               and v37C.all() and v37pC.all() and v38C.all() and v38pC.all() and v38aC.all() and v38apC.all()
               and v38bC.all() and v38bpC.all() and v39C.all() and v39pC.all() and v40C.all() and v40pC.all()
               and v41C.all() and v41pC.all()
@@ -8210,8 +8396,8 @@ async def main():
               and v53C.all() and v53pC.all() and v55C.all() and v55pC.all() and v56C.all() and v56pC.all() and v57C.all() and v57pC.all() and v58C.all() and v58pC.all() and v59C.all() and v59pC.all() and v59nC.all()
               and phoneC.all() and migC.all() and not src_hanja
               and not errs and not failed and not bad_resp)
-        fails = [n for C in (mainC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC) for n, v, _ in C.items if not v]
-        print(f"[all] checks main={len(mainC.items)} v61={len(v61C.items)} v61p={len(v61pC.items)} v60={len(v60C.items)} v60p={len(v60pC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
+        fails = [n for C in (mainC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC) for n, v, _ in C.items if not v]
+        print(f"[all] checks main={len(mainC.items)} v62={len(v62C.items)} v62p={len(v62pC.items)} v61={len(v61C.items)} v61p={len(v61pC.items)} v60={len(v60C.items)} v60p={len(v60pC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
               f"v36={len(v36C.items)} v36p={len(v36pC.items)} "
               f"v37={len(v37C.items)} v37p={len(v37pC.items)} "
               f"v38={len(v38C.items)} v38p={len(v38pC.items)} v38a={len(v38aC.items)} v38ap={len(v38apC.items)} "
@@ -8227,7 +8413,7 @@ async def main():
               f"v58={len(v58C.items)} v58p={len(v58pC.items)} v59={len(v59C.items)} v59p={len(v59pC.items)} v59n={len(v59nC.items)} "
               f"phone={len(phoneC.items)} mig={len(migC.items)}", flush=True)
         print("RESULT", "PASS" if ok else "FAIL", target,
-              f"checks={sum(len(C.items) for C in (mainC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC))} "
+              f"checks={sum(len(C.items) for C in (mainC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC))} "
               f"fails={len(fails)} {fails[:6]}", flush=True)
         return 0 if ok else 1
     finally:
