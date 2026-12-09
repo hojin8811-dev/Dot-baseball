@@ -8177,7 +8177,7 @@ async def v62_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.evaluate("() => __G.v61.close()"); await page.wait_for_timeout(240)
 
     # ── 컷인 — 전용 일러스트 2종 ───────────────────────────────────
-    await page.evaluate("() => __G.v61.cut('homer', '노우찬 · 118m')"); await page.wait_for_timeout(420)
+    await page.evaluate("() => __G.v61.cut('homer', '노우찬 · 118m')"); await page.wait_for_timeout(1100)
     cut1 = await page.evaluate("() => __G.v62.cut")
     await page.wait_for_timeout(1700)
     await page.evaluate("() => __G.v61.cut('k', '헛스윙 삼진')"); await page.wait_for_timeout(1100)
