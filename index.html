@@ -5848,6 +5848,18 @@ body{background:radial-gradient(circle at 50% -12%,#fbf8f0,#e9e5da 68%)}
 .rpBadge{background:var(--red)!important;color:#fff!important}
 .rpSkip{background:#fff!important;border:1px solid var(--navy)!important;color:var(--navy)!important}
 
+/* 하이라이트 빠른 진행 티커 — 경기장을 가리지 않게 위쪽에 납작하게 */
+#hlFast{align-items:flex-start!important;justify-content:center!important;padding-top:44px!important;
+  background:linear-gradient(180deg,rgba(242,239,230,.55) 0%,rgba(242,239,230,0) 46%)!important;
+  pointer-events:none!important}
+#hlFast .hfBox{width:auto!important;min-width:230px!important;max-width:290px!important;
+  padding:6px 10px 7px!important;border-radius:8px!important;border:2px solid var(--navy)!important;
+  background:rgba(255,255,255,.96)!important;box-shadow:0 4px 14px rgba(26,43,76,.22)!important}
+#hlFast .hfScore{font-size:18px!important}
+#hlFast .hfTop b{font-size:9px!important}
+#hlFast .hfWho,#hlFast .hfLast,#hlFast .hfHint{font-size:9px!important;line-height:1.35!important}
+#hlFast .hfHint{display:none!important}
+
 </style>
 </head>
 <body>
