@@ -4833,6 +4833,12 @@ body{background:#04070a;color:var(--tx)}
 .diaCard .cbar{display:block;width:100%;height:3px;border-radius:2px}
 .diaCard .diaOv{display:flex;align-items:center;justify-content:center;gap:2px}
 
+
+/* v60 — 창단 STEP1 빈 엠블럼은 학교 로고 대신 중립 야구공 마크 */
+.tbadge.big.empty{background:radial-gradient(circle at 40% 32%,#152232,#0a1118);border:1px solid var(--ln2);
+  box-shadow:none;display:grid;place-items:center;color:#5f7488}
+.tbadge.big.empty svg{width:36px;height:36px;opacity:.85}
+
 </style>
 </head>
 <body>
@@ -15828,7 +15834,7 @@ function renderWz1() {
   const regions = ['전체'].concat(HS_REGIONS);
   $('cwBody').innerHTML = `
     <div class="schTop">
-      ${s ? hsBadge(wz.school, 'big') : `<span class="tbadge big empty"><img src="assets/logos/logo_01.png" alt=""></span>`}
+      ${s ? hsBadge(wz.school, 'big') : `<span class="tbadge big empty" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="24" cy="24" r="15"/><path d="M14 11.5c5.4 3.6 5.4 21.4 0 25M34 11.5c-5.4 3.6-5.4 21.4 0 25"/></svg></span>`}
       <div class="meta">
         <div class="nm">${s ? s.n : '모교를 선택하세요'}</div>
         <div class="ab">${s ? s.r + ' · ' + s.m + ' · ' + (s.k.indexOf('현역') === 0 ? '2026 주말리그' : s.k) : '전국 128개 고교야구부'}</div>
