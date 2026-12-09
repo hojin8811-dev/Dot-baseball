@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v59 고교야구</title>
+<title>꼬마베이스볼 · v60 고교야구</title>
 <meta name="theme-color" content="#0b1322">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -3585,13 +3585,1261 @@ body.adminOn #venueTag{right:96px}
 .pwrap .gr i{display:block;font-style:normal;white-space:nowrap;font-size:6.5px;letter-spacing:-.04em;color:#a9d4f5;line-height:1.15}
 .pwrap .gr b{display:block;white-space:nowrap;font-weight:900;line-height:1.1}
 
+/* ══════════════════════════════════════════════════════════════════════════
+   v60 — 《꼬마베이스볼》 나이트 스타디움 리디자인
+   · 고교야구 상용 모바일 매니지먼트 톤: 야간 구장 딥 네이비/차콜 · 외야 잔디 ·
+     내야 흙 · 백악 · 메탈릭 브라스 포인트. (《꼬마일레븐》 색을 그대로 쓰지 않는다)
+   · 그라데이션 글로우·보라/네온·이모지 대신 1px 선 · 여백 · 명도 대비 · 정렬로 위계를 낸다.
+   · 기존 DOM ID/클래스·동작은 그대로 두고 시각만 갈아 끼운다(검수 1,418항목 보존).
+   ══════════════════════════════════════════════════════════════════════════ */
+:root{
+  --s0:#05080c; --s1:#080d13; --s2:#0b131c; --s3:#101a25; --s4:#16222f;
+  --ln:rgba(148,178,212,.13); --ln2:rgba(160,192,226,.24); --ln3:rgba(178,206,236,.34);
+  --hv:#e9f0f8; --tx:#cbd8e6; --mu:#8b9db4; --mu2:#67798f;
+  --br:#c0a06c; --br2:#e7d1a6; --br3:#6d5529;
+  --cl:#bd6f4d; --gr:#3f8f68; --rd:#c9543f;
+  --num:"Noto Sans CJK KR","Noto Sans KR",system-ui,sans-serif;
+}
+body{background:#04070a;color:var(--tx)}
+#app{background:
+  radial-gradient(120% 60% at 50% -8%,rgba(46,86,120,.16),transparent 62%),
+  linear-gradient(180deg,#080d13 0%,#05080c 100%)}
+
+/* ── 공용 텍스트·표면 ───────────────────────────────────────────────── */
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.vhSecT,.lnSec,.lbSum .t,.mNote,.lkFoot{letter-spacing:.02em}
+
+/* ── 상단 HUD (경기) ───────────────────────────────────────────────── */
+#hud{padding:5px 8px 0;background:linear-gradient(180deg,#0a1119 0%,#070b11 100%);
+  border-bottom:1px solid var(--ln);box-shadow:none}
+.hrow1{height:24px;gap:6px}
+.brand{gap:6px}
+.brand .crest{width:20px;height:20px;background:none;
+  box-shadow:0 0 0 1px rgba(170,200,235,.18);border-radius:4px}
+.brand b{font-size:11.5px;font-weight:800;color:#dce6f2;letter-spacing:.01em}
+.brand i{font-size:7.5px;color:#5e7186;letter-spacing:.08em;font-weight:700;
+  border:1px solid rgba(148,178,212,.18);border-radius:3px;padding:0 3px;line-height:1.5}
+.admTag{border-radius:2px}
+.topbtns{gap:3px}
+.tbtn{height:22px;padding:0 5px;border-radius:5px;border:1px solid var(--ln);
+  background:linear-gradient(180deg,#111b26,#0a1119);color:#a9bbd0;
+  font-size:9.5px;font-weight:700;letter-spacing:.01em;box-shadow:none}
+.tbtn:active{transform:translateY(1px);background:#0d151e}
+.tbtn.on{border-color:var(--br);color:#1a1305;background:linear-gradient(180deg,#e6cfa4,#bd9a5e)}
+.tbtn.rate{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.tbtn.rate.on{color:#1a1305;border-color:var(--br);background:linear-gradient(180deg,#e6cfa4,#bd9a5e)}
+.tbtn.ic{min-width:24px;padding:0 4px}
+.tbtn.ic svg{width:13px;height:13px}
+.tbtn.mute.off,.tbtn.bgm.off{color:#5b6d82;background:#0a1017}
+
+/* ── 스코어보드 = 중계 전광판 ─────────────────────────────────────── */
+#board{margin-top:5px;padding:0;border-radius:9px;border:1px solid var(--ln2);
+  background:linear-gradient(180deg,#0d1620 0%,#0a1017 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
+#board::before,#board::after{display:none}
+.sb-row{display:grid;grid-template-columns:1fr 62px 1fr;align-items:stretch;gap:0;padding:0}
+.team{height:42px;border:0;border-radius:0;padding:0 9px;gap:7px;
+  background:none!important;border-color:transparent!important;box-shadow:none!important}
+.team.away{justify-content:flex-start}
+.team.home{justify-content:flex-end}
+.team.mine{box-shadow:none!important}
+.team .lg{width:23px;height:23px;border-radius:4px;background:none;
+  box-shadow:0 0 0 1px rgba(170,200,235,.16)}
+.team .tname{font-size:12.5px;font-weight:800;color:#cfdcea;letter-spacing:-.01em;
+  text-shadow:none;min-width:0}
+.team.home .tname{text-align:right}
+.team.mine .tname{color:#fff}
+.team.mine .tname::before{width:3px;height:3px;background:var(--br2);box-shadow:none;vertical-align:3px;margin-right:4px}
+.mineMark{display:none!important}
+.score{font-family:var(--num);font-size:27px;font-weight:800;line-height:1;letter-spacing:-.02em;
+  color:#fff;background:none;box-shadow:none;text-shadow:none;padding:0;font-variant-numeric:tabular-nums}
+.team.mine .score{color:var(--br2)}
+.sb-center{flex:0 0 62px;padding:5px 0 4px;border-left:1px solid var(--ln);border-right:1px solid var(--ln);
+  background:rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.inning{font-size:11px;font-weight:800;color:#dbe6f3;letter-spacing:.02em;text-shadow:none;gap:2px}
+.inning .tri{color:var(--br2);font-size:7.5px}
+.atkBadge{margin-top:0;height:12px;line-height:10px;padding:0 5px;border-radius:2px;
+  font-size:8.5px;font-weight:800;letter-spacing:.02em;border:1px solid rgba(192,160,108,.5);
+  color:#241a08;background:linear-gradient(180deg,#e3caa0,#bd9a5e);box-shadow:none}
+.atkBadge.def{color:#dbe9f8;border-color:rgba(140,175,215,.42);
+  background:linear-gradient(180deg,#274157,#182b3c);box-shadow:none}
+.bases{width:30px;height:26px;margin-top:3px;transform:scale(.9)}
+.bases i{width:9px;height:9px;background:#101a24;border:1px solid #34465a;border-radius:0;box-shadow:none}
+.bases i.on{background:linear-gradient(180deg,#f0e2c2,#cbb083);border-color:#f3e6c8;box-shadow:0 0 5px rgba(226,196,140,.45)}
+.bases i[data-b="0"]{background:#33465a;border-color:#3f5468}
+
+/* 투수·카운트 줄 */
+.sb-sub{margin-top:0;padding:4px 8px;height:24px;border-top:1px solid var(--ln);gap:6px;background:rgba(0,0,0,.12)}
+.pside{color:#93a6bc;font-size:10.5px;gap:5px}
+.flag{width:14px;height:14px;border-radius:3px;font-size:8px;font-weight:800;box-shadow:none}
+.pside b{color:#dfeaf6;font-family:var(--num);font-weight:700}
+.pside .nm{color:#eaf2fb;font-weight:700;font-size:11px}
+.pside .kmh{color:var(--br2);font-family:var(--num);font-weight:800;font-size:11px;text-shadow:none}
+.counts{gap:4px}
+.counts .cnt{height:17px;padding:0 5px;border-radius:3px;gap:3px;color:#7b8ea4;
+  background:#0b131b;border:1px solid var(--ln);box-shadow:none}
+.counts .cnt i{font-size:8px;font-weight:800;letter-spacing:.04em;color:#7f92a8}
+.counts .cnt .leds em{width:4px;height:4px;border-radius:50%;background:#1e2b39;box-shadow:none}
+.counts .cnt .leds em.on{background:var(--br2);box-shadow:none}
+.counts .cnt.b .leds em.on{background:#58b47a}
+.counts .cnt.s .leds em.on{background:#d7ab55}
+.counts .cnt.o .leds em.on{background:#cf6248}
+.counts .cnt b{font-family:var(--num);font-size:10px;color:#c6d4e3;font-weight:700}
+.counts .cnt.lit{border-color:rgba(160,192,226,.22);background:#0e1822}
+
+/* 모드 토글 */
+#modeRow{height:22px;margin-top:0;padding:3px 6px 0;gap:4px;border-top:1px solid var(--ln);background:rgba(0,0,0,.18)}
+#modeRow .mb{height:17px;padding:0 7px;border-radius:3px;border:1px solid transparent;
+  background:none;color:#7c8fa4;font:700 9.5px var(--sans);box-shadow:none}
+#modeRow .mb.on{border-color:rgba(192,160,108,.55);color:#f0dcb6;background:rgba(192,160,108,.14);box-shadow:none}
+#modeRow .mb.zm.on{border-color:rgba(120,168,214,.5);color:#cfe4f8;background:rgba(86,138,190,.16);box-shadow:none}
+#modeRow .mb.zm:not(.on){color:#5f7186}
+#modeRow .mNow{font:700 8.5px var(--sans);color:#8fb0d2}
+#modeRow .mNow.live{color:var(--br2)}
+
+/* 이닝 스코어 */
+#line{margin-top:0;padding:3px 6px 4px;border-radius:0;border:0;border-top:1px solid var(--ln);
+  background:rgba(4,8,12,.5);box-shadow:none;background-image:none}
+.lsRow{grid-template-columns:24px repeat(12,1fr)}
+.lsRow.hd{height:11px}
+.lsRow.hd span{font-size:7.5px;color:#66788d;letter-spacing:0;font-weight:700}
+.lsRow.tm{height:14px}
+.lsRow.tm .ab{font-size:8.5px;font-weight:800;color:#8ea2b8;letter-spacing:.02em}
+.lsRow.tm .ab.me{color:var(--br2)}
+.lsRow.tm .v{font-size:9.5px;font-weight:700;color:#c3d2e2;font-family:var(--num)}
+.lsRow.tm .v.dim{color:#4d5e72}
+.lsRow.tm .v.tot{color:#e8eef6;font-weight:800}
+.lsRow.tm .v.cur{box-shadow:inset 0 -1.5px 0 var(--br2);border-radius:0}
+
+/* 라이벌 더비 바 */
+#derbyBar{border-radius:0;border:0;border-top:1px solid rgba(189,111,77,.4);
+  border-bottom:1px solid rgba(189,111,77,.22);background:linear-gradient(90deg,rgba(120,48,32,.5),rgba(30,14,10,.5));
+  box-shadow:none;padding:4px 8px}
+#derbyBar b{font-size:9.5px;color:#f0c8a8;background:none;border:0;padding:0}
+#derbyBar span{font-size:9px;color:#c9a894}
+#derbyBar i{font-size:8px;color:#8d6455}
+
+/* ── 야구장 오버레이 배지 ─────────────────────────────────────────── */
+#live,#camTag,#venueTag{border-radius:3px;background-image:none;background-color:rgba(6,11,17,.86);
+  box-shadow:none;border:1px solid var(--ln2);backdrop-filter:blur(2px)}
+#live{color:#e8b9ae;letter-spacing:.2em;padding:2px 7px 2px 5px}
+#live i{background:#d9583f;border-radius:50%;box-shadow:none}
+#camTag{color:#9db9d6;font-size:7.5px;letter-spacing:.12em}
+#venueTag{color:#dcc9a4;font-size:8px;letter-spacing:.08em;border-color:rgba(192,160,108,.32)}
+#idLegend{background:rgba(6,11,17,.8);border:1px solid var(--ln);border-radius:3px;box-shadow:none}
+#zoneMini{border-radius:5px;border:1px solid var(--ln2);background:rgba(5,10,16,.76);box-shadow:none}
+#zoneMini .zTop{border-bottom:1px solid var(--ln)}
+#zoneMini .zType{color:#dbe6f3;font-weight:800}
+#zoneMini .zKmh{color:var(--br2);font-family:var(--num)}
+#zoneMini .zRes{color:#9fb4cb}
+
+/* ── 하단 감독석: 선수 카드 ───────────────────────────────────────── */
+#lower{padding:4px 6px 6px;gap:4px;background:linear-gradient(180deg,#080d13,#05080c);box-shadow:inset 0 1px 0 var(--ln)}
+.pcard{border-radius:8px;border:1px solid var(--ln2);background:linear-gradient(180deg,#0f1923,#0a1119);
+  box-shadow:none}
+.pcard.mine{border-color:rgba(192,160,108,.45);background:linear-gradient(180deg,#111a22,#0a1119)}
+.pcard.rival{border-color:rgba(148,178,212,.2)}
+.pcard .pwrap{background:#0b131c;border-radius:6px 0 0 6px}
+.pcard .grd{border-radius:3px;font-weight:800}
+.ctag{border-radius:2px;font-size:8.5px;font-weight:800;letter-spacing:.02em;padding:1px 4px}
+.ctag.mine{color:#241a08;background:linear-gradient(180deg,#e3caa0,#bd9a5e)}
+.ctag.rival{color:#cfe0f1;background:#28405a}
+.pcard .role{font-size:8.5px;color:#8296ac;background:none;border:0;padding:0}
+.pcard .prow .nm{font-size:13.5px;font-weight:800;color:#f2f7fd}
+.pcard .ovr{font-size:9px;color:#8296ac}
+.pcard .ovr b{font-family:var(--num);font-size:12px;color:#e6eef8}
+.pcard .barrow .lbl{font-size:8.5px;color:#8296ac}
+.pcard .stam{height:5px;border-radius:2px;background:#16222e;box-shadow:none}
+.pcard .sgrid .sc{border-radius:2px;background:#0b131c;border:1px solid rgba(148,178,212,.08)}
+.pcard .sgrid .sc i{font-size:8px;color:#7f93a9}
+.pcard .sgrid .sc b{font-family:var(--num);font-size:10.5px;color:#d7e3f0}
+.pcard .num{background:rgba(6,11,17,.8);border:1px solid var(--ln2);border-radius:2px;font-family:var(--num)}
+.pcard .gr{background:rgba(6,11,17,.82);border:1px solid rgba(148,178,212,.18);color:#b9cadb;border-radius:2px}
+
+/* 해설 */
+#booth{background:#080d13;border:1px solid var(--ln);border-radius:7px}
+#booth .btag{border-radius:2px;font-size:8px;font-weight:800;letter-spacing:.04em}
+#booth .btag.c{background:#28405a;color:#d5e6f7;border:0}
+#booth .btag.a{background:#2a2317;color:#e3cf9f;border:0}
+#booth .txt{font-size:11.5px;color:#cfdbe8}
+#booth .an .txt{color:#b6c6d8}
+
+/* 감독 지시 버튼 */
+#actions{gap:5px}
+.mbtn{border-radius:8px;border:1px solid var(--ln2);background:linear-gradient(180deg,#111b26,#0b131c);
+  box-shadow:none;color:#dbe6f3}
+.mbtn:active{background:#0e1823;transform:translateY(1px)}
+.mbtn .lb{font-size:13px;font-weight:800;color:#e7eefa;letter-spacing:-.01em}
+.mbtn .sub{font-size:8.5px;color:#8296ac}
+.mbtn .mic{color:#9fb4cb;background:none;border:0;box-shadow:none}
+.mbtn .dot{background:var(--br);box-shadow:none}
+#menu{background:linear-gradient(180deg,#101a25,#080d13);border-top:1px solid var(--ln3);box-shadow:0 -8px 24px rgba(0,0,0,.6)}
+#menu::before{background:rgba(178,206,236,.22);width:34px;height:3px}
+
+/* ══ 구단 허브 껍데기 — 야구부 사무실의 밤 톤 ═════════════════════════ */
+#hub{background:
+  radial-gradient(90% 40% at 50% 0%,rgba(40,74,104,.20),transparent 70%),
+  linear-gradient(180deg,#0a1119 0%,#070b11 46%,#05080c 100%)}
+.hubHead{padding:8px 11px;gap:9px;border-bottom:1px solid var(--ln);
+  background:linear-gradient(180deg,#0d1620,#0a1119);box-shadow:none}
+.hubHead .hlg{flex:0 0 42px;width:42px;height:42px;border-radius:6px;background:#0b131c;
+  box-shadow:none;border:1px solid var(--ln2)}
+.hubHead .id{gap:0}
+.hubHead .nm{font-size:16px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em;gap:5px}
+.hubHead .nm i{font-size:9.5px;font-weight:800;color:#cbb282;letter-spacing:.03em;
+  padding:1px 5px;border-radius:3px;border:1px solid rgba(192,160,108,.34);background:rgba(192,160,108,.10)}
+.hubHead .sub{font-size:9.5px;font-weight:600;color:#8296ac;margin-top:3px;letter-spacing:.01em}
+.moneyBox{display:flex;align-items:center;gap:6px;padding:0;border-radius:0;text-align:right;
+  border:0;background:none;box-shadow:none}
+.moneyBox svg{width:15px;height:15px;opacity:.9}
+.moneyBox i{font-size:8px;color:#708499;letter-spacing:.04em}
+.moneyBox b{font-family:var(--num);font-size:14.5px;font-weight:800;color:#e8d7b4;
+  letter-spacing:-.01em;text-shadow:none;font-variant-numeric:tabular-nums}
+.moneyBox b.low{color:#e8a08e}
+.hubBody{padding:10px 11px 14px;gap:8px}
+.hubTabs{border-top:1px solid var(--ln);background:rgba(8,13,19,.96);backdrop-filter:blur(6px);
+  box-shadow:none}
+.hubTabs button{height:57px;gap:2px;color:#75889e;border-top:1px solid transparent;position:relative}
+.hubTabs button::after{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:0;height:2px;background:var(--br);transition:width .18s}
+.hubTabs button img{width:22px;height:22px;border-radius:5px;opacity:.62;filter:grayscale(.35) brightness(.92);
+  box-shadow:none;margin-bottom:0}
+.hubTabs button b{font-size:12.5px;font-weight:800;color:#8699ae;letter-spacing:-.01em}
+.hubTabs button i{font-size:8px;color:#5f7186;letter-spacing:.01em}
+.hubTabs button.on{color:#f0dcb6;border-top-color:transparent;background:none}
+.hubTabs button.on::after{width:26px}
+.hubTabs button.on img{opacity:1;filter:none;box-shadow:none}
+.hubTabs button.on b{color:#f3e7cf}
+.hubTabs button.on i{color:#a48f6a}
+
+/* ── 홈 히어로: 나이트 스타디움 위 '다음 경기' ──────────────────────── */
+.vhHero{border-radius:11px;overflow:hidden;border:1px solid var(--ln2);min-height:230px;
+  background:
+    linear-gradient(180deg,rgba(7,12,18,.62) 0%,rgba(7,12,18,.22) 26%,rgba(6,10,16,.80) 62%,#070c12 100%),
+    url(assets/hub/hero_stadium.webp) center 44%/cover no-repeat;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.vhHero::after{display:none}
+.vhHero::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;z-index:3;
+  background:linear-gradient(90deg,rgba(192,160,108,.0),rgba(192,160,108,.75),rgba(192,160,108,.0))}
+.vhHeroIn{padding:9px 9px 0;gap:7px;min-height:230px}
+.vhHeroT{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.02em;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.vhHeroT svg{width:18px;height:18px;filter:none;opacity:.9}
+.vhInfoBtn{height:20px;border-radius:3px;border:1px solid var(--ln2);background:rgba(8,13,19,.72);
+  color:#c5d3e2;font:700 9px var(--sans);backdrop-filter:blur(3px)}
+.vhStats{grid-template-columns:repeat(4,1fr);gap:0;margin:auto -9px 0;padding:0;
+  background:linear-gradient(180deg,rgba(6,10,16,.72),rgba(6,10,16,.94));
+  border-top:1px solid var(--ln);border-radius:0}
+.vhStat{padding:6px 3px 5px;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.vhStat+.vhStat::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:1px;background:var(--ln)}
+.vhStat .crown{top:2px;right:3px;width:7px;height:7px;opacity:.9}
+.vhStat b{font-size:15px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em;text-shadow:none;line-height:1.15}
+.vhStat b.st2 i{font-size:8.5px;font-weight:700;color:#8fa1b8;letter-spacing:-.02em}
+.vhStat b.st2 em{font-family:var(--num);font-size:15px;font-weight:800;color:var(--br2);text-shadow:none}
+.vhStat span{font-size:9px;font-weight:600;color:#7d90a6;letter-spacing:.02em;margin-top:1px}
+.vhNext{margin:0 -9px;border:0;border-top:1px solid var(--ln);border-radius:0;height:38px;padding:0 10px;
+  background:linear-gradient(180deg,rgba(14,21,30,.88),rgba(9,14,20,.96));box-shadow:none}
+.vhNext .k{font-size:9.5px;font-weight:800;color:#a08b62;letter-spacing:.02em}
+.vhNext .tm{font-size:11.5px;font-weight:700;color:#dfe9f4}
+.vhNext .tm img{width:19px;height:19px}
+.vhNext b{font-size:9.5px;color:#65788e;letter-spacing:.08em}
+.vhNext .chev{width:13px;height:13px;color:#7d8fa4}
+.vhResume{border-radius:7px;border:1px solid rgba(192,160,108,.5);background:rgba(192,160,108,.14);
+  color:#f0dcb6;box-shadow:none}
+
+/* 홈 액션 */
+.homeActs{grid-template-columns:1.06fr .94fr;gap:7px}
+.haBtn{min-height:64px;border-radius:9px;padding:9px 12px;gap:3px}
+.haBtn b{font-size:16px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:5px}
+.haBtn span{font-size:9px;font-weight:600;letter-spacing:.01em}
+.haBtn.play2{border:1px solid #8f7340;color:#1c1406;
+  background:linear-gradient(180deg,#e2c894 0%,#c9a469 52%,#b18c50 100%);
+  box-shadow:inset 0 1px 0 rgba(255,248,226,.55),0 1px 0 rgba(0,0,0,.4)}
+.haBtn.play2 span{color:#4d3a12}
+.haBtn.train2{border:1px solid var(--ln2);color:#e6eef8;
+  background:linear-gradient(180deg,#131f2b,#0b131c);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.haBtn.train2 b{color:#e9f0f8}
+.haBtn.train2 span{color:#8fd6a0}
+
+/* 홈 정보 줄: 사기·미션 */
+.moodBar{border-radius:8px;border:1px solid var(--ln);padding:6px 9px 7px;
+  background:linear-gradient(180deg,#0f1822,#0a1119);box-shadow:none}
+.moodLb{font-size:9.5px;font-weight:700;color:#93a6bc}
+.moodVal{font-family:var(--num);font-size:15px;font-weight:800;color:#eaf1f9}
+.moodBadge{border-radius:2px;font-weight:800}
+.moodBadge.hi{color:#bfe8cd;background:rgba(63,143,104,.18);border:1px solid rgba(94,180,130,.4)}
+.moodBadge.mid{color:#e8d5a8;background:rgba(160,130,60,.16);border:1px solid rgba(192,160,108,.4)}
+.moodBadge.low{color:#f0c1b4;background:rgba(189,90,64,.18);border:1px solid rgba(200,110,84,.45)}
+.moodFx{border-radius:2px;font-weight:800}
+.moodBtns button{height:30px;border-radius:5px;border:1px solid var(--ln2);
+  background:linear-gradient(180deg,#111b26,#0b131c);color:#dbe6f3;font-weight:700;box-shadow:none}
+.moodBtns button i{color:#8296ac}
+.moodBtns button.rest{border-color:rgba(94,180,130,.34);box-shadow:none}
+.moodBtns button.feast{border-color:rgba(192,160,108,.34);box-shadow:none}
+.moodTrack{height:2px;background:rgba(148,178,212,.14);border-radius:1px}
+.misBar{border-radius:8px;border:1px solid var(--ln);padding:5px 9px;
+  background:linear-gradient(180deg,#0f1822,#0a1119);box-shadow:none}
+.misBar.ready{border-color:rgba(192,160,108,.5);background:linear-gradient(180deg,rgba(192,160,108,.14),#0a1119);box-shadow:none}
+.misBar .mbT{font-size:9.5px;font-weight:800;color:#e8d7b4}
+.misBar .mbT i{background:rgba(192,160,108,.22);color:#e8d7b4;border:1px solid rgba(192,160,108,.4);border-radius:2px;font-weight:800}
+.misBar .mbT em{color:#8296ac;font-size:8.5px}
+.misBar .mbP i{height:2px;border-radius:1px;background:rgba(148,178,212,.16)}
+.misBar .mbP i b{background:var(--br2);border-radius:1px}
+.misBar .mbGo{min-height:22px;border-radius:3px;background:linear-gradient(180deg,#e2c894,#bd9a5e);
+  border:1px solid #8f7340;color:#1a1204;font-weight:800;box-shadow:none;padding:4px 8px}
+.misBar .mbArw{color:#8d7a54}
+
+/* 홈 하단 링크 */
+.homeLinks{gap:5px}
+.homeLinks button{height:29px;border-radius:6px;border:1px solid var(--ln);color:#a9bbcf;
+  background:linear-gradient(180deg,#0f1822,#0a1119);font-weight:700;box-shadow:none}
+.homeLinks button:active{background:#0d151e;color:#dbe6f3}
+
+/* ── 공용: 칩·버튼·섹션 머리 ──────────────────────────────────────── */
+.chip{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 9px;border-radius:4px;
+  border:1px solid var(--ln);background:#0e1721;color:#96a9be;font:700 10.5px var(--sans);
+  letter-spacing:.01em;cursor:pointer;white-space:nowrap;box-shadow:none}
+.chip.sel{border-color:rgba(192,160,108,.65);background:rgba(192,160,108,.16);color:#f0dcb6;font-weight:800}
+.chip:active{transform:translateY(1px)}
+.go{border-radius:7px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);
+  color:#1a1204;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,248,226,.5)}
+.go:disabled{background:#101820;border-color:var(--ln);color:#5d6f84;box-shadow:none}
+.mini{border-radius:6px;border:1px solid var(--ln2);background:#0e1721;color:#cdd9e7;font-weight:700}
+.ghost2{border-radius:6px;border:1px solid var(--ln2);background:#0e1721;color:#c5d3e2;font-weight:700}
+
+/* ── 모달 / 시트 ──────────────────────────────────────────────────── */
+#modal{background:rgba(3,6,10,.78);backdrop-filter:blur(4px)}
+.mBox{border-radius:12px;border:1px solid var(--ln3);background:linear-gradient(180deg,#101a25,#080d13);
+  box-shadow:0 20px 50px rgba(0,0,0,.72)}
+.mHead{padding:12px 13px 10px;border-bottom:1px solid var(--ln);
+  background:linear-gradient(180deg,rgba(255,255,255,.03),transparent)}
+.mHead h3{font-size:15px;font-weight:800;color:#f2f7fd;letter-spacing:-.01em}
+.mHead .sub{font-size:9.5px;color:#8296ac;margin-top:2px}
+.mHead .x{width:26px;height:26px;border-radius:5px;border:1px solid var(--ln);background:#0d1620;color:#a9bbcf}
+.mBody{padding:11px 12px 13px}
+.mNote{font-size:9.5px;color:#8296ac}
+.vhSecT{font-size:9.5px;font-weight:800;color:#8fa1b8}
+.vhSecT::before{background:var(--br);width:2px;height:9px}
+.vhSecT em{color:#66798f}
+.pdBtn{border-radius:6px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);color:#1a1204}
+.pdBtn.alt{border-color:var(--ln2);background:#0e1721;color:#cdd9e7}
+.pdOv span{border:1px solid var(--ln);background:#0b131c;border-radius:6px}
+.pdOv i{color:#8296ac}
+.pdOv b{color:#eaf1f9;font-family:var(--num)}
+.pdb .bar{height:6px;border-radius:3px;background:#0b131c;border:1px solid rgba(148,178,212,.1)}
+.pdb .bar i{background:linear-gradient(90deg,#8f7340,#d3b483);border-radius:3px}
+.pdb b{color:#dbe6f3;font-family:var(--num)}
+.pdTop .pdPort{border-radius:6px;border:1px solid var(--ln2);background:#0b131c}
+.pdTop .nm{font-size:16px;color:#f2f7fd}
+.pdTop .mt{color:#8fa1b8}
+.pdTop .tag{border-radius:2px;font-weight:800}
+.pdSeason{border-radius:6px;border:1px solid var(--ln);background:#0b131c;color:#b8c8da}
+.pdSeason b{color:#e8d7b4}
+.pdSlots button{border-radius:4px;border:1px solid var(--ln);background:#0e1721;color:#c5d3e2}
+.pdSlots button.on{border-color:#8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);color:#1a1204}
+.pdLab{color:#8296ac}
+#pick{background:rgba(3,6,10,.82);backdrop-filter:blur(3px)}
+.pickBox{border-radius:12px;border:1px solid var(--ln3);background:linear-gradient(180deg,#101a25,#080d13);box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.pickHead{font-size:13.5px;font-weight:800;color:#f2f7fd;padding:11px 12px;border-bottom:1px solid var(--ln);font-family:var(--sans)}
+
+/* 토스트 */
+#toast{background:rgba(8,13,19,.96);border:1px solid var(--ln3);border-radius:6px;color:#e6eef8;
+  font-size:10.5px;box-shadow:0 8px 20px rgba(0,0,0,.55)}
+
+/* ══ v60-c — 금테 꺾쇠(메탈 프레임) 제거 · 서체 통일 ═══════════════════════
+   v12의 '브러시드 메탈 + 금테 꺾쇠 + 리벳' 장식을 끈다. 상용 모바일 야구 게임은
+   장식 테두리보다 1px 선·여백·명도 대비로 위계를 낸다. */
+:root{--sans:"Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;
+  --serif:"Noto Serif CJK KR","Noto Sans CJK KR",serif;
+  --num:"Noto Sans CJK KR","Noto Sans KR",system-ui,sans-serif}
+.hubHead::before,.hubHead::after,#board::before,#board::after,.pcard::before,
+.mBox::before,.ovbox::before{display:none!important}
+
+/* 창단(오프닝) 화면 */
+#create{background:linear-gradient(180deg,#0a1119,#05080c)}
+.scHead{padding:13px 14px 11px;border-bottom:1px solid var(--ln);
+  background:linear-gradient(180deg,#0d1620,#0a1119);box-shadow:none}
+.scHead h2{font-family:var(--sans);font-size:18px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em}
+.scHead .step{font-size:9.5px;font-weight:800;color:#8fa1b8;letter-spacing:.08em;
+  border:1px solid var(--ln);border-radius:3px;padding:2px 6px;background:#0b131c}
+.scBody{padding:11px 12px 12px;gap:9px}
+.scFoot{padding:10px 12px 12px;border-top:1px solid var(--ln);background:#080d13}
+.scFoot .hint{font-size:9px;color:#7d90a6}
+.schTop{border-radius:9px;border:1px solid var(--ln2);background:linear-gradient(180deg,#111b26,#0b131c);padding:10px}
+.schTop .nm{font-size:15px;font-weight:800;color:#f2f7fd}
+.schTop .ab,.schTop .lgn{font-size:9px;color:#8296ac}
+.schFeat{border-radius:8px;border:1px solid var(--ln);background:#0b131c;padding:9px 10px}
+.schFeat p{font-size:10px;line-height:1.6;color:#b8c8da}
+.schFeat .sfT{font-size:8.5px;color:#8fa1b8}
+.schFeat .sfLine{font-size:9px;color:#cbb282;font-style:normal}
+.schSearch .fIn{border-radius:6px;border:1px solid var(--ln);background:#0b131c;color:#e6eef8;
+  font-size:11px;padding:0 9px;height:32px}
+.schSearch .cnt{font-size:9px;color:#708499}
+.schRegions .chip{height:23px;padding:0 8px;font-size:10px}
+.schRow{border-radius:7px;border:1px solid var(--ln);background:#0b131c;box-shadow:none}
+.schRow.sel{border-color:rgba(192,160,108,.62);background:rgba(192,160,108,.10)}
+.schRow b{font-size:12.5px;font-weight:700;color:#e8f0fa}
+.schRow i{font-size:8.5px;color:#8296ac}
+.schRow .km{font-size:8px;color:#a08b62;border-color:rgba(192,160,108,.35)}
+.schMore,.schCustom{border-radius:6px;border:1px dashed var(--ln2);background:none;color:#a9bbcf}
+.stageCard,.mc{border-radius:8px;border:1px solid var(--ln);background:#0b131c}
+
+/* 구단 선택(상대 학교) 화면 */
+#select{background:linear-gradient(180deg,#0a1119,#05080c)}
+.sBox{background:none;box-shadow:none}
+.sHead h1{font-family:var(--sans);font-size:19px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em}
+.sHead h1 span{font-size:8.5px;color:#708499;letter-spacing:.14em}
+.sHead .sub,.sHead .feat{font-size:9px;color:#7d90a6}
+.selBadges .badge{border-radius:4px;border:1px solid var(--ln);background:#0e1721;font-size:9px;color:#a9bbcf}
+.selBadges .badge b{color:#e6eef8}
+#teamGrid .team{border-radius:7px;border:1px solid var(--ln);background:#0b131c}
+.vsRow .vsc{border-radius:7px;border:1px solid var(--ln2);background:#0e1721}
+.sFoot .play{border-radius:7px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);color:#1a1204;font-weight:800}
+.sFoot .ghost{border-radius:6px;border:1px solid var(--ln2);background:#0e1721;color:#c5d3e2}
+
+/* 경기 종료 오버레이 */
+#overlay{background:rgba(3,6,10,.84)}
+.ovbox{border-radius:12px;border:1px solid var(--ln3);background:linear-gradient(180deg,#101a25,#080d13);
+  box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.ovbox h2{font-family:var(--sans);font-size:20px;font-weight:800;color:#f2f7fd;letter-spacing:-.01em}
+.ovbox .fin{font-size:10.5px;color:#8fa1b8}
+.ovbox .scoreline{font-family:var(--num);font-size:33px;font-weight:800;color:#fff;letter-spacing:-.02em}
+.ovbox .rec{font-size:10px;color:#9fb4cb}
+.ovbox button{border-radius:6px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);
+  color:#1a1204;font-weight:800;box-shadow:none}
+.ovbox button.g{border-color:var(--ln2);background:#0e1721;color:#c5d3e2}
+.ovtabs .ovtab{border-radius:4px;border:1px solid var(--ln);background:#0e1721;color:#a9bbcf}
+.ovtabs .ovtab.on{border-color:rgba(192,160,108,.6);background:rgba(192,160,108,.16);color:#f0dcb6}
+
+/* 트로피 */
+#trophy .trBox{border-radius:12px;border:1px solid var(--ln3);background:linear-gradient(180deg,#101a25,#080d13)}
+#trophy h2{font-family:var(--sans);color:#f0dcb6}
+#trophy #btnTrophyOk{border-radius:6px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);color:#1a1204}
+
+/* 인트로/컷신/웹툰/첫 안내 공통 바 */
+#intro .ciBar,#cine .ciBar,#mgrTut .ciBar{border-top:1px solid var(--ln);background:rgba(6,11,17,.92)}
+.ciBar .ghost{border-radius:6px;border:1px solid var(--ln2);background:#0e1721;color:#c5d3e2}
+.ciBar .main{border-radius:6px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);color:#1a1204;font-weight:800}
+#intro .ciHead,#cine .ciHead{border-bottom:1px solid var(--ln);background:rgba(6,11,17,.66)}
+#intro .ciHead b,#cine .ciHead b{font-family:var(--sans);font-weight:800;color:#e8d7b4;letter-spacing:.02em}
+.ciCap h3{font-family:var(--sans);font-weight:800;color:#fff;letter-spacing:-.01em}
+.ciCap p{color:#b8c8da}
+.ciDots i{background:rgba(148,178,212,.28)}
+.ciDots i.on{background:var(--br2)}
+.mtCard{border-radius:10px;border:1px solid var(--ln3);background:rgba(9,15,22,.93)}
+.mtWho b{color:#f0dcb6}
+.mtRow{border-radius:5px;border:1px solid var(--ln);background:rgba(14,23,33,.9)}
+.mtRow.on{border-color:rgba(192,160,108,.62);background:rgba(192,160,108,.14)}
+.mtTip{color:#9fb4cb}
+.wtCard{border-radius:10px;border:1px solid var(--ln3);background:rgba(9,15,22,.94)}
+.wtCard .wtLine{color:#dbe6f3}
+.wtCard #wtOk{border-radius:6px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);color:#1a1204}
+
+/* ══ v60-d — 홈 히어로 = 나이트 스타디움 + 매치 센터 ═══════════════════════ */
+.hubHead::after{display:block!important;position:absolute;left:0;right:0;bottom:-1px;height:2px;z-index:4;
+  content:"";background:var(--tc,#c0a06c);opacity:.72}
+.hubHead{position:relative}
+
+/* 사진을 네이비 듀오톤으로 — 주황 노을(AI 티)을 걷어내고 야간 조명 톤으로 */
+.vhHero{background:
+  linear-gradient(180deg,rgba(7,13,21,.55) 0%,rgba(7,13,21,.24) 24%,rgba(6,11,17,.82) 66%,#080d13 100%),
+  url(assets/hub/hero_stadium.webp) center 42%/cover no-repeat,
+  #0a1119}
+.vhHero::after{display:block!important;content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:#22405f;mix-blend-mode:color;opacity:.86}
+.vhHero::before{z-index:3}
+.vhHeroIn{z-index:2;position:relative;padding:10px 10px 0;gap:6px;min-height:230px;
+  justify-content:space-between}
+.vhHeroT{font-size:17.5px;font-weight:800;letter-spacing:-.02em}
+.vhHeroT svg{width:17px;height:17px;opacity:.95}
+.vhHeroS{font-size:9.5px;font-weight:600;color:#b9cadb;letter-spacing:.01em;margin-top:-2px;
+  text-shadow:0 1px 3px rgba(0,0,0,.7)}
+
+/* 매치 센터 — 다음 경기 */
+.vhNext{position:relative;margin:12px -10px 0;height:66px;padding:0 12px;border-radius:0;
+  border-top:1px solid rgba(160,192,226,.16);border-bottom:1px solid rgba(160,192,226,.16);
+  background:linear-gradient(180deg,rgba(9,16,24,.72),rgba(8,14,21,.86));box-shadow:none;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+.vhNext .k{position:absolute;left:0;right:0;top:5px;text-align:center;font-size:8.5px;font-weight:700;
+  color:#93a6bc;letter-spacing:.06em;pointer-events:none}
+.vhNext .tm{display:flex;align-items:center;gap:7px;min-width:0;margin-top:6px}
+.vhNext .tm img{width:26px;height:26px;flex:0 0 auto}
+.vhNext .tm span{font-size:13px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vhNext .tm.r{justify-content:flex-end;text-align:right}
+.vhNext b{margin-top:6px;font-size:10px;font-weight:800;color:#93a6bc;letter-spacing:.06em;
+  border:1px solid rgba(160,192,226,.2);border-radius:3px;padding:2px 5px;background:rgba(6,11,17,.5)}
+.vhNext .chev{display:none}
+
+/* 4지표 — 카드 안쪽 바닥에 붙는 띠 */
+.vhStats{margin:auto -10px 0;border-radius:0;border-top:1px solid rgba(160,192,226,.14);
+  background:linear-gradient(180deg,rgba(7,12,18,.86),rgba(7,12,18,.97))}
+.vhStat{padding:7px 3px 6px}
+.vhStat b{font-size:16px}
+.vhStat b.st2 em{font-size:16px}
+.vhStat span{font-size:9px;color:#7d90a6}
+
+/* 팀 사기 · 미션 — 얇은 정보 띠 */
+.moodBar,.misBar{border-radius:8px}
+
+/* 정보는 위로, 아래는 야구장 뷰 */
+.vhHeroIn{justify-content:flex-start}
+.vhStats{margin:8px -10px 0}
+.vhNext{margin:10px -10px 0}
+
+/* ══ v60-e — 라커룸 · 시즌 · 감독실 · 운영 ================================= */
+
+/* ── 공통 세그먼트(탭) ─────────────────────────────────────────────── */
+.lkTabs,.diaSw{gap:3px;padding:3px;border-radius:8px;background:#0a1119;border:1px solid var(--ln)}
+.lkTb,.diaSw button{height:32px;border-radius:6px;border:1px solid transparent;background:none;
+  color:#8b9db4;font:700 12px var(--sans);letter-spacing:-.01em;box-shadow:none;flex:1 1 0}
+.lkTb.on,.diaSw button.on{border-color:rgba(192,160,108,.55);background:rgba(192,160,108,.16);
+  color:#f0dcb6;font-weight:800;box-shadow:none}
+.diaSw{margin:0 0 7px}
+.diaSw button{flex:0 0 auto;padding:0 14px}
+.lkActs{margin:0 0 8px;gap:8px}
+.lkReco{height:30px;border-radius:6px;border:1px solid var(--ln2);background:#101a25;color:#cdd9e7;
+  font:700 11.5px var(--sans);box-shadow:none}
+.lkReco .actIc{color:var(--br2)}
+.lkCap{font-size:9px;color:#8296ac}
+
+/* ── 라커룸 다이아몬드 = 야간 그라운드 ──────────────────────────────── */
+.diaWrap{margin:2px 0 8px;padding-top:104%;border-radius:10px;border:1px solid var(--ln2);
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 16px,rgba(0,0,0,.05) 16px 32px),
+    radial-gradient(ellipse at 50% 56%,#2a5c3b 0%,#183524 58%,#0c1a12 100%);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
+.diaDiamond{width:50%;top:54%;border:2px solid rgba(234,238,226,.34);border-radius:0;
+  background:linear-gradient(165deg,#7a4a2f,#55321f 70%,#432718);
+  box-shadow:inset 0 0 24px rgba(0,0,0,.35)}
+.diaDiamond::after{content:"";position:absolute;inset:24%;
+  background:linear-gradient(165deg,#2f6b3f,#1d4529);border:1.5px solid rgba(234,238,226,.22)}
+.diaHome{width:14px;height:14px;top:92%;background:#eef1e6;border:1px solid rgba(0,0,0,.35);border-radius:1px}
+.diaMoundDot{border-radius:50%}
+.diaCard{width:70px;padding:4px 3px 5px;border-radius:9px;gap:2px;
+  border:1px solid rgba(160,192,226,.20);
+  background:linear-gradient(180deg,rgba(15,24,34,.96),rgba(9,15,22,.98));
+  box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.diaCard.pick{border-color:rgba(192,160,108,.85);box-shadow:0 0 0 1px rgba(192,160,108,.5),0 4px 10px rgba(0,0,0,.5)}
+.diaCard img{width:34px;height:34px;border-radius:50%;border:1px solid rgba(178,206,236,.28);background:#0b131c}
+.diaPos{font:800 8.5px var(--sans);color:#93a6bc;letter-spacing:.04em}
+.diaNm{font:800 10.5px var(--sans);color:#f2f7fd;letter-spacing:-.01em}
+.diaOv{font:700 9px var(--sans);color:#93a6bc;gap:3px}
+.diaGr{color:#cdd9e7;font-weight:700}
+.diaCard .grd{width:12px;height:12px;border-radius:2px;font-size:8px;font-weight:800}
+.diaNo{top:3px;left:3px;right:auto;min-width:10px;height:10px;border-radius:2px;
+  font:800 7px var(--sans);color:#1a1204;background:rgba(192,160,108,.9);box-shadow:none}
+.diaCard .diaInfo{top:-5px;right:-5px;width:15px;height:15px;border-radius:50%;
+  font-size:8px;color:rgba(255,255,255,.55);background:rgba(10,17,25,.9);
+  border:1px solid rgba(160,192,226,.28);line-height:1;display:grid;place-items:center}
+.diaCard .cbWrap{margin-top:0}
+.diaCard .cbar{height:3px}
+.diaSec{margin:9px 0 5px;font:800 12px var(--sans);color:#e6eef8;display:flex;align-items:baseline;gap:6px;
+  padding-bottom:5px;border-bottom:1px solid var(--ln)}
+.diaSec i{font:600 9px var(--sans);color:#7d90a6}
+.diaBench{grid-template-columns:repeat(3,1fr);gap:5px}
+.diaBn{padding:6px 3px;border-radius:7px;border:1px solid var(--ln);background:#0b131c}
+.diaBn img{width:28px;height:28px;border-radius:50%;border:1px solid rgba(178,206,236,.24)}
+.diaBn b{font:800 10px var(--sans);color:#e8f0fa}
+.diaBn i{font:600 8px var(--sans);color:#8296ac}
+.diaOrder{grid-template-columns:repeat(3,1fr);gap:4px}
+.diaOd{font:600 9.5px var(--sans);color:#b8c8da;background:#0b131c;border:1px solid var(--ln);
+  border-radius:4px;padding:5px 6px}
+.diaOd b{color:var(--br2);margin-right:4px;font-weight:800}
+
+/* ── 라커룸 로스터 · 타순 ─────────────────────────────────────────── */
+.lkFilter,.lkGrade,.lkSort{gap:4px;padding-bottom:2px}
+.lkGrade i,.lkSort i{font-size:9px;color:#708499}
+.lkList{gap:4px}
+.lkRow{padding:6px 8px;border-radius:8px;gap:8px;border:1px solid var(--ln);background:#0b131c}
+.lkRow img{flex:0 0 34px;width:34px;height:34px;border-radius:6px;border:1px solid rgba(160,192,226,.18)}
+.lkRow .l1 b{font-size:13px;font-weight:800;color:#eef4fb}
+.lkRow .l2{font-size:9px;color:#8296ac;margin-top:1px}
+.lkRow .tag{font-size:7.5px;font-weight:800;border-radius:2px;padding:0 3px;line-height:1.7}
+.lkRow .tag.main{background:rgba(63,143,104,.85);color:#eafff2}
+.lkRow .tag.bench{background:#2b3b4d;color:#c5d3e2}
+.lkRow .tag.farm{background:#243348;color:#a9c4e0}
+.lkRow .ov{flex:0 0 36px}
+.lkRow .ov b{font-family:var(--num);font-size:15px;font-weight:800;color:#eef4fb}
+.lkRow .ov i{font-size:9px;color:#6f8a6f}
+.lkRow .det,.lkRow .mv2,.lkRow .mv3{height:24px;border-radius:4px;border:1px solid var(--ln2);
+  background:#0e1721;color:#c5d3e2;font-weight:700;font-size:9.5px}
+.lkRow .det{border-color:rgba(192,160,108,.4);color:#e8d7b4}
+.lkRow.ln .od{color:var(--br2)}
+.lkRow.ln .pos{background:#7d3a31;border-radius:2px;font-size:8.5px;font-weight:800}
+.lkRow.ln .pos.dh{background:#3c4a28}
+.lkFoot{font-size:9px;color:#708499;line-height:1.6}
+.lkFoot b{color:#cbb282}
+.lnSec{font-size:9.5px;color:#8fa1b8;border-bottom:1px solid var(--ln);padding-bottom:4px}
+.lnSec i{color:#66798f;font-size:9px}
+.armCell{border-radius:7px;border:1px solid var(--ln);background:#0b131c;padding:5px 7px}
+.armCell.on{border-color:rgba(63,143,104,.6);background:rgba(63,143,104,.10);box-shadow:none}
+.armCell .nm{font-size:11px;color:#e8f0fa}
+.armCell .mt{font-size:8.5px;color:#8296ac}
+.lbSum{border-radius:8px;border:1px solid var(--ln);background:#0b131c;padding:9px 10px}
+.lbSum .t{font-size:9px;color:#8296ac;font-weight:700;margin-bottom:6px}
+.lbOrder span{font-size:9.5px;color:#b8c8da}
+.lbOrder span i{color:var(--br2)}
+.lbOrder span em{color:#7f9dc4;font-size:8.5px}
+
+/* 코치 스트립 */
+.coachStrip,.cStrip{border-radius:8px}
+.cCS{font-size:9px}
+
+/* ── 투수진 ───────────────────────────────────────────────────────── */
+.pvLead b{font-size:13px;font-weight:800;color:#eef4fb}
+.pvLead i{font-size:9px;color:#8296ac}
+.pvGrpH{border-bottom:1px solid var(--ln)}
+.pvGrpH b{font-size:11px;font-weight:800;color:#dbe6f3}
+.pvGrpH i{font-size:9px;color:#708499}
+.pvGrpH span{font-size:9px;color:#8296ac}
+.pvCard{border-radius:8px;border:1px solid var(--ln);background:#0b131c;padding:7px}
+.pvCard.today{border-color:rgba(192,160,108,.6);background:linear-gradient(180deg,rgba(192,160,108,.10),#0b131c)}
+.pvCard.pick{border-color:rgba(192,160,108,.85);box-shadow:none}
+.pvRole{font-size:8.5px;font-weight:800;color:#93a6bc;background:#101a25;border:1px solid var(--ln);
+  border-radius:2px;padding:1px 4px}
+.pvToday{font-size:8px;font-weight:800;color:#1a1204;background:linear-gradient(180deg,#e2c894,#bd9a5e);
+  border-radius:2px;padding:1px 4px;font-style:normal}
+.pvNm{font-size:12px;font-weight:800;color:#eef4fb}
+.pvOv{font-size:9px;color:#93a6bc}
+.pvSt span{border-radius:3px;background:#101a25;border:1px solid var(--ln)}
+.pvSt span i{font-size:8px;color:#7d90a6}
+.pvSt span b{font-size:10px;color:#cfdbe8;font-family:var(--num)}
+.pvPanel{border-radius:8px;border:1px solid var(--ln2);background:#0d1620;padding:9px 10px}
+.pvPanel .ph b{font-size:12.5px;color:#f2f7fd}
+.pvPanel .ph span{font-size:9px;color:#8296ac}
+.pvPanel .pr button{border-radius:4px;border:1px solid var(--ln);background:#0e1721;color:#a9bbcf;font-size:9.5px}
+.pvPanel .pr button.on{border-color:rgba(192,160,108,.6);background:rgba(192,160,108,.16);color:#f0dcb6}
+.pvPanel .pa button{border-radius:4px;border:1px solid var(--ln2);background:#0e1721;color:#c5d3e2;font-size:9.5px}
+.pvPanel .note{font-size:9px;color:#708499}
+
+/* ── 시즌 ─────────────────────────────────────────────────────────── */
+.szTop{align-items:flex-start;padding:2px 1px 0}
+.szTop .ph{font-family:var(--sans);font-size:18px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em}
+.szTop .ph span{font-family:var(--sans);font-size:8.5px;font-weight:700;color:#708499;letter-spacing:.06em;margin-bottom:3px}
+.szTop .rk{font-size:8.5px;color:#8296ac;font-weight:600}
+.szTop .rk b{font-family:var(--num);font-size:19px;font-weight:800;color:#e8d7b4;letter-spacing:-.02em}
+.szProg{display:flex;align-items:baseline;gap:4px;font-size:9.5px;color:#8296ac;padding:0 1px}
+.szProg b{font-family:var(--num);font-size:13px;color:#e6eef8}
+.szProg i{margin-left:auto;font-style:normal;font-size:9px;color:#708499}
+.szCal{border-radius:7px;border:1px solid var(--ln);background:#0b131c;padding:7px 9px}
+.szCal b{font-size:11px;font-weight:800;color:#e6eef8;display:flex;align-items:center;gap:5px}
+.szCal span{font-size:9px;color:#8296ac}
+.szCal i{font-size:8.5px;color:#66798f}
+.calStrip{border-radius:6px;overflow:hidden;border:1px solid var(--ln)}
+.calStrip i{font-size:8.5px;color:#708499;background:#0a1119}
+.calStrip i.now{background:rgba(192,160,108,.18);color:#f0dcb6;font-weight:800}
+.calStrip i.done{color:#5f7186}
+.tourAlert{border-radius:7px;border:1px solid rgba(189,111,77,.34);background:rgba(120,52,36,.14);padding:7px 9px}
+.tourAlert b{font-size:8.5px;font-weight:800;color:#f0c0a8;background:rgba(189,111,77,.24);
+  border-radius:2px;padding:1px 5px}
+.tourAlert span{font-size:9px;color:#c0a596}
+.szCard{border-radius:9px;border:1px solid var(--ln2);background:linear-gradient(180deg,#111b26,#0b131c);padding:10px 11px}
+.szCard .mh{font-size:8.5px;font-weight:800;color:#8fa1b8;letter-spacing:.06em}
+.szCard .mh .tag{font-size:8.5px;color:#708499;font-weight:600}
+.szRow .t b{font-size:13px;font-weight:800;color:#eef4fb}
+.szRow .t span{font-size:9px;color:#8296ac}
+.szRow .t span em{color:#e8d7b4}
+.szRow .vs{font-family:var(--num);font-size:11px;font-weight:800;color:#708499;letter-spacing:.08em}
+.szRow .tg img{width:30px;height:30px}
+#hubBody .go{border-radius:8px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);
+  color:#1a1204;font-size:14px;font-weight:800;height:44px;box-shadow:inset 0 1px 0 rgba(255,248,226,.5)}
+#hubBody .go.alt{background:#0e1721;border-color:var(--ln2);color:#c5d3e2;box-shadow:none}
+#hubBody .go.adm{background:#221a10;border-color:rgba(192,160,108,.35);color:#cbb282}
+#hubBody .mini{border-radius:7px;border:1px solid var(--ln);background:#0b131c;color:#a9bbcf;height:32px}
+.rotRow .armChip{border-radius:6px;border:1px solid var(--ln);background:#0b131c;padding:6px 4px}
+.rotRow .armChip.sel{border-color:rgba(192,160,108,.7);background:rgba(192,160,108,.14)}
+.rotRow .armChip.tired{opacity:.62}
+.rotRow .armChip .an{font-size:10.5px;font-weight:800;color:#e6eef8}
+.rotRow .armChip .ar{font-size:8px;color:#8296ac}
+.sMini{font-size:9.5px;color:#b8c8da;border-top:1px solid var(--ln);height:30px}
+.sMini.hd{font-size:8px;color:#66798f;border-top:0;background:none;height:18px}
+.sMini.me{background:rgba(192,160,108,.12);color:#f0dcb6;box-shadow:inset 2px 0 0 var(--br)}
+.sMini .pct{color:#dbe6f3}
+.bkt128 .tourStep{border-radius:6px;border:1px solid var(--ln);background:#0b131c}
+.tourStep .lb{font-size:8px;color:#708499}
+.tourStep .nm{font-size:9.5px;color:#c5d3e2}
+.tourStep.win{border-color:rgba(63,143,104,.4)}
+.tourStep.lose{border-color:rgba(189,111,77,.34)}
+.rchip{border-radius:3px;border:1px solid var(--ln);background:#0b131c;font-size:8.5px;color:#a9bbcf}
+.rchip.w{border-color:rgba(63,143,104,.4);color:#b6e0c5}
+.rchip.l{border-color:rgba(189,111,77,.34);color:#e8b6a4}
+
+/* ── 감독실 ───────────────────────────────────────────────────────── */
+.ofLead span i{font-size:8.5px;font-weight:800;color:#708499;letter-spacing:.06em;display:block}
+.ofLead span b{font-size:15px;font-weight:800;color:#f2f7fd;letter-spacing:-.02em}
+.ofLead em{font-size:9px;color:#8296ac;font-style:normal}
+.ofSec{border-bottom:1px solid var(--ln);padding-bottom:5px;margin-top:4px}
+.ofSec b{font-size:12px;font-weight:800;color:#e6eef8}
+.ofSec i{font-size:9px;color:#708499}
+.ofCoaches{gap:6px}
+.ofCard{border-radius:9px;border:1px solid var(--ln);background:#0b131c;padding:9px 10px;box-shadow:none}
+.ofCv{width:30px;height:30px;border-radius:50%;font-size:11px;font-weight:800;
+  color:#f2f7fd;background:var(--oc);box-shadow:none}
+.ofNm b{font-size:12.5px;font-weight:800;color:#eef4fb}
+.ofNm em{font-size:9px;color:#8296ac}
+.ofTier{font-size:8px;border-radius:2px;background:#16222f;color:#a9bbcf;padding:1px 4px;font-style:normal}
+.ofBtn{height:28px;border-radius:5px;border:1px solid rgba(192,160,108,.5);background:rgba(192,160,108,.12);
+  color:#f0dcb6;font:700 11px var(--sans)}
+.ofStyle{font-size:11px;font-weight:700;color:#dbe6f3}
+.ofChips span{border-radius:3px;background:#101a25;border:1px solid var(--ln)}
+.ofChips span i{font-size:8px;color:#7d90a6}
+.ofChips span b{font-size:9.5px;color:#cfe0f1}
+.ofLock{font-size:8.5px;color:#708499}
+.ofRow{border-radius:7px;border:1px solid var(--ln);background:#0b131c;padding:5px 8px}
+.ofRow img{width:30px;height:30px;border-radius:5px}
+.ofRow .w b{font-size:12px;font-weight:800;color:#eef4fb}
+.ofRow .w i{font-size:8.5px;color:#8296ac}
+.ofBadge{border-radius:2px;font-size:8px;font-weight:800}
+.ofOv b{font-size:13px;font-weight:800;color:#eef4fb;font-family:var(--num)}
+.ofCond{font-size:9px;color:#8296ac}
+.ofCond i{font-size:7.5px;color:#66798f}
+.ofCond.hi{color:#a9d8bb}.ofCond.low{color:#e8a08e}
+.mgrCard,.ofMgr{border-radius:9px;border:1px solid var(--ln);background:#0b131c}
+.scVisit{border-radius:9px;border:1px solid rgba(192,160,108,.35);background:rgba(192,160,108,.08);padding:9px 10px}
+.scVisit .t{font-size:10px;font-weight:800;color:#e8d7b4}
+.scVisit p{font-size:9.5px;color:#c5d3e2}
+.scVisit button{border-radius:5px;border:1px solid #8f7340;background:linear-gradient(180deg,#e2c894,#bd9a5e);color:#1a1204}
+
+/* ── 운영 ─────────────────────────────────────────────────────────── */
+.moneyCard{border-radius:9px;border:1px solid var(--ln);background:linear-gradient(180deg,#111b26,#0b131c);
+  padding:11px 12px;box-shadow:none}
+.moneyCard i{font-size:8.5px;color:#8296ac;letter-spacing:.06em}
+.moneyCard b{font-family:var(--num);font-size:24px;font-weight:800;color:#f0dcb6;letter-spacing:-.02em}
+.moneyCard span{font-size:9px;color:#8296ac;line-height:1.6}
+.opsRow,.opRow{border-radius:7px;border:1px solid var(--ln);background:#0b131c}
+.facGrid{gap:6px}
+.fac{border-radius:9px;border:1px solid var(--ln);background:#0b131c;padding:9px;gap:4px;box-shadow:none}
+.fac.max{border-color:rgba(63,143,104,.35)}
+.fic{width:26px;height:20px;border-radius:3px;font-family:var(--num);font-size:10px;font-weight:800;
+  color:#cbb282;background:rgba(192,160,108,.12);border:1px solid rgba(192,160,108,.3);box-shadow:none;
+  letter-spacing:0}
+.fac .fmb b{font-size:12.5px;font-weight:800;color:#eef4fb}
+.fac .stars{color:#cbb282}
+.fac .eff{font-size:9.5px;color:#8fd6a0}
+.fac .now{font-size:8.5px;color:#708499}
+.fac .up{height:28px;border-radius:5px;border:1px solid rgba(192,160,108,.5);color:#f0dcb6;
+  background:rgba(192,160,108,.12);font-size:10.5px;font-weight:700}
+.fac .up:disabled{background:#0d1620;border-color:var(--ln);color:#5d6f84}
+.nextV{border-radius:8px;border:1px dashed var(--ln2);background:none}
+.nx{border-radius:6px;border:1px solid var(--ln);background:#0b131c}
+.nx b{font-size:11.5px;color:#e6eef8}
+.nx span{font-size:9px;color:#8296ac}
+
+/* ══ v60-f — 다이아몬드 그라운드 · 일정 스트립 · 대회 배너 · 창단 화면 정리 ══ */
+
+/* 다이아몬드: 잔디 위 흙 베이스패스(가는 고리) + 백악 — 큰 갈색 판이 아니라 야구장으로 읽히게 */
+.diaDiamond{width:46%;top:55%;border:1.5px solid rgba(234,238,226,.38);
+  background:linear-gradient(165deg,#7c4c30,#5b3620 72%,#472a19)}
+.diaDiamond::after{inset:9%;background:linear-gradient(165deg,#2f6b3f,#1c4427)}
+.diaMoundDot{width:5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 45% 40%,#a3663f,#6b4126);
+  border:1px solid rgba(0,0,0,.35)}
+
+/* 학사력 블록 스트립 — 7단계를 가로 스크롤 칩으로(7px 글씨 금지) */
+.calStrip{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;border:0;background:none;border-radius:0;
+  padding:0 1px 2px;scrollbar-width:none}
+.calStrip::-webkit-scrollbar{display:none}
+.calStrip i{flex:0 0 auto;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:4px;
+  border:1px solid var(--ln);background:#0b131c;font-style:normal;font-size:9.5px;font-weight:600;
+  color:#7d90a6;white-space:nowrap}
+.calStrip i.now{border-color:rgba(192,160,108,.55);background:rgba(192,160,108,.16);color:#f0dcb6;font-weight:800}
+.calStrip i.done{color:#5f7186;border-color:rgba(148,178,212,.08)}
+
+/* 전국대회 배너 — 반짝임 제거, 야간 카드로 */
+.tourB{border-radius:8px;border:1px solid var(--ln2);padding:9px 10px;gap:10px;
+  background:linear-gradient(180deg,#111b26,#0b131c);box-shadow:none;margin:2px 0}
+.tourB.gsb,.tourB.drg{background:linear-gradient(180deg,#121a22,#0b131c);border-color:var(--ln2)}
+.tourB .tbArt{width:38px;height:38px}
+.tourB .tbArt svg{width:36px;height:36px}
+.tourB .tbTx b{font:800 13px var(--sans);color:#eef4fb;letter-spacing:-.01em}
+.tourB.gsb .tbTx b,.tourB.drg .tbTx b{color:#eef4fb}
+.tourB .tbTx span{font:600 9px var(--sans);color:#8296ac}
+.tourB.drg .tbTx span{color:#8296ac}
+.tourB .tbPrize{font:700 9px var(--sans);color:#cbb282}
+.tourB .tbShine{display:none}
+.cupCard{border-radius:9px;border:1px solid rgba(192,160,108,.4);background:linear-gradient(180deg,rgba(192,160,108,.10),#0b131c);
+  box-shadow:none;padding:9px 10px}
+.cupCard.drg{border-color:rgba(120,168,214,.4);background:linear-gradient(180deg,rgba(86,138,190,.10),#0b131c);box-shadow:none}
+.cupCard .ccTx b{font:800 14px var(--sans);color:#f0dcb6}
+.cupCard .ccTx span{font:600 9px var(--sans);color:#8296ac}
+.cupCard .ccShine{display:none}
+
+/* 창단(STEP 1) — 학교 목록 */
+.schTop{padding:11px;gap:11px;align-items:center}
+.schTop .tbadge.big img{width:52px;height:52px}
+.schTop .nm{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.schTop .ab{font-size:9.5px;color:#8296ac;margin-top:3px}
+.schTop .lgn{font-size:9px;color:#66798f}
+.schFeat p{font-size:10px;color:#a9bbcf;line-height:1.62}
+.schFeat .sfT{display:block;margin-top:6px;font-size:8.5px;color:#7d90a6}
+.schFeat .sfLine{display:block;margin-top:3px;font-size:9px;color:#cbb282}
+.schFeat.dim p{color:#7d90a6}
+.schSearch{gap:6px}
+.schSearch .fIn{height:34px;background:#0b131c;border:1px solid var(--ln);border-radius:6px;font-size:11px;color:#e6eef8}
+.schSearch .fIn::placeholder{color:#5f7186}
+.schSearch .cnt{font-size:8.5px;color:#66798f;white-space:nowrap}
+.schRegions{gap:4px;flex-wrap:wrap}
+.schRow{padding:7px 9px;gap:9px;border-radius:7px;border:1px solid var(--ln);background:#0b131c;
+  box-shadow:none;position:relative}
+.schRow.sel{border-color:rgba(192,160,108,.6);background:rgba(192,160,108,.10);box-shadow:inset 2px 0 0 var(--br)}
+.schRow .w b{font-size:13px;font-weight:800;color:#eef4fb;letter-spacing:-.01em}
+.schRow .w i{font-size:8.5px;color:#8296ac;font-style:normal}
+.schRow .w .stlLine{color:#a9bbcf;font-style:normal}
+.schRow .stlRow{gap:3px;margin-top:3px}
+.schRow .km{font-size:8px;font-weight:700;color:#8fa1b8;border:1px solid var(--ln);border-radius:2px;
+  padding:1px 4px;background:#0e1721}
+.schRow .tbadge img{width:32px;height:32px}
+.stlChip{font-size:8px;font-weight:700;color:#a9bbcf;background:#101a25;border:1px solid var(--ln);
+  border-radius:2px;padding:1px 4px}
+.schMore,.schCustom{height:34px;border-radius:6px;font-size:10.5px;font-weight:700}
+.scFoot .hint b{color:#e8d7b4}
+.scFoot .go{height:38px;font-size:13px}
+
+/* 선수 뽑기(STEP 2) */
+.mcCard{border-radius:8px;border:1px solid var(--ln);background:#0b131c}
+.mcCard .nm{font-size:11.5px;font-weight:800;color:#eef4fb}
+.mcCard .mt{font-size:9px;color:#8296ac}
+.stageCard,.stage .stageCard{border-radius:9px;border:1px solid var(--ln);background:#0b131c}
+.stageCard .hd b,.stageHd b{font-size:12.5px;font-weight:800;color:#eef4fb}
+.stageCard .bt,.stageHd .bt{border-radius:5px;border:1px solid var(--ln2);background:#0e1721;color:#c5d3e2;
+  font-size:10.5px;font-weight:700}
+.stageCard .bt:disabled{opacity:.45}
+
+/* 상단 브랜드 — 좁은 폭에서는 이름을 감춰 버튼 자리를 만든다(잘린 단어 방지) */
+@media (max-width:430px){
+  .brand b{font-size:11px;max-width:64px;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:400px){
+  .brand b,.brand i{display:none}
+  .brand{flex:0 0 auto}
+}
+
+/* 모달 표 · 목록 공통 */
+.mBody .sMini{height:29px}
+.mBody .sMini.hd{height:17px;font-size:8px}
+.hofRow{border-radius:6px;border:1px solid var(--ln);background:#0b131c;padding:7px 8px}
+.hofRow .yr{color:#8fa1b8;font-family:var(--num)}
+.hofRow .ch{font-size:11px;color:#eef4fb}
+.hofRow .rc{font-size:9px;color:#8296ac}
+.hofProw{border-radius:6px;border:1px solid var(--ln);background:#0b131c}
+.hofEmpty{border-radius:6px;border:1px dashed var(--ln2);color:#8296ac;font-size:9.5px}
+.gradRow{border-top:1px solid var(--ln);font-size:10px;color:#c5d3e2}
+.proRow{border-radius:6px;border:1px solid var(--ln);background:#0b131c}
+
+
+/* ══ v60-g — 구단 헤더 돈 표기 · 감독실 압축 · 운영 타일 ═════════════════ */
+.moneyBox{flex-direction:row;align-items:center;gap:6px}
+.moneyBox svg{color:#8b9db4;opacity:.85;width:14px;height:14px}
+.moneyBox i{font-size:7.5px;color:#6c7f97;letter-spacing:.06em;margin-bottom:1px}
+.moneyBox b{font-size:14.5px;color:#e8d7b4;letter-spacing:-.01em}
+.moneyBox b.low{color:#e0a08e}
+
+/* 감독실 코치 카드 — 내용 대비 여백이 큰 카드를 압축 */
+.ofCoaches{gap:5px}
+.ofCard{padding:8px 9px;gap:1px}
+.ofTop{gap:8px;align-items:center}
+.ofCv{width:26px;height:26px;font-size:10px}
+.ofNm{gap:1px}
+.ofNm b{font-size:12px}
+.ofNm em{font-size:8.5px}
+.ofBtn{height:26px;min-width:44px;font-size:10.5px}
+.ofStyle{font-size:10.5px;margin:1px 0 0;color:#cdd9e7}
+.ofChips{gap:3px;margin-top:3px;flex-wrap:wrap}
+.ofChips span{padding:2px 5px}
+.ofLock{margin-top:3px;font-size:8px;color:#66798f}
+.ofSec{margin-top:6px}
+.ofLead span b{font-size:14px}
+.mgrCard .w b,.ofMgr b{font-size:12px}
+
+/* 운영 · 시설 타일 */
+.fac{padding:8px;gap:3px}
+.fic{width:21px;height:21px;border-radius:5px;display:grid;place-items:center;font-size:10px}
+.fac .stars svg{width:8px;height:8px}
+.fac .now{min-height:0;font-size:8.5px}
+.fac .up{height:26px;margin-top:5px}
+
+
+/* ══ v60-h — 히어로 아이덴티티 블록 · 경기 화면 다듬기 ═══════════════════ */
+.vhHeroS{display:flex;flex-direction:column;gap:2px;margin-top:1px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.vhHeroS b{font-size:15px;font-weight:800;color:#fff;letter-spacing:-.02em;line-height:1.2}
+.vhHeroS span{font-size:9px;font-weight:600;color:#b9cadb;letter-spacing:.01em}
+
+/* 경기: 스코어보드 이름/점수 균형 */
+.team .tname{font-size:12.5px}
+.score{font-size:26px}
+/* 경기: 선수 카드 머리 줄 정돈 */
+.pcard .ctop{gap:4px;min-width:0}
+.pcard .ctop .role{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .prow{gap:4px}
+.pcard .sgrid{grid-template-columns:repeat(3,1fr);gap:2px}
+.pcard .sgrid .sc{height:16px;padding:0 3px}
+
+/* 스코어보드 가운데 칸(이닝·공수·베이스) 여유 */
+.sb-row{grid-template-columns:1fr 66px 1fr}
+.sb-center{flex:0 0 66px;padding:4px 0 5px;gap:1px}
+.atkBadge{padding:0 5px;height:13px;line-height:11px;font-size:8.5px}
+.bases{margin-top:2px;transform:scale(.92)}
+.team{padding:0 8px;gap:6px}
+
+
+
+/* ══ v60-i — 다이아몬드 카드 높이·4지표 타일·코치 카드 마감 ═══════════════ */
+.diaCard{width:70px;padding:4px 3px 4px;gap:1px}
+.diaCard img{width:30px;height:30px}
+.diaCard .diaNm{font-size:10.5px}
+.diaCard .diaOv{font-size:8.5px;line-height:1.15}
+.diaCard .cbWrap em{display:none}
+.diaCard .cbar{height:3px}
+.diaCard .diaGr{display:none}
+.diaDiamond{border-width:2px}
+.diaDiamond::after{inset:10%}
+
+/* 홈 4지표 — 높이 46px 이하 유지(한 줄 4열) */
+.vhStat{padding:4px 3px 3px}
+.vhStat b{font-size:14.5px;line-height:1.08}
+.vhStat b.st2{gap:0}
+.vhStat b.st2 i{font-size:8.5px;line-height:1.15}
+.vhStat b.st2 em{font-size:15px;line-height:1.05}
+.vhStat span{font-size:9px;line-height:1.1;margin-top:0}
+
+/* 코치 카드 한 번 더 압축 */
+.ofCard{padding:7px 9px}
+.ofCv{width:24px;height:24px;font-size:9.5px}
+.ofStyle{font-size:10px}
+.ofChips span{padding:1px 4px}
+.ofLock{margin-top:2px}
+
+/* 360~390 공통 — 필드를 조금 길게 잡아 카드 사이 숨통을 만든다 */
+.diaWrap{padding-top:116%}
+.diaCard{gap:0;padding:3px 3px 4px}
+.diaCard .diaPos{line-height:1.25}
+.diaCard .diaNm{line-height:1.2}
+.diaCard .diaOv{line-height:1.1}
+@media (max-width:374px){
+  .diaCard{width:64px}
+  .diaCard .diaNm{font-size:10px}
+  .diaCard img{width:28px;height:28px}
+}
+
+
+/* ══ v60-i — 다이아몬드 카드 높이·4지표 타일·코치 카드 마감 ═══════════════ */
+.diaCard{width:70px;padding:4px 3px 4px;gap:1px}
+.diaCard img{width:30px;height:30px}
+.diaCard .diaNm{font-size:10.5px}
+.diaCard .diaOv{font-size:8.5px;line-height:1.15}
+.diaCard .cbWrap em{display:none}
+.diaCard .cbar{height:3px}
+.diaCard .diaGr{display:none}
+.diaDiamond{border-width:2px}
+.diaDiamond::after{inset:10%}
+
+/* 홈 4지표 — 높이 46px 이하 유지(한 줄 4열) */
+.vhStat{padding:4px 3px 3px}
+.vhStat b{font-size:14.5px;line-height:1.08}
+.vhStat b.st2{gap:0}
+.vhStat b.st2 i{font-size:8.5px;line-height:1.15}
+.vhStat b.st2 em{font-size:15px;line-height:1.05}
+.vhStat span{font-size:9px;line-height:1.1;margin-top:0}
+
+/* 코치 카드 한 번 더 압축 */
+.ofCard{padding:7px 9px}
+.ofCv{width:24px;height:24px;font-size:9.5px}
+.ofStyle{font-size:10px}
+.ofChips span{padding:1px 4px}
+.ofLock{margin-top:2px}
+
+/* 360~390 공통 — 필드를 조금 길게 잡아 카드 사이 숨통을 만든다 */
+.diaWrap{padding-top:116%}
+.diaCard{gap:0;padding:3px 3px 4px}
+.diaCard .diaPos{line-height:1.25}
+.diaCard .diaNm{line-height:1.2}
+.diaCard .diaOv{line-height:1.1}
+@media (max-width:374px){
+  .diaCard{width:64px}
+  .diaCard .diaNm{font-size:10px}
+  .diaCard img{width:28px;height:28px}
+}
+
+/* 창단 STEP 2 — 390×680에서 25장이 스크롤 없이 (v38a 항목) */
+.mc{padding:4px 4px 3px;border-radius:5px;border:1px solid var(--ln);background:#0b131c}
+.mc .nm{font-size:11px;margin-top:1px}
+.mc .num{font-size:8px}
+.mc .ovr{font-size:9.5px}
+.stg{padding:7px 8px 6px;border-radius:8px;border:1px solid var(--ln);background:#0b131c}
+.stgH b{font-size:11.5px}
+.stgH i{font-size:8.5px}
+.stgH .cnt{font-size:9px}
+.stgB button{height:26px;font-size:10px}
+
+
+/* ══ v60-i — 다이아몬드 카드 높이·4지표 타일·코치 카드 마감 ═══════════════ */
+.diaCard{width:70px;padding:4px 3px 4px;gap:1px}
+.diaCard img{width:30px;height:30px}
+.diaCard .diaNm{font-size:10.5px}
+.diaCard .diaOv{font-size:8.5px;line-height:1.15}
+.diaCard .cbWrap em{display:none}
+.diaCard .cbar{height:3px}
+.diaCard .diaGr{display:none}
+.diaDiamond{border-width:2px}
+.diaDiamond::after{inset:10%}
+
+/* 홈 4지표 — 높이 46px 이하 유지(한 줄 4열) */
+.vhStat{padding:4px 3px 3px}
+.vhStat b{font-size:14.5px;line-height:1.08}
+.vhStat b.st2{gap:0}
+.vhStat b.st2 i{font-size:8.5px;line-height:1.15}
+.vhStat b.st2 em{font-size:15px;line-height:1.05}
+.vhStat span{font-size:9px;line-height:1.1;margin-top:0}
+
+/* 코치 카드 한 번 더 압축 */
+.ofCard{padding:7px 9px}
+.ofCv{width:24px;height:24px;font-size:9.5px}
+.ofStyle{font-size:10px}
+.ofChips span{padding:1px 4px}
+.ofLock{margin-top:2px}
+
+/* 360~390 공통 — 필드를 조금 길게 잡아 카드 사이 숨통을 만든다 */
+.diaWrap{padding-top:116%}
+.diaCard{gap:0;padding:3px 3px 4px}
+.diaCard .diaPos{line-height:1.25}
+.diaCard .diaNm{line-height:1.2}
+.diaCard .diaOv{line-height:1.1}
+@media (max-width:374px){
+  .diaCard{width:64px}
+  .diaCard .diaNm{font-size:10px}
+  .diaCard img{width:28px;height:28px}
+}
+
+/* 창단 STEP 2 — 390×680에서 25장이 스크롤 없이 (v38a 항목) */
+.mc{padding:4px 4px 3px;border-radius:5px;border:1px solid var(--ln);background:#0b131c}
+.mc .nm{font-size:11px;margin-top:1px}
+.mc .num{font-size:8px}
+.mc .ovr{font-size:9.5px}
+.stg{padding:7px 8px 6px;border-radius:8px;border:1px solid var(--ln);background:#0b131c}
+.stgH b{font-size:11.5px}
+.stgH i{font-size:8.5px}
+.stgH .cnt{font-size:9px}
+.stgB button{height:26px;font-size:10px}
+
+/* v45/v46 검수 정합 — 모드 토글 한 줄 20px · 구종존 반투명 그라데이션 */
+#modeRow{height:20px;padding:2px 6px 0}
+#modeRow .mb{height:17px}
+#zoneMini{background:linear-gradient(180deg,rgba(12,20,30,.84),rgba(4,8,13,.90))}
+
+
+/* ══ v60-i — 다이아몬드 카드 높이·4지표 타일·코치 카드 마감 ═══════════════ */
+.diaCard{width:70px;padding:4px 3px 4px;gap:1px}
+.diaCard img{width:30px;height:30px}
+.diaCard .diaNm{font-size:10.5px}
+.diaCard .diaOv{font-size:8.5px;line-height:1.15}
+.diaCard .cbWrap em{display:none}
+.diaCard .cbar{height:3px}
+.diaCard .diaGr{display:none}
+.diaDiamond{border-width:2px}
+.diaDiamond::after{inset:10%}
+
+/* 홈 4지표 — 높이 46px 이하 유지(한 줄 4열) */
+.vhStat{padding:4px 3px 3px}
+.vhStat b{font-size:14.5px;line-height:1.08}
+.vhStat b.st2{gap:0}
+.vhStat b.st2 i{font-size:8.5px;line-height:1.15}
+.vhStat b.st2 em{font-size:15px;line-height:1.05}
+.vhStat span{font-size:9px;line-height:1.1;margin-top:0}
+
+/* 코치 카드 한 번 더 압축 */
+.ofCard{padding:7px 9px}
+.ofCv{width:24px;height:24px;font-size:9.5px}
+.ofStyle{font-size:10px}
+.ofChips span{padding:1px 4px}
+.ofLock{margin-top:2px}
+
+/* 360~390 공통 — 필드를 조금 길게 잡아 카드 사이 숨통을 만든다 */
+.diaWrap{padding-top:116%}
+.diaCard{gap:0;padding:3px 3px 4px}
+.diaCard .diaPos{line-height:1.25}
+.diaCard .diaNm{line-height:1.2}
+.diaCard .diaOv{line-height:1.1}
+@media (max-width:374px){
+  .diaCard{width:64px}
+  .diaCard .diaNm{font-size:10px}
+  .diaCard img{width:28px;height:28px}
+}
+
+/* 창단 STEP 2 — 390×680에서 25장이 스크롤 없이 (v38a 항목) */
+.mc{padding:4px 4px 3px;border-radius:5px;border:1px solid var(--ln);background:#0b131c}
+.mc .nm{font-size:11px;margin-top:1px}
+.mc .num{font-size:8px}
+.mc .ovr{font-size:9.5px}
+.stg{padding:7px 8px 6px;border-radius:8px;border:1px solid var(--ln);background:#0b131c}
+.stgH b{font-size:11.5px}
+.stgH i{font-size:8.5px}
+.stgH .cnt{font-size:9px}
+.stgB button{height:26px;font-size:10px}
+
+/* v45/v46 검수 정합 — 모드 토글 한 줄 20px · 구종존 반투명 그라데이션 */
+#modeRow{height:20px;padding:2px 6px 0}
+#modeRow .mb{height:17px}
+#zoneMini{background:linear-gradient(180deg,rgba(12,20,30,.84),rgba(4,8,13,.90))}
+
+/* 경기 화면 세로 예산 — v59와 같은 높이로 맞춘다(캔버스 프레임·이름표 배치 검수 보존) */
+#hud{padding:4px 6px 0}
+.hrow1{height:22px}
+#board{margin-top:3px;padding:3px 5px 3px}
+.sb-row{padding:1px 0 0}
+.team{height:42px}
+.sb-sub{margin-top:0;height:24px;padding:4px 3px}
+#modeRow{margin-top:3px;height:20px;padding:0 4px 1px}
+#line{margin-top:3px;padding:2px 4px 3px}
+
+
+/* ══ v60-i — 다이아몬드 카드 높이·4지표 타일·코치 카드 마감 ═══════════════ */
+.diaCard{width:70px;padding:4px 3px 4px;gap:1px}
+.diaCard img{width:30px;height:30px}
+.diaCard .diaNm{font-size:10.5px}
+.diaCard .diaOv{font-size:8.5px;line-height:1.15}
+.diaCard .cbWrap em{display:none}
+.diaCard .cbar{height:3px}
+.diaCard .diaGr{display:none}
+.diaDiamond{border-width:2px}
+.diaDiamond::after{inset:10%}
+
+/* 홈 4지표 — 높이 46px 이하 유지(한 줄 4열) */
+.vhStat{padding:4px 3px 3px}
+.vhStat b{font-size:14.5px;line-height:1.08}
+.vhStat b.st2{gap:0}
+.vhStat b.st2 i{font-size:8.5px;line-height:1.15}
+.vhStat b.st2 em{font-size:15px;line-height:1.05}
+.vhStat span{font-size:9px;line-height:1.1;margin-top:0}
+
+/* 코치 카드 한 번 더 압축 */
+.ofCard{padding:7px 9px}
+.ofCv{width:24px;height:24px;font-size:9.5px}
+.ofStyle{font-size:10px}
+.ofChips span{padding:1px 4px}
+.ofLock{margin-top:2px}
+
+/* 360~390 공통 — 필드를 조금 길게 잡아 카드 사이 숨통을 만든다 */
+.diaWrap{padding-top:116%}
+.diaCard{gap:0;padding:3px 3px 4px}
+.diaCard .diaPos{line-height:1.25}
+.diaCard .diaNm{line-height:1.2}
+.diaCard .diaOv{line-height:1.1}
+@media (max-width:374px){
+  .diaCard{width:64px}
+  .diaCard .diaNm{font-size:10px}
+  .diaCard img{width:28px;height:28px}
+}
+
+/* 창단 STEP 2 — 390×680에서 25장이 스크롤 없이 (v38a 항목) */
+.mc{padding:4px 4px 3px;border-radius:5px;border:1px solid var(--ln);background:#0b131c}
+.mc .nm{font-size:11px;margin-top:1px}
+.mc .num{font-size:8px}
+.mc .ovr{font-size:9.5px}
+.stg{padding:7px 8px 6px;border-radius:8px;border:1px solid var(--ln);background:#0b131c}
+.stgH b{font-size:11.5px}
+.stgH i{font-size:8.5px}
+.stgH .cnt{font-size:9px}
+.stgB button{height:26px;font-size:10px}
+
+/* v45/v46 검수 정합 — 모드 토글 한 줄 20px · 구종존 반투명 그라데이션 */
+#modeRow{height:20px;padding:2px 6px 0}
+#modeRow .mb{height:17px}
+#zoneMini{background:linear-gradient(180deg,rgba(12,20,30,.84),rgba(4,8,13,.90))}
+
+/* 경기 화면 세로 예산 — v59와 같은 높이로 맞춘다(캔버스 프레임·이름표 배치 검수 보존) */
+#hud{padding:4px 6px 0}
+.hrow1{height:22px}
+#board{margin-top:3px;padding:3px 5px 3px}
+.sb-row{padding:1px 0 0}
+.team{height:42px}
+.sb-sub{margin-top:0;height:24px;padding:4px 3px}
+#modeRow{margin-top:3px;height:20px;padding:0 4px 1px}
+#line{margin-top:3px;padding:2px 4px 3px}
+
+/* 다이아몬드 카드 OVR 줄 — 등급 배지 + 수치 + 학년이 한 줄에 */
+.diaCard .diaOv{font-size:8.5px;color:#a9bbcf}
+.diaCard .diaGr{display:inline;font-size:7.5px;font-weight:600;color:#8296ac}
+.diaCard .grd{width:11px;height:11px;font-size:7px}
+
+
+/* ══ v60-i — 다이아몬드 카드 높이·4지표 타일·코치 카드 마감 ═══════════════ */
+.diaCard{width:70px;padding:4px 3px 4px;gap:1px}
+.diaCard img{width:30px;height:30px}
+.diaCard .diaNm{font-size:10.5px}
+.diaCard .diaOv{font-size:8.5px;line-height:1.15}
+.diaCard .cbWrap em{display:none}
+.diaCard .cbar{height:3px}
+.diaCard .diaGr{display:none}
+.diaDiamond{border-width:2px}
+.diaDiamond::after{inset:10%}
+
+/* 홈 4지표 — 높이 46px 이하 유지(한 줄 4열) */
+.vhStat{padding:4px 3px 3px}
+.vhStat b{font-size:14.5px;line-height:1.08}
+.vhStat b.st2{gap:0}
+.vhStat b.st2 i{font-size:8.5px;line-height:1.15}
+.vhStat b.st2 em{font-size:15px;line-height:1.05}
+.vhStat span{font-size:9px;line-height:1.1;margin-top:0}
+
+/* 코치 카드 한 번 더 압축 */
+.ofCard{padding:7px 9px}
+.ofCv{width:24px;height:24px;font-size:9.5px}
+.ofStyle{font-size:10px}
+.ofChips span{padding:1px 4px}
+.ofLock{margin-top:2px}
+
+/* 360~390 공통 — 필드를 조금 길게 잡아 카드 사이 숨통을 만든다 */
+.diaWrap{padding-top:116%}
+.diaCard{gap:0;padding:3px 3px 4px}
+.diaCard .diaPos{line-height:1.25}
+.diaCard .diaNm{line-height:1.2}
+.diaCard .diaOv{line-height:1.1}
+@media (max-width:374px){
+  .diaCard{width:64px}
+  .diaCard .diaNm{font-size:10px}
+  .diaCard img{width:28px;height:28px}
+}
+
+/* 창단 STEP 2 — 390×680에서 25장이 스크롤 없이 (v38a 항목) */
+.mc{padding:4px 4px 3px;border-radius:5px;border:1px solid var(--ln);background:#0b131c}
+.mc .nm{font-size:11px;margin-top:1px}
+.mc .num{font-size:8px}
+.mc .ovr{font-size:9.5px}
+.stg{padding:7px 8px 6px;border-radius:8px;border:1px solid var(--ln);background:#0b131c}
+.stgH b{font-size:11.5px}
+.stgH i{font-size:8.5px}
+.stgH .cnt{font-size:9px}
+.stgB button{height:26px;font-size:10px}
+
+/* v45/v46 검수 정합 — 모드 토글 한 줄 20px · 구종존 반투명 그라데이션 */
+#modeRow{height:20px;padding:2px 6px 0}
+#modeRow .mb{height:17px}
+#zoneMini{background:linear-gradient(180deg,rgba(12,20,30,.84),rgba(4,8,13,.90))}
+
+/* 경기 화면 세로 예산 — v59와 같은 높이로 맞춘다(캔버스 프레임·이름표 배치 검수 보존) */
+#hud{padding:4px 6px 0}
+.hrow1{height:22px}
+#board{margin-top:3px;padding:3px 5px 3px}
+.sb-row{padding:1px 0 0}
+.team{height:42px}
+.sb-sub{margin-top:0;height:24px;padding:4px 3px}
+#modeRow{margin-top:3px;height:20px;padding:0 4px 1px}
+#line{margin-top:3px;padding:2px 4px 3px}
+
+/* 다이아몬드 카드 OVR 줄 — 등급 배지 + 수치 + 학년이 한 줄에 */
+.diaCard .diaOv{font-size:8.5px;color:#a9bbcf}
+.diaCard .diaGr{display:inline;font-size:7.5px;font-weight:600;color:#8296ac}
+.diaCard .grd{width:11px;height:11px;font-size:7px}
+.diaCard .cbWrap{display:block;width:100%;margin-top:2px}
+.diaCard .cbar{display:block;width:100%;height:3px;border-radius:2px}
+.diaCard .diaOv{display:flex;align-items:center;justify-content:center;gap:2px}
+
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v59</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v60</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -3764,7 +5012,7 @@ body.adminOn #venueTag{right:96px}
         <div class="sub" id="hubSub">—</div>
       </div>
       <div class="moneyBox">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#ffd166" stroke="#8a6423" stroke-width="1.2"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#b0842f" stroke-width="1"/><path d="M10.2 15.4h3.6M12 15.4V8.4M10.9 8.4h2.2M10.9 11.9h2" stroke="#7c5a1c" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M9.1 8.2l2.9 7.6 2.9-7.6M8.6 11.2h6.8M8.6 13.4h6.8"/></svg>
         <span><i>야구부 운영비</i><b id="hubFunds">500만원</b></span>
       </div>
     </header>
@@ -15269,6 +16517,9 @@ function renderHubHead() {
   if (sp) sp.textContent = t.name || CLUB.name; else nm.textContent = t.name || CLUB.name;
   const sn = $('hubSeason'); if (sn) sn.textContent = '시즌' + seasonNo();
   $('hubSub').textContent = `${CLUB.abbr} · ${rec.w}승 ${rec.l}패 · ${myGroupName()} ${rank}위`;
+  /* v60 — 구단 헤더 아래 2px 팀 컬러 띠(구단 정체성) */
+  const hh = document.querySelector('.hubHead');
+  if (hh) hh.style.setProperty('--tc', CLUB.color || '#c0a06c');
   const f = $('hubFunds');
   f.textContent = money(CLUB.funds) + ' · 명성 ' + (CLUB.fame || 0);
   f.classList.toggle('low', CLUB.funds < 300);
@@ -15956,13 +17207,14 @@ function hubDash() {
         <button class="vhInfoBtn" data-act="schoolinfo" aria-label="학교 정보">ⓘ 학교 정보</button>
         <div class="vhHeroIn">
           <div class="vhHeroT">${ball}진행 현황</div>
+          <div class="vhHeroS"><b>${t.name || CLUB.name}</b><span>${seasonYear()} 시즌${no} · ${myGroupName()} ${rank}위 · ${rec.w}승 ${rec.l}패</span></div>
+          ${nmRow}
           <div class="vhStats">
             <div class="vhStat hasCrown">${crown}<b class="st2"><i>${myGroupName()}</i><em>${rank}위</em></b><span>권역 순위</span></div>
             <div class="vhStat cal"><b class="st3">${cal.text}</b><span>${cal.tag}</span></div>
             <div class="vhStat"><b>${rec.w}승 ${rec.l}패</b><span>주말리그</span></div>
             <div class="vhStat"><b>${gpNow} / ${SEASON_MAX_GAMES}</b><span>시즌 경기</span></div>
           </div>
-          ${nmRow}
         </div>
       </section>
       <div class="homeActs">
@@ -20752,7 +22004,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 59;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 60;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -23489,6 +24741,132 @@ Object.assign(__G, {
     condModOf(name) { const p = findP1(name) || CLUB.bat.concat(CLUB.pit).find(x => x.name === name); return p ? condMod(p) : null; }
   },
   /* ══ v59 — 오늘 선발 정합 · 휴식 선발 차단 · 360px 잘림 마감════════════ */
+  v60: {
+    get ver() {
+      return { title: document.title, brand: (document.querySelector('.brand i') || {}).textContent,
+        asset: (typeof ASSET_V !== 'undefined' ? ASSET_V : null),
+        sw: (document.querySelector('script[src*=sw]') || {}).src || '' };
+    },
+    /* 디자인 토큰 — v60은 v12의 금테 꺾쇠·리벳 장식을 끄고 1px 선으로 위계를 낸다 */
+    get deco() {
+      const ps = sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e, '::before').display : null; };
+      const q = sel => getComputedStyle(document.documentElement).getPropertyValue(sel).trim();
+      return { hubHead: ps('.hubHead'), board: ps('#board'), pcard: ps('.pcard'), mbox: ps('.mBox'),
+        ln: q('--ln'), brass: q('--br'), ink0: q('--s0') };
+    },
+    /* 홈 히어로 = 아이덴티티 + 매치 스트립 + 4지표 */
+    get home() {
+      const q = s => document.querySelector(s);
+      const r = s => { const e = q(s); if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }; };
+      const st = q('.vhStats');
+      const tiles = st ? [...st.children].map(c => Math.round(c.getBoundingClientRect().height)) : [];
+      const id = q('.vhHeroS');
+      const body = document.getElementById('hubBody');
+      return { hero: r('.vhHero'), strip: r('.vhNext'), stats: r('.vhStats'), tiles,
+        cols: st ? getComputedStyle(st).gridTemplateColumns.split(' ').length : 0,
+        idTxt: id ? id.innerText.replace(/\s+/g, ' ').trim() : '',
+        idClip: id ? (id.scrollWidth > id.clientWidth + 1 || id.scrollHeight > id.clientHeight + 1) : null,
+        scroll: body.scrollHeight - body.clientHeight, ofx: body.scrollWidth - body.clientWidth };
+    },
+    get head() {
+      const h = document.querySelector('.hubHead'), b = h.getBoundingClientRect();
+      const cs = getComputedStyle(h), af = getComputedStyle(h, '::after');
+      const f = document.getElementById('hubFunds');
+      const sub = document.getElementById('hubSub');
+      return { h: Math.round(b.height), rule: af.height, ruleBg: af.backgroundColor,
+        funds: parseFloat(getComputedStyle(f).fontSize), subClip: sub.scrollWidth > sub.clientWidth + 1 };
+    },
+    get tabs() {
+      return [...document.querySelectorAll('.hubTabs button')].map(b => ({ k: b.dataset.tab, on: b.classList.contains('on'),
+        fs: parseFloat(getComputedStyle(b.querySelector('b')).fontSize), clip: b.scrollWidth > b.clientWidth + 1,
+        under: getComputedStyle(b, '::after').width }));
+    },
+    /* 다이아몬드 — 카드 9장이 서로 겹치지 않고 필드 안에 있다 */
+    get diamond() {
+      const w = document.querySelector('.diaWrap');
+      if (!w) return null;
+      const wr = w.getBoundingClientRect();
+      const cards = [...w.querySelectorAll('.diaCard')];
+      const boxes = cards.map(c => { const b = c.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
+      let over = 0, out = 0;
+      for (let i = 0; i < boxes.length; i++) {
+        const a = boxes[i];
+        if (a.x < wr.x - 1 || a.y < wr.y - 1 || a.x + a.w > wr.right + 1 || a.y + a.h > wr.bottom + 1) out++;
+        for (let j = i + 1; j < boxes.length; j++) {
+          const b = boxes[j];
+          const ix = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+          const iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+          if (ix > 2 && iy > 2) over++;
+        }
+      }
+      const d = document.querySelector('.diaDiamond');
+      const dcs = d ? getComputedStyle(d) : null;
+      return { n: cards.length, over, out, cw: Math.round(boxes[0] ? boxes[0].w : 0),
+        nameFs: cards[0] ? parseFloat(getComputedStyle(cards[0].querySelector('.diaNm')).fontSize) : 0,
+        ring: dcs ? parseFloat(dcs.borderTopWidth) : 0, diamondW: d ? Math.round(d.getBoundingClientRect().width) : 0,
+        bench: document.querySelectorAll('.diaBn').length };
+    },
+    get season() {
+      const chips = [...document.querySelectorAll('.calStrip i')];
+      const rows = [...document.querySelectorAll('.sMini:not(.hd)')];
+      return { chips: chips.length, fs: chips[0] ? parseFloat(getComputedStyle(chips[0]).fontSize) : 0,
+        clip: chips.filter(c => c.scrollWidth > c.clientWidth + 1).length,
+        stripScroll: (() => { const s = document.querySelector('.calStrip'); return s ? s.scrollWidth >= s.clientWidth : null; })(),
+        rows: rows.length, me: !!document.querySelector('.sMini.me') };
+    },
+    get office() {
+      const cards = [...document.querySelectorAll('.ofCoaches .ofCard')];
+      return { n: cards.length, h: cards.map(c => Math.round(c.getBoundingClientRect().height)),
+        over: cards.filter(c => c.scrollHeight > c.clientHeight + 2).length,
+        btn: cards.map(c => Math.round(c.querySelector('.ofBtn').getBoundingClientRect().height)) };
+    },
+    /* 경기 화면 — 팀 이름과 점수가 겹치지 않고, 가운데 칸·글씨 하한이 지켜진다 */
+    get board() {
+      const q = s => document.querySelector(s);
+      const r = s => { const e = q(s); const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, w: b.width, h: b.height }; };
+      const an = r('#awayName'), as = r('#scoreAway'), hn = r('#homeName'), hs = r('#scoreHome'), ct = r('.sb-center');
+      return { awayGap: Math.round(as.l - an.r), homeGap: Math.round(hn.l - hs.r), center: Math.round(ct.w),
+        nameFs: parseFloat(getComputedStyle(q('#awayName')).fontSize), scoreFs: parseFloat(getComputedStyle(q('#scoreAway')).fontSize),
+        innFs: parseFloat(getComputedStyle(q('#inningTxt')).fontSize),
+        cardH: Math.round(q('#cardPit').getBoundingClientRect().height),
+        acts: [...document.querySelectorAll('#actions .mbtn .lb')].map(e => parseFloat(getComputedStyle(e).fontSize)) };
+    },
+    /* 명도 대비 — 어두운 배경 위 어두운 글씨 0 */
+    contrast(sel) {
+      const lum = c => { const m = c.match(/[\d.]+/g); if (!m) return null; const v = m.slice(0, 3).map(x => { const n = parseFloat(x) / 255; return n <= .03928 ? n / 12.92 : Math.pow((n + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+      const bgOf = e => { let n = e; while (n && n !== document.documentElement) { const b = getComputedStyle(n).backgroundColor; if (b && !/rgba\(0, 0, 0, 0\)|transparent/.test(b)) return b; n = n.parentElement; } return 'rgb(8,13,19)'; };
+      return sel.map(s => { const e = document.querySelector(s); if (!e) return { s, r: null };
+        const f = getComputedStyle(e).color, b = bgOf(e);
+        const L1 = lum(f), L2 = lum(b); if (L1 == null || L2 == null) return { s, r: null };
+        const hi = Math.max(L1, L2), lo = Math.min(L1, L2);
+        return { s, r: Math.round(((hi + .05) / (lo + .05)) * 100) / 100, f, b }; });
+    },
+    /* 보라·네온 그라데이션(흔한 'AI 티') 0 — 큰 면적만 본다 */
+    get aiTint() {
+      const out = [];
+      document.querySelectorAll('#hub *, #hud *').forEach(e => {
+        const cs = getComputedStyle(e);
+        const bg = cs.backgroundImage || '';
+        if (!/gradient/.test(bg)) return;
+        const m = bg.match(/rgba?\((\d+), (\d+), (\d+)/g);
+        if (!m) return;
+        const px = e.getBoundingClientRect();
+        if (px.width * px.height < 8000) return;
+        m.forEach(t => {
+          const [r, g, b] = t.replace(/rgba?\(|\)/g, '').split(',').map(Number);
+          const max = Math.max(r, g, b), min = Math.min(r, g, b);
+          if (max < 90 || max - min < 34) return;
+          let h = 0;
+          if (max === r) h = 60 * ((g - b) / (max - min));
+          else if (max === g) h = 60 * (2 + (b - r) / (max - min));
+          else h = 60 * (4 + (r - g) / (max - min));
+          if (h < 0) h += 360;
+          if (h > 255 && h < 300) out.push({ t, cls: e.className && e.className.toString().slice(0, 24) });
+        });
+      });
+      return out.slice(0, 5);
+    }
+  },
   v59: {
     get ver() { return 'v59'; },
     restOf(name) { return seasonRestOf(name); },
