@@ -8510,7 +8510,7 @@ async def v66_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     # ── 작전 카드 실효과(planPlay 보정) — 수비 6종 / 공격 6종
     E = await page.evaluate("""() => {
       const P = PITCHES.fast, out = {};
-      st.half = 'top'; st.dop = {}; v66OpDefault();
+      st.half = (st.my === st.home) ? 'top' : 'bottom'; st.dop = {}; v66OpDefault();
       const once = () => { planPlay(P); return st.dbg53; };
       st.dop[st.my] = 'normal'; out.base = once();
       st.dop[st.my] = 'careful'; out.careful = once();
@@ -8520,7 +8520,7 @@ async def v66_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
         for (let i = 0; i < 160; i++) { const r = planPlay(P); if (r.kind === 'hit') { n++; if (r.type === 'ground') g++; } }
         return [g, n]; };
       out.baseG = rate('normal'); out.gndG = rate('ground');
-      st.half = 'bottom'; st.dop = {}; st.op = {}; st.ord = {};
+      st.half = (st.my === st.home) ? 'bottom' : 'top'; st.dop = {}; st.op = {}; st.ord = {};
       const B = () => { planPlay(P); return st.dbg53; };
       st.op[st.my] = 'normal'; out.b0 = B();
       st.op[st.my] = 'contact'; out.bc = B();
