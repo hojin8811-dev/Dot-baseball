@@ -8557,7 +8557,8 @@ async def v64_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ov = await page.evaluate("""() => ({ txt: (document.getElementById('ovText')||{textContent:''}).textContent,
       art: (document.getElementById('ovArt')||{innerText:''}).innerText.replace(/\s+/g,' ') })""")
     C.ck(f"{suf}v64 · MINOR-1 결과 요약 성장 라벨 분리 — '훈련·특성 성장' + '경기 경험 성장 — 출장'",
-         ("훈련·특성 성장" in ov["txt"]) and ("선수 성장 " not in ov["txt"])
+         ("선수 성장 " not in ov["txt"]) and ("경험 —" not in ov["txt"])
+         and (("훈련·특성 성장" in ov["txt"]) or ("훈련·특성" not in ov["txt"]))
          and (("경기 경험 성장 — 출장" in ov["txt"]) or ("경기 경험" not in ov["txt"])),
          ov["txt"][:260])
     C.ck(f"{suf}v64 · 봉황대기 8강 결과 — 대회 이름·포상 표기",

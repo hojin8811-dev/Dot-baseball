@@ -19543,7 +19543,8 @@ function openSeasonResult() {
       ${sceneBanner('event_1_farewell', '3학년 고별식', '마지막 여름을 함께 뛴 선배들', 'sm')}
       <div class="gradList">${(off.grads || []).map(g => `<div class="gradRow"><b>${g.name}</b><span>${g.pos} · ${g.ovr}</span>${g.pro ? `<i>${g.team ? g.team + ' ' + g.round : '프로 지명'}</i>` : ''}</div>`).join('') || '<div class="mNote">졸업생이 없습니다.</div>'}</div>
       ${sceneBanner('event_5_entrance', '봄, 신입생 입학', `새 식구 ${(off.fresh || []).length}명`)}
-      <div class="mNote">1·2학년은 진급하고, 신입생 ${(off.fresh || []).length}명이 입학했습니다.</div></div>
+      <div class="mNote">1·2학년은 진급하고, 신입생 ${(off.fresh || []).length}명이 입학했습니다.</div>
+      ${(off.fresh || []).length ? `<div class="mNote">${off.fresh.slice(0, 3).map(f => `<b>${f.name}</b> “${motivOf(f)}”`).join(' · ')}${off.fresh.length > 3 ? ` 외 ${off.fresh.length - 3}명` : ''}</div>` : ''}</div>
     <button class="mkGo" data-act="newseason" style="margin-top:4px">새 시즌 시작</button>`);
   $('modal').classList.add('mk');
 }
