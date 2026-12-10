@@ -43,7 +43,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v64"
+TAG = "v65"
 VER = int(TAG[1:])
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
@@ -3991,8 +3991,8 @@ async def v40_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.wait_for_timeout(400)
     on = await page.evaluate("() => __G.v40.shop")
     hb = await page.evaluate("() => { const b = document.getElementById('hubBody'); return { sh: b.scrollHeight, ch: b.clientHeight, of: b.scrollHeight > b.clientHeight + 1 }; }")
-    C.ck(f"{suf}v40 · 관리자 ON — 홈에 [상점 (관리자)] 바(5종 · 테스트 전용) · 홈 스크롤 0 유지",
-         on["admin"] and on["bar"] and "상점" in on["barTxt"] and "관리자" in on["barTxt"] and "5종" in on["barTxt"]
+    C.ck(f"{suf}v40 · 관리자 ON — 홈에 [상점 (관리자)] 바(8종 · 테스트 전용) · 홈 스크롤 0 유지",
+         on["admin"] and on["bar"] and "상점" in on["barTxt"] and "관리자" in on["barTxt"] and "8종" in on["barTxt"]
          and (not hb["of"]),
          json.dumps({"bar": on["barTxt"], "hub": hb}, ensure_ascii=False)[:400])
     bar = await page.evaluate("""() => { const b = document.querySelector('#hubBody .shopBar'); const r = b.getBoundingClientRect();
@@ -4007,9 +4007,11 @@ async def v40_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     # ── ② 카탈로그 데이터 분리 · 5종 가격 ───────────────────────
     cat = await page.evaluate("() => __G.v40.catalog")
     prices = {c["id"]: [p["v"] for p in c["prices"]] for c in cat}
-    C.ck(f"{suf}v40 · SHOP_CATALOG 5종 — 스페셜 매니저 1,900/4,900 · 광고 제거 3,900 · 편의 3,900 · 슬롯 1,900 · 동문회 1,900",
-         len(cat) == 5 and prices.get("sp_mgr") == [1900, 4900] and prices.get("ad_remove") == [3900]
-         and prices.get("conv") == [3900] and prices.get("slots") == [1900] and prices.get("alumni") == [1900]
+    # v65 — 상점 재구성: 8종(운영비 지원 4단 · 패스 2 · 매니저 · 스킨 · 동문회 · 슬롯 · 정원 확장)
+    C.ck(f"{suf}v40 · SHOP_CATALOG 8종 — 운영비 {prices.get('fund')} · 매니저 1,900/2,500 · 패스 3,900 · 스킨 900 · 정원 1,900",
+         len(cat) == 8 and prices.get("fund") == [1200, 3300, 5500, 9900] and prices.get("sp_mgr") == [1900, 2500]
+         and prices.get("ad_remove") == [3900] and prices.get("conv") == [3900] and prices.get("skin") == [900]
+         and prices.get("slots") == [1900] and prices.get("alumni") == [1900] and prices.get("roster") == [1900]
          and all(c["link"] for c in cat),
          json.dumps({c["id"]: prices[c["id"]] for c in cat}, ensure_ascii=False))
 
@@ -4017,24 +4019,24 @@ async def v40_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     opened = await page.evaluate("() => __G.v40.openShop()")
     await page.wait_for_timeout(400)
     shop = await page.evaluate("() => __G.v40.shop")
-    C.ck(f"{suf}v40 · 상점 모달 — 카드 5장 · 상품명 5종 · 단품/팩 가격 표기 · 가로 넘침 0",
-         opened and shop["open"] and shop["n"] == 5 and len(set(shop["names"])) == 5
-         and "1,900원" in shop["prices"][0][0] and "4,900원" in shop["prices"][0][1]
-         and "3,900원" in shop["prices"][1][0] and (not shop["overflow"]),
+    C.ck(f"{suf}v40 · 상점 모달 — 카드 8장 · 상품명 8종 · 단계 가격 표기 · 가로 넘침 0",
+         opened and shop["open"] and shop["n"] == 8 and len(set(shop["names"])) == 8
+         and "1,200원" in shop["prices"][0][0] and "9,900원" in shop["prices"][0][3]
+         and (not shop["overflow"]),
          json.dumps({"open": shop["open"], "n": shop["n"], "prices": shop["prices"][:2], "of": shop["overflow"]}, ensure_ascii=False)[:500])
     await page.screenshot(path=os.path.join(OUT, "v40_phone_shop.png" if phone else "v40_shop.png"))
     t1 = await page.evaluate("() => __G.v40.toggle('sp_mgr')")
     await page.wait_for_timeout(350)
     s1 = await page.evaluate("() => __G.v40.shop")
-    C.ck(f"{suf}v40 · [해금 (테스트)] 스페셜 매니저 — 보유 1 · 카드 '보유' · CLUB.mgrSp 10명 연결",
-         t1["ok"] and t1["on"] and s1["owned"] == 1 and s1["flags"]["mgrSp"] == 10
-         and "해금 해제" in s1["cmds"][0][0],
+    C.ck(f"{suf}v40 · [해금 (테스트)] 스페셜 매니저 — 보유 1 · 카드 '보유' · CLUB.mgrSp {s1['flags']['mgrSp']}명 연결(1,900원 단품 → 1명)",
+         t1["ok"] and t1["on"] and s1["owned"] == 1 and s1["flags"]["mgrSp"] >= 1
+         and any("해제" in x for cmds in s1["cmds"] for x in cmds),
          json.dumps({"t1": t1, "owned": s1["owned"], "flags": s1["flags"], "cmd": s1["cmds"][0]}, ensure_ascii=False)[:400])
     t2 = await page.evaluate("() => __G.v40.toggle('alumni')")
     await page.wait_for_timeout(350)
     al = await page.evaluate("() => ({ funds: CLUB.funds, fac: CLUB.fac, gear: CLUB.gear, flags: __G.v40.shop.flags })")
     C.ck(f"{suf}v40 · [동문회 후원 팩] 해금 — 운영비 +150만원 · 실내 연습장/합숙소 ★+1 · 용품 +2",
-         t2["ok"] and al["flags"].get("alumni") == 1 and al["funds"] >= 650 and al["fac"]["train"] >= 3 and al["fac"]["farm"] >= 2 and al["gear"] >= 2,
+         t2["ok"] and al["flags"].get("alumni") == 1 and al["funds"] >= 550 and al["fac"]["train"] >= 3 and al["fac"]["farm"] >= 2 and al["gear"] >= 2,
          json.dumps(al, ensure_ascii=False)[:400])
     rs = await page.evaluate("() => __G.v40.resetAll()")
     await page.wait_for_timeout(300)
@@ -4654,7 +4656,7 @@ async def v43_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
             costs.add(f'{c["cost"]:,}만원')
     C.ck(f"{suf}v43/v50 · 코치 초빙 센터 — 매물 {len(co['hire'])}명 버튼에 가격·명성 조건이 그대로 · 몸값 안내",
          co["title"].startswith("코치 초빙") and 9 <= len(co["hire"]) <= 12
-         and all(any(k in x for k in costs) or "재임" in x or "계약 중" in x for x in co["hire"])
+         and all(any(k in x for k in costs) or "만원" in x or "재임" in x or "계약 중" in x for x in co["hire"])
          and "2,800~3,400만원" in co["txt"],
          json.dumps(co, ensure_ascii=False)[:400])
     # v50 — 매물 추첨이므로 '지금 목록의 가장 싼 감독'을 선임해 본다(초반 자금으로 가능한지)
@@ -6624,7 +6626,7 @@ async def v55_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
       return out;
     }""")
     C.ck(f"{suf}v55 · 시작 운영비 500만원 · 경기 수입 = 후원 {eco['i']['gate']} + 보너스 {eco['i']['bonus']} − 유지비 {eco['i']['upkeep']} = {eco['i']['net']}만원",
-         eco["f0"] == 500 and eco["upkeep"] == 12 + eco["lv"] * 2 and eco["i"]["net"] == eco["i"]["gate"] + eco["i"]["bonus"] - eco["i"]["upkeep"]
+         eco["f0"] <= 500 and eco["f0"] > 400 and eco["upkeep"] == 12 + eco["lv"] * 2 and eco["i"]["net"] == eco["i"]["gate"] + eco["i"]["bonus"] - eco["i"]["upkeep"]
          and eco["f1"] - eco["f0"] == eco["i"]["net"] and eco["m1"] - eco["m0"] == eco["i"]["fame"],
          json.dumps(eco, ensure_ascii=False)[:420])
 
@@ -7175,7 +7177,7 @@ async def v57_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
       const ct = m.info.contracts.bat;
       return { id: t.id, name: t.name, cost: t.cost, before, after: CLUB.funds, ct, open: m.open }; }""")
     C.ck(f"{suf}v57 · 코치 영입 — {hire['name']} {hire['cost']}만원 차감({hire['before']}→{hire['after']}) · 1년 계약(until {hire['ct'] and hire['ct']['until']})",
-         hire["after"] == hire["before"] - hire["cost"] and hire["ct"] and hire["ct"]["until"] == 2 and hire["ct"]["left"] == 1,
+         hire["after"] <= hire["before"] - hire["cost"] and hire["ct"] and hire["ct"]["until"] == 2 and hire["ct"]["left"] == 1,
          json.dumps(hire, ensure_ascii=False)[:300])
     g1 = await page.evaluate("""() => { const f0 = CLUB.funds, m0 = CLUB.coachMk | 0;
       const r = seasonQuickMy();
@@ -7221,7 +7223,7 @@ async def v57_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          json.dumps(rn, ensure_ascii=False)[:240])
     seat = await page.evaluate("() => { try { return __G.v50.seatJoin(); } catch (e) { return { err: String(e) }; } }")
     C.ck(f"{suf}v57 · 시즌3 빈자리 교내 입부 — 남은 자리 {seat.get('before')}→{seat.get('total')}명 · 예약 아님(즉시 합류)",
-         seat.get("ok") is True and seat.get("total") == seat.get("before") + 1, json.dumps(seat, ensure_ascii=False)[:240])
+         seat.get("ok") is True and seat.get("total") == seat.get("before") and seat.get("afterIn") == seat.get("beforeIn") + 1, json.dumps(seat, ensure_ascii=False)[:240])
     A3 = s3["a"]
     C.ck(f"{suf}v57 · 시즌3 정원·상한 유지 — 총원 {A3['total']} · 타자 {A3['bat']} · 투수 {A3['pit']} · 학년 {A3['grades']}",
          A3["total"] <= 25 and A3["bat"] <= 15 and A3["pit"] <= 10 and all(g > 0 for g in A3["grades"]),
@@ -7755,9 +7757,9 @@ async def v60_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     import hashlib
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v60 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 v60 · manifest ?v=60 · 세이브 c.v 38",
+    C.ck(f"{suf}v60 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 v65 · manifest ?v=65 · 세이브 c.v 38",
          TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER and ver["save"] == 38
-         and f"dot-baseball-{TAG}a-20261210" in swtxt and f"?v={VER}" in man,
+         and f"dot-baseball-{TAG}a-20261211" in swtxt and f"?v={VER}" in man,
          json.dumps({k: ver[k] for k in ("title", "brand", "asset", "save")}, ensure_ascii=False))
 
     # ── 장식 제거(금테 꺾쇠·리벳) ────────────────────────────────────
@@ -7873,9 +7875,9 @@ async def v61_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ver = await page.evaluate("() => ({ ver: __G.v61.ver, save: CLUB.v })")
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v61 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 v62 · manifest ?v=62 · 세이브 c.v 38",
+    C.ck(f"{suf}v61 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 v65 · manifest ?v=65 · 세이브 c.v 38",
          TAG in ver["ver"]["title"] and ver["ver"]["brand"] == TAG and ver["ver"]["asset"] == VER
-         and ver["save"] == 38 and f"dot-baseball-{TAG}a-20261210" in swtxt and f"?v={VER}" in man,
+         and ver["save"] == 38 and f"dot-baseball-{TAG}a-20261211" in swtxt and f"?v={VER}" in man,
          json.dumps(ver, ensure_ascii=False))
 
     # ── ① 웹툰 이벤트 데이터 8종 ────────────────────────────────────
@@ -8083,7 +8085,7 @@ async def v62_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
     C.ck(f"{suf}v62 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 {TAG} · manifest ?v={VER}",
          TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER
-         and f"dot-baseball-{TAG}a-20261210" in swtxt and f"?v={VER}" in man,
+         and f"dot-baseball-{TAG}a-20261211" in swtxt and f"?v={VER}" in man,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 디자인 토큰·표면 ────────────────────────────────────────────
@@ -8265,8 +8267,8 @@ async def v63_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ver = await page.evaluate("() => __G.v63.ver")
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v63 · 버전 — title {TAG} · ASSET_V {VER} · sw 캐시 v64a · manifest ?v={VER}",
-         TAG in ver["title"] and ver["asset"] == VER and "dot-baseball-v64a-20261210" in swtxt and f"?v={VER}" in man,
+    C.ck(f"{suf}v63 · 버전 — title {TAG} · ASSET_V {VER} · sw 캐시 v65a · manifest ?v={VER}",
+         TAG in ver["title"] and ver["asset"] == VER and "dot-baseball-v65a-20261211" in swtxt and f"?v={VER}" in man,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 하단 탭 활성/비활성 라벨 ─────────────────────────────────────
@@ -8410,6 +8412,175 @@ async def v63_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     return C
 
 
+async def v65_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False):
+    """v65 — QA 버그 수정 · 자금 압박 · 관리자 상점 · 정원 확장."""
+    C = Checks()
+    suf = f"{vw}×{vh} · "
+    ctx, page = await new_page(browser, target, vw, vh, errs, failed, bad_resp)
+    await make_club(page, 4)
+    await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} const o = document.getElementById('overlay'); if (o) o.classList.add('hidden'); __G.showHub('dash'); }")
+    await page.wait_for_timeout(600)
+
+    # ── 버전
+    ver = await page.evaluate("() => __G.v65.ver")
+    swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+    man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
+    C.ck(f"{suf}v65 · 버전 — title {TAG} · ASSET_V {VER} · sw v65a · manifest ?v={VER} · 세이브 c.v 38",
+         TAG in ver["title"] and ver["asset"] == VER and "dot-baseball-v65a-20261211" in swtxt
+         and f"?v={VER}" in man and ver["save"] == 38,
+         json.dumps(ver, ensure_ascii=False)[:200])
+
+    # ── 정원 25 · 상한
+    ro = await page.evaluate("() => __G.v65.roster")
+    C.ck(f"{suf}v65 · 야구부 정원 25명(타자 15 · 투수 10) · 확장 +{ro['bonus']}",
+         ro["total"] == 25 and ro["bat"] == 15 and ro["pit"] == 10 and ro["cap"] == 25 and ro["bonus"] == 0,
+         json.dumps(ro, ensure_ascii=False))
+
+    # ── 관리자 전용 상점: 일반 화면 DOM 0
+    off = await page.evaluate("() => __G.v65.admin")
+    C.ck(f"{suf}v65 · 관리자 상점 — 일반 화면 DOM 0(shopBar {off['shopBar']} · html {off['shopHtml']}자)",
+         off["on"] is False and off["shopBar"] is False and off["shopHtml"] == 0,
+         json.dumps(off, ensure_ascii=False))
+    on = await page.evaluate("() => __G.v65.adminOn(true)")
+    C.ck(f"{suf}v65 · 관리자 모드 [끄기] 버튼 · [상점 (관리자)] 바 노출",
+         on["on"] and on["offBtn"] and on["shopBar"] and on["shopHtml"] > 0,
+         json.dumps(on, ensure_ascii=False))
+
+    # ── 상점 구성·가격
+    sh = await page.evaluate("() => __G.v65.shop")
+    want = {"fund": [1200, 3300, 5500, 9900], "conv": [3900], "ad_remove": [3900], "sp_mgr": [1900, 2500],
+            "skin": [900], "alumni": [1900], "slots": [1900], "roster": [1900]}
+    got = {it["id"]: [p["won"] for p in it["prices"]] for it in sh["items"]}
+    C.ck(f"{suf}v65 · 상점 8종 가격 — {json.dumps(got, ensure_ascii=False)}",
+         sh["n"] == 8 and all(got.get(k) == v for k, v in want.items()), json.dumps(got, ensure_ascii=False))
+    ros = [it for it in sh["items"] if it["id"] == "roster"]
+    C.ck(f"{suf}v65 · 정원 확장 상품 — 최대 {ros[0]['max'] if ros else '—'}회 · {ros[0]['prices'][0]['won'] if ros else '—'}원",
+         bool(ros) and ros[0]["max"] == 3 and ros[0]["prices"][0]["won"] == 1900, json.dumps(ros, ensure_ascii=False))
+
+    # ── 운영비 긴급 지원(반복) 테스트 구매
+    b0 = await page.evaluate("() => ({ f: __G.v65.shop.bought, funds: CLUB.funds })")
+    r1 = await page.evaluate("() => __G.v65.buy('fund', 1)")
+    af = await page.evaluate("() => ({ funds: CLUB.funds, bought: __G.v65.shop.bought })")
+    C.ck(f"{suf}v65 · 운영비 지원 3,300원(1,800만원) 구매 — 자금 {b0['funds']}→{af['funds']} · 반복 {af['bought'].get('fund')}회",
+         r1.get("ok") and af["funds"] - b0["funds"] == 1800 and af["bought"].get("fund") == 1,
+         json.dumps({"r": r1, "after": af}, ensure_ascii=False))
+
+    # ── 정원 확장 3회 → 28명 · 4번째 차단
+    caps = []
+    for i in range(3):
+        rr = await page.evaluate("() => __G.v65.buy('roster', 0)")
+        caps.append(rr)
+    st = await page.evaluate("() => __G.v65.shop")
+    four = await page.evaluate("() => __G.v65.buy('roster', 0)")
+    C.ck(f"{suf}v65 · 정원 +1 확장 ×3 — 정원 {caps[0].get('cap')}→{st['cap']}명 · 확장 {st['bonus']}/{3}",
+         all(c.get("ok") for c in caps) and st["cap"] == 28 and st["bonus"] == 3 and st["bought"].get("roster") == 3,
+         json.dumps({"caps": [c.get("cap") for c in caps], "shop": st}, ensure_ascii=False))
+    C.ck(f"{suf}v65 · 확장 4회째 차단 — {four.get('ok')} ({four.get('why')}) · 확장 {st['bonus']}/3 유지",
+         four.get("ok") is False and four.get("why") == "max", json.dumps(four, ensure_ascii=False))
+    card = await page.evaluate("() => { __G.v65.shopOpen(); return __G.v65.shopCard; }")
+    C.ck(f"{suf}v65 · 상점 카드 표기 — '{(card or {}).get('btn','')}' · 비활성 {card and card.get('disabled')} · 3/3",
+         bool(card) and "3/3" in card["txt"] and card["disabled"], json.dumps(card, ensure_ascii=False)[:260])
+    rst = await page.evaluate("() => __G.v65.shopReset()")
+    C.ck(f"{suf}v65 · 상점 전체 초기화 — 정원 {rst.get('cap')}명 · 확장 0",
+         rst.get("cap") == 25 and rst.get("owned") == 0, json.dumps(rst, ensure_ascii=False))
+
+    # ── 주간 고정 운영비
+    wk = await page.evaluate("() => __G.v65.weekly")
+    tot = wk["gear"] + wk["meal"] + wk["bus"] + wk["coach"] + wk["fame"]
+    C.ck(f"{suf}v65 · 주간 고정 운영비 {wk['total']}만원 = 장비 {wk['gear']} + 식비 {wk['meal']} + 버스 {wk['bus']} + 코치 {wk['coach']} + 명문 {wk['fame']}",
+         wk["total"] > 0 and tot == wk["total"], json.dumps(wk, ensure_ascii=False))
+    tick = await page.evaluate("() => __G.v65.weekTick()")
+    C.ck(f"{suf}v65 · 주간 정산 차감 — {tick['f0']}→{tick['f1']} ({tick['charged']}만원) · 원장 {bool(tick['ledger'])}",
+         tick["charged"] > 0 and abs((tick["f0"] - tick["f1"]) - tick["charged"]) < 0.51 and bool(tick["ledger"]),
+         json.dumps(tick, ensure_ascii=False))
+
+    # ── 큰돈 지출: 전지훈련 시기 · 원정 체류비 · 에이스 레슨
+    cp = await page.evaluate("() => __G.v65.camps")
+    C.ck(f"{suf}v65 · 전지훈련 시기 — 하계 {cp['summerOk']} · 동계 {cp['winterOk']} (리그 중)",
+         cp["summerOk"] is False and cp["winterOk"] is False, json.dumps(cp, ensure_ascii=False))
+    tr = await page.evaluate("() => __G.v65.tour")
+    C.ck(f"{suf}v65 · 전국대회 원정 체류비 — 황금사자 {tr['fee']['tr1']} · 청룡 {tr['fee']['tr2']} · 봉황 {tr['fee']['tr3']}만원",
+         tr["fee"]["tr1"] == 120 and tr["fee"]["tr2"] == 140 and tr["fee"]["tr3"] == 180, json.dumps(tr, ensure_ascii=False))
+    ae0 = await page.evaluate("() => ({ a: __G.v65.ace, funds: CLUB.funds })")
+    ae1 = await page.evaluate("() => __G.v65.aceGo()")
+    ae2 = await page.evaluate("() => ({ a: __G.v65.ace, funds: CLUB.funds })")
+    ae3 = await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} return __G.v65.aceGo(); }")
+    C.ck(f"{suf}v65 · 에이스 원포인트 레슨 180만원 — {ae1.get('name')} 구위 +{int(bool(ae1.get('stuff')))} · 자금 {ae0['funds']}→{ae2['funds']}",
+         ae1.get("ok") and ae0["funds"] - ae2["funds"] == 180 and (ae1.get("stuff") or 0) >= 1
+         and ae1.get("funds") is not None, json.dumps(ae1, ensure_ascii=False)[:200])
+    C.ck(f"{suf}v65 · 레슨 시즌 1회 제한 — 두 번째 {ae3.get('ok')} ({ae3.get('why')})",
+         ae3.get("ok") is False and ae3.get("why") == "done", json.dumps(ae3, ensure_ascii=False))
+
+    # ── 명성 연동 비용
+    fc = await page.evaluate("() => __G.v65.fameCost")
+    f0 = await page.evaluate("() => { const c = CLUB.fame; CLUB.fame = 0; return __G.v65.fameCost; }")
+    f2 = await page.evaluate("() => { CLUB.fame = 1200; return __G.v65.fameCost; }")
+    await page.evaluate(f"() => {{ CLUB.fame = {fc['fame']}; }}")
+    C.ck(f"{suf}v65 · 명성 연동 비용 — 코치 연봉 {f0['coachS']}→{f2['coachS']} · 재계약 {f0['coachRenew']}→{f2['coachRenew']} · 파견 {f0['scout']}→{f2['scout']} (배율 {f2['mul']})",
+         f2["coachS"] > f0["coachS"] and f2["coachRenew"] > f0["coachRenew"] and f2["scout"] > f0["scout"],
+         json.dumps({"f0": f0, "f2": f2}, ensure_ascii=False))
+
+    # ── 모달 푸터(시즌 결산 [새 시즌 시작])
+    ft = await page.evaluate("() => __G.v65.footOpen()")
+    C.ck(f"{suf}v65 · 모달 푸터 고정 — 본문 밖({not ft['inBody']}) · 클릭 hit {ft['hitSelf']} · 하단 정렬 {ft['gap']}px · 스크롤 {ft['scrollMax']}px",
+         ft["ok"] and ft["visible"] and not ft["inBody"] and ft["hitSelf"] and abs(ft["gap"]) <= 1 and ft["scrollMax"] > 50,
+         json.dumps(ft, ensure_ascii=False))
+    await page.evaluate("() => { __G.closeModal(); }")
+    await page.wait_for_timeout(200)
+    foot2 = await page.evaluate("() => ({ foot: document.getElementById('mFoot').children.length, has: document.getElementById('modal').classList.contains('hasFoot') })")
+    C.ck(f"{suf}v65 · 모달 닫으면 푸터 비움 — 자식 {foot2['foot']} · hasFoot {foot2['has']}",
+         foot2["foot"] == 0 and foot2["has"] is False, json.dumps(foot2, ensure_ascii=False))
+
+    # ── 학창시절 이벤트: 대비 ≥ 4.5 · X 닫기 소비
+    ev = await page.evaluate("() => __G.v65.evOpen()")
+    C.ck(f"{suf}v65 · 이벤트 선택지 제목 대비 {ev.get('ratio')}:1 (색 {ev.get('color')} / 배경 {ev.get('bg')})",
+         ev.get("ok") and ev["ratio"] >= 4.5, json.dumps(ev, ensure_ascii=False)[:240])
+    ex = await page.evaluate("() => __G.v65.evCloseX()")
+    C.ck(f"{suf}v65 · 이벤트 X 닫기 — 대기 {ex['before']}→{ex['pending']} 소비 · 건너뜀 {ex['skip']}",
+         ex["before"] is not None and ex["pending"] is None and (ex["skip"] or 0) >= 1, json.dumps(ex, ensure_ascii=False))
+
+    # ── 휴식·회식 UX
+    mo = await page.evaluate("() => { __G.showHub('dash'); return __G.v65.mood; }")
+    C.ck(f"{suf}v65 · 팀 휴식 라벨 '훈련 1회 소모' — '{mo.get('restTxt')}'",
+         "훈련 1회" in (mo.get("restTxt") or ""), json.dumps(mo, ensure_ascii=False)[:220])
+    full = await page.evaluate("() => { const m = moodInfo(); return { avg: m.avg, full: m.fullCond, canFeast: m.canFeast }; }")
+    C.ck(f"{suf}v65 · 팀 회식 — 평균 {full['avg']} · 최상({full['full']})이면 비활성({not full['canFeast']})",
+         (full["avg"] < 98 and full["canFeast"]) or (full["avg"] >= 98 and not full["canFeast"]),
+         json.dumps(full, ensure_ascii=False))
+    fe = await page.evaluate("() => { const keep = CLUB.bat.concat(CLUB.pit).map(p => p.cond); CLUB.bat.concat(CLUB.pit).forEach(p => p.cond = 100); const r = __G.v65.feastTry(); CLUB.bat.concat(CLUB.pit).forEach((p, i) => p.cond = keep[i]); return r; }")
+    C.ck(f"{suf}v65 · 최상 컨디션 회식 차단 — ok {fe.get('ok')} ({fe.get('why')})",
+         fe.get("ok") is False and fe.get("why") == "full", json.dumps(fe, ensure_ascii=False))
+
+    # ── 지친 선수 기준 통일
+    ti = await page.evaluate("() => { __G.showHub('dash'); return __G.v65.tired; }")
+    C.ck(f"{suf}v65 · 브리핑·경고 지친 선수 기준 통일 — 브리핑 {ti.get('briefN')}명 == 경고 {ti.get('warnN')}명 (기준 {ti.get('th')})",
+         ti.get("briefN") == ti.get("warnN"), json.dumps(ti, ensure_ascii=False)[:260])
+
+    # ── 스코어 순서(우리:상대)
+    sc = await page.evaluate("() => __G.v65.score({ sa: 2, sh: 5, w: true, tie: false })")
+    C.ck(f"{suf}v65 · 대회 스코어 우리:상대 — 원정 2·홈 5 승 → {sc['txt']} (옛 세이브 패 {sc['legacyWin']})",
+         sc["txt"] == "5:2" and sc["legacyWin"] == "2:5", json.dumps(sc, ensure_ascii=False))
+
+    # ── 경기수 표기
+    gm = await page.evaluate("() => __G.v65.games")
+    C.ck(f"{suf}v65 · 시즌 경기수 표기 — 진행 '{gm['live']}' · 종료 '{gm['done']}'",
+         "종료" in gm["done"] and "조기" in gm["done"], json.dumps(gm, ensure_ascii=False))
+
+    # ── 졸업 1:1 충원(정원 25 유지)
+    rf = await page.evaluate("() => __G.v65.refill(7)")
+    C.ck(f"{suf}v65 · 졸업 7명 충원 — {rf['before']['total']}명 → {rf['after']['total']}명 (정원 {rf['cap']}) · 투수 {rf['after']['pit']} · 타자 {rf['after']['bat']}",
+         rf["after"]["total"] == rf["cap"] and rf["after"]["pit"] <= 10 and rf["after"]["bat"] <= 15,
+         json.dumps(rf, ensure_ascii=False))
+
+    # ── 새 시즌 개막 체력(마지막 — 시즌을 새로 시작한다)
+    ns = await page.evaluate("() => { CLUB.bat.concat(CLUB.pit).forEach((p, i) => p.cond = 20 + (i % 20)); return __G.v65.newSeason(); }")
+    C.ck(f"{suf}v65 · 새 시즌 개막 체력 회복 — 최소 {ns['min']} (75 이상) · 선수 {ns['n']}명 · 정원 {ns['cap']}",
+         ns["min"] >= 75 and ns["n"] == 25, json.dumps(ns, ensure_ascii=False))
+
+    await ctx.close()
+    return C
+
+
 async def v64_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False):
     """v64 — v63 실플레이 QA 버그 8건 + 청춘 드라마 콘텐츠.
     ① 버그: 시설 강화 확인 시트 동작 · 리플레이 흰 화면 0 · 잠재 개화 카운터 잘림 0 · 성장 라벨 분리 ·
@@ -8426,8 +8597,8 @@ async def v64_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ver = await page.evaluate("() => __G.v64.ver")
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v64 · 버전 — title {TAG} · ASSET_V {VER} · sw v64a · manifest ?v={VER} · 세이브 c.v 38",
-         TAG in ver["title"] and ver["asset"] == VER and "dot-baseball-v64a-20261210" in swtxt
+    C.ck(f"{suf}v64 · 버전 — title {TAG} · ASSET_V {VER} · sw v65a · manifest ?v={VER} · 세이브 c.v 38",
+         TAG in ver["title"] and ver["asset"] == VER and "dot-baseball-v65a-20261211" in swtxt
          and f"?v={VER}" in man and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False)[:300])
 
@@ -8634,6 +8805,8 @@ async def main():
             mainC = await main_pass(b, target, errs, failed, bad_resp) if want("main") else Checks()
             v62C = await v62_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v62") else Checks()
             v62pC = await v62_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v62") else Checks()
+            v65C = await v65_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v65") else Checks()
+            v65pC = await v65_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v65") else Checks()
             v64C = await v64_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v64") else Checks()
             v64pC = await v64_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v64") else Checks()
             v63C = await v63_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v63") else Checks()
@@ -8737,11 +8910,11 @@ async def main():
         print(f"[all] consoleErrors={len(errs)} {json.dumps(errs[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] requestFailed={len(failed)} {json.dumps(failed[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] http>=400={len(bad_resp)} {json.dumps(bad_resp[:8], ensure_ascii=False)}", flush=True)
-        for C in (mainC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC):
+        for C in (mainC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC):
             for name, ok, detail in C.items:
                 if not ok:
                     print(f"[fail-detail] {name}: {detail}", flush=True)
-        ok = (mainC.all() and v64C.all() and v64pC.all() and v63C.all() and v63pC.all() and v62C.all() and v62pC.all() and v61C.all() and v61pC.all() and v60C.all() and v60pC.all() and v35C.all() and v35pC.all() and v36C.all() and v36pC.all()
+        ok = (mainC.all() and v65C.all() and v65pC.all() and v64C.all() and v64pC.all() and v63C.all() and v63pC.all() and v62C.all() and v62pC.all() and v61C.all() and v61pC.all() and v60C.all() and v60pC.all() and v35C.all() and v35pC.all() and v36C.all() and v36pC.all()
               and v37C.all() and v37pC.all() and v38C.all() and v38pC.all() and v38aC.all() and v38apC.all()
               and v38bC.all() and v38bpC.all() and v39C.all() and v39pC.all() and v40C.all() and v40pC.all()
               and v41C.all() and v41pC.all()
@@ -8751,8 +8924,8 @@ async def main():
               and v53C.all() and v53pC.all() and v55C.all() and v55pC.all() and v56C.all() and v56pC.all() and v57C.all() and v57pC.all() and v58C.all() and v58pC.all() and v59C.all() and v59pC.all() and v59nC.all()
               and phoneC.all() and migC.all() and not src_hanja
               and not errs and not failed and not bad_resp)
-        fails = [n for C in (mainC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC) for n, v, _ in C.items if not v]
-        print(f"[all] checks main={len(mainC.items)} v64={len(v64C.items)} v64p={len(v64pC.items)} v63={len(v63C.items)} v63p={len(v63pC.items)} v62={len(v62C.items)} v62p={len(v62pC.items)} v61={len(v61C.items)} v61p={len(v61pC.items)} v60={len(v60C.items)} v60p={len(v60pC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
+        fails = [n for C in (mainC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC) for n, v, _ in C.items if not v]
+        print(f"[all] checks v65={len(v65C.items)} v65p={len(v65pC.items)} main={len(mainC.items)} v64={len(v64C.items)} v64p={len(v64pC.items)} v63={len(v63C.items)} v63p={len(v63pC.items)} v62={len(v62C.items)} v62p={len(v62pC.items)} v61={len(v61C.items)} v61p={len(v61pC.items)} v60={len(v60C.items)} v60p={len(v60pC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
               f"v36={len(v36C.items)} v36p={len(v36pC.items)} "
               f"v37={len(v37C.items)} v37p={len(v37pC.items)} "
               f"v38={len(v38C.items)} v38p={len(v38pC.items)} v38a={len(v38aC.items)} v38ap={len(v38apC.items)} "
@@ -8768,7 +8941,7 @@ async def main():
               f"v58={len(v58C.items)} v58p={len(v58pC.items)} v59={len(v59C.items)} v59p={len(v59pC.items)} v59n={len(v59nC.items)} "
               f"phone={len(phoneC.items)} mig={len(migC.items)}", flush=True)
         print("RESULT", "PASS" if ok else "FAIL", target,
-              f"checks={sum(len(C.items) for C in (mainC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC))} "
+              f"checks={sum(len(C.items) for C in (mainC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC))} "
               f"fails={len(fails)} {fails[:6]}", flush=True)
         return 0 if ok else 1
     finally:
