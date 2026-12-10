@@ -6608,6 +6608,10 @@ table.stand tr.me td.pct{color:#a35f18!important}
 /* ── ⑧ 점수 칩(우리:상대) ──────────────────────────────────────────── */
 .rchip b{font:900 10px var(--num);color:var(--ink)}
 
+/* 관리자 바 — [관리자 끄기]가 '끄/기'로 끊기지 않게 */
+.admPanel .scAdmin .off{white-space:nowrap;font-size:10px;letter-spacing:-.02em}
+.admPanel .scAdmin .go{height:auto;min-height:34px;line-height:1.3;padding:5px 3px;word-break:keep-all}
+
 </style>
 </head>
 <body>
@@ -19413,7 +19417,7 @@ function adminHubBar() {
     <div class="scAdmin">
       <button class="go alt adm" data-act="adm1">${actIc('bolt', 'sm2')}1경기 스킵</button>
       <button class="go alt adm" data-act="admblk">${actIc('skip', 'sm2')}${blk.short} 끝까지 스킵</button>
-      <button class="go alt adm off" data-act="adminoff">관리자 모드 끄기</button>
+      <button class="go alt adm off" data-act="adminoff">관리자 끄기</button>
     </div></div>`;
 }
 function hubDash() {
