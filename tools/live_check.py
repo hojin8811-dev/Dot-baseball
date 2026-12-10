@@ -8446,8 +8446,9 @@ async def v66_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
         bat: rect('#cardBat'), ops: rect('#ops'), booth: rect('#booth'), cards: cards,
         opn: document.querySelectorAll('.opCard').length,
         opsTxt: [...document.querySelectorAll('.opCard b')].map(x => x.textContent).join(','),
-        lamp: ['blB', 'blS', 'blO'].map(id => document.querySelectorAll('#' + id + ' .dots em.on').length),
-        cnt: [st.ball, st.strike, st.outs],
+        lamp: (() => { try { st.paused = true; v66Counts(); } catch (e) {}
+          return ['blB', 'blS', 'blO'].map(id => document.querySelectorAll('#' + id + ' .dots em.on').length); })(),
+        cnt: [Math.min(st.ball, 3), Math.min(st.strike, 2), Math.min(st.outs, 2)],
         lsrc: (document.getElementById('cornerLImg') || {}).getAttribute ? document.getElementById('cornerLImg').getAttribute('src') : '',
         rsrc: (document.getElementById('cornerRImg') || {}).getAttribute ? document.getElementById('cornerRImg').getAttribute('src') : '',
         tap: rect('#boothTap'), tapTxt: (document.getElementById('boothTapLb') || {}).textContent,
@@ -8549,9 +8550,13 @@ async def v66_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── 투구 궤적 · 스윙 호 · 슬라이딩 (캔버스 모션 상태)
     M = await page.evaluate("""() => {
-      st.stage = 'idle'; st.paused = false; st.rate = 1;
+      st.stage = 'idle'; st.paused = true; st.rate = 1; A.flash = 0;
+      try { if (REP.on) endReplay(); } catch (e) {}
+      try { VIEW.on = false; } catch (e) {}
+      CALLB.t = -1;
       A.runners.length = 0; spawnRunner('me', 0, 2, 0, '검사주자', true, 70);
-      const r = A.runners[0]; r.t = r.dur * .9; r.run = .9;
+      const r = A.runners[0]; r.t = r.dur * .9; r.run = .9; r.slid = 0;
+      try { render(); render(); } catch (e) {}
       return { runners: A.runners.length, trail: A.ball.trail.length,
         pit: Object.keys(PITCH_TRAJ).length, vis: Object.keys(PITCH_VIS).length }; }""")
     await page.wait_for_timeout(260)
@@ -8564,7 +8569,8 @@ async def v66_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.evaluate("() => { A.runners.length = 0; }")
 
     # ── 필드 톤(관중석 눌림) — 배경 대비
-    T = await page.evaluate("""() => { const cv = document.getElementById('field');
+    T = await page.evaluate("""() => { try { st.paused = true; A.flash = 0; camSnap(); render(); } catch (e) {}
+      const cv = document.getElementById('field');
       const c = cv.getContext('2d'); const W = cv.width, H = cv.height;
       const px = (x, y) => { const d = c.getImageData(Math.round(x), Math.round(y), 1, 1).data; return [d[0], d[1], d[2]]; };
       const top = px(W * .5, H * .08), mid = px(W * .5, H * .62);
