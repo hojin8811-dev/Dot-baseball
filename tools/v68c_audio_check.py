@@ -6,7 +6,7 @@ import asyncio, json, os, sys, time
 sys.path.insert(0, "/workspace/work/kbb-v68")
 from k67 import launch
 
-URL = os.environ.get("K68C_URL", "http://127.0.0.1:8771/index.html?v=68c")
+URL = os.environ.get("K68C_URL", "http://127.0.0.1:8771/index.html?v=70")
 SHOTS = "/workspace/work/kbb-v68/qa/v68c_shots"
 os.makedirs(SHOTS, exist_ok=True)
 fails = []
@@ -115,18 +115,18 @@ async def vw(browser, w, h, label):
     ck(f"{label} · 첫 터치 후 lobby.mp3 재생 시작",
        s1["bgm"]["unlocked"] and s1["bgm"]["playing"] and s1["bgm"]["active"] == "hub" and e.get("paused") is False and e.get("t", 0) > .3,
        json.dumps({k: s1["bgm"][k] for k in ("unlocked", "playing", "active", "vol", "starts", "blocked")}, ensure_ascii=False) + " el=" + json.dumps(e, ensure_ascii=False))
-    ck(f"{label} · BGM 볼륨 0.38(0.35~0.45) · loop · DOM <audio id=bgmLobby>",
-       abs(vol(s1, "hub") - .38) < .01 and e.get("loop") is True and e.get("id") == "bgmLobby" and e.get("src", "").endswith("assets/bgm/lobby.mp3"),
+    ck(f"{label} · BGM 볼륨 0.20(v70 기본) · loop · DOM <audio id=bgmLobby>",
+       abs(vol(s1, "hub") - .20) < .015 and e.get("loop") is True and e.get("id") == "bgmLobby" and e.get("src", "").endswith("assets/bgm/lobby.mp3"),
        json.dumps(e, ensure_ascii=False))
-    ck(f"{label} · 효과음 마스터 = 컴프레서(−12dB·5:1) → 리미터(−3dB·20:1) → master 0.50",
-       s1["aud"]["bus"] and s1["aud"]["comp"] == -12 and s1["aud"]["lim"] == -3 and s1["aud"]["limRatio"] == 20 and s1["aud"]["master"] == 0.5,
+    ck(f"{label} · 효과음 마스터 = 컴프레서(−12dB·5:1) → 리미터(−3dB·20:1) → master 0.98",
+       s1["aud"]["bus"] and s1["aud"]["comp"] == -12 and s1["aud"]["lim"] == -3 and s1["aud"]["limRatio"] == 20 and abs(s1["aud"]["master"] - 0.98) < .02,
        json.dumps({k: s1["aud"][k] for k in ("bus", "comp", "lim", "limRatio", "master", "vmax")}, ensure_ascii=False))
 
     # ── 3) 창단 → 허브 유지(lobby) ─────────────────────────────────
     await make_club(page)
     s2 = await snap(page)
     ck(f"{label} · 창단/육성(허브) 화면 = lobby 유지 · 허브 BGM 재생",
-       s2["hub"] and s2["bgm"]["active"] == "hub" and s2["bgm"]["playing"] and vol(s2, "hub") > .3,
+       s2["hub"] and s2["bgm"]["active"] == "hub" and s2["bgm"]["playing"] and vol(s2, "hub") > .15,
        json.dumps({"hub": s2["hub"], "active": s2["bgm"]["active"], "hubVol": vol(s2, "hub")}, ensure_ascii=False))
     await page.screenshot(path=os.path.join(SHOTS, f"68c_{label}_hub.png"))
 
@@ -136,7 +136,7 @@ async def vw(browser, w, h, label):
     s3 = await snap(page)
     g = s3["bgm"]["el"]["game"] or {}
     ck(f"{label} · 경기 진입 → match.mp3 재생 · lobby 페이드아웃(정지)",
-       s3["bgm"]["mode"] == "game" and s3["bgm"]["playing"] and g.get("paused") is False and vol(s3, "game") > .3
+       s3["bgm"]["mode"] == "game" and s3["bgm"]["playing"] and g.get("paused") is False and vol(s3, "game") > .15
        and (vol(s3, "hub") or 0) < .02 and (s3["bgm"]["el"]["hub"] or {}).get("paused") is True,
        json.dumps({"mode": s3["bgm"]["mode"], "gameVol": vol(s3, "game"), "hubVol": vol(s3, "hub"),
                    "game": {k: g.get(k) for k in ("paused", "t", "loop", "src")}}, ensure_ascii=False))
@@ -190,15 +190,15 @@ async def vw(browser, w, h, label):
     m3 = await snap(page)
     await page.click("#btnBgm"); await page.wait_for_timeout(1300)
     m4 = await snap(page)
-    ck(f"{label} · 🔊 음소거 = BGM 정지 + master 0, 해제 = 경기 곡 재생 + master 0.5",
+    ck(f"{label} · 🔊 음소거 = BGM 정지 + master 0, 해제 = 경기 곡 재생 + master 0.98",
        (not m1["bgm"]["playing"]) and m1["aud"]["master"] == 0 and (vol(m1, "game") or 0) < .01
-       and m1["bgm"]["el"]["game"]["paused"] and m2["bgm"]["playing"] and m2["aud"]["master"] == 0.5
+       and m1["bgm"]["el"]["game"]["paused"] and m2["bgm"]["playing"] and abs(m2["aud"]["master"] - 0.98) < .02
        and "off" in m1["muteCls"] and "off" not in m2["muteCls"],
        json.dumps({"m1": {"playing": m1["bgm"]["playing"], "master": m1["aud"]["master"], "vol": vol(m1, "game")},
                    "m2": {"playing": m2["bgm"]["playing"], "master": m2["aud"]["master"]}}, ensure_ascii=False))
     ck(f"{label} · ♪ 배경음 토글 = BGM만 정지/재개(효과음 master 유지)",
-       (not m3["bgm"]["on"]) and (not m3["bgm"]["playing"]) and m3["aud"]["master"] == 0.5 and "off" in m3["bgmCls"]
-       and m4["bgm"]["on"] and m4["bgm"]["playing"] and m4["aud"]["master"] == 0.5 and "off" not in m4["bgmCls"],
+       (not m3["bgm"]["on"]) and (not m3["bgm"]["playing"]) and abs(m3["aud"]["master"] - 0.98) < .02 and "off" in m3["bgmCls"]
+       and m4["bgm"]["on"] and m4["bgm"]["playing"] and abs(m4["aud"]["master"] - 0.98) < .02 and "off" not in m4["bgmCls"],
        json.dumps({"m3": {"on": m3["bgm"]["on"], "playing": m3["bgm"]["playing"], "master": m3["aud"]["master"]},
                    "m4": {"on": m4["bgm"]["on"], "playing": m4["bgm"]["playing"], "master": m4["aud"]["master"]}}, ensure_ascii=False))
     await page.screenshot(path=os.path.join(SHOTS, f"68c_{label}_game_mute.png"))
@@ -208,7 +208,7 @@ async def vw(browser, w, h, label):
     await page.wait_for_timeout(1500)
     s4 = await snap(page)
     ck(f"{label} · 경기→허브 복귀 = lobby 크로스페이드(경기 곡 정지)",
-       s4["bgm"]["active"] == "hub" and s4["bgm"]["playing"] and vol(s4, "hub") > .3
+       s4["bgm"]["active"] == "hub" and s4["bgm"]["playing"] and vol(s4, "hub") > .15
        and (vol(s4, "game") or 0) < .02 and (s4["bgm"]["el"]["game"] or {}).get("paused") is True,
        json.dumps({"active": s4["bgm"]["active"], "hubVol": vol(s4, "hub"), "gameVol": vol(s4, "game")}, ensure_ascii=False))
 

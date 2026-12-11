@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v69b 고교야구</title>
+<title>꼬마베이스볼 · v70 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7134,18 +7134,87 @@ table.stand tr.me td.pct{color:#a35f18!important}
 .pdBtn.drink{border-color:rgba(143,214,160,.42);color:#c8efd3}
 .pdBtn.drink.zero{border-color:var(--ln2);color:#8fa1b8}
 
+/* ══ v70 — 교내 입부 테스트(지원자 1명씩) · 소리 설정 패널 ═══════════════════ */
+.admWrap{display:flex;flex-direction:column;gap:7px}
+.admTop{font:700 11px var(--sans);color:var(--ink2);line-height:1.55;word-break:keep-all}
+.admCard{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line2);border-radius:8px;
+  background:var(--p2);box-shadow:var(--sh2)}
+.admFace{flex:0 0 52px;width:52px;height:52px;border-radius:50%;object-fit:cover;
+  border:2px solid #e8c48c;background:#f3efe4}
+.admId{min-width:0;flex:1 1 auto}
+.admId b{display:block;font:900 14px var(--sans);color:var(--ink);letter-spacing:-.01em}
+.admId b em{font:800 9.5px var(--sans);font-style:normal;color:var(--goldInk);margin-left:5px}
+.admId i{display:block;font:700 10.5px var(--sans);font-style:normal;color:var(--ink2);margin-top:2px}
+.admId i b{display:inline;font:900 11px var(--num);color:var(--red)}
+.admNote{font:600 10px var(--sans);color:var(--mute2);line-height:1.7;padding:0 2px;word-break:keep-all}
+.admNote b{color:var(--ink)}
+.admGo{width:100%;height:40px;border-radius:8px;cursor:pointer;border:1px solid #14324f;
+  background:linear-gradient(180deg,#27486f,#1a3352);color:#fff;font:900 13px var(--sans);box-shadow:0 2px 0 #10243c}
+.admGo:active{transform:translateY(1px);box-shadow:0 1px 0 #10243c}
+.admAlt{width:100%;height:34px;border-radius:8px;cursor:pointer;border:1px solid var(--line2);
+  background:#fff;color:var(--ink2);font:800 11.5px var(--sans);box-shadow:var(--sh2)}
+.admAlt:active{transform:translateY(1px);box-shadow:none}
+.admDone{font:600 11px var(--sans);color:var(--ink2);line-height:1.7;word-break:keep-all}
+.admDone b{display:block;font:900 13px var(--sans);color:var(--ink);margin-bottom:4px}
+.admDone p{margin:3px 0}
+.admDone .sub{color:var(--mute);font-size:10px}
+.admListH{font:800 9.5px var(--sans);color:var(--mute);letter-spacing:.04em;margin:2px 0 -2px}
+.admRow{display:flex;align-items:center;gap:7px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.admRow .nm{flex:0 0 84px;min-width:0;display:flex;align-items:center;gap:3px;overflow:hidden}
+.admRow .nm b{font:800 11.5px var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admRow .nm em{flex:0 0 auto;font:800 8px var(--sans);font-style:normal;color:#fff;background:var(--navy);border-radius:3px;padding:0 3px;line-height:1.5}
+.admRow .mt{flex:1 1 auto;min-width:0;font:700 9.5px var(--sans);color:var(--mute2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admRow .mt b{font:900 10.5px var(--num);color:var(--ink)}
+.admCut{flex:0 0 auto;height:26px;padding:0 9px;border-radius:5px;cursor:pointer;border:1px solid #d9a5a5;
+  background:#fff6f5;color:#a02f2f;font:800 10.5px var(--sans)}
+.admCut:active{transform:translateY(1px)}
+@media (max-width:374px){
+  .admRow .nm{flex-basis:70px}
+  .admRow .mt{font-size:9px}
+}
+/* v70 — [교내 입부 테스트] 버튼 글씨가 '테스/트'로 쫙개지던 것(아래 세번째 버튼 폭이 좀아서) */
+.opsGo .big b{white-space:nowrap;letter-spacing:-.03em}
+.opsGo .big span{white-space:nowrap;letter-spacing:-.02em}
+@media (max-width:374px){
+  .opsGo .big{padding:9px 2px}
+  .opsGo .big b{font-size:11.5px;letter-spacing:-.05em}
+  .opsGo .big span{font-size:8.5px;letter-spacing:-.04em}
+}
+
+/* 소리 설정 — 상단 아이콘에서 바로 여는 조그만 패널(경기 중에도 열린다) */
+.hubSnd{flex:0 0 auto;width:24px;height:24px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  margin:0 -4px;border:1px solid var(--line2);background:#fff;color:var(--ink2);box-shadow:var(--sh2)}
+.hubSnd svg{width:14px;height:14px;display:block}
+.hubSnd:active{transform:translateY(1px);box-shadow:none}
+#sndPop{position:fixed;z-index:70;top:52px;right:8px;width:min(272px,calc(100vw - 16px));padding:11px 12px 12px;border-radius:10px;
+  background:#fff;border:1px solid var(--line2);box-shadow:0 10px 26px rgba(26,43,76,.22);display:none}
+#sndPop.on{display:block}
+#sndPop .spH{display:flex;align-items:center;margin-bottom:8px}
+#sndPop .spH b{font:900 12px var(--sans);color:var(--ink);letter-spacing:-.01em}
+#sndPop .spH .x{margin-left:auto;width:24px;height:24px;border-radius:5px;border:1px solid var(--line);background:#faf8f4;color:var(--ink2);cursor:pointer;font:900 12px var(--sans)}
+#sndPop label{display:grid;grid-template-columns:46px 1fr 38px;align-items:center;gap:7px;margin:7px 0}
+#sndPop label i{font:600 10px var(--sans);font-style:normal;color:var(--ink2);white-space:nowrap}
+#sndPop label em{font:900 10.5px var(--num);font-style:normal;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+#sndPop input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:none;cursor:pointer}
+#sndPop input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#e7e0d1}
+#sndPop input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#e7e0d1}
+#sndPop input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;margin-top:-5.5px;
+  background:linear-gradient(180deg,#f6d98a,#c9992f);border:1px solid #8a5f16;box-shadow:0 1px 2px rgba(0,0,0,.28)}
+#sndPop input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:linear-gradient(180deg,#f6d98a,#c9992f);border:1px solid #8a5f16}
+#sndPop .spN{font:600 9.5px var(--sans);color:var(--mute);line-height:1.55;margin-top:6px;word-break:keep-all}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v69b</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v70</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
         <button class="tbtn ic mute" id="btnMute" aria-label="소리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3.5L12 5.5v13L7.5 15H4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
         <button class="tbtn ic bgm" id="btnBgm" aria-label="배경음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V6.2l9-2V15"/><circle cx="6.6" cy="17.4" r="2.4" fill="currentColor" stroke="none"/><circle cx="15.6" cy="15.4" r="2.4" fill="currentColor" stroke="none"/></svg></button>
+        <button class="tbtn ic snd" id="btnSnd" aria-label="소리 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="2" fill="currentColor" stroke="none"/></svg></button>
         <button class="tbtn rate" data-rate="0.5">×0.5</button>
         <button class="tbtn rate" data-rate="1">×1</button>
         <button class="tbtn rate on" data-rate="2">×2</button>
@@ -7372,6 +7441,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
         <div class="nm" id="hubName"><span>내 학교</span><i id="hubSeason">시즌1</i></div>
         <div class="sub" id="hubSub">—</div>
       </div>
+      <button class="hubSnd" id="hubSnd" aria-label="소리 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="2" fill="currentColor" stroke="none"/></svg></button>
       <div class="moneyBox">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M9.1 8.2l2.9 7.6 2.9-7.6M8.6 11.2h6.8M8.6 13.4h6.8"/></svg>
         <span><i>야구부 운영비</i><b id="hubFunds">500만원</b></span>
@@ -7580,6 +7650,13 @@ table.stand tr.me td.pct{color:#a35f18!important}
       </div>
     </div>
   </div>
+</div>
+<!-- v70 — 소리 설정 패널(BGM·효과음 개별 볼륨) : 상단 소리 아이콘으로 연다 -->
+<div id="sndPop" role="dialog" aria-label="소리 설정">
+  <div class="spH"><b>소리 설정</b><button class="x" id="sndPopX" aria-label="닫기">✕</button></div>
+  <label for="volBgm"><i>배경음</i><input type="range" id="volBgm" min="0" max="100" step="1" value="20"><em id="volBgmV">20%</em></label>
+  <label for="volSfx"><i>효과음</i><input type="range" id="volSfx" min="0" max="100" step="1" value="98"><em id="volSfxV">98%</em></label>
+  <div class="spN">배경음은 낮게, 효과음은 또렷하게 맞춰 두었습니다. 기기에 저장됩니다.</div>
 </div>
 <script>
 /* ══════════════════════════════════════════════════════════════
@@ -7948,6 +8025,30 @@ function mkBatter(pos, teamStr, usedNums) {
     stats
   };
 }
+/* ══ v70 — 투구 구속 현실화 ────────────────────────────────────────────────
+   호진 님 제보 — "구속이 죄다 120 대네.."
+   v69b까지 p.kmh = 112 + (구속−34)×0.40 → 116~138km/h 이고, 실제 투구 표시도 **구종과
+   무관하게 그 값**을 그대로 썻다(슬라이더도 커브도 직구와 같은 속도로 찍혔다).
+   v70부터:
+     · 직구(포심) = 투수의 구속 능력 → **132~142km/h**(일반) / **145~153km/h**(에이스·파이어볼러)
+     · 변화구 = 구종 고유 비율(PITCHES[].kmh ÷ 직구 143)만큼 감속 → 120~135km/h대
+   구속을 만드는 곳은 이 함수 하나다(mkPitcher·retune·refreshDerived·pitchStuff 공용). */
+function pitcherKmh(p) {
+  if (!p) return 136;
+  const v = Number(p.stats && p.stats[4] && p.stats[4][1]);
+  const velo = isFinite(v) ? v : 62;
+  /* 일반 투수 직구 **132~142** — 구속 40→129.7 · 45→131 · 55→133.6 · 65→136.2 · 80→140.1 · 95→144 */
+  let k = 131 + (velo - 45) * .26;
+  const tr = Array.isArray(p.traits) ? p.traits : [];
+  if (tr.indexOf('overhand') >= 0) k += 1;       /* 오버핸드 — 직구가 조금 더 빠르다 */
+  if (tr.indexOf('sidearm') >= 0) k -= 2;
+  if (tr.indexOf('under') >= 0) k -= 4;
+  /* 에이스·파이어볼러 직구는 **145~153** — 능력치가 낮게 나온 해도 하한 145를 보장한다 */
+  if (tr.indexOf('fireball') >= 0) k = Math.max(k + 7, 145 + clamp((velo - 50) * .16, 0, 7));
+  else if (tr.indexOf('ace') >= 0) k = Math.max(k + 5, 145 + clamp((velo - 50) * .16, 0, 6));
+  return R2(clamp(k, 120, 156));
+}
+const PITCH_FAST_KMH = 143;                  /* PITCHES.fast.kmh — 변화구 감속 비율의 기준 */
 function mkPitcher(role, teamStr, usedNums) {
   const base = 49 + teamStr * 32;
   const s = (bias) => R2(clamp(base + bias + (genRng() - .5) * 13, 36, 93));
@@ -7962,7 +8063,7 @@ function mkPitcher(role, teamStr, usedNums) {
     name: genName(), num, role,
     hand: genRng() < .72 ? '우' : '좌',
     era: (2.4 + genRng() * 2.6).toFixed(2),
-    kmh: 128 + R2((velo - 50) * .30),
+    kmh: R2(128 + (velo - 40) * .30),   /* v70 — 기본 직구 구속(특성 보정은 retune/decorateP가 pitcherKmh()로 다시 채운다) */
     ovr: ovrOf({ stats: stats, role: role }),
     stats
   };
@@ -7978,7 +8079,7 @@ function retune(p, target) {
   p.ovr = ovrOf(p);
   const c = p.stats[0][1], pw = p.stats[1][1], ey = p.stats[2][1];
   if (p.role) {
-    p.kmh = 112 + R2((p.stats[4][1] - 34) * .40);                       // 116~138km/h
+    p.kmh = pitcherKmh(p);                                              /* v70 — 132~153km/h */
     /* v50 — 우리 팀 투수(p.outs가 있는 선수)는 **실제 기록**만 쓴다 · 상대 구단 표시용 추정만 여기서 */
     if (p.outs == null) p.era = clamp(5.6 - (p.ovr - 40) * .082, 1.90, 7.20).toFixed(2);
   } else {
@@ -11309,6 +11410,46 @@ function drawCrowdFx() {
   ctx.globalAlpha = 1;
 }
 
+/* ══ v70 — 소리 설정: **BGM · 효과음 개별 볼륨(0~100%)** ═══════════════════
+   호진 님 제보 — "음악 볼륨은 너무커 버튼음이나 효과음은 너무작고 각자의 볼륨을 높이거나 하는게 필요해"
+   · 기본값: BGM 20% (v69b 38%) · 효과음 98% (v69b 마스터 50%) — 폰 스피커에서도 버튼·투구·타격음이 묻히지 않게.
+   · 상단 소리 아이콘(#btnSnd · #hubSnd)으로 여는 패널에서 각각 조절, localStorage(kbb5_vol_v1)에 저장. 즉시 반영.
+   · 🔊 음소거는 지금처럼 마스터 0 — 해제하면 저장된 효과음 볼륨으로 돌아온다. */
+const VOL_KEY = 'kbb5_vol_v1';
+const VOL_DEF = { bgm: 20, sfx: 98 };
+const VOL = { bgm: VOL_DEF.bgm, sfx: VOL_DEF.sfx };
+function volLoad() {
+  try {
+    const o = JSON.parse(localStorage.getItem(VOL_KEY) || '{}');
+    if (o && isFinite(o.bgm)) VOL.bgm = clamp(Math.round(Number(o.bgm)), 0, 100);
+    if (o && isFinite(o.sfx)) VOL.sfx = clamp(Math.round(Number(o.sfx)), 0, 100);
+  } catch (e) {}
+}
+function volSave() { try { localStorage.setItem(VOL_KEY, JSON.stringify({ bgm: VOL.bgm, sfx: VOL.sfx })); } catch (e) {} }
+function bgmVolNow() { return VOL.bgm / 100; }
+function sfxVolNow() { return VOL.sfx / 100; }
+function volPaint() {
+  const b = document.getElementById('volBgm'), f = document.getElementById('volSfx');
+  if (b) b.value = VOL.bgm;
+  if (f) f.value = VOL.sfx;
+  const bv = document.getElementById('volBgmV'), fv = document.getElementById('volSfxV');
+  if (bv) bv.textContent = VOL.bgm + '%';
+  if (fv) fv.textContent = VOL.sfx + '%';
+}
+function volApply() {
+  if (SFX && SFX.master) { try { SFX.master.gain.value = SFX.muted ? 0 : sfxVolNow(); } catch (e) {} }
+  try { bgmFadeGo(); } catch (e) {}
+  volPaint();
+}
+function sndPopOpen(on) {
+  const p = document.getElementById('sndPop');
+  if (!p) return;
+  const want = on == null ? !p.classList.contains('on') : !!on;
+  p.classList.toggle('on', want);
+  if (want) volPaint();
+}
+volLoad();
+
 /* ── 4c. Web Audio 구장 사운드 (v68c — 실제 음원 BGM + 강화 효과음) ─────
    [v68c] 폰 스피커에서도 야구 손맛이 나도록 효과음을 다시 설계했다.
      · 신호 경로: 악기 → SFX.bus → 컴프레서(−12dB · 5:1) → 리미터(−3dB · 20:1)
@@ -11338,7 +11479,7 @@ function sfxInit() {
     SFX.an = SFX.ctx.createAnalyser(); SFX.an.fftSize = 2048;
     SFX.buf = new Float32Array(SFX.an.fftSize);
     SFX.master = SFX.ctx.createGain();
-    SFX.master.gain.value = SFX.muted ? 0 : .50;
+    SFX.master.gain.value = SFX.muted ? 0 : sfxVolNow();
     SFX.bus.connect(SFX.comp); SFX.comp.connect(SFX.lim); SFX.lim.connect(SFX.an);
     SFX.an.connect(SFX.master); SFX.master.connect(SFX.ctx.destination);
     const len = Math.floor(SFX.ctx.sampleRate * 1.4);
@@ -11358,7 +11499,7 @@ function sfxUnlock() {
 }
 function sfxMute(on) {
   SFX.muted = !!on;
-  if (SFX.master) { try { SFX.master.gain.value = SFX.muted ? 0 : .50; } catch (err) {} }
+  if (SFX.master) { try { SFX.master.gain.value = SFX.muted ? 0 : sfxVolNow(); } catch (err) {} }
   if (SFX.muted) bgmStop();
   else bgmSync();
   const b = document.getElementById('btnMute');
@@ -12155,7 +12296,7 @@ function bgmTick() {
    · 첫 터치(sfxUnlock) 전에는 play() 를 아예 부르지 않고, 부른 play() 의 실패 promise 는 반드시 catch 한다
      (자동재생 정책 · unhandled rejection 0). */
 const BGM_SRC = { hub: 'assets/bgm/lobby.mp3', game: 'assets/bgm/match.mp3' };
-const BGM_VOL = .38;
+const BGM_VOL = .20;   /* v70 — 기본 BGM 20%(v69b 38%) · 실제 재생은 VOL.bgm(bgmVolNow) */
 const BGM_MP3 = { el: {}, active: null, unlocked: false, blocked: 0, starts: 0, timer: null, lastErr: '' };
 function bgmEl(mode) {
   const m = mode === 'game' ? 'game' : 'hub';
@@ -12180,7 +12321,7 @@ function bgmFadeStep() {
   for (const m of ['hub', 'game']) {
     const a = BGM_MP3.el[m];
     if (!a) continue;
-    const tv = (BGM_MP3.active === m && BGM.on && !SFX.muted && BGM_MP3.unlocked) ? BGM_VOL : 0;
+    const tv = (BGM_MP3.active === m && BGM.on && !SFX.muted && BGM_MP3.unlocked) ? bgmVolNow() : 0;
     if (a.paused && tv > 0) { a.volume = 0; busy = true; continue; }   /* 재생 전에는 볼륨을 올려 두지 않는다(페이드 인) */
     if (a.volume > tv) a.volume = Math.max(tv, a.volume - .045);
     else if (a.volume < tv) a.volume = Math.min(tv, a.volume + .045);
@@ -12269,7 +12410,7 @@ function bgmSynthStart(mode) {
   const g = BGM.g.gain, t = SFX.ctx.currentTime;
   g.cancelScheduledValues(t);
   g.setValueAtTime(Math.max(.0001, g.value), t);
-  g.exponentialRampToValueAtTime(BGM_VOL, t + .55);
+  g.exponentialRampToValueAtTime(Math.max(.0001, bgmVolNow()), t + .55);
   if (!BGM.timer) BGM.timer = setInterval(bgmTick, 90);
   bgmTick();
   try { BGM.lastStart = { mode, bpm: tr.bpm, bars: tr.bars, at: Math.round(t * 1000) / 1000 }; } catch (e) {}
@@ -12417,7 +12558,7 @@ function bgmInfo() {
       instruments: ['pad', 'arp', 'bass', 'lead'].concat(t.lead === 'brass' ? ['brass', 'organ'] : ['harmony']).concat(['drums'])
     };
   };
-  return { mode: BGM.mode, playing: BGM.playing, on: BGM.on, vol: BGM_VOL, solo: BGM.solo || null,
+  return { mode: BGM.mode, playing: BGM.playing, on: BGM.on, vol: bgmVolNow(), solo: BGM.solo || null,
     hub: meta('hub'), game: meta('game'),
     chain: { bus: !!BGM.bus, comp: !!BGM.comp, limiter: !!BGM.lim, delay: !!BGM.dly, tone: !!BGM.tone,
       limThresholdDb: BGM.lim ? BGM.lim.threshold.value : null, ratio: BGM.lim ? BGM.lim.ratio.value : null },
@@ -15080,7 +15221,7 @@ function pitchStuff(key) {
     catCtrl,
     catDef,
     vary: s[2][1],
-    kmh: pit.p.kmh + (tr.indexOf('closer') >= 0 && saveSpot() ? 3 : 0),
+    kmh: pitcherKmh(pit.p) + (tr.indexOf('closer') >= 0 && saveSpot() ? 3 : 0),   /* v70 — 132~153km/h 직구 */
     stam
   };
 }
@@ -15321,7 +15462,10 @@ function throwPitch(key) {
   /* v23 — 타석 상황(득점권·후반 박빙)을 타구에 실어 둔다 */
   plan.risp = !!(st.bases[1] || st.bases[2]);
   plan.late = st.inning >= 8 && Math.abs((st.score[st.away] || 0) - (st.score[st.home] || 0)) <= 1;
-  st.speed = P_.kmh - (1 - P_.stam) * 9 + rand(-1.5, 1.5);
+  /* v70 — 구종별 구속: 포심은 투수의 직구 구속 그대로, 변화구는 구종 고유 비율만큼 감속한다.
+     (v69b까지는 슬라이더·커브도 직구와 같은 km/h 로 찍혔다 — "구속이 죄다 120대"의 원인) */
+  const ptMul = clamp((pt.kmh || PITCH_FAST_KMH) / PITCH_FAST_KMH, .70, 1.06);
+  st.speed = P_.kmh * ptMul - (1 - P_.stam) * 9 + rand(-1.5, 1.5);
   /* v10 — 이번 투구의 스트라이크존 위치 */
   const inZ = plan.kind === 'take' ? !!plan.strike : (plan.kind === 'hit' ? Math.random() < .86 : Math.random() < .46);
   st.zone = Object.assign({ key: pt.key, label: pt.label, kmh: st.speed, prog: 0, res: '—', resCls: '' }, pitchLoc(inZ));
@@ -16770,7 +16914,7 @@ function doPitchChange(i) {
    · 9회 수비 이닝: 지고 있으면 중계2 · 이기거나 동점이면 마무리
    교체는 **투구가 끝난 뒤(stage idle)** 에만 · 수비 중에만 · 무한 루프 금지.
    사용자가 직접 바꿨으면 그 투수를 현재 투수로 보고 같은 규칙을 이어서 적용한다. */
-const AUTO_PEN_SP = 80, AUTO_PEN_RP = 30;   /* v69b — 선발 80구 · 불펜 30구(5회까지 선발이 60~75구로 남는다) */
+const AUTO_PEN_SP = 60, AUTO_PEN_RP = 30;   /* v70 — 호진 님 지시로 선발 교체 기준을 **60구**로 되돌렸다(투구 수 설명만 정확히) */
 /* 중계 1·2 · 마무리 순서 — 마운드에서 정한 CLUB.pen 이 우선.
    아직 정하지 않은 야구부는 보직(중간 → 마무리)에서 기본 순서를 만든다(저장값은 건드리지 않는다).
    v55 — 상대 팀(k !== st.my)은 CLUB.pen 이 없으므로 남은 불펜의 보직(중간 → 중계 → 마무리)으로 뽑는다. */
@@ -17653,6 +17797,28 @@ $('btnMute').addEventListener('click', () => {
   if (!SFX.muted) sfx.ui();
 });
 $('btnBgm').addEventListener('click', () => { bgmToggle(); });
+/* v70 — 소리 설정 패널(배경음·효과음 개별 볼륨) */
+function sndPopBind() {
+  const pop = $('sndPop');
+  if (!pop) return;
+  $('btnSnd').addEventListener('click', () => { try { sfxUnlock(); } catch (e) {} volPaint(); sndPopOpen(); });
+  const hs = $('hubSnd');
+  if (hs) hs.addEventListener('click', e => { e.stopPropagation(); try { sfxUnlock(); } catch (er) {} volPaint(); sndPopOpen(); });
+  const x = $('sndPopX'); if (x) x.addEventListener('click', () => sndPopOpen(false));
+  const b = $('volBgm');
+  if (b) b.addEventListener('input', e => { VOL.bgm = clamp(Math.round(Number(e.target.value) || 0), 0, 100); volApply(); volSave(); });
+  const f = $('volSfx');
+  if (f) f.addEventListener('input', e => { VOL.sfx = clamp(Math.round(Number(e.target.value) || 0), 0, 100); volApply(); volSave(); });
+  document.addEventListener('pointerdown', e => {
+    if (!pop.classList.contains('on')) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#sndPop') || t.closest('#btnSnd') || t.closest('#hubSnd')) return;
+    sndPopOpen(false);
+  }, true);
+  volPaint();
+}
+try { sndPopBind(); } catch (e) {}
 $('rpSkip').addEventListener('click', () => { sfx.ui(); endReplay(); });
 /* v34 — 승부처 직접 타격 입력(버튼·야구장 탭) */
 $('caGo').addEventListener('click', () => { try { sfxUnlock(); sfx.ui(); } catch (e) {} clutchStart(); });
@@ -18380,6 +18546,8 @@ function decorateP(p) {
   profilePlayer(p);
   /* v50 — OVR도 같은 가중 평균으로(로드·생성·이관 어디서든 일관) */
   if (p.stats && p.stats.length) { p.ovr = ovrOf(p); if (Number(p.pot) < p.ovr) p.pot = p.ovr; }
+  /* v70 — 특성(파이어볼러·에이스)까지 반영한 직구 구속. 특성이 붙은 뒤에 계산한다. */
+  if (p.role && p.stats) p.kmh = pitcherKmh(p);
   return p;
 }
 
@@ -18532,7 +18700,10 @@ function migrateClub(c) {
   /* v49 — 코치 1년 계약 필드 이관: 옛 세이브의 계약 코치는 '이번 시즌 말까지'로 잡고,
      시장 상태(coachMk)는 없으면 0(닫힘) · 숨은 잠재 누적(sigX)은 0으로 시작한다. */
   if (!Array.isArray(c.incoming)) c.incoming = [];   /* v50 — 스카우트 입학 예약 명단 */
-  if (!Array.isArray(c.incomingAdmit)) c.incomingAdmit = [];   /* v50 — 교내 입부 입학 예약 명단 */
+  if (!Array.isArray(c.incomingAdmit)) c.incomingAdmit = [];
+  /* v70 — 교내 입부는 이제 **즉시 합류**(예약 없음). 옛 세이브에 남은 입학 예약은 다음 1:1 충원에서
+     가장 낮은 우선순위로 합류시키고, 자리가 없으면 그대로 둔다(선수 데이터 손실 0). */
+  if (!c.adm || typeof c.adm !== 'object') c.adm = { s: 0, n: 0 };   /* v50 — 교내 입부 입학 예약 명단 */
   c.coachMk = (c.coachMk | 0) || 0;
   /* v50 — 코치 시장 매물 시드(시즌마다 갱신) · 선발 로테이션 순서 — 없는 세이브는 0/빈 배열 */
   c.coachSeed = c.coachSeed | 0;
@@ -19680,7 +19851,7 @@ function hlSimPA() {
     plan.late = st.inning >= 8 && Math.abs((st.score[st.away] || 0) - (st.score[st.home] || 0)) <= 1;
     st.lastPitch = key; st.delivered++;
     st.batterStam = clamp(st.batterStam - .04, 0, 1);
-    try { st.speed = pitchStuff(fk).kmh + rand(-1.5, 1.5); } catch (e) {}
+    try { st.speed = pitchStuff(fk).kmh * clamp((pt.kmh || PITCH_FAST_KMH) / PITCH_FAST_KMH, .70, 1.06) + rand(-1.5, 1.5); } catch (e) {}
     hlPitchUsed(fk); paPitches++;
     if (plan.kind === 'take') {
       if (plan.strike) { st.strike++; if (st.strike >= 3) { hlStrikeout(); res = '삼진'; break; } }
@@ -21085,8 +21256,9 @@ function hubOps() {
         <button class="big" data-act="coach"><b>코치 초빙</b><span>감독·투코·타코 선임</span></button>
       </div>
       <div class="mkBar">신입생 풀 <b style="color:#ffd166">${(CLUB.dr ? CLUB.dr.pool.length : 36)}</b>명 · <b style="color:#ffd166">${capTxt()}</b> · 파견비 <b style="color:#ffd166">${money(scoutFee())}</b>${CLUB.dr && CLUB.dr.done ? ' · 이번 시즌 스카우트 완료' : ''}</div>
-      <div class="mkBar">입학 예정 — 스카우트 <b style="color:#ffd166">${(CLUB.incoming || []).length}</b>명 · 교내 입부 <b style="color:#ffd166">${(CLUB.incomingAdmit || []).length}</b>명 · 중학부 <b style="color:#ffd166">${(CLUB.incomingMid || []).length}</b>명
-        <span style="color:#8fa6c2">· 새 시즌에 3학년 졸업 후 1학년으로 합류(신입생 5명 + 교내 입부 최대 3명)</span></div>
+      <div class="mkBar">입학 예정 — 중학부 <b style="color:#ffd166">${(CLUB.incomingMid || []).length}</b>명(최대 2) · 스카우트 <b style="color:#ffd166">${(CLUB.incoming || []).length}</b>명(최대 3)</div>
+      <div class="mkBar">새 시즌 1학년 <b style="color:#ffd166">3학년 졸업 수만큼 1:1 충원</b><span style="color:#8fa6c2"> · 중학부 → 스카우트 → 일반 신입생</span></div>
+      <div class="mkBar">교내 입부는 <b style="color:#ffd166">시즌 중 바로 합류</b><span style="color:#8fa6c2"> · 지원자 3명/시즌 · 남은 ${admitLeft()}명</span></div>
     </div>
     <div class="opsSec"><div class="t">코치진 · 훈련 담당</div>${coachStripHtml()}</div>`;
 }
@@ -21556,7 +21728,7 @@ function balanceArms() {
   if (!st || st.role !== '선발') CLUB.starter = (CLUB.pit.filter(p => p.role === '선발')[0] || {}).pid || '';
   CLUB.rot = pitRotOf();
 }
-function fillFreshmen(minBat, minPit) {
+function fillFreshmen(minBat, minPit, quota) {
   /* v26 — 신입생도 우리 학교 스타일 성향을 타고 들어온다 */
   const prevBias = TRAIT_BIAS;
   TRAIT_BIAS = schoolStyles(CLUB && CLUB.school || 0);
@@ -21581,9 +21753,14 @@ function fillFreshmen(minBat, minPit) {
   /* v65 — 정원은 **졸업한 3학년 수만큼 1:1로 채운다**: 목표 = 정원(25 + 확장 보너스).
      예약 입학생(스카우트·교내 입부)을 먼저 넣고, 남는 자리는 일반 신입생으로 채워
      타자 15 · 투수 10(+확장) 정원이 빈자리 없이 유지된다. */
-  const TARGET = ROSTER_CAP;
+  /* v70 — **3학년 졸업 수만큼 정확히 1:1 충원**. quota 를 주면 그 인원까지만 채운다.
+     우선순위 ① 중학부 연계 진학 확정(최대 2) ② 신입생 스카우트 지명(최대 3) ③ 옛 세이브의 교내 입부 예약(남는 자리만)
+     → 나머지 빈자리는 아래 ②의 일반 신입생 자동 입부가 채운다. */
+  const TARGET = (quota != null && isFinite(quota)) ? Math.min(ROSTER_CAP, clubTotal() + Math.max(0, quota | 0)) : ROSTER_CAP;
   const needAll = () => Math.max(0, TARGET - clubTotal());
-  joinReservedNow(99, ['incoming', 'incomingAdmit', 'incomingMid']).forEach(p => { added.push(p); });
+  joinReservedNow(99, ['incomingMid'], 2, TARGET).forEach(p => { added.push(p); });
+  joinReservedNow(99, ['incoming'], 3, TARGET).forEach(p => { added.push(p); });
+  joinReservedNow(99, ['incomingAdmit'], 99, TARGET).forEach(p => { added.push(p); });
   recount();
   /* ① 빈 포지션(0명)만 먼저 막는다 */
   POS3.forEach(pos => {
@@ -21646,7 +21823,7 @@ function topUpRoster() {
   if (!hasClub()) return 0;
   const before = clubTotal();
   if (before >= ROSTER_CAP) return 0;
-  const added = fillFreshmen(0, 0) || [];
+  const added = fillFreshmen(0, 0, ROSTER_CAP - before) || [];
   if (added.length) {
     CLUB.lineup = []; autoLineup(); fixLineup(); assignClubArts(CLUB); trimRoster();
     saveClub();
@@ -21668,7 +21845,8 @@ function seasonOffseason() {
   /* v68 — 중학부 진학 확정(관심 50+)을 먼저 예약 입학으로 옮긴다 → fillFreshmen 이 1학년으로 합류시킨다 */
   let midIn = [];
   try { midIn = mjOffseason(); } catch (e) { midIn = []; }
-  const fresh = fillFreshmen(10, 6);
+  /* v70 — 3학년 졸업 수(grads.length)만큼만 채운다(중학부 최대 2 + 스카우트 최대 3 + 일반 신입생) */
+  const fresh = fillFreshmen(10, 6, grads.length);
   CLUB.lineup = [];
   autoLineup(); fixLineup(); assignClubArts(CLUB);
   CLUB.grads = (CLUB.grads || []).concat(gradRec).slice(-40);
@@ -23210,31 +23388,37 @@ function joinIncomingAdmit() { return takeReserved('incomingAdmit'); }
    v50~v56은 예약자를 무조건 넣고 나서 trimRoster/cutLow로 밀어냈다 → 타자 상한을 넘겨
    신입생 한 명이 조용히 방출되고 정원이 24로 남는 경우가 있었다(시즌 50경기 E2E에서 실측).
    자리가 없는 예약생은 명단에 **그대로 남겨** 다음 시즌에 입학시킨다. */
-function joinReservedNow(limit, which) {
+function joinReservedNow(limit, which, perField, targetTotal) {
   if (!CLUB) return [];
   const out = [];
   const cap = limit == null ? 99 : Math.max(0, limit | 0);
+  /* v70 — 예약 입학 우선순위(중학부 → 스카우트 → 옛 교내 입부 이월)와 1:1 충원 상한.
+     perField: 이 묶음에서 이번에 데려올 최대 인원(중학부 2 · 스카우트 3) · targetTotal: 총원 상한(졸업 수만큼) */
+  const maxF = perField == null ? 99 : Math.max(0, perField | 0);
+  const topAll = targetTotal == null ? ROSTER_CAP : Math.min(targetTotal, ROSTER_CAP);
   const fields = which || ['incoming', 'incomingAdmit', 'incomingMid'];
   const take = (field, kind) => {
     const keep = [];
+    let took = 0;
     (CLUB[field] || []).forEach(p => {
       if (!p || !p.stats) return;
       const role = p.role || null;
       const room = role ? (CLUB.pit.length < PIT_CAP) : (CLUB.bat.length < BAT_CAP);
-      if (out.length >= cap || clubTotal() >= ROSTER_CAP || !room || roomFor(!!role) <= 0) { keep.push(p); return; }
+      if (out.length >= cap || took >= maxF || clubTotal() >= topAll || !room || roomFor(!!role) <= 0) { keep.push(p); return; }
       const np = tagP(Object.assign({}, p));
       np.grade = 1; np.inRes = 1;
       delete np.did; delete np.elite; delete np.fee; delete np.src;
       seasonStatReset(np); careerOf(np);
       (role ? CLUB.pit : CLUB.bat).push(np);
-      out.push(np);
+      out.push(np); took++;
       JOIN_RES.join.push({ field, kind, name: np.name, role: role || np.pos || '' });
     });
     CLUB[field] = keep;
   };
+  /* v70 — 순서가 곧 우선순위: 중학부 연계 진학 확정 → 신입생 스카우트 지명 → 옛 세이브의 교내 입부 예약 */
+  if (fields.indexOf('incomingMid') >= 0) take('incomingMid', 'mid');
   if (fields.indexOf('incoming') >= 0) take('incoming', 'scout');
   if (fields.indexOf('incomingAdmit') >= 0) take('incomingAdmit', 'admit');
-  if (fields.indexOf('incomingMid') >= 0) take('incomingMid', 'mid');
   return out;
 }
 const JOIN_RES = { join: [] };
@@ -23249,11 +23433,19 @@ function reserveIncoming(p, kind) {
   CLUB[field].push(np);
   return np;
 }
-/* 이번 시즌 교내 입부로 받은 인원(시즌당 최대 3명) */
-function admitUsed() {
-  if (!CLUB) return 0;
-  return (CLUB.admitS | 0) === seasonNo() ? (CLUB.admitC | 0) : 0;
+/* v70 — 교내 입부 테스트: **시즌당 지원자 3명(3회)**
+   호진 님 지시 — "교내입부도 1년에 총 3명만 뜨게 그 중 지목 없으면 안 뽑는 거고"
+   · 지원자는 한 번에 한 명씩 뜨고, [입부]로 뽑거나 [넘기기]로 보낸다. 둘 다 1회로 센다.
+   · 합격자는 다음 시즌 예약(incomingAdmit)이 아니라 **즉시 1학년으로 합류**한다.
+   · 정원이 차 있으면 기존 부원 1명을 지목해 내보내고 자리를 만든다(내보낼 선수가 없으면 포기).
+   세이브: CLUB.adm = { s: 시즌, n: 끝난 지원자 수 } — 옛 세이브는 없으면 새로 만든다. */
+function admitState() {
+  if (!CLUB) return { s: 0, n: 0 };
+  if (!CLUB.adm || typeof CLUB.adm !== 'object' || !isFinite(CLUB.adm.n)) CLUB.adm = { s: 0, n: 0 };
+  if ((CLUB.adm.s | 0) !== seasonNo()) CLUB.adm = { s: seasonNo(), n: 0 };
+  return CLUB.adm;
 }
+function admitUsed() { return admitState().n | 0; }
 function admitLeft() { return Math.max(0, ADMIT_MAX - admitUsed()); }
 /* 야구부 정원 25명 유지 — 새로 온 선수는 지키고 잠재가 가장 낮은 선수를 정리
    v37 — 총원(25)뿐 아니라 **타자 15 / 투수 10** 그룹 상한도 함께 맞춘다. */
@@ -23452,7 +23644,7 @@ function draftDone(d) {
 
 /* ── 특별 영입 · 스카우트 입력 ─────────────────── */
 $('modal').addEventListener('click', e => {
-  const el = e.target.closest('[data-mk],[data-mkp],[data-mks],[data-mkt],[data-mkdet],[data-mkfa],[data-mktr],[data-mksign],[data-mkmy],[data-mklv],[data-mkcash],[data-mkgo],[data-mkback],[data-mkclose],[data-mkadd],[data-drstart],[data-drsign],[data-drdet],[data-drskip],[data-drend],[data-hire],[data-admit],[data-ccclose],[data-exitno],[data-exityes],[data-mjgo],[data-mjev],[data-mjclose],[data-act]');
+  const el = e.target.closest('[data-mk],[data-mkp],[data-mks],[data-mkt],[data-mkdet],[data-mkfa],[data-mktr],[data-mksign],[data-mkmy],[data-mklv],[data-mkcash],[data-mkgo],[data-mkback],[data-mkclose],[data-mkadd],[data-drstart],[data-drsign],[data-drdet],[data-drskip],[data-drend],[data-hire],[data-admit],[data-admitskip],[data-admcut],[data-ccclose],[data-exitno],[data-exityes],[data-mjgo],[data-mjev],[data-mjclose],[data-act]');
   if (!el) return;
   const d = el.dataset;
   /* v44 — 연타 가드(운영비·명성 두 번 차감·같은 선수 중복 입부 방지) */
@@ -23461,6 +23653,8 @@ $('modal').addEventListener('click', e => {
   if (d.exityes) { quitGame(); return; }
   if (d.exitno) { closeModal(); if (hasClub()) showHub('dash'); return; }
   if (d.admit != null) { if (!tapOnce('admit:' + d.admit, 650)) return; admitJoin(Number(d.admit)); return; }
+  if (d.admitskip) { if (!tapOnce('admitskip', 650)) return; admitSkip(); return; }
+  if (d.admcut != null) { if (!tapOnce('admcut:' + d.admcut, 650)) return; admitCutDo(Number(d.admcut)); return; }
   if (d.act === 'newseason') { startNewSeason(); return; }
   if (d.act) return;
   if (d.mk) { MK.tab = d.mk; MK.pos = 'all'; MK.team = 'all'; MK.q = ''; MK.sort = 'ovr'; openMarket(d.mk); return; }
@@ -24328,9 +24522,11 @@ function cleanTalkCheck() {
       { nar: '파울 라인을 따라 관중이 걸어 다니고, 잔디가 새로 깔린다. 그라운드키퍼가 마지막 흙을 다진다.' },
       { w: '한서연', t: '감독님, 5회가 끝났어요. ' + (ctx.diff === 0 ? '동점이에요.' : ctx.diff > 0 ? ctx.diff + '점 앞서요.' : Math.abs(ctx.diff) + '점 뒤져요.')
           + (function () {
+            /* v70 — 지금 **마운드에 있는 투수**를 정확히 부른다: 선발이면 '선발 ○○○',
+               이미 내려가 불펜이 던지고 있으면 '불펜 ○○○'. (slot.starter 는 경기 시작 선발에게만 붙는다) */
             const slot = st.pit[st.my];
             if (!slot || !slot.p) return '';
-            const who = slot.starter ? '선발 ' + slot.p.name : '마운드 투수 ' + slot.p.name;
+            const who = (slot.starter ? '선발 ' : '불펜 ') + slot.p.name;
             return ' ' + who + ' 투구 수가 ' + (slot.pitches | 0) + '개, 체력 ' + Math.round((slot.stam || 0) * 100) + '%예요.';
           })() },
       { w: '주장', t: '후반 어떻게 갈까요, 감독님.' },
@@ -24936,7 +25132,7 @@ window.__G = {
         dur: isFinite(a.duration) ? Math.round(a.duration * 100) / 100 : 0, ready: a.readyState } : null;
     });
     return { active: BGM_MP3.active, mode: BGM.mode, want: bgmMode(), on: BGM.on, muted: SFX.muted,
-      unlocked: BGM_MP3.unlocked, vol: BGM_VOL, playing: BGM.playing,
+      unlocked: BGM_MP3.unlocked, vol: bgmVolNow(), playing: BGM.playing,
       starts: BGM_MP3.starts, blocked: BGM_MP3.blocked, lastErr: BGM_MP3.lastErr, el };
   },
   /* v68c — 효과음 체인·동시 발음 실측 */
@@ -26486,62 +26682,181 @@ function admitPool(seedKey) {
   }
   return out;
 }
+/* v70 — 지원자 1명을 시즌·학교·순번 시드로 만든다(같은 순번은 항상 같은 사람 — 다시 굴리기 방지) */
+function admitApplicant(idx) {
+  const rng = makeRng((hashStr('adm70|' + (CLUB.school || 0) + '|' + seasonNo() + '|' + idx) >>> 0));
+  const POS = ['CF', 'SS', '1B', 'C', 'RF', '3B', 'LF', '2B'];
+  const SRC = ['육상부 단거리', '축구부 출신', '일반학생', '농구부 출신', '야구 동아리', '체육 특기생'];
+  const isP = rng() < .32;
+  const pos = POS[(rng() * POS.length) | 0];
+  const base = isP ? mkPitcher('중간', .40, new Set()) : mkBatter(pos, .42, new Set());
+  const p = tagP(base);
+  retune(p, 48 + R2(rng() * 10));
+  p.grade = 1; p.pot = clamp(p.ovr + 14 + R2(rng() * 18), p.ovr, 92);
+  /* v33 — 중학교 스카우트망: 입부 테스트 원석의 잠재력이 +4/★ */
+  const sLv = facLv('scout');
+  p.pot = clamp(p.pot + sLv * 4, p.ovr, 96);
+  if (p.pot >= 90 && p.ovr < 55) { retune(p, 55); capGradeStats(p); }
+  p.name = SUR[(rng() * SUR.length) | 0] + GIV[(rng() * GIV.length) | 0];
+  p.fee = 40 + R2(rng() * 90);
+  p.src = SRC[(rng() * SRC.length) | 0];
+  p.spd = (p.stats[3] && p.stats[3][1]) || 62;
+  if (p.spd > 74) p.src = '육상부 단거리';
+  decorateP(p); capGradeStats(p); p.art = artForNew(p.name, !!p.role); artRegister(p);
+  return p;
+}
+/* 이름 뒤 '이/가' — 받침으로 고른다('차현서이(가)' 같은 어색한 표기 방지) */
+function josaIGa(name) {
+  const t = String(name || '');
+  const c = t.charCodeAt(t.length - 1);
+  if (!(c >= 0xAC00 && c <= 0xD7A3)) return t + '이(가)';
+  return t + (((c - 0xAC00) % 28) ? '이' : '가');
+}
+function admitCardHtml(p) {
+  const isP = !!p.role;
+  return `<div class="admCard">
+    <img class="admFace" src="${faceUrl(faceOf(p))}" alt="">
+    <div class="admId">
+      <b>${p.name}<em>${p.src}</em></b>
+      <i>1학년 · ${isP ? pitRoleLabel(p.role) : posName(p)} · OVR <b>${p.ovr}</b> · 주력 ${p.spd}</i>
+      <i>성장 기대 ${starStr(p)} · 잠재 ${p.pot >= 88 ? 'S급 원석' : p.pot >= 80 ? 'A급' : p.pot >= 72 ? 'B급' : 'C급'}</i>
+    </div>
+  </div>`;
+}
 function openAdmit() {
   if (!hasClub()) return;
-  const pool = admitPool(CLUB.admitN || 0);
-  const rows = pool.map((p, i) => {
-    const isP = !!p.role;
-    return `<div style="display:flex;align-items:center;gap:9px;padding:9px;margin:7px 0;border:1px solid rgba(160,190,230,.22);border-radius:6px;background:rgba(10,16,28,.72)">
-      <img src="${faceUrl(faceOf(p))}" alt="" style="width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,209,102,.6)">
-      <span style="flex:1;min-width:0"><b style="display:block;font:800 12.5px sans-serif;color:#fff3d8">${p.name} <em style="font-style:normal;font:700 10px sans-serif;color:#ffd166">${p.src}</em></b>
-        <i style="display:block;font:600 10.5px sans-serif;color:#a9c0dd;font-style:normal">1학년 · ${posName(p)} · OVR ${p.ovr} · 주력 ${p.spd} · <span style="white-space:nowrap">성장 기대 ${starStr(p)}</span></i></span>
-      <button data-admit="${i}" style="flex:0 0 auto;font:800 10.5px sans-serif;padding:6px 8px;border-radius:5px;border:1px solid rgba(255,209,102,.9);background:linear-gradient(#f6d98a,#c9992f);color:#231703">입부 ${money(p.fee)}</button>
+  const left = admitLeft();
+  if (left <= 0) {
+    return openModal('교내 입부 테스트', `이번 시즌 지원자 ${ADMIT_MAX}명 모두 끝났습니다`,
+      `<div class="admDone">
+        <b>이번 시즌 교내 입부 테스트는 끝났습니다.</b>
+        <p>지원자는 한 시즌에 <b>${ADMIT_MAX}명</b>만 찾아옵니다 — 이미 ${ADMIT_MAX}명을 모두 봤어요.</p>
+        <p>다음 시즌이 시작되면 다시 ${ADMIT_MAX}명이 찾아옵니다. 중학교 유망주는 <b>신입생 스카우트</b>에서 지명하세요.</p>
+        <p class="sub">${capTxt()} · 운영비 ${CLUB.funds ? money(CLUB.funds) : money(0)}</p>
+      </div>
+      <button class="mkGo" data-mkclose="1" style="margin-top:6px">닫기</button>`);
+  }
+  const p = admitApplicant(admitUsed());
+  window.__ADMIT = [p];
+  const noRoom = roomFor(!!p.role) <= 0;
+  openModal('교내 입부 테스트', `이번 시즌 지원자 ${ADMIT_MAX - left + 1}번째 / ${ADMIT_MAX}명 · ${capTxt()} · 운영비 ${money(CLUB.funds)}`,
+    `<div class="admWrap">
+      <div class="admTop">테스트를 본 1학년 지원자가 한 명 찾아왔습니다.</div>
+      ${admitCardHtml(p)}
+      <div class="admNote">
+        · 합격하면 <b>바로 1학년으로 합류</b>합니다(다음 시즌 예약이 아닙니다).<br>
+        ${noRoom
+          ? `· 지금은 정원이 가득 찼습니다(<b>${capTxt()}</b>). 합격을 누르면 <b>학업·진로 문제로 그만두는 부원 1명을 지목</b>해 자리를 만들고 즉시 입부합니다.`
+          : `· 지금은 자리가 있어 지목 없이 바로 입부합니다.`}
+        <br>· 마음에 들지 않으면 <b>넘기기</b> — 봤던 지원자는 다시 오지 않습니다(이번 시즌 남은 지원자 <b>${left - 1}명</b>).
+      </div>
+      <button class="admGo" data-admit="0">입부 신청 · ${money(p.fee)}</button>
+      <button class="admAlt" data-admitskip="1">넘기기 · 이번 지원자는 뽑지 않음</button>
+    </div>`);
+}
+/* 정원이 차 있을 때 — 내보낼 부원 1명을 지목한다 */
+function admitCutAsk(p) {
+  const isPit = !!p.role;
+  const arr = isPit ? CLUB.pit : CLUB.bat;
+  window.__ADMIT_CUT = { p: p, isPit: isPit };
+  if (!arr.length) {
+    return openModal('정원이 가득 찼습니다', `${capTxt()} · 내보낼 부원이 없습니다`,
+      `<div class="admDone">
+        <b>${p.name} — 자리를 만들 수 없습니다.</b>
+        <p>${isPit ? '투수' : '타자'} 명단이 비어 있어 지목할 부원이 없습니다. 이번 지원자는 <b>입부를 포기</b>합니다.</p>
+      </div>
+      <button class="admAlt" data-admitskip="1">입부 포기</button>`);
+  }
+  const rows = arr.map((x, i) => ({ x: x, i: i })).sort((a, b) => (a.x.ovr - b.x.ovr)).map(r => {
+    const x = r.x;
+    const isStart = CLUB.starter === x.pid || (CLUB.lineup || []).some(e => e.pid === x.pid);
+    return `<div class="admRow">
+      <span class="nm"><b>${x.name}</b>${isStart ? '<em>주전</em>' : ''}</span>
+      <span class="mt">${gradeNum(x)}학년 · ${x.role ? pitRoleLabel(x.role) : posName(x)} · OVR <b>${x.ovr}</b> · 잠재 ${x.pot}</span>
+      <button class="admCut" data-admcut="${r.i}">지목</button>
     </div>`;
   }).join('');
-  const leftA = admitLeft();
-  const freeSeatA = (ROSTER_CAP - clubTotal()) > 0;
-  openModal('교내 입부 테스트', `이번 시즌 입부 ${leftA}/${ADMIT_MAX}명 남음 · 야구부 ${clubTotal()}/${ROSTER_CAP}명 · 운영비 ${money(CLUB.funds)}`,
-    `<div style="font:600 11px sans-serif;color:#cfe0f5;line-height:1.5">${rows}
-      <div style="margin-top:8px;color:#8fa6c2;font:600 10px sans-serif">· 야구부 정원은 타자 <b>최대 15</b> · 투수 <b>최대 10</b>명(총 25명)입니다 — ${capTxt()}.<br>· 교내 입부는 <b>한 시즌 최대 3명</b> — ${freeSeatA ? '지금은 자리가 있어 <b>바로 1학년으로 합류</b>합니다.' : '지금은 정원이 가득 차 <b>다음 시즌 1학년 입학 예약</b>이 됩니다.'}<br>· 지금 입학 예정 — 스카우트 <b>${(CLUB.incoming || []).length}명</b> · 교내 입부 <b>${(CLUB.incomingAdmit || []).length}명</b>.<br>· 새 시즌에는 <b>신입생 5명 + 교내 입부 2~3명</b>으로 1학년을 채웁니다.<br>· 중학교 유망주 스카우트는 <b>신입생 스카우트</b>에서 진행합니다.</div></div>`);
-  window.__ADMIT = pool;
+  openModal('정원이 가득 찼습니다', `${p.name} 입부 — 기존 부원 1명을 지목하세요 · ${capTxt()}`,
+    `<div class="admWrap">
+      <div class="admTop">합격시키려면 <b>학업·진로 문제로 그만두는 부원</b> 한 명을 지목해야 합니다. 지목하면 그 선수는 바로 퇴부하고 <b>${josaIGa(p.name)}</b> 즉시 1학년으로 합류합니다.</div>
+      ${admitCardHtml(p)}
+      <div class="admListH">${isPit ? '투수' : '타자'} 명단 ${arr.length}명 — 약한 선수부터</div>
+      ${rows}
+      <div class="admNote">· 주전·에이스도 지목할 수 있습니다 — 지목한 부원은 <b>학업·진로</b> 사유로 퇴부 기록에 남습니다.</div>
+    </div>`);
+  openModalFoot(`<button class="admAlt" data-admitskip="1">입부 포기 · 지원자를 보내기</button>`);
 }
-function admitJoin(i) {
-  const pool = window.__ADMIT || [];
-  const p = pool[i];
-  if (!p || p.joined) return;          /* v44 — 연타로 같은 선수가 명단에 두 번 들어가던 문제 */
-  if (CLUB.funds < p.fee) return toast(`운영비가 부족합니다 — ${money(p.fee)} 필요`);
-  /* v50 — 교내 입부는 시즌당 최대 3명. 자리가 있을 때만(새 시즌 직후) 바로 합류, 아니면 **입학 예약**. */
-  if (admitLeft() <= 0) return toast('이번 시즌 교내 입부는 3명까지입니다 — 다음 시즌에 다시 받을 수 있어요');
-  /* v65 — 정원이 늘 25명으로 차 있으므로 교내 입부는 **입학 예약**(다음 시즌 1학년)이 된다.
-     예약생은 새 시즌 졸업 충원에서 1:1로 합류한다(fillFreshmen). */
-  const freeSeat = roomFor(!!p.role) > 0;
-  if (!freeSeat && (CLUB.incomingAdmit || []).length >= ADMIT_MAX) {
-    return toast('입부 예약이 3명입니다 — 다음 시즌 입학 뒤에 다시 받을 수 있어요');
-  }
-  const fee = p.fee;
+function admitSkip() {
+  const p = (window.__ADMIT || [])[0];
+  const st = admitState();
+  st.n = (st.n | 0) + 1;
+  const left = admitLeft();
+  window.__ADMIT_CUT = null;
+  saveClub();
+  closeModal(); renderHub();
+  toast(p ? `지원자 ${p.name} — 이번엔 뽑지 않았습니다 · 남은 지원자 ${left}명`
+          : `이번 지원자 — 뽑지 않았습니다 · 남은 지원자 ${left}명`);
+  return { skipped: true, left: left, name: p ? p.name : '' };
+}
+/* 합격 → 입부비를 내고 즉시 1학년 합류. out = 자리를 내준 부원(없으면 null) */
+function admitPlace(p, out) {
+  if (!p || p.joined) return { ok: false, why: 'dup' };
+  if (CLUB.funds < p.fee) { toast(`운영비가 부족합니다 — ${money(p.fee)} 필요`); return { ok: false, why: 'funds' }; }
+  if (roomFor(!!p.role) <= 0) return { ok: false, why: 'full' };
+  const fee = p.fee || 0;
   p.joined = true;
   CLUB.funds = R2(CLUB.funds - fee);
   delete p.fee; delete p.src;
-  /* v50 — 자리가 있으면 이번 시즌 1학년으로 바로 합류, 정원이 차 있으면 내년 입학 예약 */
-  if (freeSeat) {
-    p.grade = 1;
-    seasonStatReset(p); careerOf(p);
-    (p.role ? CLUB.pit : CLUB.bat).push(p);
-    fixLineup(); assignClubArts(CLUB);
-  } else {
-    reserveIncoming(p, 'admit');
-  }
-  const used = admitUsed() + 1;
-  CLUB.admitS = seasonNo(); CLUB.admitC = used;
+  p.grade = 1;
+  seasonStatReset(p); careerOf(p);
+  (p.role ? CLUB.pit : CLUB.bat).push(p);
+  const st = admitState();
+  st.n = (st.n | 0) + 1;
   CLUB.admitN = (CLUB.admitN || 0) + 1;
+  if (out) {
+    CLUB.lastCuts = CLUB.lastCuts || [];
+    CLUB.lastCuts.unshift({ name: out.name, pos: out.role || out.pos, ovr: out.ovr, pot: out.pot, at: Date.now(), why: '학업·진로' });
+  }
   /* v40 — 입부 합격 직후 운영실에 웹툰 한 컷(운동장에서 테스트를 치르는 신입생) */
   CLUB.wcut = { key: 'tryout', name: p.name, pos: (p.role ? p.role : p.pos), ovr: p.ovr, at: Date.now(), motiv: motivOf(p) };
+  try { balanceArms(); } catch (e) {}
+  fixLineup(); assignClubArts(CLUB);
+  window.__ADMIT_CUT = null;
   saveClub(); applyClub();
   closeModal(); renderHub();
-  toast(freeSeat
-    ? `${p.name} 입부 완료 · 1학년으로 합류 · -${money(fee || 0)}`
-    : `${p.name} 입부 예약 완료 · 다음 시즌 3학년 졸업 후 1학년으로 합류 · -${money(fee || 0)}`);
+  toast(`${p.name} 입부 완료 · 1학년으로 즉시 합류 · -${money(fee)}`
+    + (out ? ` · ${out.name} 학업·진로로 퇴부 · 남은 지원자 ${admitLeft()}명` : ` · 남은 지원자 ${admitLeft()}명`));
   sfx.cheer(.35, 1.2);
+  return { ok: true, name: p.name, out: out ? out.name : '', left: admitLeft() };
+}
+/* [입부 신청] — 자리가 있으면 바로, 없으면 지목 모달로 */
+function admitJoin(i) {
+  const pool = window.__ADMIT || [];
+  const p = pool[i | 0];
+  if (!p || p.joined) return { ok: false, why: 'dup' };   /* v44 — 연타로 같은 선수가 두 번 들어가던 문제 */
+  if (admitLeft() <= 0) { toast('이번 시즌 교내 입부 지원자는 3명까지입니다'); return { ok: false, why: 'limit' }; }
+  if (CLUB.funds < p.fee) { toast(`운영비가 부족합니다 — ${money(p.fee)} 필요`); return { ok: false, why: 'funds' }; }
+  if (roomFor(!!p.role) <= 0) { admitCutAsk(p); return { ok: false, why: 'cut' }; }
+  return admitPlace(p, null);
+}
+/* 지목한 부원을 퇴부시키고 지원자를 즉시 입부 */
+function admitCutDo(i) {
+  const ctx = window.__ADMIT_CUT;
+  if (!ctx || !ctx.p) return { ok: false, why: 'ctx' };
+  const arr = ctx.isPit ? CLUB.pit : CLUB.bat;
+  const idx = Number(i);
+  const out = arr[idx];
+  if (!out) return { ok: false, why: 'idx' };
+  arr.splice(idx, 1);
+  if (roomFor(ctx.isPit) <= 0) {
+    arr.splice(idx, 0, out);            /* 정원 계산이 어긋나면 되돌린다(세이브 보호) */
+    toast('자리를 만들 수 없습니다 — 입부를 보류합니다');
+    return { ok: false, why: 'noroom' };
+  }
+  const p = ctx.p;
+  const r = admitPlace(p, out);
+  if (!r.ok) { arr.splice(idx, 0, out); return r; }
+  return r;
 }
 const COACH_OF = { def: 'mgr', pit: 'pit', bat: 'bat' };
 const COACH_STYLE = {
@@ -27556,7 +27871,7 @@ $('wtArt').addEventListener('click', () => closeCut());
 
 function refreshDerived(p) {
   if (!p || !p.stats) return;
-  p.kmh = p.role ? 112 + R2((p.stats[4][1] - 34) * .40) : p.kmh;
+  p.kmh = p.role ? pitcherKmh(p) : p.kmh;      /* v70 — 132~153km/h */
   if (p.role) {
     /* v50 — 우리 팀 투수는 실제 기록에서 era를 계산한다(훈련으로 능력이 올라도 시즌 성적은 안 바뀐다) */
     if (p.outs == null) p.era = clamp(5.6 - (p.ovr - 40) * .082, 1.90, 7.20).toFixed(2);
@@ -30796,7 +31111,7 @@ Object.assign(__G, {
     get mode() { return { playing: BGM.mode, want: bgmMode(), force: BGM.force }; },
     /* 버튼 토글 시뮬레이션 없이 상태만 읽기 */
     get state() { return { on: BGM.on, playing: BGM.playing, mode: BGM.mode, timer: !!BGM.timer,
-      step: BGM.step, vol: BGM_VOL, ctx: SFX.ctx ? SFX.ctx.state : 'none', muted: SFX.muted }; },
+      step: BGM.step, vol: bgmVolNow(), ctx: SFX.ctx ? SFX.ctx.state : 'none', muted: SFX.muted }; },
     track(mode) {
       const t = bgmTrack(mode); return { id: t.id, bpm: t.bpm, bars: t.bars, steps: t.steps, spb: t.spb,
         sections: t.sections.map(s => ({ name: s.name, bars: s.bars, drums: s.drums })) };
@@ -31895,19 +32210,22 @@ Object.assign(__G, {
     get rosterTotal() { return CLUB ? CLUB.bat.length + CLUB.pit.length : 0; },
     /* 정원이 꽉 차 있어도 '같은 선수 중복 입부' 가드만 따로 확인할 수 있게 자리를 잠깐 비운다 */
     admitTwice(i) {
-      if (!hasClub() || !CLUB.bat.length) return null;
-      const keep = CLUB.bat.pop();
-      CLUB.funds = R2((CLUB.funds || 0) + 300);
+      if (!hasClub()) return null;
       openAdmit();
-      const before = CLUB.bat.length + CLUB.pit.length;
       const pool = window.__ADMIT || [];
       const p0 = pool[i];
+      /* v70 — 지원자와 **같은 유형**에서 한 자리를 비운다(정원이 차 있으면 지목 모달로 빠지지 않게) */
+      const arr = (p0 && p0.role) ? CLUB.pit : CLUB.bat;
+      if (!arr.length) return null;
+      const keep = arr.pop();
+      CLUB.funds = R2((CLUB.funds || 0) + 300);
+      const before = CLUB.bat.length + CLUB.pit.length;
       if (p0) p0.fee = 1;
       admitJoin(i); admitJoin(i);
       const added = CLUB.bat.length + CLUB.pit.length - before;
       const total = CLUB.bat.length + CLUB.pit.length;
       const uniq = new Set(CLUB.bat.concat(CLUB.pit).map(x => x.pid)).size;
-      CLUB.bat.push(keep);
+      arr.push(keep);
       closeModal(); saveClub(); applyClub();
       return { added, uniq, total, joined: !!(p0 && p0.joined) };
     },
@@ -32442,20 +32760,17 @@ Object.assign(__G, {
       return { picks: out, incoming: (CLUB.incoming || []).length, total: clubTotal(), left: admitLeft() };
     },
     admitPick(n, fit) {
+      /* v70 — 교내 입부는 **즉시 합류**. 정원이 차 있으면 가장 약한 같은 유형 1명을 지목해 내보낸다. */
       const out = [];
       for (let i = 0; i < (n || 1); i++) {
         if (admitLeft() <= 0) break;
         const before = clubTotal(), bIn = (CLUB.incomingAdmit || []).length;
         openAdmit();
-        let idx = 0;
-        if (fit) {
-          const pool = window.__ADMIT || [];
-          const batRoom = BAT_CAP - CLUB.bat.length, pitRoom = PIT_CAP - CLUB.pit.length;
-          const j = pool.findIndex(p => (p.role ? pitRoom : batRoom) > 0);
-          if (j >= 0) idx = j;
-        }
-        admitJoin(idx);
-        out.push({ before: before, total: clubTotal(), beforeIn: bIn, afterIn: (CLUB.incomingAdmit || []).length, left: admitLeft() });
+        const idx = 0;
+        let r = admitJoin(idx), how = r.ok ? 'direct' : '';
+        if (!r.ok && r.why === 'cut') { r = admitCutDo(0); how = 'cut'; }
+        out.push({ before: before, total: clubTotal(), beforeIn: bIn, afterIn: (CLUB.incomingAdmit || []).length,
+          left: admitLeft(), how: how, ok: !!r.ok, name: r.name || '', out: r.out || '' });
       }
       try { closeModal(); } catch (e) {}
       return { rows: out, incomingAdmit: (CLUB.incomingAdmit || []).length, total: clubTotal(), left: admitLeft() };
@@ -32476,9 +32791,10 @@ Object.assign(__G, {
         pool.unshift(q); window.__ADMIT = pool; i = 0;
       }
       const before = clubTotal(), bIn = (CLUB.incomingAdmit || []).length;
-      admitJoin(i);
+      let r = admitJoin(i), how = r.ok ? 'direct' : '';
+      if (!r.ok && r.why === 'cut') { r = admitCutDo(0); how = 'cut'; }
       try { closeModal(); } catch (e) {}
-      return { ok: true, want: want, idx: i, before: before, total: clubTotal(), full: full,
+      return { ok: !!r.ok, want: want, idx: i, before: before, total: clubTotal(), full: full, how: how,
         beforeIn: bIn, afterIn: (CLUB.incomingAdmit || []).length };
     },
     /* ⑧ 권역 트레이드 — 1학년 · 같은 등급 1:1 */
@@ -33888,7 +34204,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=69b', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=70', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
@@ -34351,8 +34667,11 @@ function v66Corner(id, key, side) {
   const img = wrap.querySelector('img');
   const t = teamOf(key);
   if (img) {
-    const src = IMG_BASE + (t.logo || 'logos/logo_01') + '.png';
+    /* v70 — 상단 스코어보드와 **같은 규칙**으로 로고를 고른다(고교 팀은 학교 엠블럼 hs_XXX).
+       v69b까지는 항상 IMG_BASE + t.logo(logo_02/logo_01)라 AWAY/HOME 코너만 기본 그림이 떴다. */
+    const src = t.school ? hsLogoUrl(t.school) : IMG_BASE + (t.logo || 'logos/logo_01') + '.png';
     if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    try { img.style.borderColor = shade(t.color, .45); } catch (e) {}
   }
   wrap.classList.toggle('mine', key === st.my);
   const lb = wrap.querySelector('span');

@@ -1,11 +1,11 @@
-/*! 꼬마베이스볼 v69b — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+/*! 꼬마베이스볼 v70 — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
     v69b 변경
      · 그림(webp/png/jpg)은 **캐시 우선** — 예전엔 500여 장의 얼굴 칩까지 매번
        cache:'no-cache' 로 재검증해 폰 회선에서 홈 그림이 줄을 서다 빈 칸으로 남았다.
      · 캐시에 없는 그림을 오프라인에서 요청하면 undefined(네트워크 오류) 대신
        자리 표시 SVG 를 돌려준다 → <img> 가 깨지거나 빈 사각형으로 남지 않는다.
      · 홈 첫 화면 그림(구장 배경·매니저·로고·탭 아이콘)은 install 에서 미리 받아 둔다. */
-var CACHE = 'dot-baseball-v69b-20261211';
+var CACHE = 'dot-baseball-v70-20261211';
 var CACHE_OLD = /^dot-baseball-v/;
 var PRECACHE = ['./', './index.html', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',
