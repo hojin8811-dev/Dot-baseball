@@ -21267,7 +21267,8 @@ function hubOps() {
       </div>
       <div class="mkBar">신입생 풀 <b style="color:#ffd166">${(CLUB.dr ? CLUB.dr.pool.length : 36)}</b>명 · <b style="color:#ffd166">${capTxt()}</b> · 파견비 <b style="color:#ffd166">${money(scoutFee())}</b>${CLUB.dr && CLUB.dr.done ? ' · 이번 시즌 스카우트 완료' : ''}</div>
       <div class="mkBar">입학 예정 — 중학부 <b style="color:#ffd166">${(CLUB.incomingMid || []).length}</b>명(최대 2) · 스카우트 <b style="color:#ffd166">${(CLUB.incoming || []).length}</b>명(최대 3)</div>
-      <div class="mkBar">새 시즌 1학년 <b style="color:#ffd166">3학년 졸업 수만큼 1:1 충원</b><span style="color:#8fa6c2"> · 중학부 → 스카우트 → 일반 신입생</span></div>
+      <div class="mkBar">새 시즌 1학년 <b style="color:#ffd166">3학년 졸업 수만큼 1:1 충원</b></div>
+      <div class="mkBar"><span style="color:#8fa6c2">· 중학부 → 스카우트 → 일반 신입생 순서</span></div>
       <div class="mkBar">교내 입부는 <b style="color:#ffd166">시즌 중 바로 합류</b><span style="color:#8fa6c2"> · 지원자 3명/시즌 · 남은 ${admitLeft()}명</span></div>
     </div>
     <div class="opsSec"><div class="t">코치진 · 훈련 담당</div>${coachStripHtml()}</div>`;

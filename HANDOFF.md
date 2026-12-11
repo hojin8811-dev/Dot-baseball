@@ -15,6 +15,7 @@
 > · 지목 모달의 `[입부 포기]`는 **고정 푸터**(`openModalFoot`) — 명단이 길어도 항상 눌린다. `[넘기기]`·`[입부 포기]`는 지원자 1명을 소진한다.
 > · 운영 탭 `[교내 입부 테스트]` 버튼 글씨가 `테스/트`로 쪼개지던 것 → `.opsGo .big b{white-space:nowrap}` + 360px에서 11.5px(실측 한 줄 88×19).
 > · 입학 예정 줄은 **중학부(최대 2) · 스카우트(최대 3)** 만 보여 주고, 교내 입부는 「시즌 중 바로 합류 · 남은 N명」으로 분리.
+> · 360px 폰에서 허브 헤더에 소리 아이콘이 들어와도 부제(«덕수고 · 0승 0패 · 서울 1조 4위»)가 잘리지 않게 ≤374px 헤더 여백·간격·로고 36px·머니박스 글씨를 한 단계 줄였다(실측 subClip 0). 운영 탭 안내 줄은 한 줄씩 끊어 «생» 같은 외톨이 글자가 남지 않게 했다.
 
 ## ② 새 시즌 1학년 **1:1 충원** 정리 (`fillFreshmen(minBat, minPit, quota)` · `joinReservedNow(limit, which, perField, targetTotal)`)
 > · 목표 = **3학년 졸업 수만큼**(`seasonOffseason` → `fillFreshmen(10, 6, grads.length)`). 옛 세이브처럼 정원이 모자라면 `topUpRoster()`가 `fillFreshmen(0, 0, ROSTER_CAP - before)`로 빈자리만 채운다.
