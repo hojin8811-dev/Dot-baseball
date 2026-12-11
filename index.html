@@ -20433,6 +20433,15 @@ function weekOpsTick() {
     CLUB.weekOps.n = (CLUB.weekOps.n | 0) + 1;
     CLUB.funds = Math.max(0, R2((CLUB.funds || 0) - info.total));
     CLUB.ledger = (CLUB.ledger || []).concat([{ t: '주간 운영비', v: -info.total, wk: wk, season: seasonNo(), at: Date.now() }]).slice(-40);
+    /* v67 — 밀린 코치 재계약비 정산(가진 만큼만) */
+    if ((CLUB.coachDebt || 0) > 0) {
+      const payD = Math.min(CLUB.funds || 0, CLUB.coachDebt);
+      if (payD > 0) {
+        CLUB.funds = R2((CLUB.funds || 0) - payD);
+        CLUB.coachDebt = R2(CLUB.coachDebt - payD);
+        CLUB.ledger = (CLUB.ledger || []).concat([{ t: '코치 재계약비 정산', v: -payD, wk: wk, season: seasonNo(), at: Date.now() }]).slice(-40);
+      }
+    }
     saveClub();
     WKOPS.last = Object.assign({ wk: wk }, info);
     try {
@@ -24657,27 +24666,27 @@ function coachLocked(key) { const ct = coachContractOf(key); return !!(ct && ct.
 function coachAutoRenew() {
   if (!CLUB || !CLUB.coach) return 0;
   const s = seasonNo();
-  let n = 0, paid = 0, gone = [];
+  let n = 0, paid = 0, owed = [];
   ['mgr', 'pit', 'bat'].forEach(k => {
     const c = CLUB.coach[k];
     if (!c || !c.id || (c.until | 0) >= s) return;
     const cand = (COACH_POOL[k] || []).find(x => x.id === c.id) || null;
     const fee = coachCostOf(cand, true);
-    if ((CLUB.funds || 0) >= fee) {
-      CLUB.funds = R2((CLUB.funds || 0) - fee);
-      CLUB.ledger = (CLUB.ledger || []).concat([{ t: '코치 재계약', v: -fee, wk: 0, season: s, at: Date.now() }]).slice(-40);
-      c.until = s; if (!c.since) c.since = s;
-      paid += fee; n++;
-    } else {
-      gone.push(c.name || (COACHES.find(x => x.k === k) || {}).name || '코치');
-      delete CLUB.coach[k];
-    }
+    /* 자금이 모자라면 가진 만큼만 내고 나머지는 **재계약비 미납(coachDebt)** 으로 이월한다.
+       코치는 팀에 남는다(계약이 조용히 사라지는 일 없음) — 미납분은 주간 운영비에서 정산된다. */
+    const pay = Math.min(CLUB.funds || 0, fee);
+    CLUB.funds = R2((CLUB.funds || 0) - pay);
+    const left2 = R2(fee - pay);
+    if (left2 > 0) CLUB.coachDebt = R2((CLUB.coachDebt || 0) + left2);
+    CLUB.ledger = (CLUB.ledger || []).concat([{ t: '코치 재계약', v: -pay, wk: 0, season: s, at: Date.now() }]).slice(-40);
+    c.until = s; if (!c.since) c.since = s;
+    paid += pay; n++;
+    if (left2 > 0) owed.push((c.name || '코치') + ' ' + money(left2));
   });
-  if (n || gone.length) {
+  if (n) {
     saveClub();
     try {
-      toast(n ? `코치 자동 재계약 ${n}명 · 재계약비 -${money(paid)}${gone.length ? ` · 자금 부족으로 ${gone.join('·')} 계약 종료` : ''}`
-        : `자금 부족으로 ${gone.join('·')} 계약이 끝났습니다 — 코치 시장에서 다시 선임하세요`);
+      toast(`코치 자동 재계약 ${n}명 · 재계약비 -${money(paid)}${owed.length ? ` · 미납 ${owed.join(' · ')}은(는) 주간 운영비에서 정산` : ''}`);
     } catch (e) {}
   }
   return n;
@@ -25167,9 +25176,14 @@ function bulkTrainAssign(kind, quiet) {
 }
 function coachInfo(gk) {
   const key = COACH_OF[gk] || 'mgr';
-  const person = (CLUB && CLUB.coach && CLUB.coach[key]) || { name: v18CoachName(1), st: 0 };
+  /* v67 — 세이브에 빈 코치 자리({})가 남아도 화면이 죽지 않게 st·name 을 보정한다 */
+  const raw = (CLUB && CLUB.coach && CLUB.coach[key]) || null;
+  const person = (raw && typeof raw === 'object') ? raw : {};
+  if (!person.name) person.name = v18CoachName(1);
+  const stI = Number(person.st) | 0;
   const styles = COACH_STYLE[key] || COACH_STYLE.mgr;
-  return { key, person, style: styles[person.st % styles.length], base: COACHES.find(x => x.k === key) };
+  const style = styles[((stI % styles.length) + styles.length) % styles.length] || styles[0];
+  return { key, person, style: style, base: COACHES.find(x => x.k === key) };
 }
 function coachStripHtml() {
   const mem = groupMembers();
