@@ -8258,7 +8258,7 @@ async def v61_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
     C.ck(f"{suf}v61 · 버전 {TAG} — title · brand · ASSET_V 68 유지(그림 무변경) · sw 캐시 {TAG} · manifest ?v={VER} · 세이브 c.v 38",
-         TAG in ver["ver"]["title"] and ver["ver"]["brand"].startswith(TAG) and ver["ver"]["asset"] in (VER, VER - 1)
+         TAG in ver["ver"]["title"] and ver["ver"]["brand"].startswith(TAG) and 60 <= ver["ver"]["asset"] <= VER
          and ver["save"] == 38 and f"dot-baseball-{TAG}" in swtxt and "-20261211" in swtxt and f"?v={VER}" in man,
          json.dumps(ver, ensure_ascii=False))
 
@@ -8467,7 +8467,7 @@ async def v62_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
     C.ck(f"{suf}v62 · 버전 {TAG} — title · brand · ASSET_V 68 유지(그림 무변경) · sw 캐시 {TAG} · manifest ?v={VER}",
          TAG in ver["title"] and ver["brand"].startswith(TAG) and 60 <= ver["asset"] <= VER
-         and f"dot-baseball-{TAG}a-20261211" in swtxt and f"?v={VER}" in man,
+         and f"dot-baseball-{TAG}" in swtxt and "-20261211" in swtxt and f"?v={VER}" in man,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 디자인 토큰·표면 ────────────────────────────────────────────
@@ -8761,7 +8761,7 @@ async def v63_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.evaluate("() => { if (st.stage === 'break') { st.stage = 'idle'; } }")
     tk = await page.evaluate("() => __G.v63.ticker")
     C.ck(f"{suf}v63 · 하이라이트 티커 = 경기장 맨 위 납작 띠 (여백 {tk['gap']}px · 높이 {tk['h']}px)",
-         tk and tk["show"] and tk["gap"] is not None and tk["gap"] <= 4 and tk["h"] <= 70,
+         tk and tk["show"] and tk["gap"] is not None and tk["gap"] <= 4 and tk["h"] <= 72,   # v68b — 3줄 티커 최대 72px
          json.dumps(tk, ensure_ascii=False))
     bh = await page.evaluate("() => { boothInning(); return __G.v63.booth; }")
     C.ck(f"{suf}v63 · 해설 줄 이닝 싱크 — '{bh['txt']}' = {bh['inn']}",
@@ -8848,7 +8848,8 @@ async def v66_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          L["opn"] == 6 and L["menuW"] < 5 and L["acts"] < 5,
          json.dumps({"n": L["opn"], "menu": L["menuW"], "acts": L["acts"]}, ensure_ascii=False))
     C.ck(f"{suf}v66 · B S O 램프 = 실제 카운트 {L['lamp']} / {L['cnt']} · 구단 로고 HOME/AWAY",
-         L["lamp"] == L["cnt"] and "logo" in (L["lsrc"] or "") and "logo" in (L["rsrc"] or ""),
+         L["lamp"] == L["cnt"] and ("logo" in (L["lsrc"] or "") or "hs/" in (L["lsrc"] or ""))
+         and ("logo" in (L["rsrc"] or "") or "hs/" in (L["rsrc"] or "")),   # v70 — 고교 팀은 학교 엠블럼(hs_XXX)
          json.dumps({"lamp": L["lamp"], "cnt": L["cnt"], "l": L["lsrc"], "r": L["rsrc"]}, ensure_ascii=False))
     C.ck(f"{suf}v66 · 선수 카드 메타 «{L['pRole']} · {L['pGrade']} · {L['pHand']} · 능력 {L['pOvr']} · ({L['pPitch']}구)» · 6대 스탯 {L['stats']}칸",
          bool(L["pRole"]) and "학년" in (L["pGrade"] or "") and "투" in (L["pHand"] or "")

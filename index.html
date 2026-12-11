@@ -7172,6 +7172,16 @@ table.stand tr.me td.pct{color:#a35f18!important}
   .admRow .nm{flex-basis:70px}
   .admRow .mt{font-size:9px}
 }
+/* v70 — 360px 폰: 소리 아이콘이 허브 헤더에 들어와도 학교 부제(«덕수고 · 0승 0패 · 서울 1조 4위»)가 잘리지 않게 조인다 */
+@media (max-width:374px){
+  .hubHead{gap:6px;padding:8px 8px}
+  .hubHead .hlg{flex:0 0 36px;width:36px;height:36px}
+  .moneyBox svg{width:13px;height:13px}
+  .moneyBox b{font-size:12.5px}
+  .moneyBox i{font-size:7px}
+  .hubSnd{width:22px;height:22px;margin:0 -3px}
+  .hubSnd svg{width:13px;height:13px}
+}
 /* v70 — [교내 입부 테스트] 버튼 글씨가 '테스/트'로 쫙개지던 것(아래 세번째 버튼 폭이 좀아서) */
 .opsGo .big b{white-space:nowrap;letter-spacing:-.03em}
 .opsGo .big span{white-space:nowrap;letter-spacing:-.02em}
