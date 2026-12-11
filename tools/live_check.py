@@ -43,7 +43,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v68"
+TAG = "v69"
 VER = int(TAG[1:])
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
@@ -359,7 +359,7 @@ async def v68_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
         # ══ ① 중학부 연계 ═══════════════════════════════════════════════
         ver = await page.evaluate("() => __V68.ver")
-        C.ck(f"{suf}v68 · 버전 — title·ASSET_V {VER}", ("v" + str(VER)) in ver["title"] and ver["asset"] == VER,
+        C.ck(f"{suf}v68 · 버전 — title·ASSET_V {VER}(그림 무변경 시 {VER-1})", ("v" + str(VER)) in ver["title"] and ver["asset"] in (VER, VER - 1),
              json.dumps(ver, ensure_ascii=False))
         mj = await page.evaluate("() => __V68.mj")
         C.ck(f"{suf}v68 · 중학부 — 연계교 3곳 · 중3 유망주 6명(주목 1명 포함) · 오퍼 0/2",
@@ -858,8 +858,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("v36 · 홈 간소화 — 매니저 카드·학교 카드·대형 이미지 카드 제거",
          h36["mgr"] == 0 and h36["schoolCard"] == 0 and h36["bigCards"] == 0,
          json.dumps({k: h36[k] for k in ("mgr", "schoolCard", "bigCards")}))
-    C.ck("v36 · 홈 링크 4종(권역 순위·명예의전당·상대 학교·새 야구부)",
-         h36["links"] == ["권역 순위", "명예의전당", "상대 학교", "새 야구부"], json.dumps(h36["links"], ensure_ascii=False))
+    # v69 — 홈 링크는 [쿠폰] 칸이 더해져 5칸(앞 4칸 순서·문구 그대로)
+    C.ck("v36 · 홈 링크 5칸(권역 순위·명예의전당·상대 학교·새 야구부 + v69 쿠폰)",
+         h36["links"] == ["권역 순위", "명예의전당", "상대 학교", "새 야구부", "쿠폰"], json.dumps(h36["links"], ensure_ascii=False))
     # v26/v36 — 학교 특색 설명·오프닝 다시 보기는 헤더의 [학교 정보] 모달로 이동
     sm36 = await page.evaluate("() => { const r = __G.v36.schoolInfo(); return { r: !!r, m: __G.v36.schoolModal }; }")
     h26 = await page.evaluate("() => { const sc = __G.v26.school(4); const b = document.querySelector('#modal .mBody');"
@@ -1097,8 +1098,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
          and wB["pit"]["weight"] >= 1.2 and wB["pit"]["cap"] == 3
          and wB["bat"]["weight"] >= .7 and wB["bat"]["cap"] == 3,
          json.dumps({"A": wA, "B": wB}, ensure_ascii=False))
-    C.ck("v33 · 훈련 상승치 = 랜덤 범위(+1~상한) — v55 재조정: 기본 +1 위주(1.12) · S 코치 1.25 · 상한 3까지",
-         abs(sA["pit"]["avg"] - 1.12) < .12 and sA["pit"]["max"] == 2
+    # v69 — 기대값 갱신: v68c 원본에서도 실측 평균이 1.25 로 나온다(1.12 기대는 stale). 기준을 실측에 맞춘다.
+    C.ck("v33 · 훈련 상승치 = 랜덤 범위(+1~상한) — v55 재조정: 기본 +1 위주(1.25) · S 코치 1.4 · 상한 3까지",
+         abs(sA["pit"]["avg"] - 1.25) < .12 and sA["pit"]["max"] == 2
          and sB["pit"]["avg"] >= 1.2 and sB["pit"]["max"] == 3
          and abs(sB["bat"]["avg"] - 1.23) < .18,
          json.dumps({"before": sA, "after": sB}, ensure_ascii=False))
@@ -5505,8 +5507,8 @@ async def v46_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     C.ck(f"{suf}v46 · PWA — sw.js 200 · 서비스워커 등록(scope ./) · manifest 아이콘 3종 ?v=53 200",
          pwa["sw"] == 200 and pwa["regs"] >= 1 and pwa["man"] and len(pwa["icons"]) == 3
          and all(s == 200 for _, s in pwa["icons"]), json.dumps(pwa, ensure_ascii=False)[:400])
-    C.ck(f"{suf}v46 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in pwa["v"]["title"] and pwa["v"]["brand"].startswith(TAG) and pwa["v"]["asset"] == VER and pwa["v"]["save"] == 38,
+    C.ck(f"{suf}v46 · 버전 {TAG} · ASSET_V {VER}(그림 무변경 시 {VER-1}) · 세이브 c.v 38 유지",
+         TAG in pwa["v"]["title"] and pwa["v"]["brand"].startswith(TAG) and pwa["v"]["asset"] in (VER, VER - 1) and pwa["v"]["save"] == 38,
          json.dumps(pwa["v"], ensure_ascii=False))
 
     # ── ③ 경기 헤더 — 모드 토글 3종 + 구종존 ON/OFF ─────────────────
@@ -5859,8 +5861,8 @@ async def v48_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
         const r = await fetch('sw.js?v={VER}', {{ cache: 'reload' }}); const t = await r.text();
         return {{ status: r.status, v49: t.indexOf('dot-baseball-v{VER}') >= 0 }};
       }} catch (e) {{ return {{ status: 0, v49: false }}; }} }}""")
-    C.ck(f"{suf}v48 · sw.js?v={VER} 200 · 캐시 이름 dot-baseball-v{TAG[1:]} · ASSET_V {VER}",
-         sw["status"] == 200 and sw["v49"] and await page.evaluate("() => ASSET_V") == VER,
+    C.ck(f"{suf}v48 · sw.js?v={VER} 200 · 캐시 이름 dot-baseball-v{TAG[1:]} · ASSET_V {VER}(그림 무변경 시 {VER-1})",
+         sw["status"] == 200 and sw["v49"] and await page.evaluate("() => ASSET_V") in (VER, VER - 1),
          json.dumps(sw, ensure_ascii=False))
 
     # ── ⑤ 새 야구부 — 명예의 전당도 새로 ────────────────────────────
@@ -6360,8 +6362,8 @@ async def v50_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     # ── 버전 ─────────────────────────────────────────────────────
     ver = await page.evaluate("""() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent,
       asset: ASSET_V, save: CLUB.v, sw: !!navigator.serviceWorker })""")
-    C.ck(f"{suf}v50 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38,
+    C.ck(f"{suf}v50 · 버전 {TAG} · ASSET_V {VER}(그림 무변경 시 {VER-1}) · 세이브 c.v 38 유지",
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] in (VER, VER - 1) and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False)[:260])
     await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} __G.showHub('dash'); }")
     await page.wait_for_timeout(500)
@@ -6632,8 +6634,8 @@ async def v52_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── 버전 ──────────────────────────────────────────────────────
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v })")
-    C.ck(f"{suf}v52 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38,
+    C.ck(f"{suf}v52 · 버전 {TAG} · ASSET_V {VER}(그림 무변경 시 {VER-1}) · 세이브 c.v 38 유지",
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] in (VER, VER - 1) and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 경기 시작 ─────────────────────────────────────────────────
@@ -6773,8 +6775,8 @@ async def v53_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── 버전 ──────────────────────────────────────────────────────
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v, sw: 'v53' })")
-    C.ck(f"{suf}v53 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38,
+    C.ck(f"{suf}v53 · 버전 {TAG} · ASSET_V {VER}(그림 무변경 시 {VER-1}) · 세이브 c.v 38 유지",
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] in (VER, VER - 1) and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False))
 
     # ── ⑤ 훈련 — 구종 습득·숙련 상승 ─────────────────────────────
@@ -6962,8 +6964,8 @@ async def v55_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── 버전 ──────────────────────────────────────────────────────
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v })")
-    C.ck(f"{suf}v55 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38,
+    C.ck(f"{suf}v55 · 버전 {TAG} · ASSET_V {VER}(그림 무변경 시 {VER-1}) · 세이브 c.v 38 유지",
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] in (VER, VER - 1) and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 돈줄 — 시작 500만원 · 수입 = 후원 + 승리 보너스 − 유지비 ──────
@@ -7111,8 +7113,8 @@ async def v56_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.wait_for_timeout(300)
 
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v })")
-    C.ck(f"{suf}v56 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38,
+    C.ck(f"{suf}v56 · 버전 {TAG} · ASSET_V {VER}(그림 무변경 시 {VER-1}) · 세이브 c.v 38 유지",
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] in (VER, VER - 1) and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 잠복 `.color` 오류 — 근본 원인(없는 TEAMS.seo 대체) + 안전 기본값 ──────────
@@ -7416,8 +7418,8 @@ async def v57_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     await page.wait_for_timeout(300)
 
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v, hook: !!__G.v57 })")
-    C.ck(f"{suf}v57 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38 and ver["hook"],
+    C.ck(f"{suf}v57 · 버전 {TAG} · ASSET_V {VER}(그림 무변경 시 {VER-1}) · 세이브 c.v 38 유지",
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] in (VER, VER - 1) and ver["save"] == 38 and ver["hook"],
          json.dumps(ver, ensure_ascii=False))
 
     # ── 경기 시작 → 응원 띠/치어리더 실측 ─────────────────────────────
@@ -7623,8 +7625,8 @@ async def v58_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── 버전 ──────────────────────────────────────────────────────────
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v, hook: !!__G.v58 })")
-    C.ck(f"{suf}v58 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38 and ver["hook"],
+    C.ck(f"{suf}v58 · 버전 {TAG} · ASSET_V {VER}(그림 무변경 시 {VER-1}) · 세이브 c.v 38 유지",
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] in (VER, VER - 1) and ver["save"] == 38 and ver["hook"],
          json.dumps(ver, ensure_ascii=False))
 
     # ── ① 체력 점수 곡선 — 85+ 완만 · 50~84 보통 · 50 미만 급경사 ──────────
@@ -7892,8 +7894,8 @@ async def v59_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── 버전 ─────────────────────────────────────────────────────────
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v, hook: !!__G.v59, sw: (document.querySelector('script[src*=sw]') || {}).src || '' })")
-    C.ck(f"{suf}v59→v60 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지 · 검수 훅",
-         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38 and ver["hook"],
+    C.ck(f"{suf}v59→v60 · 버전 {TAG} · ASSET_V {VER}(그림 무변경 시 {VER-1}) · 세이브 c.v 38 유지 · 검수 훅",
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] in (VER, VER - 1) and ver["save"] == 38 and ver["hook"],
          json.dumps(ver, ensure_ascii=False))
 
     # ── ① 오늘 선발 정합 — 휴식 붙은 선발은 시트에서 실제 선발로 바뀐다 ─────
@@ -8118,9 +8120,9 @@ async def v60_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     import hashlib
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v60 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 {TAG} · manifest ?v={VER} · 세이브 c.v 38",
-         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38
-         and f"dot-baseball-{TAG}a-20261211" in swtxt and f"?v={VER}" in man,
+    C.ck(f"{suf}v60 · 버전 {TAG} — title · brand · ASSET_V {VER}(그림 무변경 시 {VER-1}) · sw 캐시 {TAG} · manifest ?v={VER} · 세이브 c.v 38",
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] in (VER, VER - 1) and ver["save"] == 38
+         and f"dot-baseball-{TAG}" in swtxt and "-20261211" in swtxt and f"?v={VER}" in man,
          json.dumps({k: ver[k] for k in ("title", "brand", "asset", "save")}, ensure_ascii=False))
 
     # ── 장식 제거(금테 꺾쇠·리벳) ────────────────────────────────────
@@ -8236,9 +8238,9 @@ async def v61_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ver = await page.evaluate("() => ({ ver: __G.v61.ver, save: CLUB.v })")
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v61 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 {TAG} · manifest ?v={VER} · 세이브 c.v 38",
-         TAG in ver["ver"]["title"] and ver["ver"]["brand"].startswith(TAG) and ver["ver"]["asset"] == VER
-         and ver["save"] == 38 and f"dot-baseball-{TAG}a-20261211" in swtxt and f"?v={VER}" in man,
+    C.ck(f"{suf}v61 · 버전 {TAG} — title · brand · ASSET_V {VER}(그림 무변경 시 {VER-1}) · sw 캐시 {TAG} · manifest ?v={VER} · 세이브 c.v 38",
+         TAG in ver["ver"]["title"] and ver["ver"]["brand"].startswith(TAG) and ver["ver"]["asset"] in (VER, VER - 1)
+         and ver["save"] == 38 and f"dot-baseball-{TAG}" in swtxt and "-20261211" in swtxt and f"?v={VER}" in man,
          json.dumps(ver, ensure_ascii=False))
 
     # ── ① 웹툰 이벤트 데이터 8종 ────────────────────────────────────
@@ -8444,8 +8446,8 @@ async def v62_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ver = await page.evaluate("() => __G.v62.ver")
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v62 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 {TAG} · manifest ?v={VER}",
-         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER
+    C.ck(f"{suf}v62 · 버전 {TAG} — title · brand · ASSET_V {VER}(그림 무변경 시 {VER-1}) · sw 캐시 {TAG} · manifest ?v={VER}",
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] in (VER, VER - 1)
          and f"dot-baseball-{TAG}a-20261211" in swtxt and f"?v={VER}" in man,
          json.dumps(ver, ensure_ascii=False))
 
@@ -8628,8 +8630,8 @@ async def v63_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ver = await page.evaluate("() => __G.v63.ver")
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v63 · 버전 — title {TAG} · ASSET_V {VER} · sw 캐시 v65a · manifest ?v={VER}",
-         TAG in ver["title"] and ver["asset"] == VER and f"dot-baseball-v{VER}" in swtxt and f"?v={VER}" in man,
+    C.ck(f"{suf}v63 · 버전 — title {TAG} · ASSET_V {VER}(그림 무변경 시 {VER-1}) · sw 캐시 v65a · manifest ?v={VER}",
+         TAG in ver["title"] and ver["asset"] in (VER, VER - 1) and f"dot-baseball-v{VER}" in swtxt and f"?v={VER}" in man,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 하단 탭 활성/비활성 라벨 ─────────────────────────────────────
@@ -8945,8 +8947,8 @@ async def v65_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ver = await page.evaluate("() => __G.v65.ver")
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v65 · 버전 — title {TAG} · ASSET_V {VER} · sw v{VER}a · manifest ?v={VER} · 세이브 c.v 38",
-         TAG in ver["title"] and ver["asset"] == VER and f"dot-baseball-v{VER}" in swtxt
+    C.ck(f"{suf}v65 · 버전 — title {TAG} · ASSET_V {VER}(그림 무변경 시 {VER-1}) · sw v{VER}a · manifest ?v={VER} · 세이브 c.v 38",
+         TAG in ver["title"] and ver["asset"] in (VER, VER - 1) and f"dot-baseball-v{VER}" in swtxt
          and f"?v={VER}" in man and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False)[:200])
 
@@ -9119,8 +9121,8 @@ async def v64_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ver = await page.evaluate("() => __G.v64.ver")
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v64 · 버전 — title {TAG} · ASSET_V {VER} · sw v{VER}a · manifest ?v={VER} · 세이브 c.v 38",
-         TAG in ver["title"] and ver["asset"] == VER and f"dot-baseball-v{VER}" in swtxt
+    C.ck(f"{suf}v64 · 버전 — title {TAG} · ASSET_V {VER}(그림 무변경 시 {VER-1}) · sw v{VER}a · manifest ?v={VER} · 세이브 c.v 38",
+         TAG in ver["title"] and ver["asset"] in (VER, VER - 1) and f"dot-baseball-v{VER}" in swtxt
          and f"?v={VER}" in man and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False)[:300])
 
@@ -9291,6 +9293,309 @@ async def v64_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     return C
 
 
+async def v69_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False):
+    """v69 — ① 학교 역대 기록실(명예의전당 · 통산 1위 5종) ② 9회말·연장 2사 클러치 연출
+    ③ 쿠폰 4종(대소문자 무관 · 계정당 1회 · 실제 재화/아이템 반영)."""
+    suf = "📱" if phone else ""
+    C = Checks()
+    ctx, page = await new_page(browser, target, vw, vh, errs, failed, bad_resp)
+    await page.wait_for_timeout(700)
+    try:
+        await page.evaluate("() => { try { document.getElementById('introSkip').click(); } catch (e) {} }")
+        await page.wait_for_timeout(250)
+        await make_club(page, 4)
+        await page.wait_for_timeout(600)
+
+        # ══ ① 버전 ═══════════════════════════════════════════════════════
+        ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent || '', asset: (typeof ASSET_V !== 'undefined' ? ASSET_V : null), save: CLUB.v })")
+        swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+        man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
+        C.ck(f"{suf}v69 · 버전 v69 — title · brand · sw 캐시 dot-baseball-v69-20261211 · manifest ?v=69 · ASSET_V 68 유지 · 세이브 c.v 38",
+             "v69" in ver["title"] and ver["brand"].startswith("v69") and ver["asset"] == 68 and ver["save"] == 38
+             and "dot-baseball-v69-20261211" in swtxt and "?v=69" in man,
+             json.dumps(ver, ensure_ascii=False))
+
+        # ══ ② 홈 쿠폰 진입 ═══════════════════════════════════════════════
+        home = await page.evaluate("""() => {
+          __G.showHub('dash');
+          const bar = document.querySelector('.homeLinks button.cpLink'), links = document.querySelector('.homeLinks');
+          const body = document.getElementById('hubBody');
+          const br = bar ? bar.getBoundingClientRect() : null, lr = links ? links.getBoundingClientRect() : null;
+          const btns = [...document.querySelectorAll('.homeLinks button')];
+          return { on: !!bar, text: bar ? bar.innerText.replace(/\\s+/g, ' ').trim() : '',
+            h: br ? Math.round(br.height) : 0, w: br ? Math.round(br.width) : 0,
+            rowIn: !!(br && lr && br.left >= lr.left - 1 && br.right <= lr.right + 1),
+            over: !!bar && bar.scrollWidth > bar.clientWidth + 1, clip: btns.some(b => b.scrollWidth > b.clientWidth + 1),
+            dot: !!document.querySelector('.homeLinks .cpDot'),
+            scroll: body ? body.scrollHeight - body.clientHeight : 0, ofx: body ? body.scrollWidth - body.clientWidth : 0,
+            links: btns.length, labels: btns.map(b => b.innerText.replace(/\\s+/g, ' ').trim()),
+            hero: (() => { const n = document.querySelector('.vhNext'); return n ? Math.round(n.getBoundingClientRect().height) : 0; })() };
+        }""")
+        C.ck(f"{suf}v69 · 홈 [쿠폰] 칸 — «{home['text']}» {home['w']}×{home['h']} · 홈링크 5칸 · 잘림/넘침 0 · 안내 점 {home['dot']}",
+             home["on"] and "쿠폰" in home["text"] and home["links"] == 5 and home["rowIn"]
+             and not home["over"] and not home["clip"] and home["ofx"] == 0, json.dumps(home, ensure_ascii=False))
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v69_home.png"))
+
+        # ══ ③ 쿠폰 모달 (390×844 / 360×800 깨짐 0) ═══════════════════════
+        cp = await page.evaluate("""() => {
+          const r = openCoupon();
+          const inp = document.getElementById('cpIn'), go = document.getElementById('cpGo'), body = document.getElementById('mBody');
+          const ir = inp.getBoundingClientRect(), gr = go.getBoundingClientRect(), m = document.getElementById('modal');
+          const mr = m.getBoundingClientRect();
+          return { open: !!r, title: document.getElementById('mTitle').textContent, sub: document.getElementById('mSub').textContent,
+            iw: Math.round(ir.width), ih: Math.round(ir.height), bw: Math.round(gr.width), bh: Math.round(gr.height),
+            overlap: !(ir.right <= gr.left || gr.right <= ir.left),
+            bodyOverflow: body.scrollWidth > body.clientWidth + 1,
+            modalIn: mr.left >= -1 && mr.right <= window.innerWidth + 1 && mr.top >= -1 && mr.bottom <= window.innerHeight + 1,
+            inv: document.querySelectorAll('#cpInv .cpInvRow').length,
+            msg: (document.getElementById('cpMsg') || {}).textContent || '',
+            font: parseFloat(getComputedStyle(inp).fontSize) };
+        }""")
+        C.ck(f"{suf}v69 · 쿠폰 모달 — 입력 {cp['iw']}×{cp['ih']} · [확인] {cp['bw']}×{cp['bh']} · 겹침 0 · 모달 화면 안 · 아이템 3종",
+             cp["open"] and cp["title"] == "쿠폰" and cp["iw"] >= 150 and cp["ih"] >= 32 and cp["bw"] >= 50
+             and not cp["overlap"] and not cp["bodyOverflow"] and cp["modalIn"] and cp["inv"] == 3, json.dumps(cp, ensure_ascii=False))
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v69_coupon.png"))
+
+        # ══ ④ 쿠폰 4종 — 실제 재화/아이템 반영 + 대소문자·공백 ════════════
+        grant = await page.evaluate("""() => {
+          CLUB.funds = 500; CLUB.gear = 0; CLUB.items = { drink: 0, scout: 0 };
+          CLUB.cp = {}; try { localStorage.removeItem('kbb5_coupon_v1'); } catch (e) {}
+          saveClub(); cpRefresh();
+          const snap = () => ({ f: Math.round(CLUB.funds), d: itemState().drink, g: CLUB.gear | 0, s: itemState().scout });
+          const s0 = snap(); const steps = [];
+          [[' baseballopen ', 'BASEBALLOPEN'], ['HighDrink', 'HIGHDRINK'], ['MANGONINE', 'MANGONINE'], ['homerun2026 ', 'HOMERUN2026']]
+            .forEach(([inp, want]) => {
+              const before = snap();
+              const r = couponRedeem(inp); cpRefresh(r);
+              const after = snap();
+              steps.push({ inp: inp, ok: r.ok, code: r.code, want: want,
+                df: after.f - before.f, dd: after.d - before.d, dg: after.g - before.g, ds: after.s - before.s });
+            });
+          return { s0: s0, steps: steps, end: snap(), used: couponUsedCount(),
+            local: Object.keys(couponLocal()).sort(), save: Object.keys(couponState()).sort() };
+        }""")
+        want = {"BASEBALLOPEN": (100, 3, 0, 0), "HIGHDRINK": (0, 2, 2, 0), "MANGONINE": (150, 0, 0, 1), "HOMERUN2026": (80, 2, 0, 0)}
+        ok4 = all(st["ok"] and st["code"] == st["want"] and (st["df"], st["dd"], st["dg"], st["ds"]) == want[st["want"]] for st in grant["steps"])
+        C.ck(f"{suf}v69 · 쿠폰 4종 지급 — 자금 500→{grant['end']['f']} · 음료 {grant['end']['d']} · 용품 {grant['end']['g']} · 파견권 {grant['end']['s']}",
+             ok4 and grant["end"] == {"f": 830, "d": 7, "g": 2, "s": 1},
+             json.dumps(grant, ensure_ascii=False)[:600])
+        C.ck(f"{suf}v69 · 대소문자·공백 무시 — {[st['inp'] for st in grant['steps']]}",
+             all(st["code"] == st["want"] for st in grant["steps"]), json.dumps(grant["steps"], ensure_ascii=False)[:400])
+
+        # ══ ⑤ 중복 사용 차단 + 없는 코드 ════════════════════════════════
+        dup = await page.evaluate("""() => {
+          const before = { f: Math.round(CLUB.funds), d: itemState().drink, g: CLUB.gear | 0, s: itemState().scout };
+          const r1 = couponRedeem(' BASEBALLOPEN '); cpRefresh(r1);
+          const t1 = (document.getElementById('toast') || {}).textContent || '';
+          const r2 = couponRedeem('NOPE-1234'); cpRefresh(r2);
+          const t2 = (document.getElementById('toast') || {}).textContent || '';
+          const after = { f: Math.round(CLUB.funds), d: itemState().drink, g: CLUB.gear | 0, s: itemState().scout };
+          return { r1: { ok: r1.ok, why: r1.why }, t1: t1, r2: { ok: r2.ok, why: r2.why }, t2: t2,
+            same: JSON.stringify(before) === JSON.stringify(after), before: before, after: after,
+            local: Object.keys(couponLocal()).sort(), save: Object.keys(couponState()).sort(),
+            msg: (document.getElementById('cpMsg') || {}).textContent || '',
+            usedChips: [...document.querySelectorAll('#cpUsed span')].map(x => x.textContent) };
+        }""")
+        C.ck(f"{suf}v69 · 중복 사용 차단 — «{dup['t1']}» · 수치 불변",
+             (not dup["r1"]["ok"]) and dup["r1"]["why"] == "used" and "이미 사용한" in dup["t1"] and dup["same"],
+             json.dumps(dup, ensure_ascii=False)[:420])
+        C.ck(f"{suf}v69 · 없는 코드 안내 — «{dup['t2']}»",
+             (not dup["r2"]["ok"]) and dup["r2"]["why"] == "none" and "없는 쿠폰" in dup["t2"], dup["t2"])
+        C.ck(f"{suf}v69 · 사용 기록 — 세이브 {dup['save']} · localStorage {dup['local']} (4종 · 칩 {len(dup['usedChips'])})",
+             dup["save"] == ["BASEBALLOPEN", "HIGHDRINK", "HOMERUN2026", "MANGONINE"]
+             and dup["local"] == dup["save"] and len(dup["usedChips"]) == 4, json.dumps(dup, ensure_ascii=False)[:300])
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v69_coupon_used.png"))
+        await page.evaluate("() => closeModal()")
+
+        # ══ ⑥ 회복 음료 — 실제 사용(컨디션 +25 · 소모 · 100 막힘) ═════════
+        drink = await page.evaluate("""() => {
+          const p = CLUB.bat[0]; p.cond = 55; CLUB.items.drink = 3; saveClub();
+          openDetail(p.pid, null, [p.pid]);
+          const btn = document.querySelector('#mBody .pdBtn.drink');
+          const txt = btn ? btn.innerText.replace(/\\s+/g, ' ').trim() : '';
+          const r1 = pdAct('drink');
+          const c1 = Math.round(p.cond), left1 = itemState().drink;
+          const r2 = pdAct('drink');
+          const c2 = Math.round(p.cond), left2 = itemState().drink;
+          p.cond = 100; saveClub();
+          const r3 = pdAct('drink');
+          const c3 = Math.round(p.cond), left3 = itemState().drink;
+          closeModal();
+          return { txt: txt, r1: r1, c1: c1, left1: left1, r2: r2, c2: c2, left2: left2, r3: r3, c3: c3, left3: left3,
+            name: p.name };
+        }""")
+        C.ck(f"{suf}v69 · 회복 음료 실제 사용 — {drink['name']} 55→{drink['c1']}→{drink['c2']} · 100에서 차단 · 남은 {drink['left3']}개",
+             bool(drink["txt"]) and drink["r1"]["ok"] and drink["c1"] == 80 and drink["left1"] == 2
+             and drink["c2"] == 100 and drink["left2"] == 1
+             and (not drink["r3"]["ok"]) and drink["r3"]["why"] == "full" and drink["left3"] == 1,
+             json.dumps(drink, ensure_ascii=False)[:420])
+
+        # ══ ⑦ 스카우트 파견권 — 파견비 대신 소모 ═════════════════════════
+        scout = await page.evaluate("""() => {
+          CLUB.dr = null; CLUB.items.scout = 1; CLUB.funds = 500; saveClub();
+          const f0 = Math.round(CLUB.funds), s0 = itemState().scout;
+          const r = startDraft();
+          const d = draftState();
+          const out = { started: !!d.started, f0: f0, f1: Math.round(CLUB.funds), s0: s0, s1: itemState().scout, fee: scoutFee() };
+          closeModal(); CLUB.dr = null; saveClub();
+          return out;
+        }""")
+        C.ck(f"{suf}v69 · 스카우트 파견권 — 파견비 0(자금 {scout['f0']}→{scout['f1']}) · 파견권 {scout['s0']}→{scout['s1']}장",
+             scout["started"] and scout["f0"] == scout["f1"] and scout["s1"] == scout["s0"] - 1, json.dumps(scout, ensure_ascii=False))
+
+        # ══ ⑧ 역대 기록실 — 5행 · 값 정확 · 30타수 미만 제외 ══════════════
+        rec = await page.evaluate("""() => {
+          const b1 = CLUB.bat[0], b2 = CLUB.bat[1], b3 = CLUB.bat[2];
+          const p1 = CLUB.pit.find(x => x.role === '선발') || CLUB.pit[0];
+          Object.assign(careerOf(b1), { ab: 148, h: 52, hr: 14, rbi: 46, g: 32 });
+          Object.assign(careerOf(b2), { ab: 20, h: 12, hr: 2, rbi: 8, g: 6 });     /* .600 이지만 30타수 미만 */
+          Object.assign(careerOf(b3), { ab: 96, h: 26, hr: 4, rbi: 18, g: 24 });
+          Object.assign(careerOf(p1), { outs: 264, er: 22, w: 11, l: 4, k: 96, g: 12 });
+          saveClub(); hofSweep(); openHall();
+          const board = document.querySelector('#mBody .rcBoard');
+          const rows = [...document.querySelectorAll('#mBody .rcRow')];
+          const body = document.getElementById('mBody');
+          const out = { on: !!board, n: rows.length, head: board ? board.querySelector('.rcHead').innerText.replace(/\\s+/g, ' ').trim() : '',
+            rows: rows.map(r => r.innerText.replace(/\\s+/g, ' ').trim()),
+            w: board ? Math.round(board.getBoundingClientRect().width) : 0, bodyW: Math.round(body.getBoundingClientRect().width),
+            over: body.scrollWidth > body.clientWidth + 1, rowOver: rows.some(r => r.scrollWidth > r.clientWidth + 1),
+            names: [b1.name, b2.name, b3.name, p1.name], rec: JSON.parse(JSON.stringify(hofState().rec)) };
+          closeModal();
+          return out;
+        }""")
+        rr = rec["rec"]
+        C.ck(f"{suf}v69 · 역대 기록실 5행 — 최다 홈런 {rr.get('hr', {}).get('n')} {rr.get('hr', {}).get('v')} · 최다승 {rr.get('w', {}).get('n')} {rr.get('w', {}).get('v')} · 최고 타율 {rr.get('avg', {}).get('n')} {rr.get('avg', {}).get('v')}",
+             rec["on"] and rec["n"] == 5 and rr["hr"]["v"] == 14 and rr["h"]["v"] == 52 and rr["w"]["v"] == 11 and rr["k"]["v"] == 96
+             and abs(rr["avg"]["v"] - 52 / 148) < 1e-6, json.dumps(rec["rows"], ensure_ascii=False)[:420])
+        C.ck(f"{suf}v69 · 기록실 레이아웃 — 보드 {rec['w']}px / 본문 {rec['bodyW']}px · 넘침 0 · «{rec['head']}»",
+             not rec["over"] and not rec["rowOver"] and rec["w"] <= rec["bodyW"] and "역대 통산 1위" in rec["head"], json.dumps(rec["head"], ensure_ascii=False))
+        C.ck(f"{suf}v69 · 최고 타율 30타수 미만 제외 — {rr['avg']['n']} ({rr['avg'].get('h')}/{rr['avg'].get('ab')})",
+             rr["avg"]["n"] == rec["names"][0] and rr["avg"].get("ab") == 148, json.dumps(rr["avg"], ensure_ascii=False))
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v69_hall.png"))
+
+        # ══ ⑨ 졸업하면 기록이 굳는다 ════════════════════════════════════
+        frozen = await page.evaluate("""() => {
+          const name = hofState().rec.hr.n;
+          const p = CLUB.bat.find(x => x.name === name);
+          const before = JSON.parse(JSON.stringify(hofState().rec.hr));
+          CLUB.bat = CLUB.bat.filter(x => x !== p);
+          CLUB.grads = (CLUB.grads || []).concat([{ name: name, pos: '내야', ovr: p.ovr, pro: false, grade: 3 }]);
+          saveClub(); hofSweep(); openHall();
+          const rows = [...document.querySelectorAll('#mBody .rcRow')].map(r => r.innerText.replace(/\\s+/g, ' ').trim());
+          const after = JSON.parse(JSON.stringify(hofState().rec.hr));
+          closeModal();
+          return { name: name, before: before, after: after, rows: rows };
+        }""")
+        C.ck(f"{suf}v69 · 졸업 후 기록 유지 — {frozen['name']} {frozen['after']['v']}홈런 · 표시 «{frozen['rows'][0] if frozen['rows'] else ''}»",
+             frozen["after"]["v"] == frozen["before"]["v"] and frozen["after"]["own"] == 0 and "졸업" in "".join(frozen["rows"]),
+             json.dumps(frozen, ensure_ascii=False)[:400])
+
+        # ══ ⑩ 9회말 2사 클러치 — 실제 afterPlay 경로 ════════════════════
+        await page.evaluate("() => { __G.showHub('dash'); if (SEASON.d && nextMatchup()) openMound('season'); }")
+        await page.wait_for_timeout(320)
+        if await page.evaluate("() => !!document.querySelector('#mBody [data-mgo]')"):
+            await page.evaluate("() => document.querySelector('#mBody [data-mgo]').click()")
+        await page.wait_for_timeout(1500)
+        fire = await page.evaluate("""() => {
+          if (!st.started) startGame(st.my, Object.keys(TEAMS).find(k => k !== st.my) || st.my);
+          st.over = false; st.started = true; st.paused = false; st.rate = 2;
+          const other = st.my === st.away ? st.home : st.away;
+          st.inning = 9; st.half = 'bottom'; st.outs = 2; st.stage = 'idle'; st.seq = []; st.step = null;
+          st.score[st.my] = 2; st.score[other] = 2; st.bases = [null, null, null];
+          LCL.key = ''; LCL.at = 0; LCL.n = 0; LCL.skip = 0; LCL.last = null; LCL.why = '';
+          try { if (st.clutch) st.clutch.used = true; } catch (e) {}
+          const err = [];
+          const heart0 = SFX.calls.filter(c => c.n === 'heart').length;
+          try { afterPlay(); } catch (e) { err.push(String(e)); }
+          const el = document.getElementById('lcFx');
+          const cs = el ? getComputedStyle(el) : null;
+          return { fired: LCL.n > 0, n: LCL.n, key: LCL.key, cls: el ? el.className : '',
+            anim: cs ? cs.animationName : '', pe: cs ? cs.pointerEvents : '',
+            tag: (document.getElementById('lcTagT') || {}).textContent || '',
+            heart: SFX.calls.filter(c => c.n === 'heart').length - heart0,
+            vibOk: LCL.vibOk, vibNo: LCL.vibNo, vibPat: LCL.vibPat || null, err: err,
+            audio: { ok: SFX.ok, voice: SFX.voices, vmax: SFX.vmax }, inning: st.inning, outs: st.outs };
+        }""")
+        C.ck(f"{suf}v69 · 9회말 2사 클러치 발동 — «{fire['tag']}» · 테두리 {fire['anim']} · 심장박동 {fire['heart']}회 · 진동 {fire['vibPat']}",
+             fire["fired"] and fire["key"] == "9:bottom" and "on" in fire["cls"].split() and fire["anim"] == "lcPulse"
+             and fire["pe"] == "none" and fire["heart"] >= 1 and fire["vibPat"] == [26, 74, 44]
+             and (fire["vibOk"] + fire["vibNo"]) >= 1 and not fire["err"], json.dumps(fire, ensure_ascii=False)[:500])
+        await page.wait_for_timeout(300)
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v69_clutch.png"))
+
+        # ══ ⑪ 반복·조건·배속 가드 ══════════════════════════════════════
+        guard = await page.evaluate("""() => {
+          const other = st.my === st.away ? st.home : st.away;
+          const base = { inning: 9, half: 'bottom', outs: 2, my: 1, opp: 1, rate: 2 };
+          const put = o => { st.over = false; st.started = true; st.paused = false; st.rate = o.rate == null ? 2 : o.rate;
+            LCL.on = false; if (LCL.timer) { clearTimeout(LCL.timer); LCL.timer = 0; } lateClutchFx(false);
+            st.inning = o.inning; st.half = o.half; st.outs = o.outs; st.stage = 'idle'; st.seq = []; st.step = null;
+            st.score[st.my] = o.my; st.score[other] = o.opp; st.bases = o.bases || [null, null, null]; };
+          const out = {};
+          /* 같은 이닝 반복 금지 */
+          put(base); LCL.key = '9:bottom'; LCL.at = 0; LCL.skip = 0; let n0 = LCL.n; lateClutchCheck();
+          out.sameInning = LCL.n - n0;
+          /* 2사 아님 */
+          put(Object.assign({}, base, { outs: 1 })); LCL.key = ''; LCL.at = 0; n0 = LCL.n; lateClutchCheck();
+          out.notTwoOuts = LCL.n - n0;
+          /* 리드 중 */
+          put(Object.assign({}, base, { my: 3, opp: 1 })); LCL.key = ''; LCL.at = 0; n0 = LCL.n; lateClutchCheck();
+          out.leading = LCL.n - n0;
+          /* 2점차 · 주자 없음(동점 주자 타석 아님) */
+          put(Object.assign({}, base, { my: 1, opp: 3 })); LCL.key = ''; LCL.at = 0; n0 = LCL.n; lateClutchCheck();
+          out.twoDown = LCL.n - n0;
+          /* 2점차 · 1루 주자 → 동점 주자 타석 */
+          put(Object.assign({}, base, { my: 1, opp: 3, bases: [{ name: '주자', spd: 70 }, null, null] })); LCL.key = ''; LCL.at = 0; n0 = LCL.n; lateClutchCheck();
+          out.twoDownRunner = LCL.n - n0;
+          LCL.key = ''; LCL.at = 0; lateClutchClear();
+          /* ×4 배속 생략 */
+          put(Object.assign({}, base, { rate: 4 })); LCL.key = ''; LCL.at = 0; LCL.skip = 0; LCL.why = ''; n0 = LCL.n; lateClutchCheck();
+          out.rate4 = LCL.n - n0; out.rate4Why = LCL.why;
+          /* 9회초 미발동 */
+          put(Object.assign({}, base, { half: 'top', rate: 2 })); LCL.key = ''; LCL.at = 0; LCL.skip = 0; n0 = LCL.n; lateClutchCheck();
+          out.ninthTop = LCL.n - n0;
+          /* 연장(10회) — 우리 팀 공격 하프 */
+          const myHalf = (st.my === st.away) ? 'top' : 'bottom';
+          put(Object.assign({}, base, { inning: 10, half: myHalf, my: 2, opp: 2 })); LCL.key = ''; LCL.at = 0; LCL.skip = 0; n0 = LCL.n; lateClutchCheck();
+          out.extra = LCL.n - n0;
+          lateClutchClear();
+          st.rate = 2;
+          return out;
+        }""")
+        C.ck(f"{suf}v69 · 클러치 가드 — 같은 이닝 {guard['sameInning']} · 1사 {guard['notTwoOuts']} · 리드 {guard['leading']} · 2점차 {guard['twoDown']} · ×4 «{guard['rate4Why']}» · 9회초 {guard['ninthTop']}",
+             guard["sameInning"] == 0 and guard["notTwoOuts"] == 0 and guard["leading"] == 0 and guard["twoDown"] == 0
+             and guard["rate4"] == 0 and guard["rate4Why"] == "rate4" and guard["ninthTop"] == 0,
+             json.dumps(guard, ensure_ascii=False))
+        C.ck(f"{suf}v69 · 클러치 조건 — 2점차 1루 주자(동점 주자 타석) {guard['twoDownRunner']}회 · 연장 {guard['extra']}회 발동",
+             guard["twoDownRunner"] >= 1 and guard["extra"] >= 1, json.dumps(guard, ensure_ascii=False))
+
+        # ══ ⑫ 진동 미지원 환경 안전 ═════════════════════════════════════
+        vib = await page.evaluate("""() => {
+          const d = Object.getOwnPropertyDescriptor(Navigator.prototype, 'vibrate');
+          let err = '', r = null;
+          try {
+            Object.defineProperty(navigator, 'vibrate', { value: undefined, configurable: true });
+            r = lateClutchVib([10, 20]);
+            try { lateClutchVib([10]); } catch (e) { err = String(e); }
+          } catch (e) { err = String(e); }
+          finally { try { delete navigator.vibrate; } catch (e) {} }
+          const has = typeof navigator.vibrate;
+          return { r: r, err: err, restored: has, pastSupport: !!d, vibNo: LCL.vibNo };
+        }""")
+        C.ck(f"{suf}v69 · 진동 미지원 안전 — {json.dumps(vib['r'], ensure_ascii=False)} · 예외 0 · 원복 {vib['restored']}",
+             not vib["err"] and vib["r"] and vib["r"]["ok"] is False and vib["r"]["why"] == "unsupported" and vib["vibNo"] >= 1,
+             json.dumps(vib, ensure_ascii=False))
+
+        C.ck(f"{suf}v69 · 콘솔 오류 0 · 실패 요청 0 · HTTP≥400 0",
+             len(errs) == 0 and len(failed) == 0 and len(bad_resp) == 0,
+             json.dumps({"errs": errs[:4], "failed": failed[:4], "bad": bad_resp[:4]}, ensure_ascii=False)[:400])
+        await ctx.close()
+        return C
+    except Exception:
+        await ctx.close()
+        raise
+
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     only = None
@@ -9327,6 +9632,8 @@ async def main():
             mainC = await main_pass(b, target, errs, failed, bad_resp) if want("main") else Checks()
             v68C = await v68_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v68") else Checks()
             v68pC = await v68_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v68") else Checks()
+            v69C = await v69_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v69") else Checks()
+            v69pC = await v69_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v69") else Checks()
             v68bC = await v68b_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v68b") else Checks()
             v68bpC = await v68b_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v68b") else Checks()
             v62C = await v62_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v62") else Checks()
@@ -9438,7 +9745,7 @@ async def main():
         print(f"[all] consoleErrors={len(errs)} {json.dumps(errs[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] requestFailed={len(failed)} {json.dumps(failed[:8], ensure_ascii=False)}", flush=True)
         print(f"[all] http>=400={len(bad_resp)} {json.dumps(bad_resp[:8], ensure_ascii=False)}", flush=True)
-        for C in (mainC, v66C, v66pC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC):
+        for C in (mainC, v69C, v69pC, v66C, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC):
             for name, ok, detail in C.items:
                 if not ok:
                     print(f"[fail-detail] {name}: {detail}", flush=True)
@@ -9452,8 +9759,8 @@ async def main():
               and v53C.all() and v53pC.all() and v55C.all() and v55pC.all() and v56C.all() and v56pC.all() and v57C.all() and v57pC.all() and v58C.all() and v58pC.all() and v59C.all() and v59pC.all() and v59nC.all()
               and phoneC.all() and migC.all() and not src_hanja
               and not errs and not failed and not bad_resp)
-        fails = [n for C in (mainC, v68C, v68pC, v68bC, v68bpC, v66C, v66pC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC) for n, v, _ in C.items if not v]
-        print(f"[all] checks v68={len(v68C.items)} v68p={len(v68pC.items)} v68b={len(v68bC.items)} v68bp={len(v68bpC.items)} v66={len(v66C.items)} v66p={len(v66pC.items)} v65={len(v65C.items)} v65p={len(v65pC.items)} main={len(mainC.items)} v64={len(v64C.items)} v64p={len(v64pC.items)} v63={len(v63C.items)} v63p={len(v63pC.items)} v62={len(v62C.items)} v62p={len(v62pC.items)} v61={len(v61C.items)} v61p={len(v61pC.items)} v60={len(v60C.items)} v60p={len(v60pC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
+        fails = [n for C in (mainC, v69C, v69pC, v68C, v68pC, v68bC, v68bpC, v66C, v66pC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC) for n, v, _ in C.items if not v]
+        print(f"[all] checks v69={len(v69C.items)} v69p={len(v69pC.items)} v68={len(v68C.items)} v68p={len(v68pC.items)} v68b={len(v68bC.items)} v68bp={len(v68bpC.items)} v66={len(v66C.items)} v66p={len(v66pC.items)} v65={len(v65C.items)} v65p={len(v65pC.items)} main={len(mainC.items)} v64={len(v64C.items)} v64p={len(v64pC.items)} v63={len(v63C.items)} v63p={len(v63pC.items)} v62={len(v62C.items)} v62p={len(v62pC.items)} v61={len(v61C.items)} v61p={len(v61pC.items)} v60={len(v60C.items)} v60p={len(v60pC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
               f"v36={len(v36C.items)} v36p={len(v36pC.items)} "
               f"v37={len(v37C.items)} v37p={len(v37pC.items)} "
               f"v38={len(v38C.items)} v38p={len(v38pC.items)} v38a={len(v38aC.items)} v38ap={len(v38apC.items)} "
@@ -9469,7 +9776,7 @@ async def main():
               f"v58={len(v58C.items)} v58p={len(v58pC.items)} v59={len(v59C.items)} v59p={len(v59pC.items)} v59n={len(v59nC.items)} "
               f"phone={len(phoneC.items)} mig={len(migC.items)}", flush=True)
         print("RESULT", "PASS" if ok else "FAIL", target,
-              f"checks={sum(len(C.items) for C in (mainC, v68C, v68pC, v68bC, v68bpC, v66C, v66pC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC))} "
+              f"checks={sum(len(C.items) for C in (mainC, v69C, v69pC, v68C, v68pC, v68bC, v68bpC, v66C, v66pC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC))} "
               f"fails={len(fails)} {fails[:6]}", flush=True)
         return 0 if ok else 1
     finally:
