@@ -43,7 +43,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v66"
+TAG = "v67"
 VER = int(TAG[1:])
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
@@ -4606,8 +4606,9 @@ async def v43_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          json.dumps({"m1": m1, "m2": m2}, ensure_ascii=False))
     c1 = await page.evaluate("() => __G.v43.opsCare()")
     c2 = await page.evaluate("() => __G.v43.opsCare()")
-    C.ck(f"{suf}v43 · 🏥 의무실 집중 케어 — 가장 지친 3명 +38(★1) · 50만원 · 같은 주 재사용 차단",
-         c1["ok"] and c1["n"] == 3 and c1["gain"] == 38 and c1["cost"] == 50
+    # v67 — 의무실 케어 대상을 3~5명 → 5~8명으로 넓혔다(★1 = 5명)
+    C.ck(f"{suf}v67 · 🏥 의무실 집중 케어 — 가장 지친 {c1.get('n')}명 +38(★1) · 50만원 · 같은 주 재사용 차단",
+         c1["ok"] and c1["n"] >= 5 and c1["gain"] == 38 and c1["cost"] == 50
          and not c2["ok"] and c2.get("why") == "done",
          json.dumps({"c1": c1, "c2": c2}, ensure_ascii=False))
     f1 = await page.evaluate("() => __G.v43.opsFund()")
@@ -6078,7 +6079,8 @@ async def v51_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     C.ck(f"{suf}v51 · 같은 주차·같은 경기 안에서는 훈련이 다시 차지 않는다(주 단위로만 리셋)",
          w1["train"]["left"] == 1, json.dumps(w1["train"], ensure_ascii=False))
     home_txt = await page.evaluate("() => { __G.showHub('dash'); const b = document.querySelector('[data-act=train]'); return b ? b.innerText.replace(/\\s+/g, ' ').trim() : ''; }")
-    C.ck(f"{suf}v51 · 홈 훈련 버튼 문구도 1회 기준(잔여 1/1)", "1/1" in home_txt, json.dumps(home_txt, ensure_ascii=False))
+    # v67 — 훈련은 주 1회가 기본이지만 대회로 주가 건너뛰면 2~3회까지 밀린다 → "잔여 N회" 표기
+    C.ck(f"{suf}v67 · 홈 훈련 버튼 문구 — 잔여 N회 표기", ("잔여 1회" in home_txt) or ("1/1" in home_txt), json.dumps(home_txt, ensure_ascii=False))
     tr_ui = await page.evaluate("""() => { openTrain(); const el = document.getElementById('train');
       const t = el.innerText.replace(/\\s+/g, ' '); const meta = (el.querySelector('.trMeta') || {}).innerText || '';
       const btn = (el.querySelector('.trRun') || {}).innerText || ''; closeTrain();
@@ -7207,8 +7209,10 @@ async def v57_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
       return { from: r && r.from, to: r && r.to, income: st.income, funds0: f0, funds1: CLUB.funds,
         guard: !!st.v51CondDone, pen: (st.autoPenLog || []).filter(x => x.side === 'me').length,
         pbox: (st.pbox && st.pbox[st.my] ? st.pbox[st.my].map(x => x.name) : []), over: st.over }; }""")
-    C.ck(f"{suf}v57 · 실제 경기(스킵) — 체력 차감 1회 가드 · 운영비 {real['income']['net'] if real['income'] else '?'}만원(승리 +22 · 패배 +7) · 자동 불펜 {real['pen']}회 · 나간 투수 {len(real['pbox'])}명",
-         real["guard"] and real["income"] and real["income"]["net"] in (7, 22) and real["funds1"] >= real["funds0"] + real["income"]["net"]
+    # v67 — 경기 수입은 명성 배율이 붙어 고정값이 아니다(게이트+보너스−유지비 = 실수령)
+    C.ck(f"{suf}v57 · 실제 경기(스킵) — 체력 차감 1회 가드 · 운영비 {real['income']['net'] if real['income'] else '?'}만원(gate+보너스−유지비) · 자동 불펜 {real['pen']}회 · 나간 투수 {len(real['pbox'])}명",
+         real["guard"] and real["income"] and real["income"]["net"] == real["income"]["gate"] + real["income"]["bonus"] - real["income"]["upkeep"]
+         and real["income"]["net"] >= 5 and real["funds1"] >= real["funds0"] + real["income"]["net"]
          and real["pen"] >= 1 and len(real["pbox"]) >= 2,
          json.dumps(real, ensure_ascii=False)[:400])
     await shot("game_end")
@@ -8281,7 +8285,7 @@ async def v63_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
     C.ck(f"{suf}v63 · 버전 — title {TAG} · ASSET_V {VER} · sw 캐시 v65a · manifest ?v={VER}",
-         TAG in ver["title"] and ver["asset"] == VER and "dot-baseball-v66a-20261211" in swtxt and f"?v={VER}" in man,
+         TAG in ver["title"] and ver["asset"] == VER and f"dot-baseball-v{VER}a" in swtxt and f"?v={VER}" in man,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 하단 탭 활성/비활성 라벨 ─────────────────────────────────────
@@ -8545,8 +8549,9 @@ async def v66_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
       return { text: CALLB.text, style: CALLB.style, t: CALLB.t, dur: CALLB.dur }; }""")
     await page.wait_for_timeout(240)
     await page.screenshot(path=os.path.join(OUT, f"v66_banner.png"))
-    C.ck(f"{suf}v66 · 콜 배너 — «{B['text']}» 스타일 {B['style']} · 길이 {B['dur']}s",
-         B["style"] == "homer" and B["dur"] > 1.2, json.dumps(B, ensure_ascii=False))
+    # v67 — 콜 배너를 콤팩트하게(필드를 오래 가리지 않게) 줄였다: 홈런 1.35→1.15 · 범타/삼진 0.78~0.90초.
+    C.ck(f"{suf}v66 · 콜 배너 — «{B['text']}» 스타일 {B['style']} · 길이 {B['dur']}s (v67 콤팩트)",
+         B["style"] == "homer" and 1.0 <= B["dur"] <= 1.3, json.dumps(B, ensure_ascii=False))
 
     # ── 투구 궤적 · 스윙 호 · 슬라이딩 (캔버스 모션 상태)
     M = await page.evaluate("""() => {
@@ -8596,8 +8601,8 @@ async def v65_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ver = await page.evaluate("() => __G.v65.ver")
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v65 · 버전 — title {TAG} · ASSET_V {VER} · sw v66a · manifest ?v={VER} · 세이브 c.v 38",
-         TAG in ver["title"] and ver["asset"] == VER and "dot-baseball-v66a-20261211" in swtxt
+    C.ck(f"{suf}v65 · 버전 — title {TAG} · ASSET_V {VER} · sw v{VER}a · manifest ?v={VER} · 세이브 c.v 38",
+         TAG in ver["title"] and ver["asset"] == VER and f"dot-baseball-v{VER}a" in swtxt
          and f"?v={VER}" in man and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False)[:200])
 
@@ -8684,11 +8689,13 @@ async def v65_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     # ── 명성 연동 비용
     fc = await page.evaluate("() => __G.v65.fameCost")
-    f0 = await page.evaluate("() => { const c = CLUB.fame; CLUB.fame = 0; return __G.v65.fameCost; }")
-    f2 = await page.evaluate("() => { CLUB.fame = 1200; return __G.v65.fameCost; }")
+    f0 = await page.evaluate("() => { const c = CLUB.fame; CLUB.fame = 0; const x = __G.v65.fameCost; x.week = weekOpsInfo().total; CLUB.fame = c; return x; }")
+    f2 = await page.evaluate("() => { const c = CLUB.fame; CLUB.fame = 1200; const x = __G.v65.fameCost; x.week = weekOpsInfo().total; CLUB.fame = c; return x; }")
     await page.evaluate(f"() => {{ CLUB.fame = {fc['fame']}; }}")
-    C.ck(f"{suf}v65 · 명성 연동 비용 — 코치 연봉 {f0['coachS']}→{f2['coachS']} · 재계약 {f0['coachRenew']}→{f2['coachRenew']} · 파견 {f0['scout']}→{f2['scout']} (배율 {f2['mul']})",
-         f2["coachS"] > f0["coachS"] and f2["coachRenew"] > f0["coachRenew"] and f2["scout"] > f0["scout"],
+    # v67 — 명성 배율은 **주간 고정비에만** 걸리고(상한 1.35), 코치 영입가·재계약비·스카우트 파견비는 **고정가**다.
+    C.ck(f"{suf}v67 · 명성은 지출에만 — 주간 운영비 {f0.get('week')}→{f2.get('week')} · 코치 {f0['coachS']}→{f2['coachS']} · 재계약 {f0['coachRenew']}→{f2['coachRenew']} · 파견 {f0['scout']}→{f2['scout']} (배율 {f2['mul']})",
+         f2["coachS"] == f0["coachS"] and f2["coachRenew"] == f0["coachRenew"] and f2["scout"] == f0["scout"]
+         and (f2.get("week") or 0) > (f0.get("week") or 0),
          json.dumps({"f0": f0, "f2": f2}, ensure_ascii=False))
 
     # ── 모달 푸터(시즌 결산 [새 시즌 시작])
@@ -8768,8 +8775,8 @@ async def v64_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ver = await page.evaluate("() => __G.v64.ver")
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-    C.ck(f"{suf}v64 · 버전 — title {TAG} · ASSET_V {VER} · sw v66a · manifest ?v={VER} · 세이브 c.v 38",
-         TAG in ver["title"] and ver["asset"] == VER and "dot-baseball-v66a-20261211" in swtxt
+    C.ck(f"{suf}v64 · 버전 — title {TAG} · ASSET_V {VER} · sw v{VER}a · manifest ?v={VER} · 세이브 c.v 38",
+         TAG in ver["title"] and ver["asset"] == VER and f"dot-baseball-v{VER}a" in swtxt
          and f"?v={VER}" in man and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False)[:300])
 
