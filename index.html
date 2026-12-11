@@ -17176,7 +17176,7 @@ const FACS = [
     now: lv => `지금 훈련 성장 +${(lv * 3.5).toFixed(1)}%${lv >= 4 ? ' · 상한 +1' : ''} · 대성공 +${lv}%` },
   { k: 'stad', name: '동문회·후원회', ic: '후',
     eff: () => '후원금 +7만원/★ · 명성 +0.5/★',
-    now: lv => `지금 경기 후 ${Math.round((0.8 + 0.35 * lv) * 20)}만원 · 명성 +${Math.floor(lv / 2)}` },
+    now: lv => `지금 경기 후 ${Math.round((0.8 + 0.35 * lv) * 20 * (typeof fameIncMul === 'function' ? fameIncMul() : 1))}만원(명성 배율 포함) · 명성 +${Math.floor(lv / 2)}` },
   { k: 'farm', name: '합숙소·식당', ic: '숙',
     eff: () => '컨디션 +2/★ · 훈련 피로 −3%/★',
     now: lv => `지금 경기 후 컨디션 +${7 + lv * 2} · 훈련 피로 −${lv * 3}%` },
@@ -20215,7 +20215,7 @@ function hubOps() {
     </div>`;
   }).join('');
   return `<div class="moneyCard"><i>야구부 운영비</i><b>${money(CLUB.funds)}</b>
-      <span>경기 승리·동문 후원금으로 늘어납니다 · 승리 시 실수령 약 <span style="white-space:nowrap">${money(Math.round((0.8 + 0.35 * facLv('stad')) * 20 + 20 - clubUpkeep()))}</span> (경기당 유지비 <span style="white-space:nowrap">${money(clubUpkeep())}</span> 포함) · 명성 <b style="font:inherit;color:#ffd166">${CLUB.fame || 0}</b></span></div>
+      <span>경기 승리·동문 후원금으로 늘어납니다 · 승리 시 실수령 약 <span style="white-space:nowrap">${money(Math.round((0.8 + 0.35 * facLv('stad')) * 20 * fameIncMul() + 20 * (1 + Math.min(0.2, (CLUB.fame || 0) / 1800)) - clubUpkeep()))}</span> (경기당 유지비 <span style="white-space:nowrap">${money(clubUpkeep())}</span> 포함 · 명성 배율 ×${fameIncMul()}) · 명성 <b style="font:inherit;color:#ffd166">${CLUB.fame || 0}</b></span></div>
     ${wkOpsHtml()}
     ${campCardHtml()}
     ${(() => {
