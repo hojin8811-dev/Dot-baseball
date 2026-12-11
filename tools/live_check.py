@@ -8020,10 +8020,10 @@ async def v59_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          bool(sep) and "·" in (sep["before"] or "") and (sep["after"] in ("none", "normal")),
          json.dumps(sep, ensure_ascii=False))
 
-    # ── ⑦ 입부 모달 부제 잘림 0 · 첫머리에 '이번 시즌 입부' ────────────────
+    # ── ⑦ 입부 모달 부제 잘림 0 · 첫머리에 '이번 시즌 지원자'(v70) ────────────
     adm = await page.evaluate("""() => { __G.closeModal(); __G.v59.openAdmit(); return __G.v59.sub; }""")
     C.ck(f"{suf}v59 · 입부 모달 부제 «{adm['t'][:50]}» — 잘림 {adm['cut']}",
-         (not adm["cut"]) and adm["t"].startswith("이번 시즌 입부"), json.dumps(adm, ensure_ascii=False))
+         (not adm["cut"]) and adm["t"].startswith("이번 시즌 지원자"), json.dumps(adm, ensure_ascii=False))
 
     # ── ⑧ 화면 잘림 전수 — 허브 4탭 + 모달 (가로 넘침 0 · undefined/NaN 0) ──
     sweep = await page.evaluate("""() => {
