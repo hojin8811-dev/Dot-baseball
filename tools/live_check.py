@@ -43,8 +43,8 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v70"
-VER = 70
+TAG = "v71"
+VER = 71
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -9637,9 +9637,9 @@ async def v70_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
         ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent || '', asset: (typeof ASSET_V !== 'undefined' ? ASSET_V : null), save: CLUB.v })")
         swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
         man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-        C.ck(f"{suf}v70 · 버전 v70 — title · brand · sw 캐시 dot-baseball-v70-20261211 · manifest ?v=70 · ASSET_V 68 유지 · 세이브 c.v 38",
-             "v70" in ver["title"] and ver["brand"].startswith("v70") and ver["asset"] == 68 and ver["save"] == 38
-             and "dot-baseball-v70-20261211" in swtxt and "?v=70" in man,
+        C.ck(f"{suf}v71 · 버전 v71 — title · brand · sw 캐시 dot-baseball-v71-20261211 · manifest ?v=71 · ASSET_V 71 · 세이브 c.v 38",
+             "v71" in ver["title"] and ver["brand"].startswith("v71") and ver["asset"] == 71 and ver["save"] == 38
+             and "dot-baseball-v71-20261211" in swtxt and "?v=71" in man,
              json.dumps(ver, ensure_ascii=False))
 
         # ══ ② 운영 탭 [교내 입부 테스트] 버튼 글씨 한 줄 ═══════════════════
@@ -9916,6 +9916,87 @@ async def v70_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
              cn["sameA"] and cn["sameH"] and not cn["generic"] and not cn["genericH"] and cn["awayC"]["ok"] and cn["homeC"]["ok"],
              json.dumps(cn, ensure_ascii=False))
         await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v70_corner.png"))
+
+        # ══ ⑭ v71 — 매니저 전신 스탠딩 11종 · 말풍선 브리핑 무대 ══════════
+        arts = await page.evaluate("""async () => {
+          const ids = ['seoyeon', 'chaerin'].concat([...Array(10)].map((_, i) => 'sp' + (i + 1)));
+          const out = {};
+          for (const id of ids) {
+            const u = mgrFullUrl(mgrDef(id));
+            out[id] = await new Promise(res => {
+              const im = new Image();
+              im.onload = () => res({ u: u, w: im.naturalWidth, h: im.naturalHeight });
+              im.onerror = () => res({ u: u, w: 0, h: 0 });
+              im.src = u;
+            });
+          }
+          return out;
+        }""")
+        okA = len(arts) == 12 and all(v["w"] > 0 and v["h"] > v["w"] and "_full.webp" in v["u"] for v in arts.values())
+        C.ck(f"{suf}v71 · 매니저 전신 12명 — 전부 로드 · 세로 비율 · _full.webp", okA,
+             json.dumps({k: [v['w'], v['h']] for k, v in arts.items()}, ensure_ascii=False))
+
+        home = await page.evaluate("""() => {
+          const b = document.querySelector('.vhBrief'), h = document.querySelector('.vhMgrHello');
+          const card = b || h, img = card ? card.querySelector('img') : null;
+          return { which: b ? 'brief' : h ? 'hello' : 'none',
+            src: img ? img.getAttribute('src') : '', nat: img ? img.naturalWidth : 0 };
+        }""")
+        C.ck(f"{suf}v71 · 홈 매니저 카드({home['which']}) 전신 «{home['src']}» 로드",
+             home["which"] != "none" and "/managers/" in home["src"] and "_full.webp" in home["src"] and home["nat"] > 0,
+             json.dumps(home, ensure_ascii=False))
+
+        stage = await page.evaluate("""async () => {
+          const wait = ms => new Promise(r => setTimeout(r, ms));
+          const btn = document.querySelector('.vhBrief .go2') || document.querySelector('.vhMgrHello');
+          if (!btn) return { open: false, why: 'no card' };
+          btn.click(); await wait(420);
+          const el = document.getElementById('mgrStage');
+          const art = document.getElementById('msArt');
+          const t1 = document.getElementById('msBubT').textContent;
+          const nx = document.querySelector('#msActs [data-msact=next]');
+          if (nx) nx.click(); await wait(260);
+          const t2 = document.getElementById('msBubT').textContent;
+          const r = art.getBoundingClientRect();
+          const res = { open: !el.classList.contains('hidden'), src: art.getAttribute('src'), nat: art.naturalWidth,
+            h: Math.round(r.height), w: Math.round(r.width), vh: window.innerHeight,
+            t1: t1, t2: t2, changed: t1 !== t2,
+            acts: [...document.querySelectorAll('#msActs button')].map(b => b.textContent),
+            name: document.getElementById('msName').textContent,
+            ovf: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 };
+          document.getElementById('msX').click(); await wait(220);
+          return res;
+        }""")
+        C.ck(f"{suf}v71 · 전신 무대 — «{stage.get('name','')}» 그림 {stage.get('w')}×{stage.get('h')} · 대사 «{str(stage.get('t1',''))[:16]}» → 다른 대사 {stage.get('changed')} · 넘침 0",
+             stage.get("open") and stage.get("nat", 0) > 0 and "_full.webp" in stage.get("src", "")
+             and stage.get("h", 0) >= stage.get("vh", 1) * 0.5 and stage.get("changed") and not stage.get("ovf")
+             and len(stage.get("acts") or []) >= 2, json.dumps(stage, ensure_ascii=False))
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v71_mgr_stage.png"))
+
+        mgr = await page.evaluate("""async () => {
+          const wait = ms => new Promise(r => setTimeout(r, ms));
+          __G.showHub('office'); await wait(380);
+          const card = document.querySelector('.vhMgr'), ci = card && card.querySelector('img');
+          if (card) card.click();
+          await wait(380);
+          const stageSrc = document.getElementById('msArt').getAttribute('src');
+          document.getElementById('msX').click(); await wait(240);
+          openMgrModal(); await wait(360);
+          const big = document.querySelector('.mgrBig img');
+          const picks = [...document.querySelectorAll('.mgrPick img')].map(i => i.getAttribute('src'));
+          const sps = [...document.querySelectorAll('.mgrSp img')].map(i => i.getAttribute('src'));
+          const locked = [...document.querySelectorAll('.mgrSp')].filter(e => !e.hasAttribute('data-mgrset')).length;
+          const out = { card: ci && ci.getAttribute('src'), cardNat: ci && ci.naturalWidth, stage: stageSrc,
+            big: big && big.getAttribute('src'), nPick: picks.length, nSp: sps.length,
+            allFull: picks.concat(sps).every(s => /_full\.webp$/.test(s)) };
+          closeModal();
+          return out;
+        }""")
+        C.ck(f"{suf}v71 · 감독실 카드·교체 모달·스페셜 {mgr.get('nSp',0)}명 — 전부 전신 · 카드 {mgr.get('cardNat')}px · 대표 «{mgr.get('big')}»",
+             "_full.webp" in (mgr.get("card") or "") and "_full.webp" in (mgr.get("stage") or "")
+             and "_full.webp" in (mgr.get("big") or "") and mgr.get("nPick") == 2 and mgr.get("nSp") == 10
+             and mgr.get("allFull"), json.dumps(mgr, ensure_ascii=False))
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v71_mgr_modal.png"))
     finally:
         await ctx.close()
     return C

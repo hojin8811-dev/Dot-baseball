@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v70 고교야구</title>
+<title>꼬마베이스볼 · v71 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -4604,7 +4604,7 @@ body{background:#101419;color:var(--tx)}
 .mbRow>div span{display:block;color:#9db2c8;font-weight:600;font-size:9.5px}
 .mbRow em{font-style:normal;color:#e8cfa2;font-weight:800}
 .mbHead{display:flex;align-items:center;gap:8px;padding:2px 0 7px}
-.mbHead img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:center 20%;
+.mbHead img{width:44px;height:60px;border-radius:8px;object-fit:contain;object-position:bottom center;background:#fff8ec;
   box-shadow:0 0 0 1px #0a1119,0 0 0 2px rgba(192,160,108,.45)}
 .mbHead .n{flex:1 1 auto;min-width:0}
 .mbHead .n b{display:block;font:800 12px var(--sans);color:#f2f7fd}
@@ -7212,13 +7212,162 @@ table.stand tr.me td.pct{color:#a35f18!important}
   background:linear-gradient(180deg,#f6d98a,#c9992f);border:1px solid #8a5f16;box-shadow:0 1px 2px rgba(0,0,0,.28)}
 #sndPop input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:linear-gradient(180deg,#f6d98a,#c9992f);border:1px solid #8a5f16}
 #sndPop .spN{font:600 9.5px var(--sans);color:var(--mute);line-height:1.55;margin-top:6px;word-break:keep-all}
+/* ══════════════════════════════════════════════════════════════════════════
+   v71 — 매니저 전신 스탠딩(투명 누끼) · 말풍선 브리핑 UI
+   · 홈 인사 카드 / 경기 후 브리핑 바 / 감독실 카드 / 매니저 교체 모달 /
+     스페셜 매니저 상점 미리보기 / 경기 중 제보까지 같은 전신 그림을 쓴다.
+   · 동그란 작은 얼굴 아이콘 대신 **머리~발끝**이 보이는 세로 썸네일.
+   ══════════════════════════════════════════════════════════════════════════ */
+.mgrTh{background:linear-gradient(180deg,#f1f5f8,#dde7f0)}
+.repBar img,.vhMgr img,.trMgr img,.mgrPick img,.repTop img,.mgrSp .ph img{
+  object-fit:contain!important;object-position:bottom center!important}
+.repBar img{width:30px!important;height:44px!important;border-radius:5px!important;
+  background:linear-gradient(180deg,#eef4f9,#dce7f1)!important;padding-bottom:1px}
+.repBar{padding:5px 8px;align-items:flex-end;min-height:52px}
+.trMgr img{width:34px!important;height:48px!important;object-fit:contain!important;
+  object-position:bottom center!important;background:linear-gradient(180deg,#eff5fa,#dee8f2)!important;
+  border-radius:5px!important;box-shadow:0 0 0 1px #d9e2ec}
+.trMgr{align-items:flex-end!important}
+.repTop img{width:52px!important;height:70px!important;object-fit:contain!important;
+  object-position:bottom center!important;background:linear-gradient(180deg,#fffaf0,#f0e6d2)!important;
+  border-radius:6px!important;padding-bottom:1px}
+.repTop{align-items:flex-end!important}
+/* 홈 히어로 — 매니저 브리핑 쪽지도 상반신 원형 아이콘 대신 전신 미니 스탠딩 */
+.vhBrief>img{width:38px!important;height:54px!important;border-radius:7px!important;
+  object-fit:contain!important;object-position:bottom center!important;
+  background:linear-gradient(180deg,#fffaf0,#f0e6d2)!important;padding-bottom:1px}
+.vhBrief{align-items:flex-end!important}
+.vhBrief .t{padding-bottom:2px}
+.vhBrief .vhBriefBtns{align-self:center!important}
+.repBar .w{padding-bottom:2px}
+/* 홈 — 매니저 인사 카드(전신 미니 스탠딩 + 말풍선) */
+.vhMgrHello{position:relative;display:flex;align-items:flex-end;gap:0;width:100%;min-height:96px;
+  padding:7px 9px 7px 6px;border-radius:10px;cursor:pointer;text-align:left;
+  border:1px solid #dcd3c2;background:linear-gradient(180deg,#fffdf7,#f6efe0);
+  box-shadow:0 2px 0 #e2dbcd,0 8px 18px rgba(26,43,76,.07);
+  font-family:var(--sans);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  overflow:hidden}
+.vhMgrHello:active{transform:translateY(1px)}
+.vhMgrHello .art{flex:0 0 auto;width:66px;height:88px;display:block;position:relative;
+  border-radius:9px;background:radial-gradient(ellipse at 50% 88%,#eaf2f8,#f7f4ea 70%)}
+.vhMgrHello .art img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  height:96%;width:auto;max-width:none;filter:drop-shadow(0 3px 4px rgba(26,43,76,.16))}
+.vhMgrHello .bub{position:relative;flex:1 1 auto;min-width:0;margin-left:9px;margin-bottom:2px;
+  padding:6px 8px 7px;border-radius:9px;border:1.5px solid var(--navy);background:#fff;
+  box-shadow:0 2px 0 #dfe4ea}
+.vhMgrHello .bub:before{content:'';position:absolute;left:-6px;bottom:12px;width:9px;height:9px;
+  background:#fff;border-left:1.5px solid var(--navy);border-bottom:1.5px solid var(--navy);
+  transform:rotate(45deg)}
+.vhMgrHello .bub b{display:flex;align-items:baseline;gap:4px;font:900 11px var(--sans);color:var(--navy)}
+.vhMgrHello .bub b em{font-style:normal;font:800 8.5px var(--sans);color:var(--red)}
+.vhMgrHello .bub span{display:block;margin-top:2px;font:700 10px/1.45 var(--sans);color:#3d4a5e;
+  word-break:keep-all}
+.vhMgrHello .vgo{flex:0 0 auto;align-self:flex-start;margin:2px 0 0 6px;padding:3px 7px;border-radius:5px;
+  background:var(--navy);color:#fff;font:900 9px var(--sans);letter-spacing:.02em}
+/* 감독실 매니저 카드도 전신 */
+.vhMgr{min-height:96px;align-items:flex-end!important}
+.vhMgr img{width:58px!important;height:88px!important;border-radius:8px!important;
+  background:linear-gradient(180deg,#eff5fa,#dee8f2)!important;padding-bottom:2px}
+.vhMgr .t{padding-bottom:3px}
+/* 감독실 교체 모달 — 전신 스탠딩 헤더 */
+.mgrBig{position:relative;display:block!important;padding:0!important;overflow:hidden;
+  border-radius:10px!important}
+.mgrBig .art{float:right;width:104px;height:150px;margin:-2px -2px 0 6px;position:relative;
+  background:radial-gradient(ellipse at 50% 92%,#e8f1f8,#f9f5ea 72%);border-radius:9px}
+.mgrBig .art img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  height:98%;width:auto;max-width:none;filter:drop-shadow(0 4px 6px rgba(26,43,76,.18))}
+.mgrBig .w{padding:9px 4px 9px 10px;min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.mgrBig .ln{margin-top:6px;padding:5px 7px;border-radius:7px;border:1.5px solid var(--navy);background:#fff;
+  font:700 10px/1.5 var(--sans);color:#33415a;word-break:keep-all;position:relative}
+.mgrBig .ln:after{content:'';position:absolute;right:-7px;top:12px;width:9px;height:9px;background:#fff;
+  border-right:1.5px solid var(--navy);border-top:1.5px solid var(--navy);transform:rotate(45deg)}
+.mgrBig .ef2{margin-top:6px;font:800 9px/1.4 var(--sans);color:var(--green);word-break:keep-all}
+/* 교체 후보 줄 — 세로 전신 썸네일 */
+.mgrPick{align-items:flex-end!important;min-height:78px}
+.mgrPick img{width:42px!important;height:64px!important;border-radius:6px!important;
+  background:linear-gradient(180deg,#eff5fa,#dee8f2)!important;padding-bottom:1px}
+.mgrPick .w{padding-bottom:3px}
+
+/* 스페셜 매니저 진열 — 전신 + 미리보기 */
+.mgrSp{align-items:flex-end!important;min-height:86px}
+.mgrSp .ph{width:46px!important;height:70px!important;border-radius:6px!important;
+  background:linear-gradient(180deg,#f4eefc,#e6ddf5);align-items:flex-end!important}
+.mgrSp .ph img{object-fit:contain;object-position:bottom center}
+.mgrSp .w{padding-bottom:3px}
+.mgrSp .st{align-self:center}
+.mgrSp .look,.mgrPick .look{flex:0 0 auto;align-self:center;padding:4px 6px;border-radius:5px;
+  border:1px solid var(--line2);background:#fff;color:var(--ink2);font:900 8.5px var(--sans);
+  box-shadow:0 1px 0 #dfe4ea;white-space:nowrap}
+.mgrBigGo button{margin-top:6px;height:26px;padding:0 9px;border-radius:6px;border:1px solid var(--navy);
+  background:#fff;color:var(--navy);font:900 9px var(--sans);cursor:pointer;box-shadow:0 1px 0 #dfe4ea}
+/* 경기 중 돌발 제보 — 얼굴 원형 대신 상반신이 보이는 세로 컷 */
+#mgrRep>img{width:34px!important;height:42px!important;border-radius:7px!important;
+  object-fit:contain;object-position:bottom center;background:linear-gradient(180deg,#fff8ea,#f0e2c8)}
+/* ══ 매니저 스탠딩 무대(전면) ══ */
+#mgrStage{position:absolute;inset:0;z-index:77;display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(180deg,#fdfaf2 0%,#f2f5f8 38%,#e2ebf3 100%)}
+#mgrStage.hidden{display:none}
+#mgrStage:before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 78% 22%,rgba(255,214,140,.35),rgba(255,214,140,0) 54%),
+    radial-gradient(ellipse at 12% 88%,rgba(120,170,240,.20),rgba(120,170,240,0) 60%)}
+#mgrStage .msTop{position:relative;z-index:3;flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:10px 11px 4px}
+#mgrStage .msTop b{font:900 12.5px var(--sans);letter-spacing:-.01em;color:var(--navy)}
+#mgrStage .msTop span{font:800 8.5px var(--sans);color:var(--ink3);white-space:nowrap}
+#mgrStage .msX{margin-left:auto;width:28px;height:28px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line2);background:#fff;color:var(--ink2);display:grid;place-items:center;
+  box-shadow:0 1px 0 #dfe4ea;touch-action:manipulation}
+#mgrStage .msX svg{width:14px;height:14px}
+#mgrStage .msBody{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow:hidden}
+#mgrStage .msArt{position:absolute;right:-4px;bottom:0;height:92%;width:auto;max-width:none;
+  filter:drop-shadow(0 10px 20px rgba(26,43,76,.24));pointer-events:none;-webkit-user-select:none;user-select:none}
+#mgrStage .msGlow{position:absolute;right:2%;bottom:-6px;width:74%;height:180px;pointer-events:none;
+  background:radial-gradient(ellipse at 60% 100%,rgba(255,196,110,.42),rgba(255,196,110,0) 68%)}
+#mgrStage .msBub{position:absolute;left:10px;top:8px;z-index:4;width:min(238px,calc(100% - 148px));
+  padding:9px 11px 10px;border-radius:11px;border:2px solid var(--navy);background:#fff;
+  box-shadow:0 3px 0 #dfe4ea,0 10px 22px rgba(26,43,76,.12)}
+#mgrStage .msBub:after{content:'';position:absolute;right:16px;bottom:-10px;width:13px;height:13px;
+  background:#fff;border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(45deg)}
+#mgrStage .msBub b{display:flex;align-items:baseline;gap:5px;font:900 11.5px var(--sans);color:var(--navy)}
+#mgrStage .msBub b em{font-style:normal;font:800 8.5px var(--sans);color:var(--red)}
+#mgrStage .msBub p{margin:4px 0 0;font:700 11.5px/1.62 var(--sans);color:#2c3850;word-break:keep-all}
+#mgrStage .msBub .tick{display:flex;align-items:center;gap:4px;margin-top:6px}
+#mgrStage .msBub .tick i{flex:0 0 auto;width:4px;height:4px;border-radius:50%;background:#c9d3e0}
+#mgrStage .msBub .tick i.on{background:var(--navy)}
+#mgrStage .msBub .tick u{margin-left:auto;text-decoration:none;font:900 8.5px var(--sans);color:var(--ink3)}
+#mgrStage .msCard{position:relative;z-index:5;flex:0 0 auto;margin:0 9px 9px;padding:9px 10px;
+  border-radius:11px;border:1px solid #dcd3c2;background:linear-gradient(180deg,#fffdf7,#f8f2e4);
+  box-shadow:0 2px 0 #e2dbcd,0 8px 20px rgba(26,43,76,.10)}
+#mgrStage .msWho{display:flex;align-items:center;gap:6px;min-width:0}
+#mgrStage .msWho b{font:900 14px var(--sans);color:var(--navy);letter-spacing:-.01em;white-space:nowrap}
+#mgrStage .msWho em{font-style:normal;font:800 9px var(--sans);color:var(--red);white-space:nowrap}
+#mgrStage .msWho .st{margin-left:auto;flex:0 0 auto;padding:2px 6px;border-radius:5px;font:900 8.5px var(--sans);
+  color:#5a4a20;background:#ffe9b4;border:1px solid #e2c78a;white-space:nowrap}
+#mgrStage .msWho .st.lock{color:#5a6472;background:#e9edf2;border-color:#cdd6e0}
+#mgrStage .msEff{margin-top:5px;padding:4px 7px;border-radius:6px;background:#eef6f0;border:1px solid #cfe3d6;
+  font:800 9.5px/1.4 var(--sans);color:#22703f;word-break:keep-all}
+#mgrStage .msActs{display:flex;gap:6px;margin-top:8px}
+#mgrStage .msActs button{flex:1 1 auto;height:34px;border-radius:8px;cursor:pointer;
+  font:900 11px var(--sans);border:1px solid var(--line2);background:#fff;color:var(--ink);
+  box-shadow:0 2px 0 #dfe4ea;touch-action:manipulation}
+#mgrStage .msActs button.main{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 2px 0 #101c33}
+#mgrStage .msActs button:active{transform:translateY(1px)}
+#mgrStage .msActs button:disabled{opacity:.55}
+#mgrStage.mkt .msBub{width:min(250px,calc(100% - 120px))}
+@media (max-width:374px){
+  #mgrStage .msBub{width:calc(100% - 140px);padding:8px 9px}
+  #mgrStage .msBub p{font-size:11px}
+  #mgrStage .msArt{height:86%;right:-2px}
+  .vhMgrHello .art{width:58px;height:80px}
+  .vhMgrHello .bub span{font-size:9.5px}
+  .mgrBig .art{width:92px;height:132px}
+}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v70</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v71</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -7554,6 +7703,27 @@ table.stand tr.me td.pct{color:#a35f18!important}
       <button class="ghost" id="mtPrev">이전</button>
       <div class="ciDots" id="mtDots"></div>
       <button class="main" id="mtNext">다음</button>
+    </div>
+  </div>
+
+  <!-- v71 — 매니저 전신 스탠딩 무대: 투명 전신 일러스트 + 말풍선으로 오늘 브리핑·응원 대사를 직접 들려준다.
+       홈 인사 카드 · 경기 후 브리핑 바 · 감독실 카드 · 매니저 교체/스페셜 상점 미리보기에서 이 무대로 온다. -->
+  <div id="mgrStage" class="hidden" aria-label="매니저 브리핑">
+    <div class="msTop"><b>야구부 매니저</b><span id="msKick">오늘의 한마디</span>
+      <button class="msX" id="msX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="msBody" id="msBody">
+      <div class="msGlow" aria-hidden="true"></div>
+      <img class="msArt" id="msArt" src="assets/managers/seoyeon_full.webp" alt="한서연">
+      <div class="msBub">
+        <b id="msBubN">한서연<em id="msBubR">기록·훈련 매니저</em></b>
+        <p id="msBubT">—</p>
+        <div class="tick" id="msDots"></div>
+      </div>
+    </div>
+    <div class="msCard">
+      <div class="msWho"><b id="msName">한서연</b><em id="msRole">기록·훈련 매니저</em><span class="st" id="msState">함께하는 중</span></div>
+      <div class="msEff" id="msEff">—</div>
+      <div class="msActs" id="msActs"></div>
     </div>
   </div>
 
@@ -20774,6 +20944,7 @@ function hubDash() {
           </div>
         </div>
       </section>
+      ${(mgrBriefHidden() || !mgrBriefData()) ? mgrHelloHtml() : ''}
       ${summer3Html()}
       ${mjCardHtml()}
       <div class="homeActs">
@@ -22137,7 +22308,7 @@ $('hub').addEventListener('click', e => {
     misClaimAll();
     return;
   }
-  const el = e.target.closest('[data-pin],[data-fcyes],[data-fcno],[data-tab],[data-lsub],[data-f],[data-g],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-act],[data-szarm],[data-mgr],[data-coach],[data-ofg],[data-ofgr],[data-dia],[data-swap],[data-lnsel],[data-cmp],[data-dv],[data-pv],[data-prole],[data-rot],[data-mstart],[data-mmid],[data-mclose],[data-mgo],[data-mcancel]');
+  const el = e.target.closest('[data-pin],[data-fcyes],[data-fcno],[data-tab],[data-lsub],[data-f],[data-g],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-act],[data-szarm],[data-mgr],[data-mgrlook],[data-coach],[data-ofg],[data-ofgr],[data-dia],[data-swap],[data-lnsel],[data-cmp],[data-dv],[data-pv],[data-prole],[data-rot],[data-mstart],[data-mmid],[data-mclose],[data-mgo],[data-mcancel]');
   if (!el) return;
   const d = el.dataset;
   /* v50 — 라커룸 다이아몬드 야수 / 투수진 뷰 · 학년 필터 · 투수진 보직/로테이션 */
@@ -22154,6 +22325,7 @@ $('hub').addEventListener('click', e => {
   if (d.ofgr) { HUB.ofGrade = d.ofgr; renderHub(); sfx.ui(); return; }
   if (d.coach) { openCoachCenter(d.coach); sfx.ui(); return; }
   if (d.ofg) { HUB.ofGroup = d.ofg; renderHub(); sfx.ui(); return; }
+  if (d.mgrlook) { mgrStageOpen(d.mgrlook, { mode: 'pick' }); return; }
   if (d.mgr) { openMgrModal(); sfx.ui(); return; }
   if (d.tab) { HUB.tab = d.tab; HUB.pick = null; HUB.lnSel = null; renderHub(); sfx.ui(); return; }
   if (d.lsub) { HUB.sub = Number(d.lsub); HUB.filter = 'all'; HUB.pick = null; HUB.lnSel = null; renderHub(); return; }
@@ -22298,7 +22470,7 @@ $('hub').addEventListener('click', e => {
   else if (a === 'market') openAdmit();
   else if (a === 'draft') openDraft();
   else if (a === 'szstand') openStandings();
-  else if (a === 'rep38open') openGameReport();
+  else if (a === 'rep38open') mgrStageOpen(CLUB.mgr, { mode: 'talk', report: CLUB.rep });
 });
 $('pick').addEventListener('click', e => {
   const asg = e.target.closest('[data-assign]');
@@ -22344,6 +22516,9 @@ $('mBody').addEventListener('click', e => {
   }
   const ev = e.target.closest('[data-ev]');
   if (ev) { v18EventChoose(Number(ev.dataset.ev)); return; }
+  /* v71 — 매니저 전신 미리보기(교체 모달 안 카드/전신 버튼) */
+  const mlk = e.target.closest('[data-mgrlook]');
+  if (mlk) { mgrStageOpen(mlk.dataset.mgrlook, { mode: 'pick' }); return; }
   /* v25 — 매니저 교체 */
   const ms = e.target.closest('[data-mgrset]');
   if (ms) {
@@ -24652,7 +24827,7 @@ function vhBriefHtml() {
   if (!d) return '';
   if (mgrBriefHidden()) return '';
   return `<div class="vhBrief" data-act="mgrbrief">
-    <img src="${d.art}" alt="">
+    <img src="${mgrFullUrl(myMgr())}" alt="${d.who}" loading="lazy" decoding="async">
     <span class="t">
       <b>${d.who}<em>매니저 브리핑</em></b>
       <i>${d.key}</i>
@@ -24682,7 +24857,7 @@ function openMgrBrief() {
   const d = mgrBriefData();
   if (!d) return null;
   openModal('매니저 브리핑', d.head, `
-    <div class="mbHead"><img src="${d.art}" alt="">
+    <div class="mbHead"><img src="${mgrFullUrl(myMgr())}" alt="${d.who}" loading="lazy" decoding="async">
       <div class="n"><b>${d.who}</b><span>${d.role} · 오늘의 브리핑</span></div>
       <span class="tag">BRIEFING</span></div>
     <div class="mbRow"><b>상대 전력</b><div>${d.oppName} · ${d.oppRec}
@@ -24703,7 +24878,7 @@ function mgrRepShow(text, sub, warn, kind) {
   const el = $('mgrRep');
   if (!el) return null;
   const mgr = hasClub() ? myMgr() : { name: '매니저' };
-  el.querySelector('img').src = hasClub() ? mgrArtUrl(mgr) : 'assets/scenes/mgr_1.webp';
+  el.querySelector('img').src = hasClub() ? mgrFullUrl(mgr) : 'assets/managers/seoyeon_full.webp';
   el.querySelector('b').innerHTML = wcEsc(mgr.name) + ' <em>제보</em>';
   el.querySelector('span').textContent = text;
   el.classList.toggle('warn', !!warn);
@@ -24820,7 +24995,7 @@ document.addEventListener('click', (e) => {
   const t = e.target && e.target.closest ? e.target.closest('[data-act="mgrbrief"]') : null;
   if (!t) return;
   e.preventDefault();
-  openMgrBrief();
+  mgrStageOpen(hasClub() ? CLUB.mgr : 'seoyeon', { mode: 'talk', brief: true });
 }, true);
 
 /* ── 검수·시연용 훅 ───────────────────────────────────────────────── */
@@ -27978,7 +28153,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 68;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 71;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -29827,9 +30002,10 @@ document.getElementById('train').addEventListener('click', e => {
     else if (tq.dataset.trf) toggleTrainFocus(tq.dataset.trf);
     return;
   }
-  const el = e.target.closest('[data-trg],[data-trp],[data-trainrun],[data-trc],[data-mgr]');
+  const el = e.target.closest('[data-trg],[data-trp],[data-trainrun],[data-trc],[data-mgr],[data-mgrlook]');
   if (!el) return;
   const d = el.dataset;
+  if (d.mgrlook) { mgrStageOpen(d.mgrlook, { mode: 'pick' }); return; }
   if (d.mgr) { openMgrModal(); return; }
   if (d.trc != null) { closeTrain(); return; }
   if (d.trp) { assignTrainGroup(d.trp); return; }
@@ -29932,9 +30108,10 @@ function mgrDef(id) {
   const sp = (typeof SP_MGR !== 'undefined' ? SP_MGR : []).find(m => m.id === k);
   if (sp) return Object.assign({}, sp, {
     role: sp.tag, short: sp.tag, effect: sp.bonus,
-    intro: '“' + sp.tag + ' · ' + sp.bonus + ' — 저랑 같이 해요, 감독님!”',
-    lines: ['“' + sp.bonus + ' 준비해 뒀어요!”', '“오늘 훈련도 제가 옆에서 챙길게요!”',
-      '“선수들 컨디션 좋아요. 이대로 가요!”']
+    intro: sp.intro || ('“' + sp.tag + ' · ' + sp.bonus + ' — 저랑 같이 해요, 감독님!”'),
+    lines: (sp.lines && sp.lines.length) ? sp.lines
+      : ['“' + sp.bonus + ' 준비해 뒀어요!”', '“오늘 훈련도 제가 옆에서 챙길게요!”',
+        '“선수들 컨디션 좋아요. 이대로 가요!”']
   });
   return MANAGERS.find(m => m.id === (k || MGR_DEFAULT)) || MANAGERS[0];
 }
@@ -29978,15 +30155,149 @@ function mgrArtUrl(d) {
   if (d && d.sp) return 'assets/managers/' + d.sp + '.webp';
   return 'assets/scenes/' + ((d && d.art) || 'mgr_1') + '.webp';
 }
+/* v71 — 투명 배경 전신 스탠딩(머리~발끝). 12명 전원이 각자 한 장씩 갖는다. */
+function mgrFullUrl(d) {
+  const x = mgrDef(d);
+  if (x && x.sp) return 'assets/managers/' + x.sp + '_full.webp';
+  if (x && x.id === 'chaerin') return 'assets/managers/chaerin_full.webp';
+  return 'assets/managers/seoyeon_full.webp';
+}
 function mgrCardHtml() {
   const d = myMgr();
-  return `<button class="vhMgr" data-mgr="1">
-    <img src="${mgrArtUrl(d)}" alt="">
+  /* v71 — 얼굴 아이콘 대신 전신 스탠딩. 카드를 누르면 그 자리에서 말풍선으로 이야기한다. */
+  return `<button class="vhMgr" data-mgrlook="${d.id}" aria-label="${d.name} 전신 보기">
+    <img src="${mgrFullUrl(d)}" alt="${d.name}" loading="lazy" decoding="async">
     <span class="t"><b>${d.name}<em>${d.role}</em></b>
       <i>${mgrLine(d)}</i>
       <span class="ef">${d.effect}</span></span>
-    <span class="go2">교체</span></button>`;
+    <span class="go2">이야기</span></button>`;
 }
+/* ══ v71 — 매니저 전신 스탠딩 무대(말풍선 브리핑) ════════════════════════
+   홈 인사 카드 · 경기 후 브리핑 바 · 감독실 카드 · 교체 모달 · 스페셜 상점 미리보기
+   어디서 들어와도 같은 무대를 쓴다. 전신 그림 + 말풍선 + 효과 + 행동 버튼. */
+const MGRST = { id: '', mode: 'talk', i: 0, open: false, report: null, brief: false };
+function mgrHelloHtml() {
+  if (!hasClub()) return '';
+  const d = myMgr();
+  return `<button class="vhMgrHello" data-mgrlook="${d.id}" aria-label="${d.name}와 이야기 — 오늘의 한마디">
+    <span class="art"><img src="${mgrFullUrl(d)}" alt="" loading="lazy" decoding="async"></span>
+    <span class="bub"><b>${d.name}<em>${d.short}</em></b><span>${mgrLine(d)}</span></span>
+    <span class="vgo">이야기</span></button>`;
+}
+function mgrStageScript(d, mode, report, brief) {
+  const out = [];
+  if (report) out.push({ t: repMgrLine(report), u: '오늘 경기 보고' });
+  if (brief) {
+    const bd = (typeof mgrBriefData === 'function') ? mgrBriefData() : null;
+    if (bd) {
+      out.push({ t: bd.key, u: '상대 전력' });
+      out.push({ t: bd.advice, u: '오늘의 작전' });
+    }
+  }
+  out.push({ t: mgrLine(d), u: '오늘의 한마디' });
+  if (d.intro) out.push({ t: d.intro, u: '첫 인사' });
+  (d.lines || []).forEach(t => out.push({ t: t, u: mode === 'pick' ? '이 매니저의 말' : '응원 한마디' }));
+  return out;
+}
+function mgrStageOpen(id, opt) {
+  if (!hasClub()) return null;
+  const d = mgrDef((id && id.id) || id || CLUB.mgr);
+  if (!d || !$('mgrStage')) return null;
+  MGRST.id = d.id;
+  MGRST.i = 0;
+  MGRST.open = true;
+  MGRST.mode = (opt && opt.mode) || 'talk';
+  MGRST.report = (opt && opt.report) || null;
+  MGRST.brief = !!(opt && opt.brief);
+  $('mgrStage').classList.remove('hidden');
+  mgrStagePaint();
+  try { sfxUnlock(); sfx.ui(); } catch (e) {}
+  return { id: d.id, name: d.name, mode: MGRST.mode };
+}
+function mgrStageClose() {
+  if (!MGRST.open) return false;
+  MGRST.open = false;
+  const el = $('mgrStage');
+  if (el) el.classList.add('hidden');
+  if (hasClub()) renderHub();
+  return true;
+}
+function mgrStagePaint() {
+  const d = mgrDef(MGRST.id) || myMgr();
+  const sp = (typeof SP_MGR !== 'undefined') ? SP_MGR.find(m => m.id === d.id) : null;
+  const cur = !!(hasClub() && myMgr().id === d.id);
+  const unlocked = !sp || spUnlocked(sp.id);
+  const script = mgrStageScript(d, MGRST.mode, MGRST.report, MGRST.brief);
+  const i = MGRST.i % Math.max(1, script.length);
+  const cur1 = script[i] || { t: '', u: '' };
+  const art = $('msArt');
+  if (art) {
+    const u = mgrFullUrl(d);
+    if (art.getAttribute('src') !== u) art.src = u;
+    art.alt = d.name;
+  }
+  if ($('msName')) $('msName').textContent = d.name;
+  if ($('msRole')) $('msRole').textContent = d.role || '';
+  if ($('msBubN')) $('msBubN').childNodes[0].nodeValue = d.name;
+  if ($('msBubR')) $('msBubR').textContent = d.role || '';
+  if ($('msBubT')) $('msBubT').textContent = cur1.t || '';
+  if ($('msKick')) $('msKick').textContent = cur1.u || '오늘의 한마디';
+  if ($('msEff')) $('msEff').textContent = (sp ? '스페셜 · ' : '') + (d.effect || '');
+  const stEl = $('msState');
+  if (stEl) {
+    stEl.className = 'st' + (unlocked ? '' : ' lock');
+    stEl.textContent = cur ? '함께하는 중' : !unlocked ? '잠금' : '교체 가능';
+  }
+  const dots = $('msDots');
+  if (dots) dots.innerHTML = script.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')
+    + `<u>${i + 1} / ${script.length}</u>`;
+  const acts = $('msActs');
+  if (acts) {
+    const b = [];
+    b.push(`<button data-msact="next">다른 한마디</button>`);
+    if (MGRST.report) b.push(`<button class="main" data-msact="report">경기 보고 자세히</button>`);
+    else if (MGRST.brief) b.push(`<button class="main" data-msact="brief">브리핑 자세히</button>`);
+    else if (!cur && unlocked) b.push(`<button class="main" data-msact="set">이 매니저로 교체</button>`);
+    else if (!cur && !unlocked) b.push(`<button class="main" data-msact="lock">해금 안내</button>`);
+    else b.push(`<button class="main" data-msact="office">감독실 · 교체</button>`);
+    acts.innerHTML = b.join('');
+  }
+  $('mgrStage').classList.add('mkt');
+  return { id: d.id, line: cur1.t, i: i, n: script.length, mode: MGRST.mode };
+}
+function mgrStageNext() {
+  const d = mgrDef(MGRST.id) || myMgr();
+  const n = mgrStageScript(d, MGRST.mode, MGRST.report, MGRST.brief).length;
+  MGRST.i = (MGRST.i + 1) % Math.max(1, n);
+  try { sfx.ui(); } catch (e) {}
+  return mgrStagePaint();
+}
+$('msX').addEventListener('click', () => mgrStageClose());
+$('msActs').addEventListener('click', e => {
+  const b = e.target.closest('[data-msact]');
+  if (!b) return;
+  const a = b.dataset.msact;
+  if (a === 'next') return mgrStageNext();
+  if (a === 'report') { const r = MGRST.report; mgrStageClose(); openGameReport(); if (r) CLUB.rep = Object.assign({}, CLUB.rep, { seen: 1 }); saveClub(); renderHub(); return; }
+  if (a === 'brief') { mgrStageClose(); openMgrBrief(); return; }
+  if (a === 'set') {
+    const id = MGRST.id;
+    const r = setManager(id);
+    if (r) {
+      toast(`${(mgrDef(id) || {}).name} 매니저와 함께하게 되었습니다`);
+      MGRST.mode = 'talk'; MGRST.i = 0; mgrStagePaint();
+      if ($('modal').classList.contains('show')) openMgrModal();
+    }
+    return;
+  }
+  if (a === 'lock') {
+    const sp = (typeof SP_MGR !== 'undefined') ? SP_MGR.find(m => m.id === MGRST.id) : null;
+    toast(sp ? `스페셜 매니저는 ${sp.unlock}에서 열립니다` : '스페셜 매니저는 스페셜 패스로 해금됩니다');
+    return;
+  }
+  if (a === 'office') { mgrStageClose(); openMgrModal(); return; }
+});
+$('msBody').addEventListener('click', () => mgrStageNext());
 /* v26 — 홈의 우리 학교 특색 카드(설명 + 팀 컬러 + 스타일 태그) */
 function schoolCardHtml() {
   if (!CLUB) return '';
@@ -30032,8 +30343,8 @@ function openSchoolInfo() {
 }
 function mgrTrainHtml() {
   const d = myMgr();
-  return `<button class="trMgr" data-mgr="1">
-    <img src="assets/scenes/${d.art}.webp" alt="">
+  return `<button class="trMgr" data-mgrlook="${d.id}">
+    <img src="${mgrFullUrl(d)}" alt="${d.name}" loading="lazy" decoding="async">
     <span class="tw"><span class="t1"><b>${d.name}</b><i>${d.short}</i><em>${d.effect}</em></span>
       <span class="say">${mgrLine(d)}</span></span></button>`;
 }
@@ -30041,12 +30352,15 @@ function openMgrModal() {
   if (!hasClub()) return null;
   const cur = myMgr();
   const picks = MANAGERS.map(m => `<button class="mgrPick${m.id === cur.id ? ' on' : ''}" data-mgrset="${m.id}">
-      <img src="${mgrArtUrl(m)}" alt="">
+      <img src="${mgrFullUrl(m)}" alt="${m.name}" loading="lazy" decoding="async">
       <span class="w"><b>${m.name}<em>${m.role}</em></b><i>${m.effect}</i><span class="ln">${mgrLine(m)}</span></span>
+      <span class="look" data-mgrlook="${m.id}">전신</span>
       <span class="st">${m.id === cur.id ? '함께하는 중' : '교체'}</span></button>`).join('');
   openModal('야구부 매니저', `${cur.name} · ${cur.role}`, `
-    <div class="mgrBig"><img src="${mgrArtUrl(cur)}" alt="">
-      <div class="w"><b>${cur.name}</b><em>${cur.role}</em><p>${cur.intro}</p></div></div>
+    <div class="mgrBig"><span class="art"><img src="${mgrFullUrl(cur)}" alt="${cur.name}" loading="lazy" decoding="async"></span>
+      <div class="w"><b>${cur.name}</b><em>${cur.role}</em><p>${cur.intro}</p>
+        <div class="ln">${mgrLine(cur)}</div><div class="ef2">${cur.effect}</div>
+        <div class="mgrBigGo"><button data-mgrlook="${cur.id}">전신으로 보기</button></div></div></div>
     <div class="mgrToday"><b>오늘의 한마디</b>${mgrLine(cur)}</div>
     <div class="mgrEff">${cur.effect}</div>
     <div class="vhSecT mgrBaseT">매니저 교체<em>기본 매니저 · 단정하고 수수함</em></div>
@@ -30181,27 +30495,88 @@ const SP_MGR = [
      해금은 과금 상품인 **스페셜 패스** 단계로 열린다(보너스·아트 데이터는 그대로 유지). */
   { id: 'sp1', sp: 'sp_01', name: '유하린', tag: '햇살 치어리더', color: '#f5c86b', show: 1,
     bonus: '훈련 성장 +12% · 준비도 +2', unlock: '스페셜 패스 · 1단계',
-    mod: { trainBonus: .12, readyBonus: 2 } },
+    mod: { trainBonus: .12, readyBonus: 2 },
+    /* v71 — 전신 스탠딩 무대에서 이 매니저가 직접 하는 말 */
+    intro: '“감독님! 제가 응원석 맨 앞자리 맡았어요. 목이 쉬어도 끝까지 갈게요!”',
+    lines: [
+      '“폼폼 흔들면서 봤는데, 3학년 선배 타격 자세가 확 달라졌어요!”',
+      '“훈련할 때 박수 소리만 들어도 힘이 나죠? 제가 옆에서 계속 칠게요!”',
+      '“이기는 날에도 지는 날에도 응원은 똑같이 해요. 그게 제 자리예요!”'
+    ] },
   { id: 'sp2', sp: 'sp_02', name: '서아린', tag: '톡톡 아이돌', color: '#f08ab8', show: 1,
     bonus: '전 선수 컨디션 회복 +6 · 부상 위험 감소', unlock: '스페셜 패스 · 2단계',
-    mod: { condSave: .6, heal: 6 } },
+    mod: { condSave: .6, heal: 6 },
+    intro: '“선수들 표정이 다들 굳어 있어서, 제가 웃긴 얘기 하나씩 해 줬어요!”',
+    lines: [
+      '“무대랑 야구장은 비슷해요. 긴장한 사람한테는 리듬만 잡아 주면 돼요!”',
+      '“오늘 컨디션 체크 끝! 파이팅 넘치는 얼굴만 골라서 데려왔어요.”',
+      '“감독님도 어깨 좀 펴세요. 그 표정이면 선수들이 더 긴장해요!”'
+    ] },
   { id: 'sp3', sp: 'sp_04', name: '문세라', tag: '상큼 비타민', color: '#9fd0b8', show: 1,
     bonus: '경기 후 각성 포인트 +20% · 명성 +1', unlock: '스페셜 패스 · 3단계',
-    mod: { trainBonus: .04, readyBonus: 1 } },
+    mod: { trainBonus: .04, readyBonus: 1 },
+    intro: '“비타민 챙겨 드세요! 오늘 두 알씩, 제가 손에 쥐여 줄게요.”',
+    lines: [
+      '“지친 선수 얼굴만 봐도 알아요. 제가 먼저 다가가서 웃어 줄게요!”',
+      '“한 방이 필요한 날이죠? 감독님, 오늘은 뭔가 터질 것 같아요!”',
+      '“새콤한 거 먹고 오세요. 머리도 입도 상큼해야 이겨요!”'
+    ] },
   { id: 'sp4', sp: 'sp_03', name: '한지우', tag: '쿨뷰티 분석관', color: '#8ab8f0', show: 1,
-    bonus: '전력분석 + · 상대 구종 예측', unlock: '스페셜 패스 · 4단계', mod: { readyBonus: 1 } },
+    bonus: '전력분석 + · 상대 구종 예측', unlock: '스페셜 패스 · 4단계', mod: { readyBonus: 1 },
+    intro: '“상대 선발, 오늘 슬라이더 비중이 62%예요. 초구는 그냥 버리세요.”',
+    lines: [
+      '“3회부터 타자들이 공을 조금씩 늦게 봐요. 타이밍이 흔들린 겁니다.”',
+      '“수비 시프트는 제가 표로 그려 뒀어요. 여기 보세요.”',
+      '“분석은 제가 합니다. 감독님은 사인만 주세요.”'
+    ] },
   { id: 'sp5', sp: 'sp_05', name: '오세린', tag: '다정한 선수회장', color: '#e0a0a0', show: 1,
-    bonus: '전 선수 멘탈 +5', unlock: '스페셜 패스 · 5단계', mod: { heal: 4 } },
+    bonus: '전 선수 멘탈 +5', unlock: '스페셜 패스 · 5단계', mod: { heal: 4 },
+    intro: '“감독님, 오늘 선수들 다 같이 밥 먹고 왔어요. 팀이 하나가 된 느낌이에요.”',
+    lines: [
+      '“못 친 선수는 제가 따로 불러서 얘기했어요. 내일은 다를 거예요.”',
+      '“우리 팀은 이기고 지는 것보다 같이 버티는 게 강해요.”',
+      '“선배들 마지막 여름이니까, 제가 더 챙길게요.”'
+    ] },
   { id: 'sp6', sp: 'sp_06', name: '배주아', tag: '스포티 톰보이', color: '#7fc79a', show: 1,
-    bonus: '주루·수비 훈련 +10%', unlock: '스페셜 패스 · 6단계', mod: { trainBonus: .10 } },
+    bonus: '주루·수비 훈련 +10%', unlock: '스페셜 패스 · 6단계', mod: { trainBonus: .10 },
+    intro: '“감독님, 오늘 수비 훈련 제가 봐도 될까요? 발 놀리는 선수 세 명 있어요.”',
+    lines: [
+      '“방망이보다 발이 빠른 게 이기는 야구예요. 한 베이스 더 가요!”',
+      '“저랑 같이 뛰면 지치는 줄도 몰라요. 한 번 해 보실래요?”',
+      '“타구 잡고 송구까지 2초, 오늘 그걸로 다 맞춰 놨어요.”'
+    ] },
   { id: 'sp7', sp: 'sp_07', name: '윤벚꽃', tag: '청순 벚꽃', color: '#f0b8d0', show: 1,
-    bonus: '봄 시즌 준비도 +2', unlock: '스페셜 패스 · 7단계', mod: { readyBonus: 2 } },
+    bonus: '봄 시즌 준비도 +2', unlock: '스페셜 패스 · 7단계', mod: { readyBonus: 2 },
+    intro: '“벚꽃이 피면 새 시즌이에요. 감독님, 올해는 꼭 여름까지 가요.”',
+    lines: [
+      '“선수들이 운동장에 나올 때가 제일 멋있어요. 저는 그게 좋아요.”',
+      '“공 하나하나 소중하게… 오늘도 다치지 말고 돌아와요.”',
+      '“꽃잎이 떨어질 때까지가 우리 계절이에요. 조금 더 같이 있어요.”'
+    ] },
   { id: 'sp8', sp: 'sp_08', name: '최유진', tag: '럭셔리 후원자', color: '#d8c070', show: 1,
-    bonus: '동문회 후원 +50%', unlock: '스페셜 패스 · 8단계', mod: { readyBonus: 1 } },
+    bonus: '동문회 후원 +50%', unlock: '스페셜 패스 · 8단계', mod: { readyBonus: 1 },
+    intro: '“필요한 장비 있으면 말씀만 하세요. 제가 다 준비해 두겠습니다.”',
+    lines: [
+      '“이번 대회 원정 버스, 제가 예약했어요. 좌석은 넓은 걸로요.”',
+      '“돈보다 시간이 문제죠. 감독님은 선수들만 보세요.”',
+      '“동문회 어른들께 제가 잘 말씀드릴게요. 걱정 마세요.”'
+    ] },
   { id: 'sp9', sp: 'sp_09', name: '임채아', tag: '장난꾸러기', color: '#c8a0f0', show: 1,
-    bonus: '돌발 이벤트 발생 +15%', unlock: '스페셜 패스 · 9단계', mod: { trainBonus: .05 } },
+    bonus: '돌발 이벤트 발생 +15%', unlock: '스페셜 패스 · 9단계', mod: { trainBonus: .05 },
+    intro: '“감독님! 제가 오늘 뭘 준비했게요~ 짠! …이건 아직 비밀이에요.”',
+    lines: [
+      '“선배들 몰래 사탕 숨겨 뒀어요. 이기면 다 같이 까요!”',
+      '“메가폰 소리 크죠? 오늘은 두 배로 할 거예요!”',
+      '“가끔은 장난이 제일 좋은 훈련이에요. 제 말 믿으세요!”'
+    ] },
   { id: 'sp10', sp: 'sp_10', name: '서하람', tag: '전설의 아이콘', color: '#ffd166', show: 1,
-    bonus: '모든 훈련 성장 +8% · 준비도 +2', unlock: '스페셜 패스 · 10단계 (최상위)', mod: { trainBonus: .08, readyBonus: 2 } }
+    bonus: '모든 훈련 성장 +8% · 준비도 +2', unlock: '스페셜 패스 · 10단계 (최상위)', mod: { trainBonus: .08, readyBonus: 2 },
+    intro: '“이 운동장에서 우승 세 번을 봤어요. 이번 여름도 그 계절이에요.”',
+    lines: [
+      '“기록은 지워져도 그날의 함성은 남아요. 감독님, 한 번 더 만들어요.”',
+      '“마지막 여름을 준비하는 선배들 옆에 제가 서 있을게요.”',
+      '“이 팀 유니폼은 제가 제일 잘 어울린다는 말, 들어 보셨어요?”'
+    ] }
 ];
 function spUnlocked(id) {
   /* v38b — 관리자 모드에서는 스페셜 매니저 10명 전원 해금(선택·교체 가능) */
@@ -30209,12 +30584,15 @@ function spUnlocked(id) {
   return !!(hasClub() && Array.isArray(CLUB.mgrSp) && CLUB.mgrSp.indexOf(id) >= 0);
 }
 function spMgrCardsHtml() {
+  /* v71 — 잠금 상태에서도 **전신 미리보기**를 연다(소장·구매 동기). 교체는 해금된 카드의 무대에서. */
   return SP_MGR.filter(m => m.show).map(m => {
     const on = spUnlocked(m.id);
-    return `<div class="mgrSp${on ? ' on' : ''}${m.id === (CLUB && CLUB.mgr) ? ' cur' : ''}" style="--sc:${m.color}" ${on ? `data-mgrset="${m.id}" role="button"` : ''}>
-      <span class="ph">${m.sp ? `<img src="assets/managers/${m.sp}.webp" alt="">` : `<b>${m.name.slice(-2)}</b>`}${on ? '' : `<span class="lk">${actIc('lock')}</span>`}</span>
+    return `<div class="mgrSp${on ? ' on' : ''}${m.id === (CLUB && CLUB.mgr) ? ' cur' : ''}" style="--sc:${m.color}"
+      data-mgrlook="${m.id}" role="button" tabindex="0" aria-label="${m.name} 전신 미리보기">
+      <span class="ph">${m.sp ? `<img src="${mgrFullUrl(m)}" alt="${m.name}" loading="lazy" decoding="async">` : `<b>${m.name.slice(-2)}</b>`}${on ? '' : `<span class="lk">${actIc('lock')}</span>`}</span>
       <span class="w"><b>${m.name}<em>${m.tag}</em></b><i>${m.bonus}</i><span>해금 — ${m.unlock}</span></span>
-      <span class="st">${m.id === (CLUB && CLUB.mgr) ? '함께하는 중' : on ? '해금' : '잠금'}</span></div>`;
+      <span class="look" data-mgrlook="${m.id}">전신</span>
+      <span class="st">${m.id === (CLUB && CLUB.mgr) ? '함께하는 중' : on ? '교체' : '잠금'}</span></div>`;
   }).join('');
 }
 
@@ -30414,7 +30792,7 @@ function repBarHtml() {
   const res = r.draw ? '무승부' : r.win ? '승리' : '패배';
   const tag = r.ev ? (r.ev.done ? '완료' : 'NEW') : '';
   return `<button class="repBar" data-act="rep38open" aria-label="매니저 보고 보기">
-    <img src="assets/scenes/${d.art}.webp" alt="">
+    <img src="${mgrFullUrl(d)}" alt="${d.name}" loading="lazy" decoding="async">
     <span class="w"><b>매니저 보고${tag ? `<i>${tag}</i>` : ''}</b>
       <span>${res} ${r.myScore}:${r.opScore} ${r.oppName}${r.mvp ? ' · MVP ' + r.mvp.name : ''}</span></span>
     <em>보기</em></button>`;
@@ -30476,7 +30854,7 @@ function openGameReport() {
         : `<div class="ch"><button class="main" data-repev="ok">${ev.ok}</button><button data-repev="no">${ev.no}</button></div>`}
     </div>` : '';
   openModal('매니저 보고', `시즌${r.season} · ${r.gp} / ${SEASON_MAX_GAMES}경기`, `
-    <div class="repTop"><img src="assets/scenes/${d.art}.webp" alt="">
+    <div class="repTop"><img src="${mgrFullUrl(d)}" alt="${d.name}" loading="lazy" decoding="async">
       <div class="w"><b>${d.name} · ${d.role}</b><span>“${repMgrLine(r)}”</span></div></div>
     ${repCutHtml(r)}
     <div class="repGrid">
