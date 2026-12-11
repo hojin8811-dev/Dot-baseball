@@ -43,7 +43,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v67"
+TAG = "v68"
 VER = int(TAG[1:])
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
@@ -338,6 +338,232 @@ async def v28b_audio(C, page):
              json.dumps({"tap": tap, "advanced": lv["advanced"], "expect": lv["expectSteps"]}, ensure_ascii=False))
     await page.evaluate("() => __G.v28b.stop()")
     await page.wait_for_timeout(200)
+
+
+
+async def v68_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False):
+    """v68 — ① 중학부 연계(중3 유망주 진학 오퍼 · 교류전 웹툰 · 다음 시즌 입학 보너스)
+    ② 홈 매니저 브리핑(4칸 미가림 · [확인] 접기) ③ 팀 휴식 라벨 한 줄
+    ④ 경기 결과 [다음 경기] 제거 → [권역 순위]·[야구부 홈]
+    ⑤ 오늘의 마운드 육성 투수 [중계]·[마무리] ⑥ 자동/수동 지휘(작전 접힘·필드 확대)
+    ⑦ 응원 배너 슬림(좌우 HUD 미가림) ⑧ 경기 중 [학교] 시트(이닝·점수 유지)."""
+    suf = "📱" if phone else ""
+    C = Checks()
+    ctx, page = await new_page(browser, target, vw, vh, errs, failed, bad_resp)
+    await page.wait_for_timeout(700)
+    try:
+        await page.evaluate("() => { try { document.getElementById('introSkip').click(); } catch (e) {} }")
+        await page.wait_for_timeout(300)
+        await make_club(page)
+        await page.wait_for_timeout(700)
+
+        # ══ ① 중학부 연계 ═══════════════════════════════════════════════
+        ver = await page.evaluate("() => __V68.ver")
+        C.ck(f"{suf}v68 · 버전 — title·ASSET_V {VER}", ("v" + str(VER)) in ver["title"] and ver["asset"] == VER,
+             json.dumps(ver, ensure_ascii=False))
+        mj = await page.evaluate("() => __V68.mj")
+        C.ck(f"{suf}v68 · 중학부 — 연계교 3곳 · 중3 유망주 6명(주목 1명 포함) · 오퍼 0/2",
+             mj and len(mj["schools"]) == 3 and len(mj["pool"]) == 6 and mj["offers"] == 0 and mj["left"] == 2
+             and any(p["pot"] >= 88 for p in mj["pool"]),
+             json.dumps({"schools": mj and mj["schools"], "n": mj and len(mj["pool"]), "pool": (mj or {}).get("pool")}, ensure_ascii=False)[:400])
+        C.ck(f"{suf}v68 · 홈 카드 — '지역 연계 중학야구부' + [유망주 보기]",
+             "중학" in (mj["card"] or "") and "유망주" in (mj["card"] or ""), mj["card"][:120])
+        # 화면 열기(운영 탭 배너 → 실클릭)
+        await page.evaluate("() => { HUB.tab = 'ops'; renderHub(); }")
+        await page.wait_for_timeout(350)
+        ban = await page.evaluate("() => { const e = document.querySelector('#hubBody .mjBan'); return e ? e.innerText.replace(/\\s+/g, ' ') : null; }")
+        C.ck(f"{suf}v68 · 운영 탭 — 중학부 배너(연계교 · 점찍기→교류전→고1 입학)", ban and "중학" in ban and "입학" in ban, str(ban)[:160])
+        await page.evaluate("() => document.querySelector('[data-act=\"mjschool\"]').click()")
+        await page.wait_for_timeout(600)
+        sc = await page.evaluate("""() => { const m = document.getElementById('modal');
+          const rows = [...document.querySelectorAll('#mBody .mjRow')];
+          return { show: m.classList.contains('show'), title: document.getElementById('mTitle').textContent,
+            rows: rows.length, btns: [...document.querySelectorAll('#mBody [data-mjgo]')].length,
+            sub: document.getElementById('mSub').textContent,
+            over: document.getElementById('mBody').scrollWidth <= document.getElementById('mBody').clientWidth + 1 }; }""")
+        C.ck(f"{suf}v68 · 중학부 화면 — «{sc['title']}» · 유망주 {sc['rows']}행 · [관심] {sc['btns']}개 · 가로 넘침 0",
+             sc["show"] and sc["title"] == "중학부 연계" and sc["rows"] == 6 and sc["btns"] == 6 and sc["over"],
+             json.dumps(sc, ensure_ascii=False)[:300])
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v68_midschool.png"))
+        # 오퍼 2명 (실클릭) — 3번째는 막힌다
+        for did in ("mj1", "mj2"):
+            await page.evaluate(f"() => {{ const b = document.querySelector('[data-mjgo=\"{did}\"]'); if (b) b.click(); }}")
+            await page.wait_for_timeout(420)
+        third = await page.evaluate("""() => { const b = document.querySelector('[data-mjgo="mj3"]'); return !!b && b.disabled; }""")
+        mj2 = await page.evaluate("() => __V68.mj")
+        C.ck(f"{suf}v68 · 진학 오퍼 — 2명까지(3번째 비활성) · 관심 38 · 교류전은 10주 이후",
+             mj2["offers"] == 2 and mj2["left"] == 0 and third
+             and [p for p in mj2["pool"] if p["offered"]][0]["interest"] == 38,
+             json.dumps({"offers": mj2["offers"], "third": third, "pool": [p for p in mj2["pool"] if p["offered"]]}, ensure_ascii=False)[:320])
+        await page.evaluate("() => { closeModal(); renderHub(); }")
+        await page.wait_for_timeout(300)
+
+        # ══ ② 홈 매니저 브리핑 — 4칸 미가림 · [확인] ═════════════════════
+        await page.evaluate("() => { HUB.tab = 'dash'; CLUB.briefOff = null; renderHub(); }")
+        await page.wait_for_timeout(500)
+        br = await page.evaluate("""() => { const q = s => document.querySelector(s);
+          const r = e => { if (!e) return null; const b = e.getBoundingClientRect();
+            return { y: Math.round(b.y), b: Math.round(b.bottom), h: Math.round(b.height), w: Math.round(b.width) }; };
+          const br = r(q('#hubBody .vhBrief')), st = r(q('#hubBody .vhStats'));
+          const cells = [...document.querySelectorAll('#hubBody .vhStat')].map(e => r(e));
+          const ok2 = q('#hubBody .vhBrief .ok2');
+          return { brief: br, stats: st, cells: cells.length, ok2: !!ok2, okTxt: ok2 ? ok2.textContent : '',
+            cover: [...document.querySelectorAll('#hubBody .vhStat')].filter(e => {
+              const b = e.getBoundingClientRect(); const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+              const h = document.elementFromPoint(cx, cy);
+              return !(h && (e === h || e.contains(h) || h.contains(e)));
+            }).length,
+            hits: [...document.querySelectorAll('#hubBody .vhStat')].map(e => {
+              const b = e.getBoundingClientRect(); const h = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+              return h ? (h.tagName + '#' + (h.id || '') + '.' + (String(h.className || '').slice(0, 24))) : 'null';
+            }),
+            hub: (() => { const b = q('#hubBody'); return b.scrollHeight - b.clientHeight; })() }; }""")
+        C.ck(f"{suf}v68 · 홈 브리핑 — 4칸({br['cells']}) 미가림 · [확인] 버튼 · 브리핑 {br['brief'] and br['brief']['h']}px",
+             br["brief"] and br["stats"] and br["brief"]["b"] <= br["stats"]["y"] + 1 and br["cover"] == 0
+             and br["ok2"] and br["okTxt"] == "확인",
+             json.dumps(br, ensure_ascii=False)[:400])
+        await page.evaluate("() => { const b = document.querySelector('#hubBody .vhBrief .ok2'); if (b) b.click(); }")
+        await page.wait_for_timeout(500)
+        hid = await page.evaluate("() => ({ brief: !!document.querySelector('#hubBody .vhBrief'), off: mgrBriefHidden(), cells: document.querySelectorAll('#hubBody .vhStat').length })")
+        C.ck(f"{suf}v68 · 브리핑 [확인] — 즉시 접힘 · 4칸 그대로", (not hid["brief"]) and hid["off"] and hid["cells"] == 4,
+             json.dumps(hid, ensure_ascii=False))
+
+        # ══ ③ 팀 휴식 라벨 한 줄 ═════════════════════════════════════════
+        rl = await page.evaluate("""() => { const b = document.querySelector('#hubBody .moodBtns button.rest');
+          if (!b) return null; const i = b.querySelector('i'), r = i.getBoundingClientRect();
+          const cs = getComputedStyle(i);
+          return { t: i.textContent, w: Math.round(r.width), h: Math.round(r.height), sw: i.scrollWidth, cw: i.clientWidth,
+            lh: parseFloat(cs.lineHeight) || parseFloat(cs.fontSize), fs: parseFloat(cs.fontSize) }; }""")
+        C.ck(f"{suf}v68 · [팀 휴식] 라벨 «{rl['t']}» — 한 줄({rl['h']}px ≤ {rl['lh'] + 3})",
+             rl and "훈련 1회" in rl["t"] and rl["t"].count("소모") == 0 and rl["h"] <= rl["lh"] + 3 and rl["sw"] <= rl["cw"] + 1,
+             json.dumps(rl, ensure_ascii=False))
+
+        # ══ ④ 오늘의 마운드 — 육성 투수 [중계]·[마무리] ═══════════════════
+        await page.evaluate("() => openMound('season')")
+        await page.wait_for_timeout(500)
+        md = await page.evaluate("""() => { const rows = [...document.querySelectorAll('#mBody .mndRow')];
+          const dev = rows.filter(r => /육성/.test(r.querySelector('.w i').textContent));
+          const one = dev[0];
+          const bt = one ? [...one.querySelectorAll('.bt button')] : [];
+          const btBox = one ? one.querySelector('.bt') : null;
+          return { rows: rows.length, dev: dev.length, devBtns: bt.map(b => b.textContent.trim()),
+            devMid: bt.some(b => b.hasAttribute('data-mmid')), devClose: bt.some(b => b.hasAttribute('data-mclose')),
+            btBg: btBox ? getComputedStyle(btBox).backgroundColor : null,
+            hint: !!document.querySelector('#mBody .mndHint') }; }""")
+        C.ck(f"{suf}v68 · 오늘의 마운드 — 육성 {md['dev']}명 전원 [중계]·[마무리] · 검정 박스 없음",
+             md["dev"] >= 1 and md["devMid"] and md["devClose"] and md["btBg"] in ("rgba(0, 0, 0, 0)", "transparent") and md["hint"],
+             json.dumps(md, ensure_ascii=False)[:300])
+        pid = await page.evaluate("""() => { const rows = [...document.querySelectorAll('#mBody .mndRow')];
+          const r = rows.find(x => /육성/.test(x.querySelector('.w i').textContent));
+          const b = r ? r.querySelector('[data-mmid]') : null; return b ? b.getAttribute('data-mmid') : null; }""")
+        await page.evaluate(f"() => {{ const b = document.querySelector('[data-mmid=\"{pid}\"]'); if (b) b.click(); }}")
+        await page.wait_for_timeout(450)
+        up = await page.evaluate("(pid) => ({ inPen: (CLUB.pen.mid || []).indexOf(pid) >= 0, label: penLabelOf(pid), name: (findP1(pid) || {}).name })", pid)
+        C.ck(f"{suf}v68 · 육성 투수 1탭 → 중계 승격 «{up['name']} {up['label']}»", up["inPen"] and "중계" in (up["label"] or ""),
+             json.dumps(up, ensure_ascii=False))
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v68_mound.png"))
+        await page.evaluate("() => closeModal()")
+        await page.wait_for_timeout(250)
+
+        # ══ ⑤ 경기 결과 — [다음 경기] 제거 ════════════════════════════════
+        ov = await page.evaluate("""() => { const o = document.getElementById('overlay');
+          return { noRestart: !document.getElementById('btnRestart'),
+            btns: [...o.querySelectorAll('.ovbtns button')].map(b => b.textContent.trim()) }; }""")
+        C.ck(f"{suf}v68 · 경기 결과창 — [다음 경기] 없음 · «{' · '.join(ov['btns'])}»",
+             ov["noRestart"] and ov["btns"] == ["권역 순위", "야구부 홈"],
+             json.dumps(ov, ensure_ascii=False))
+
+        # ══ ⑥ 자동/수동 지휘 ═════════════════════════════════════════════
+        await page.evaluate("() => { window.__KBB_QUIET = 0; __G.start(MY, AI_KEYS[0]); }")
+        await page.wait_for_timeout(3000)
+        au = await page.evaluate("""() => { autoModeSet(true, true); const f = document.getElementById('fieldWrap').getBoundingClientRect();
+          const o = document.getElementById('ops');
+          return { auto: st.auto, opsShown: getComputedStyle(o).display !== 'none', field: Math.round(f.height),
+            btn: document.getElementById('mbAuto').textContent, tac: document.getElementById('app').classList.contains('autoTac') }; }""")
+        await page.wait_for_timeout(700)
+        au2 = await page.evaluate("""() => ({ field: Math.round(document.getElementById('fieldWrap').getBoundingClientRect().height),
+            W: W, H: H, opsShown: getComputedStyle(document.getElementById('ops')).display !== 'none' })""")
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v68_auto.png"))
+        man = await page.evaluate("""() => { autoModeSet(false, true); return { auto: st.auto,
+            btn: document.getElementById('mbAuto').textContent }; }""")
+        await page.wait_for_timeout(700)
+        man2 = await page.evaluate("""() => ({ field: Math.round(document.getElementById('fieldWrap').getBoundingClientRect().height),
+            opsShown: getComputedStyle(document.getElementById('ops')).display !== 'none',
+            cards: document.querySelectorAll('#ops .opCard').length })""")
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v68_manual.png"))
+        C.ck(f"{suf}v68 · 자동 — 6종 작전 접힘 · 필드 {au2['field']}px · 버튼 «{au['btn']}»",
+             (not au["opsShown"]) and (not au2["opsShown"]) and au["tac"] and au2["field"] > 0, json.dumps(au2, ensure_ascii=False))
+        C.ck(f"{suf}v68 · 수동 — 6종 작전 {man2['cards']}개 펼침 · 필드 {man2['field']}px · 버튼 «{man['btn']}»",
+             man2["opsShown"] and man2["cards"] == 6 and man2["field"] < au2["field"] and man["btn"] == "수동",
+             json.dumps({"man": man2, "auto": au2}, ensure_ascii=False))
+
+        # ══ ⑦ 응원 배너 — 슬림 · 좌우 HUD 미가림 ═════════════════════════
+        ch = await page.evaluate("""() => { cheerBurst('homer', st.my);
+          const c = document.getElementById('cheerCut').getBoundingClientRect();
+          const bso = document.getElementById('bsoLamp').getBoundingClientRect();
+          const sk = document.getElementById('skipBtn').getBoundingClientRect();
+          const gap = (a, b) => (a.bottom <= b.top - 1 || b.bottom <= a.top - 1 || a.right <= b.left - 1 || b.right <= a.left - 1);
+          return { h: Math.round(c.height), w: Math.round(c.width), top: Math.round(c.top),
+            bso: Math.round(bso.left), cheerRight: Math.round(c.right), skRight: Math.round(sk.right),
+            clearBso: gap(c, bso), clearSkip: sk.width < 2 ? true : gap(c, sk),
+            fieldTop: Math.round(document.getElementById('fieldWrap').getBoundingClientRect().top) }; }""")
+        await page.wait_for_timeout(350)
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v68_cheer.png"))
+        C.ck(f"{suf}v68 · 응원 배너 — 1줄 {ch['h']}px · B S O 램프·[스킵] 미가림",
+             ch["h"] <= 30 and ch["clearBso"] and ch["clearSkip"],
+             json.dumps(ch, ensure_ascii=False))
+
+        # ══ ⑧ 경기 중 [학교] — 이탈·리셋 없이 시트 ═══════════════════════
+        await page.evaluate("() => { autoModeSet(true, true); }")
+        await page.wait_for_timeout(900)
+        b0 = await page.evaluate("() => ({ inn: st.inning, half: st.half, out: st.outs, ball: st.ball, st: st.strike, sc: JSON.stringify(st.score), gp: SEASON.d.gp })")
+        await page.evaluate("() => document.getElementById('btnTeams').click()")
+        await page.wait_for_timeout(600)
+        mid = await page.evaluate("""() => ({ hub: !document.getElementById('hub').classList.contains('hidden'),
+            modal: document.getElementById('modal').classList.contains('show'),
+            title: document.getElementById('mTitle').textContent,
+            field: Math.round(document.getElementById('fieldWrap').getBoundingClientRect().height) })""")
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v68_school_sheet.png"))
+        await page.evaluate("() => closeModal()")
+        await page.wait_for_timeout(500)
+        b1 = await page.evaluate("""() => ({ inn: st.inning, half: st.half, gp: SEASON.d.gp,
+            hub: !document.getElementById('hub').classList.contains('hidden'),
+            score: JSON.stringify(st.score),
+            field: Math.round(document.getElementById('fieldWrap').getBoundingClientRect().height) })""")
+        C.ck(f"{suf}v68 · 경기 중 [학교] — 홈 이탈 0 · «{mid['title']}» 시트 · 필드 {mid['field']}px 유지",
+             (not mid["hub"]) and mid["modal"] and mid["field"] > 200 and b1["gp"] == b0["gp"] and (not b1["hub"]) and b1["field"] > 200,
+             json.dumps({"b0": b0, "mid": mid, "b1": b1}, ensure_ascii=False)[:400])
+        # ══ ⑨ 교류전 웹툰 · 다음 시즌 입학(중학부) — 상태로 빠르게(클릭 경로는 v68 실기 완주에서 확인) ══
+        off = await page.evaluate("""() => { try { st.over = true; st.started = false; } catch (e) {}
+          const mj = mjState();
+          mjTick();
+          const p = (mj.pool || []).find(x => mjOfferOf(mj, x.did)) || (mj.pool || [])[0];
+          if (!mjOfferOf(mj, p.did)) { mj.offers.push({ did: p.did, atWk: 10, at: Date.now() }); }
+          mj.ev = { did: p.did, atWk: 10, done: false };
+          const def = mjEventDef(p, mj);
+          const it0 = mjInterest(p, mj);
+          const res = mjEventPick(p, 'game');
+          const it1 = mjInterest(p, mj);
+          const r = mjOffseason();
+          saveClub();
+          return { art: def.art, beats: def.beats.length, opts: def.opts.map(o => o.label),
+            it0: it0, it1: it1, res: res, signed: r, incomingMid: (CLUB.incomingMid || []).length,
+            before: r[0] ? r[0].before : null, ovr: r[0] ? r[0].ovr : null, want: r[0] ? r[0].want : null }; }""")
+        C.ck(f"{suf}v68 · 교류전 웹툰 — 중학부 컷({off['art']}) · {off['beats']}비트 · 선택지 {len(off['opts'])}",
+             off["art"] in ("wc_midschool_visit", "wc_midschool_game") and off["beats"] >= 4
+             and len(off["opts"]) == 2 and off["it1"] > off["it0"],
+             json.dumps(off, ensure_ascii=False)[:400])
+        C.ck(f"{suf}v68 · 진학 — 관심 {off['it1']} → 예약 입학 1명 · 초기 OVR {off['before']}→{off['ovr']}(+{off['want']})",
+             off["incomingMid"] == 1 and off["signed"] and off["ovr"] and off["before"]
+             and (off["ovr"] - off["before"]) >= 2 and (off["ovr"] - off["before"]) <= 4
+             and (off["signed"][0]["mid"] or "") .endswith("중"),
+             json.dumps(off["signed"], ensure_ascii=False)[:300])
+        C.ck(f"{suf}v68 · 세이브 — c.v 38 유지 · 중학부 필드 기본값(옛 세이브도 오류 0)",
+             (await page.evaluate("() => { const c = JSON.parse(localStorage.getItem('kbb5_club_v1')); const m = Object.assign({}, c); delete m.mj; delete m.incomingMid; migrateClub(m); return m.v === 38 && Array.isArray(m.incomingMid) && m.mj === null; }")),
+             "")
+    finally:
+        await ctx.close()
+    return C
 
 
 
@@ -1948,6 +2174,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_coach_done.png"))
     await page.evaluate("() => __G.closeModal()")
     # v28 — 교내 입부 테스트 → 합격 → 1학년 합류
+    # v68 — v67 경제(입부비·파견비 고정가)로 자금이 모자라 입부/스카우트가 막히지 않게 운영비를 채운다
+    await page.evaluate("() => { CLUB.funds = Math.max(CLUB.funds || 0, 700); saveClub(); renderHub(); }")
+    await page.wait_for_timeout(250)
     n0 = await page.evaluate("() => __G.club.total")
     await page.click('[data-act="admit"]')
     await page.wait_for_timeout(400)
@@ -1978,6 +2207,8 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("v28 · 선수 이적시장(FA·트레이드·전학) 없음", not mk["market"] and not mk["trade"] and "트레이드" not in mk["txt"],
          json.dumps({"market": mk["market"], "trade": mk["trade"]}, ensure_ascii=False))
     # 신입생 스카우트
+    await page.evaluate("() => { CLUB.funds = Math.max(CLUB.funds || 0, 700); saveClub(); renderHub(); }")
+    await page.wait_for_timeout(200)
     await page.click('[data-act="draft"]')
     await page.wait_for_timeout(300)
     await page.click('[data-drstart="1"]')
@@ -2299,7 +2530,7 @@ async def main_pass(browser, target, errs, failed, bad_resp):
     C.ck("v33 · 시설 아이콘 글자 6종이 서로 다르다(야/야 중복 0)",
          len(set(f["ic"] for f in f33)) == 6, json.dumps([f["ic"] for f in f33], ensure_ascii=False))
     C.ck("v33 · 시설 설명에 '기본 성능 · 강화로 상승'·'0%' 같은 빈 문구 0",
-         all("기본 성능" not in f["eff"] + f["now"] and "0%" not in f["eff"] + f["now"]
+         all("기본 성능" not in f["eff"] + f["now"] and not re.search(r"(?<![\d.])0%", f["eff"] + f["now"])
              and not re.search(r"[−-]0%", f["eff"] + f["now"]) for f in f33),
          json.dumps([f["eff"] + " / " + f["now"] for f in f33], ensure_ascii=False))
     C.ck("v33 · 시설 6종 모두 현재 레벨 효과 문구가 있다(★1부터)",
@@ -2352,8 +2583,8 @@ async def v34_clutch_pass(C, page):
          tv["names"] == ["황금사자배", "청룡대기", "봉황대기"]
          and [b["name"] for b in tv["blocks"] if b["id"] in ("tr1", "tr2")] == ["황금사자배", "청룡대기"],
          json.dumps({"names": tv["names"], "blocks": tv["blocks"]}, ensure_ascii=False))
-    C.ck("v34 · 라운드별 학교 발전기금 포상(v54: 16강 80 · 8강 140 · 4강 240 · 결승 340 · 우승 800만원)",
-         [p["fund"] for p in tv["prizes"]] == [80, 140, 240, 340] and tv["champ"]["fund"] == 800
+    C.ck("v34 · 라운드별 학교 발전기금 포상(v67: 16강 120 · 8강 200 · 4강 320 · 결승 450 · 우승 1,200만원)",
+         [p["fund"] for p in tv["prizes"]] == [120, 200, 320, 450] and tv["champ"]["fund"] == 1200
          and [p["fame"] for p in tv["prizes"]] == [5, 8, 12, 18] and tv["champ"]["fame"] == 40,
          json.dumps({"prizes": tv["prizes"], "champ": tv["champ"]}, ensure_ascii=False))
     C.ck(f"v38 · 화면 버전 {TAG}(title · 브랜드)", (TAG in tv["title"]) and tv["brand"] == TAG,
@@ -2476,21 +2707,21 @@ async def v34_tour_pass(C, page):
          and "황금사자" in tv["strip"] and "청룡대기" in tv["strip"],
          json.dumps({"strip": tv["strip"], "old": tv["bodyHasOld"]}, ensure_ascii=False))
     C.ck("v34 · 시즌 탭에 라운드별 발전기금 포상 목록(16강~우승 5줄)",
-         len(tv["prizeRows"]) == 5 and "우승" in tv["prizeRows"][-1] and "800" in tv["prizeRows"][-1],
+         len(tv["prizeRows"]) == 5 and "우승" in tv["prizeRows"][-1] and "1,200" in tv["prizeRows"][-1],
          json.dumps(tv["prizeRows"], ensure_ascii=False))
     await page.evaluate("() => { const b = document.querySelector('#hubBody .tourB'); if (b) b.scrollIntoView(); }")
     await page.screenshot(path=os.path.join(OUT, f"{TAG}_tour_banner.png"))
     # 16강 진입 포상 — 실제 운영비·명성 지급
     g1 = await page.evaluate("() => __G.v34.clutch.grant(3)")
-    C.ck("v34 · 16강 진입 포상 — 발전기금 +80만원 · 명성 +5",
-         g1["prize"] and g1["prize"]["name"] == "16강 진입" and g1["fundsAfter"] == g1["fundsBefore"] + 80
+    C.ck("v34 · 16강 진입 포상 — 발전기금 +120만원 · 명성 +5",
+         g1["prize"] and g1["prize"]["name"] == "16강 진입" and g1["fundsAfter"] == g1["fundsBefore"] + 120
          and g1["fameAfter"] == g1["fameBefore"] + 5, json.dumps(g1, ensure_ascii=False))
     g2 = await page.evaluate("() => __G.v34.clutch.grant(3)")
     C.ck("v34 · 같은 라운드 포상은 한 번만(중복 지급 0)", g2["prize"] is None,
          json.dumps(g2, ensure_ascii=False))
     g3 = await page.evaluate("() => __G.v34.clutch.grant(6, true)")
-    C.ck("v34 · 우승 포상 — 학교 발전기금 +800만원 · 명성 +40 · 우승기 기록",
-         g3["prize"] and g3["prize"]["champ"] and g3["fundsAfter"] == g3["fundsBefore"] + 800
+    C.ck("v34 · 우승 포상 — 학교 발전기금 +1,200만원 · 명성 +40 · 우승기 기록",
+         g3["prize"] and g3["prize"]["champ"] and g3["fundsAfter"] == g3["fundsBefore"] + 1200
          and g3["fameAfter"] == g3["fameBefore"] + 40, json.dumps(g3, ensure_ascii=False))
     tr = await page.evaluate("""() => { __G.trophy();
       const cards = [...document.querySelectorAll('#trCards .cupCard')];
@@ -8981,6 +9212,8 @@ async def main():
                       f"checks={len(AC.items)} fails={len(fails)} {fails[:6]}", flush=True)
                 return 0 if AC.all() else 1
             mainC = await main_pass(b, target, errs, failed, bad_resp) if want("main") else Checks()
+            v68C = await v68_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v68") else Checks()
+            v68pC = await v68_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v68") else Checks()
             v62C = await v62_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v62") else Checks()
             v62pC = await v62_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v62") else Checks()
             v66C = await v66_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v66") else Checks()
