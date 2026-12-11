@@ -9460,8 +9460,7 @@ async def v69_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
             w: board ? Math.round(board.getBoundingClientRect().width) : 0, bodyW: Math.round(body.getBoundingClientRect().width),
             over: body.scrollWidth > body.clientWidth + 1, rowOver: rows.some(r => r.scrollWidth > r.clientWidth + 1),
             names: [b1.name, b2.name, b3.name, p1.name], rec: JSON.parse(JSON.stringify(hofState().rec)) };
-          closeModal();
-          return out;
+          return out;   /* v69 — 기록실 스크린샷을 위해 모달을 열어 둔 채로 돌려준다(다음 단계에서 닫는다) */
         }""")
         rr = rec["rec"]
         C.ck(f"{suf}v69 · 역대 기록실 5행 — 최다 홈런 {rr.get('hr', {}).get('n')} {rr.get('hr', {}).get('v')} · 최다승 {rr.get('w', {}).get('n')} {rr.get('w', {}).get('v')} · 최고 타율 {rr.get('avg', {}).get('n')} {rr.get('avg', {}).get('v')}",
@@ -9472,6 +9471,7 @@ async def v69_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
         C.ck(f"{suf}v69 · 최고 타율 30타수 미만 제외 — {rr['avg']['n']} ({rr['avg'].get('h')}/{rr['avg'].get('ab')})",
              rr["avg"]["n"] == rec["names"][0] and rr["avg"].get("ab") == 148, json.dumps(rr["avg"], ensure_ascii=False))
         await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v69_hall.png"))
+        await page.evaluate("() => closeModal()")
 
         # ══ ⑨ 졸업하면 기록이 굳는다 ════════════════════════════════════
         frozen = await page.evaluate("""() => {
