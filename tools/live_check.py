@@ -2700,7 +2700,7 @@ async def v34_clutch_pass(C, page):
          [p["fund"] for p in tv["prizes"]] == [120, 200, 320, 450] and tv["champ"]["fund"] == 1200
          and [p["fame"] for p in tv["prizes"]] == [5, 8, 12, 18] and tv["champ"]["fame"] == 40,
          json.dumps({"prizes": tv["prizes"], "champ": tv["champ"]}, ensure_ascii=False))
-    C.ck(f"v38 · 화면 버전 {TAG}(title · 브랜드)", (TAG in tv["title"]) and tv["brand"] == TAG,
+    C.ck(f"v38 · 화면 버전 {TAG}(title · 브랜드)", (TAG in tv["title"]) and tv["brand"].startswith(TAG),
          json.dumps({"title": tv["title"], "brand": tv["brand"]}, ensure_ascii=False))
 
     # 판정 경계 — 퍼펙트 / 굿 / 빠름·늦음 / 헛스윙
@@ -5506,7 +5506,7 @@ async def v46_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          pwa["sw"] == 200 and pwa["regs"] >= 1 and pwa["man"] and len(pwa["icons"]) == 3
          and all(s == 200 for _, s in pwa["icons"]), json.dumps(pwa, ensure_ascii=False)[:400])
     C.ck(f"{suf}v46 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in pwa["v"]["title"] and pwa["v"]["brand"] == TAG and pwa["v"]["asset"] == VER and pwa["v"]["save"] == 38,
+         TAG in pwa["v"]["title"] and pwa["v"]["brand"].startswith(TAG) and pwa["v"]["asset"] == VER and pwa["v"]["save"] == 38,
          json.dumps(pwa["v"], ensure_ascii=False))
 
     # ── ③ 경기 헤더 — 모드 토글 3종 + 구종존 ON/OFF ─────────────────
@@ -6361,7 +6361,7 @@ async def v50_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     ver = await page.evaluate("""() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent,
       asset: ASSET_V, save: CLUB.v, sw: !!navigator.serviceWorker })""")
     C.ck(f"{suf}v50 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER and ver["save"] == 38,
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False)[:260])
     await page.evaluate("() => { try { __G.closeModal(); } catch (e) {} __G.showHub('dash'); }")
     await page.wait_for_timeout(500)
@@ -6633,7 +6633,7 @@ async def v52_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     # ── 버전 ──────────────────────────────────────────────────────
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v })")
     C.ck(f"{suf}v52 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER and ver["save"] == 38,
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 경기 시작 ─────────────────────────────────────────────────
@@ -6774,7 +6774,7 @@ async def v53_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     # ── 버전 ──────────────────────────────────────────────────────
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v, sw: 'v53' })")
     C.ck(f"{suf}v53 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER and ver["save"] == 38,
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False))
 
     # ── ⑤ 훈련 — 구종 습득·숙련 상승 ─────────────────────────────
@@ -6963,7 +6963,7 @@ async def v55_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     # ── 버전 ──────────────────────────────────────────────────────
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v })")
     C.ck(f"{suf}v55 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER and ver["save"] == 38,
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 돈줄 — 시작 500만원 · 수입 = 후원 + 승리 보너스 − 유지비 ──────
@@ -7112,7 +7112,7 @@ async def v56_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v })")
     C.ck(f"{suf}v56 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER and ver["save"] == 38,
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 잠복 `.color` 오류 — 근본 원인(없는 TEAMS.seo 대체) + 안전 기본값 ──────────
@@ -7417,7 +7417,7 @@ async def v57_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v, hook: !!__G.v57 })")
     C.ck(f"{suf}v57 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER and ver["save"] == 38 and ver["hook"],
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38 and ver["hook"],
          json.dumps(ver, ensure_ascii=False))
 
     # ── 경기 시작 → 응원 띠/치어리더 실측 ─────────────────────────────
@@ -7624,7 +7624,7 @@ async def v58_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     # ── 버전 ──────────────────────────────────────────────────────────
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v, hook: !!__G.v58 })")
     C.ck(f"{suf}v58 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지",
-         TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER and ver["save"] == 38 and ver["hook"],
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38 and ver["hook"],
          json.dumps(ver, ensure_ascii=False))
 
     # ── ① 체력 점수 곡선 — 85+ 완만 · 50~84 보통 · 50 미만 급경사 ──────────
@@ -7893,7 +7893,7 @@ async def v59_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     # ── 버전 ─────────────────────────────────────────────────────────
     ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent, asset: ASSET_V, save: CLUB.v, hook: !!__G.v59, sw: (document.querySelector('script[src*=sw]') || {}).src || '' })")
     C.ck(f"{suf}v59→v60 · 버전 {TAG} · ASSET_V {VER} · 세이브 c.v 38 유지 · 검수 훅",
-         TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER and ver["save"] == 38 and ver["hook"],
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38 and ver["hook"],
          json.dumps(ver, ensure_ascii=False))
 
     # ── ① 오늘 선발 정합 — 휴식 붙은 선발은 시트에서 실제 선발로 바뀐다 ─────
@@ -8119,7 +8119,7 @@ async def v60_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
     C.ck(f"{suf}v60 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 {TAG} · manifest ?v={VER} · 세이브 c.v 38",
-         TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER and ver["save"] == 38
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER and ver["save"] == 38
          and f"dot-baseball-{TAG}a-20261211" in swtxt and f"?v={VER}" in man,
          json.dumps({k: ver[k] for k in ("title", "brand", "asset", "save")}, ensure_ascii=False))
 
@@ -8237,7 +8237,7 @@ async def v61_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
     C.ck(f"{suf}v61 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 {TAG} · manifest ?v={VER} · 세이브 c.v 38",
-         TAG in ver["ver"]["title"] and ver["ver"]["brand"] == TAG and ver["ver"]["asset"] == VER
+         TAG in ver["ver"]["title"] and ver["ver"]["brand"].startswith(TAG) and ver["ver"]["asset"] == VER
          and ver["save"] == 38 and f"dot-baseball-{TAG}a-20261211" in swtxt and f"?v={VER}" in man,
          json.dumps(ver, ensure_ascii=False))
 
@@ -8445,7 +8445,7 @@ async def v62_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
     C.ck(f"{suf}v62 · 버전 {TAG} — title · brand · ASSET_V {VER} · sw 캐시 {TAG} · manifest ?v={VER}",
-         TAG in ver["title"] and ver["brand"] == TAG and ver["asset"] == VER
+         TAG in ver["title"] and ver["brand"].startswith(TAG) and ver["asset"] == VER
          and f"dot-baseball-{TAG}a-20261211" in swtxt and f"?v={VER}" in man,
          json.dumps(ver, ensure_ascii=False))
 

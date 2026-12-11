@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v68b 고교야구</title>
+<title>꼬마베이스볼 · v68c 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7046,7 +7046,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v68b</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v68c</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -9549,7 +9549,7 @@ function showTrophy() {
   $('trophy').classList.remove('hidden');
   navPush('trophy');
   trophyShown = true;
-  sfxUnlock(); sfx.horn(); sfx.cheer(1, 3); crowdBurst(1, 4);
+  sfxUnlock(); sfx.win(); crowdBurst(1, 4);      /* v68c — 우승 팡파르 + 관중 환호 */
 }
 
 /* ── 2. 스프라이트 ─────────────────────────────────────── */
@@ -11138,17 +11138,38 @@ function drawCrowdFx() {
   ctx.globalAlpha = 1;
 }
 
-/* ── 4c. Web Audio 구장 사운드 (외부 음원 없이 합성) ───── */
-const SFX = { ctx: null, master: null, muted: false, noise: null, ok: false };
+/* ── 4c. Web Audio 구장 사운드 (v68c — 실제 음원 BGM + 강화 효과음) ─────
+   [v68c] 폰 스피커에서도 야구 손맛이 나도록 효과음을 다시 설계했다.
+     · 신호 경로: 악기 → SFX.bus → 컴프레서(−12dB · 5:1) → 리미터(−3dB · 20:1)
+                 → 분석 탭 → SFX.master(0.50) → destination
+       겹쳐 터지는 소리를 컴프레서가 눌러 주고 리미터가 피크를 붙잡아 **클리핑·찢어짐 0**.
+     · 동시 발음 상한 SFX.vmax(30) + onended 노드 정리 — 4배속 연속 투구에도 노드가 쌓이지 않는다.
+     · 투구 '슈욱'(릴리즈 순간) · 포구 '퍽!'(미트 도착) · 배트 3단(헛스윙 바람 / 딱! / 까앙!)
+       · 득점 짧은 팡파르 / 홈런·우승 큰 팡파르 + 관중 환호.
+   🔊 음소거 = BGM·효과음 함께 정지(SFX.master 0 + BGM 정지), ♪ = BGM만 정지. */
+const SFX = { ctx: null, master: null, bus: null, comp: null, lim: null, an: null, buf: null,
+  muted: false, noise: null, ok: false,
+  voices: 0, vmax: 30, made: 0, done: 0, dropped: 0, calls: [], lastUi: 0 };
 function sfxInit() {
   if (SFX.ctx) return;
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     SFX.ctx = new AC();
+    /* 마스터 버스 — 컴프레서 → 리미터 → 마스터 게인(0.50). 마스터 값은 기존 설정·검사와 그대로 맞춘다. */
+    SFX.bus = SFX.ctx.createGain(); SFX.bus.gain.value = 1;
+    SFX.comp = SFX.ctx.createDynamicsCompressor();
+    SFX.comp.threshold.value = -12; SFX.comp.knee.value = 10; SFX.comp.ratio.value = 5;
+    SFX.comp.attack.value = .003; SFX.comp.release.value = .18;
+    SFX.lim = SFX.ctx.createDynamicsCompressor();
+    SFX.lim.threshold.value = -3; SFX.lim.knee.value = 0; SFX.lim.ratio.value = 20;
+    SFX.lim.attack.value = .001; SFX.lim.release.value = .07;
+    SFX.an = SFX.ctx.createAnalyser(); SFX.an.fftSize = 2048;
+    SFX.buf = new Float32Array(SFX.an.fftSize);
     SFX.master = SFX.ctx.createGain();
     SFX.master.gain.value = SFX.muted ? 0 : .50;
-    SFX.master.connect(SFX.ctx.destination);
+    SFX.bus.connect(SFX.comp); SFX.comp.connect(SFX.lim); SFX.lim.connect(SFX.an);
+    SFX.an.connect(SFX.master); SFX.master.connect(SFX.ctx.destination);
     const len = Math.floor(SFX.ctx.sampleRate * 1.4);
     const buf = SFX.ctx.createBuffer(1, len, SFX.ctx.sampleRate);
     const d = buf.getChannelData(0);
@@ -11159,14 +11180,16 @@ function sfxInit() {
 }
 function sfxUnlock() {
   sfxInit();
-  if (SFX.ctx && SFX.ctx.state === 'suspended') { try { SFX.ctx.resume(); } catch (err) {} }
+  if (SFX.ctx && SFX.ctx.state === 'suspended') {
+    try { const pr = SFX.ctx.resume(); if (pr && pr.catch) pr.catch(() => {}); } catch (err) {}
+  }
   bgmSync();
 }
 function sfxMute(on) {
   SFX.muted = !!on;
   if (SFX.master) { try { SFX.master.gain.value = SFX.muted ? 0 : .50; } catch (err) {} }
   if (SFX.muted) bgmStop();
-  else if (SFX.ctx && SFX.ctx.state === 'running') bgmSync();
+  else bgmSync();
   const b = document.getElementById('btnMute');
   if (b) {
     b.innerHTML = SFX.muted
@@ -11175,61 +11198,203 @@ function sfxMute(on) {
     b.classList.toggle('off', SFX.muted);
   }
 }
-function sNoise(dur, freq, q, gain, type, sweepTo) {
-  if (!SFX.ok || SFX.muted) return;
-  const c = SFX.ctx, now = c.currentTime;
-  const src = c.createBufferSource(); src.buffer = SFX.noise; src.loop = true;
-  const bp = c.createBiquadFilter(); bp.type = type || 'bandpass';
-  bp.frequency.setValueAtTime(freq, now);
-  if (sweepTo) bp.frequency.exponentialRampToValueAtTime(Math.max(80, sweepTo), now + dur);
-  bp.Q.value = q || 1;
-  const g = c.createGain();
-  g.gain.setValueAtTime(0, now);
-  g.gain.linearRampToValueAtTime(gain, now + Math.min(.03, dur * .25));
-  g.gain.exponentialRampToValueAtTime(.0008, now + dur);
-  src.connect(bp); bp.connect(g); g.connect(SFX.master);
-  src.start(now); src.stop(now + dur + .02);
+/* ── 동시 발음 제한 · 노드 정리 ────────────────────────────────────────── */
+function sfxCap() {
+  if (!SFX.ok || SFX.muted) return false;
+  if (SFX.voices >= SFX.vmax) { SFX.dropped++; return false; }
+  SFX.voices++; SFX.made++;
+  return true;
+}
+function sfxRelease(nodes) {
+  SFX.voices = Math.max(0, SFX.voices - 1); SFX.done++;
+  for (let i = 0; i < nodes.length; i++) { try { if (nodes[i]) nodes[i].disconnect(); } catch (e) {} }
+}
+function sfxCall(name) {
+  SFX.calls.push({ n: name, t: Math.round(performance.now()), v: SFX.voices });
+  if (SFX.calls.length > 80) SFX.calls.shift();
+}
+/* ── 원자 악기 ─────────────────────────────────────────────────────────── */
+function sNoise(dur, freq, q, gain, type, sweepTo, delay) {
+  if (!sfxCap()) return null;
+  const c = SFX.ctx, now = c.currentTime + (delay || 0);
+  let src, bp, g;
+  try {
+    src = c.createBufferSource(); src.buffer = SFX.noise; src.loop = true;
+    bp = c.createBiquadFilter(); bp.type = type || 'bandpass';
+    bp.frequency.setValueAtTime(freq, now);
+    if (sweepTo) bp.frequency.exponentialRampToValueAtTime(Math.max(80, sweepTo), now + dur);
+    bp.Q.value = q || 1;
+    g = c.createGain();
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(Math.max(.0001, gain), now + Math.min(.012, dur * .3));
+    g.gain.exponentialRampToValueAtTime(.0006, now + dur);
+    src.connect(bp); bp.connect(g); g.connect(SFX.bus);
+    src.onended = () => sfxRelease([src, bp, g]);
+    src.start(now); src.stop(now + dur + .02);
+  } catch (e) { sfxRelease([src, bp, g].filter(Boolean)); return null; }
+  return src;
 }
 function sTone(f, dur, type, gain, f2, delay) {
-  if (!SFX.ok || SFX.muted) return;
+  if (!sfxCap()) return null;
   const c = SFX.ctx, now = c.currentTime + (delay || 0);
-  const o = c.createOscillator(); o.type = type || 'sine';
-  o.frequency.setValueAtTime(f, now);
-  if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
-  const g = c.createGain();
-  g.gain.setValueAtTime(0, now);
-  g.gain.linearRampToValueAtTime(gain, now + .008);
-  g.gain.exponentialRampToValueAtTime(.0008, now + dur);
-  o.connect(g); g.connect(SFX.master);
-  o.start(now); o.stop(now + dur + .02);
+  let o, g;
+  try {
+    o = c.createOscillator(); o.type = type || 'sine';
+    o.frequency.setValueAtTime(f, now);
+    if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+    g = c.createGain();
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(Math.max(.0001, gain), now + .008);
+    g.gain.exponentialRampToValueAtTime(.0006, now + dur);
+    o.connect(g); g.connect(SFX.bus);
+    o.onended = () => sfxRelease([o, g]);
+    o.start(now); o.stop(now + dur + .02);
+  } catch (e) { sfxRelease([o, g].filter(Boolean)); return null; }
+  return o;
 }
+/* 브라스 — 톱니 두 개를 살짝 디튠해 로우패스로 감싼다(팡파르용) */
+function sBrass(f, dur, gain, delay) {
+  if (!sfxCap()) return null;
+  const c = SFX.ctx, now = c.currentTime + (delay || 0);
+  let o1, o2, lp, g;
+  try {
+    o1 = c.createOscillator(); o1.type = 'sawtooth'; o1.frequency.setValueAtTime(f, now); o1.detune.value = -5;
+    o2 = c.createOscillator(); o2.type = 'sawtooth'; o2.frequency.setValueAtTime(f, now); o2.detune.value = 6;
+    lp = c.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(3800, now); lp.frequency.exponentialRampToValueAtTime(1500, now + dur);
+    lp.Q.value = .8;
+    g = c.createGain();
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(Math.max(.0001, gain), now + .022);
+    g.gain.exponentialRampToValueAtTime(.0008, now + dur);
+    o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(SFX.bus);
+    o1.onended = () => sfxRelease([o1, o2, lp, g]);
+    o1.start(now); o2.start(now); o1.stop(now + dur + .02); o2.stop(now + dur + .02);
+  } catch (e) { sfxRelease([o1, o2, lp, g].filter(Boolean)); return null; }
+  return o1;
+}
+/* ── 효과음 카탈로그 ──────────────────────────────────────────────────── */
 const sfx = {
-  pitch(kmh) { const k = clamp((kmh - 110) / 45, 0, 1); sNoise(.16, 900 + k * 700, .9, .10 + k * .05, 'bandpass', 380); },
-  mitt() { sTone(150, .09, 'sine', .22, 78); sNoise(.07, 2400, 1.2, .10, 'highpass'); },
-  bat(power) {
-    const p = clamp(power, 0, 1);
-    sNoise(.10 + p * .12, 1500 + p * 900, .7, .16 + p * .16, 'bandpass', 500);
-    sTone(210 - p * 60, .10 + p * .14, 'triangle', .16 + p * .18, 70);
-    if (p > .8) sTone(95, .30, 'sine', .16, 48, .02);
+  /* 투구 — 공이 가르는 짧은 풍절음 '슈욱' (릴리즈 순간) */
+  pitch(kmh) {
+    sfxCall('pitch');
+    const k = clamp(((kmh || 125) - 105) / 50, 0, 1);
+    sNoise(.18 + k * .05, 2300 + k * 1100, 1.15, .30 + k * .10, 'bandpass', 430, 0);
+    sNoise(.13, 760, .7, .10, 'lowpass', 260, .015);
+  },
+  /* 포수 미트 — 묵직한 가죽 '퍽!' (미트 도착) */
+  mitt() {
+    sfxCall('mitt');
+    sTone(148, .10, 'sine', .52, 62);
+    sNoise(.06, 1450, .9, .34, 'bandpass', 640);
+    sNoise(.026, 3200, 2.1, .16, 'highpass', null, .004);
+    sTone(250, .05, 'triangle', .12, 130, 0);
+  },
+  /* 헛스윙 — 배트가 바람을 가르는 소리 */
+  whiff() {
+    sfxCall('whiff');
+    sNoise(.20, 1500, .75, .20, 'bandpass', 240, 0);
+    sNoise(.11, 520, .6, .06, 'lowpass', 180, .025);
+  },
+  /* 배트 3단 — tip(약한 '틱') / crack(경쾌한 '딱!') / blast(시원한 '까앙!') */
+  bat(power, kind) {
+    sfxCall('bat:' + (kind || ''));
+    const k = kind || (power >= .9 ? 'blast' : power >= .5 ? 'crack' : 'tip');
+    if (k === 'blast') {
+      sNoise(.085, 2500, .7, .46, 'bandpass', 900, 0);
+      sTone(1170, .30, 'sine', .30, 860, 0);
+      sTone(1750, .23, 'sine', .20, 1300, .004);
+      sTone(2620, .15, 'triangle', .12, 2050, .008);
+      sTone(110, .18, 'sine', .34, 52, 0);
+      sNoise(.36, 3300, 1.8, .10, 'highpass', null, .03);      /* 금속 여운 */
+    } else if (k === 'crack') {
+      sNoise(.05, 3300, .8, .40, 'highpass', null, 0);
+      sTone(560, .075, 'triangle', .24, 180, 0);
+      sTone(190, .06, 'sine', .20, 90, 0);
+    } else {
+      sNoise(.042, 2500, 1.0, .22, 'bandpass', 1000, 0);
+      sTone(800, .05, 'triangle', .12, 420, 0);
+    }
   },
   cheer(level, dur) {
+    sfxCall('cheer');
     const l = clamp(level, .1, 1), d = dur || 1.6;
-    sNoise(d, 760, .55, .07 + l * .16, 'bandpass', 480);
-    sNoise(d * .8, 1500, 1.4, .03 + l * .05, 'bandpass');
-    for (let i = 0; i < 3; i++) sTone(520 + Math.random() * 380, .30 + Math.random() * .2, 'sine', .012 + l * .016, null, Math.random() * d * .5);
+    sNoise(d, 780, .5, .10 + l * .22, 'bandpass', 430);
+    sNoise(d * .8, 1600, 1.3, .05 + l * .08, 'bandpass');
+    sNoise(d * .5, 300, .8, .05 + l * .10, 'lowpass', null, .05);
+    for (let i = 0; i < 4; i++) sTone(430 + Math.random() * 480, .28 + Math.random() * .22, 'sine', .018 + l * .022, null, Math.random() * d * .5);
   },
   call(kind) {
-    if (kind === 'strike') { sTone(330, .09, 'square', .05, 300); sTone(262, .12, 'square', .05, 240, .09); }
-    else if (kind === 'ball') sTone(220, .14, 'square', .045, 200);
-    else if (kind === 'out') { sTone(300, .08, 'square', .05, 260); sTone(200, .16, 'square', .05, 170, .08); }
+    sfxCall('call:' + kind);
+    if (kind === 'strike') { sTone(330, .09, 'square', .085, 300); sTone(262, .12, 'square', .08, 240, .09); }
+    else if (kind === 'ball') sTone(220, .14, 'square', .075, 200);
+    else if (kind === 'out') { sTone(300, .08, 'square', .085, 260); sTone(200, .16, 'square', .08, 170, .08); }
   },
-  horn() {
-    [0, .03, .06].forEach((d, i) => sTone([392, 494, 587][i], .55, 'sawtooth', .045, null, d));
-    sTone(196, .8, 'triangle', .06, null, .02);
+  /* 득점 — 짧은 브라스 팡파르 + 관중 환호 */
+  score() {
+    sfxCall('score');
+    [[392, 0], [523, .12], [659, .24], [784, .36]].forEach(([f, d], i) =>
+      sBrass(f, i === 3 ? .42 : .18, i === 3 ? .30 : .24, d));
+    sNoise(.9, 780, .55, .16, 'bandpass', 420, .05);
+    sNoise(.7, 1600, 1.3, .07, 'bandpass', null, .08);
   },
-  swoosh() { sNoise(.5, 1800, .8, .07, 'bandpass', 260); },
-  ui() { sTone(880, .05, 'square', .03, 700); }
+  /* 홈런 — 길고 화려한 팡파르 + 환호 + 불꽃 */
+  homer() {
+    sfxCall('homer');
+    [[523, 0], [659, .10], [784, .20], [1047, .30], [1319, .42]].forEach(([f, d], i) =>
+      sBrass(f, i === 4 ? .70 : .20, i === 4 ? .34 : .26, d));
+    sTone(131, .5, 'sawtooth', .10, 98, .03);
+    sfx.cheer(1, 2.6);
+    for (let i = 0; i < 3; i++) sNoise(.10, 2600, .6, .14, 'bandpass', 900, .55 + i * .18);
+    sNoise(.5, 240, .7, .18, 'lowpass', null, .02);
+  },
+  /* 우승 — 트로피 세리머니 */
+  win() {
+    sfxCall('win');
+    [[392, 0], [523, .14], [659, .28], [784, .42], [1047, .56], [1319, .72]].forEach(([f, d], i) =>
+      sBrass(f, i >= 5 ? .85 : .22, i >= 5 ? .32 : .25, d));
+    sfx.cheer(1, 3.2);
+    for (let i = 0; i < 4; i++) sNoise(.12, 2800, .7, .12, 'bandpass', 900, .9 + i * .22);
+  },
+  horn() { sfx.score(); },        /* 기존 호출부 호환 — 짧은 팡파르 */
+  swoosh() { sfxCall('swoosh'); sNoise(.5, 1900, .8, .10, 'bandpass', 240); },
+  /* 버튼 — 경쾌하고 산뜻한 UI 클릭 */
+  ui() {
+    const now = performance.now();
+    if (now - SFX.lastUi < 40) return;       /* 한 번의 탭에서 중복 호출은 한 번만 */
+    SFX.lastUi = now;
+    sfxCall('ui');
+    sTone(1380, .045, 'sine', .075, 1860, 0);
+    sTone(880, .05, 'triangle', .045, 1240, .006);
+    sNoise(.018, 4200, 1.6, .06, 'highpass', null, 0);
+  }
 };
+/* 효과음 실측 — 마스터 출력 기준 피크·RMS·클리핑·동시 발음 (검수용) */
+function sfxMeter(ms) {
+  return new Promise(resolve => {
+    const c = SFX.ctx;
+    if (!c || !SFX.an) { resolve(null); return; }
+    const mg = SFX.master ? SFX.master.gain.value : .5;
+    let peak = 0, clip = 0, sum = 0, n = 0, frames = 0, voicesMax = 0;
+    const dropped0 = SFX.dropped;
+    const tick = () => {
+      SFX.an.getFloatTimeDomainData(SFX.buf);
+      frames++; voicesMax = Math.max(voicesMax, SFX.voices);
+      for (let i = 0; i < SFX.buf.length; i++) {
+        const v = Math.abs(SFX.buf[i]) * mg;
+        if (v > peak) peak = v;
+        if (v > .95) clip++;
+        sum += v * v; n++;
+      }
+    };
+    const iv = setInterval(tick, 25); tick();
+    setTimeout(() => {
+      clearInterval(iv);
+      resolve({ ms, peak: Math.round(peak * 10000) / 10000, rms: Math.round(Math.sqrt(sum / Math.max(1, n)) * 10000) / 10000,
+        clip, frames, voices: SFX.voices, voicesMax, made: SFX.made, done: SFX.done, dropped: SFX.dropped - dropped0, ctx: c.state });
+    }, ms);
+  });
+}
 
 /* ── 4d. BGM 루프 엔진 (v28b · Web Audio 합성 · 외부 음원 0) ─────────────
    v28 — 32스텝(4마디) 단음 8비트 루프를 **두 곡 32마디 편곡**으로 전면 개편했다.
@@ -11802,13 +11967,114 @@ function bgmTick() {
   if (BGM.next < now - .3) BGM.next = now + .03;   // 탭이 밀려 백로그가 생기면 몰아치지 않게
   bgmSchedule(now + .35);
 }
-function bgmMode() {
-  const hub = document.getElementById('hub'), create = document.getElementById('create');
-  if (hub && !hub.classList.contains('hidden')) return 'hub';
-  if (create && !create.classList.contains('hidden')) return 'hub';
-  return 'game';
+/* ── 4d-1. 실제 MP3 BGM (v68c) ──────────────────────────────────────────
+   · assets/bgm/lobby.mp3 = 로비·육성·드래프트·일정·오프닝·창단·모달(허브 계열 전부)
+     assets/bgm/match.mp3 = 경기 화면(전국대회 황금사자배·청룡대기·봉황대기 포함 — matchOnScreen() 이 참일 때)
+   · <audio> 두 개를 필요할 때 만들어 40ms 간격으로 볼륨을 올리고 내린다(약 0.35초 크로스페이드).
+     BGM 볼륨 0.38 — 효과음 master 0.50 아래에서 효과음을 덮지 않는다(요구 범위 0.35~0.45).
+   · 첫 터치(sfxUnlock) 전에는 play() 를 아예 부르지 않고, 부른 play() 의 실패 promise 는 반드시 catch 한다
+     (자동재생 정책 · unhandled rejection 0). */
+const BGM_SRC = { hub: 'assets/bgm/lobby.mp3', game: 'assets/bgm/match.mp3' };
+const BGM_VOL = .38;
+const BGM_MP3 = { el: {}, active: null, unlocked: false, blocked: 0, starts: 0, timer: null, lastErr: '' };
+function bgmEl(mode) {
+  const m = mode === 'game' ? 'game' : 'hub';
+  let a = BGM_MP3.el[m];
+  if (!a) {
+    try {
+      a = document.createElement('audio');
+      a.id = m === 'game' ? 'bgmMatch' : 'bgmLobby';
+      a.src = BGM_SRC[m];
+      a.loop = true; a.preload = 'auto'; a.volume = 0;
+      a.setAttribute('playsinline', '');
+      a.setAttribute('aria-hidden', 'true');
+      a.dataset.bgm = m;
+      (document.body || document.documentElement).appendChild(a);
+    } catch (e) { return null; }
+    BGM_MP3.el[m] = a;
+  }
+  return a;
 }
-function bgmStart(mode) {
+function bgmFadeStep() {
+  let busy = false;
+  for (const m of ['hub', 'game']) {
+    const a = BGM_MP3.el[m];
+    if (!a) continue;
+    const tv = (BGM_MP3.active === m && BGM.on && !SFX.muted && BGM_MP3.unlocked) ? BGM_VOL : 0;
+    if (a.paused && tv > 0) { a.volume = 0; busy = true; continue; }   /* 재생 전에는 볼륨을 올려 두지 않는다(페이드 인) */
+    if (a.volume > tv) a.volume = Math.max(tv, a.volume - .045);
+    else if (a.volume < tv) a.volume = Math.min(tv, a.volume + .045);
+    if (Math.abs(a.volume - tv) > .001) busy = true;
+    if (tv === 0 && a.volume < .001 && !a.paused) { try { a.pause(); } catch (e) {} }
+  }
+  if (BGM.playing) {
+    const a = BGM_MP3.el[BGM.mode];
+    if (!a || a.paused) BGM.playing = false;
+  }
+  if (!busy && BGM_MP3.timer) { clearInterval(BGM_MP3.timer); BGM_MP3.timer = null; }
+}
+function bgmFadeGo() {
+  if (BGM_MP3.timer) return;
+  BGM_MP3.timer = setInterval(bgmFadeStep, 40);
+  bgmFadeStep();
+}
+function bgmMode() {
+  if (BGM.force) return BGM.force;
+  try {
+    if (st && st.started && !st.over && matchOnScreen()) return 'game';
+  } catch (e) {}
+  return 'hub';
+}
+function bgmPlay(mode) {
+  const m = mode === 'game' ? 'game' : 'hub';
+  const a = bgmEl(m);
+  BGM.mode = m; BGM.want = m;
+  if (!a) return false;
+  if (!BGM.on || SFX.muted || !BGM_MP3.unlocked) { BGM.playing = false; return false; }
+  BGM_MP3.active = m;
+  if (a.paused) {
+    try {
+      const pr = a.play();
+      BGM_MP3.starts++;
+      if (pr && pr.then) {
+        pr.then(() => { if (BGM_MP3.active === m) BGM.playing = true; bgmFadeGo(); })
+          .catch(err => { BGM_MP3.blocked++; BGM_MP3.lastErr = String((err && err.name) || err); if (BGM_MP3.active === m) BGM.playing = false; });
+      } else BGM.playing = true;
+    } catch (e) { BGM_MP3.blocked++; BGM_MP3.lastErr = String(e); BGM.playing = false; }
+  } else BGM.playing = true;
+  bgmFadeGo();
+  return BGM.playing;
+}
+function bgmStart(mode) { return bgmPlay(mode); }
+function bgmStop() {
+  BGM.playing = false;
+  BGM_MP3.active = null;
+  try { bgmSynthStop(); } catch (e) {}     /* 합성 BGM도 같이 정지(음소거·백그라운드) */
+  bgmFadeGo();
+}
+function bgmSync() {
+  if (!BGM.on || SFX.muted) { if (BGM.playing || BGM_MP3.active) bgmStop(); return; }
+  try { bgmInit(); } catch (e) {}          /* 합성 BGM 체인은 측정 훅(__G.v28b)용으로 유지 — 실제 소리는 MP3 */
+  if (SFX.ctx && SFX.ctx.state === 'suspended' && BGM_MP3.unlocked) {
+    try { const pr = SFX.ctx.resume(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+  }
+  const want = bgmMode();
+  if (BGM_MP3.active === want) {
+    const a = BGM_MP3.el[want];
+    if (!a || a.paused) { bgmPlay(want); return; }    /* unlock 전에 active 만 잡혀 있던 경우 — 이제 실제 재생 */
+    bgmFadeGo(); return;
+  }
+  bgmPlay(want);
+}
+function bgmToggle() {
+  BGM.on = !BGM.on;
+  const b = document.getElementById('btnBgm');
+  if (b) b.classList.toggle('off', !BGM.on);
+  if (BGM.on) { sfxUnlock(); bgmSync(); toast('배경음 켬'); } else { bgmStop(); toast('배경음 끔'); }
+}
+/* ── 4d-2. 합성 BGM 엔진(v28b) — 라이브/오프라인 실측 훅이 계속 쓴다 ──────
+   실제 재생은 위 MP3 레이어가 맡고, 이 엔진은 __G.v28b.live/render 검수용으로만 돈다. */
+function bgmSynthStart(mode) {
   const tr = bgmTrack(mode);
   BGM.mode = mode;
   BGM.playing = true;
@@ -11828,8 +12094,7 @@ function bgmStart(mode) {
   bgmTick();
   try { BGM.lastStart = { mode, bpm: tr.bpm, bars: tr.bars, at: Math.round(t * 1000) / 1000 }; } catch (e) {}
 }
-const BGM_VOL = .78;
-function bgmStop() {
+function bgmSynthStop() {
   BGM.playing = false;
   if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; }
   if (BGM.g && SFX.ctx) {
@@ -11840,30 +12105,6 @@ function bgmStop() {
       g.exponentialRampToValueAtTime(.0001, t + .22);
     } catch (e) {}
   }
-}
-function bgmSync() {
-  if (!BGM.on || SFX.muted) { if (BGM.playing) bgmStop(); return; }
-  if (!bgmInit()) return;
-  if (SFX.ctx.state !== 'running') {
-    if (BGM.retry) return;
-    BGM.retry = true;
-    try {
-      SFX.ctx.resume().then(() => { setTimeout(() => { BGM.retry = false; bgmSync(); }, 120); })
-        .catch(() => { BGM.retry = false; });
-    } catch (e) { BGM.retry = false; }
-    return;
-  }
-  const want = bgmMode();
-  if (BGM.playing && BGM.mode === want) return;
-  if (BGM.playing) bgmStop();
-  bgmStart(want);
-}
-function bgmToggle() {
-  sfxUnlock();
-  BGM.on = !BGM.on;
-  const b = document.getElementById('btnBgm');
-  if (b) b.classList.toggle('off', !BGM.on);
-  if (BGM.on) { bgmSync(); toast('배경음 켬'); } else { bgmStop(); toast('배경음 끔'); }
 }
 function bgmLevel() {
   if (!BGM.an) return 0;
@@ -12777,7 +13018,7 @@ function clutchSwingNow(atP) {
   M.q = clutchJudge({ at: M.at, inZ: M.inZ }, PITCHES[M.key] || PITCHES.fast);
   A.bat.swingStarted = true;
   A.swing = 0; A.swingDur = .22;
-  try { sfx.bat(.45); } catch (e) {}
+  try { sfx.bat(.45, 'crack'); } catch (e) {}
   return true;
 }
 function clutchTap() {
@@ -14842,7 +15083,6 @@ function throwPitch(key) {
   A.swing = -1; A.ring = null; A.particles.length = 0;
 
   say(`${curPitcher().name}, ${pt.label} ${st.speed.toFixed(0)}km/h!`, (PITCH_AN[pt.key] || PITCH_AN.fast)[0][1], 1.4);
-  sfx.pitch(st.speed);
   camFocus(W * .5, H * .80, 1.07, .55);
 
   const steps = [];
@@ -14873,6 +15113,7 @@ function throwPitch(key) {
         A.ball.trail.length = 0;
         /* v42 — 릴리즈 섬광 · 스피드 잔상 */
         m42ReleaseFx(handPt.x, handPt.y, pitFace());
+        sfx.pitch(st.speed);            /* v68c — 공이 손을 떠나는 순간 '슈욱' */
       }
     }
   });
@@ -14986,7 +15227,7 @@ function resolvePitch(plan, glovePt) {
   }
   if (plan.kind === 'foul') {
     setZoneRes('파울', 'foul');
-    sfx.bat(.25);
+    sfx.bat(.3, 'tip');                 /* v68c — 파울은 짧은 '틱' */
     if (st.strike >= 2) {
       say('파울! 볼카운트는 그대로입니다.', '파울로 버티는 것도 기술입니다.', 1.4);
       endPitch();
@@ -14999,6 +15240,7 @@ function resolvePitch(plan, glovePt) {
   }
   if (plan.kind === 'miss') {
     setZoneRes('헛스윙', 'miss');
+    sfx.whiff();                        /* v68c — 헛스윙은 바람 가르는 소리 */
     say(`헛스윙! ${PITCHES[plan.pt.key].label}에 방망이가 돌았습니다.`, anPick('strike'), 1.4);
     sfx.call('strike');
     /* v52 — 3구째 헛스윙에서 포수가 놓치면 낫아웃 */
@@ -15080,8 +15322,12 @@ function startHit(plan, contactPt) {
   burst(contactPt.x, contactPt.y + 6, 8, 'rgba(176,128,80,.9)', 90, .7);
   shake(plan.type === 'homer' ? 7 : 4.5);
   A.flash = plan.type === 'homer' ? .42 : .13;
-  sfx.bat(plan.type === 'homer' ? 1 : plan.willCatch ? .45 : .72);
-  if (plan.type === 'homer') { sfx.horn(); crowdBurst(1, 3.2); try { bigHitPunch(plan, contactPt); } catch (e) {} }
+  /* v68c — 배트 3단: 잡히는 타구·땅볼 = '딱!' / 빠져나가는 장타·홈런 = '까앙!' */
+  const batTier = plan.type === 'homer' ? 'blast'
+    : plan.willCatch ? 'crack'
+    : (plan.type === 'fly' || plan.type === 'liner') ? 'blast' : 'crack';
+  sfx.bat(plan.type === 'homer' ? 1 : plan.willCatch ? .45 : .72, batTier);
+  if (plan.type === 'homer') { sfx.homer(); crowdBurst(1, 3.2); try { bigHitPunch(plan, contactPt); } catch (e) {} }
   else crowdBurst(plan.willCatch ? .3 : .6, 1.6);
 
   const aim = hitAim(plan);
@@ -15442,7 +15688,9 @@ function addScore(bk, n, plan, scorers) {
   popScore(bk);
   ceremony(n >= 2 ? n + '득점!' : '득점!', teamOf(bk).name, 1.5, '#9fd6ff');
   say(`${teamOf(bk).name} ${n}점 추가!`, anPick('score'), 2.2);
-  sfx.cheer(.9, 2.2);
+  /* v68c — 득점 = 짧은 브라스 팡파르 + 환호. 홈런 팡파르는 타격 순간(startHit)에 이미 울렸다. */
+  if (plan && plan.type === 'homer') sfx.cheer(1, 2.4);
+  else sfx.score();
   crowdBurst(.95, 2.8);
   v18Cheer(bk, plan && plan.type === 'homer' ? '홈런!' : '득점!');
   /* v25 — 우리 학교 응원전 치어리더 컷신(득점·홈런) */
@@ -15891,6 +16139,7 @@ function finishGame(reason) {
   updateHud();
   hlPaint();
   showOverlay();
+  try { bgmSync(); } catch (e) {}   /* v68c — 경기 종료 = 로비 곡 */
 }
 function stmtScore(stage) {
   const d = SEASON.d || {};
@@ -16910,6 +17159,7 @@ function showSelect() {
   if (sh) sh.classList.toggle('on', hasClub() && !(st.started && !st.over));
   syncButtons();
   navPush('select');
+  bgmSync();                 /* v68c — 일정/상대 선택 = 로비 곡 */
 }
 function backToGame() {
   $('select').classList.add('hidden');
@@ -16917,6 +17167,7 @@ function backToGame() {
   else if (st.over) { $('overlay').classList.remove('hidden'); }
   else showLobby();
   syncButtons();
+  bgmSync();
 }
 function startGame(mine, rival, venue) {
   if (!mine || !rival || mine === rival) return;
@@ -17107,7 +17358,7 @@ function v26RivalryCheck(rival) {
 /* ── 26. 입력 ─────────────────────────────────────────── */
 /* v36 — [⚡ 하이라이트] / [📺 풀경기] 토글 */
 document.querySelectorAll('#modeRow [data-hl]').forEach(b => {
-  b.addEventListener('click', () => { sfxUnlock(); hlUserSet(b.dataset.hl === '1'); });
+  b.addEventListener('click', () => { sfxUnlock(); sfx.ui(); hlUserSet(b.dataset.hl === '1'); });
 });
 /* v64 — [관전 핀] 토글 — 고정한 선수만 직접 관전 */
 (() => { const b = $('mbPin'); if (b) b.addEventListener('click', () => { sfxUnlock(); pinModeSet(!PIN.on); }); })();
@@ -17119,12 +17370,14 @@ document.querySelectorAll('[data-rate]').forEach(b => {
     st.rate = Number(b.dataset.rate);
     st.paused = false;
     syncButtons();
+    sfx.ui();
     toast('배속 ×' + st.rate);
   });
 });
 $('btnPause2').addEventListener('click', () => {
   st.paused = !st.paused;
   syncButtons();
+  sfx.ui();
   sayC(st.paused ? '일시정지 — 다시 누르면 재개' : '재개', 1.2);
 });
 $('btnMute').addEventListener('click', () => {
@@ -17134,7 +17387,7 @@ $('btnMute').addEventListener('click', () => {
   if (!SFX.muted) sfx.ui();
 });
 $('btnBgm').addEventListener('click', () => { bgmToggle(); });
-$('rpSkip').addEventListener('click', () => { endReplay(); });
+$('rpSkip').addEventListener('click', () => { sfx.ui(); endReplay(); });
 /* v34 — 승부처 직접 타격 입력(버튼·야구장 탭) */
 $('caGo').addEventListener('click', () => { try { sfxUnlock(); sfx.ui(); } catch (e) {} clutchStart(); });
 $('caPass').addEventListener('click', () => { try { sfxUnlock(); sfx.ui(); } catch (e) {} clutchDelegate(false); });
@@ -17187,7 +17440,12 @@ document.addEventListener('click', e => {
   if (e.target.closest('#menu') || e.target.closest('#mOrder') || e.target.closest('#mShift')) return;
   closeMenu();
 });
-document.addEventListener('pointerdown', () => sfxUnlock(), { passive: true });
+/* v68c — 첫 실제 터치/클릭에서만 BGM 재생을 허가한다(자동재생 정책).
+   부팅 중 openIntro 가 sfxUnlock 을 불러도 여기서 열리기 전에는 play() 를 부르지 않는다. */
+function bgmArm() { BGM_MP3.unlocked = true; sfxUnlock(); }
+document.addEventListener('pointerdown', bgmArm, { passive: true });
+document.addEventListener('keydown', bgmArm, true);
+document.addEventListener('click', bgmArm, true);
 /* v65 — 학창시절 이벤트를 X로 닫아도 큐에서 소비한다(닫고 홈에 돌아오면 같은 이벤트가
    다시 떠서 홈 진입이 계속 막히던 문제). 선택하지 않았으므로 '건너뜀'으로 기록. */
 function evSkipPending() {
@@ -24172,10 +24430,43 @@ window.__G = {
   get cam() { return CAM; },
   get crowd() { return CROWD; },
   get audio() { return { ok: SFX.ok, muted: SFX.muted, state: SFX.ctx ? SFX.ctx.state : 'none',
-    master: SFX.master ? Math.round(SFX.master.gain.value * 100) / 100 : null }; },
+    master: SFX.master ? Math.round(SFX.master.gain.value * 100) / 100 : null,
+    bus: !!SFX.bus, comp: SFX.comp ? Math.round(SFX.comp.threshold.value * 100) / 100 : null,
+    lim: SFX.lim ? Math.round(SFX.lim.threshold.value * 100) / 100 : null,
+    limRatio: SFX.lim ? SFX.lim.ratio.value : null,
+    voices: SFX.voices, vmax: SFX.vmax, made: SFX.made, done: SFX.done, dropped: SFX.dropped,
+    calls: SFX.calls.slice(-40) }; },
   get bgm() { return { on: BGM.on, mode: BGM.mode, playing: BGM.playing, timer: !!BGM.timer,
     state: SFX.ctx ? SFX.ctx.state : 'none',
     level: Math.round(bgmLevel() * 10000) / 10000 };
+  },
+  /* v68c — 실제 MP3 BGM(<audio>) 상태 · 화면 곡 · 볼륨 */
+  get bgmMp3() {
+    const el = {};
+    ['hub', 'game'].forEach(m => {
+      const a = BGM_MP3.el[m];
+      el[m] = a ? { id: a.id, src: a.getAttribute('src'), volume: Math.round(a.volume * 1000) / 1000,
+        paused: a.paused, t: Math.round(a.currentTime * 100) / 100, loop: a.loop,
+        dur: isFinite(a.duration) ? Math.round(a.duration * 100) / 100 : 0, ready: a.readyState } : null;
+    });
+    return { active: BGM_MP3.active, mode: BGM.mode, want: bgmMode(), on: BGM.on, muted: SFX.muted,
+      unlocked: BGM_MP3.unlocked, vol: BGM_VOL, playing: BGM.playing,
+      starts: BGM_MP3.starts, blocked: BGM_MP3.blocked, lastErr: BGM_MP3.lastErr, el };
+  },
+  /* v68c — 효과음 체인·동시 발음 실측 */
+  get sfxState() { return { voices: SFX.voices, vmax: SFX.vmax, made: SFX.made, done: SFX.done,
+    dropped: SFX.dropped, chain: { bus: !!SFX.bus, comp: !!SFX.comp, lim: !!SFX.lim, an: !!SFX.an,
+      master: SFX.master ? SFX.master.gain.value : null },
+    compThreshold: SFX.comp ? SFX.comp.threshold.value : null, compRatio: SFX.comp ? SFX.comp.ratio.value : null,
+    limThreshold: SFX.lim ? SFX.lim.threshold.value : null, limRatio: SFX.lim ? SFX.lim.ratio.value : null,
+    calls: SFX.calls.slice(-60) }; },
+  v68c: {
+    get audio() { return __G.audio; },
+    get bgm() { return __G.bgmMp3; },
+    get sfx() { return __G.sfxState; },
+    play(name, n) { const f = sfx[name]; if (!f) return false; for (let i = 0; i < (n || 1); i++) { try { f.call(sfx, 1); } catch (e) {} } return true; },
+    meter(ms) { return sfxMeter(ms || 1200); },
+    bgmFile(mode) { const a = bgmEl(mode); return a ? { id: a.id, src: a.src, dur: a.duration, ready: a.readyState } : null; }
   },
   bgmToggle, bgmLevel,
   get idState() {
@@ -29824,7 +30115,7 @@ Object.assign(__G, {
       try { if (SFX.ctx && SFX.ctx.state !== 'running') { await SFX.ctx.resume().catch(() => {}); } } catch (e) {}
       BGM.on = true;
       if (SFX.muted) sfxMute(false);
-      bgmStart(mode);
+      bgmSynthStart(mode);
       const tr = bgmTrack(mode);
       const step0 = BGM.step;
       const tap = await bgmTap(sec * 1000);
@@ -32928,7 +33219,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=68b', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=68c', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
