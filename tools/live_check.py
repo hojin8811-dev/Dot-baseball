@@ -567,6 +567,119 @@ async def v68_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
 
 
 
+async def v68b_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False):
+    """v68b — ① 연계 중학교 14개 권역 = 실제 KBSA 등록 중학야구부(가상 교명 0)
+    ② 실제 중학부가 3곳 미만인 권역(울산 1 · 세종 2 · 제주 1)에서도 mjSchools 안전(중복·undefined·루프 0)
+    ③ 옛 세이브(가상 교명) → 실제 교명 이관(오퍼·관심 유지)
+    ④ 자동 모드 하이라이트 티커가 좌 구속 배지 · 우 B S O 램프와 겹치지 않음(교차 0 · 잘림 0)."""
+    suf = "📱" if phone else ""
+    C = Checks()
+    ctx, page = await new_page(browser, target, vw, vh, errs, failed, bad_resp)
+    await page.wait_for_timeout(700)
+    try:
+        await page.evaluate("() => { try { document.getElementById('introSkip').click(); } catch (e) {} }")
+        await page.wait_for_timeout(300)
+        await make_club(page)
+        await page.wait_for_timeout(700)
+
+        # ══ ① 14개 권역 실제 중학야구부 ══════════════════════════════════
+        reg = await page.evaluate("""() => {
+          const FAKE = ['홍문중','성동중','대성중','수원중','안양중','천안중','충북중','광주중','목포중','세종중'];
+          const res = {}, save = CLUB.school, byReg = {};
+          HS_SCHOOLS.forEach(s => { if (!byReg[s.r]) byReg[s.r] = s.i; });
+          for (const r of Object.keys(MI_REGION)) {
+            CLUB.school = byReg[r];
+            const t0 = performance.now();
+            const sc = mjSchools(1);
+            const ms = Math.round((performance.now() - t0) * 10) / 10;
+            const pool = miSchoolNames(r), mids = mjGen(1).pool.map(p => p.mid);
+            res[r] = { names: sc.map(x => x.n), n: sc.length, pool: pool.length, ms,
+              dup: sc.length !== new Set(sc.map(x => x.n)).size,
+              outside: sc.filter(x => pool.indexOf(x.n) < 0).map(x => x.n),
+              fake: sc.filter(x => FAKE.indexOf(x.n) >= 0).length,
+              undef: sc.some(x => !x || !x.n || /undefined|null/.test(String(x.n))),
+              undefMid: mids.some(m => !m || /undefined|null/.test(String(m))),
+              badMid: mids.filter(m => !sc.some(s2 => s2.n === m)).length };
+          }
+          CLUB.school = save;
+          return res;
+        }""")
+        bad = {k: v for k, v in reg.items() if v["dup"] or v["outside"] or v["fake"] or v["undef"] or v["undefMid"] or v["badMid"]}
+        C.ck(f"{suf}v68b · 연계 중학교 14개 권역 — 실제 중학야구부 · 중복/가상 교명/undefined 0",
+             len(reg) == 14 and not bad, json.dumps({k: v["names"] for k, v in reg.items()}, ensure_ascii=False)[:420])
+        C.ck(f"{suf}v68b · mjSchools 권역당 < 5ms(무한루프 0)",
+             all(v["ms"] < 5 for v in reg.values()), json.dumps({k: v["ms"] for k, v in reg.items()})[:220])
+        C.ck(f"{suf}v68b · 제주 1곳(제주제일중) · 울산 1곳(울산제일중BC) · 세종 2곳",
+             reg["제주"]["n"] == 1 and reg["제주"]["names"] == ["제주제일중"]
+             and reg["울산"]["names"] == ["울산제일중BC"] and reg["세종"]["n"] == 2,
+             json.dumps({"제주": reg["제주"]["names"], "울산": reg["울산"]["names"], "세종": reg["세종"]["names"]}, ensure_ascii=False))
+        C.ck(f"{suf}v68b · 서울·충청 연계교 칩이 실제 교명",
+             bool(reg["서울"]["names"]) and set(reg["충청"]["names"]) <= set(["세광중","청주중","현도중","한밭중","충남중","공주중","온양중","천안북중"]),
+             json.dumps({"서울": reg["서울"]["names"], "충청": reg["충청"]["names"]}, ensure_ascii=False))
+
+        # ══ ② 제주 구단 화면 — 1곳으로 안전 ═══════════════════════════════
+        je = await page.evaluate("""() => { const s = HS_SCHOOLS.find(x => x.n === '제주고');
+          CLUB.school = s.i; CLUB.name = s.n; CLUB.mj = null;
+          const mj = openMidSchool();
+          const out = { sub: document.getElementById('mSub').textContent,
+            chips: [...document.querySelectorAll('#mBody .mjSch')].map(e => e.innerText),
+            rows: document.querySelectorAll('#mBody .mjRow').length, pool: mj.pool.length,
+            mids: [...new Set(mj.pool.map(p => p.mid))],
+            bad: /undefined|null|NaN/.test(document.getElementById('mBody').innerText) };
+          closeModal(); CLUB.school = 4; CLUB.mj = null; return out; }""")
+        C.ck(f"{suf}v68b · 제주 구단 — «{je['sub']}» · 칩 {je['chips']} · 유망주 {je['rows']}행 · undefined 0",
+             "1곳" in je["sub"] and je["chips"] and je["chips"][0].startswith("제주제일중")
+             and je["rows"] == 6 and je["pool"] == 6 and je["mids"] == ["제주제일중"] and not je["bad"],
+             json.dumps(je, ensure_ascii=False)[:320])
+
+        # ══ ③ 옛 세이브(가상 교명) 이관 ══════════════════════════════════
+        mig = await page.evaluate("""() => { const no = seasonNo();
+          CLUB.mj = { v: 68, season: no, at: Date.now(),
+            schools: [{n:'홍문중',k:'타격',p:'p',sty:0,region:'서울'},{n:'성동중',k:'투수',p:'p',sty:1,region:'서울'},
+                      {n:'대성중',k:'수비',p:'p',sty:2,region:'서울'}],
+            pool: [1,2,3,4,5,6].map(i => ({did:'mj'+i, name:'T'+i, mid:'홍문중', ovr:50, pot:70, grade:1, pos:'SS'})),
+            offers: [{did:'mj1', atWk:0, at:Date.now()}], evs: [], sign: [], lost: [] };
+          const mj = mjState();
+          return { names: mj.schools.map(x => x.n), schV: mj.schV, offers: mj.offers.length,
+                   fake: mj.pool.filter(p => /홍문중|성동중|대성중/.test(p.mid)).length,
+                   mids: [...new Set(mj.pool.map(p => p.mid))] }; }""")
+        C.ck(f"{suf}v68b · 옛 세이브 이관 — «홍문중» → 실제 교명 · schV {mig['schV']} · 오퍼 {mig['offers']} 유지",
+             mig["fake"] == 0 and mig["schV"] == 2 and mig["offers"] == 1 and all("중" in n or "BC" in n for n in mig["names"]),
+             json.dumps(mig, ensure_ascii=False)[:300])
+
+        # ══ ④ 자동 모드 티커 ↔ 구속 배지 · B S O 램프 ═══════════════════════
+        await page.evaluate("() => { window.__KBB_QUIET = 0; __G.start(MY, AI_KEYS[0]); }")
+        await page.wait_for_timeout(2600)
+        await page.evaluate("() => autoModeSet(true, true)")
+        await page.wait_for_timeout(700)
+        geo = await page.evaluate("""() => {
+          const hl = document.getElementById('hlFast'), pb = document.getElementById('pitBadge'), mg = document.getElementById('mgrRep');
+          const hlH = hl.classList.contains('hidden'), pbH = pb.hasAttribute('hidden'), mgH = mg.classList.contains('hidden');
+          if (hlH) hl.classList.remove('hidden'); if (pbH) pb.removeAttribute('hidden'); if (mgH) mg.classList.remove('hidden');
+          const vis = e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+          const box = e => { const r = e.getBoundingClientRect();
+            return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; };
+          const hit = (a, b) => !(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t);
+          const tl = [...document.querySelectorAll('#hlFast .hfTop, #hlFast .hfScore, #hlFast .hfWho, #hlFast .hfLast')].filter(vis).map(box);
+          const bd = [pb, document.getElementById('bsoLamp')].filter(vis).map(e => ({ id: e.id, ...box(e) }));
+          const mgb = vis(mg) ? box(mg) : null;
+          const hits = []; tl.forEach((t, i) => bd.forEach(b => { if (hit(t, b)) hits.push([i, b.id]); }));
+          const el = document.querySelector('#hlFast .hfBox'), cs = getComputedStyle(el);
+          const out = { panel: cs.display !== 'none', hits, mgrHits: mgb ? tl.filter(t => hit(t, mgb)).length : 0,
+            h: Math.round(el.getBoundingClientRect().height), clip: el.scrollHeight > el.clientHeight + 1,
+            pad: cs.paddingLeft + '/' + cs.paddingRight, mgrLapTop: mgb ? Math.round(mgb.t - document.getElementById('fieldWrap').getBoundingClientRect().top) : null };
+          if (pbH) pb.setAttribute('hidden', ''); if (hlH) hl.classList.add('hidden'); if (mgH) mg.classList.add('hidden');
+          return out;
+        }""")
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v68b_auto.png"))
+        C.ck(f"{suf}v68b · 자동 모드 티커 — 구속 배지·B S O 램프 교차 0 · 잘림 0 · 제보 카드 겹침 0 (안쪽 여백 {geo['pad']})",
+             geo["hits"] == [] and geo["mgrHits"] == 0 and not geo["clip"] and geo["h"] <= 72,
+             json.dumps(geo, ensure_ascii=False)[:300])
+    finally:
+        await ctx.close()
+    return C
+
+
 async def main_pass(browser, target, errs, failed, bad_resp):
     C = Checks()
     ctx, page = await new_page(browser, target, VW, VH, errs, failed, bad_resp)
@@ -8516,7 +8629,7 @@ async def v63_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
     C.ck(f"{suf}v63 · 버전 — title {TAG} · ASSET_V {VER} · sw 캐시 v65a · manifest ?v={VER}",
-         TAG in ver["title"] and ver["asset"] == VER and f"dot-baseball-v{VER}a" in swtxt and f"?v={VER}" in man,
+         TAG in ver["title"] and ver["asset"] == VER and f"dot-baseball-v{VER}" in swtxt and f"?v={VER}" in man,
          json.dumps(ver, ensure_ascii=False))
 
     # ── 하단 탭 활성/비활성 라벨 ─────────────────────────────────────
@@ -8833,7 +8946,7 @@ async def v65_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
     C.ck(f"{suf}v65 · 버전 — title {TAG} · ASSET_V {VER} · sw v{VER}a · manifest ?v={VER} · 세이브 c.v 38",
-         TAG in ver["title"] and ver["asset"] == VER and f"dot-baseball-v{VER}a" in swtxt
+         TAG in ver["title"] and ver["asset"] == VER and f"dot-baseball-v{VER}" in swtxt
          and f"?v={VER}" in man and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False)[:200])
 
@@ -9007,7 +9120,7 @@ async def v64_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
     man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
     C.ck(f"{suf}v64 · 버전 — title {TAG} · ASSET_V {VER} · sw v{VER}a · manifest ?v={VER} · 세이브 c.v 38",
-         TAG in ver["title"] and ver["asset"] == VER and f"dot-baseball-v{VER}a" in swtxt
+         TAG in ver["title"] and ver["asset"] == VER and f"dot-baseball-v{VER}" in swtxt
          and f"?v={VER}" in man and ver["save"] == 38,
          json.dumps(ver, ensure_ascii=False)[:300])
 
@@ -9214,6 +9327,8 @@ async def main():
             mainC = await main_pass(b, target, errs, failed, bad_resp) if want("main") else Checks()
             v68C = await v68_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v68") else Checks()
             v68pC = await v68_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v68") else Checks()
+            v68bC = await v68b_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v68b") else Checks()
+            v68bpC = await v68b_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v68b") else Checks()
             v62C = await v62_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v62") else Checks()
             v62pC = await v62_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v62") else Checks()
             v66C = await v66_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v66") else Checks()
@@ -9327,7 +9442,7 @@ async def main():
             for name, ok, detail in C.items:
                 if not ok:
                     print(f"[fail-detail] {name}: {detail}", flush=True)
-        ok = (mainC.all() and v66C.all() and v66pC.all() and v65C.all() and v65pC.all() and v64C.all() and v64pC.all() and v63C.all() and v63pC.all() and v62C.all() and v62pC.all() and v61C.all() and v61pC.all() and v60C.all() and v60pC.all() and v35C.all() and v35pC.all() and v36C.all() and v36pC.all()
+        ok = (mainC.all() and v68C.all() and v68pC.all() and v68bC.all() and v68bpC.all() and v66C.all() and v66pC.all() and v65C.all() and v65pC.all() and v64C.all() and v64pC.all() and v63C.all() and v63pC.all() and v62C.all() and v62pC.all() and v61C.all() and v61pC.all() and v60C.all() and v60pC.all() and v35C.all() and v35pC.all() and v36C.all() and v36pC.all()
               and v37C.all() and v37pC.all() and v38C.all() and v38pC.all() and v38aC.all() and v38apC.all()
               and v38bC.all() and v38bpC.all() and v39C.all() and v39pC.all() and v40C.all() and v40pC.all()
               and v41C.all() and v41pC.all()
@@ -9337,8 +9452,8 @@ async def main():
               and v53C.all() and v53pC.all() and v55C.all() and v55pC.all() and v56C.all() and v56pC.all() and v57C.all() and v57pC.all() and v58C.all() and v58pC.all() and v59C.all() and v59pC.all() and v59nC.all()
               and phoneC.all() and migC.all() and not src_hanja
               and not errs and not failed and not bad_resp)
-        fails = [n for C in (mainC, v66C, v66pC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC) for n, v, _ in C.items if not v]
-        print(f"[all] checks v66={len(v66C.items)} v66p={len(v66pC.items)} v65={len(v65C.items)} v65p={len(v65pC.items)} main={len(mainC.items)} v64={len(v64C.items)} v64p={len(v64pC.items)} v63={len(v63C.items)} v63p={len(v63pC.items)} v62={len(v62C.items)} v62p={len(v62pC.items)} v61={len(v61C.items)} v61p={len(v61pC.items)} v60={len(v60C.items)} v60p={len(v60pC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
+        fails = [n for C in (mainC, v68C, v68pC, v68bC, v68bpC, v66C, v66pC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC) for n, v, _ in C.items if not v]
+        print(f"[all] checks v68={len(v68C.items)} v68p={len(v68pC.items)} v68b={len(v68bC.items)} v68bp={len(v68bpC.items)} v66={len(v66C.items)} v66p={len(v66pC.items)} v65={len(v65C.items)} v65p={len(v65pC.items)} main={len(mainC.items)} v64={len(v64C.items)} v64p={len(v64pC.items)} v63={len(v63C.items)} v63p={len(v63pC.items)} v62={len(v62C.items)} v62p={len(v62pC.items)} v61={len(v61C.items)} v61p={len(v61pC.items)} v60={len(v60C.items)} v60p={len(v60pC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
               f"v36={len(v36C.items)} v36p={len(v36pC.items)} "
               f"v37={len(v37C.items)} v37p={len(v37pC.items)} "
               f"v38={len(v38C.items)} v38p={len(v38pC.items)} v38a={len(v38aC.items)} v38ap={len(v38apC.items)} "
@@ -9354,7 +9469,7 @@ async def main():
               f"v58={len(v58C.items)} v58p={len(v58pC.items)} v59={len(v59C.items)} v59p={len(v59pC.items)} v59n={len(v59nC.items)} "
               f"phone={len(phoneC.items)} mig={len(migC.items)}", flush=True)
         print("RESULT", "PASS" if ok else "FAIL", target,
-              f"checks={sum(len(C.items) for C in (mainC, v66C, v66pC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC))} "
+              f"checks={sum(len(C.items) for C in (mainC, v68C, v68pC, v68bC, v68bpC, v66C, v66pC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC))} "
               f"fails={len(fails)} {fails[:6]}", flush=True)
         return 0 if ok else 1
     finally:

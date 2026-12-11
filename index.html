@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v68 고교야구</title>
+<title>꼬마베이스볼 · v68b 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -6383,7 +6383,9 @@ table.stand tr.me td.pct{color:#a35f18!important}
 #hlFast{padding:0!important;align-items:flex-start!important;justify-content:center!important;
   background:linear-gradient(180deg,rgba(242,239,230,.86) 0%,rgba(242,239,230,0) 100%)!important}
 #hlFast .hfBox{width:100%!important;max-width:100%!important;min-width:0!important;
-  padding:3px 9px 4px!important;border-radius:0 0 8px 8px!important;border:0!important;
+  /* v68b — 좌상단 구속 배지(폭 ~80px) · 우상단 B S O 램프(폭 ~55px)와 겹치지 않게 안쪽 여백.
+     안쪽으로 줄어든 만큼 내용이 3줄로 늘어나므로 높이 상한을 64 → 72px, 점수 줄은 18px로 조인다. */
+  padding:3px 66px 4px 96px!important;border-radius:0 0 8px 8px!important;border:0!important;
   border-bottom:2px solid var(--navy)!important;background:rgba(255,255,255,.97)!important;
   box-shadow:0 2px 6px rgba(26,43,76,.14)!important;
   display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:2px 8px!important}
@@ -6395,6 +6397,9 @@ table.stand tr.me td.pct{color:#a35f18!important}
   text-overflow:ellipsis!important;font-size:8.5px!important;padding:0!important;background:none!important}
 #hlFast .hfHint{display:none!important}
 #hlFast .hfTop b{font-size:8.5px!important}
+/* v68b — 배지 사이로 들어온 티커가 3줄(~63px)이 되면서 매니저 제보 카드(top 44)와 겹쳤다 → 카드를 그 아래로 */
+#mgrRep{top:84px!important}
+
 
 /* 컷인 — 밝은 그림 위 자막이 읽히게 어두운 판을 깐다 */
 #bigCut .bcTx{background:linear-gradient(90deg,rgba(9,16,28,.72) 0%,rgba(9,16,28,.42) 62%,rgba(9,16,28,0) 100%)!important;
@@ -6546,7 +6551,17 @@ table.stand tr.me td.pct{color:#a35f18!important}
 .pdAwk .awD b{color:var(--goldInk)!important}
 .pdAwk .awG{background:#efeade!important}
 .pdAwk .awG i{background:var(--amber)!important}
-#hlFast .hfBox{max-height:64px!important;overflow:hidden!important}
+#hlFast .hfBox{max-height:72px!important;overflow:hidden!important}
+/* v68b — 배지 사이로 줄어든 폭에서 3줄이 72px 안에 들어가게 점수 줄만 18px 로(점수·타자/투수 한 줄) */
+#hlFast .hfScore span{font-size:18px!important;line-height:1!important}
+#hlFast .hfScore{gap:6px!important;margin:2px 0 0!important}
+/* v68b — 360px 폭: 배지 자리를 조금 덜 비우고(214→222px) 글씨를 한 단계 줄여 3줄(≤72px) 유지 */
+@media (max-width:374px){
+  #hlFast .hfBox{padding-left:86px!important;padding-right:62px!important}
+  #hlFast .hfScore span{font-size:15px!important}
+  #hlFast .hfWho{font-size:8px!important}
+  #hlFast .hfLast{font-size:7.6px!important}
+}
 #hlFast .hfLast{line-height:1.2!important}
 /* 컷인은 항상 최상위 — 뒤 화면 UI가 가장자리로 비치지 않게 */
 #bigCut{z-index:130!important}
@@ -7031,7 +7046,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v68</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v68b</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -22057,21 +22072,26 @@ const MI_STYLE = [
   { k: '수비', p: '내야가 단단한 팀', t: ['defense', 'smallball', 'eye'] },
   { k: '주루', p: '발이 빠른 팀', t: ['fiveTool', 'pinchRun', 'switch'] }
 ];
+/* v68b — 14개 권역 전부 **실제 KBSA 등록 중학야구부**로 교체(가상 교명 0).
+   · 학교 야구부가 없는 세종 = 중등 클럽 2팀(세종인터미들 · 세종공공SC),
+     전북 군산 = 중등 클럽 2팀(군산BC · 군산에이스BC), 울산 = 주니어팀(울산제일중BC), 제주 = 제일중 1곳.
+   · 실제 중학부가 3곳 미만인 권역(울산 1 · 세종 2 · 제주 1)은 있는 만큼만 연계한다(mjSchools 안전 처리).
+     울산BC(U-18·U-12)는 중등부 팀이 아니라 목록에서 뺐다. */
 const MI_REGION = {
-  '서울': ['대성중', '신일중', '성동중', '홍문중', '장충중'],
-  '경기': ['수원중', '안양중', '부천중', '성남중', '용인중'],
-  '인천': ['동산중', '인천중', '부평중', '연수중'],
-  '부산': ['경남중', '부산중', '해운대중', '사직중'],
-  '대구·경북': ['경북중', '대구중', '경산중', '포항중'],
-  '경남': ['마산중', '창원중', '김해중', '진주중'],
-  '충청': ['청주중', '천안중', '충남중', '충북중'],
-  '강원': ['춘천중', '원주중', '강릉중', '속초중'],
-  '광주·전남': ['광주중', '목포중', '순천중', '여수중'],
-  '전북': ['전주중', '군산중', '익산중', '정읍중'],
-  '울산': ['울산중', '학성중', '남창중'],
-  '세종': ['세종중', '조치원중'],
-  '제주': ['제주중', '서귀포중', '한라중'],
-  '기타': ['중앙중', '한강중', '동원중', '영남중']
+  '서울': ['휘문중', '덕수중', '배명중', '충암중', '선린중', '성남중', '배재중', '잠신중', '자양중', '청원중', '양천중', '대치중'],
+  '경기': ['수원북중', '부천중', '성일중', '매향중', '평촌중', '인창중', '소래중', '청담중', '안산중앙중', '경민중'],
+  '인천': ['동산중', '동인천중', '상인천중', '재능중', '인천신흥중'],
+  '부산': ['경남중', '부산중', '개성중', '사직중', '대천중', '센텀중', '신정중'],
+  '대구·경북': ['경상중', '경운중', '대구중', '협성경복중', '포항중', '포항제철중', '경주중', '구미중'],
+  '경남': ['마산중', '마산동중', '내동중', '야로중', '외포중', '원동중'],
+  '충청': ['세광중', '청주중', '현도중', '한밭중', '충남중', '공주중', '온양중', '천안북중'],
+  '강원': ['원주중', '춘천중', '경포중', '설악중'],
+  '광주·전남': ['동성중', '무등중', '진흥중', '충장중', '화순중', '순천이수중', '여수중', '세지중'],
+  '전북': ['전라중', '이평중', '군산BC', '군산에이스BC'],
+  '울산': ['울산제일중BC'],
+  '세종': ['세종인터미들', '세종공공SC'],
+  '제주': ['제주제일중'],
+  '기타': ['휘문중', '덕수중', '경남중', '세광중', '수원북중']
 };
 const MI_NOTE = {
   '선발': ['중학 전국대회 8강 에이스', '중학 리그 최다 이닝', '탈삼진 1위 강속구'],
@@ -22086,8 +22106,14 @@ const MI_NOTE = {
   '2B': ['병살 1위 2루수', '작전 야구가 되는 2루수'],
   '3B': ['강한 송구의 3루수', '중학 대회 결승타']
 };
-function miSchoolNames(region) { return MI_REGION[region] || MI_REGION['기타']; }
-/* 받침에 맞춘 조사 — '홍문중과 / 대성중과 / 신일중과' 처럼 학교 이름 뒤에 붙인다 */
+const MI_SCH_V = 2;   /* v68b — 연계교 명단 세대. 옛 세이브(가상 교명)는 mjMidMigrate 로 갈아 끼운다 */
+function miSchoolNames(region) {
+  const list = (MI_REGION[region] || MI_REGION['기타'] || []);
+  const out = [], seen = {};
+  for (let i = 0; i < list.length; i++) { const n = list[i]; if (n && !seen[n]) { seen[n] = 1; out.push(n); } }
+  return out.length ? out : ['휘문중'];
+}
+/* 받침에 맞춘 조사 — '휘문중과 / 덕수중과 / 세광중과' 처럼 학교 이름 뒤에 붙인다 */
 function miJosa(nm, a, b) {
   const s = String(nm || '');
   if (!s) return s;
@@ -22100,23 +22126,44 @@ function miRegionOf() {
   const hs = (typeof HS_SCHOOLS !== 'undefined' ? HS_SCHOOLS.find(s => s.i === c.school) : null) || {};
   return hs.r || '서울';
 }
-/* 연계 중학교 3곳 — 구단·시즌 시드로 고정(새로고침해도 같은 학교) */
+/* 연계 중학교 — 구단·시즌 시드로 고정(새로고침해도 같은 학교).
+   실제 중학야구부가 3곳 미만인 권역(울산·세종·제주)은 있는 만큼(1~3곳)만 연계한다 —
+   중복 이름·undefined·무한루프 없이, 후보를 다 쓰면 그 자리에서 멈춘다. */
 function mjSchools(no) {
   const c = CLUB || {};
   const region = miRegionOf(), base = miSchoolNames(region);
   const r = makeRng((hashStr((c.name || '야구부') + '|mjs|' + (c.created || 0) + '|' + (no || 1)) >>> 0) % 2147483647);
   const out = [], used = {};
-  for (let i = 0; i < MI.schools; i++) {
+  const want = Math.min(MI.schools, base.length);
+  for (let i = 0; i < want; i++) {
     let nm = '', g = 0;
     while (!nm && g++ < 60) {
       const cand = base[(r() * base.length) | 0];
-      if (!used[cand]) { used[cand] = 1; nm = cand; }
+      if (cand && !used[cand]) { used[cand] = 1; nm = cand; }
     }
-    if (!nm) nm = '연계중' + (i + 1);
+    if (!nm) {   /* 난수로 못 채우면 남은 후보를 순서대로 */
+      for (let k = 0; k < base.length; k++) {
+        if (base[k] && !used[base[k]]) { nm = base[k]; used[nm] = 1; break; }
+      }
+    }
+    if (!nm) break;   /* 후보가 모자라면 3곳 미만으로 표시 */
     const sty = (r() * MI_STYLE.length) | 0;
     out.push({ n: nm, k: (MI_STYLE[sty] || MI_STYLE[0]).k, p: (MI_STYLE[sty] || MI_STYLE[0]).p, sty: sty, region: region });
   }
+  if (!out.length) {   /* 이론상 빈 값 방어 — 화면이 '0곳'으로 비지 않게 */
+    out.push({ n: '휘문중', k: MI_STYLE[0].k, p: MI_STYLE[0].p, sty: 0, region: region });
+  }
   return out;
+}
+/* v68b — 옛 세이브의 가상 교명(홍문중·성동중…)을 실제 중학야구부 명단으로 갈아 끼운다.
+   오퍼·교류전·진학 확정은 did 기준이라 관심도가 그대로 남는다. */
+function mjMidMigrate(mj, no) {
+  if (!mj || typeof mj !== 'object') return mj;
+  const fresh = mjSchools(no);
+  if (fresh && fresh.length) mj.schools = fresh;
+  (mj.pool || []).forEach((p, i) => { if (p && mj.schools.length) p.mid = mj.schools[i % mj.schools.length].n; });
+  mj.schV = MI_SCH_V;
+  return mj;
 }
 /* 이번 시즌 중3 유망주 6명 — 연계교 3곳에 2명씩, 최상급 원석 1명 + 주목 2명 + 실속 3명 */
 function mjGen(no) {
@@ -22146,7 +22193,7 @@ function mjGen(no) {
     if (st.t && st.t.length) { try { const tk = st.t[(r() * st.t.length) | 0]; if (tk && TRAITS[tk] && p.traits.indexOf(tk) < 0) p.traits.push(tk); } catch (e) {} }
     return p;
   });
-  return { v: 68, season: no, schools: schools, pool: pool, offers: [], ev: null, evs: [], sign: [], lost: [], at: Date.now() };
+  return { v: 68, schV: MI_SCH_V, season: no, schools: schools, pool: pool, offers: [], ev: null, evs: [], sign: [], lost: [], at: Date.now() };
 }
 function mjState() {
   if (!hasClub()) return null;
@@ -22162,6 +22209,7 @@ function mjState() {
   if (!Array.isArray(mj.sign)) mj.sign = [];
   if (!Array.isArray(mj.lost)) mj.lost = [];
   if (!Array.isArray(mj.schools) || !mj.schools.length) mj.schools = mjSchools(no);
+  if ((mj.schV | 0) !== MI_SCH_V) mjMidMigrate(mj, no);   /* v68b — 가상 교명 → 실제 중학야구부 */
   if (!('ev' in mj)) mj.ev = null;
   return mj;
 }
@@ -32880,7 +32928,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=68', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=68b', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
