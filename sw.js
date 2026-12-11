@@ -1,10 +1,23 @@
-/*! 꼬마베이스볼 v69 — 서비스워커(오프라인 캐시 · 네트워크 우선)
-    온라인이면 항상 최신 파일을 받아 쓰고(캐시가 낡아 업데이트가 안 보이는 일 없음),
-    오프라인이거나 끊기면 마지막으로 받아 둔 파일로 연다. 캐시 이름은 버전마다 새로 쓴다. */
-var CACHE = 'dot-baseball-v69-20261211';
+/*! 꼬마베이스볼 v69b — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+    v69b 변경
+     · 그림(webp/png/jpg)은 **캐시 우선** — 예전엔 500여 장의 얼굴 칩까지 매번
+       cache:'no-cache' 로 재검증해 폰 회선에서 홈 그림이 줄을 서다 빈 칸으로 남았다.
+     · 캐시에 없는 그림을 오프라인에서 요청하면 undefined(네트워크 오류) 대신
+       자리 표시 SVG 를 돌려준다 → <img> 가 깨지거나 빈 사각형으로 남지 않는다.
+     · 홈 첫 화면 그림(구장 배경·매니저·로고·탭 아이콘)은 install 에서 미리 받아 둔다. */
+var CACHE = 'dot-baseball-v69b-20261211';
+var CACHE_OLD = /^dot-baseball-v/;
 var PRECACHE = ['./', './index.html', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',
-  './assets/favicon.png', './assets/apple-touch-icon.png'];
+  './assets/favicon.png', './assets/apple-touch-icon.png',
+  './assets/hub/hero_stadium.webp', './assets/scenes/mgr_1.webp', './assets/logos/logo_01.png',
+  './assets/hub/tab_home.webp', './assets/hub/tab_locker.webp', './assets/hub/tab_staff.webp',
+  './assets/hub/tab_season.webp', './assets/hub/tab_ops.webp'];
+
+var PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">' +
+  '<rect width="120" height="120" fill="#16233a"/>' +
+  '<circle cx="60" cy="60" r="26" fill="none" stroke="#ffe9b4" stroke-width="4"/></svg>');
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -17,20 +30,29 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) {
+      return Promise.all(keys.filter(function (k) { return CACHE_OLD.test(k) && k !== CACHE; }).map(function (k) {
         return caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
   );
 });
 
-/* 온라인이면 네트워크 → 실패하면 캐시 → 그것도 없으면 index.html(오프라인 첫 화면) */
+function isImage(req, url) {
+  if (req.destination === 'image') return true;
+  return /\.(webp|png|jpe?g|gif|svg|avif)$/i.test(url.pathname);
+}
+function placeholderResponse() {
+  return new Response(PLACEHOLDER, { status: 200, headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' } });
+}
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
+
+  /* ① 화면(index) — 온라인이면 네트워크 우선, 끊기면 캐시 → 오프라인 첫 화면 */
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req, { cache: 'no-cache' }).then(function (res) {
@@ -47,6 +69,27 @@ self.addEventListener('fetch', function (e) {
     );
     return;
   }
+
+  /* ② 그림 — 캐시 우선(파일 이름이 고정), 없으면 네트워크, 그래도 실패하면 자리 표시 */
+  if (isImage(req, url)) {
+    e.respondWith(
+      caches.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return hit;          /* 캐시에 있으면 그대로 — 재검증 요청을 따로 보내지 않는다 */
+        return fetch(req).then(function (res) {
+          if (res && res.status === 200) {
+            var copy = res.clone();
+            caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+          }
+          return res;
+        }).catch(function () {
+          return placeholderResponse();
+        });
+      }).catch(function () { return placeholderResponse(); })
+    );
+    return;
+  }
+
+  /* ③ 그 밖의 파일 — 네트워크 우선, 끊기면 캐시 */
   e.respondWith(
     fetch(req, { cache: 'no-cache' }).then(function (res) {
       if (res && res.status === 200) {
@@ -54,6 +97,6 @@ self.addEventListener('fetch', function (e) {
         caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
       }
       return res;
-    }).catch(function () { return caches.match(req); })
+    }).catch(function () { return caches.match(req, { ignoreSearch: true }); })
   );
 });

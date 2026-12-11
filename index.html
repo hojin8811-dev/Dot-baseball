@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v69 고교야구</title>
+<title>꼬마베이스볼 · v69b 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2458,10 +2458,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
   text-align:center;font:900 9px var(--sans);letter-spacing:.18em;color:#8a7c5e;pointer-events:none}
 .scnB.err::before{content:"컷을 불러오지 못했어요";color:#b98a6a}
 .scnB img{position:relative;z-index:1;display:block;width:100%;height:auto;max-height:46vh;object-fit:cover;object-position:center 28%;opacity:.96}
-.scnB .lb{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:11px 8px 4px;
-  background:linear-gradient(0deg,rgba(4,6,10,.95) 8%,rgba(4,6,10,.52) 64%,transparent);
-  font-size:10.5px;font-weight:900;color:#ffe9b4;letter-spacing:.02em;text-shadow:0 1px 3px #000}
-.scnB .lb em{display:block;font-style:normal;font-size:8.5px;font-weight:800;color:#c9b487;margin-top:1px}
+/* v69b — 컷 라벨은 사진 밝기와 무관하게 읽히도록 진한 네이비 판 위에 올린다(대비 10:1 이상) */
+.scnB .lb{position:absolute;z-index:2;left:7px;right:auto;bottom:7px;max-width:calc(100% - 14px);
+  padding:4px 8px 5px;border-radius:5px;background:rgba(10,18,30,.88);
+  border:1px solid rgba(255,232,180,.22);box-shadow:0 2px 8px rgba(0,0,0,.45);
+  font-size:10.5px;font-weight:900;color:#fff8ea;letter-spacing:.02em;text-shadow:none}
+.scnB .lb em{display:block;font-style:normal;font-size:8.5px;font-weight:800;color:#ffe3a8;margin-top:1px;text-shadow:none}
 .scnB.tall{height:auto}
 .scnB.sm{height:auto}
 .scnB .tg{position:absolute;right:6px;top:6px;font-size:8px;font-weight:900;letter-spacing:.06em;
@@ -2602,9 +2604,10 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #cheerCut .tx{flex:1 1 auto;min-width:0}
 #cheerCut .tx b{display:block;font-family:var(--serif);font-size:13px;letter-spacing:.02em;color:#ffe9a8;text-shadow:0 1px 4px #000}
 #cheerCut .tx span{display:block;font-size:9px;font-weight:900;color:#e0d5bd;margin-top:1px}
-/* 동급생 이벤트 반응 대사 */
-.evReact{margin-top:6px;padding:6px 8px;border-radius:2px;border-left:2px solid #e0a0a0;
-  background:rgba(224,160,160,.10);font-size:10px;line-height:1.6;color:#f0e0dc}
+/* 동급생 이벤트 반응 대사 — v69b: 흰 지면 위 연한 분홍 글씨(대비 1.2:1)를 진한 잉크로 */
+.evReact{margin-top:6px;padding:7px 10px;border-radius:4px;border-left:3px solid #b4453f;
+  background:#fff5f1;font-size:10.5px;line-height:1.65;color:#1c2434;font-weight:700;word-break:keep-all}
+.evReact b,.evReact em{color:#8f2f2a;font-style:normal;font-weight:900}
 
 /* ══ v26 — 128개교 특색 설명 · 스타일 태그 · 우리 학교 카드 ═════════════ */
 .stlRow{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
@@ -5594,6 +5597,9 @@ body{background:radial-gradient(circle at 50% -12%,#fbf8f0,#e9e5da 68%)}
   border-bottom:3px solid #0e1a30!important;box-shadow:var(--sh2)!important;text-shadow:none!important}
 #hubBody .go.alt{background:#fff!important;color:var(--ink)!important;
   border:1px solid var(--line2)!important;border-bottom:3px solid #ddd6c6!important}
+/* v69b — 보조 버튼(계속하기·목록 등)이 주 버튼과 같은 네이비로 보이던 것 */
+#modal .mBody .mkGo.alt,.mFoot .mkGo.alt{background:#fff!important;color:var(--ink)!important;
+  border:1px solid var(--line2)!important;border-bottom:3px solid #ddd6c6!important;box-shadow:var(--sh2)!important}
 .haBtn.play2{background:var(--navy)!important;color:#fff!important;border:0!important;
   border-bottom:3px solid #0e1a30!important;box-shadow:var(--sh2)!important}
 .haBtn.play2 b{color:#fff!important}
@@ -5912,11 +5918,11 @@ body{background:radial-gradient(circle at 50% -12%,#fbf8f0,#e9e5da 68%)}
 
 /* 매니저 브리핑 모달 */
 .mbHead .n b{color:var(--ink)!important}
-.mbHead .n span{color:var(--ink3)!important}
-.mbHead .tag{color:#a35f18!important;border-color:#e8c48c!important;background:#fff6e6!important}
-.mbRow>b{color:#a35f18!important}
+.mbHead .n span{color:var(--ink2)!important}
+.mbHead .tag{color:#8a4a10!important;border-color:#e8c48c!important;background:#fff6e6!important}
+.mbRow>b{color:#8a4a10!important}
 .mbRow>div{color:var(--ink2)!important}
-.mbRow>div span{color:var(--ink3)!important}
+.mbRow>div span{color:var(--ink2)!important}
 .mbRow em{color:var(--ink)!important}
 .mBody .mNote{color:var(--ink3)!important}
 #modal .mBody{color:var(--ink2)!important}
@@ -6205,8 +6211,8 @@ table.stand tr.me td.pct{color:#a35f18!important}
 .siSt em{color:var(--mute2)!important}
 .siSt span b{color:var(--ink)!important}
 .siSt span{color:var(--ink2)!important}
-.scnB.sm .lb{color:var(--goldInk)!important}
-.scnB.sm .lb em{color:var(--mute2)!important}
+.scnB.sm .lb{color:#fff8ea!important;background:rgba(10,18,30,.88)!important}
+.scnB.sm .lb em{color:#ffe3a8!important}
 .siCuts button{color:var(--ink)!important}
 .siCuts button em{color:var(--mute2)!important}
 /* 엠블럼 자리 — 회색 점선 박스(미완성처럼 보임) 제거 */
@@ -7134,7 +7140,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v69</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v69b</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -10201,34 +10207,107 @@ function faceKeyOf(k, isP) {
   return String(k);
 }
 const faceUrl = k => IMG_BASE + faceKeyOf(k) + CHIP_EXT;
-/* v67 — 혹시 남은 이미지 404 도 빈 칸 대신 기본 얼굴로 대체(콘솔 폭주 방지) */
+/* ══ v69b — 이미지가 빈 칸(흰 사각형)으로 남지 않게: 한 번 더 받고, 그래도 안 되면 종류별 대체 그림 ══
+   폰 회선이 끊겼거나 서비스워커가 캐시에 없는 파일을 못 받아 오면 <img>는 오류만 내고
+   아무것도 그리지 않는다(로고·구장 배경·매니저 초상화가 통째로 비어 보이던 원인).
+   오류 → 같은 주소를 ?r=N 으로 한 번 더(낡은 캐시 우회) → 그래도 실패하면 data URI 대체 그림. */
+function imgPlaceholder(src) {
+  const s = String(src || '');
+  let kind = 'generic';
+  if (/\/hs\/|logos\//.test(s)) kind = 'emblem';
+  else if (/scenes\//.test(s)) kind = 'scene';
+  else if (/managers\//.test(s)) kind = 'person';
+  else if (/players\//.test(s)) kind = 'person';
+  const bg = kind === 'scene' ? '#efe9dc' : '#16233a';
+  const fg = kind === 'scene' ? '#a4967a' : '#ffe9b4';
+  let art = '';
+  if (kind === 'emblem') art = '<path d="M60 26l26 9v22c0 17-11 30-26 37-15-7-26-20-26-37V35z" fill="none" stroke="' + fg + '" stroke-width="4"/>';
+  else if (kind === 'person') art = '<circle cx="60" cy="48" r="17" fill="none" stroke="' + fg + '" stroke-width="4"/><path d="M28 100c4-19 16-28 32-28s28 9 32 28" fill="none" stroke="' + fg + '" stroke-width="4"/>';
+  else if (kind === 'scene') art = '<rect x="26" y="34" width="68" height="52" rx="6" fill="none" stroke="' + fg + '" stroke-width="3"/><path d="M34 76l18-18 12 12 9-9 13 15" fill="none" stroke="' + fg + '" stroke-width="3"/>';
+  else art = '<circle cx="60" cy="60" r="26" fill="none" stroke="' + fg + '" stroke-width="4"/>';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">' +
+    '<rect width="120" height="120" fill="' + bg + '"/>' + art + '</svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const IMGFAIL = {};                 /* 주소별 최근 실패 시각 — 다시 그려진 <img> 가 또 빈 칸이 되지 않게 */
 try {
   document.addEventListener('error', function (e) {
     const im = e && e.target;
-    if (!im || im.tagName !== 'IMG' || im.dataset.fb) return;
+    if (!im || im.tagName !== 'IMG') return;
+    const src = im.getAttribute('src') || '';
+    if (!src || src.indexOf('data:') === 0) return;
+    /* 앱이 나중에 다른 그림으로 바꿔 넣으면(구단 로고 교체 등) 그 주소로 새로 시도한다 */
+    if (im.dataset.audsrc !== src) {
+      im.dataset.audsrc = src;
+      im.dataset.orig = src;
+      im.dataset.rty = '0';
+      im.dataset.fb = '';
+    }
+    if (im.dataset.fb) return;
+    const base = String(im.dataset.orig).split('?')[0];
+    const n = +(im.dataset.rty || 0);
+    /* 같은 주소가 방금(20초) 실패했다면 새로 그려진 그림도 곧바로 대체 그림으로 */
+    if (!n && IMGFAIL[base] && Date.now() - IMGFAIL[base] < 20000) {
+      im.dataset.fb = '1';
+      try { im.src = imgPlaceholder(im.dataset.orig); } catch (err) {}
+      return;
+    }
+    if (n < 2) {
+      im.dataset.rty = String(n + 1);
+      IMGFAIL[base] = Date.now();
+      setTimeout(function () { try { if (!im.dataset.fb) im.src = base + '?r=' + (n + 1); } catch (err) {} }, 350 + n * 800);
+      return;
+    }
+    IMGFAIL[base] = Date.now();
     im.dataset.fb = '1';
-    const isPort = /\/p_\d+\.png|portrait_/.test(im.src || '');
-    im.src = IMG_BASE + (isPort ? 'players/p_01.png' : 'players/f_01.webp');
+    try { im.src = imgPlaceholder(im.dataset.orig); } catch (err) {}
   }, true);
 } catch (e) {}
+/* 홈 첫 화면의 그림(구장 배경·구단 로고·매니저·상대 로고)은 화면에 붙기 전에 미리 받아 둔다 */
+const HUBWARM = { at: 0, done: {} };
+function warmHubArt(force) {
+  if (!hasClub()) return [];
+  const now = Date.now();
+  if (!force && now - HUBWARM.at < 45000) return [];
+  HUBWARM.at = now;
+  const d = myMgr();
+  const list = ['assets/hub/hero_stadium.webp', mgrArtUrl(d), hsLogoUrl(CLUB.school || 0), clubLogoUrl()];
+  try { const m = nextMatchup(); if (m && TEAMS[m.opp] && TEAMS[m.opp].school) list.push(hsLogoUrl(TEAMS[m.opp].school)); } catch (e) {}
+  const out = [];
+  list.filter(Boolean).forEach(src => {
+    if (HUBWARM.done[src]) return;
+    HUBWARM.done[src] = 1;
+    out.push(src);
+    const im = new Image();
+    im.decoding = 'async';
+    im.onerror = function () { if (!im.dataset.r) { im.dataset.r = '1'; im.src = src + '?r=h'; } };
+    im.src = src;
+  });
+  return out;
+}
+function clubLogoUrl() { return IMG_BASE + (CLUB && CLUB.logo ? CLUB.logo : 'logos/logo_01') + '.png'; }
 const SPR_FILES = Array.from(new Set(ART_BAT.concat(ART_PIT).map(a => a.f))).concat(LOGOS);
 const PORTRAIT_KEYS = Array.from(new Set(ART_BAT.concat(ART_PIT).map(a => a.p)));
 const PORTRAIT_STATE = {};          // key → 'loading' | 'ok' | 'fail'
 let loaded = 0;
 function loadSprites(done) {
-  /* v18 — CDN이 순간 503을 주면 한 번 더 받는다(얼굴 칩이 빠지면 토큰이 비어 보인다) */
+  /* v18 — CDN이 순간 503을 주면 한 번 더 받는다(얼굴 칩이 빠지면 토큰이 비어 보인다)
+     v69b — 500장을 **한꺼번에** 요청해 폰 회선에서 홈 그림(구장 배경·로고·매니저)이
+     뒤로 밀려 빈 칸으로 남았다. 동시 6장으로 제한하고, 홈이 먼저 그려진 뒤에 시작한다. */
   const total = SPR_FILES.length, finish = () => { if (loaded === total) done(); };
+  let idx = 0;
   const one = (k, tries) => {
     const img = new Image();
-    img.onload = () => { SPRITES[k] = img; loaded++; finish(); };
+    img.onload = () => { SPRITES[k] = img; loaded++; finish(); setTimeout(pump, 0); };
     img.onerror = () => {
       if (tries < 1) { setTimeout(() => one(k, tries + 1), 650); return; }
-      loaded++; finish();
+      loaded++; finish(); setTimeout(pump, 0);
     };
     img.src = sprUrl(k) + (tries ? '?r=' + tries : '');
     SPRITES[k] = img;
   };
-  SPR_FILES.forEach(k => one(k, 0));
+  function pump() { if (idx >= total) return; one(SPR_FILES[idx++], 0); }
+  for (let c = 0; c < 6; c++) pump();
 }
 /* 초상화 지연 로딩 — 필요한 것만 받고, 받은 것은 SPRITES에 캐시한다 */
 function loadPortraits(keys) {
@@ -15382,7 +15461,7 @@ function resolvePitch(plan, glovePt) {
     const staminaStat = pit.p.stats[5][1];
     /* v23 — 확실한 선발은 체력 소모가 적다 */
     const aceCut = hasT(pit.p, 'ace') ? .82 : 1;
-    const cost = .0092 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (fk === st.my ? (1 - facLv('med') * .03) : 1);
+    const cost = .0044 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (fk === st.my ? (1 - facLv('med') * .03) : 1);
     const before = pit.stam;
     pit.stam = clamp(pit.stam - cost, 0, 1);
     if (fk === st.my && before > .35 && pit.stam <= .35 && !pit.warned) {
@@ -16691,7 +16770,7 @@ function doPitchChange(i) {
    · 9회 수비 이닝: 지고 있으면 중계2 · 이기거나 동점이면 마무리
    교체는 **투구가 끝난 뒤(stage idle)** 에만 · 수비 중에만 · 무한 루프 금지.
    사용자가 직접 바꿨으면 그 투수를 현재 투수로 보고 같은 규칙을 이어서 적용한다. */
-const AUTO_PEN_SP = 60, AUTO_PEN_RP = 30;   /* v55 — 선발 80 → **60구** · 불펜 30구 */
+const AUTO_PEN_SP = 80, AUTO_PEN_RP = 30;   /* v69b — 선발 80구 · 불펜 30구(5회까지 선발이 60~75구로 남는다) */
 /* 중계 1·2 · 마무리 순서 — 마운드에서 정한 CLUB.pen 이 우선.
    아직 정하지 않은 야구부는 보직(중간 → 마무리)에서 기본 순서를 만든다(저장값은 건드리지 않는다).
    v55 — 상대 팀(k !== st.my)은 CLUB.pen 이 없으므로 남은 불펜의 보직(중간 → 중계 → 마무리)으로 뽑는다. */
@@ -17421,7 +17500,7 @@ function setupMatch(mine, rival, startAuto, venue) {
       bench: t.bench.map(clone),
       arms: t.rotation.slice(1).concat(t.bullpen).map(clone)
     };
-    st.pit[k] = { p: clone(t.rotation[0]), pitches: 0, stam: 1 };
+    st.pit[k] = { p: clone(t.rotation[0]), pitches: 0, stam: 1, starter: true };
     /* v55 — 상대 팀 불펜 순서(중계1·중계2·마무리)를 경기 시작 때 고정한다.
        교체로 팔이 빠져도 같은 규칙(중계 1→2→마무리)이 이어진다. */
     if (k !== mine) {
@@ -19207,7 +19286,7 @@ function adminSkipHalfPitches(fldK, inn, already) {
     pit.bf = (pit.bf | 0) + 1;
     const staminaStat = pit.p.stats[5][1];
     const aceCut = hasT(pit.p, 'ace') ? .82 : 1;
-    const cost = .0092 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (mine ? (1 - facLv('med') * .03) : 1);
+    const cost = .0044 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (mine ? (1 - facLv('med') * .03) : 1);
     pit.stam = clamp(pit.stam - cost, 0, 1);
     pbPitch(fldK);
     if (outAt[i]) { const pb = pBox(fldK); if (pb) pb.outs = (pb.outs | 0) + 1; }
@@ -19494,12 +19573,16 @@ function hlUserSet(on) {
 function hlPitchUsed(fk) {
   const pit = st.pit[fk];
   if (!pit) return;
+  /* v69b — 반 이닝(하프)별 투구 수를 따로 세어 5회 클리닝 타임·불펜 판단이 실제와 맞게 한다 */
+  const hk = (st.inning | 0) + (st.half || '');
+  if (pit.hkey !== hk) { pit.hkey = hk; pit.halfN = 0; }
+  pit.halfN = (pit.halfN | 0) + 1;
   pit.pitches++;
   pbPitch(fk);           /* v49 — 빠른 진행(하이라이트)도 같은 투구 수를 남긴다 */
   pit.bf = (pit.bf || 0) + 1;
   const staminaStat = pit.p.stats[5][1];
   const aceCut = hasT(pit.p, 'ace') ? .82 : 1;
-  const cost = .0092 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (fk === st.my ? (1 - facLv('med') * .03) : 1);
+  const cost = .0044 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (fk === st.my ? (1 - facLv('med') * .03) : 1);
   pit.stam = clamp(pit.stam - cost, 0, 1);
 }
 /* 득점 반영(addScore의 조용한 판) — 이닝 스코어 스트립·타점·득점까지 실제와 같다 */
@@ -19583,6 +19666,9 @@ function hlInPlay(plan) {
 /* 타석 하나를 조용히 끝낸다(볼카운트·투구수·기록·득점 모두 실제 엔진과 같은 규칙) */
 function hlSimPA() {
   const bk = battingKey(), fk = fieldingKey(), b = curBatter();
+  /* v69b — 하이라이트로 건너뛴 타석도 최소 3구는 실제로 던진 것으로 센다.
+     (1구 아웃·초구 안타만 세면 5회까지 투구 수가 7개처럼 남아 체력·불펜 판단이 모두 어긋났다) */
+  let paPitches = 0;
   const aw0 = st.score[st.away] || 0, hm0 = st.score[st.home] || 0;
   const h0 = st.hits[bk] || 0;
   let res = '', guard = 0;
@@ -19595,7 +19681,7 @@ function hlSimPA() {
     st.lastPitch = key; st.delivered++;
     st.batterStam = clamp(st.batterStam - .04, 0, 1);
     try { st.speed = pitchStuff(fk).kmh + rand(-1.5, 1.5); } catch (e) {}
-    hlPitchUsed(fk);
+    hlPitchUsed(fk); paPitches++;
     if (plan.kind === 'take') {
       if (plan.strike) { st.strike++; if (st.strike >= 3) { hlStrikeout(); res = '삼진'; break; } }
       else { st.ball++; if (st.ball >= 4) { hlWalk(); res = '볼넷'; break; } }
@@ -19606,6 +19692,10 @@ function hlSimPA() {
     } else { res = hlInPlay(plan); break; }
   }
   if (!res) { hlStrikeout(); res = '삼진'; }
+  /* v69b — 타석당 최소 3구 보정(하이라이트 스킵분). 실제 라이브 투구는 그대로 센다. */
+  /* 야구 규칙상 삼진은 최소 3구, 볼넷은 최소 4구 — 시뮬이 1~2구 삼진을 만들면 투구 수가 실제보다 적게 남는다 */
+  const minP = res === '볼넷' ? 4 : res === '삼진' ? 3 : 2;
+  while (paPitches < minP && paPitches < 20) { hlPitchUsed(fk); paPitches++; }
   const runs = (st.score[st.away] || 0) + (st.score[st.home] || 0) - aw0 - hm0;
   const hits = (st.hits[bk] || 0) - h0;
   /* 3아웃이면 '3사' 대신 'N회초/말 종료'로 적는다(공수 교대가 이미 일어난 뒤라 상태와 어긋나 보인다) */
@@ -19628,7 +19718,19 @@ function hlAfterPA() {
   st.stage = 'idle';
   /* v51 — 하이라이트(조용한) 경로도 같은 집중력 감소 */
   try { focusDecayPA(curBatter(), st.inning, focusPressureHere()); } catch (e) {}
-  if (st.outs >= 3) { updateHud(); return endHalf(); }
+  if (st.outs >= 3) {
+    /* v69b — 하이라이트로 건너뛴 타석이 많아도 한 하프이닝 13~17구는 실제로 던진 것으로 남긴다.
+       (5회까지 선발 65~85구 · 체력 60~70% — 예전엔 7구·93% 처럼 남아 대사가 어긋났다) */
+    try {
+      const fk2 = fieldingKey(), s2 = st.pit[fk2];
+      if (s2 && HL.on && HL.mode === 'fast') {
+        const want = 12 + ((Math.random() * 5) | 0);   /* 12~16구 */
+        let guard = 0;
+        while ((s2.halfN | 0) < want && guard++ < 40) hlPitchUsed(fk2);
+      }
+    } catch (e) {}
+    updateHud(); return endHalf();
+  }
   if (st.half === 'bottom' && st.inning >= 9 && st.score[st.home] > st.score[st.away]) {
     updateHud(); return finishGame('끝내기');
   }
@@ -19675,6 +19777,7 @@ function hlCalmCheck() {
 
 function showHub(tab) {
   if (!hasClub()) return openCreate();
+  try { warmHubArt(); } catch (e) {}
   if (TEAMS[MY] == null) applyClub();
   MK.view = 'list';
   closeModal(); closeMenu(); closePick();
@@ -23515,12 +23618,12 @@ function navBack() {
   }
   NAV.busy = false;
 }
-/* v49 — 홈에서 뒤로가기 확인 모달 */
+/* v49 — 홈에서 뒤로가기 확인 모달. v69b — 문구·버튼을 [계속하기]/[종료]로 */
 function openExitModal() {
-  openModal('게임 종료', '게임을 종료할까요?', `
-    <div class="mNote">지금까지의 진행은 이 기기에 저장되어 있습니다.<br>[취소]를 누르면 야구부 홈으로 돌아가고, [종료]를 누르면 게임을 닫습니다.</div>
-    <button class="mkGo alt" data-exitno="1" style="margin-top:4px">취소</button>
-    <button class="mkGo" data-exityes="1" style="margin-top:2px">종료</button>`);
+  openModal('게임 종료', '게임을 종료하시겠습니까?', `
+    <div class="mNote">지금까지의 진행은 이 기기에 저장되어 있습니다.<br>[계속하기]를 누르면 야구부 홈으로 돌아가고, [종료]를 누르면 게임을 닫습니다.</div>
+    <button class="mkGo alt" data-exitno="1" style="margin-top:6px">계속하기</button>
+    <button class="mkGo" data-exityes="1" style="margin-top:4px">종료</button>`);
   $('modal').classList.add('mk');
   return true;
 }
@@ -24224,7 +24327,12 @@ function cleanTalkCheck() {
     beats: [
       { nar: '파울 라인을 따라 관중이 걸어 다니고, 잔디가 새로 깔린다. 그라운드키퍼가 마지막 흙을 다진다.' },
       { w: '한서연', t: '감독님, 5회가 끝났어요. ' + (ctx.diff === 0 ? '동점이에요.' : ctx.diff > 0 ? ctx.diff + '점 앞서요.' : Math.abs(ctx.diff) + '점 뒤져요.')
-          + ' 선발 투구 수가 ' + (st.pit[st.my] ? (st.pit[st.my].pitches | 0) : 0) + '개라 체력 ' + ctx.stam + '%예요.' },
+          + (function () {
+            const slot = st.pit[st.my];
+            if (!slot || !slot.p) return '';
+            const who = slot.starter ? '선발 ' + slot.p.name : '마운드 투수 ' + slot.p.name;
+            return ' ' + who + ' 투구 수가 ' + (slot.pitches | 0) + '개, 체력 ' + Math.round((slot.stam || 0) * 100) + '%예요.';
+          })() },
       { w: '주장', t: '후반 어떻게 갈까요, 감독님.' },
       { nar: '선수들이 물병을 내려놓고 감독을 본다. 목소리 하나로 남은 네 이닝의 방향이 정해진다.' }
     ],
@@ -33768,7 +33876,10 @@ sfxMute(false);
 loadSprites(() => { updateHud(); });
 loadFieldArt(() => { buildBg(); });
 $('select').classList.add('hidden');
-if (hasClub()) showHub('dash'); else openCreate();
+if (hasClub()) { showHub('dash'); try { warmHubArt(true); } catch (e) {} } else openCreate();
+/* v69b — 뒤로가기 가드: 앱을 열자마자 기록 한 칸을 잡아 둔다.
+   (예전엔 아무 레이어도 열지 않은 첫 화면에서 뒤로가기를 누르면 기록이 없어 그대로 앱을 떠났다) */
+try { if (!NAV.guard) { history.pushState({ kbb: 1, layer: 'root' }, ''); NAV.guard = true; } } catch (e) {}
 /* v46 — 정적 HTML의 아이콘 자리(data-actic)를 SVG로 채우고, 구종존 설정을 적용 */
 try { paintStaticIcons(); } catch (e) {}
 try { zoneLoad(); zoneApply(); } catch (e) {}
@@ -33777,7 +33888,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=68c', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=69b', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);

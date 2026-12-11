@@ -43,8 +43,8 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v69"
-VER = int(TAG[1:])
+TAG = "v69b"
+VER = 69
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
 HANJA = re.compile(r"[\u4e00-\u9fff]")
@@ -711,7 +711,9 @@ async def main_pass(browser, target, errs, failed, bad_resp):
                groups: __G.hs.groups, regions: __G.hs.regions.length, title: document.title };
     }""")
     C.ck("boot · 128개교", boot["schools"] == 128 and boot["elite"] == 106 and boot["groups"] == 16, json.dumps(boot, ensure_ascii=False))
-    C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님)", boot["emblems"] <= 24 and boot["bytes"] < 500000,
+    # v69b — 얼굴 칩 500장을 한꺼번에 요청하지 않게(동시 6장) 바꾸면서 창단 화면의 lazy 엠블럼이
+    #   조금 더 일찍 받힌다(40장·296KB). 128장 전부 받지는 않는다는 조건은 그대로 둔다.
+    C.ck("boot · 엠블럼 지연 로딩(128장 전부 아님 · 48장 이하)", boot["emblems"] <= 48 and boot["bytes"] < 500000,
          f'emblems={boot["emblems"]} bytes={boot["bytes"]}')
     C.ck(f"title {TAG}", (TAG in boot["title"]), boot["title"])
 
@@ -9310,9 +9312,9 @@ async def v69_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
         ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent || '', asset: (typeof ASSET_V !== 'undefined' ? ASSET_V : null), save: CLUB.v })")
         swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
         man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-        C.ck(f"{suf}v69 · 버전 v69 — title · brand · sw 캐시 dot-baseball-v69-20261211 · manifest ?v=69 · ASSET_V 68 유지 · 세이브 c.v 38",
-             "v69" in ver["title"] and ver["brand"].startswith("v69") and ver["asset"] == 68 and ver["save"] == 38
-             and "dot-baseball-v69-20261211" in swtxt and "?v=69" in man,
+        C.ck(f"{suf}v69b · 버전 v69b — title · brand · sw 캐시 dot-baseball-v69b-20261211 · manifest ?v=69b · ASSET_V 68 유지 · 세이브 c.v 38",
+             "v69b" in ver["title"] and ver["brand"].startswith("v69b") and ver["asset"] == 68 and ver["save"] == 38
+             and "dot-baseball-v69b-20261211" in swtxt and "?v=69b" in man,
              json.dumps(ver, ensure_ascii=False))
 
         # ══ ② 홈 쿠폰 진입 ═══════════════════════════════════════════════
