@@ -5374,6 +5374,10 @@ body{background:radial-gradient(circle at 50% -12%,#fbf8f0,#e9e5da 68%)}
 .mjEnt .r b{color:var(--ink);font-weight:900}
 .mjEnt .r em{font-style:normal;font-weight:900;color:var(--red)}
 
+.mjSchs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}
+.mjSch{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;background:#fff;
+  border:1px solid var(--line2);color:var(--navy);font:800 9.5px var(--sans);box-shadow:var(--sh2)}
+
 /* ══ v68 — 중학부 카드/버튼: 라이트 지면 규칙(단색 네이비 버튼 · 대비 4.5:1 · 가로 넘침 0) ══ */
 .mjCard .mjT .mjTt,.mjBan .t .mjTt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mjCard .mjT em,.mjBan .t em{color:var(--ink2)}
@@ -22379,7 +22383,7 @@ function mjBodyHtml(mj) {
       <div class="rn">교류전<br>${(mj.evs || []).length}회</div></div>
     <div class="mNote">중3 유망주에게 <b>진학 오퍼</b>를 보내면 중반 이후 그 선수가 우리 구장으로 <b>합동 연습·교류전</b>을 오겠다고 찾아옵니다. 관심을 쌓을수록 다음 시즌 고1 입학 때 <b>초기 OVR +2~4</b> 와 <b>개성·특성</b>이 붙어 들어옵니다.</div>
     <div class="mNote">· 정원 <b>25명(+확장)</b> · <b>1:1 충원</b> · 50경기 템포 그대로 — 별도 2군 로스터나 주간 고정비는 없습니다.<br>· 오퍼는 시즌당 <b>${MI.offerMax}명</b>까지. 오퍼를 보내지 않은 유망주는 다른 학교로 진학합니다.</div>
-    <div class="ofChips" style="margin:4px 0 6px">${(mj.schools || []).map(s => `<span class="chip" style="pointer-events:none">${s.n} · ${s.k}</span>`).join('')}</div>
+    <div class="mjSchs">${(mj.schools || []).map(s => `<span class="mjSch">${s.n} · ${s.k}</span>`).join('')}</div>
     ${pend ? `<div class="scVisit" style="margin:0 0 6px">
       <div class="t"><i>중학부 교류전</i>${pend.mid}</div>
       <p>“${pend.name} · 중3 ${posName(pend)} — ${pend.mjNote || '주목할 만한 유망주'}”</p>
