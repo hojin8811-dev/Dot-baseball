@@ -30214,8 +30214,8 @@ function mgrStageScript(d, mode, report, brief) {
   if (brief) {
     const bd = (typeof mgrBriefData === 'function') ? mgrBriefData() : null;
     if (bd) {
-      out.push({ t: bd.key, u: '상대 전력', p: 3 });
-      out.push({ t: bd.advice, u: '오늘의 작전', p: 3 });
+      out.push({ t: bd.key, u: '상대 전력', p: mgrPoseText(bd.key, 3) });
+      out.push({ t: bd.advice, u: '오늘의 작전', p: mgrPoseText(bd.advice, 3) });
     }
   }
   out.push({ t: mgrLine(d), u: '오늘의 한마디', p: mgrPoseText(mgrLine(d), 1) });
