@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v73b 고교야구</title>
+<title>꼬마베이스볼 · v74 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7407,13 +7407,60 @@ table.stand tr.me td.pct{color:#a35f18!important}
 .rchip{display:inline-flex;align-items:center;gap:3px;line-height:1.4;padding:2px 6px;min-height:20px}
 .rchips>span{line-height:1.5}
 .rchip b{color:#eaf2fb}   /* 어두운 칩 위 점수(우리:상대)가 남색이라 묻히던 것 */
+
+/* ══ v74 — v73b 라이브 전수조사 13건 ══════════════════════════════════════
+   ① 명예의전당 'N회 우승' 제목 대비 1.06:1 · ④ 360px 경기 모드 버튼 2줄 · ⑤ 5회 클리닝 타임 헤더 겹침
+   ⑦ 박스스코어 열 머리글 2줄 · ⑧ 상대 학교 하단 안내문 잘림 · ⑨ 구단 헤더 부제 잘림
+   ⑩ 홈 하단 5버튼 행 가림 · ⑬ 360px 라이벌 배너 말줄임 */
+/* ① .mBody b{color:var(--ink)} 가 뒤에서 금색을 네이비로 덮고 있었다(배경 #1b2436 위 1.06:1) */
+#modal .mBody .hofTop b{color:#ffe9b4!important}
+/* ② 결과서 MVP 초상화(40×40) 자리는 그림이 도착하기 전에도 어둡게 깔아 빈 종이로 보이지 않게 */
+#ovMvp img{background:#16233a}
+/* ④ 360px 에서 라벨이 접혀 19px 버튼 밖으로 넘치던 것 — 한 줄 고정 + 좁은 폭 패딩/폰트 축소 */
+#modeRow{overflow:hidden}
+#modeRow .mb{flex:0 0 auto;white-space:nowrap}
+#modeRow .mNow{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:374px){
+  #modeRow{gap:3px}
+  #modeRow .mb{padding:0 4px;font-size:9px;letter-spacing:0}
+  #modeRow .mb.zm{padding:0 4px}
+}
+/* ⑤ 배지 줄(절대 배치)이 제목 캡션을 덮고, 부제가 제목 오른쪽 위로 붙던 것
+   → 배지 줄 아래에서 제목·부제를 세로로 쌓는다 */
+#wcut .wcTop{top:14px;left:14px;right:14px}
+#wcut .wcHead{top:50px;left:14px;right:14px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+#wcut .wcHead p{margin:0}
+/* ⑦ '타수/안타/홈런'이 16px 칸에서 두 줄로 접히던 것 */
+.ovbox .bxH,.ovbox .bxR{grid-template-columns:minmax(0,1fr) 19px 19px 19px 26px}
+.ovbox .bxH span{white-space:nowrap;letter-spacing:0}
+/* ⑧ 안내문이 버튼 옆 좁은 칼럼에 갇혀 '공격'이 화면 밖으로 잘리던 것
+   → 안내문은 윗줄 전체 폭, 버튼 셋은 아래 한 줄에 같은 폭으로 */
+#select .sFoot{flex-wrap:wrap;row-gap:6px}
+#select .sFoot .hint{flex:1 1 100%;order:-1;white-space:normal;line-height:1.45}
+#select .sFoot>button{flex:1 1 0;min-width:0}
+/* ⑨ 좁은 폭에서 '경기고 · 0승 0패 · 서울 1조 1…' 로 잘리던 것 — 바로 위 이름과 겹치는 약칭은 숨긴다 */
+.hubHead .sub .ab{font-style:normal}
+@media (max-width:430px){ .hubHead .sub .ab{display:none} }
+/* ⑩ 홈 하단 5버튼 행이 탭바 뒤로 밀려 스크롤해야 닿던 것 — 홈 본문 맨 아래에서 붙어 따라오게 한다
+   (경기 후 매니저 보고 바가 붙는 날에는 360×800 에서 16px 이 더 밀려 버튼이 아예 안 보였다) */
+.homeOne{gap:6px}
+#hub .hubBody{padding-top:8px;padding-bottom:10px}
+#hub .hubBody .homeLinks{position:sticky;bottom:0;z-index:6;padding:8px 0 2px;margin-bottom:-2px;
+  background:linear-gradient(180deg,rgba(242,239,230,0) 0,var(--p0) 32%,var(--p0) 100%)}
+/* ⑬ 360px 라이벌 배너 문장이 잘리던 것 — 말줄임 여유 확보(장식 태그 DERBY 는 좁은 화면에서 생략) */
+@media (max-width:430px){
+  #derbyBar{gap:4px;padding:2px 5px;margin:0 4px 2px}
+  #derbyBar b{font-size:8.5px}
+  #derbyBar span{font-size:8.5px;letter-spacing:-.01em}
+  #derbyBar i{display:none}
+}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v73b</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v74</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -10710,6 +10757,20 @@ function hueOf(hex) {
 }
 /* 카드 초상화 = 그 선수의 얼굴 칩과 같은 그림(같은 화풍·같은 인물) */
 function portraitOf(p, isPitcher) { return artOf(p, isPitcher).p; }
+/* v74 — 결과서 MVP·교내 입부처럼 "모달을 여는 순간" 그림이 보여야 하는 자리용.
+   부팅 때 미리 받아 둔 얼굴 칩(SPRITES)이 있으면 캔버스에 그려 data URI 로 돌려준다
+   → 네트워크를 기다리지 않고 첫 프레임부터 같은 얼굴이 보인다. 없으면 '' (호출부가 URL 로 대신). */
+function faceDataUrl(p, isP, size) {
+  try {
+    const k = faceOf(p, isP);
+    const im = (typeof SPRITES !== 'undefined') ? SPRITES[k] : null;
+    if (!im || !im.complete || !im.naturalWidth) return '';
+    const n = size || 96;
+    const c = document.createElement('canvas'); c.width = c.height = n;
+    c.getContext('2d').drawImage(im, 0, 0, n, n);
+    return c.toDataURL('image/png');
+  } catch (e) { return ''; }
+}
 /* 초상화 <img> — 실제로 화면에 붙을 때 브라우저가 받는다(지연 로딩) */
 function portImg(p, isP, attrs) {
   return '<img src="' + IMG_BASE + portraitOf(p, isP) + '.png" loading="lazy" decoding="async" alt=""' + (attrs || '') + '>';
@@ -13906,7 +13967,9 @@ function renderOvBody() {
     const body = rows.map(r => kind === 'bat'
       ? `<div class="bxR ${(r.l.h >= 2 || r.l.hr) ? 'hot' : ''}"><span class="nm">${r.n}</span><b>${r.l.ab}</b><b>${r.l.h}</b><b>${r.l.hr}</b><b>${r.l.rbi}</b></div>`
       : `<div class="bxR ${(r.l.win || r.l.sv) ? 'hot' : ''}"><span class="nm">${r.n}${r.l.win ? ' 승' : r.l.sv ? ' 세' : ''}</span><b>${ipText(r.l.outs)}</b><b>${r.l.h}</b><b>${r.l.k}</b><b>${r.l.r}</b></div>`).join('');
-    return `<div class="bxBlock"><div class="bxT">${t.abbr} <span>${t.nick}</span></div>${head}${body}</div>`;
+    /* v74 — [경미] 약칭과 애칭이 같은 학교(경기고·배재고 등)는 '경기고 경기고'로 두 번 찍혔다 */
+    const tName = (t.nick && t.nick !== t.abbr) ? `${t.abbr} <span>${t.nick}</span>` : `${t.abbr}`;
+    return `<div class="bxBlock"><div class="bxT">${tName}</div>${head}${body}</div>`;
   }).join('');
   document.querySelectorAll('.ovtab').forEach(b => b.classList.toggle('on', b.dataset.tab === kind));
 }
@@ -16803,7 +16866,11 @@ function showOverlay() {
   if (mvp) {
     const isPit = mvp.kind === 'pit';
     $('ovMvp').style.display = '';
-    $('ovMvp').innerHTML = `<img src="${IMG_BASE + portraitOf({ name: mvp.name }, isPit)}.png" alt="">
+    /* v74 — [중] MVP 초상화 빈칸: 40px 칸에 384px 초상화(p_)를 처음 받아 오느라 결과서가 뜬 뒤에도
+       빈 사각형으로 남았다. 이미 받아 둔 얼굴 칩(부팅 때 미리 받는 f_)을 캔버스로 그려 data URI 로
+       즉시 깔고, 칩이 아직 없으면 같은 칩 주소(4KB)로 받는다. 투수 MVP 도 투수 풀에서 고른다. */
+    const mvSrc = faceDataUrl(mvp.name, isPit, 96) || faceUrl(faceOf(mvp.name, isPit));
+    $('ovMvp').innerHTML = `<img src="${mvSrc}" width="40" height="40" decoding="sync" fetchpriority="high" alt="">
       <span class="mi"><span class="m1">오늘의 MVP</span>
         <span class="m2">${mvp.name}<span>${teamOf(mvp.team).abbr} · ${isPit ? '투수' : '타자'}</span></span>
         <span class="m3">${mvp.text}</span>
@@ -20261,7 +20328,7 @@ function renderHubHead() {
   const nm = $('hubName'), sp = nm.querySelector('span');
   if (sp) sp.textContent = t.name || CLUB.name; else nm.textContent = t.name || CLUB.name;
   const sn = $('hubSeason'); if (sn) sn.textContent = '시즌' + seasonNo();
-  $('hubSub').textContent = `${CLUB.abbr} · ${rec.w}승 ${rec.l}패 · ${myGroupName()} ${rank}위`;
+  $('hubSub').innerHTML = `<i class="ab">${CLUB.abbr} · </i>${rec.w}승 ${rec.l}패 · ${myGroupName()} ${rank}위`;
   /* v60 — 구단 헤더 아래 2px 팀 컬러 띠(구단 정체성) */
   const hh = document.querySelector('.hubHead');
   if (hh) hh.style.setProperty('--tc', CLUB.color || '#c0a06c');
@@ -22223,9 +22290,9 @@ function openDetail(pid, pObj, list) {
     ? `방어율 <b>${cl.era}</b> · <b>${cl.w}승 ${cl.l}패</b> · <b>${cl.k}삼진</b> · <b>${cl.ip}</b>이닝`
     : `타율 <b>${cl.avg}</b> · <b>${cl.ab}타수 ${cl.h}안타</b> · <b>${cl.hr}홈런</b> · <b>${cl.rbi}타점</b> · <b>${cl.sb | 0}도루</b>`;
   const statBlock = mine
-    ? `<div class="pdSeason"><i class="lb">이번 시즌</i>${season}</div>
-       <div class="pdSeason car"><i class="lb">통산 ${cl.g}경기</i>${carLine}</div>`
-    : `<div class="pdSeason"><i class="lb">시즌 성적</i>${season}</div>`;
+    ? `<div class="pdSeason"><i class="lb">이번 시즌</i> ${season}</div>
+       <div class="pdSeason car"><i class="lb">통산 ${cl.g}경기</i> ${carLine}</div>`
+    : `<div class="pdSeason"><i class="lb">시즌 성적</i> ${season}</div>`;
   const slot = !isP ? CLUB.lineup.findIndex(e => e.pid === p.pid) : -1;
   const acts = [];
   if (mine) {
@@ -26998,10 +27065,19 @@ function josaIGa(name) {
   if (!(c >= 0xAC00 && c <= 0xD7A3)) return t + '이(가)';
   return t + (((c - 0xAC00) % 28) ? '이' : '가');
 }
+/* v74 — 이름 뒤 '와/과' ('한서연와 이야기' → '한서연과 이야기') */
+function josaWaGwa(name) {
+  const t = String(name || '');
+  const c = t.charCodeAt(t.length - 1);
+  if (!(c >= 0xAC00 && c <= 0xD7A3)) return t + '와(과)';
+  return t + (((c - 0xAC00) % 28) ? '과' : '와');
+}
 function admitCardHtml(p) {
   const isP = !!p.role;
+  /* v74 — [중] 지원자 얼굴이 빈 원으로 남던 것: 이미 받아 둔 얼굴 칩을 data URI 로 즉시 깐다 */
+  const faceSrc = faceDataUrl(p, isP, 128) || faceUrl(faceOf(p, isP));
   return `<div class="admCard">
-    <img class="admFace" src="${faceUrl(faceOf(p))}" alt="">
+    <img class="admFace" src="${faceSrc}" width="52" height="52" decoding="sync" alt="">
     <div class="admId">
       <b>${p.name}<em>${p.src}</em></b>
       <i>1학년 · ${isP ? pitRoleLabel(p.role) : posName(p)} · OVR <b>${p.ovr}</b> · 주력 ${p.spd}</i>
@@ -30289,7 +30365,7 @@ const MGRST = { id: '', mode: 'talk', i: 0, open: false, report: null, brief: fa
 function mgrHelloHtml() {
   if (!hasClub()) return '';
   const d = myMgr();
-  return `<button class="vhMgrHello" data-mgrlook="${d.id}" aria-label="${d.name}와 이야기 — 오늘의 한마디">
+  return `<button class="vhMgrHello" data-mgrlook="${d.id}" aria-label="${josaWaGwa(d.name)} 이야기 — 오늘의 한마디">
     <span class="art"><img src="${mgrFullUrl(d)}" alt="" loading="lazy" decoding="async"></span>
     <span class="bub"><b>${d.name}<em>${d.short}</em></b><span>${mgrLine(d)}</span></span>
     <span class="vgo">이야기</span></button>`;
@@ -34721,7 +34797,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=73b', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=74', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
