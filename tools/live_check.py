@@ -19541,8 +19541,8 @@ async def v73_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
                           z: +getComputedStyle(bc).zIndex };
           return { during: during, after: after };
         }""")
-        C.ck(f"{suf}v73 · [버그2] 끝내기 컷인({walk['during']}) → 결과서 «{walk['after'].get('title')}» 컷 정리 {not walk['after'].get('cut')}",
-             walk["during"]["cut"] and not walk["during"]["ov"] and walk["after"]["cut"] is False
+        C.ck(f"{suf}v73 · [버그2] 끝내기 — 컷인 없이 결과서 «{walk['after'].get('title')}» 바로 · 컷 겹침 {walk['after'].get('cut')}",
+             walk["during"]["cut"] is False and walk["during"]["ov"] and walk["after"]["cut"] is False
              and walk["after"]["ov"] and walk["after"]["title"] == "승리!",
              json.dumps(walk, ensure_ascii=False))
         await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v73_result.png"))
