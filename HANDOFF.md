@@ -17,8 +17,8 @@
 >   · **검수**(390×844·360×800, 실제 클릭으로 경기 종료까지): `#ovMvp img` `src=data:image/png;base64,…` · `naturalWidth=96` · `complete=true` **결과서 첫 프레임**, 2.5초 후에도 동일.
 > · **[중] 교내 입부 지원자 얼굴이 빈 원** — 같은 계열(모달을 여는 순간 얼굴 칩이 아직 없으면 `.admFace` 배경 크림색만 보임). **수정** `admitCardHtml()` 이 같은 `faceDataUrl(p, isP, 128)` 을 먼저 쓰고, 없으면 칩 URL. 실측 `src=data:image/png;base64,…` · `naturalWidth=128` **모달 첫 프레임**.
 > · **[중] 360×800 경기 모드 버튼 2줄 깨짐** — `#modeRow` 가 flex 인데 각 `.mb` 가 줄어들며 `white-space:normal` 이라, 폭이 빠듯하면(관전 핀까지 5개) 라벨이 접혀 "하이라 이트"처럼 19px 버튼 밖으로 넘쳤다.
->   · **수정** `.mb{flex:0 0 auto;white-space:nowrap}` · `#modeRow{overflow:hidden}` · `.mNow{flex:0 1 auto;min-width:0;text-overflow:ellipsis}`(상태 칩만 줄어들게) · `@media(max-width:374px)` 패딩 4px·폰트 9px·간격 3px.
->   · **검수**(360×800, 관전 핀 고정 = 5버튼): 하이라이트 69 · 풀경기 51 · 구종존 51 · 자동 28 · 관전 핀 53 + 상태 55 = 행 332px 안에 **한 줄**, `scrollHeight>clientHeight` 넘침 **0건**.
+>   · **수정** `.mb{flex:0 0 auto;white-space:nowrap}` · `#modeRow{overflow:hidden}` · `.mNow{flex:0 1 auto;min-width:0;text-overflow:ellipsis}`(상태 칩만 줄어들게) · `@media(max-width:430px)` 패딩 5px·폰트 9px · `@media(max-width:374px)` 간격 3px·패딩 4px.
+>   · **검수**(관전 핀 고정 = 5버튼): 360×800 하이라이트 69 · 풀경기 51 · 구종존 51 · 자동 28 · 관전 핀 53 + 상태 55 = 행 332px **한 줄** / 390×844 71·53·53·30·55 + 상태 55 = 행 362px **한 줄**. 넘침(`scrollHeight>clientHeight`) **0건**, 상태 칩 `scrollWidth==clientWidth`(`1회초 LIVE`·`빠른 진행` 잘림 0). 430px 이하로 압축을 넓힌 이유: 390 에서 5버튼이면 상태 칩이 `1회…`로 잘렸다.
 > · **[중] 5회 클리닝 타임 컷신 헤더 겹침** — `.wcTop`(배지·1/4·✕)이 `position:absolute;top:18px`, `.wcHead`(제목·부제)가 `top:44px` 로 붙어 있었고, 제목 `h3` 와 부제 `p` 가 **inline-block 이라 한 줄에 이어져** 부제가 제목 상자 오른쪽 위를 덮었다.
 >   · **수정** `.wcTop{top:14px}` · `.wcHead{top:50px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}` · `.wcHead p{margin:0}` — 배지 줄 / 제목 / 부제를 세로로 분리.
 >   · **검수**(390·360, 실제 5회 컷신): 배지(25,29,128×15) · 제목(14,50,120×26) · 부제(14,79,153×13) · `1/4`(300,29) · ✕(339,23) — **교차 4쌍 모두 false**(겹침 0).
@@ -40,7 +40,11 @@
 > · 버전 `v74` — `title` · 헤더 배지 `v74` · `sw.js` 캐시 `dot-baseball-v74-20261212` · `manifest ?v=74` · `sw.js?v=74` 등록 · `HANDOFF.md`. **그림 무변경**이라 `ASSET_V 73` 유지, 세이브 `c.v 38` 유지(마이그레이션 없음).
 > · **전수 확인**(로컬 390×844·360×800, 실제 좌표 탭/클릭): 홈 5탭 · 명예의전당 · 상대 학교 · 교내 입부 · 선수 상세 · 쿠폰 순회 → 문서 가로 넘침 0 · 깨진 그림 0 · 콘솔 오류 0 · HTTP≥400 0.
 > · **경기 검수**(390·360, 마운드 → 경기 시작 → ×4 → 5회 컷신 → 결과서): 모드 버튼 한 줄 · 라이벌 배너 잘림 0 · 컷신 헤더 겹침 0 · MVP 초상화 첫 프레임 · 박스스코어 팀명 1회 · 열 머리글 한 줄.
-> · **라이브 검증** — 아래 「v74 라이브 검증」 절 참조.
+> · **라이브 검증**(`https://hojin8811-dev.github.io/Dot-baseball/?v=74`, Pages `built` — 커밋 `b940845` → 후속 `fb2b436`):
+>   · **390×844** 명예의전당 제목 `rgb(255,233,180)` · 홈 5버튼 행 하단 776 ≤ 탭바 786(5버튼 `elementFromPoint` 전부 자기 자신) · 상대 학교 안내문 366×2줄 잘림 0 · 버튼 한 줄(y 785) · 하단 833 · 입부 얼굴 `data:` · `이번 시즌 타율 .250 …` · 모드 버튼 5개 317~372(행 362) 한 줄 · 상태 칩 55/55 · 5회 컷신 교차 4쌍 false · 결과서 MVP `data:`·`naturalWidth 96`·`complete` 첫 프레임 · 팀명 1회(`배재고`/`경기고`) · 머리글 10개 nowrap.
+>   · **360×800** 홈 행 하단 732 ≤ 탭바 742 · 안내문 잘림 0 · 하단 789 · 모드 버튼 69·51·51·28·53+49(행 332) 한 줄 · 라이벌 배너 `scrollWidth==clientWidth`(260) · 컷신 겹침 0 · 결과서 MVP 첫 프레임 · 머리글 한 줄.
+>   · **순회**(390·360): 홈 5탭 · 명예의전당 · 상대 학교 · 교내 입부 · 선수 상세 · 쿠폰 → 문서 가로 넘침 0 · 깨진 그림 0 · **콘솔 오류 0 · HTTP≥400 0**. `aria-label="한서연과 이야기 — 오늘의 한마디"`.
+>   · 증거 스크린샷 `work-kbb-v74/evidence/` 13장.
 
 > 이전 기준(v72): 매니저 12명 × 동작 3종(36장) + 흰 공백 0 누끼 + 대사에 따라 동작이 바뀌는 무대.
 
