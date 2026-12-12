@@ -7420,9 +7420,13 @@ table.stand tr.me td.pct{color:#a35f18!important}
 #modeRow{overflow:hidden}
 #modeRow .mb{flex:0 0 auto;white-space:nowrap}
 #modeRow .mNow{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:430px){
+  #modeRow .mb{padding:0 5px;font-size:9px;letter-spacing:0}
+  #modeRow .mb.zm{padding:0 5px}
+}
 @media (max-width:374px){
   #modeRow{gap:3px}
-  #modeRow .mb{padding:0 4px;font-size:9px;letter-spacing:0}
+  #modeRow .mb{padding:0 4px}
   #modeRow .mb.zm{padding:0 4px}
 }
 /* ⑤ 배지 줄(절대 배치)이 제목 캡션을 덮고, 부제가 제목 오른쪽 위로 붙던 것
