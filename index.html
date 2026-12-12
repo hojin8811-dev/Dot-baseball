@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v72 고교야구</title>
+<title>꼬마베이스볼 · v73 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -273,7 +273,7 @@
   #toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);padding:7px 16px;border-radius:9px;
     background:rgba(8,6,4,.9);border:1px solid #c8a253;color:#ffe9a8;font-size:13px;font-weight:700;
     opacity:0;pointer-events:none;transition:opacity .2s;white-space:normal;max-width:calc(100% - 28px);
-    text-align:center;line-height:1.35;z-index:22}
+    text-align:center;line-height:1.35;z-index:100}
   #toast.show{opacity:1}
 
   /* 모달 (불펜 · 벤치 · 순위) */
@@ -7364,13 +7364,43 @@ table.stand tr.me td.pct{color:#a35f18!important}
   .vhMgrHello .bub span{font-size:9.5px}
   .mgrBig .art{width:92px;height:132px}
 }
+
+/* ══ v73 — 버그 수정 (미미 v72 실플레이 리포트 5건) ═══════════════════════
+   ① 매니저 무대 위 토스트: #toast z-index 22 → 100 (위 규칙에서 올렸다)
+   ③ 경기 후 홈 '진행 현황' 카드: 다음 경기 라벨이 VS 위로 겹치고 4지표 하단이 잘리던 것.
+      · 카드는 내용만큼 자라게(flex:0 0 auto) 하고, 안쪽 min-height 고정을 풀었다.
+      · 매치 센터 줄(.vhNext)은 66px 로 고정해 라벨(.k, absolute top:5)과 팀·VS 가 겹치지 않게 한다. */
+.homeOne>.vhHero{flex:0 0 auto;min-height:236px;height:auto}
+.homeOne.hasMood>.vhHero{min-height:206px}
+.homeOne.hasMis>.vhHero{min-height:196px}
+.homeOne>.vhHero>.vhHeroIn{min-height:0}
+.vhHeroIn{min-height:0}
+.vhNext{flex:0 0 66px;min-height:66px}
+.vhStats{flex:0 0 auto}
+/* 작은 화면(짧은 높이·좁은 폭)에서 카드가 자라 홈이 스크롤되지 않도록 안쪽 여백·줄을 압축한다. */
+@media (max-height:830px),(max-width:380px){
+  .vhHeroIn{gap:4px;padding:8px 10px 0}
+  .vhHeroT{font-size:16px}
+  .vhHeroS{display:none}
+  .vhNext{flex:0 0 56px;min-height:56px;margin-top:5px}
+  .vhNext .tm img{width:22px;height:22px}
+  .vhStat{padding:5px 3px 4px}
+  .vhStat b{font-size:14px}
+  .vhBrief{padding:6px 8px}
+}
+/* ⑤ 시즌 탭 '최근' 결과 칩: 8.5px 글자에 줄높이가 없어 칩 위아래가 잘리던 것 —
+   칩을 inline-flex 로 세우고 줄높이·여백을 명시해 글자가 온전히 들어오게 한다. */
+.rchips{min-height:24px;padding:1px 0;align-items:center}
+.rchip{display:inline-flex;align-items:center;gap:3px;line-height:1.4;padding:2px 6px;min-height:20px}
+.rchips>span{line-height:1.5}
+.rchip b{color:#eaf2fb}   /* 어두운 칩 위 점수(우리:상대)가 남색이라 묻히던 것 */
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v72</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v73</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8121,6 +8151,11 @@ const POS_LIST = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
    기존 세이브의 1B/2B/3B/SS → IF, LF/CF/RF → OF 로 이관한다(migrateClub). */
 const POS3 = ['C', 'IF', 'OF'];
 const POS3_KO = { C: '포수', IF: '내야', OF: '외야' };
+/* v73 — [버그5] 포지션 표기를 한글로 통일한다. 타순·다이아몬드·드래프트가
+   '1B/LF/DH'(영문)와 '포수/지명/유격'(한글)을 섞어 쓰던 것을 다이아몬드와 같은 이름으로 맞춘다. */
+const SLOT_KO = { C: '포수', '1B': '1루', '2B': '2루', '3B': '3루', SS: '유격', LF: '좌익', CF: '중견', RF: '우익', DH: '지명' };
+function slotKo(pos) { return SLOT_KO[pos] || pos || '—'; }
+function posLabel(p) { if (!p) return '—'; return p.role ? pitRoleLabel(p.role) : slotKo(p.pos); }
 const POS_GROUP_OF = { C: 'C', '1B': 'IF', '2B': 'IF', '3B': 'IF', SS: 'IF', LF: 'OF', CF: 'OF', RF: 'OF', IF: 'IF', OF: 'OF' };
 function normPos3(pos) { return POS_GROUP_OF[pos] || 'IF'; }
 function slotGroup(slot) { return slot === 'DH' ? null : (POS_GROUP_OF[slot] || null); }
@@ -9949,7 +9984,7 @@ const PLAYER_ARTS = {
     { f: 'players/f_03', p: 'players/p_03' },   // 금발 장타자
     { f: 'players/f_04', p: 'players/p_04' },   // 교체 v20b · 안경 · 바가지 · 밴드
     { f: 'players/f_05', p: 'players/p_05' },   // 날쌘 숏컷 유격수
-    { f: 'players/f_06', p: 'players/p_06' },   // 교체 v20b · 안경 · 흑발
+    { f: 'players/f_06', p: 'players/p_06' },   // v73 · 왼3/4 · 환한 웃음 · 모자 챙 잡기 · 짧은 스포츠머리
     { f: 'players/f_07', p: 'players/p_07' },   // 교체 v20b · 안경 · 빨간머리 · 밴드
     { f: 'players/f_08', p: 'players/p_08' },   // 헬멧 쓴 신인
     { f: 'players/f_13', p: 'portrait_batter_blue' },
@@ -9960,15 +9995,15 @@ const PLAYER_ARTS = {
     { f: 'players/f_18', p: 'portrait_batter_red_v2' },
     /* v9 신규 26종 — 10대 루키부터 40대 노장까지, 헤어·수염·액세서리·표정을 전부 다르게 */
     { f: 'players/f_21', p: 'players/p_13' },   // 아프로 + 배팅헬멧 루키
-    { f: 'players/f_22', p: 'players/p_14' },   // 교체 v20b · 안경 · 펌웨이브
+    { f: 'players/f_22', p: 'players/p_14' },   // v73 · 오른3/4 · 냉정한 눈매 · 포수 마스크 들기 · 청록 끝머리
     { f: 'players/f_23', p: 'players/p_15' },   // 교체 v20b · 안경 · 바가지 · 밴드
     { f: 'players/f_24', p: 'players/p_16' },   // 교체 v20b · 안경 · 펌웨이브 · 모자
     { f: 'players/f_25', p: 'players/p_17' },   // 흑발 포니테일 + 고글
-    { f: 'players/f_26', p: 'players/p_18' },   // 교체 v20b · 껌 · 애시 · 모자
+    { f: 'players/f_26', p: 'players/p_18' },   // v73 · 로우앵글 · 눈 감은 미소 · 공 들어 보이기 · 반삭
     { f: 'players/f_27', p: 'players/p_19' },   // 곱슬 루키 + 아이블랙
     { f: 'players/f_28', p: 'players/p_20' },   // 적갈색 스파이크 + 윙크
     { f: 'players/f_29', p: 'players/p_21' },   // 교체 v20b · 안경 · 애시 · 모자
-    { f: 'players/f_30', p: 'players/p_22' },   // 교체 v20b · 껌 · 언더컷 · 모자
+    { f: 'players/f_30', p: 'players/p_22' },   // v73 · 뒤돌아보기 · 놀란 눈 · 박수 · 짧은 포니테일
     { f: 'players/f_31', p: 'players/p_23' },   // 교체 v20b · 양아치 · 리젠트 · 모자
     { f: 'players/f_32', p: 'players/p_24' },   // 빨간 헤드밴드 + 이 악물기
     { f: 'players/f_33', p: 'players/p_25' },   // 교체 v20b · 양아치 · 백금발 · 밴드
@@ -9988,10 +10023,10 @@ const PLAYER_ARTS = {
     /* v10 2차 배치 26종 — p_63~p_88 / f_71~f_96 */
     { f: 'players/f_71', p: 'players/p_63' },   // 투블럭 앞머리 + 귀걸이
     { f: 'players/f_72', p: 'players/p_64' },   // 녹색 모히칸 + 수염
-    { f: 'players/f_73', p: 'players/p_65' },   // 교체 v20b · 살찐 · 청록끝 · 밴드
+    { f: 'players/f_73', p: 'players/p_65' },   // v73 · 왼옆얼굴 · 집중한 노려봄 · 이어폰 어깨에 · 금발 멀릿
     { f: 'players/f_74', p: 'players/p_66' },   // 주황 삐죽 + 반창고
     { f: 'players/f_75', p: 'players/p_67' },   // 교체 v20b · 살찐 · 땋은머리 · 모자
-    { f: 'players/f_76', p: 'players/p_68' },   // 교체 v20b · 개성 · 밤색 · 모자
+    { f: 'players/f_76', p: 'players/p_68' },   // v73 · 하이앵글 · 수줍은 미소 · 모자 거꾸로 · 브릿지 금발
     { f: 'players/f_77', p: 'players/p_69' },   // 땋은머리 + 환한 웃음
     { f: 'players/f_78', p: 'players/p_70' },   // 교체 v20b · 개성 · 청흑발 · 모자
     { f: 'players/f_79', p: 'players/p_71' },   // 금발 스파이크 + 이 악물기
@@ -10002,10 +10037,10 @@ const PLAYER_ARTS = {
     { f: 'players/f_84', p: 'players/p_76' },   // 6:4 가르마 + 금니
     { f: 'players/f_85', p: 'players/p_77' },   // 교체 v20b · 안경 · 흑발 · 모자
     { f: 'players/f_86', p: 'players/p_78' },   // 파란 언더컷 + 눈썹 흉터
-    { f: 'players/f_87', p: 'players/p_79' },   // 교체 v20b · 안경 · 빨간머리 · 모자
+    { f: 'players/f_87', p: 'players/p_79' },   // v73 · 정면 · 새침한 입 · 수건으로 땀 닦기 · 투블럭 긴 앞머리
     { f: 'players/f_88', p: 'players/p_80' },   // 흰 헤드밴드 + 수건
-    { f: 'players/f_89', p: 'players/p_81' },   // 교체 v20b · 껌 · 바가지
-    { f: 'players/f_90', p: 'players/p_82' },   // 교체 v20b · 껌 · 펌웨이브 · 밴드
+    { f: 'players/f_89', p: 'players/p_81' },   // v73 · 갸웃3/4 · 윙크 · 헬멧 겨드랑이에 · 헝클어진 머리
+    { f: 'players/f_90', p: 'players/p_82' },   // v73 · 오른어깨 · 자신만만한 미소 · 배트 가슴에 · 드레드
     { f: 'players/f_91', p: 'players/p_83' },   // 교체 v20b · 안경 · 언더컷 · 모자
     { f: 'players/f_92', p: 'players/p_84' },   // 교체 v20b · 양아치 · 애시 · 밴드
     { f: 'players/f_93', p: 'players/p_85' },   // 흰 삐죽 + 냉정
@@ -10015,7 +10050,7 @@ const PLAYER_ARTS = {
     /* v11 3차 배치 26종 — p_113~p_138 / f_121~f_146 */
     { f: 'players/f_121', p: 'players/p_113' },   // 청록 드레드락 + 금 코걸이
     { f: 'players/f_122', p: 'players/p_114' },   // 교체 v20b · 양아치 · 백금발 · 모자
-    { f: 'players/f_123', p: 'players/p_115' },   // 교체 v20b · 긴 얼굴 · 곱슬흑발 · 모자
+    { f: 'players/f_123', p: 'players/p_115' },   // v73 · 반쯤 뒤돌아 · 잔잔한 미소 · 코 반창고 · 콘로우
     { f: 'players/f_124', p: 'players/p_116' },   // 흑발 플랫탑 + 금 귀걸이
     { f: 'players/f_125', p: 'players/p_117' },   // 교체 v20b · 긴 얼굴 · 크림플랫 · 밴드
     { f: 'players/f_126', p: 'players/p_118' },   // 교체 v20b · 긴 얼굴 · 금발 · 밴드
@@ -10027,7 +10062,7 @@ const PLAYER_ARTS = {
     { f: 'players/f_132', p: 'players/p_124' },   // 흑발 흰 한올 + 냉정
     { f: 'players/f_133', p: 'players/p_125' },   // 교체 v20b · 개성 · 땋은머리 · 밴드
     { f: 'players/f_134', p: 'players/p_126' },   // 빨간 반다나 + 주근깨
-    { f: 'players/f_135', p: 'players/p_127' },   // 교체 v20b · 개성 · 밤색 · 밴드
+    { f: 'players/f_135', p: 'players/p_127' },   // v73 · 왼3/4 · 자신만만한 미소 · 글러브와 공 · 짧은 포니테일
     { f: 'players/f_136', p: 'players/p_128' },   // 박스 브레이드 + 보조개
     { f: 'players/f_137', p: 'players/p_129' },   // 교체 v20b · 개성 · 청흑발 · 모자
     { f: 'players/f_138', p: 'players/p_130' },   // 교체 v20b · 안경 · 드레드 · 모자
@@ -10037,22 +10072,22 @@ const PLAYER_ARTS = {
     { f: 'players/f_142', p: 'players/p_134' },   // 교체 v20b · 안경 · 주황머리 · 모자
     { f: 'players/f_143', p: 'players/p_135' },   // 지그재그 버즈 + 교정기
     { f: 'players/f_144', p: 'players/p_136' },   // 블록 아프로 + 턱수염 라인
-    { f: 'players/f_145', p: 'players/p_137' },   // 교체 v20b · 껌 · 리젠트
+    { f: 'players/f_145', p: 'players/p_137' },   // v73 · 오른3/4 · 잔잔한 미소 · 주먹 불끈 · 금발 멀릿
     { f: 'players/f_146', p: 'players/p_138' },   // 교체 v20b · 안경 · 앞머리 · 밴드
     /* v12 4차 배치 26종 — p_163~p_188 / f_171~f_196 */
     { f: 'players/f_171', p: 'players/p_163' },   // 아이스 블루 버즈 + 눈썹 슬릿
     { f: 'players/f_172', p: 'players/p_164' },   // 구릿빛 빨강 폼파드 + 주근깨
-    { f: 'players/f_173', p: 'players/p_165' },   // 교체 v20b · 껌 · 흑발 · 밴드
+    { f: 'players/f_173', p: 'players/p_165' },   // v73 · 로우앵글 · 지친 미소 · 손가락으로 가리키기 · 브릿지 금발
     { f: 'players/f_174', p: 'players/p_166' },   // 짙은 피부 짧은 코일 + 은 코링
     { f: 'players/f_175', p: 'players/p_167' },   // 백금 크루컷 + 이어커프
     { f: 'players/f_176', p: 'players/p_168' },   // 센터파트 커튼 + 은테 원형안경
     { f: 'players/f_177', p: 'players/p_169' },   // 청록 스파이크 + 턱 반창고
-    { f: 'players/f_178', p: 'players/p_170' },   // 교체 v20b · 껌 · 빨간머리
+    { f: 'players/f_178', p: 'players/p_170' },   // v73 · 뒤돌아보기 · 이 악물고 함성 · 선글라스 머리에 · 투블럭 긴 앞머리
     { f: 'players/f_179', p: 'players/p_171' },   // 드레드락 톱놋 + 은 코링
     { f: 'players/f_180', p: 'players/p_172' },   // 노란 스포츠 선글라스 + 무표정
     { f: 'players/f_181', p: 'players/p_173' },   // 교체 v20b · 양아치 · 바가지 · 모자
     { f: 'players/f_182', p: 'players/p_174' },   // 흑발 삐죽 + 빨간 뿔테안경
-    { f: 'players/f_183', p: 'players/p_175' },   // 교체 v20b · 양아치 · 펌웨이브 · 모자
+    { f: 'players/f_183', p: 'players/p_175' },   // v73 · 왼옆얼굴 · 크게 웃음 · 모자 챙 잡기 · 헝클어진 머리
     { f: 'players/f_184', p: 'players/p_176' },   // 교체 v20b · 양아치 · 애시
     { f: 'players/f_185', p: 'players/p_177' },   // 아프로 + 아프로 픽
     { f: 'players/f_186', p: 'players/p_178' },   // 민머리 + 옆으로 그은 아이블랙
@@ -10060,14 +10095,14 @@ const PLAYER_ARTS = {
     { f: 'players/f_188', p: 'players/p_180' },   // 교체 v20b · 양아치 · 언더컷 · 밴드
     { f: 'players/f_189', p: 'players/p_181' },   // 교체 v20b · 긴 얼굴 · 리젠트 · 밴드
     { f: 'players/f_190', p: 'players/p_182' },   // 보라 스파이크 + 윙크
-    { f: 'players/f_191', p: 'players/p_183' },   // 교체 v20b · 껌 · 백금발 · 밴드
-    { f: 'players/f_192', p: 'players/p_184' },   // 교체 v20b · 양아치 · 곱슬흑발 · 밴드
+    { f: 'players/f_191', p: 'players/p_183' },   // v73 · 하이앵글 · 진지한 눈빛 · 포수 마스크 들기 · 드레드
+    { f: 'players/f_192', p: 'players/p_184' },   // v73 · 정면 · 결의의 찡그림 · 공 들어 보이기 · 콘로우
     { f: 'players/f_193', p: 'players/p_185' },   // 교체 v20b · 긴 얼굴 · 백금발 · 모자
     { f: 'players/f_194', p: 'players/p_186' },   // 회녹 언더컷 + 눈썹 피어싱
     { f: 'players/f_195', p: 'players/p_187' },   // 교체 v20b · 긴 얼굴 · 곱슬흑발 · 모자
     { f: 'players/f_196', p: 'players/p_188' },   // 갈색 곱슬 + 볼 초록 반창고
     /* v13 5차 배치 26종 — p_213~p_238 / f_221~f_246 */
-    { f: 'players/f_221', p: 'players/p_213' },   // 16세 흑발 버즈 + 금발 번개 새김 + 풍선껌
+    { f: 'players/f_221', p: 'players/p_213' },   // v73 · 갸웃3/4 · 환한 웃음 · 박수 · 백금발
     { f: 'players/f_222', p: 'players/p_214' },   // 교체 v20b · 살찐 · 크림플랫 · 모자
     { f: 'players/f_223', p: 'players/p_215' },   // 교체 v20b · 살찐 · 금발 · 모자
     { f: 'players/f_224', p: 'players/p_216' },   // 교체 v20b · 살찐 · 표백다리 · 밴드
@@ -10083,11 +10118,11 @@ const PLAYER_ARTS = {
     { f: 'players/f_234', p: 'players/p_226' },   // 보라 염색 버즈 + 다크서클 무표정
     { f: 'players/f_235', p: 'players/p_227' },   // 교체 v20b · 안경 · 밤색
     { f: 'players/f_236', p: 'players/p_228' },   // 빨간 플랫탑 + 주근깨
-    { f: 'players/f_237', p: 'players/p_229' },   // 교체 v20b · 안경 · 청흑발 · 밴드
+    { f: 'players/f_237', p: 'players/p_229' },   // v73 · 오른어깨 · 냉정한 눈매 · 이어폰 어깨에 · 투블럭 애시
     { f: 'players/f_238', p: 'players/p_230' },   // 교체 v20b · 안경 · 드레드 · 밴드
     { f: 'players/f_239', p: 'players/p_231' },   // 백금 앞머리 + 한쪽 눈 가림
-    { f: 'players/f_240', p: 'players/p_232' },   // 교체 v20b · 안경 · 흑갈색 · 모자
-    { f: 'players/f_241', p: 'players/p_233' },   // 교체 v20b · 껌 · 주황머리 · 모자
+    { f: 'players/f_240', p: 'players/p_232' },   // v73 · 반쯤 뒤돌아 · 눈 감은 미소 · 모자 거꾸로 · 흑청 웨이브
+    { f: 'players/f_241', p: 'players/p_233' },   // v73 · 왼3/4 · 냉정한 눈매 · 팔짱 · 투블럭 긴 앞머리
     { f: 'players/f_242', p: 'players/p_234' },   // 다크그린 맨번 + 파란 렌즈 안경
     { f: 'players/f_243', p: 'players/p_235' },   // 교체 v20b · 양아치 · 크림플랫 · 모자
     { f: 'players/f_244', p: 'players/p_236' },   // 백금 스파이크 + 검은 뿌리
@@ -10099,9 +10134,9 @@ const PLAYER_ARTS = {
     { f: 'players/f_273', p: 'players/p_265' },   // 교체 v20b · 양아치 · 표백다리 · 모자
     { f: 'players/f_274', p: 'players/p_266' },   // 교체 v20b · 양아치 · 빨간머리 · 밴드
     { f: 'players/f_275', p: 'players/p_267' },   // 하이탑 페이드 + 관자놀이 별 새김 + 금 링
-    { f: 'players/f_276', p: 'players/p_268' },   // 교체 v20b · 양아치 · 바가지 · 밴드
+    { f: 'players/f_276', p: 'players/p_268' },   // v73 · 오른3/4 · 눈 감은 미소 · 허리에 손 · 헝클어진 머리
     { f: 'players/f_277', p: 'players/p_269' },   // 진저 맨번 + 둥근 호랑이무늬 안경
-    { f: 'players/f_278', p: 'players/p_270' },   // 교체 v20b · 양아치 · 펌웨이브
+    { f: 'players/f_278', p: 'players/p_270' },   // v73 · 로우앵글 · 놀란 눈 · 머리 정리 · 드레드
     { f: 'players/f_279', p: 'players/p_271' },   // 교체 v20b · 긴 얼굴 · 애시 · 모자
     { f: 'players/f_280', p: 'players/p_272' },   // 애시 그레이 + 분홍 염색 끝 + 졸린 눈
     { f: 'players/f_281', p: 'players/p_273' },   // 박스 브레이드 높은 뭉치 + 금 커프
@@ -10115,33 +10150,33 @@ const PLAYER_ARTS = {
     { f: 'players/f_289', p: 'players/p_281' },   // 교체 v20b · 개성 · 금발 · 모자
     { f: 'players/f_290', p: 'players/p_282' },   // 16세 검은 바가지 + 뭉툭 앞머리
     { f: 'players/f_291', p: 'players/p_283' },   // 교체 v20b · 개성 · 표백다리 · 모자
-    { f: 'players/f_292', p: 'players/p_284' },   // 교체 v20b · 개성 · 멀릿 · 모자
+    { f: 'players/f_292', p: 'players/p_284' },   // v73 · 뒤돌아보기 · 집중한 노려봄 · 타격장갑 벗기 · 콘로우
     { f: 'players/f_293', p: 'players/p_285' },   // 흑발 하드파트 + 가는 콧수염 + 금목걸이
     { f: 'players/f_294', p: 'players/p_286' },   // 교체 v20b · 개성 · 밝은갈색 · 밴드
-    { f: 'players/f_295', p: 'players/p_287' },   // 교체 v20b · 안경 · 청록끝 · 밴드
+    { f: 'players/f_295', p: 'players/p_287' },   // v73 · 왼옆얼굴 · 수줍은 미소 · 글러브와 공 · 백금발
     { f: 'players/f_296', p: 'players/p_288' },   // 주황빛 짧은 트위스트 + 볼 반창고 + 이 빠진 미소
     /* v20b 7차 배치 26종 — p_313~p_338 / f_321~f_346 (16~18세 고교생) */
-    { f: 'players/f_321', p: 'players/p_313' },   // 7차 · 긴 얼굴 · 드레드 · 모자
+    { f: 'players/f_321', p: 'players/p_313' },   // v73 · 하이앵글 · 새침한 입 · 주먹 불끈 · 투블럭 애시
     { f: 'players/f_322', p: 'players/p_314' },   // 7차 · 긴 얼굴 · 흑갈색 · 밴드
     { f: 'players/f_323', p: 'players/p_315' },   // 7차 · 긴 얼굴 · 주황머리 · 밴드
     { f: 'players/f_324', p: 'players/p_316' },   // 7차 · 살찐 · 앞머리
     { f: 'players/f_325', p: 'players/p_317' },   // 7차 · 살찐 · 흑발 · 모자
     { f: 'players/f_326', p: 'players/p_318' },   // 7차 · 살찐 · 빨간머리 · 모자
-    { f: 'players/f_327', p: 'players/p_319' },   // 7차 · 개성 · 바가지
+    { f: 'players/f_327', p: 'players/p_319' },   // v73 · 정면 · 윙크 · 손가락으로 가리키기 · 흑청 웨이브
     { f: 'players/f_328', p: 'players/p_320' },   // 7차 · 개성 · 펌웨이브 · 밴드
     { f: 'players/f_329', p: 'players/p_321' },   // 7차 · 개성 · 애시 · 밴드
     { f: 'players/f_330', p: 'players/p_322' },   // 7차 · 개성 · 언더컷 · 모자
-    { f: 'players/f_331', p: 'players/p_323' },   // 7차 · 안경 · 리젠트 · 모자
+    { f: 'players/f_331', p: 'players/p_323' },   // v73 · 갸웃3/4 · 자신만만한 미소 · 선글라스 머리에 · 곱슬 흑발
     { f: 'players/f_332', p: 'players/p_324' },   // 7차 · 안경 · 백금발 · 모자
-    { f: 'players/f_333', p: 'players/p_325' },   // 7차 · 안경 · 곱슬흑발 · 모자
+    { f: 'players/f_333', p: 'players/p_325' },   // v73 · 오른어깨 · 잔잔한 미소 · 모자 챙 잡기 · 옆가르마
     { f: 'players/f_334', p: 'players/p_326' },   // 7차 · 안경 · 크림플랫 · 밴드
-    { f: 'players/f_335', p: 'players/p_327' },   // 7차 · 껌 · 금발 · 밴드
-    { f: 'players/f_336', p: 'players/p_328' },   // 7차 · 껌 · 표백다리
+    { f: 'players/f_335', p: 'players/p_327' },   // v73 · 반쯤 뒤돌아 · 지친 미소 · 포수 마스크 들기 · 적갈 펌
+    { f: 'players/f_336', p: 'players/p_328' },   // v73 · 왼3/4 · 잔잔한 미소 · 물병 들기 · 콘로우
     { f: 'players/f_337', p: 'players/p_329' },   // 7차 · 양아치 · 멀릿 · 모자
     { f: 'players/f_338', p: 'players/p_330' },   // 7차 · 양아치 · 밝은갈색 · 모자
     { f: 'players/f_339', p: 'players/p_331' },   // 7차 · 양아치 · 청록끝
     { f: 'players/f_340', p: 'players/p_332' },   // 7차 · 양아치 · 땋은머리 · 밴드
-    { f: 'players/f_341', p: 'players/p_333' },   // 7차 · 긴 얼굴 · 밤색 · 밴드
+    { f: 'players/f_341', p: 'players/p_333' },   // v73 · 오른3/4 · 지친 미소 · 깃 잡기 · 백금발
     { f: 'players/f_342', p: 'players/p_334' },   // 7차 · 긴 얼굴 · 청흑발 · 모자
     { f: 'players/f_343', p: 'players/p_335' },   // 7차 · 긴 얼굴 · 드레드 · 모자
     { f: 'players/f_344', p: 'players/p_336' },   // 7차 · 살찐 · 흑갈색 · 모자
@@ -10149,12 +10184,12 @@ const PLAYER_ARTS = {
     { f: 'players/f_346', p: 'players/p_338' },   // 7차 · 살찐 · 앞머리 · 밴드
     /* v21 8차 배치 26종 — p_363~p_388 / f_371~f_396 (16~18세 고교생) */
 	{ f: 'players/f_371', p: 'players/p_363' },   // 8차 · 안경 · 밝은갈색 · 밴드
-	{ f: 'players/f_372', p: 'players/p_364' },   // 8차 · 개성 · 흑발
+	{ f: 'players/f_372', p: 'players/p_364' },   // v73 · 로우앵글 · 이 악물고 함성 · 모자 앞으로 눌러 · 투블럭 애시
 	{ f: 'players/f_373', p: 'players/p_365' },   // 8차 · 양아치 · 밤색 · 모자
 	{ f: 'players/f_374', p: 'players/p_366' },   // 8차 · 긴 얼굴 · 흑발 · 모자
 	{ f: 'players/f_375', p: 'players/p_367' },   // 8차 · 살찐 · 앞머리 · 모자
 	{ f: 'players/f_376', p: 'players/p_368' },   // 8차 · 안경 · 앞머리 · 모자
-	{ f: 'players/f_377', p: 'players/p_369' },   // 8차 · 껌 · 크림플랫 · 모자
+	{ f: 'players/f_377', p: 'players/p_369' },   // v73 · 뒤돌아보기 · 크게 웃음 · 배트 어깨에 메기 · 흑청 웨이브
 	{ f: 'players/f_378', p: 'players/p_370' },   // 8차 · 양아치 · 흑갈색
 	{ f: 'players/f_379', p: 'players/p_371' },   // 8차 · 긴 얼굴 · 드레드
 	{ f: 'players/f_380', p: 'players/p_372' },   // 8차 · 살찐 · 밝은갈색 · 밴드
@@ -10164,65 +10199,65 @@ const PLAYER_ARTS = {
 	{ f: 'players/f_384', p: 'players/p_376' },   // 8차 · 안경 · 애시 · 밴드
 	{ f: 'players/f_385', p: 'players/p_377' },   // 8차 · 긴 얼굴 · 땋은머리 · 밴드
 	{ f: 'players/f_386', p: 'players/p_378' },   // 8차 · 살찐 · 언더컷
-	{ f: 'players/f_387', p: 'players/p_379' },   // 8차 · 껌 · 리젠트 · 밴드
+	{ f: 'players/f_387', p: 'players/p_379' },   // v73 · 왼옆얼굴 · 진지한 눈빛 · 팔짱 · 곱슬 흑발
 	{ f: 'players/f_388', p: 'players/p_380' },   // 8차 · 양아치 · 청흑발 · 모자
 	{ f: 'players/f_389', p: 'players/p_381' },   // 8차 · 안경 · 펌웨이브 · 모자
 	{ f: 'players/f_390', p: 'players/p_382' },   // 8차 · 개성 · 금발 · 모자
 	{ f: 'players/f_391', p: 'players/p_383' },   // 8차 · 긴 얼굴 · 빨간머리 · 모자
-	{ f: 'players/f_392', p: 'players/p_384' },   // 8차 · 살찐 · 곱슬흑발
+	{ f: 'players/f_392', p: 'players/p_384' },   // v73 · 하이앵글 · 결의의 찡그림 · 허리에 손 · 옆가르마
 	{ f: 'players/f_393', p: 'players/p_385' },   // 8차 · 안경 · 바가지 · 밴드
 	{ f: 'players/f_394', p: 'players/p_386' },   // 8차 · 양아치 · 백금발 · 밴드
-	{ f: 'players/f_395', p: 'players/p_387' },   // 8차 · 개성 · 청록끝 · 모자
+	{ f: 'players/f_395', p: 'players/p_387' },   // v73 · 정면 · 환한 웃음 · 머리 정리 · 적갈 펌
 	{ f: 'players/f_396', p: 'players/p_388' },   // 8차 · 안경 · 밤색 · 밴드
     /* v22 9차 배치 42종 — p_413~p_454 / f_421~f_462 (500종 완성 · 16~18세 고교생) */
-	{ f: 'players/f_421', p: 'players/p_413' },   // 9차 · 안경 · 흑발
-	{ f: 'players/f_422', p: 'players/p_414' },   // 9차 · 껌 · 표백다리 · 모자
-	{ f: 'players/f_423', p: 'players/p_415' },   // 9차 · 양아치 · 허니블론드
-	{ f: 'players/f_424', p: 'players/p_416' },   // 9차 · 긴 얼굴 · 백금발 · 밴드
-	{ f: 'players/f_425', p: 'players/p_417' },   // 9차 · 살찐 · 드레드 · 모자
-	{ f: 'players/f_426', p: 'players/p_418' },   // 9차 · 개성 · 옆가르마 · 모자
-	{ f: 'players/f_427', p: 'players/p_419' },   // 9차 · 안경 · 청록끝 · 밴드
-	{ f: 'players/f_428', p: 'players/p_420' },   // 9차 · 양아치 · 펌웨이브 · 모자
-	{ f: 'players/f_429', p: 'players/p_421' },   // 9차 · 긴 얼굴 · 금발 · 모자
-	{ f: 'players/f_430', p: 'players/p_422' },   // 9차 · 살찐 · 앞머리 · 모자
-	{ f: 'players/f_431', p: 'players/p_423' },   // 9차 · 개성 · 가르마흑발 · 모자
-	{ f: 'players/f_432', p: 'players/p_424' },   // 9차 · 안경 · 청흑발 · 밴드
-	{ f: 'players/f_433', p: 'players/p_425' },   // 9차 · 껌 · 리젠트 · 밴드
-	{ f: 'players/f_434', p: 'players/p_426' },   // 9차 · 양아치 · 밝은갈색 · 밴드
-	{ f: 'players/f_435', p: 'players/p_427' },   // 9차 · 긴 얼굴 · 바가지 · 모자
-	{ f: 'players/f_436', p: 'players/p_428' },   // 9차 · 살찐 · 청색끝
-	{ f: 'players/f_437', p: 'players/p_429' },   // 9차 · 개성 · 주황머리 · 모자
-	{ f: 'players/f_438', p: 'players/p_430' },   // 9차 · 안경 · 크림플랫 · 모자
-	{ f: 'players/f_439', p: 'players/p_431' },   // 9차 · 양아치 · 밤색 · 모자
-	{ f: 'players/f_440', p: 'players/p_432' },   // 9차 · 살찐 · 언더컷 · 모자
-	{ f: 'players/f_441', p: 'players/p_433' },   // 9차 · 안경 · 샌디브라운 · 밴드
-	{ f: 'players/f_442', p: 'players/p_434' },   // 9차 · 껌 · 빨간머리 · 밴드
-	{ f: 'players/f_443', p: 'players/p_435' },   // 9차 · 양아치 · 멀릿 · 밴드
-	{ f: 'players/f_444', p: 'players/p_436' },   // 9차 · 긴 얼굴 · 흑갈색 · 모자
-	{ f: 'players/f_445', p: 'players/p_437' },   // 9차 · 살찐 · 곱슬흑발
-	{ f: 'players/f_446', p: 'players/p_438' },   // 9차 · 개성 · 녹흑발
-	{ f: 'players/f_447', p: 'players/p_439' },   // 9차 · 안경 · 애시 · 모자
-	{ f: 'players/f_448', p: 'players/p_440' },   // 9차 · 양아치 · 땋은머리
-	{ f: 'players/f_449', p: 'players/p_441' },   // 9차 · 긴 얼굴 · 흑갈색 · 밴드
-	{ f: 'players/f_450', p: 'players/p_442' },   // 9차 · 살찐 · 곱슬흑발 · 모자
-	{ f: 'players/f_451', p: 'players/p_443' },   // 9차 · 개성 · 녹흑발 · 모자
-	{ f: 'players/f_452', p: 'players/p_444' },   // 9차 · 안경 · 애시 · 밴드
-	{ f: 'players/f_453', p: 'players/p_445' },   // 9차 · 껌 · 땋은머리 · 모자
-	{ f: 'players/f_454', p: 'players/p_446' },   // 9차 · 양아치 · 흑발
-	{ f: 'players/f_455', p: 'players/p_447' },   // 9차 · 긴 얼굴 · 표백다리
-	{ f: 'players/f_456', p: 'players/p_448' },   // 9차 · 살찐 · 허니블론드 · 모자
-	{ f: 'players/f_457', p: 'players/p_449' },   // 9차 · 개성 · 백금발
-	{ f: 'players/f_458', p: 'players/p_450' },   // 9차 · 안경 · 드레드 · 밴드
-	{ f: 'players/f_459', p: 'players/p_451' },   // 9차 · 양아치 · 옆가르마 · 모자
-	{ f: 'players/f_460', p: 'players/p_452' },   // 9차 · 살찐 · 청록끝 · 모자
-	{ f: 'players/f_461', p: 'players/p_453' },   // 9차 · 안경 · 펌웨이브 · 밴드
-	{ f: 'players/f_462', p: 'players/p_454' },   // 9차 · 껌 · 금발 · 모자
+	{ f: 'players/f_421', p: 'players/p_413' },   // v73 · 갸웃3/4 · 냉정한 눈매 · 타격장갑 벗기 · 녹흑발
+	{ f: 'players/f_422', p: 'players/p_414' },   // v73 · 오른어깨 · 눈 감은 미소 · 글러브와 공 · 흑발 맨번
+	{ f: 'players/f_423', p: 'players/p_415' },   // v73 · 반쯤 뒤돌아 · 놀란 눈 · 주먹 불끈 · 바가지
+	{ f: 'players/f_424', p: 'players/p_416' },   // v73 · 왼3/4 · 눈 감은 미소 · 배트 가슴에 · 흑청 웨이브
+	{ f: 'players/f_425', p: 'players/p_417' },   // v73 · 오른3/4 · 놀란 눈 · 코 반창고 · 곱슬 흑발
+	{ f: 'players/f_426', p: 'players/p_418' },   // v73 · 로우앵글 · 집중한 노려봄 · 모자 옆으로 · 옆가르마
+	{ f: 'players/f_427', p: 'players/p_419' },   // v73 · 뒤돌아보기 · 수줍은 미소 · 손목 아대 고치기 · 적갈 펌
+	{ f: 'players/f_428', p: 'players/p_420' },   // v73 · 왼옆얼굴 · 새침한 입 · 물병 들기 · 녹흑발
+	{ f: 'players/f_429', p: 'players/p_421' },   // v73 · 하이앵글 · 윙크 · 깃 잡기 · 흑발 맨번
+	{ f: 'players/f_430', p: 'players/p_422' },   // v73 · 정면 · 자신만만한 미소 · 모자 앞으로 눌러 · 바가지
+	{ f: 'players/f_431', p: 'players/p_423' },   // v73 · 갸웃3/4 · 잔잔한 미소 · 배트 어깨에 메기 · 땋은머리
+	{ f: 'players/f_432', p: 'players/p_424' },   // v73 · 오른어깨 · 지친 미소 · 팔짱 · 짧은 스포츠머리
+	{ f: 'players/f_433', p: 'players/p_425' },   // v73 · 반쯤 뒤돌아 · 이 악물고 함성 · 허리에 손 · 청록 끝머리
+	{ f: 'players/f_434', p: 'players/p_426' },   // v73 · 왼3/4 · 지친 미소 · 이어폰 어깨에 · 적갈 펌
+	{ f: 'players/f_435', p: 'players/p_427' },   // v73 · 오른3/4 · 이 악물고 함성 · 모자 거꾸로 · 녹흑발
+	{ f: 'players/f_436', p: 'players/p_428' },   // v73 · 로우앵글 · 크게 웃음 · 수건으로 땀 닦기 · 흑발 맨번
+	{ f: 'players/f_437', p: 'players/p_429' },   // v73 · 뒤돌아보기 · 진지한 눈빛 · 헬멧 겨드랑이에 · 바가지
+	{ f: 'players/f_438', p: 'players/p_430' },   // v73 · 왼옆얼굴 · 결의의 찡그림 · 배트 가슴에 · 땋은머리
+	{ f: 'players/f_439', p: 'players/p_431' },   // v73 · 하이앵글 · 환한 웃음 · 코 반창고 · 짧은 스포츠머리
+	{ f: 'players/f_440', p: 'players/p_432' },   // v73 · 정면 · 냉정한 눈매 · 모자 옆으로 · 청록 끝머리
+	{ f: 'players/f_441', p: 'players/p_433' },   // v73 · 갸웃3/4 · 눈 감은 미소 · 손목 아대 고치기 · 반삭
+	{ f: 'players/f_442', p: 'players/p_434' },   // v73 · 오른어깨 · 놀란 눈 · 물병 들기 · 짧은 포니테일
+	{ f: 'players/f_443', p: 'players/p_435' },   // v73 · 반쯤 뒤돌아 · 집중한 노려봄 · 깃 잡기 · 금발 멀릿
+	{ f: 'players/f_444', p: 'players/p_436' },   // v73 · 왼3/4 · 놀란 눈 · 모자 챙 잡기 · 바가지
+	{ f: 'players/f_445', p: 'players/p_437' },   // v73 · 오른3/4 · 집중한 노려봄 · 포수 마스크 들기 · 땋은머리
+	{ f: 'players/f_446', p: 'players/p_438' },   // v73 · 로우앵글 · 수줍은 미소 · 공 들어 보이기 · 짧은 스포츠머리
+	{ f: 'players/f_447', p: 'players/p_439' },   // v73 · 뒤돌아보기 · 새침한 입 · 박수 · 청록 끝머리
+	{ f: 'players/f_448', p: 'players/p_440' },   // v73 · 왼옆얼굴 · 윙크 · 이어폰 어깨에 · 반삭
+	{ f: 'players/f_449', p: 'players/p_441' },   // v73 · 하이앵글 · 자신만만한 미소 · 모자 거꾸로 · 짧은 포니테일
+	{ f: 'players/f_450', p: 'players/p_442' },   // v73 · 정면 · 잔잔한 미소 · 수건으로 땀 닦기 · 금발 멀릿
+	{ f: 'players/f_451', p: 'players/p_443' },   // v73 · 갸웃3/4 · 지친 미소 · 헬멧 겨드랑이에 · 브릿지 금발
+	{ f: 'players/f_452', p: 'players/p_444' },   // v73 · 오른어깨 · 이 악물고 함성 · 배트 가슴에 · 투블럭 긴 앞머리
+	{ f: 'players/f_453', p: 'players/p_445' },   // v73 · 반쯤 뒤돌아 · 크게 웃음 · 코 반창고 · 헝클어진 머리
+	{ f: 'players/f_454', p: 'players/p_446' },   // v73 · 왼3/4 · 이 악물고 함성 · 글러브와 공 · 청록 끝머리
+	{ f: 'players/f_455', p: 'players/p_447' },   // v73 · 오른3/4 · 크게 웃음 · 주먹 불끈 · 반삭
+	{ f: 'players/f_456', p: 'players/p_448' },   // v73 · 로우앵글 · 진지한 눈빛 · 손가락으로 가리키기 · 짧은 포니테일
+	{ f: 'players/f_457', p: 'players/p_449' },   // v73 · 뒤돌아보기 · 결의의 찡그림 · 선글라스 머리에 · 금발 멀릿
+	{ f: 'players/f_458', p: 'players/p_450' },   // v73 · 왼옆얼굴 · 환한 웃음 · 모자 챙 잡기 · 브릿지 금발
+	{ f: 'players/f_459', p: 'players/p_451' },   // v73 · 하이앵글 · 냉정한 눈매 · 포수 마스크 들기 · 투블럭 긴 앞머리
+	{ f: 'players/f_460', p: 'players/p_452' },   // v73 · 정면 · 눈 감은 미소 · 공 들어 보이기 · 헝클어진 머리
+	{ f: 'players/f_461', p: 'players/p_453' },   // v73 · 갸웃3/4 · 놀란 눈 · 박수 · 드레드
+	{ f: 'players/f_462', p: 'players/p_454' },   // v73 · 오른어깨 · 집중한 노려봄 · 이어폰 어깨에 · 콘로우
   ],
   pit: [
     { f: 'players/f_09', p: 'players/p_09' },   // 금발 에이스
     { f: 'players/f_10', p: 'players/p_10' },   // 쾌남 왼손 투수
     { f: 'players/f_11', p: 'players/p_11' },   // 교체 v20b · 긴 얼굴 · 멀릿 · 모자
-    { f: 'players/f_12', p: 'players/p_12' },   // 교체 v20b · 안경 · 땋은머리
+    { f: 'players/f_12', p: 'players/p_12' },   // v73 · 반쯤 뒤돌아 · 수줍은 미소 · 모자 거꾸로 · 백금발
     { f: 'players/f_19', p: 'portrait_pitcher_blue' },
     { f: 'players/f_20', p: 'portrait_pitcher_red' },
     /* v9 신규 24종 — 투구 자세·구종 느낌·나이·체형을 전부 다르게 */
@@ -10230,10 +10265,10 @@ const PLAYER_ARTS = {
     { f: 'players/f_48', p: 'players/p_40' },   // 교체 v20b · 안경 · 밤색 · 모자
     { f: 'players/f_49', p: 'players/p_41' },   // 교체 v20b · 안경 · 청흑발 · 모자
     { f: 'players/f_50', p: 'players/p_42' },   // 하이탑 페이드 + 금목걸이
-    { f: 'players/f_51', p: 'players/p_43' },   // 교체 v20b · 껌 · 드레드
+    { f: 'players/f_51', p: 'players/p_43' },   // v73 · 왼3/4 · 집중한 노려봄 · 팔짱 · 금발 멀릿
     { f: 'players/f_52', p: 'players/p_44' },   // 짙은 피부 + 짧은 곱슬
     { f: 'players/f_53', p: 'players/p_45' },   // 흑발 + 청록 고글
-    { f: 'players/f_54', p: 'players/p_46' },   // 교체 v20b · 껌 · 흑갈색 · 밴드
+    { f: 'players/f_54', p: 'players/p_46' },   // v73 · 오른3/4 · 수줍은 미소 · 허리에 손 · 브릿지 금발
     { f: 'players/f_55', p: 'players/p_47' },   // 갈색 곱슬 + 윙크
     { f: 'players/f_56', p: 'players/p_48' },   // 교체 v20b · 양아치 · 주황머리 · 밴드
     { f: 'players/f_57', p: 'players/p_49' },   // 네이비 스파이크 + 귀걸이
@@ -10241,7 +10276,7 @@ const PLAYER_ARTS = {
     { f: 'players/f_59', p: 'players/p_51' },   // 금발 + 아이블랙
     { f: 'players/f_60', p: 'players/p_52' },   // 반창고 + 미소
     { f: 'players/f_61', p: 'players/p_53' },   // 노란 헤드밴드 + 긴장
-    { f: 'players/f_62', p: 'players/p_54' },   // 교체 v20b · 양아치 · 흑발 · 모자
+    { f: 'players/f_62', p: 'players/p_54' },   // v73 · 로우앵글 · 새침한 입 · 머리 정리 · 투블럭 긴 앞머리
     { f: 'players/f_63', p: 'players/p_55' },   // 짙은 피부 + 땋은머리
     { f: 'players/f_64', p: 'players/p_56' },   // 교체 v20b · 긴 얼굴 · 밝은갈색 · 밴드
     { f: 'players/f_65', p: 'players/p_57' },   // 교체 v20b · 양아치 · 빨간머리 · 모자
@@ -10249,14 +10284,14 @@ const PLAYER_ARTS = {
     { f: 'players/f_67', p: 'players/p_59' },   // 교체 v20b · 긴 얼굴 · 바가지 · 모자
     { f: 'players/f_68', p: 'players/p_60' },   // 교체 v20b · 긴 얼굴 · 펌웨이브 · 밴드
     { f: 'players/f_69', p: 'players/p_61' },   // 교체 v20b · 긴 얼굴 · 애시 · 밴드
-    { f: 'players/f_70', p: 'players/p_62' },   // 교체 v20b · 살찐 · 언더컷
+    { f: 'players/f_70', p: 'players/p_62' },   // v73 · 뒤돌아보기 · 윙크 · 타격장갑 벗기 · 헝클어진 머리
     /* v10 2차 배치 24종 — p_89~p_112 / f_97~f_120 */
     { f: 'players/f_97', p: 'players/p_89' },   // 흑발 스파이크 에이스
     { f: 'players/f_98', p: 'players/p_90' },   // 교체 v20b · 살찐 · 리젠트 · 모자
     { f: 'players/f_99', p: 'players/p_91' },   // 교체 v20b · 살찐 · 백금발 · 모자
     { f: 'players/f_100', p: 'players/p_92' },   // 빨간 삐죽 + 긴장
     { f: 'players/f_101', p: 'players/p_93' },   // 교체 v20b · 긴 얼굴 · 청록끝 · 밴드
-    { f: 'players/f_102', p: 'players/p_94' },   // 교체 v20b · 개성 · 곱슬흑발
+    { f: 'players/f_102', p: 'players/p_94' },   // v73 · 왼옆얼굴 · 자신만만한 미소 · 글러브와 공 · 드레드
     { f: 'players/f_103', p: 'players/p_95' },   // 투블럭 + 뿔테안경
     { f: 'players/f_104', p: 'players/p_96' },   // 교체 v20b · 개성 · 크림플랫 · 밴드
     { f: 'players/f_105', p: 'players/p_97' },   // 곱슬 + 모자 뒤집어
@@ -10274,12 +10309,12 @@ const PLAYER_ARTS = {
     { f: 'players/f_117', p: 'players/p_109' },   // 교체 v20b · 안경 · 땋은머리 · 밴드
     { f: 'players/f_118', p: 'players/p_110' },   // 흑발 + 투명 고글
     { f: 'players/f_119', p: 'players/p_111' },   // 갈색 스파이크 + 턱 흉터
-    { f: 'players/f_120', p: 'players/p_112' },   // 교체 v20b · 껌 · 밤색 · 밴드
+    { f: 'players/f_120', p: 'players/p_112' },   // v73 · 하이앵글 · 잔잔한 미소 · 주먹 불끈 · 콘로우
     /* v11 3차 배치 24종 — p_139~p_162 / f_147~f_170 */
     { f: 'players/f_147', p: 'players/p_139' },   // 젖은 올백 + 턱 흉터
     { f: 'players/f_148', p: 'players/p_140' },   // 대머리 + 양쪽 금 귀걸이
     { f: 'players/f_149', p: 'players/p_141' },   // 적발 앞머리 + 수줍은 눈
-    { f: 'players/f_150', p: 'players/p_142' },   // 교체 v20b · 껌 · 청흑발
+    { f: 'players/f_150', p: 'players/p_142' },   // v73 · 정면 · 지친 미소 · 손가락으로 가리키기 · 백금발
     { f: 'players/f_151', p: 'players/p_143' },   // 교체 v20b · 양아치 · 드레드 · 모자
     { f: 'players/f_152', p: 'players/p_144' },   // 관자놀이 땋은머리 + 귀걸이
     { f: 'players/f_153', p: 'players/p_145' },   // 미망인 피크 + 다크서클
@@ -10292,22 +10327,22 @@ const PLAYER_ARTS = {
     { f: 'players/f_160', p: 'players/p_152' },   // 갈색 셰그 + 빨간 안경
     { f: 'players/f_161', p: 'players/p_153' },   // 교체 v20b · 긴 얼굴 · 빨간머리 · 모자
     { f: 'players/f_162', p: 'players/p_154' },   // 백금 옆머리 + 냉정
-    { f: 'players/f_163', p: 'players/p_155' },   // 올백 + 풍선껌
+    { f: 'players/f_163', p: 'players/p_155' },   // v73 · 갸웃3/4 · 이 악물고 함성 · 선글라스 머리에 · 투블럭 애시
     { f: 'players/f_164', p: 'players/p_156' },   // 민머리 + 반창고
     { f: 'players/f_165', p: 'players/p_157' },   // 교체 v20b · 긴 얼굴 · 바가지 · 모자
-    { f: 'players/f_166', p: 'players/p_158' },   // 교체 v20b · 살찐 · 펌웨이브 · 모자
+    { f: 'players/f_166', p: 'players/p_158' },   // v73 · 오른어깨 · 크게 웃음 · 모자 챙 잡기 · 흑청 웨이브
     { f: 'players/f_167', p: 'players/p_159' },   // 곱슬 + 금목걸이 웃음
     { f: 'players/f_168', p: 'players/p_160' },   // 교체 v20b · 살찐 · 애시 · 모자
     { f: 'players/f_169', p: 'players/p_161' },   // 주황 버즈 + 이 빠짐
     { f: 'players/f_170', p: 'players/p_162' },   // 교체 v20b · 살찐 · 언더컷 · 밴드
     /* v12 4차 배치 24종 — p_189~p_212 / f_197~f_220 */
     { f: 'players/f_197', p: 'players/p_189' },   // 짧은 흑발 사이드파트 + 눈썹 흉터
-    { f: 'players/f_198', p: 'players/p_190' },   // 교체 v20b · 개성 · 리젠트 · 밴드
+    { f: 'players/f_198', p: 'players/p_190' },   // v73 · 반쯤 뒤돌아 · 진지한 눈빛 · 포수 마스크 들기 · 곱슬 흑발
     { f: 'players/f_199', p: 'players/p_191' },   // 짙은 피부 플랫탑 코일 + 턱 흉터
     { f: 'players/f_200', p: 'players/p_192' },   // 교체 v20b · 개성 · 백금발
     { f: 'players/f_201', p: 'players/p_193' },   // 교체 v20b · 개성 · 곱슬흑발 · 모자
     { f: 'players/f_202', p: 'players/p_194' },   // 블런트 앞머리 + 얇은 둥근안경
-    { f: 'players/f_203', p: 'players/p_195' },   // 교체 v20b · 살찐 · 땋은머리
+    { f: 'players/f_203', p: 'players/p_195' },   // v73 · 왼3/4 · 크게 웃음 · 물병 들기 · 헝클어진 머리
     { f: 'players/f_204', p: 'players/p_196' },   // 교체 v20b · 개성 · 크림플랫 · 모자
     { f: 'players/f_205', p: 'players/p_197' },   // 교체 v20b · 살찐 · 밤색 · 모자
     { f: 'players/f_206', p: 'players/p_198' },   // 교체 v20b · 안경 · 금발
@@ -10321,23 +10356,23 @@ const PLAYER_ARTS = {
     { f: 'players/f_214', p: 'players/p_206' },   // 라벤더 + 이마에 올린 고글
     { f: 'players/f_215', p: 'players/p_207' },   // 교체 v20b · 안경 · 멀릿 · 밴드
     { f: 'players/f_216', p: 'players/p_208' },   // 교체 v20b · 안경 · 밝은갈색 · 모자
-    { f: 'players/f_217', p: 'players/p_209' },   // 교체 v20b · 껌 · 청록끝 · 모자
+    { f: 'players/f_217', p: 'players/p_209' },   // v73 · 오른3/4 · 진지한 눈빛 · 깃 잡기 · 드레드
     { f: 'players/f_218', p: 'players/p_210' },   // 연갈색 앞머리 스파이크 + 윙크
-    { f: 'players/f_219', p: 'players/p_211' },   // 교체 v20b · 껌 · 땋은머리 · 모자
+    { f: 'players/f_219', p: 'players/p_211' },   // v73 · 로우앵글 · 결의의 찡그림 · 모자 앞으로 눌러 · 콘로우
     { f: 'players/f_220', p: 'players/p_212' },   // 교체 v20b · 양아치 · 밤색 · 모자
     /* v13 5차 배치 24종 — p_239~p_262 / f_247~f_270 */
     { f: 'players/f_247', p: 'players/p_239' },   // 19세 갈색 곱슬 + 흰 헤드밴드
     { f: 'players/f_248', p: 'players/p_240' },   // 교체 v20b · 양아치 · 청흑발 · 밴드
     { f: 'players/f_249', p: 'players/p_241' },   // 금발 바가지 + 윙크
-    { f: 'players/f_250', p: 'players/p_242' },   // 교체 v20b · 양아치 · 드레드 · 밴드
+    { f: 'players/f_250', p: 'players/p_242' },   // v73 · 뒤돌아보기 · 환한 웃음 · 배트 어깨에 메기 · 백금발
     { f: 'players/f_251', p: 'players/p_243' },   // 민머리 + 이마 흉터
     { f: 'players/f_252', p: 'players/p_244' },   // 주황머리 + 곱슬 구레나룻
-    { f: 'players/f_253', p: 'players/p_245' },   // 교체 v20b · 양아치 · 흑갈색
+    { f: 'players/f_253', p: 'players/p_245' },   // v73 · 왼옆얼굴 · 냉정한 눈매 · 팔짱 · 투블럭 애시
     { f: 'players/f_254', p: 'players/p_246' },   // 교체 v20b · 긴 얼굴 · 주황머리 · 모자
     { f: 'players/f_255', p: 'players/p_247' },   // 하이탑 페이드 + 다이아 귀걸이
     { f: 'players/f_256', p: 'players/p_248' },   // 갈색 스파이크 + 교정기
     { f: 'players/f_257', p: 'players/p_249' },   // 교체 v20b · 긴 얼굴 · 앞머리 · 모자
-    { f: 'players/f_258', p: 'players/p_250' },   // 교체 v20b · 살찐 · 청흑발 · 모자
+    { f: 'players/f_258', p: 'players/p_250' },   // v73 · 하이앵글 · 눈 감은 미소 · 허리에 손 · 흑청 웨이브
     { f: 'players/f_259', p: 'players/p_251' },   // 민트 웨이브 + 흰 한올 + 이어커프
     { f: 'players/f_260', p: 'players/p_252' },   // 짧은 땋은머리 + 파란 헤드밴드
     { f: 'players/f_261', p: 'players/p_253' },   // 교체 v20b · 긴 얼굴 · 흑발
@@ -10355,7 +10390,7 @@ const PLAYER_ARTS = {
     { f: 'players/f_298', p: 'players/p_290' },   // 교체 v20b · 개성 · 리젠트 · 모자
     { f: 'players/f_299', p: 'players/p_291' },   // 곱슬 하이페이드 + 코 스터드
     { f: 'players/f_300', p: 'players/p_292' },   // 교체 v20b · 개성 · 백금발 · 밴드
-    { f: 'players/f_301', p: 'players/p_293' },   // 교체 v20b · 안경 · 곱슬흑발 · 밴드
+    { f: 'players/f_301', p: 'players/p_293' },   // v73 · 정면 · 놀란 눈 · 머리 정리 · 곱슬 흑발
     { f: 'players/f_302', p: 'players/p_294' },   // 짧은 트위스트 + 새김 라인 + 은 링
     { f: 'players/f_303', p: 'players/p_295' },   // 교체 v20b · 안경 · 크림플랫
     { f: 'players/f_304', p: 'players/p_296' },   // 주황 곱슬 + 초록 눈 + 입 벌린 함성
@@ -10364,28 +10399,28 @@ const PLAYER_ARTS = {
     { f: 'players/f_307', p: 'players/p_299' },   // 백금 크루컷 + 사선 새김 + 자신만만
     { f: 'players/f_308', p: 'players/p_300' },   // 교체 v20b · 안경 · 표백다리 · 모자
     { f: 'players/f_309', p: 'players/p_301' },   // 교체 v20b · 개성 · 흑갈색 · 밴드
-    { f: 'players/f_310', p: 'players/p_302' },   // 교체 v20b · 껌 · 멀릿
+    { f: 'players/f_310', p: 'players/p_302' },   // v73 · 갸웃3/4 · 집중한 노려봄 · 타격장갑 벗기 · 옆가르마
     { f: 'players/f_311', p: 'players/p_303' },   // 표백 버즈 + 뒤통수 가는 땋은머리
-    { f: 'players/f_312', p: 'players/p_304' },   // 교체 v20b · 껌 · 밝은갈색 · 밴드
+    { f: 'players/f_312', p: 'players/p_304' },   // v73 · 오른어깨 · 수줍은 미소 · 글러브와 공 · 적갈 펌
     { f: 'players/f_313', p: 'players/p_305' },   // 진저 옆가르마 + 이 빠진 웃음
-    { f: 'players/f_314', p: 'players/p_306' },   // 교체 v20b · 양아치 · 청록끝 · 밴드
+    { f: 'players/f_314', p: 'players/p_306' },   // v73 · 반쯤 뒤돌아 · 새침한 입 · 주먹 불끈 · 녹흑발
     { f: 'players/f_315', p: 'players/p_307' },   // 플랫탑 페이드 + 볼 흉터 + 윙크
-    { f: 'players/f_316', p: 'players/p_308' },   // 교체 v20b · 양아치 · 땋은머리 · 모자
+    { f: 'players/f_316', p: 'players/p_308' },   // v73 · 왼3/4 · 수줍은 미소 · 배트 가슴에 · 백금발
     { f: 'players/f_317', p: 'players/p_309' },   // 17세 야구모자 아래 곱슬 + 동그란 눈
-    { f: 'players/f_318', p: 'players/p_310' },   // 교체 v20b · 양아치 · 밤색 · 모자
+    { f: 'players/f_318', p: 'players/p_310' },   // v73 · 오른3/4 · 새침한 입 · 코 반창고 · 투블럭 애시
     { f: 'players/f_319', p: 'players/p_311' },   // 교체 v20b · 개성 · 주황머리 · 밴드
     { f: 'players/f_320', p: 'players/p_312' },   // 교체 v20b · 양아치 · 청흑발 · 모자
     /* v20b 7차 배치 24종 — p_339~p_362 / f_347~f_370 (16~18세 고교생) */
     { f: 'players/f_347', p: 'players/p_339' },   // 7차 · 개성 · 흑발 · 밴드
-    { f: 'players/f_348', p: 'players/p_340' },   // 7차 · 개성 · 빨간머리
+    { f: 'players/f_348', p: 'players/p_340' },   // v73 · 로우앵글 · 윙크 · 모자 옆으로 · 흑청 웨이브
     { f: 'players/f_349', p: 'players/p_341' },   // 7차 · 개성 · 바가지 · 모자
     { f: 'players/f_350', p: 'players/p_342' },   // 7차 · 개성 · 펌웨이브 · 모자
     { f: 'players/f_351', p: 'players/p_343' },   // 7차 · 안경 · 애시
     { f: 'players/f_352', p: 'players/p_344' },   // 7차 · 안경 · 언더컷 · 밴드
     { f: 'players/f_353', p: 'players/p_345' },   // 7차 · 안경 · 리젠트 · 밴드
     { f: 'players/f_354', p: 'players/p_346' },   // 7차 · 안경 · 백금발 · 모자
-    { f: 'players/f_355', p: 'players/p_347' },   // 7차 · 껌 · 곱슬흑발 · 모자
-    { f: 'players/f_356', p: 'players/p_348' },   // 7차 · 껌 · 크림플랫 · 모자
+    { f: 'players/f_355', p: 'players/p_347' },   // v73 · 뒤돌아보기 · 자신만만한 미소 · 손목 아대 고치기 · 곱슬 흑발
+    { f: 'players/f_356', p: 'players/p_348' },   // v73 · 왼옆얼굴 · 잔잔한 미소 · 물병 들기 · 옆가르마
     { f: 'players/f_357', p: 'players/p_349' },   // 7차 · 양아치 · 금발 · 모자
     { f: 'players/f_358', p: 'players/p_350' },   // 7차 · 양아치 · 표백다리 · 밴드
     { f: 'players/f_359', p: 'players/p_351' },   // 7차 · 양아치 · 멀릿 · 밴드
@@ -10394,14 +10429,14 @@ const PLAYER_ARTS = {
     { f: 'players/f_362', p: 'players/p_354' },   // 7차 · 긴 얼굴 · 땋은머리 · 모자
     { f: 'players/f_363', p: 'players/p_355' },   // 7차 · 긴 얼굴 · 밤색
     { f: 'players/f_364', p: 'players/p_356' },   // 7차 · 살찐 · 청흑발 · 밴드
-    { f: 'players/f_365', p: 'players/p_357' },   // 7차 · 살찐 · 드레드 · 밴드
+    { f: 'players/f_365', p: 'players/p_357' },   // v73 · 하이앵글 · 지친 미소 · 깃 잡기 · 적갈 펌
     { f: 'players/f_366', p: 'players/p_358' },   // 7차 · 살찐 · 흑갈색 · 모자
     { f: 'players/f_367', p: 'players/p_359' },   // 7차 · 개성 · 주황머리 · 모자
     { f: 'players/f_368', p: 'players/p_360' },   // 7차 · 개성 · 앞머리 · 모자
-    { f: 'players/f_369', p: 'players/p_361' },   // 7차 · 개성 · 흑발 · 모자
+    { f: 'players/f_369', p: 'players/p_361' },   // v73 · 정면 · 이 악물고 함성 · 모자 앞으로 눌러 · 녹흑발
     { f: 'players/f_370', p: 'players/p_362' },   // 7차 · 개성 · 빨간머리 · 밴드
     /* v21 8차 배치 24종 — p_389~p_412 / f_397~f_420 (16~18세 고교생) */
-	{ f: 'players/f_397', p: 'players/p_389' },   // 8차 · 껌 · 펌웨이브 · 모자
+	{ f: 'players/f_397', p: 'players/p_389' },   // v73 · 갸웃3/4 · 크게 웃음 · 배트 어깨에 메기 · 흑발 맨번
 	{ f: 'players/f_398', p: 'players/p_390' },   // 8차 · 양아치 · 흑갈색 · 밴드
 	{ f: 'players/f_399', p: 'players/p_391' },   // 8차 · 긴 얼굴 · 표백다리 · 모자
 	{ f: 'players/f_400', p: 'players/p_392' },   // 8차 · 안경 · 주황머리
@@ -10410,7 +10445,7 @@ const PLAYER_ARTS = {
 	{ f: 'players/f_403', p: 'players/p_395' },   // 8차 · 양아치 · 애시
 	{ f: 'players/f_404', p: 'players/p_396' },   // 8차 · 안경 · 금발 · 밴드
 	{ f: 'players/f_405', p: 'players/p_397' },   // 8차 · 긴 얼굴 · 흑발 · 밴드
-	{ f: 'players/f_406', p: 'players/p_398' },   // 8차 · 껌 · 언더컷 · 모자
+	{ f: 'players/f_406', p: 'players/p_398' },   // v73 · 오른어깨 · 진지한 눈빛 · 팔짱 · 바가지
 	{ f: 'players/f_407', p: 'players/p_399' },   // 8차 · 살찐 · 청흑발 · 밴드
 	{ f: 'players/f_408', p: 'players/p_400' },   // 8차 · 양아치 · 크림플랫 · 밴드
 	{ f: 'players/f_409', p: 'players/p_401' },   // 8차 · 안경 · 백금발 · 모자
@@ -10419,51 +10454,51 @@ const PLAYER_ARTS = {
 	{ f: 'players/f_412', p: 'players/p_404' },   // 8차 · 살찐 · 밤색 · 모자
 	{ f: 'players/f_413', p: 'players/p_405' },   // 8차 · 양아치 · 드레드 · 모자
 	{ f: 'players/f_414', p: 'players/p_406' },   // 8차 · 안경 · 빨간머리 · 밴드
-	{ f: 'players/f_415', p: 'players/p_407' },   // 8차 · 껌 · 바가지
-	{ f: 'players/f_416', p: 'players/p_408' },   // 8차 · 개성 · 흑발 · 밴드
+	{ f: 'players/f_415', p: 'players/p_407' },   // v73 · 반쯤 뒤돌아 · 결의의 찡그림 · 허리에 손 · 땋은머리
+	{ f: 'players/f_416', p: 'players/p_408' },   // v73 · 왼3/4 · 진지한 눈빛 · 이어폰 어깨에 · 곱슬 흑발
 	{ f: 'players/f_417', p: 'players/p_409' },   // 8차 · 살찐 · 펌웨이브 · 밴드
 	{ f: 'players/f_418', p: 'players/p_410' },   // 8차 · 양아치 · 청록끝 · 모자
 	{ f: 'players/f_419', p: 'players/p_411' },   // 8차 · 긴 얼굴 · 멀릿 · 모자
-	{ f: 'players/f_420', p: 'players/p_412' },   // 8차 · 안경 · 흑갈색 · 모자
+	{ f: 'players/f_420', p: 'players/p_412' },   // v73 · 오른3/4 · 결의의 찡그림 · 모자 거꾸로 · 옆가르마
     /* v22 9차 배치 38종 — p_455~p_492 / f_463~f_500 (500종 완성) */
-	{ f: 'players/f_463', p: 'players/p_455' },   // 9차 · 양아치 · 앞머리 · 모자
-	{ f: 'players/f_464', p: 'players/p_456' },   // 9차 · 긴 얼굴 · 가르마흑발 · 모자
-	{ f: 'players/f_465', p: 'players/p_457' },   // 9차 · 살찐 · 청흑발 · 모자
-	{ f: 'players/f_466', p: 'players/p_458' },   // 9차 · 개성 · 리젠트 · 밴드
-	{ f: 'players/f_467', p: 'players/p_459' },   // 9차 · 안경 · 밝은갈색 · 밴드
-	{ f: 'players/f_468', p: 'players/p_460' },   // 9차 · 양아치 · 바가지 · 밴드
-	{ f: 'players/f_469', p: 'players/p_461' },   // 9차 · 긴 얼굴 · 청색끝 · 모자
-	{ f: 'players/f_470', p: 'players/p_462' },   // 9차 · 살찐 · 주황머리 · 밴드
-	{ f: 'players/f_471', p: 'players/p_463' },   // 9차 · 개성 · 크림플랫 · 모자
-	{ f: 'players/f_472', p: 'players/p_464' },   // 9차 · 안경 · 밤색 · 모자
-	{ f: 'players/f_473', p: 'players/p_465' },   // 9차 · 껌 · 언더컷 · 모자
-	{ f: 'players/f_474', p: 'players/p_466' },   // 9차 · 양아치 · 샌디브라운 · 모자
-	{ f: 'players/f_475', p: 'players/p_467' },   // 9차 · 긴 얼굴 · 빨간머리 · 밴드
-	{ f: 'players/f_476', p: 'players/p_468' },   // 9차 · 살찐 · 멀릿 · 밴드
-	{ f: 'players/f_477', p: 'players/p_469' },   // 9차 · 개성 · 밤색 · 밴드
-	{ f: 'players/f_478', p: 'players/p_470' },   // 9차 · 안경 · 언더컷 · 모자
-	{ f: 'players/f_479', p: 'players/p_471' },   // 9차 · 양아치 · 샌디브라운
-	{ f: 'players/f_480', p: 'players/p_472' },   // 9차 · 살찐 · 빨간머리
-	{ f: 'players/f_481', p: 'players/p_473' },   // 9차 · 안경 · 멀릿 · 모자
-	{ f: 'players/f_482', p: 'players/p_474' },   // 9차 · 껌 · 흑갈색
-	{ f: 'players/f_483', p: 'players/p_475' },   // 9차 · 양아치 · 곱슬흑발 · 밴드
-	{ f: 'players/f_484', p: 'players/p_476' },   // 9차 · 긴 얼굴 · 녹흑발 · 모자
-	{ f: 'players/f_485', p: 'players/p_477' },   // 9차 · 살찐 · 애시 · 밴드
-	{ f: 'players/f_486', p: 'players/p_478' },   // 9차 · 개성 · 땋은머리 · 밴드
-	{ f: 'players/f_487', p: 'players/p_479' },   // 9차 · 안경 · 흑발 · 모자
-	{ f: 'players/f_488', p: 'players/p_480' },   // 9차 · 양아치 · 표백다리
-	{ f: 'players/f_489', p: 'players/p_481' },   // 9차 · 긴 얼굴 · 허니블론드
-	{ f: 'players/f_490', p: 'players/p_482' },   // 9차 · 살찐 · 백금발 · 모자
-	{ f: 'players/f_491', p: 'players/p_483' },   // 9차 · 개성 · 드레드
-	{ f: 'players/f_492', p: 'players/p_484' },   // 9차 · 안경 · 옆가르마 · 밴드
-	{ f: 'players/f_493', p: 'players/p_485' },   // 9차 · 껌 · 청록끝 · 모자
-	{ f: 'players/f_494', p: 'players/p_486' },   // 9차 · 양아치 · 펌웨이브 · 모자
-	{ f: 'players/f_495', p: 'players/p_487' },   // 9차 · 긴 얼굴 · 금발 · 밴드
-	{ f: 'players/f_496', p: 'players/p_488' },   // 9차 · 살찐 · 앞머리 · 모자
-	{ f: 'players/f_497', p: 'players/p_489' },   // 9차 · 개성 · 가르마흑발 · 모자
-	{ f: 'players/f_498', p: 'players/p_490' },   // 9차 · 안경 · 청흑발 · 모자
-	{ f: 'players/f_499', p: 'players/p_491' },   // 9차 · 양아치 · 리젠트 · 모자
-	{ f: 'players/f_500', p: 'players/p_492' },   // 9차 · 살찐 · 밝은갈색 · 밴드
+	{ f: 'players/f_463', p: 'players/p_455' },   // v73 · 로우앵글 · 환한 웃음 · 수건으로 땀 닦기 · 적갈 펌
+	{ f: 'players/f_464', p: 'players/p_456' },   // v73 · 뒤돌아보기 · 냉정한 눈매 · 헬멧 겨드랑이에 · 녹흑발
+	{ f: 'players/f_465', p: 'players/p_457' },   // v73 · 왼옆얼굴 · 눈 감은 미소 · 배트 가슴에 · 흑발 맨번
+	{ f: 'players/f_466', p: 'players/p_458' },   // v73 · 하이앵글 · 놀란 눈 · 코 반창고 · 바가지
+	{ f: 'players/f_467', p: 'players/p_459' },   // v73 · 정면 · 집중한 노려봄 · 모자 옆으로 · 땋은머리
+	{ f: 'players/f_468', p: 'players/p_460' },   // v73 · 갸웃3/4 · 수줍은 미소 · 손목 아대 고치기 · 짧은 스포츠머리
+	{ f: 'players/f_469', p: 'players/p_461' },   // v73 · 오른어깨 · 새침한 입 · 물병 들기 · 청록 끝머리
+	{ f: 'players/f_470', p: 'players/p_462' },   // v73 · 반쯤 뒤돌아 · 윙크 · 깃 잡기 · 반삭
+	{ f: 'players/f_471', p: 'players/p_463' },   // v73 · 왼3/4 · 새침한 입 · 모자 챙 잡기 · 녹흑발
+	{ f: 'players/f_472', p: 'players/p_464' },   // v73 · 오른3/4 · 윙크 · 포수 마스크 들기 · 흑발 맨번
+	{ f: 'players/f_473', p: 'players/p_465' },   // v73 · 로우앵글 · 자신만만한 미소 · 공 들어 보이기 · 바가지
+	{ f: 'players/f_474', p: 'players/p_466' },   // v73 · 뒤돌아보기 · 잔잔한 미소 · 박수 · 땋은머리
+	{ f: 'players/f_475', p: 'players/p_467' },   // v73 · 왼옆얼굴 · 지친 미소 · 이어폰 어깨에 · 짧은 스포츠머리
+	{ f: 'players/f_476', p: 'players/p_468' },   // v73 · 하이앵글 · 이 악물고 함성 · 모자 거꾸로 · 청록 끝머리
+	{ f: 'players/f_477', p: 'players/p_469' },   // v73 · 정면 · 크게 웃음 · 수건으로 땀 닦기 · 반삭
+	{ f: 'players/f_478', p: 'players/p_470' },   // v73 · 갸웃3/4 · 진지한 눈빛 · 헬멧 겨드랑이에 · 짧은 포니테일
+	{ f: 'players/f_479', p: 'players/p_471' },   // v73 · 오른어깨 · 결의의 찡그림 · 배트 가슴에 · 금발 멀릿
+	{ f: 'players/f_480', p: 'players/p_472' },   // v73 · 반쯤 뒤돌아 · 환한 웃음 · 코 반창고 · 브릿지 금발
+	{ f: 'players/f_481', p: 'players/p_473' },   // v73 · 왼3/4 · 결의의 찡그림 · 글러브와 공 · 땋은머리
+	{ f: 'players/f_482', p: 'players/p_474' },   // v73 · 오른3/4 · 환한 웃음 · 주먹 불끈 · 짧은 스포츠머리
+	{ f: 'players/f_483', p: 'players/p_475' },   // v73 · 로우앵글 · 냉정한 눈매 · 손가락으로 가리키기 · 청록 끝머리
+	{ f: 'players/f_484', p: 'players/p_476' },   // v73 · 뒤돌아보기 · 눈 감은 미소 · 선글라스 머리에 · 반삭
+	{ f: 'players/f_485', p: 'players/p_477' },   // v73 · 왼옆얼굴 · 놀란 눈 · 모자 챙 잡기 · 짧은 포니테일
+	{ f: 'players/f_486', p: 'players/p_478' },   // v73 · 하이앵글 · 집중한 노려봄 · 포수 마스크 들기 · 금발 멀릿
+	{ f: 'players/f_487', p: 'players/p_479' },   // v73 · 정면 · 수줍은 미소 · 공 들어 보이기 · 브릿지 금발
+	{ f: 'players/f_488', p: 'players/p_480' },   // v73 · 갸웃3/4 · 새침한 입 · 박수 · 투블럭 긴 앞머리
+	{ f: 'players/f_489', p: 'players/p_481' },   // v73 · 오른어깨 · 윙크 · 이어폰 어깨에 · 헝클어진 머리
+	{ f: 'players/f_490', p: 'players/p_482' },   // v73 · 반쯤 뒤돌아 · 자신만만한 미소 · 모자 거꾸로 · 드레드
+	{ f: 'players/f_491', p: 'players/p_483' },   // v73 · 왼3/4 · 윙크 · 팔짱 · 반삭
+	{ f: 'players/f_492', p: 'players/p_484' },   // v73 · 오른3/4 · 자신만만한 미소 · 허리에 손 · 짧은 포니테일
+	{ f: 'players/f_493', p: 'players/p_485' },   // v73 · 로우앵글 · 잔잔한 미소 · 머리 정리 · 금발 멀릿
+	{ f: 'players/f_494', p: 'players/p_486' },   // v73 · 뒤돌아보기 · 지친 미소 · 타격장갑 벗기 · 브릿지 금발
+	{ f: 'players/f_495', p: 'players/p_487' },   // v73 · 왼옆얼굴 · 이 악물고 함성 · 글러브와 공 · 투블럭 긴 앞머리
+	{ f: 'players/f_496', p: 'players/p_488' },   // v73 · 하이앵글 · 크게 웃음 · 주먹 불끈 · 헝클어진 머리
+	{ f: 'players/f_497', p: 'players/p_489' },   // v73 · 정면 · 진지한 눈빛 · 손가락으로 가리키기 · 드레드
+	{ f: 'players/f_498', p: 'players/p_490' },   // v73 · 갸웃3/4 · 결의의 찡그림 · 선글라스 머리에 · 콘로우
+	{ f: 'players/f_499', p: 'players/p_491' },   // v73 · 오른어깨 · 환한 웃음 · 모자 챙 잡기 · 백금발
+	{ f: 'players/f_500', p: 'players/p_492' },   // v73 · 반쯤 뒤돌아 · 냉정한 눈매 · 포수 마스크 들기 · 투블럭 애시
   ]
 };
 const ART_BAT = PLAYER_ARTS.bat, ART_PIT = PLAYER_ARTS.pit;
@@ -16658,11 +16693,13 @@ function finishGame(reason) {
   A.runners.length = 0;
   const aw = st.score[st.away] || 0, hm = st.score[st.home] || 0;
   let winner = null, loser = null;
-  /* v61 — 끝내기 승리는 화면을 한 번 태운다 */
+  /* v61 — 끝내기 승리는 화면을 한 번 태운다
+     v73 — [버그2] 컷인(1.7s)과 결과서를 **겹치지 않게 분리**한다. 결과서는 컷이 끝난 뒤 열어
+     '승리!' 제목과 결과 일러스트가 한 번만 보인다. */
+  /* v73 — [버그2] 끝내기 컷인은 띄우지 않는다. 결과서가 이미 '끝내기 승리!' 클라이맥스 배너를
+     얹기 때문에 둘이 같은 순간에 겹쳐 제목을 가리고 그림이 두 번 보였다. */
   try {
-    if (reason === '끝내기' && hm > aw && st.home === st.my) {
-      bigCut('walkoff', { sub: (TEAMS[st.away] || {}).name + ' ' + aw + ' : ' + hm + ' ' + (TEAMS[st.home] || {}).name + ' · 9회말', tag: '끝내기 승리' });
-    }
+    if (reason === '끝내기' && hm > aw && st.home === st.my) bigCutClear();
   } catch (e) {}
   if (aw !== hm) {
     winner = aw > hm ? st.away : st.home;
@@ -16740,6 +16777,7 @@ function stmtScore(stage) {
   return `${m.a === MY ? m.sa : m.sb}:${m.a === MY ? m.sb : m.sa} ${m.w === MY ? '승' : '패'}`;
 }
 function showOverlay() {
+  try { bigCutClear(); } catch (e) {}   /* v73 — [버그2] 컷인이 결과서를 덮지 않게 */
   const r = st.result || {};
   const aw = awayTeam(), hm = homeTeam();
   const myWin = r.winner === st.my;
@@ -19519,7 +19557,7 @@ const SORTS = [['ovr', '능력순'], ['hit', '타격·투구순'], ['rise', '성
 function orderSummary() {
   return CLUB.lineup.map((e, i) => {
     const p = findP1(e.pid);
-    return `<span><i>${i + 1}</i><em>${e.pos}</em>${p ? p.name : '—'}</span>`;
+    return `<span><i>${i + 1}</i><em>${slotKo(e.pos)}</em>${p ? p.name : '—'}</span>`;
   }).join('');
 }
 function leagueRanks() { return SEASON.d ? seasonStandingRows() : groupStanding(myGroupIdx()); }
@@ -20131,6 +20169,7 @@ function hlCalmCheck() {
 
 function showHub(tab) {
   if (!hasClub()) return openCreate();
+  try { const fb = $('fxbanner'); if (fb) { fb.classList.remove('show'); clearTimeout(showSceneFx._t); } } catch (e) {}   /* v73 — 허브에서 경기 컷 배너가 남아 카드 상단을 덮지 않게 */
   try { warmHubArt(); } catch (e) {}
   if (TEAMS[MY] == null) applyClub();
   MK.view = 'list';
@@ -20294,7 +20333,7 @@ function hubLineup() {
     const on = sel === i;
     return `<div class="lkRow ln${on ? ' lnOn' : ''}" data-lnsel="${i}">
       <span class="od">${i + 1}</span>
-      <span class="pos${e.pos === 'DH' ? ' dh' : ''}">${e.pos}</span>
+      <span class="pos${e.pos === 'DH' ? ' dh' : ''}">${slotKo(e.pos)}</span>
       <img src="${faceUrl(faceOf(p || nm))}" alt="">
       <div class="w">
         <div class="l1"><b>${nm}</b>${on ? '<span class="lnHint">바꿀 타자를 누르세요</span>' : ''}</div>
@@ -20630,7 +20669,7 @@ function hubBatDiamond() {
     <div class="diaSec">타순 <i>바꾸려면 타순 탭 또는 두 번 탭</i></div>
     <div class="diaOrder">${(CLUB.lineup || []).map((e, i) => {
       const p = findP1(e.pid);
-      return `<span class="diaOd"><b>${i + 1}</b>${e.pos} ${p ? p.name : '—'}</span>`;
+      return `<span class="diaOd"><b>${i + 1}</b>${slotKo(e.pos)} ${p ? p.name : '—'}</span>`;
     }).join('')}</div>`;
 }
 
@@ -22057,7 +22096,7 @@ function openPick(i) {
   const inL = {};
   CLUB.lineup.forEach((x, j) => { if (j !== i) inL[x.pid] = j + 1; });
   const list = CLUB.bat.filter(p => !p.role).sort((a, b) => b.ovr - a.ovr);
-  $('pickHead').textContent = `${i + 1}번 타자 (${e.pos}) — 야수에서 선택`;
+  $('pickHead').textContent = `${i + 1}번 타자 (${slotKo(e.pos)}) — 야수에서 선택`;
   $('pickList').innerHTML = list.map(p => {
     const cur = p.pid === e.pid;
     return `<div class="lkRow${cur ? ' cur' : ''}" data-assign="${p.pid}" style="${cur ? 'border-color:#ffd166;background:linear-gradient(160deg,#3a2a13,#171006)' : ''}">
@@ -22826,7 +22865,7 @@ function openSign(fid) {
     return `<div class="mkMine" data-mksign="${fid}:${q.pid}">
       <img class="fc" src="${faceUrl(faceOf(q))}" alt="" style="width:28px;height:28px">
       <div class="w"><div class="l1"><b>${q.name}</b>${gradeHtml(q.ovr, 'sm')}</div>
-        <div class="l2">${gradeTxt(q)} · ${q.role || q.pos} · ${gradeHtml(q.ovr, 'sm')}${q.ovr} · ${starStr(q)}</div></div>
+        <div class="l2">${gradeTxt(q)} · ${posLabel(q)} · ${gradeHtml(q.ovr, 'sm')}${q.ovr} · ${starStr(q)}</div></div>
       <span class="val">교체</span></div>`;
   }).join('');
   openModal('전학생 영입 · ' + p.name, `${posName(p)} · ${gradeTxt(p)} · 지원금 ${money(p.fee)}`, `
@@ -22940,7 +22979,7 @@ function renderTradeBuilder() {
     <div class="mkStat">
       ${portImg(t, !!t.role)}
       <div class="i"><div class="nm">${t.name} ${gradeHtml(t.ovr)}</div>
-        <div class="mt">${team.abbr} · ${gradeTxt(t)} · ${t.role || t.pos} · 현재 <b>${t.ovr}</b> · 성장 <b>${starStr(t)}</b></div>
+        <div class="mt">${team.abbr} · ${gradeTxt(t)} · ${posLabel(t)} · 현재 <b>${t.ovr}</b> · 성장 <b>${starStr(t)}</b></div>
         <div class="mt">등급 <b>${g.tg}</b> · 1학년만 교환할 수 있습니다</div></div>
     </div>
     <div class="ccMk"><b>1학년 포지션 균형 · 같은 등급 1:1 교환</b> — 2·3학년은 대상이 아닙니다. 내 1학년 중 <b>같은 등급(${g.tg})</b> 한 명과만 맞바꿀 수 있습니다. 지원금·여러 명 묶기는 없습니다.</div>
@@ -23055,7 +23094,7 @@ function tradeGo() {
   openModal('트레이드 성사', `${TEAMS[TR.team].name} · ${np.name}`, `
     <div class="mkStat">${portImg(np, !!np.role)}
       <div class="i"><div class="nm">${np.name} ${gradeHtml(np.ovr)} <span style="font-size:11px;color:#8fd6a0">영입</span></div>
-        <div class="mt">${gradeTxt(np)} · ${np.role || np.pos} · 현재 <b>${np.ovr}</b> · 성장 <b>${starStr(np)}</b></div>
+        <div class="mt">${gradeTxt(np)} · ${posLabel(np)} · 현재 <b>${np.ovr}</b> · 성장 <b>${starStr(np)}</b></div>
         <div class="mt">보낸 선수 <b>${outNames.join(', ')}</b>${TR.cash ? ` · 지원금 <b>${money(TR.cash)}</b>` : ''}</div></div></div>
     <div class="mNote">${TEAMS[TR.team].name} 로스터와 맞교환하고 저장했습니다 · 남은 자금 <b>${money(CLUB.funds)}</b>${cut ? ` · ${cut}` : ''}</div>
     <div class="mk2"><button class="mkGo alt" data-mkback="1">목록 더 보기</button>
@@ -23773,7 +23812,7 @@ function draftPick(did) {
   const np = reserveIncoming(p);
   if (!np) return;
   d.picks.push({ r: d.round, team: 'me', name: np.name, pos: np.role || np.pos, ovr: np.ovr, pot: np.pot, stars: starStr(np), incoming: true });
-  d.log.push({ t: 'me', txt: `${d.round}라운드 · ${np.name} 입학 예약 (${np.role || np.pos} · 현재 ${np.ovr} · 성장 ${starStr(np)})` });
+  d.log.push({ t: 'me', txt: `${d.round}라운드 · ${np.name} 입학 예약 (${posLabel(np)} · 현재 ${np.ovr} · 성장 ${starStr(np)})` });
   aiDraft(d);
   d.round += 1;
   if (d.round > 3) d.done = true;
@@ -23805,7 +23844,7 @@ function aiDraft(d) {
     q.grade = 1;
     aiAdd(k, q);
     aiRecord(k, [q], []);
-    d.log.push({ t: 'ai', txt: `${TEAMS[k].abbr} · ${pickP.name} (${pickP.role || pickP.pos} · 성장 ${starStr(pickP)})` });
+    d.log.push({ t: 'ai', txt: `${TEAMS[k].abbr} · ${pickP.name} (${posLabel(pickP)} · 성장 ${starStr(pickP)})` });
   });
 }
 function draftEnd() {
@@ -23817,7 +23856,7 @@ function draftDone(d) {
   const mine = d.picks.filter(p => p.team === 'me');
   const rows = mine.map(p => `<div class="mkRow"><div class="w">
       <div class="l1"><b>${p.name}</b><span class="lg2" style="color:#ffd166;border-color:#8a6a1e">${p.stars || '★'}</span></div>
-      <div class="l2">${p.r}라운드 · ${p.pos} · 현재 ${p.ovr} · 성장 ${p.stars || '★'} · <b>입학 예약</b></div></div>
+      <div class="l2">${p.r}라운드 · ${slotKo(p.pos)} · 현재 ${p.ovr} · 성장 ${p.stars || '★'} · <b>입학 예약</b></div></div>
       <div class="ov"><div class="r1">${gradeHtml(p.ovr)}<b>${p.ovr}</b></div><i class="st">${p.stars || '★'}</i></div></div>`).join('');
   openModal('신입생 스카우트 결과', `지명 ${mine.length}명 · 입학 예약(다음 시즌 1학년)`, `
     <div class="drHead"><div><div class="rd">스카우트 완료</div>
@@ -24162,6 +24201,17 @@ function showSceneFx(src, title, sub, opts) {
   $('fxbannerImg').src = 'assets/scenes/' + src + '.webp';
   $('fxbannerT').textContent = title;
   $('fxbannerS').textContent = sub || '';
+  /* v73 — [버그5] top:70px 고정이면 투수 카드의 탭줄(능력/시즌)을 반쯤 덮었다.
+     경기 화면에서는 **투수 카드 바로 아래(필드 위)** 로 내리고, 그 밖에서는 기본 위치를 쓴다. */
+  try {
+    const app = $('app'), pit = $('cardPit');
+    if (app && pit && matchOnScreen()) {
+      const ar = app.getBoundingClientRect(), pr = pit.getBoundingClientRect();
+      const top = Math.max(60, Math.min(ar.height - 128, Math.round(pr.bottom - ar.top + 5)));
+      el.style.top = top + 'px';
+      el.style.left = '10px'; el.style.right = '10px';
+    } else { el.style.top = ''; el.style.left = ''; el.style.right = ''; }
+  } catch (e) { el.style.top = ''; }
   el.classList.add('show');
   clearTimeout(showSceneFx._t);
   showSceneFx._t = setTimeout(() => el.classList.remove('show'), 3000);
@@ -24971,6 +25021,17 @@ function bigCut(kind, d) {
   BIGFX.last = { kind: kind, sub: d.sub || '', tag: $('bcU').textContent };
   return BIGFX.last;
 }
+/* v73 — [버그2] 경기 종료 결과서를 열기 전에 남아 있는 컷인(#bigCut)을 확실히 걷는다.
+   z-index 130(!important)이라 결과서의 '승리!' 제목과 결과 일러스트를 덮었다. */
+function bigCutClear() {
+  const el = $('bigCut');
+  try { clearTimeout(BIGFX.timer); } catch (e) {}
+  try { BIGFX.on = false; } catch (e) {}
+  if (!el) return;
+  el.classList.remove('show');
+  el.classList.add('hidden');
+}
+
 /* 타격 순간 — 홈런이면 히트스톱·충격·파티클을 한 단계 더 */
 function bigHitPunch(plan, contactPt) {
   if (!plan) return;
@@ -28158,7 +28219,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 72;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 73;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -30387,16 +30448,15 @@ function openMgrModal() {
   const cur = myMgr();
   const picks = MANAGERS.map(m => `<button class="mgrPick${m.id === cur.id ? ' on' : ''}" data-mgrset="${m.id}">
       <img src="${mgrFullUrl(m)}" alt="${m.name}" loading="lazy" decoding="async">
-      <span class="w"><b>${m.name}<em>${m.role}</em></b><i>${m.effect}</i><span class="ln">${mgrLine(m)}</span></span>
+      <span class="w"><b>${m.name}<em>${m.role}</em></b><i>${m.effect}</i>${m.id === cur.id ? '' : `<span class="ln">${mgrLine(m)}</span>`}</span>
       <span class="look" data-mgrlook="${m.id}">전신</span>
       <span class="st">${m.id === cur.id ? '함께하는 중' : '교체'}</span></button>`).join('');
   openModal('야구부 매니저', `${cur.name} · ${cur.role}`, `
     <div class="mgrBig"><span class="art"><img src="${mgrFullUrl(cur)}" alt="${cur.name}" loading="lazy" decoding="async"></span>
       <div class="w"><b>${cur.name}</b><em>${cur.role}</em><p>${cur.intro}</p>
-        <div class="ln">${mgrLine(cur)}</div><div class="ef2">${cur.effect}</div>
+        <div class="ef2">${cur.effect}</div>
         <div class="mgrBigGo"><button data-mgrlook="${cur.id}">전신으로 보기</button></div></div></div>
     <div class="mgrToday"><b>오늘의 한마디</b>${mgrLine(cur)}</div>
-    <div class="mgrEff">${cur.effect}</div>
     <div class="vhSecT mgrBaseT">매니저 교체<em>기본 매니저 · 단정하고 수수함</em></div>
     ${picks}
     <div class="vhSecT" style="margin:12px 0 3px">스페셜 매니저<em>10명 전원 · 스페셜 패스</em></div>
@@ -30757,7 +30817,7 @@ function makeReportEvent(kind) {
     if (!one) return null;
     const isP = !!one.role;
     return { kind, tag: '입부', title: '중학교 유망주 입부 테스트', seed, who: one.name, ovr: one.ovr,
-      meta: `${isP ? pitRoleLabel(one.role) : one.pos} · 1학년 · OVR ${one.ovr} · 성장 기대 ${starStr(one)}`,
+      meta: `${posLabel(one)} · 1학년 · OVR ${one.ovr} · 성장 기대 ${starStr(one)}`,
       p: `중학교 3학년 유망주 ${one.name}. 우리 야구부 문을 두드렸습니다. 테스트를 보고 데려올 수 있어요.`,
       eff: roomFor(isP) > 0 ? '입부비 면제 · 1학년 1명 바로 합류 (정원 여유)'
         : '입부비 면제 · 정원이 가득 차면 같은 유형에서 가장 약한 1명과 자리 교체',
@@ -34627,7 +34687,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=70', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=73', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
