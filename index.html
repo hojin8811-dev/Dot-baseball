@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v71 고교야구</title>
+<title>꼬마베이스볼 · v72 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7319,7 +7319,10 @@ table.stand tr.me td.pct{color:#a35f18!important}
 #mgrStage .msX svg{width:14px;height:14px}
 #mgrStage .msBody{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow:hidden}
 #mgrStage .msArt{position:absolute;right:2px;bottom:0;height:92%;width:auto;max-width:none;
-  filter:drop-shadow(0 10px 20px rgba(26,43,76,.24));pointer-events:none;-webkit-user-select:none;user-select:none}
+  filter:drop-shadow(0 10px 20px rgba(26,43,76,.24));pointer-events:none;-webkit-user-select:none;user-select:none;
+  transition:opacity .18s ease,transform .24s cubic-bezier(.22,.9,.28,1)}
+@keyframes msArtIn{from{opacity:0;transform:translateY(7px) scale(.982)}to{opacity:1;transform:none}}
+#mgrStage .msArt.swp{animation:msArtIn .26s cubic-bezier(.22,.9,.28,1)}
 #mgrStage .msGlow{position:absolute;right:2%;bottom:-6px;width:74%;height:180px;pointer-events:none;
   background:radial-gradient(ellipse at 60% 100%,rgba(255,196,110,.42),rgba(255,196,110,0) 68%)}
 #mgrStage .msBub{position:absolute;left:10px;top:8px;z-index:4;width:min(238px,calc(100% - 148px));
@@ -7367,7 +7370,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v71</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v72</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -24827,7 +24830,7 @@ function vhBriefHtml() {
   if (!d) return '';
   if (mgrBriefHidden()) return '';
   return `<div class="vhBrief" data-act="mgrbrief">
-    <img src="${mgrFullUrl(myMgr())}" alt="${d.who}" loading="lazy" decoding="async">
+    <img src="${mgrPoseUrl(myMgr(), 3)}" alt="${d.who}" loading="lazy" decoding="async">
     <span class="t">
       <b>${d.who}<em>매니저 브리핑</em></b>
       <i>${d.key}</i>
@@ -24857,7 +24860,7 @@ function openMgrBrief() {
   const d = mgrBriefData();
   if (!d) return null;
   openModal('매니저 브리핑', d.head, `
-    <div class="mbHead"><img src="${mgrFullUrl(myMgr())}" alt="${d.who}" loading="lazy" decoding="async">
+    <div class="mbHead"><img src="${mgrPoseUrl(myMgr(), 3)}" alt="${d.who}" loading="lazy" decoding="async">
       <div class="n"><b>${d.who}</b><span>${d.role} · 오늘의 브리핑</span></div>
       <span class="tag">BRIEFING</span></div>
     <div class="mbRow"><b>상대 전력</b><div>${d.oppName} · ${d.oppRec}
@@ -24878,7 +24881,9 @@ function mgrRepShow(text, sub, warn, kind) {
   const el = $('mgrRep');
   if (!el) return null;
   const mgr = hasClub() ? myMgr() : { name: '매니저' };
-  el.querySelector('img').src = hasClub() ? mgrFullUrl(mgr) : 'assets/managers/seoyeon_full.webp';
+  el.querySelector('img').src = hasClub()
+    ? mgrPoseUrl(mgr, (kind === 'chance' || kind === 'good') ? 2 : 3)
+    : 'assets/managers/seoyeon_p3.webp';
   el.querySelector('b').innerHTML = wcEsc(mgr.name) + ' <em>제보</em>';
   el.querySelector('span').textContent = text;
   el.classList.toggle('warn', !!warn);
@@ -28153,7 +28158,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 71;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 72;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -30155,12 +30160,22 @@ function mgrArtUrl(d) {
   if (d && d.sp) return 'assets/managers/' + d.sp + '.webp';
   return 'assets/scenes/' + ((d && d.art) || 'mgr_1') + '.webp';
 }
-/* v71 — 투명 배경 전신 스탠딩(머리~발끝). 12명 전원이 각자 한 장씩 갖는다. */
-function mgrFullUrl(d) {
+/* v71 — 투명 배경 전신 스탠딩(머리~발끝). 12명 전원이 각자 한 장씩 갖는다.
+   v72 — 매니저마다 **동작 3종**: `_full`(1 기본/안내) · `_p2`(2 응원·환호·승리) · `_p3`(3 분석·작전·진지) */
+function mgrArtBase(d) {
   const x = mgrDef(d);
-  if (x && x.sp) return 'assets/managers/' + x.sp + '_full.webp';
-  if (x && x.id === 'chaerin') return 'assets/managers/chaerin_full.webp';
-  return 'assets/managers/seoyeon_full.webp';
+  if (x && x.sp) return 'assets/managers/' + x.sp;
+  if (x && x.id === 'chaerin') return 'assets/managers/chaerin';
+  return 'assets/managers/seoyeon';
+}
+function mgrPoseUrl(d, p) {
+  p = p | 0;
+  return mgrArtBase(d) + ((p === 2 || p === 3) ? '_p' + p : '_full') + '.webp';
+}
+function mgrFullUrl(d) { return mgrPoseUrl(d, 1); }
+/* v72 — 동작 3종을 미리 받아 두어 [다른 한마디]로 넘길 때 그림이 끊기지 않게 한다 */
+function mgrPosePreload(d) {
+  [2, 3].forEach(p => { try { const im = new Image(); im.src = mgrPoseUrl(d, p); } catch (e) {} });
 }
 function mgrCardHtml() {
   const d = myMgr();
@@ -30184,19 +30199,31 @@ function mgrHelloHtml() {
     <span class="bub"><b>${d.name}<em>${d.short}</em></b><span>${mgrLine(d)}</span></span>
     <span class="vgo">이야기</span></button>`;
 }
+/* v72 — 대사 성격에 따라 매니저 동작이 바뀐다. 1=기본/안내 · 2=응원·환호·승리 · 3=분석·작전·진지 */
+const MGR_CHEER = /(승리|이겼|이기|해냈|해낼|최고|최강|가자|파이팅|힘내|응원|축하|만세|좋아|대단|믿어|간다|끝까지|신나|감사|고마|사랑|필승|역전|홈런|득점|웃|박수|기뻐|자신|만점|완벽|빨라|최선)/;
+const MGR_THINK = /(분석|작전|전력|조심|집중|주의|위험|전략|판단|냉정|차분|계산|살펴|지킬|버티|노려)/;
+function mgrPoseText(txt, fallback) {
+  const s2 = String(txt || '');
+  if (MGR_CHEER.test(s2)) return 2;
+  if (MGR_THINK.test(s2)) return 3;
+  return fallback;
+}
 function mgrStageScript(d, mode, report, brief) {
   const out = [];
-  if (report) out.push({ t: repMgrLine(report), u: '오늘 경기 보고' });
+  if (report) out.push({ t: repMgrLine(report), u: '오늘 경기 보고', p: report.win ? 2 : 3 });
   if (brief) {
     const bd = (typeof mgrBriefData === 'function') ? mgrBriefData() : null;
     if (bd) {
-      out.push({ t: bd.key, u: '상대 전력' });
-      out.push({ t: bd.advice, u: '오늘의 작전' });
+      out.push({ t: bd.key, u: '상대 전력', p: 3 });
+      out.push({ t: bd.advice, u: '오늘의 작전', p: 3 });
     }
   }
-  out.push({ t: mgrLine(d), u: '오늘의 한마디' });
-  if (d.intro) out.push({ t: d.intro, u: '첫 인사' });
-  (d.lines || []).forEach(t => out.push({ t: t, u: mode === 'pick' ? '이 매니저의 말' : '응원 한마디' }));
+  out.push({ t: mgrLine(d), u: '오늘의 한마디', p: mgrPoseText(mgrLine(d), 1) });
+  if (d.intro) out.push({ t: d.intro, u: '첫 인사', p: 1 });
+  /* 응원 한마디 묶음은 2(응원) 위주로, 넘길 때마다 3(분석)·1(안내)을 섞어 동작이 바뀌게 한다 */
+  (d.lines || []).forEach((t, k) => out.push({
+    t: t, u: mode === 'pick' ? '이 매니저의 말' : '응원 한마디',
+    p: [2, 2, 3, 1][k % 4] }));
   return out;
 }
 function mgrStageOpen(id, opt) {
@@ -30232,9 +30259,16 @@ function mgrStagePaint() {
   const cur1 = script[i] || { t: '', u: '' };
   const art = $('msArt');
   if (art) {
-    const u = mgrFullUrl(d);
-    if (art.getAttribute('src') !== u) art.src = u;
-    art.alt = d.name;
+    const u = mgrPoseUrl(d, cur1.p);
+    if (art.getAttribute('src') !== u) {
+      art.src = u;
+      art.classList.remove('swp');
+      void art.offsetWidth;              /* v72 — 동작이 바뀔 때 부드럽게 다시 그린다 */
+      art.classList.add('swp');
+    }
+    art.alt = d.name + (cur1.p === 2 ? ' · 응원' : cur1.p === 3 ? ' · 분석' : ' · 안내');
+    art.dataset.pose = cur1.p || 1;
+    mgrPosePreload(d);
   }
   if ($('msName')) $('msName').textContent = d.name;
   if ($('msRole')) $('msRole').textContent = d.role || '';
@@ -30792,7 +30826,7 @@ function repBarHtml() {
   const res = r.draw ? '무승부' : r.win ? '승리' : '패배';
   const tag = r.ev ? (r.ev.done ? '완료' : 'NEW') : '';
   return `<button class="repBar" data-act="rep38open" aria-label="매니저 보고 보기">
-    <img src="${mgrFullUrl(d)}" alt="${d.name}" loading="lazy" decoding="async">
+    <img src="${mgrPoseUrl(d, r.win && !r.draw ? 2 : 3)}" alt="${d.name}" loading="lazy" decoding="async">
     <span class="w"><b>매니저 보고${tag ? `<i>${tag}</i>` : ''}</b>
       <span>${res} ${r.myScore}:${r.opScore} ${r.oppName}${r.mvp ? ' · MVP ' + r.mvp.name : ''}</span></span>
     <em>보기</em></button>`;
@@ -30854,7 +30888,7 @@ function openGameReport() {
         : `<div class="ch"><button class="main" data-repev="ok">${ev.ok}</button><button data-repev="no">${ev.no}</button></div>`}
     </div>` : '';
   openModal('매니저 보고', `시즌${r.season} · ${r.gp} / ${SEASON_MAX_GAMES}경기`, `
-    <div class="repTop"><img src="${mgrFullUrl(d)}" alt="${d.name}" loading="lazy" decoding="async">
+    <div class="repTop"><img src="${mgrPoseUrl(d, r.win && !r.draw ? 2 : 3)}" alt="${d.name}" loading="lazy" decoding="async">
       <div class="w"><b>${d.name} · ${d.role}</b><span>“${repMgrLine(r)}”</span></div></div>
     ${repCutHtml(r)}
     <div class="repGrid">
