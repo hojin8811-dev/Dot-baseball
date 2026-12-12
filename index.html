@@ -16778,6 +16778,7 @@ function stmtScore(stage) {
 }
 function showOverlay() {
   try { bigCutClear(); } catch (e) {}   /* v73 — [버그2] 컷인이 결과서를 덮지 않게 */
+  try { const fb = $('fxbanner'); if (fb) { fb.classList.remove('show'); clearTimeout(showSceneFx._t); } } catch (e) {}
   const r = st.result || {};
   const aw = awayTeam(), hm = homeTeam();
   const myWin = r.winner === st.my;
@@ -16851,7 +16852,8 @@ function showOverlay() {
     st.v26 = st.v26 || {};
     st.v26.cut = 'walkoff_climax';
     ovArt += sceneBanner('walkoff_climax', cl.t, cl.s, 'sm');
-    showSceneFx('walkoff_climax', cl.t, cl.s);
+    /* v73 — [버그2] 결과서가 이미 같은 그림·같은 문장의 배너를 얹으므로 떠 있는 컷 배너(#fxbanner)는
+       띄우지 않는다. 예전에는 둘이 겹쳐 '끝내기 승리!' 그림과 글이 결과서 위에 두 번 보였다. */
   }
   if ($('ovArt')) $('ovArt').innerHTML = ovArt;
   $('overlay').classList.remove('hidden');
