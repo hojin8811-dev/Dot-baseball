@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v74 고교야구</title>
+<title>꼬마베이스볼 · v75 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -5383,6 +5383,46 @@ body{background:radial-gradient(circle at 50% -12%,#fbf8f0,#e9e5da 68%)}
 .mjSch{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;background:#fff;
   border:1px solid var(--line2);color:var(--navy);font:800 9.5px var(--sans);box-shadow:var(--sh2)}
 
+/* ══ v75 — 운영 탭 '스카우트 · 중학부 연계' 한 칸 + 비시즌 카드 ══════════════
+   두 버튼은 한 줄에 나란히, 버튼 아래에 비시즌 안내 띠, 그 아래에 입학 예정 현황.
+   시즌 중에는 버튼이 잠기고 안내 띠만 "모든 경기 종료 후(비시즌)에 열립니다". */
+.scoutArea{display:flex;flex-direction:column;gap:5px}
+.scoutArea .saH{display:flex;align-items:center;gap:5px;font:900 10px var(--sans);color:var(--ink3)}
+.scoutArea .saH b{font:inherit;color:var(--navy)}
+.scoutArea .saH i{margin-left:auto;font-style:normal;font:800 8.5px var(--sans);color:#8a97a9}
+.scoutArea .btns{display:flex;gap:6px}
+.scoutArea .big{flex:1 1 0}
+.opsGo .big[disabled]{background:#f2eee4!important;border-color:var(--line2)!important;box-shadow:none!important;cursor:default}
+.opsGo .big[disabled] b{color:#8a97a9!important}
+.opsGo .big[disabled] span{color:#a9b3c1!important}
+.stoveBar{margin:0;padding:5px 8px;border-radius:4px;border:1px dashed #cfc4a8;background:#faf6ea;
+  font:700 9.5px/1.4 var(--sans);color:#6d5c3c;word-break:keep-all}
+.stoveBar.on{border-style:solid;border-color:#c9a468;background:linear-gradient(160deg,#fffaf0,#fdf2dd);color:#7a5a1e}
+.saVisit{display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:4px;border:1px solid #c9a468;
+  background:linear-gradient(180deg,#fffaf0,#fdf2dd);font:800 9.5px var(--sans);color:var(--ink2);min-width:0}
+.saVisit b{color:var(--navy);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saVisit span{flex:1 1 auto;min-width:0;font:700 9px var(--sans);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saVisit button{flex:0 0 auto;height:24px;padding:0 9px;border-radius:3px;cursor:pointer;font:900 9.5px var(--sans);
+  color:#fff;background:var(--navy);border:1px solid var(--navy)}
+.scoutArea .mkBar b.hl{color:#a9442a;font-weight:900}
+/* 비시즌(스토브리그) 카드 — 시즌 탭 */
+.stoveCard{margin:6px 0;padding:8px 9px;border-radius:5px;border:1px solid #d9c08a;
+  background:linear-gradient(160deg,#fffaf0,#fbf2e0);box-shadow:var(--sh2)}
+.stoveCard .h{display:flex;align-items:center;gap:5px;font:900 11px var(--sans);color:var(--navy);min-width:0}
+.stoveCard .h i{flex:0 0 auto;font-style:normal;font:900 8.5px var(--sans);color:#fff;background:var(--navy);border-radius:2px;padding:1px 4px}
+.stoveCard .h em{margin-left:auto;flex:0 0 auto;font-style:normal;font:700 8.5px var(--sans);color:var(--ink3)}
+.stoveCard p{margin:4px 0 0;font:700 9.5px/1.48 var(--sans);color:var(--ink2);word-break:keep-all}
+.stoveCard p b{color:var(--ink);font-weight:900}
+.stoveCard .rows{margin-top:5px;display:grid;grid-template-columns:1fr 1fr;gap:3px 6px}
+.stoveCard .rows span{font:700 9px/1.4 var(--sans);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stoveCard .rows b{color:var(--ink);font-weight:900}
+.stoveCard .rows em{font-style:normal;font-weight:900;color:#a9442a}
+.stoveCard .btns{display:flex;gap:5px;margin-top:6px}
+.stoveCard .btns button{flex:1 1 0;min-width:0;height:29px;border-radius:3px;cursor:pointer;
+  font:900 10.5px var(--sans);color:#fff;background:var(--navy);border:1px solid var(--navy);touch-action:manipulation;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stoveCard .btns button:active{transform:translateY(1px)}
+
 /* ══ v68 — 중학부 카드/버튼: 라이트 지면 규칙(단색 네이비 버튼 · 대비 4.5:1 · 가로 넘침 0) ══ */
 .mjCard .mjT .mjTt,.mjBan .t .mjTt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mjCard .mjT em,.mjBan .t em{color:var(--ink2)}
@@ -7464,7 +7504,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v74</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v75</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8909,6 +8949,13 @@ function seasonNew(myKey) {
    같은 초기화가 되어야 한다. v46까지 모달 쪽은 훈련 횟수·준비도·이벤트/선배 기록을 초기화하지 않아
    시즌2가 **훈련 0회 · 동급생 이벤트 40경기 잠금**으로 시작됐다. */
 function startNewSeason() {
+  /* v75 — 비시즌 마무리: [새 시즌 시작]을 누를 때 **그때까지 모은 중학부 진학 확정(관심 50+)과
+     스카우트 지명**을 1:1 충원 규칙(중학부 2 → 스카우트 3 → 일반)으로 1학년에 합류시킨다.
+     졸업·진급·신입생 입학은 이 한 번에만 일어난다(비시즌 동안 로스터는 지난 시즌 그대로). */
+  try {
+    const d0 = SEASON.d;
+    if (d0 && d0.phase === 'done' && !d0.off) seasonOffseason();
+  } catch (e) {}
   closeModal();
   seasonClear(); seasonNew(MY);
   if (CLUB) {
@@ -9262,7 +9309,8 @@ function seasonFinalize(d) {
     if (top && CLUB) { CLUB.rematch = { key: top, n: loss[top], season: seasonNo() }; saveClub(); }
   } catch (e) {}
   hofAdd(x);
-  seasonOffseason();
+  /* v75 — 여기서 졸업·진학을 처리하지 않는다. 마지막 경기가 끝난 뒤가 비시즌(스토브리그)이고,
+     스카우트·중학부 연계를 마친 뒤 [새 시즌 시작]에서 졸업·진급·1:1 입학이 한 번에 일어난다. */
   seasonSave();
   try { seasonArtPrefetch(); } catch (e) {}
   return x;
@@ -13934,7 +13982,8 @@ function pbPitch(fk, n) {
   const e = a[a.length - 1];
   e.pitches = (e.pitches | 0) + (n == null ? 1 : n);
 }
-function gameMvp() {
+/* v75 — MVP 후보 점수표(검수·표시 공용). gameMvp() 는 이 목록의 1위를 쓴다. */
+function gameMvpCands() {
   const w = st.result && st.result.winner;
   const cands = [];
   [st.away, st.home].forEach(k => {
@@ -13942,19 +13991,28 @@ function gameMvp() {
     for (const nm in bb) {
       const l = bb[nm];
       if (!l.ab && !l.bb) continue;
-      const sc = l.h * 2 + l.hr * 3 + l.rbi * 1.5 + l.r * .8 - (l.ab - l.h) * .18 + (k === w ? 2.6 : 0);
+      const sc = l.h * 2.4 + l.hr * 3.5 + l.rbi * 1.9 + l.r * .9 - (l.ab - l.h) * .18 + (k === w ? 2.6 : 0);   /* v75 — 승리 팀 가산점은 투수와 동일(2.6) */
       cands.push({ kind: 'bat', name: nm, team: k, win: k === w, sc,
         text: `${l.ab}타수 ${l.h}안타 ${l.hr ? l.hr + '홈런 ' : ''}${l.rbi}타점 ${l.sb ? (l.sb | 0) + '도루 ' : ''}${l.r}득점` });
     }
     ((st.pbox && st.pbox[k]) || []).forEach(pl => {
       if (!pl.outs) return;
-      const sc = pl.k * .8 + pl.outs * .22 - pl.er * 1.3 + (pl.win ? 4 : 0) + (pl.sv ? 2.5 : 0) + (k === w ? 1.8 : 0);
+      /* v75 — 투수 MVP 가중치: 5이닝 5K 무실점 승리투수가 2안타 2타점 타자에게 밀리지 않게
+         (이닝 ×.26 · 탈삼진 ×.70 · 자책 ×−2.1 · 피안타 ×−.22 + 4이닝 이상 무실점 보너스 2.0
+          + 승리 2.4 · 세이브 2.5 · 승리 팀 2.6). 실엔진 32경기로 맞춘 값 — 호진 님 "Mvp 가 무조건 타자임ㅡㅡ" */
+      const sc = pl.outs * .26 + pl.k * .70 - pl.er * 2.1 - (pl.h || 0) * .22
+        + ((pl.er === 0 && pl.outs >= 12) ? 2.0 : 0)
+        + (pl.win ? 2.4 : 0) + (pl.sv ? 2.5 : 0) + (k === w ? 2.6 : 0);
       cands.push({ kind: 'pit', name: pl.name, team: k, win: k === w, sc,
         text: `${ipText(pl.outs)}이닝 ${pl.h}피안타 ${pl.k}탈삼진 ${pl.er}자책${pl.win ? ' · 승리투수' : pl.sv ? ' · 세이브' : ''}` });
     });
   });
   cands.sort((a, b) => b.sc - a.sc);
-  return cands[0] || null;
+  return cands;
+}
+function gameMvp() {
+  const c = gameMvpCands();
+  return c[0] || null;
 }
 let ovTab = 'bat';
 function renderOvBody() {
@@ -16770,6 +16828,7 @@ function finishGame(reason) {
   try { lateClutchClear(); } catch (e) {}
   try { const db = $('derbyBar'); if (db) db.classList.add('hidden'); } catch (e) {}
   st.over = true; st.auto = false; st.stage = 'over'; st.step = null; st.seq = [];
+  try { talkChipPaint(); } catch (e) {}   /* v75 — 경기 종료 = 팀 토크 배지 즉시 걷기 */
   A.runners.length = 0;
   const aw = st.score[st.away] || 0, hm = st.score[st.home] || 0;
   let winner = null, loser = null;
@@ -17902,6 +17961,7 @@ function clearResultOverlay() {
   set('ovTitle', ''); set('ovTeams', '—'); set('ovScore', ''); set('ovText', '');
   const mvp = $('ovMvp'); if (mvp) { mvp.innerHTML = ''; mvp.style.display = 'none'; }
   const body = $('ovBody'); if (body) body.innerHTML = '';
+  try { talkChipPaint(); } catch (e) {}
   sel.ovOpen = false;
 }
 function startGame(mine, rival, venue) {
@@ -17950,6 +18010,7 @@ function setupMatch(mine, rival, startAuto, venue) {
   st.inning = 1; st.half = 'top'; st.outs = 0; st.ball = 0; st.strike = 0;
   /* v61 — 팀 토크·컷 상태는 경기마다 새로 시작한다 */
   st.talk = null; st.talkDone = false; st.dbg61 = null; st.dbg61b = null;
+  try { talkChipPaint(); } catch (e) {}   /* v75 — 새 경기 = 팀 토크 배지 0(1~5회에 뜨지 않는다) */
   st.score = {}; st.line = {}; st.hits = {}; st.errors = {};
   st.roster = {}; st.pit = {}; st.ord = {}; st.shift = {}; st.batIdx = {}; st.op = {}; st.dop = {};
   st.score[mine] = 0; st.score[rival] = 0;
@@ -21060,12 +21121,12 @@ function hubDash() {
         <span class="tm">${teamBadge(m.opp, 'sm')}<span>${opp.name || m.opp}</span></span><b>VS</b>
         <span class="tm r">${teamBadge(MY, 'sm')}<span>${t.name}</span></span>${chev('chev')}</button>`
     : gone
-    ? `<button class="vhNext" data-act="szgo"><span class="k">시즌 종료</span>
+    ? `<button class="vhNext" data-act="szgo"><span class="k">비시즌 · 스토브리그</span>
         <span class="tm">${teamBadge(gone.champion, 'sm')}<span>우승 ${((TEAMS[gone.champion] || {}).name) || '—'}</span></span>${chev('chev')}</button>`
     : `<button class="vhNext" data-act="szgo"><span class="k">새 시즌</span>
         <span class="tm">${teamBadge(MY, 'sm')}<span>${t.name}</span></span>${chev('chev')}</button>`;
   /* v36 — 플레이 볼 버튼 부제(다음 경기 안내) */
-  const playSub = gone ? '시즌 종료 · 대회 결과'
+  const playSub = gone ? '비시즌 · 스카우트 · 중학부 연계'
     : m ? `${m.type === 'tour' ? (SEASON.d && SEASON.d.tour ? SEASON.d.tour.name : '전국대회') : m.type === 'pr' ? '연습경기' : '주말리그'} · ${opp.name || m.opp}`
     : '다음 경기 없음';
   const tleft = CLUB.train && typeof CLUB.train.left === 'number' ? CLUB.train.left : 0;
@@ -21093,7 +21154,6 @@ function hubDash() {
       </section>
       ${(mgrBriefHidden() || !mgrBriefData()) ? mgrHelloHtml() : ''}
       ${summer3Html()}
-      ${mjCardHtml()}
       <div class="homeActs">
         <button class="haBtn play2" data-act="homeplay"><b>${actIc('ball')}플레이 볼</b><span>${playSub}</span></button>
         <button class="haBtn train2" data-act="train"><b>${actIc('dumb')}훈련하기</b><span>잔여 ${tleft}회 · 준비도 +${Math.min(3, CLUB.ready)}</span></button>
@@ -21272,13 +21332,20 @@ function tourRoundList() {
     <div class="tourList">${(mine ? [mine] : []).concat(others).map(row).join('')}</div></div>`;
 }
 function gradRows() {
-  const off = SEASON.d && SEASON.d.off;
-  if (!off) return '';
-  const g = off.grads || [];
-  return `<div class="lbSum"><div class="t">졸업식 · 3학년 ${g.length}명</div>
+  const d = SEASON.d;
+  if (!d || d.phase !== 'done') return '';
+  /* v75 — 비시즌에는 아직 졸업식을 치르지 않았다. d.off 가 없으면 '졸업 예정'으로 미리 보여 준다. */
+  const pending = !d.off;
+  const g = pending
+    ? CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 3).sort((a, b) => b.ovr - a.ovr)
+      .map(p => ({ name: p.name, pos: finalPosName(p), ovr: p.ovr }))
+    : (d.off.grads || []);
+  return `<div class="lbSum"><div class="t">${pending ? '졸업 예정' : '졸업식'} · 3학년 ${g.length}명</div>
     <div class="gradList">${g.map(x => `<div class="gradRow"><b>${x.name}</b><span>${x.pos} · ${x.ovr}</span>${x.pro ? `<i>${x.team ? x.team + ' ' + x.round : '프로 지명'}</i>` : ''}</div>`).join('') || '<div class="mNote">졸업생이 없습니다.</div>'}</div>
-    <div class="mNote">1·2학년은 진급하고, 신입생 ${(off.fresh || []).length}명이 입학했습니다.</div>
-    ${(off.fresh || []).length ? `<div class="mNote">${off.fresh.slice(0, 3).map(f => `<b>${f.name}</b> “${motivOf(f)}”`).join(' · ')}${off.fresh.length > 3 ? ` 외 ${off.fresh.length - 3}명` : ''}</div>` : ''}</div>`;
+    <div class="mNote">${pending
+      ? `새 시즌 시작과 함께 3학년이 졸업하고 1·2학년이 진급하며, 빈자리만큼 신입생이 1:1로 입학합니다.`
+      : `1·2학년은 진급하고, 신입생 ${(d.off.fresh || []).length}명이 입학했습니다.`}</div>
+    ${(!pending && (d.off.fresh || []).length) ? `<div class="mNote">${d.off.fresh.slice(0, 3).map(f => `<b>${f.name}</b> “${motivOf(f)}”`).join(' · ')}${d.off.fresh.length > 3 ? ` 외 ${d.off.fresh.length - 3}명` : ''}</div>` : ''}</div>`;
 }
 function seasonCalStrip(d) {
   const cur = seasonBlkIdx(d);
@@ -21289,7 +21356,9 @@ function hubSeason() {
   if (!hasClub()) return '';
   if (!SEASON.d) seasonNew(MY);
   const d = SEASON.d;
-  if (d.phase === 'done' && !d.off) seasonOffseason();
+  /* v75 — 시즌이 끝나도 여기서 바로 졸업·진학을 처리하지 않는다. 모든 경기가 끝난 뒤가
+     **비시즌(스토브리그)** — 스카우트·중학부 연계를 마음껏 진행하고, [새 시즌 시작]을 누를 때
+     졸업·진급·진학 확정·1:1 신입생 입학이 한 번에 반영된다(seasonOffseason 은 startNewSeason 이 부른다). */
   const rows = seasonStandingRows();
   const rank = myRank();
   const rec = d.rec[MY], gp = (d.gp | 0);
@@ -21362,6 +21431,7 @@ function hubSeason() {
     <div class="szProg"><b>${gp}</b> / ${SEASON_MAX_GAMES}경기<i>${ph.b}${(SEASON_MAX_GAMES - gp) > 0 && SEASON.d && SEASON.d.phase === 'done' ? ` · ${SEASON_MAX_GAMES - gp}경기 조기 종료` : ''}</i></div>
     <div class="szCal"><b>${actIc('cal', 'sm2')}${cal.text}</b><span>${cal.tag}</span><i>학사력 ${cal.wk + 1} / ${CAL_WEEKS}주</i></div>
     ${seasonCalStrip(d)}
+    ${d.phase === 'done' ? stoveCardHtml() : ''}
     ${tourBannerHtml(d.tour ? d.tour.idx : (SEASON_BLOCKS.filter(b => b.kind === 'tour' && SEASON_BLOCKS.indexOf(b) >= seasonBlkIdx(d))[0] || { tidx: 0 }).tidx,
       d.tour ? (TOUR_LABEL[d.tour.r] + (d.tour.done ? ' 종료' : ' 진행')) : ((SEASON_BLOCKS.filter(b => b.kind === 'tour' && SEASON_BLOCKS.indexOf(b) >= seasonBlkIdx(d))[0] || { short: '출정 준비' }).short + ' 예정'))}
     ${(() => {
@@ -21430,7 +21500,14 @@ function tourPathHtml(rows) {
 function openSeasonResult() {
   const d = SEASON.d;
   if (!d) return;
-  const off = d.off || seasonOffseason() || { grads: [], fresh: [] };
+  /* v75 — 비시즌에는 아직 졸업식을 치르지 않았다(새 시즌 시작 때 반영). 그래서 여기서는
+     d.off 가 없으면 **미리보기**(졸업 예정 3학년)만 보여 주고, 신입생은 "새 시즌 시작 때 입학"으로 적는다. */
+  const pending = !d.off;
+  const off = d.off || (() => {
+    const grads = CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 3).sort((a, b) => b.ovr - a.ovr)
+      .map(p => ({ name: p.name, pos: finalPosName(p), ovr: p.ovr, pro: false }));
+    return { grads: grads, fresh: [], mid: [], midLost: [] };
+  })();
   const ch = d.champion;
   const paths = seasonTourPaths(d);
   const pathHtml = paths.length
@@ -21449,10 +21526,10 @@ function openSeasonResult() {
       ${sceneBanner('event_1_farewell', '3학년 고별식', '마지막 여름을 함께 뛴 선배들', 'sm')}
       <div class="gradList">${(off.grads || []).map(g => `<div class="gradRow"><b>${g.name}</b><span>${g.pos} · ${g.ovr}</span>${g.pro ? `<i>${g.team ? g.team + ' ' + g.round : '프로 지명'}</i>` : ''}</div>`).join('') || '<div class="mNote">졸업생이 없습니다.</div>'}</div>
       ${sceneBanner('event_5_entrance', '봄, 신입생 입학', `새 식구 ${(off.fresh || []).length}명`)}
-      <div class="mNote">1·2학년은 진급하고, 신입생 ${(off.fresh || []).length}명이 입학했습니다.</div>
+      <div class="mNote">${pending ? '새 시즌 시작을 누르면 1·2학년이 진급하고, 3학년 졸업 수만큼 신입생이 1:1로 입학합니다.' : `1·2학년은 진급하고, 신입생 ${(off.fresh || []).length}명이 입학했습니다.`}</div>
       ${(off.fresh || []).length ? `<div class="mNote">${off.fresh.slice(0, 3).map(f => `<b>${f.name}</b> “${motivOf(f)}”`).join(' · ')}${off.fresh.length > 3 ? ` 외 ${off.fresh.length - 3}명` : ''}</div>` : ''}
       ${mjEnrollHtml(off.fresh || [])}</div>
-    <div class="mNote">야구부 정원 <b>${clubTotal()} / ${ROSTER_CAP}명</b>${rosterBonus() ? ` (확장 +${rosterBonus()})` : ''} — 3학년 ${(off.grads || []).length}명 졸업 · 신입생 <b>${(off.fresh || []).length}명</b> 입학</div>`);
+    <div class="mNote">야구부 정원 <b>${clubTotal()} / ${ROSTER_CAP}명</b>${rosterBonus() ? ` (확장 +${rosterBonus()})` : ''} — 3학년 ${(off.grads || []).length}명 ${pending ? '졸업 예정' : '졸업'} · 신입생 <b>${(off.fresh || []).length}명</b> ${pending ? '입학 예정' : '입학'}</div>`);
   openModalFoot(`<button class="mkGo" data-act="newseason">새 시즌 시작 · 신입생 입학</button>`);
   $('modal').classList.add('mk');
 }
@@ -21575,19 +21652,14 @@ function hubOps() {
       </div>`;
     })()}
     ${wcutHtml()}
-    ${mjBannerHtml()}
     <div class="facGrid">${cards}</div>
-    <div class="opsGo"><div class="t">입부 · 코치 초빙</div>
+    <div class="opsGo"><div class="t">입부 · 스카우트</div>
+      ${scoutAreaHtml()}
       <div class="btns">
-        <button class="big" data-act="draft"><b>신입생 스카우트</b><span>중학교 유망주 지명</span></button>
         <button class="big" data-act="admit"><b>교내 입부 테스트</b><span>숨은 인재 발굴</span></button>
         <button class="big" data-act="coach"><b>코치 초빙</b><span>감독·투코·타코 선임</span></button>
       </div>
-      <div class="mkBar">신입생 풀 <b style="color:#ffd166">${(CLUB.dr ? CLUB.dr.pool.length : 36)}</b>명 · <b style="color:#ffd166">${capTxt()}</b> · 파견비 <b style="color:#ffd166">${money(scoutFee())}</b>${CLUB.dr && CLUB.dr.done ? ' · 이번 시즌 스카우트 완료' : ''}</div>
-      <div class="mkBar">입학 예정 — 중학부 <b style="color:#ffd166">${(CLUB.incomingMid || []).length}</b>명(최대 2) · 스카우트 <b style="color:#ffd166">${(CLUB.incoming || []).length}</b>명(최대 3)</div>
-      <div class="mkBar">새 시즌 1학년 <b style="color:#ffd166">3학년 졸업 수만큼 1:1 충원</b></div>
-      <div class="mkBar"><span style="color:#8fa6c2">· 중학부 → 스카우트 → 일반 신입생 순서</span></div>
-      <div class="mkBar">교내 입부는 <b style="color:#ffd166">시즌 중 바로 합류</b><span style="color:#8fa6c2"> · 지원자 3명/시즌 · 남은 ${admitLeft()}명</span></div>
+      <div class="mkBar">교내 입부는 <b class="hl">시즌 중 바로 합류</b><span style="color:#8fa6c2"> · 지원자 3명/시즌 · 남은 ${admitLeft()}명</span></div>
     </div>
     <div class="opsSec"><div class="t">코치진 · 훈련 담당</div>${coachStripHtml()}</div>`;
 }
@@ -21663,7 +21735,6 @@ function hubOffice() {
       <em>야구부 ${all.length}명 · 평균 OVR ${avgOvr} · 컨디션 ${condAvg()}</em>
     </div>
     ${scouted.length ? `<div class="ofChips" style="margin:0 0 5px">${scouted.map(s => `<span class="chip" style="pointer-events:none">${s.club} · ${s.name}</span>`).join('')}</div>` : ''}
-    ${mjOfficeSection()}
     <div class="ofSec"><b>코치진</b><i>감독 · 투수코치 · 타격코치 — 보직별 초빙/교체</i></div>
     ${officeCoachCards()}
     <div class="ofSec"><b>매니저</b><i>훈련·컨디션 담당</i></div>
@@ -23399,7 +23470,7 @@ function mjBonusOf(it) { return it >= 75 ? 4 : it >= 65 ? 3 : 2; }
 /* 진학 오퍼 — 시즌당 2명. 로스터·고정비는 건드리지 않는다(예약은 시즌 말에) */
 function mjOffer(did) {
   const mj = mjState(); if (!mj) return null;
-  if (SEASON.d && SEASON.d.phase === 'done') return toast('시즌이 끝나 오퍼를 보낼 수 없습니다');
+  if (!stoveOpen()) return toast(STOVE_WHY);   /* v75 — 진학 오퍼는 비시즌에만 */
   const p = (mj.pool || []).find(x => x && x.did === did);
   if (!p) return null;
   if (mjOfferOf(mj, did)) return toast('이미 관심을 보낸 유망주입니다');
@@ -23412,9 +23483,20 @@ function mjOffer(did) {
   try { renderHub(); } catch (e) {}
   return p;
 }
+/* ══ v75 — 비시즌(스토브리그) 창 ═══════════════════════════════════════
+   호진 님: "유소년이라던가 중학교 연계도 모든경기 끝나고 하는게 좋을듯.."
+   → 시즌이 도는 동안(1~50경기)에는 중학부 연계 오퍼 · 교류전 초대 · 신입생 스카우트를
+     열지 않고, **마지막 경기가 끝난 뒤 ~ [새 시즌 시작] 전까지**의 비시즌에만 연다.
+   판정은 한 곳: phase==='done' 이고 아직 졸업·진학(d.off)을 치르지 않은 구간.
+   (v74 세이브가 이미 d.off 를 만들어 둔 경계 상태라면 진학은 끝난 것이라 열지 않는다) */
+function stoveOpen() {
+  const d = SEASON.d;
+  return !!(hasClub() && d && d.phase === 'done' && !d.off);
+}
+const STOVE_WHY = '모든 경기 종료 후(비시즌)에 열립니다';
 /* 교류전 초대 — 오퍼한 유망주가 중반(10주) 이후, 두 번째는 후반(18주) 이후 찾아온다 */
 function mjTick() {
-  if (!hasClub() || !SEASON.d || SEASON.d.phase === 'done') return null;
+  if (!stoveOpen()) return null;   /* v75 — 시즌 중 자동 초대 0 */
   let mj; try { mj = mjState(); } catch (e) { return null; }
   if (!mj || !mj.offers.length) return null;
   if (mj.ev && !mj.ev.done) return mj.ev;
@@ -23457,6 +23539,7 @@ function mjEventDef(p, mj) {
 }
 function mjEventOpen() {
   if (!hasClub()) return null;
+  if (!stoveOpen()) { toast(STOVE_WHY); return null; }   /* v75 — 교류전도 비시즌에만 */
   const mj = mjState();
   const p = mjPending(mj);
   if (!p) { toast('지금은 찾아온 중3 유망주가 없습니다'); return null; }
@@ -23558,7 +23641,7 @@ function mjStatusLine(mj, p) {
 }
 function mjRowsHtml(mj) {
   const clock = (typeof trainClockKey === 'function') ? trainClockKey() : 0;
-  const canOffer = !!(SEASON.d && SEASON.d.phase !== 'done') && mjOffersLeft(mj) > 0;
+  const canOffer = stoveOpen() && mjOffersLeft(mj) > 0;   /* v75 — 비시즌에만 오퍼 */
   return (mj.pool || []).map(p => {
     const o = mjOfferOf(mj, p.did);
     const it = mjInterest(p, mj);
@@ -23583,7 +23666,7 @@ function mjBodyHtml(mj) {
   const pend = mjPending(mj);
   const offers = (mj.offers || []).length;
   const signed = (mj.sign || []);
-  const phaseDone = !!(SEASON.d && SEASON.d.phase === 'done');
+  const phaseDone = !stoveOpen();   /* v75 — 비시즌이 아니면(시즌 중) 오퍼·교류전은 잠긴다 */
   return `${sceneBanner(MI_ART.visit, '중학부 연계', '지역 중학교 · 중3 유망주', 'sm')}
     <div class="mjLede"><div><div class="rd">중학부 연계</div>
       <div class="mt">연계 중학교 <b>${(mj.schools || []).length}</b>곳 · 중3 유망주 <b>${(mj.pool || []).length}</b>명 · 진학 오퍼 <b>${offers}/${MI.offerMax}</b></div></div>
@@ -23597,7 +23680,7 @@ function mjBodyHtml(mj) {
       <div class="who"><b>${pend.name}</b> · 관심 ${mjInterest(pend, mj)} · ${pend.mid} 출신</div>
       <button data-mjev="1">합동 연습 · 교류전 진행</button>
     </div>` : ''}
-    <div class="ofSec"><b>중3 유망주 ${(mj.pool || []).length}명</b><i>${phaseDone ? '시즌 종료 — 진학 결과는 결산에 남습니다' : `오퍼 ${mjOffersLeft(mj)}장 남음 · 교류전은 ${MI.evWk}주 이후`}</i></div>
+    <div class="ofSec"><b>중3 유망주 ${(mj.pool || []).length}명</b><i>${phaseDone ? '모든 경기 종료 후(비시즌)에 열립니다' : `비시즌 · 오퍼 ${mjOffersLeft(mj)}장 남음 · 교류전은 ${MI.evWk}주 이후`}</i></div>
     <div class="mkList">${mjRowsHtml(mj)}</div>
     ${signed.length ? `<div class="ofSec"><b>진학 확정 ${signed.length}명</b><i>다음 시즌 1학년으로 합류</i></div>
       <div class="mkList">${signed.map(s => `<div class="mjRow"><div class="w">
@@ -23608,6 +23691,7 @@ function mjBodyHtml(mj) {
 }
 function openMidSchool() {
   if (!hasClub()) return openCreate();
+  if (!stoveOpen()) { toast(STOVE_WHY); return null; }   /* v75 — 비시즌에만 열린다 */
   const mj = mjState();
   try { mjTick(); } catch (e) {}
   openModal('중학부 연계', `지역 중학교 ${(mj.schools || []).length}곳 · 중3 유망주 ${(mj.pool || []).length}명 · 오퍼 ${(mj.offers || []).length}/${MI.offerMax}`, mjBodyHtml(mj));
@@ -23626,64 +23710,69 @@ function mjRefresh() {
   try { scnWarm(body); } catch (e) {}
   return true;
 }
-/* 홈 카드 — 교류전이 준비되면 금색, 아니면 조용한 안내 */
-function mjCardHtml() {
-  if (!hasClub() || !SEASON.d) return '';
-  let mj; try { mj = mjState(); } catch (e) { return ''; }
-  if (!mj) return '';
-  const pend = mjPending(mj);
-  if (pend) {
-    const it = mjInterest(pend, mj);
-    return `<div class="mjCard hot">
-      <div class="mjT"><i>중학부 교류전</i><span class="mjTt">${pend.mid} · ${pend.name}</span><em>관심 ${it}</em></div>
-      <div class="mjS">점찍어 둔 중3 유망주가 우리 구장에 찾아왔습니다 — <b>합동 연습</b> 또는 <b>교류전</b></div>
-      <button class="mjB go" data-act="mjevent">교류전 진행하기</button>
-    </div>`;
-  }
-  const offered = (mj.offers || []).length;
-  const first = (mj.pool || []).find(p => mjOfferOf(mj, p.did));
-  if (offered && first) {
-    const it = mjInterest(first, mj);
-    const clock = (typeof trainClockKey === 'function') ? trainClockKey() : 0;
-    const ev = mjEvOf(mj, first.did);
-    return `<div class="mjCard">
-      <div class="mjT"><i>중학부 연계</i><span class="mjTt">중3 유망주 ${offered}명 점찍음</span><em>관심 ${it}</em></div>
-      <div class="mjS">${ev ? `${first.mid} ${first.name} — ${ev.kind === 'game' ? '교류전을 마쳤습니다' : '합동 연습을 마쳤습니다'}` : `${first.mid} ${first.name} · 관심 ${it} — 교류전은 중반 이후(${MI.evWk}주${clock < MI.evWk ? ` · 지금 ${clock}주` : ''})`}</div>
-      <button class="mjB go" data-act="mjschool">중학부 연계 열기</button>
-    </div>`;
-  }
-  return `<div class="mjCard quiet">
-    <div class="mjT"><i>중학부</i><span class="mjTt">지역 연계 중학야구부</span><em>${(mj.pool || []).length}명</em></div>
-    <div class="mjS">${(mj.schools || []).map(s => s.n).join(' · ')} — 중3 유망주에게 진학 오퍼를 보내고 고1로 데려오세요</div>
-    <button class="mjB go" data-act="mjschool">유망주 보기</button>
+/* ══ v75 — 스카우트 · 중학부 연계를 운영 탭 한 곳으로 ═════════════════════
+   호진 님: "중학교 연계도 스카우트 하는곳으로 빼고"
+   → 홈 카드(중학부)·감독실 패널·운영 탭 배너로 흩어져 있던 중학부 연계를 걷어 내고,
+     운영 탭 스카우트 영역 안에 [신입생 스카우트] [중학부 연계]를 나란히 둔다.
+   → 시즌이 도는 동안에는 두 버튼 모두 잠기고 "모든 경기 종료 후(비시즌)에 열립니다"만 남는다. */
+function mjQuickState() {
+  if (!hasClub() || !SEASON.d) return null;
+  try { return mjState(); } catch (e) { return null; }
+}
+function scoutAreaHtml() {
+  const stove = stoveOpen();
+  const mj = mjQuickState();
+  const pend = mj ? mjPending(mj) : null;
+  const offered = mj ? (mj.offers || []).length : 0;
+  const poolN = mj ? (mj.pool || []).length : 0;
+  const schools = mj ? (mj.schools || []).map(s => s.n).join(' · ') : '';
+  const dp = (CLUB.dr && CLUB.dr.picks) ? CLUB.dr.picks.filter(p => p.team === 'me').length : 0;
+  const drDone = !!(CLUB.dr && CLUB.dr.done);
+  const midIn = (CLUB.incomingMid || []).length, scIn = (CLUB.incoming || []).length;
+  const lock = stove ? '' : ' disabled';
+  return `<div class="scoutArea">
+    <div class="saH"><b>스카우트 · 중학부 연계</b><i>${stove ? '비시즌 진행 중' : '비시즌에만'}</i></div>
+    <div class="btns">
+      <button class="big" data-act="draft"${lock}><b>신입생 스카우트</b><span>중학교 유망주 지명</span></button>
+      <button class="big" data-act="mjschool"${lock}><b>중학부 연계</b><span>지역 중3 진학 오퍼</span></button>
+    </div>
+    <div class="stoveBar${stove ? ' on' : ''}">${stove
+      ? '모든 경기가 끝난 비시즌입니다 — 스카우트·중학부 연계를 지금 진행하세요'
+      : '모든 경기 종료 후(비시즌)에 열립니다'}</div>
+    ${pend ? `<div class="saVisit"><b>${pend.mid} ${pend.name}</b><span>교류전 대기 · 관심 ${mjInterest(pend, mj)}</span>
+      <button data-act="mjevent">진행</button></div>` : ''}
+    <div class="mkBar">신입생 풀 <b class="hl">${(CLUB.dr && CLUB.dr.pool ? CLUB.dr.pool.length : 36)}</b>명 · ${capTxt()} · 파견비 <b class="hl">${money(scoutFee())}</b>${drDone ? ' · 이번 시즌 스카우트 완료' : ''}</div>
+    <div class="mkBar">중학부 — ${schools || '연계 중학교'} · 중3 <b class="hl">${poolN}</b>명 · 오퍼 <b class="hl">${offered}/${MI.offerMax}</b></div>
+    <div class="mkBar">입학 예정 — 중학부 <b class="hl">${midIn}</b>명(최대 2) · 스카우트 <b class="hl">${scIn + dp}</b>명(최대 3)</div>
+    <div class="mkBar">새 시즌 1학년 <b class="hl">3학년 졸업 수만큼 1:1 충원</b> · 중학부 → 스카우트 → 일반 신입생 순서</div>
   </div>`;
 }
-/* 운영 탭 배너 */
-function mjBannerHtml() {
-  if (!hasClub() || !SEASON.d) return '';
-  let mj; try { mj = mjState(); } catch (e) { return ''; }
-  if (!mj) return '';
-  const pend = mjPending(mj);
-  const offered = (mj.offers || []).length;
-  return `<div class="mjBan">
-    <div class="t"><i>연계</i><span class="mjTt">지역 중학부</span><em>${pend ? '교류전 대기' : offered ? `오퍼 ${offered}/${MI.offerMax}` : `중3 ${(mj.pool || []).length}명`}</em></div>
-    <div class="s">${(mj.schools || []).map(s => s.n).join(' · ')} — 별도 2군 로스터 없이 <b>점찍기 → 교류전 → 고1 입학</b></div>
-    <button data-act="mjschool">중학부 연계 열기</button>
+/* 비시즌 카드 — 시즌 탭. 스카우트·중학부 연계를 마치고 [새 시즌 시작]으로 넘어간다 */
+function stoveCardHtml() {
+  const d = SEASON.d;
+  if (!d || d.phase !== 'done' || d.off) return '';
+  const mj = mjQuickState();
+  const pend = mj ? mjPending(mj) : null;
+  const offered = mj ? (mj.offers || []).length : 0;
+  const grads = CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 3).length;
+  const dp = (CLUB.dr && CLUB.dr.picks) ? CLUB.dr.picks.filter(p => p.team === 'me').length : 0;
+  const midIn = (CLUB.incomingMid || []).length, scIn = (CLUB.incoming || []).length;
+  return `<div class="stoveCard">
+    <div class="h"><i>비시즌</i>스토브리그<em>${seasonGpTxt(d)}</em></div>
+    <p>모든 경기가 끝났습니다. <b>신입생 스카우트</b>와 <b>중학부 연계</b>를 여기서 마친 뒤 <b>[새 시즌 시작]</b>을 누르면
+      3학년 <b>${grads}명</b> 졸업과 함께 <b>1:1 충원</b>으로 새 1학년이 입학합니다.</p>
+    <div class="rows">
+      <span>졸업 예정 <b>${grads}명</b></span>
+      <span>중학부 오퍼 <b>${offered}/${MI.offerMax}</b>${pend ? ' · <em>교류전 대기</em>' : ''}</span>
+      <span>스카우트 지명 <b>${dp}/3</b></span>
+      <span>입학 예정 <b>${midIn + scIn + dp}명</b> · 중학부 ${midIn} · 스카우트 ${scIn + dp}</span>
+    </div>
+    <div class="btns">
+      <button data-act="draft">신입생 스카우트</button>
+      <button data-act="mjschool">중학부 연계</button>
+      ${pend ? '<button data-act="mjevent">교류전 진행</button>' : ''}
+    </div>
   </div>`;
-}
-/* 감독실 패널 */
-function mjOfficeSection() {
-  if (!hasClub()) return '';
-  let mj; try { mj = mjState(); } catch (e) { return ''; }
-  if (!mj) return '';
-  const pend = mjPending(mj);
-  const offered = (mj.offers || []).length;
-  return `<div class="ofSec"><b>지역 연계 중학부</b><i>중3 유망주 진학 오퍼 · 정원·고정비 영향 없음</i></div>
-    <div class="mjOf">
-      <div class="mjOfS">${(mj.schools || []).map(s => `<span>${s.n}</span>`).join('')}</div>
-      <div class="mjOfR">중3 유망주 <b>${(mj.pool || []).length}명</b> · 오퍼 <b>${offered}/${MI.offerMax}</b>${pend ? ` · <em>${pend.mid} ${pend.name} 교류전 대기</em>` : ''}</div>
-      <button class="mjOfB go" data-act="mjschool">중학부 연계 열기</button>
-    </div>`;
 }
 /* 봄, 신입생 입학 — 중학부 출신 서사 */
 function mjEnrollHtml(fresh) {
@@ -23819,6 +23908,7 @@ function draftState() {
 }
 function openDraft() {
   if (!hasClub()) return openCreate();
+  if (!stoveOpen()) { toast(STOVE_WHY); return null; }   /* v75 — 신입생 스카우트도 비시즌에만 */
   const d = draftState();
   MK.view = 'draft'; MK.q = ''; MK.pos = 'all'; MK.sort = 'rise';
   if (!d.started) return draftIntro(d);
@@ -24926,7 +25016,10 @@ function v61AutoResolve() {
 function talkChipPaint() {
   const el = $('talkChip');
   if (!el) return;
-  if (!st.talk || !st.started || st.over) { el.classList.remove('on'); return; }
+  /* v75 — 팀 토크를 고르지 않은 경기(새 경기 1~5회 · 경기 종료 뒤)에는 배지를 **완전히** 지운다.
+     v74까진 .on 만 떼고 내용을 남겨, 지난 경기에서 고른 토크 배지(컨택 +2 · 파워 +6)가
+     다음 경기 4회까지 야구장 우하단에 그대로 떠 있었다(호진 님 스샷). */
+  if (!st.talk || !st.started || st.over) { el.classList.remove('on'); el.innerHTML = ''; return; }
   const t = st.talk;
   const bits = [];
   if (t.contact) bits.push('컨택 +' + t.contact);
@@ -25637,6 +25730,8 @@ window.__G = {
   },
   trophy() { showTrophy(); return SEASON.d ? SEASON.d.champion : null; },
   seasonMvp() { return gameMvp(); },
+  /* v75 — 경기 MVP 후보 점수표(투수·타자 가중치 검수용) */
+  get mvpCands() { try { return gameMvpCands().slice(0, 8); } catch (e) { return []; } },
   ruleTest() {
     const keepB = st.bases.slice(), keepO = st.outs;
     st.bases = [{ name: 'A', spd: 70 }, null, null]; st.outs = 1;
@@ -34780,7 +34875,8 @@ if (hasClub() && !SEASON.d) seasonNew(MY);
 if (SEASON.d) {
   if (!SEASON.d.rotList[MY] || !SEASON.d.rotList[MY].length) SEASON.d.rotList[MY] = seasonArms(MY).map(p => p.name);
   seasonApplyRec();
-  if (SEASON.d.phase === 'done') { hofAdd(SEASON.d); seasonOffseason(); }
+  /* v75 — 비시즌 세이브를 다시 열어도 졸업·진학을 앞당기지 않는다(새 시즌 시작 때 반영) */
+  if (SEASON.d.phase === 'done') { hofAdd(SEASON.d); }
 }
 setupMatch(hasClub() ? MY : (AI_KEYS[0] || TEAM_KEYS[0]), hasClub() ? (AI_KEYS[0] || TEAM_KEYS[0]) : (TEAM_KEYS[1] || TEAM_KEYS[0]), false);
 renderTeamGrid();
@@ -34801,7 +34897,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=74', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=75', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
