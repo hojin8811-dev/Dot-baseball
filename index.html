@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v73 고교야구</title>
+<title>꼬마베이스볼 · v73b 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -728,7 +728,9 @@
   /* 경기 종료 */
   #overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(4,5,8,.84);
     backdrop-filter:blur(3px);z-index:26;transition:opacity .3s}
-  #overlay.hidden{opacity:0;pointer-events:none}
+  /* v73b — [버그1] 결과서 잔상: opacity:0 만으로 숨기면 backdrop-filter 가 남은 레이어가
+     폰에서 '경기 종료 · 0 : 0' 영역으로 비쳐 보일 수 있었다. 숨길 때는 아예 그리지 않는다. */
+  #overlay.hidden{display:none!important;opacity:0;pointer-events:none}
   .ovbox{width:min(92%,356px);padding:17px 18px;border-radius:13px;text-align:center;
     background:linear-gradient(180deg,#241a12,#0d0906);border:1px solid #c8a253;
     box-shadow:0 0 30px rgba(0,0,0,.8),inset 0 0 24px rgba(0,0,0,.7)}
@@ -6635,6 +6637,17 @@ table.stand tr.me td.pct{color:#a35f18!important}
 /* ④ 오늘의 마운드 — 고정 푸터에 마지막 행이 가리지 않게 */
 .mndList{padding-bottom:40px!important}
 
+/* v73b — [버그2] 마운드 시트: 스크롤 영역(.mndScroll)과 하단 버튼 바(.mndFoot)를 flex 로 분리.
+   sticky 로 띄우면 스크롤 위치에 따라 마지막 카드가 '이대로 경기 시작' 바에 가려졌다
+   (키링 v72 실플레이 리포트). 이제 목록은 자기 영역에서만 스크롤하고 바는 그 아래에 선다. */
+#mBody.mndBody{overflow:hidden}
+.mndBody .mndScroll{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mndBody .mndScroll>*{flex:0 0 auto}
+.mndBody .mndFoot{position:static;bottom:auto;z-index:auto;flex:0 0 auto;background:#fff!important;
+  border-top:1px solid #efeade;padding:6px 0 0;margin-top:1px}
+.mndBody .mndList{padding-bottom:6px!important}
+
 /* ⑤ 홈 '올 여름의 세 줄' */
 .summer3{margin:5px 0 0;background:#fff;border:1px solid var(--line);border-radius:9px;
   box-shadow:0 2px 0 #e9e4d8;padding:5px 9px 6px}
@@ -7400,7 +7413,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v73</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v73b</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -17042,13 +17055,15 @@ function openMound(mode) {
   const sp = findP1(CLUB.starter);
   const order = { '선발': 0, '중간': 1, '마무리': 2, '육성': 3 };
   const list = CLUB.pit.slice().sort((a, b) => (order[a.role] || 0) - (order[b.role] || 0) || b.ovr - a.ovr);
-  const h = `<div class="mNote">경기 전 마운드 점검 — <b>오늘 선발</b>과 <b>중계 1·2순위 · 마무리</b>를 1탭으로 정하고 바로 시작합니다. 체력이 낮은 투수는 쉬게 하는 편이 좋아요.</div>
+  const h = `<div class="mndScroll"><div class="mNote">경기 전 마운드 점검 — <b>오늘 선발</b>과 <b>중계 1·2순위 · 마무리</b>를 1탭으로 정하고 바로 시작합니다. 체력이 낮은 투수는 쉬게 하는 편이 좋아요.</div>
     <div class="mndHint">육성 투수도 <b>[중계]</b> · <b>[마무리]</b>로 불펜에 올릴 수 있어요 — 피로가 찬 투수와 자리를 맞바꾸면 됩니다. (선발은 선발 보직 투수만)</div>
     ${moundWarn58()}
     <div class="mndSum" id="mndSum">${moundSummary()}</div>
-    <div class="mndList">${list.map(moundRowHtml).join('')}</div>
+    <div class="mndList">${list.map(moundRowHtml).join('')}</div></div>
     <div class="mndFoot"><button class="mndGo" data-mgo="1">이대로 경기 시작</button><button class="mndCancel" data-mcancel="1">취소</button></div>`;
   openModal('오늘의 마운드', `${teamOf(MY).name} · 투수 ${CLUB.pit.length}명 · 체력 보고 선발·불펜 지정`, h);
+  /* v73b — [버그2] 목록(.mndScroll)만 스크롤하고 버튼 바(.mndFoot)는 그 아래에 고정 — 마지막 카드가 가리지 않는다 */
+  $('mBody').classList.add('mndBody');
   return true;
 }
 function moundRepaint() {
@@ -17321,6 +17336,7 @@ function openModal(title, sub, html) {
   $('mTitle').textContent = title;
   $('mSub').textContent = sub || '';
   $('mBody').innerHTML = html;
+  $('mBody').classList.remove('mndBody');   /* v73b — 마운드 시트 전용 레이아웃 클래스는 열 때마다 초기화 */
   $('mBody').scrollTop = 0;
   openModalFoot('');                 /* v65 — 이전 모달의 푸터가 남지 않게 */
   $('modal').classList.add('show');
@@ -17717,7 +17733,7 @@ function loop(ts) {
 /* ── 25. 경기 준비 · 상대 학교 선택 ─────────────────────── */
 /* 내 학교는 'me'(홈·말 공격). 여기서는 나머지 127개교 중 연습 상대를 고른다. */
 const MY = 'me';
-const sel = { rival: 'h002', reg: 'all' };
+const sel = { rival: 'h002', reg: 'all', ovOpen: false };   /* v73b — 결과서를 보고 상대 학교 화면에 들어왔는지 */
 function recOf(k) { const t = TEAMS[k]; return t.rec.w + '-' + t.rec.l; }
 function logoTag(key, cls) {
   const t = teamOf(key);
@@ -17779,6 +17795,9 @@ function pickTeam(k) {
 function showSelect() {
   if (!hasClub()) return openCreate();
   if (st.started && !st.over) { st.paused = true; }
+  /* v73b — [버그1] 결과서를 보고 들어왔는지 기억한다. 여기서 기억하지 않으면 뒤로가기 한 번에
+     내용 없는 결과서('경기 종료 · 0 : 0')가 게임 위에 다시 떠 버린다. */
+  sel.ovOpen = !$('overlay').classList.contains('hidden');
   $('overlay').classList.add('hidden');
   $('hub').classList.add('hidden');
   sel.rival = (st.away && st.away !== MY && TEAMS[st.away]) ? st.away : sel.rival;
@@ -17796,10 +17815,23 @@ function showSelect() {
 function backToGame() {
   $('select').classList.add('hidden');
   if (st.started && !st.over) { st.paused = false; $('overlay').classList.add('hidden'); }
-  else if (st.over) { $('overlay').classList.remove('hidden'); }
-  else showLobby();
+  /* v73b — [버그1] 실제로 끝낸 경기의 결과서(st.result)를 보고 들어왔을 때만 다시 띄운다.
+     예전엔 st.over 만 보고 띄워서, 홈에서 상대 학교 화면을 열었다 닫기만 해도
+     빈 결과서('경기 종료 · 0 : 0')가 화면에 남았다. */
+  else if (st.over && st.result && sel.ovOpen) { $('overlay').classList.remove('hidden'); }
+  else { if (st.over) $('overlay').classList.add('hidden'); sel.ovOpen = false; showLobby(); }
   syncButtons();
   bgmSync();
+}
+/* v73b — [버그1] 새 경기를 세팅할 때 지난 경기 결과서를 완전히 걷어 낸다(내용까지 비운다).
+   경기 화면 위에 결과 영역이 남거나, 빈 결과서가 '경기 종료 · 0 : 0' 으로 되살아나는 길을 막는다. */
+function clearResultOverlay() {
+  const o = $('overlay'); if (o) o.classList.add('hidden');
+  const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+  set('ovTitle', ''); set('ovTeams', '—'); set('ovScore', ''); set('ovText', '');
+  const mvp = $('ovMvp'); if (mvp) { mvp.innerHTML = ''; mvp.style.display = 'none'; }
+  const body = $('ovBody'); if (body) body.innerHTML = '';
+  sel.ovOpen = false;
 }
 function startGame(mine, rival, venue) {
   if (!mine || !rival || mine === rival) return;
@@ -17927,7 +17959,7 @@ function setupMatch(mine, rival, startAuto, venue) {
   for (const k in TRAILS) delete TRAILS[k];
   P.cat.bob = 0; P.bat.bob = 0;
   FIELDER_SLOTS.forEach(k => { P[k].ox = 0; P[k].oy = 0; P[k].run = 0; P[k].catch = 0; P[k].dive = 0; });
-  $('overlay').classList.add('hidden');
+  clearResultOverlay();   /* v73b — [버그1] 새 경기 시작 = 지난 결과서 흔적 0 */
   REC.buf.length = 0;
   CROWD.energy = 0; CROWD.base = 0;
   camReset();
@@ -34689,7 +34721,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=73', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=73b', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);

@@ -1,4 +1,4 @@
-/*! 꼬마베이스볼 v73 — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+/*! 꼬마베이스볼 v73b — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
     v69b 변경
      · 그림(webp/png/jpg)은 **캐시 우선** — 예전엔 500여 장의 얼굴 칩까지 매번
        cache:'no-cache' 로 재검증해 폰 회선에서 홈 그림이 줄을 서다 빈 칸으로 남았다.
@@ -11,7 +11,7 @@
     v72 변경
      · 매니저 동작 3종(`_full`·`_p2`·`_p3`)은 **무대를 열 때 그 매니저의 나머지 동작만** 미리 받는다
        (전 36장 2.9MB 를 install 에서 받지 않는다 — 첫 화면 부하는 v71 그대로). */
-var CACHE = 'dot-baseball-v73-20261212';
+var CACHE = 'dot-baseball-v73b-20261212';
 var CACHE_OLD = /^dot-baseball-v/;
 var PRECACHE = ['./', './index.html', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',

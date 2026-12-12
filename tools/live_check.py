@@ -43,7 +43,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "preview")
 PORT = 8823
-TAG = "v73"
+TAG = "v73b"
 VER = 73
 VW, VH = 390, 844
 PHONE_W, PHONE_H = 390, 680
@@ -9222,14 +9222,18 @@ async def v64_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          sl["disp"] != "none" and sl["w"] > 20 and sl["inView"], json.dumps(sl, ensure_ascii=False))
     await page.evaluate("() => { document.getElementById('select').classList.add('hidden'); __G.showHub('dash'); }")
 
-    # ── MINOR-5 — 오늘의 마운드 하단 여백 ────────────────────────────
-    md = await page.evaluate("""() => { openMound(); const l = document.querySelector('#mBody .mndList');
-      const cs = l ? getComputedStyle(l) : null; const f = document.querySelector('#mBody .mndFoot');
-      return { pad: cs ? cs.paddingBottom : null, rows: document.querySelectorAll('#mBody .mndRow').length,
-        footH: f ? Math.round(f.getBoundingClientRect().height) : 0 }; }""")
+    # ── MINOR-5 — 오늘의 마운드 하단 (v73b: 목록 스크롤 영역과 버튼 바를 flex 로 분리) ─────────
+    md = await page.evaluate("""() => { openMound(); const sc = document.querySelector('#mBody .mndScroll');
+      const f = document.querySelector('#mBody .mndFoot'); const body = document.getElementById('mBody');
+      if (!sc || !f) return { split: false };
+      sc.scrollTop = sc.scrollHeight;
+      const rows = [...document.querySelectorAll('#mBody .mndRow')];
+      const last = rows[rows.length - 1].getBoundingClientRect(), fr = f.getBoundingClientRect();
+      return { split: true, rows: rows.length, bodyScrolls: body.scrollHeight > body.clientHeight + 1,
+        footH: Math.round(fr.height), gap: Math.round(fr.top - last.bottom), lastAboveBar: last.bottom <= fr.top + .5 }; }""")
     await page.wait_for_timeout(250)
-    C.ck(f"{suf}v64 · MINOR-5 오늘의 마운드 목록 하단 여백 {md['pad']} (푸터 {md['footH']}px)",
-         md["pad"] and float(md["pad"].replace("px", "")) >= 30, json.dumps(md, ensure_ascii=False))
+    C.ck(f"{suf}v64 · MINOR-5 오늘의 마운드 — 목록 스크롤 영역과 버튼 바 분리 · 최하단 마지막 카드가 바 위(여백 {md.get('gap')}px · 푸터 {md.get('footH')}px)",
+         bool(md.get("split")) and bool(md.get("lastAboveBar")) and not md.get("bodyScrolls"), json.dumps(md, ensure_ascii=False))
     await page.evaluate("() => closeModal()")
 
     # ── 올 여름의 세 줄 ──────────────────────────────────────────────
@@ -9637,9 +9641,9 @@ async def v70_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
         ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent || '', asset: (typeof ASSET_V !== 'undefined' ? ASSET_V : null), save: CLUB.v })")
         swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
         man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-        C.ck(f"{suf}v73 · 버전 v73 — title · brand · sw 캐시 dot-baseball-v73-20261212 · manifest ?v=73 · ASSET_V 73 · 세이브 c.v 38",
-             "v73" in ver["title"] and ver["brand"].startswith("v73") and ver["asset"] == 73 and ver["save"] == 38
-             and "dot-baseball-v73-20261212" in swtxt and "?v=73" in man,
+        C.ck(f"{suf}v73 · 버전 v73b — title · brand · sw 캐시 dot-baseball-v73b-20261212 · manifest ?v=73b · ASSET_V 73 · 세이브 c.v 38",
+             "v73b" in ver["title"] and ver["brand"].startswith("v73b") and ver["asset"] == 73 and ver["save"] == 38
+             and "dot-baseball-v73b-20261212" in swtxt and "?v=73b" in man,
              json.dumps(ver, ensure_ascii=False))
 
         # ══ ② 운영 탭 [교내 입부 테스트] 버튼 글씨 한 줄 ═══════════════════
@@ -18680,14 +18684,18 @@ async def v64_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
          sl["disp"] != "none" and sl["w"] > 20 and sl["inView"], json.dumps(sl, ensure_ascii=False))
     await page.evaluate("() => { document.getElementById('select').classList.add('hidden'); __G.showHub('dash'); }")
 
-    # ── MINOR-5 — 오늘의 마운드 하단 여백 ────────────────────────────
-    md = await page.evaluate("""() => { openMound(); const l = document.querySelector('#mBody .mndList');
-      const cs = l ? getComputedStyle(l) : null; const f = document.querySelector('#mBody .mndFoot');
-      return { pad: cs ? cs.paddingBottom : null, rows: document.querySelectorAll('#mBody .mndRow').length,
-        footH: f ? Math.round(f.getBoundingClientRect().height) : 0 }; }""")
+    # ── MINOR-5 — 오늘의 마운드 하단 (v73b: 목록 스크롤 영역과 버튼 바를 flex 로 분리) ─────────
+    md = await page.evaluate("""() => { openMound(); const sc = document.querySelector('#mBody .mndScroll');
+      const f = document.querySelector('#mBody .mndFoot'); const body = document.getElementById('mBody');
+      if (!sc || !f) return { split: false };
+      sc.scrollTop = sc.scrollHeight;
+      const rows = [...document.querySelectorAll('#mBody .mndRow')];
+      const last = rows[rows.length - 1].getBoundingClientRect(), fr = f.getBoundingClientRect();
+      return { split: true, rows: rows.length, bodyScrolls: body.scrollHeight > body.clientHeight + 1,
+        footH: Math.round(fr.height), gap: Math.round(fr.top - last.bottom), lastAboveBar: last.bottom <= fr.top + .5 }; }""")
     await page.wait_for_timeout(250)
-    C.ck(f"{suf}v64 · MINOR-5 오늘의 마운드 목록 하단 여백 {md['pad']} (푸터 {md['footH']}px)",
-         md["pad"] and float(md["pad"].replace("px", "")) >= 30, json.dumps(md, ensure_ascii=False))
+    C.ck(f"{suf}v64 · MINOR-5 오늘의 마운드 — 목록 스크롤 영역과 버튼 바 분리 · 최하단 마지막 카드가 바 위(여백 {md.get('gap')}px · 푸터 {md.get('footH')}px)",
+         bool(md.get("split")) and bool(md.get("lastAboveBar")) and not md.get("bodyScrolls"), json.dumps(md, ensure_ascii=False))
     await page.evaluate("() => closeModal()")
 
     # ── 올 여름의 세 줄 ──────────────────────────────────────────────
@@ -19095,9 +19103,9 @@ async def v70_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
         ver = await page.evaluate("() => ({ title: document.title, brand: (document.querySelector('.brand i') || {}).textContent || '', asset: (typeof ASSET_V !== 'undefined' ? ASSET_V : null), save: CLUB.v })")
         swtxt = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
         man = open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read()
-        C.ck(f"{suf}v73 · 버전 v73 — title · brand · sw 캐시 dot-baseball-v73-20261212 · manifest ?v=73 · ASSET_V 73 · 세이브 c.v 38",
-             "v73" in ver["title"] and ver["brand"].startswith("v73") and ver["asset"] == 73 and ver["save"] == 38
-             and "dot-baseball-v73-20261212" in swtxt and "?v=73" in man,
+        C.ck(f"{suf}v73 · 버전 v73b — title · brand · sw 캐시 dot-baseball-v73b-20261212 · manifest ?v=73b · ASSET_V 73 · 세이브 c.v 38",
+             "v73b" in ver["title"] and ver["brand"].startswith("v73b") and ver["asset"] == 73 and ver["save"] == 38
+             and "dot-baseball-v73b-20261212" in swtxt and "?v=73b" in man,
              json.dumps(ver, ensure_ascii=False))
 
         # ══ ② 운영 탭 [교내 입부 테스트] 버튼 글씨 한 줄 ═══════════════════
@@ -19606,6 +19614,106 @@ async def v73_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False)
     return C
 
 
+async def v73b_pass(browser, target, errs, failed, bad_resp, vw, vh, phone=False):
+    """v73b — 키링 v72 실플레이 리포트 2건
+    ① 경기 중 '경기 종료 · 0 : 0' 잔상 — 결과서는 숨김일 때 display:none, 새 경기 세팅 시 내용까지 비운다,
+       상대 학교 화면을 열었다 닫아도 빈 결과서가 되살아나지 않는다.
+    ② 오늘의 마운드 마지막 투수 카드가 하단 '이대로 경기 시작' 바에 가리지 않는다
+       — #mBody.mndBody > .mndScroll(목록) + .mndFoot(바) flex 분리, 어느 스크롤 위치에서도 겹침 0."""
+    suf = "📱" if phone else ""
+    C = Checks()
+    ctx, page = await new_page(browser, target, vw, vh, errs, failed, bad_resp)
+    await page.wait_for_timeout(600)
+    try:
+        await page.evaluate("() => { try { document.getElementById('introSkip').click(); } catch (e) {} }")
+        await page.wait_for_timeout(250)
+        await make_club(page, 4)
+        await page.wait_for_timeout(600)
+        await page.evaluate("() => showHub('dash')")
+        await page.wait_for_timeout(400)
+
+        # ── ② 마운드 시트 — 스크롤 영역과 버튼 바 분리
+        md = await page.evaluate("""() => { openMound('season');
+          const body = document.getElementById('mBody'), sc = body.querySelector('.mndScroll');
+          const f = body.querySelector('.mndFoot'); const rows = [...body.querySelectorAll('.mndRow')];
+          if (!sc || !f || !rows.length) return { split: false };
+          const probe = () => { const fr = f.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+            let worst = 0; for (const r of rows) { const rr = r.getBoundingClientRect();
+              const t = Math.max(rr.top, sr.top), b = Math.min(rr.bottom, sr.bottom);
+              if (b - t <= 0) continue; worst = Math.max(worst, Math.min(b, fr.bottom) - Math.max(t, fr.top)); }
+            const lr = rows[rows.length - 1].getBoundingClientRect();
+            const btns = [...rows[rows.length - 1].querySelectorAll('button')];
+            const covered = btns.filter(x => { const r = x.getBoundingClientRect(); if (r.width < 1) return true;
+              const el = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
+              return !el || !(el === x || x.contains(el)); }).length;
+            return { st: Math.round(sc.scrollTop), worst: Math.round(worst), covered: covered,
+              gap: Math.round(fr.top - lr.bottom), lastIn: lr.top >= sr.top - .5 && lr.bottom <= sr.bottom + .5 }; };
+          sc.scrollTop = 0; const top = probe();
+          sc.scrollTop = sc.scrollHeight; const bot = probe();
+          return { split: true, rows: rows.length, bodyScrolls: body.scrollHeight > body.clientHeight + 1,
+            top: top, bot: bot, scrollable: sc.scrollHeight > sc.clientHeight + 1 }; }""")
+        await page.wait_for_timeout(200)
+        C.ck(f"{suf}v73b · [버그2] 마운드 시트 — 목록({md.get('rows')}명)은 .mndScroll 안에서만 스크롤 · 바는 밖",
+             bool(md.get("split")) and md.get("scrollable") and not md.get("bodyScrolls"), json.dumps(md, ensure_ascii=False)[:300])
+        C.ck(f"{suf}v73b · [버그2] 마운드 — 위/아래 어느 위치에서도 바가 카드를 덮지 않음(겹침 {md.get('top', {}).get('worst')}px·{md.get('bot', {}).get('worst')}px)",
+             md.get("top", {}).get("worst") == 0 and md.get("bot", {}).get("worst") == 0, json.dumps(md.get("top", {}), ensure_ascii=False)[:300])
+        C.ck(f"{suf}v73b · [버그2] 마운드 최하단 — 마지막 카드 버튼 가림 0 · 카드 전체가 바 위(여백 {md.get('bot', {}).get('gap')}px)",
+             md.get("bot", {}).get("covered") == 0 and md.get("bot", {}).get("lastIn") and md.get("bot", {}).get("gap", -1) >= 0,
+             json.dumps(md.get("bot", {}), ensure_ascii=False)[:300])
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v73b_mound.png"))
+
+        # ── ① 결과서 잔상
+        await page.evaluate("() => { const b = document.querySelector('#mBody [data-mgo]'); if (b) b.click(); }")
+        await page.wait_for_timeout(1600)
+        gm = await page.evaluate("""() => { const ov = document.getElementById('overlay');
+          const hits = []; for (const el of document.querySelectorAll('body *')) { if (el.querySelector('*')) continue;
+            const t = (el.textContent || '').trim(); if (!t) continue;
+            if (!(/^경기 종료$/.test(t) || /0 *: *0/.test(t))) continue;
+            const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+            let o = 1; for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p);
+              if (c.display === 'none' || c.visibility === 'hidden') { o = 0; break; } o = Math.min(o, +c.opacity); }
+            if (o > .02) hits.push(t); }
+          return { hits: hits, started: st.started, hidden: ov.classList.contains('hidden'), disp: getComputedStyle(ov).display,
+            title: document.getElementById('ovTitle').textContent }; }""")
+        C.ck(f"{suf}v73b · [버그1] 새 경기 진행 중 '경기 종료 · 0 : 0' 잔상 0",
+             gm.get("started") and gm.get("hidden") and gm.get("hits") == [], json.dumps(gm, ensure_ascii=False)[:300])
+        C.ck(f"{suf}v73b · [버그1] 결과서 숨김 = display {gm.get('disp')} (영역 자체를 그리지 않음) · 제목 초기화 «{gm.get('title')}»",
+             gm.get("disp") == "none" and gm.get("title") == "", json.dumps(gm, ensure_ascii=False)[:200])
+        await page.screenshot(path=os.path.join(OUT, f"{TAG}{'_phone' if phone else ''}_v73b_game.png"))
+
+        # 경기 중 상대 학교 화면 → 뒤로 (경기 복귀, 잔상 0)
+        await page.evaluate("() => { st.paused = false; showSelect(); }")
+        await page.wait_for_timeout(450)
+        await page.evaluate("() => backToGame()")
+        await page.wait_for_timeout(500)
+        bk = await page.evaluate("""() => ({ sel: document.getElementById('select').classList.contains('hidden'),
+          ov: !document.getElementById('overlay').classList.contains('hidden'), paused: st.paused, started: st.started })""")
+        C.ck(f"{suf}v73b · [버그1] 경기 중 학교 화면 ← 뒤로: 경기로 복귀 · 결과서 0",
+             bk["sel"] and (not bk["ov"]) and bk["paused"] is False, json.dumps(bk, ensure_ascii=False))
+
+        # 홈에서 학교 화면 열었다 닫기 — 빈 결과서(0 : 0)가 되살아나지 않는다
+        for _ in range(8):
+            if await page.evaluate("() => st.over"):
+                break
+            await page.evaluate("() => { try { __G.skip(); } catch (e) {} }")
+            await page.wait_for_timeout(1300)
+        await page.wait_for_timeout(1800)
+        await page.evaluate("() => { const b = document.getElementById('btnTeams2'); if (b) b.click(); }")
+        await page.wait_for_timeout(1400)
+        await page.evaluate("() => { try { closeModal(); } catch (e) {} showHub('dash'); showSelect(); }")
+        await page.wait_for_timeout(450)
+        await page.evaluate("() => backToGame()")
+        await page.wait_for_timeout(700)
+        hb = await page.evaluate("""() => { const ov = document.getElementById('overlay');
+          return { hub: !document.getElementById('hub').classList.contains('hidden'),
+            ov: !ov.classList.contains('hidden'), title: document.getElementById('ovTitle').textContent }; }""")
+        C.ck(f"{suf}v73b · [버그1] 홈 → 학교 화면 ← 뒤로: 홈 유지({hb.get('hub')}) · 빈 결과서 «{hb.get('title')}» 없음",
+             (not hb["ov"]) and hb.get("title") == "", json.dumps(hb, ensure_ascii=False))
+    finally:
+        await ctx.close()
+    return C
+
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     only = None
@@ -19648,6 +19756,8 @@ async def main():
             v70pC = await v70_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v70") else Checks()
             v73C = await v73_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v73") else Checks()
             v73pC = await v73_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v73") else Checks()
+            v73bC = await v73b_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v73b") else Checks()
+            v73bpC = await v73b_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v73b") else Checks()
             v68bC = await v68b_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v68b") else Checks()
             v68bpC = await v68b_pass(b, target, errs, failed, bad_resp, PHONE_W, PHONE_H, phone=True) if want("v68b") else Checks()
             v62C = await v62_pass(b, target, errs, failed, bad_resp, VW, VH) if want("v62") else Checks()
@@ -19773,7 +19883,7 @@ async def main():
               and v53C.all() and v53pC.all() and v55C.all() and v55pC.all() and v56C.all() and v56pC.all() and v57C.all() and v57pC.all() and v58C.all() and v58pC.all() and v59C.all() and v59pC.all() and v59nC.all()
               and phoneC.all() and migC.all() and not src_hanja
               and not errs and not failed and not bad_resp)
-        fails = [n for C in (mainC, v73C, v73pC, v70C, v70pC, v69C, v69pC, v68C, v68pC, v68bC, v68bpC, v66C, v66pC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC) for n, v, _ in C.items if not v]
+        fails = [n for C in (mainC, v73C, v73pC, v73bC, v73bpC, v70C, v70pC, v69C, v69pC, v68C, v68pC, v68bC, v68bpC, v66C, v66pC, v65C, v65pC, v64C, v64pC, v63C, v63pC, v62C, v62pC, v61C, v61pC, v60C, v60pC, v35C, v35pC, v36C, v36pC, v37C, v37pC, v38C, v38pC, v38aC, v38apC, v38bC, v38bpC, v39C, v39pC, v40C, v40pC, v41C, v41pC, v42C, v42pC, v43C, v43pC, v44C, v44pC, v45C, v45pC, v46C, v46pC, v47C, v47pC, v48C, v48pC, v49C, v49pC, v50C, v50pC, v51C, v51pC, v52C, v52pC, v53C, v53pC, v55C, v55pC, v56C, v56pC, v57C, v57pC, v58C, v58pC, v59C, v59pC, v59nC, phoneC, migC) for n, v, _ in C.items if not v]
         print(f"[all] checks v73={len(v73C.items)} v73p={len(v73pC.items)} v70={len(v70C.items)} v70p={len(v70pC.items)} v69={len(v69C.items)} v69p={len(v69pC.items)} v68={len(v68C.items)} v68p={len(v68pC.items)} v68b={len(v68bC.items)} v68bp={len(v68bpC.items)} v66={len(v66C.items)} v66p={len(v66pC.items)} v65={len(v65C.items)} v65p={len(v65pC.items)} main={len(mainC.items)} v64={len(v64C.items)} v64p={len(v64pC.items)} v63={len(v63C.items)} v63p={len(v63pC.items)} v62={len(v62C.items)} v62p={len(v62pC.items)} v61={len(v61C.items)} v61p={len(v61pC.items)} v60={len(v60C.items)} v60p={len(v60pC.items)} v35={len(v35C.items)} v35p={len(v35pC.items)} "
               f"v36={len(v36C.items)} v36p={len(v36pC.items)} "
               f"v37={len(v37C.items)} v37p={len(v37pC.items)} "
