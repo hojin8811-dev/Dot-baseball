@@ -61,7 +61,7 @@
 >   · **라이브** `?v=82` 390×844 20/20 · 11/11 · **360×800** 20/20 · 11/11 (`evidence/check_v82_{390,360}{,_live}.json` · `check_v82_game_{390,360}{,_live}.json`)
 > · **`tools/run82.sh`** — 로컬 서버(8782) + 실행 · `LIVE=1` 로 라이브 검수 · `VW=360 VH=800` 로 360 화면.
 > · **증거 스크린샷**(`shots/`) — `v82-003-clutch-prep`(타석 준비!) · `004-clutch-perfect`(퍼펙트!) · `005-clutch-late` · `006-clutch-early` · `007-clutch-whiff` · `008-manual-wait`(다음 투구 깜빡임) · `009-manual-hint` · `v82g-001-clean-talk` · `003-result` · `004-result-pit`(390 · 360).
-> · **라이브 확인** `https://hojin8811-dev.github.io/Dot-baseball/?v=82` — Pages `built`(커밋 `80da154`) · 라이브 `index.html` 로컬과 md5 일치(`ee55e101…`) · `sw.js` 캐시 `dot-baseball-v82-20261213` · `manifest ?v=82`.
+> · **라이브 확인** `https://hojin8811-dev.github.io/Dot-baseball/?v=82` — Pages `built`(커밋 `f9a904b` · feat `80da154` · docs `47a9080` · fix `f9a904b`) · 라이브 `index.html` 로컬과 md5 일치(`2d4dd35f…`) · `sw.js` 캐시 `dot-baseball-v82-20261213` · `manifest ?v=82`.
 > · **다음(v83) 인수인계** — ⑴ 직접 타격 상수는 `MAN_PREP_SEC`·`MAN_PERFECT/GOOD/WHIFF`·`MAN_DUR_MUL`·`MAN_TAIL` 한 곳(14060줄대). 판정은 반드시 `atSec`(초) 경로를 쓴다 ⑵ `mtail` 스텝을 지우면 [늦음]이 다시 사라진다(미트 도착 = 시퀀스 끝) ⑶ 수동 진행은 `v66ManualPitch` 하나 — `autoTimer` 는 `st.auto` 일 때만 의미가 있다 ⑷ 승리투수는 `pickWp82`(테스트가 이 함수를 직접 부른다) ⑸ 씬 배너 제목은 `showSceneFx` 로만 넣고, 걷을 때 `fxbannerClearText()` 를 같이 부른다 ⑹ `window.__V82`(tune·prep·fb·manual·wcut·banner·box·wpPick)로 실클릭 검수를 다시 돌린다.
 
 ## ① v81 — 타이틀 화면 `#titleScreen` (부팅 번쩍임 제거)
