@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v75 고교야구</title>
+<title>꼬마베이스볼 · v76 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -5423,6 +5423,59 @@ body{background:radial-gradient(circle at 50% -12%,#fbf8f0,#e9e5da 68%)}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stoveCard .btns button:active{transform:translateY(1px)}
 
+/* ══ v76 — 육성 루프: 집중 훈련 스탯 · 각성 게이지 · 야간 특훈 ═══════════════
+   라이트 지면 기준(단색 네이비 버튼 · 고대비). 390×844에서 한 줄에 들어가고 넘치지 않게 한다. */
+.gtTag{display:inline-block;flex:0 0 auto;font:800 8px/1.55 var(--sans);color:#2b4671;background:#eef3f8;
+  border:1px solid #cfdbe9;border-radius:2px;padding:0 3px;vertical-align:1px;white-space:nowrap}
+.midTag{display:inline-block;flex:0 0 auto;font:800 8px/1.55 var(--sans);color:#7a4a12;background:#fdf0d8;
+  border:1px solid #e2c48a;border-radius:2px;padding:0 3px;vertical-align:1px;white-space:nowrap}
+/* 육성 카드의 각성 미니 게이지(특훈 가능치 80%를 넘으면 주황 + '특훈') */
+.awMini{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;min-width:0}
+.awMini u{position:relative;display:block;width:30px;height:4px;border-radius:2px;background:#e8e2d4;overflow:hidden;text-decoration:none}
+.awMini u i{position:absolute;left:0;top:0;bottom:0;display:block;border-radius:2px;background:linear-gradient(90deg,#7fbf8f,#2f7a4a)}
+.awMini b{font:800 7.5px/1 var(--sans);color:var(--mute2);white-space:nowrap}
+.awMini.hot b{color:#a9442a;font-weight:900}
+.awMini.hot u i{background:linear-gradient(90deg,#ffce54,#d9822b)}
+.awMini.full b{color:#2f7a4a}
+/* 훈련장 집중 육성 카드 — 선수별 목표 스탯 칩 */
+.tfStats{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.tfSRow{display:flex;align-items:center;gap:3px;min-width:0;overflow-x:auto;overflow-y:hidden;padding-bottom:1px}
+.tfSRow b{flex:0 0 auto;max-width:54px;font:900 9px var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tfSRow button{flex:0 0 auto;height:19px;padding:0 6px;border-radius:3px;cursor:pointer;font:800 8.5px var(--sans);
+  color:#4a5a72;background:#fff;border:1px solid #d8dfe9;touch-action:manipulation}
+.tfSRow button.on{color:#fff;background:var(--navy);border-color:var(--navy);font-weight:900}
+/* 훈련 결과 패널 상단 하이라이트 */
+.trHigh{display:flex;flex-direction:column;gap:2px;margin:0 0 4px;padding:4px 6px;border-radius:4px;
+  border:1px solid #e8c48c;background:linear-gradient(160deg,#fffaf0,#fdf2dd)}
+.trHigh span{font:800 9px/1.4 var(--sans);color:#6d5c3c;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trHigh b{color:var(--ink);font-weight:900}
+.trHigh s{text-decoration:none;color:#1f7a43;font-weight:900}
+.trHigh .thF{color:#8a5a10}
+/* 선수 상세 — 집중 육성(목표 스탯) · 야간 특훈 */
+.pdFocus{margin:5px 0;padding:5px 7px;border-radius:5px;border:1px solid #e3dccb;background:#fbf9f4}
+.pdFocus.on{border-color:#d9822b;background:linear-gradient(180deg,#fffaf0,#fdf2dd)}
+.pdFocus .pfH{display:flex;align-items:center;gap:4px;min-width:0}
+.pdFocus .pfH b{flex:0 0 auto;font:900 10px var(--sans);color:var(--ink);white-space:nowrap}
+.pdFocus .pfH span{flex:1 1 auto;min-width:0;font:700 8.5px var(--sans);color:var(--mute2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdFocus .pfH span b{font:900 8.5px var(--sans);color:#8a5a10}
+.pdFocus .pfOn{flex:0 0 auto;height:21px;padding:0 8px;border-radius:3px;cursor:pointer;font:900 9px var(--sans);
+  color:#fff;background:var(--navy);border:1px solid var(--navy);touch-action:manipulation}
+.pdFocus.on .pfOn{color:var(--navy);background:#fff;border-color:#c9a468}
+.pdFocus .pfStats{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}
+.pdFocus .pfStats button{height:21px;padding:0 8px;border-radius:3px;cursor:pointer;font:800 9px var(--sans);
+  color:#4a5a72;background:#fff;border:1px solid #d8dfe9;touch-action:manipulation}
+.pdFocus .pfStats button.on{color:#fff;background:var(--navy);border-color:var(--navy);font-weight:900}
+.pdFocus .pfN{margin-top:4px;font:700 8.5px/1.4 var(--sans);color:var(--mute2);word-break:keep-all}
+.pdNightB{margin:5px 0;padding:5px 7px;border-radius:5px;border:1px solid #e3dccb;background:#fbf9f4}
+.pdNightB.on{border-color:#c9a468;background:linear-gradient(180deg,#fff7ea,#fdefd9)}
+.pdNightB .pnH{display:flex;align-items:center;gap:4px;min-width:0}
+.pdNightB .pnH b{flex:0 0 auto;font:900 10px var(--sans);color:var(--ink);white-space:nowrap}
+.pdNightB .pnH span{flex:1 1 auto;min-width:0;font:700 8.5px var(--sans);color:var(--mute2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdNightB button{width:100%;height:30px;margin-top:4px;border-radius:4px;cursor:pointer;
+  font:900 10.5px var(--sans);color:#fff;background:var(--navy);border:1px solid var(--navy);touch-action:manipulation}
+.pdNightB button:disabled{color:#8a97a9;background:#efebe2;border-color:#ddd6c6;cursor:default}
+.pdNightB .pnD{margin-top:3px;font:700 8.5px/1.4 var(--sans);color:var(--mute2);word-break:keep-all}
+
 /* ══ v68 — 중학부 카드/버튼: 라이트 지면 규칙(단색 네이비 버튼 · 대비 4.5:1 · 가로 넘침 0) ══ */
 .mjCard .mjT .mjTt,.mjBan .t .mjTt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mjCard .mjT em,.mjBan .t em{color:var(--ink2)}
@@ -7504,7 +7557,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v75</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v76</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -18465,8 +18518,8 @@ const PALETTE = ['#22418c', '#1170b8', '#0d7a6a', '#2b7a33', '#5c6b21',
 const FACS = [
   /* eff = 강화 1★마다 오르는 정도(★1에서도 0이 아니다) · now = 지금 레벨의 실제 값 */
   { k: 'train', name: '실내 연습장', ic: '연',
-    eff: () => '훈련 성장 +3.5%/★ · ★4부터 상승 상한 +1 · 대성공 +1%/★',
-    now: lv => `지금 훈련 성장 +${(lv * 3.5).toFixed(1)}%${lv >= 4 ? ' · 상한 +1' : ''} · 대성공 +${lv}%` },
+    eff: () => '훈련 성장 +5.5%/★ · 대성공 확률 +1%/★ · 3★부터 대성공 +1 · 4★부터 상승 상한 +1',
+    now: lv => `지금 훈련 성장 +${(lv * 5.5).toFixed(1)}%p · 대성공 확률 +${lv}%${lv >= 3 ? ' · 대성공 상승 +1' : ''}${lv >= 4 ? ' · 상승 상한 +1' : ''}` },
   { k: 'stad', name: '동문회·후원회', ic: '후',
     eff: () => '후원금 +7만원/★ · 명성 +0.5/★',
     now: lv => `지금 경기 후 ${Math.round((0.8 + 0.35 * lv) * 20 * (typeof fameIncMul === 'function' ? fameIncMul() : 1))}만원(명성 배율 포함) · 명성 +${Math.floor(lv / 2)}` },
@@ -18841,7 +18894,11 @@ function awakenAdd(p, kind, n) {
 function awakenFire(p) {
   const stage = (p.awaken | 0) + 1;
   p.awk = 0; p.awaken = stage;
-  const room = Math.round((p.hiddenPot || 6) * (stage === 1 ? 1 : .75));
+  /* v76 — 잠재력 확장 폭을 줄인다(1단계 ×0.40 · 2단계 ×0.30).
+     v75까지(×1.0 · ×0.75)는 두 번 개화에 잠재가 +17~+35 올라, 잠재(성장 한계)가 사실상 사라지고
+     누구나 90대까지 자랐다(3시즌 실측 졸업 중앙 84). 이제 개화의 본보상은 핵심 능력치 3종 +2 이고,
+     잠재는 조금만 넓힌다 → 일반 주전 77~82 · S 원석(잠재 90+) 85~92 가 갈린다. */
+  const room = Math.round((p.hiddenPot || 6) * (stage === 1 ? .20 : .15));
   p.pot = clamp((p.pot || p.ovr) + room, p.ovr, 98);
   const idx = p.role ? [0, 1, 2] : [0, 1, 3];
   idx.forEach(i => { if (p.stats[i]) p.stats[i][1] = clamp(p.stats[i][1] + 2, 20, 97); });
@@ -19027,6 +19084,21 @@ function migrateClub(c) {
     c.lineup = (c.lineup || []).filter(e => c.bat.some(p => p.pid === e.pid));
   }
   c.v = 38;
+  /* v76 — 집중 훈련 스탯(CLUB.focusStat) · 야간 특훈(CLUB.night) · 중학 연계 배지(p.midLink).
+     옛 세이브는 값이 없어도 기본값으로 안전하게 동작한다(진행 중인 세이브를 깨지 않는다). */
+  if (!c.focusStat || typeof c.focusStat !== 'object') c.focusStat = {};
+  if (!c.night || typeof c.night !== 'object') c.night = { wk: -1, n: 0 };
+  if (typeof c.night.n !== 'number') c.night.n = 0;
+  (c.bat || []).concat(c.pit || []).forEach(p => {
+    if (!p) return;
+    if (typeof p.awk !== 'number') p.awk = 0;
+    /* 중학부 진학 확정으로 들어온 선수(midSig)는 옛 세이브에서도 배지를 달고 입학한 것으로 본다 */
+    if (p.midLink == null && p.midSig) p.midLink = 1;
+  });
+  Object.keys(c.focusStat).forEach(pid => {
+    const p = (c.bat || []).concat(c.pit || []).find(x => x && x.pid === pid);
+    if (!p || focusStatList(p).indexOf(c.focusStat[pid]) < 0) delete c.focusStat[pid];
+  });
   /* v61 — 웹툰 이벤트 진행 상태(CLUB.wc). 옛 세이브는 0에서 시작한다. */
   wcMigrate(c);
   /* v68 — 중학부 연계(CLUB.mj) · 중학부 진학 예약(CLUB.incomingMid). 옛 세이브는 빈 값. */
@@ -20499,16 +20571,26 @@ function condBarRow(p, opt) {
   const k = c <= 40 ? 'low' : c < 70 ? 'mid' : 'hi';
   return `<span class="cbWrap">${condBar(p, opt)}${opt && opt.noNum ? '' : `<em class="${k}">${c}</em>`}</span>`;
 }
+/* v76 — 육성 카드의 각성 미니 게이지(상세의 큰 게이지와 같은 값) */
+function awMini(p) {
+  if (!p) return '';
+  const st = p.awaken | 0;
+  if (st >= 2) return `<span class="awMini full" data-awaken="2"><u><i style="width:100%"></i></u><b>만개</b></span>`;
+  const need = Math.max(.1, awakenNeed(p)), cur = Number(p.awk) || 0;
+  const pct = clamp(cur / need * 100, 0, 100);
+  const hot = cur >= need * NIGHT_GATE;
+  return `<span class="awMini${hot ? ' hot' : ''}${cur ? '' : ' zero'}" data-awk="${R2(cur)}" data-need="${need}"><u><i style="width:${Math.max(2, pct).toFixed(1)}%"></i></u><b>${hot ? '야간특훈' : '각성 ' + Math.round(pct) + '%'}</b></span>`;
+}
 function lockerRow(p) {
   const tg = statusOf(p);
   const gt = growthTagOf(p);
   return `<div class="lkRow">
     <img src="${faceUrl(faceOf(p))}" alt="">
     <div class="w">
-      <div class="l1"><b>${p.name}</b><span class="tag ${tg[1]}">${tg[0]}</span></div>
-      <div class="l2">${gradeTxt(p)} · ${posName(p)} · ${p.bt} · #${p.num}${gt ? ' · ' + gt.n : ''}</div>
+      <div class="l1"><b>${p.name}</b><span class="tag ${tg[1]}">${tg[0]}</span>${gt ? `<span class="gtTag">${gt.n}</span>` : ''}${p.midLink ? '<span class="midTag">중학연계</span>' : ''}</div>
+      <div class="l2">${gradeTxt(p)} · ${posName(p)} · ${p.bt} · #${p.num}</div>
       <div class="cbLine">${condBarRow(p, { noNum: !!condChip(p) })}${condChip(p)}</div>
-      <div class="l3">${traitChips(p)}${awkBadge(p)}</div>
+      <div class="l3">${traitChips(p)}${awkBadge(p)}${awMini(p)}</div>
     </div>
     <div class="ov"><div class="r1">${gradeHtml(p.ovr)}<b>${p.ovr}</b></div><i class="ris">성장${'↑'.repeat(clamp(Math.round(riseScore(p) / 7), 1, 4))}</i></div>
     <div class="bt2"><button class="pinT${pinHas(p.pid) ? ' on' : ''}" data-pin="${p.pid}" title="관전 핀">관전</button>
@@ -22091,7 +22173,7 @@ function gameXpGrowth(seen) {
     const perf = h * 1.0 + hr * 1.6 + bbw * .3 + rbi * .35;
     /* 안타 → 컨택 · 홈런/장타 → 파워 · 볼넷 → 선구 (삼진이 많으면 선구) */
     const idx = hr ? 1 : (h ? 0 : (bbw ? 2 : (so >= 2 ? 2 : 0)));
-    xpRoll(p, clamp(.18 + perf * .03, .18, .45), idx, '출장', res.play);
+    xpRoll(p, clamp(.22 + perf * .03, .22, .49) * paceMul(p), idx, '출장', res.play);
     if (awakenAdd(p, 'game', 1 + Math.min(2, perf * .5))) res.awoken++;
   });
   /* ② 출장 투수 — 아웃카운트·탈삼진 성장 + 각성 */
@@ -22100,7 +22182,7 @@ function gameXpGrowth(seen) {
     if (!p) return;
     const outs = pl.outs | 0, k = pl.k | 0, bbw = pl.bb | 0;
     const idx = k >= 4 ? 0 : (bbw >= 2 ? 1 : 2);      /* 탈삼진 → 구위 · 볼넷 → 제구 · 그 밖 → 변화 */
-    xpRoll(p, clamp(.14 + outs * .007 + k * .025, .14, .42), idx, '출장', res.play);
+    xpRoll(p, clamp(.18 + outs * .007 + k * .025, .18, .46) * paceMul(p), idx, '출장', res.play);
     if (outs > 0 || pl.started) { if (awakenAdd(p, 'game', 1 + Math.min(2, outs * .02))) res.awoken++; }
   });
   /* ③ 비출장 1·2학년 — 2군/자체 연습 경험치(각성 + 성장 기회) */
@@ -22109,7 +22191,7 @@ function gameXpGrowth(seen) {
     const g = gradeNum(p);
     if (g > 2) return;
     if (awakenAdd(p, 'train', g === 1 ? 1.8 : 1.4)) res.awoken++;
-    xpRoll(p, g === 1 ? .10 : .08, (Math.random() * 6) | 0, '2군 연습', res.bench);
+    xpRoll(p, (g === 1 ? .15 : .13) * paceMul(p), (Math.random() * 6) | 0, '2군 연습', res.bench);
   });
   return res;
 }
@@ -22126,7 +22208,10 @@ function newFreshman(pos, role) {
   /* v55 — 신입생 초기 OVR 39~50 → **51~62**: 같은 학년 주전(60~80)과 40점씩 벌어지던 것을 줄인다 */
   retune(p, (role ? 52 : 51) + R2(Math.random() * 11));
   p.grade = g;
-  p.pot = clamp(p.ovr + 10 + R2(Math.random() * (facLv('scout') * 4 + 16)), p.ovr, 94);
+  /* v76 — 성장 곡선 상향: 잠재(성장 한계)를 ovr+12 ~ ovr+30 으로 넓힌다.
+     v67까지(ovr+10~+26)는 3년을 키워도 72~75에서 pot 에 막혀 주전 77~82에 닿지 못했다.
+     일반 신입생은 fillFreshmen 에서 pot 90 상한을 그대로 받고, 스카우트·중학부 예약생은 이 값을 지킨다. */
+  p.pot = clamp(p.ovr + 11 + R2(Math.random() * (facLv('scout') * 4 + 18)), p.ovr, 94);
   decorateP(p);
   capGradeStats(p);          /* v39 — 신입생도 학년 상한(1학년 82) 안에서 시작 */
   seasonStatReset(p); careerOf(p);   /* v50 — 신입생도 시즌·통산 0에서 */
@@ -22224,7 +22309,7 @@ function fillFreshmen(minBat, minPit, quota) {
     let guard2 = 0;
     if (p.inRes) return;      /* v50 — 예약 입학생은 스카우트한 그대로(잠재력 깎지 않음) */
     while (p.ovr > 75 && guard2++ < 8) retune(p, 70 + Math.random() * 5);
-    if (p.pot > 90) p.pot = clamp(p.ovr + 8 + Math.round(Math.random() * 16), p.ovr, 90);
+    if (p.pot > 92) p.pot = clamp(p.ovr + 8 + Math.round(Math.random() * 16), p.ovr, 92);
     decorateP(p);
     capGradeStats(p);        /* v39 — retune 이 상한을 넘겼으면 다시 조인다 */
   });
@@ -22426,6 +22511,24 @@ function openDetail(pid, pObj, list) {
         성장 한계(잠재력) 확장 + 핵심 능력치 3종(<b>${awkKey}</b>) 즉시 +2.
         ${awkStage >= 2 ? '이미 두 번 개화해 잠재가 만개했습니다.' : '개화까지 ' + Math.max(0, Math.round((awkNeed - awkProg) * 10) / 10) + ' 남았습니다.'}</div>
     </div>`;
+  /* v76 — 집중 육성 대상 · 목표 스탯 1개 지정 */
+  const fOn = isFocusPid(p.pid), fName = focusStatName(p);
+  const focusHtml = mine ? `<div class="pdFocus${fOn ? ' on' : ''}"><div class="pfH"><b>${actIc('star', 'sm2')}집중 육성</b>
+        <span>${fOn ? `훈련마다 <b>${fName}</b> 확정 +2~+3` : '점찍은 선수를 훈련마다 확정으로 키웁니다'}</span>
+        <button class="pfOn" data-pd="focus">${fOn ? '지정 해제' : '집중 육성 지정'}</button></div>
+      <div class="pfStats">${focusStatList(p).map(nm => `<button class="${nm === fName ? 'on' : ''}" data-pd="fstat:${nm}">${nm}</button>`).join('')}</div>
+      ${fOn ? `<div class="pfN">지정 스탯이 학년 상한(${statCapOf(p)})에 닿으면 그다음 스탯으로 이어집니다</div>` : ''}</div>` : '';
+  /* v76 — 야간 특훈(각성 게이지 80%↑ → 남은 게이지를 채워 즉시 개화 · 주 2회 · 컨디션 −12) */
+  const nWhy = mine ? nightBlock(p) : 'none';
+  const nSt = nightState();
+  const nPct = Math.round(clamp((Number(p.awk) || 0) / Math.max(.1, awakenNeed(p)) * 100, 0, 100));
+  const nTxt = nWhy === 'gauge' ? `게이지 ${Math.round(NIGHT_GATE * 100)}%부터` : nWhy === 'week' ? '이번 주 2회 마침'
+    : nWhy === 'cond' ? `컨디션 ${NIGHT_MIN_COND} 미만` : nWhy === 'full' ? '잠재 만개'
+    : nWhy === 'match' ? '경기 중' : '남은 게이지 채우고 각성';
+  const nightHtml = mine ? `<div class="pdNightB${nWhy ? ' off' : ' on'}">
+      <div class="pnH"><b>야간 특훈</b><span>각성 게이지 ${nPct}% · 이번 주 ${nSt.left}/${NIGHT_MAX}회</span></div>
+      <button data-pd="night" ${nWhy ? 'disabled' : ''}>${nTxt}</button>
+      <div class="pnD">1회 컨디션 −${NIGHT_COND} · 주 ${NIGHT_MAX}회 — 게이지가 ${Math.round(NIGHT_GATE * 100)}% 이상 찼을 때만 불을 켠다</div></div>` : '';
   const footActs = mine ? acts.join('')
     : `<div class="mNote">${p.did ? `중학교 유망주 · 성장 기대 <b>${starStr(p)}</b> — <b>신입생 스카우트</b>에서 지명하면 1학년으로 입학합니다.`
       : `다른 학교 선수 · 성장 기대 <b>${starStr(p)}</b> — 영입 없이 <b>전국대회</b>에서 만납니다.`}</div>`;   /* v28 — 몸값·이적 표기 제거 */
@@ -22436,9 +22539,9 @@ function openDetail(pid, pObj, list) {
     <div class="pdTop">
       <img class="pdPort" src="${port}" loading="lazy" decoding="async" alt="">
       <div class="i">
-        <div class="nm">${p.name}${mine ? `<span class="tag ${tg[1]}">${tg[0]}</span>` : ''}</div>
+        <div class="nm">${p.name}${mine ? `<span class="tag ${tg[1]}">${tg[0]}</span>` : ''}${gt ? `<span class="gtTag">${gt.n}</span>` : ''}</div>
         <div class="mt">${gradeTxt(p)} · #${p.num} · ${posName(p)} · ${p.bt}</div>
-        <div class="mt">${mine ? '야구부' : (p.grade || 1) + '학년'} · 성장 기대 <b>${starStr(p)}</b> · 개성 <b>${traitShort(p) || '—'}</b></div>
+        <div class="mt">${mine ? '야구부' : (p.grade || 1) + '학년'} · 성장 기대 <b>${starStr(p)}</b>${p.midLink ? ' · <b class="midTag">중학 연계</b>' : ''} · 개성 <b>${traitShort(p) || '—'}</b></div>
       </div>
     </div>
     <div class="pdOv"><span><i>현재 능력</i><b>${p.ovr}</b>${gradeHtml(p.ovr, 'lg')}</span><span><i>성장 기질</i><b class="pdGt">${gt.n}</b></span></div>
@@ -22447,9 +22550,11 @@ function openDetail(pid, pObj, list) {
     <div class="pdTrs">${trHtml}</div>
     <div class="pdTrain"><b>훈련조</b><div class="pdSlots grp">${['def', 'pit', 'bat'].map(g => `<button class="${(p.group || defaultGroup(p)) === g ? 'on' : ''}" data-pd="group:${g}">${TRAIN_GROUPS[g].name}</button>`).join('')}</div>
       <span class="pdCond">컨디션 <b>${Math.round(p.cond == null ? 100 : p.cond)}</b> · 훈련 성장 <b>${p.trainG || 0}</b>회${mine ? `<span class="pdCb">${condBar(p)}</span>` : ''}</span></div>
+    ${focusHtml}
     <div class="pdNote"><b>코치의 관찰</b><span>“${coachNote(p)}”</span></div>
     ${mine && gradeNum(p) === 1 ? `<div class="pdNote motiv"><b>가입 동기</b><span>“${motivOf(p)}”</span></div>` : ''}
     <div class="pdAwkWrap">${awkBlock}</div>
+    ${nightHtml}
     <div class="pdActs">${statBlock}${footActs}</div>`);
 }
 function pdAct(act, val) {
@@ -22470,6 +22575,10 @@ function pdAct(act, val) {
     return r;
   }
   if (act === 'pin') { pinToggle(p.pid); openDetail(PD); return; }
+  /* v76 — 집중 육성 지정/해제 · 목표 스탯 · 야간 특훈 */
+  if (act === 'focus') { const r = toggleTrainFocus(p.pid); openDetail(PD, null, PD_LIST); return r; }
+  if (act === 'fstat') { const r = setFocusStat(p.pid, val); openDetail(PD, null, PD_LIST); return r; }
+  if (act === 'night') { const r = nightTrain(p.pid); if (r && r.ok) openDetail(PD, null, PD_LIST); return r; }
   if (act === 'slot') { assignLineup(Number(val), p.pid); openDetail(PD); return; }
   if (act === 'starter') {
     CLUB.starter = p.pid; saveClub(); applyClub(); renderHub(); openDetail(PD);
@@ -23833,6 +23942,17 @@ function joinIncomingAdmit() { return takeReserved('incomingAdmit'); }
    v50~v56은 예약자를 무조건 넣고 나서 trimRoster/cutLow로 밀어냈다 → 타자 상한을 넘겨
    신입생 한 명이 조용히 방출되고 정원이 24로 남는 경우가 있었다(시즌 50경기 E2E에서 실측).
    자리가 없는 예약생은 명단에 **그대로 남겨** 다음 시즌에 입학시킨다. */
+/* v76 — 중학부 연계로 점찍어 입학한 신입생: 초기 각성 게이지 40% + 잠재력 +3 + '중학 연계' 배지.
+   (진학 확정(midSig)으로 예약된 선수에게 한 번만 적용한다) */
+function applyMidLink(np) {
+  if (!np || np.midLink) return np;
+  profilePlayer(np);
+  np.midLink = 1;
+  np.pot = clamp(R2((Number(np.pot) || np.ovr || 0) + 3), Number(np.ovr) || 0, 98);
+  np.awk = R2(Math.round(awakenNeed(np) * .4 * 10) / 10);
+  return np;
+}
+
 function joinReservedNow(limit, which, perField, targetTotal) {
   if (!CLUB) return [];
   const out = [];
@@ -23854,6 +23974,7 @@ function joinReservedNow(limit, which, perField, targetTotal) {
       np.grade = 1; np.inRes = 1;
       delete np.did; delete np.elite; delete np.fee; delete np.src;
       seasonStatReset(np); careerOf(np);
+      if (kind === 'mid') applyMidLink(np);   /* v76 — 중학 연계 입학 보너스(각성 40%·잠재 +3·배지) */
       (role ? CLUB.pit : CLUB.bat).push(np);
       out.push(np); took++;
       JOIN_RES.join.push({ field, kind, name: np.name, role: role || np.pos || '' });
@@ -27471,9 +27592,108 @@ function focusList() {
   if (!Array.isArray(CLUB.focus)) CLUB.focus = [];
   const kept = CLUB.focus.filter(pid => all.some(p => p.pid === pid));
   if (kept.length !== CLUB.focus.length) CLUB.focus = kept;
+  /* v76 — 로스터를 떠난 선수의 목표 스탯 값도 같이 지운다 */
+  if (CLUB.focusStat && typeof CLUB.focusStat === 'object') {
+    Object.keys(CLUB.focusStat).forEach(pid => { if (!all.some(p => p.pid === pid)) delete CLUB.focusStat[pid]; });
+  }
   return CLUB.focus.map(pid => all.find(p => p.pid === pid)).filter(Boolean);
 }
 function isFocusPid(pid) { return !!(CLUB && (CLUB.focus || []).indexOf(pid) >= 0); }
+/* ══ v76 — 집중 육성 '목표 스탯 1개' 지정 ═════════════════════════════════
+   세이브: CLUB.focusStat = { pid: '컨택' | '파워' | … } (옛 세이브엔 없음 → 기본값 컨택/구위).
+   훈련 한 번에 확정 +2~+3 이 이 스탯으로 들어가고, 학년 상한(82/88/92)에 닿으면 다음 스탯으로 이어진다. */
+const FOCUS_STATS_BAT = ['컨택', '파워', '선구', '주력', '수비'];
+const FOCUS_STATS_PIT = ['구위', '제구', '변화', '체력'];
+function focusStatList(p) { return (p && p.role) ? FOCUS_STATS_PIT : FOCUS_STATS_BAT; }
+function focusStatName(p) {
+  if (!p) return '';
+  const nm = (CLUB && CLUB.focusStat) ? CLUB.focusStat[p.pid] : '';
+  const list = focusStatList(p);
+  return list.indexOf(nm) >= 0 ? nm : list[0];
+}
+function focusStatIdx(p) {
+  if (!p || !p.stats) return 0;
+  const nm = focusStatName(p);
+  const i = p.stats.findIndex(s => s[0] === nm);
+  return i >= 0 ? i : 0;
+}
+function setFocusStat(pid, label, quiet) {
+  if (!hasClub()) return null;
+  const p = findAny(pid);
+  if (!p) return null;
+  if (!CLUB.focusStat || typeof CLUB.focusStat !== 'object') CLUB.focusStat = {};
+  if (focusStatList(p).indexOf(label) < 0) return null;
+  CLUB.focusStat[pid] = label;
+  if (!isFocusPid(pid)) toggleTrainFocus(pid, true);
+  saveClub();
+  TRN.focusHit = (TRN.focusHit || 0) + 1;
+  if (TRN.open) { renderTrainPanel(); }
+  if (!quiet) toast(`${p.name} · 집중 훈련 스탯 ${label}`);
+  return { pid: pid, name: p.name, stat: label };
+}
+/* 집중 육성 성장 대상 고르기 — 지정 스탯 → 나머지 지정 가능 스탯 순. 학년 상한에 닿은 스탯은 건넌다. */
+function focusPick(p, want) {
+  if (!p || !p.stats) return null;
+  const cap = statCapOf(p);
+  const first = focusStatIdx(p);
+  const list = focusStatList(p).map(nm => p.stats.findIndex(s => s[0] === nm))
+    .filter(i => i >= 0 && i !== first);
+  const order = [first].concat(list);
+  for (const i of order) {
+    const ceil = i === 5 ? 99 : cap;      /* 6번째(멘탈·체력)는 학년 상한 밖 */
+    const room = Math.max(0, Math.min(ceil, 99) - (Number(p.stats[i][1]) || 0));
+    if (room > 0) return { idx: i, n: Math.min(want, room) };
+  }
+  return null;
+}
+/* ══ v76 — 야간 특훈: 각성이 80% 이상 찬 선수의 남은 게이지를 채워 즉시 개화 ═══
+   주 2회까지(주 단위 리셋), 1회당 컨디션 −12 · 컨디션 40 미만은 쉬게 한다. */
+const NIGHT_MAX = 2, NIGHT_COND = 12, NIGHT_MIN_COND = 40, NIGHT_GATE = .8;
+function nightState() {
+  const wk = (typeof trainClockKey === 'function') ? trainClockKey() : 0;
+  if (!CLUB) return { wk: wk, n: 0, left: NIGHT_MAX };
+  if (!CLUB.night || typeof CLUB.night !== 'object') CLUB.night = { wk: wk, n: 0 };
+  if (CLUB.night.wk !== wk) { CLUB.night.wk = wk; CLUB.night.n = 0; }
+  return { wk: wk, n: CLUB.night.n | 0, left: Math.max(0, NIGHT_MAX - (CLUB.night.n | 0)) };
+}
+function nightReady(p) {
+  if (!p || !p.stats) return false;
+  if ((p.awaken | 0) >= 2) return false;
+  const need = awakenNeed(p);
+  return need > 0 && (Number(p.awk) || 0) >= need * NIGHT_GATE;
+}
+function nightBlock(p) {
+  if (!hasClub() || !p) return 'none';
+  if (st.started && !st.over) return 'match';
+  if ((p.awaken | 0) >= 2) return 'full';
+  if (!nightReady(p)) return 'gauge';
+  if (nightState().left <= 0) return 'week';
+  if ((p.cond == null ? 100 : p.cond) < NIGHT_MIN_COND) return 'cond';
+  return '';
+}
+function nightTrain(pid, quiet) {
+  const p = findAny(pid);
+  if (!p) return null;
+  const why = nightBlock(p);
+  const MSG = { match: '경기 중에는 야간 특훈을 할 수 없습니다', full: '이미 잠재가 만개했습니다',
+    gauge: `게이지가 ${Math.round(NIGHT_GATE * 100)}% 이상 차야 야간 특훈을 할 수 있습니다`,
+    week: '야간 특훈은 이번 주 2회까지입니다 — 다음 주에 다시',
+    cond: `컨디션 ${NIGHT_MIN_COND} 미만은 무리입니다 — 회복을 먼저` };
+  if (why) { if (!quiet) toast(MSG[why] || '지금은 야간 특훈을 할 수 없습니다'); return { ok: false, why: why }; }
+  const ns = nightState();
+  const need = awakenNeed(p), before = { awk: Number(p.awk) || 0, need: need, ovr: p.ovr, pot: p.pot, cond: p.cond };
+  p.awk = need;
+  CLUB.night.n = (ns.n | 0) + 1;
+  const stage = awakenFire(p);
+  p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - NIGHT_COND), 10, 100);
+  p.nightN = (p.nightN | 0) + 1;
+  saveClub(); applyClub();
+  if (TRN.open) renderTrainPanel();
+  if (!quiet) toast(`야간 특훈 · ${p.name} 각성 ${stage}단계 · 컨디션 −${NIGHT_COND} · 이번 주 ${nightState().left}회 남음`);
+  return { ok: true, name: p.name, stage: stage, pid: p.pid, before: before,
+    after: { awk: p.awk, awaken: p.awaken, ovr: p.ovr, pot: p.pot, cond: p.cond },
+    left: nightState().left, done: stage > 0 };
+}
 function toggleTrainFocus(pid, quiet) {
   if (!hasClub()) return null;
   const p = findAny(pid);
@@ -28380,7 +28600,9 @@ function bumpStatIdx(p, i, n) {
   const o = ovrOf(p);
   let cap = Number(p.pot);
   if (!isFinite(cap)) { cap = 99; p.pot = cap; }
-  if (o > cap) { p.stats[i][1] = cur; return false; }
+  /* v76 — 고교 선수 OVR 성장 상한 92: 잠재가 92를 넘어도(원석 94~95) 3년 육성의 끝은 92다.
+     → 일반 주전 77~82 · S 원석+집중 육성 85~92 의 상단을 넘지 않는다. */
+  if (o > Math.min(cap, 92)) { p.stats[i][1] = cur; return false; }
   p.ovr = o;
   refreshDerived(p);
   return true;
@@ -29282,7 +29504,9 @@ function renderTrainPanel() {
       if (!p) return `<span class="tfP empty" data-trf="">+ 선수 칩의 ★로 지정</span>`;
       const meta = p.role ? `${pitRoleLabel(p.role)} · ${gradeNum(p)}학년` : `${posName(p)} · ${gradeNum(p)}학년`;
       return `<span class="tfP on"><img src="${faceUrl(faceOf(p))}" alt=""><b>${p.name}</b><i>${meta}</i><u class="tfX" data-trf="${p.pid}" title="해제">✕</u></span>`;
-    }).join('')}</div></div>`;
+    }).join('')}</div>
+    ${foc.length ? `<div class="tfStats">${foc.map(p => `<div class="tfSRow"><b>${p.name}</b>${focusStatList(p).map(nm =>
+      `<button class="${nm === focusStatName(p) ? 'on' : ''}" data-trfst="${p.pid}:${nm}">${nm}</button>`).join('')}</div>`).join('')}</div>` : ''}</div>`;
   const cols = COACHES.map(c => {
     const info = coachInfo(c.group);
     const list = (mem[c.group] || []).slice().sort((a, b) => (isFocusPid(b.pid) ? 1 : 0) - (isFocusPid(a.pid) ? 1 : 0)
@@ -29423,7 +29647,16 @@ function trResultHtml() {
   const groups = trGainGroups(R.gains);
   const rows = groups.map(trGainPlayerRow).join('');
   const more = '';
+  /* v76 — 결과 패널 상단 하이라이트: 이번 주 집중 육성(지정 스탯) + 최고 성장 선수 */
+  const fRows = (R.gains || []).filter(g => g.kind === 'focus' && g.delta > 0);
+  const bestRow = (R.gains || []).filter(g => g.delta > 0 && g.kind !== 'awaken')
+    .sort((a, b) => b.delta - a.delta)[0] || null;
+  const hl = (fRows.length || bestRow) ? `<div class="trHigh">
+      ${fRows.length ? `<span class="thF">★ 집중 ${fRows.map(g => `<b>${g.name}</b> ${g.label} <s>+${g.delta}</s>`).join(' · ')}</span>` : ''}
+      ${bestRow ? `<span class="thB">최고 성장 <b>${bestRow.name}</b> ${bestRow.label} <s>+${bestRow.delta}</s></span>` : ''}
+    </div>` : '';
   return `<div class="trRes">
+    ${hl}
     ${nBig ? cutStripHtml('train', { big: nBig, ready: Math.min(3, CLUB.ready) }, { sm: true }) : ''}
     <div class="trResH"><b>이번 훈련 결과</b>
       <em>${headBits.join(' · ')}</em></div>
@@ -29431,6 +29664,20 @@ function trResultHtml() {
     ${trPitchHtml()}
     ${trCoachChips()}</div>`;
 }
+/* ══ v76 — 학년별 성장 목표선 ══════════════════════════════════════════
+   사용자 지시 — "1학년이 3년 키우면 주전 77~82, S 원석+집중은 85~92 · 1시즌 과속 금지".
+   훈련 확률 0.34 · 실내 연습장 +5.5%/★ · 경기 경험치 +0.04 만으로는 3시즌 실측에서
+   신입생이 S1 에 70대 중반, S3 에 90대까지 올라 과속했다(졸업 중앙 84).
+   그래서 **학년별 목표선**(PACE_LINE)을 넘으면 성장이 완만해지는 계수를 둔다.
+   → 1학년 70 · 2학년 78 · 3학년 86. 선 아래에서는 100%, 넘은 만큼 11%/점씩 줄어 최소 32%. */
+const PACE_LINE = { 1: 70, 2: 78, 3: 84 };
+function paceMul(p) {
+  const line = PACE_LINE[gradeNum(p)] || 70;
+  const over = (Number(p.ovr) || 0) - line;
+  if (over <= 0) return 1;
+  return clamp(1 - over * .13, .30, 1);
+}
+
 function runTraining() {
   if (!hasClub()) return null;
   if (!CLUB.train || CLUB.train.left <= 0) { toast('이번 주 훈련을 모두 마쳤습니다'); return null; }
@@ -29479,30 +29726,45 @@ function runTraining() {
     const capNow = trainCap(w, wBonus);
     /* v33 — 코치 **전문 분야**가 이 조 훈련 풀에 걸리면(예: 투코 '제구 장인' → 제구) 확률도 더 오른다 */
     const specInPool = fav.length > 0;
-    /* v55 — 기본 성장 확률 0.40 → 0.22(상한 .72). 한 번 훈련에 25명 중 8~11명만 오른다 */
-    /* v67 — 기본 0.26 · 실내 연습장 +3.5%/★(상한 .82). 10시즌 실측에서 팀 평균이 62.4→62.6으로
-       제자리였던 병목(훈련 1회 +0.20)을 풀어, 1학년이 3년을 키우면 72~75에 닿게 한다. */
-    let chance = .26 + facLv('train') * .035 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + w * .05 + (specInPool ? .02 + w * .03 : 0) + luckyBonus;
+    /* v76 — 기본 성장 확률 0.34 · 실내 연습장 +5.5%/★(상한 .88) · 1·2학년 성장 보너스(+4/+2%p).
+       v67(0.26 · +3.5%/★)은 3년을 키워도 72~75에서 멈추는 병목이었다. */
+    let chance = .34 + facLv('train') * .055 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + w * .05 + (specInPool ? .02 + w * .03 : 0) + luckyBonus;
+    /* v76 — 키우는 학년 보너스: 1학년 +4%p · 2학년 +2%p (3학년은 졸업반 −3%p) */
+    const grNow = gradeNum(p);
+    if (grNow === 1) chance += .04;
+    else if (grNow === 2) chance += .02;
     /* v67 — 잠재력 시너지: pot 82를 넘는 원석일수록 1·2학년 때 성장이 잘 붙는다(pot 98 = +13%p) */
-    if (gradeNum(p) <= 2) chance += Math.max(0, (Number(p.pot) || 70) - 82) * .008;
-    if (gradeNum(p) === 3) chance -= .03;
-    chance = clamp(chance, .12, .82);
+    if (grNow <= 2) chance += Math.max(0, (Number(p.pot) || 70) - 82) * .008;
+    if (grNow === 3) chance -= .03;
+    /* v76 — 학년별 성장 목표선을 넘으면 확률이 줄어든다(3년 커브) */
+    chance *= paceMul(p);
+    chance = clamp(chance, .12, .88);
     /* 이번 훈련에서 이 선수가 받는 몫 — 특훈 > 대성공 > 평범 성장.
        상승치는 고정값이 아니라 **랜덤 범위(1 ~ cap)** 에서 굴린다. 코치가 좋을수록 상한이 올라간다. */
-    let got = 0, kind = '';
+    let got = 0, kind = '', forcedIdx = -1;
     const isFocus = focusSet.has(p.pid);
     if (isFocus) chance = clamp(chance + .55, .12, .99);
-    if (isFocus) { got = Math.min(capNow + 1, Math.max(2, rollTrainGain(w, wBonus) + 1)); kind = 'focus'; }
+    if (isFocus) {
+      /* v76 — 집중 육성: **지정 스탯에 확정 +2~+3** (학년 상한 82/88/92 안에서.
+         지정 스탯이 그 학년 상한에 닿으면 그다음 지정 가능 스탯으로 이어진다 → 3년 커브). */
+      const want = Math.max(1, Math.round((2 + (Math.random() < .42 ? 1 : 0)) * Math.max(.38, paceMul(p))));
+      const fp = focusPick(p, want);
+      forcedIdx = fp ? fp.idx : focusStatIdx(p);
+      got = fp ? fp.n : want;
+      kind = 'focus';
+    }
     else if (spPids[p.pid]) { got = Math.max(2, 2 + Math.round(w)); kind = 'special'; }
     else if (Math.random() < .05 + (lucky ? .06 : 0) + w * .03 + facLv('train') * .01) {
-      got = Math.min(5, rollTrainGain(w, wBonus) + 1); kind = 'big';
+      /* v76 — 실내 연습장 3★부터 대성공 상승치 +1 (총 +2) */
+      got = Math.min(5, rollTrainGain(w, wBonus) + 1 + (facLv('train') >= 3 ? 1 : 0)); kind = 'big';
     }
     else if (Math.random() < chance) { got = rollTrainGain(w, wBonus); kind = ''; }
     if (got > 0) {
-      /* 능력치 선택도 매번 달라진다 — 코치 취향 55% → 42%, 6% 확률로 훈련 풀 밖(체력·멘탈 등) */
-      let idx = pool[(Math.random() * pool.length) | 0];
-      if (fav.length && Math.random() < .42) idx = fav[(Math.random() * fav.length) | 0];
-      if (Math.random() < .06) idx = (Math.random() * 6) | 0;
+      /* 능력치 선택도 매번 달라진다 — 코치 취향 55% → 42%, 6% 확률로 훈련 풀 밖(체력·멘탈 등)
+         (v76 — 집중 육성 선수는 무조건 **지정 스탯**에서 오른다) */
+      let idx = forcedIdx >= 0 ? forcedIdx : pool[(Math.random() * pool.length) | 0];
+      if (forcedIdx < 0 && fav.length && Math.random() < .42) idx = fav[(Math.random() * fav.length) | 0];
+      if (forcedIdx < 0 && Math.random() < .06) idx = (Math.random() * 6) | 0;
       /* v37 — 코치 전용 보너스: 투코=구위/제구/변화 · 타코=컨택/파워/선구 · 감독=팀 전체 멘탈 */
       const ckey = COACH_OF[gk] || 'mgr';
       const focus = COACH_FOCUS[ckey];
@@ -29516,7 +29778,7 @@ function runTraining() {
       }
       /* v33 — 코치 전문 분야를 맞춰 훈련하면 **한 칸 더**(특기 지도). 등급이 높을수록 자주 터진다.
          (기본 .30 · B .39 · A .48 · S .60 — 상한은 cap+1) */
-      if (specInPool && fav.indexOf(idx) >= 0 && Math.random() < .18 + .22 * w) got = Math.min(capNow + 1, got + 1);
+      if (!isFocus && specInPool && fav.indexOf(idx) >= 0 && Math.random() < .18 + .22 * w) got = Math.min(capNow + 1, got + 1);
       /* POT 상한에 걸리면 +2 → +1처럼 낮춰서라도 성장시킨다(성장 0 방지) */
       /* v39 — 고른 스탯이 이미 99면 **다른 부족한 스탯으로 대체 성장**, 전부 꽉 찼으면 각성 포인트 */
       let altFrom = '';
@@ -30292,7 +30554,14 @@ function H_PX() { return H; }
 
 /* ══ 코치/훈련/이벤트 입력 연결 ═══════════════════════════ */
 document.getElementById('train').addEventListener('click', e => {
-  /* v41 — ⭐ 집중 육성 / 조 일괄 배치 버튼을 선수 칩보다 먼저 잡는다 */
+  /* v41 — ⭐ 집중 육성 / 조 일괄 배치 버튼을 선수 칩보다 먼저 잡는다. v76 — 집중 훈련 스탯 칩 */
+  const fst = e.target.closest('[data-trfst]');
+  if (fst) {
+    e.stopPropagation();
+    const [pid, nm] = fst.dataset.trfst.split(':');
+    setFocusStat(pid, nm);
+    return;
+  }
   const tq = e.target.closest('[data-trb],[data-trf]');
   if (tq) {
     e.stopPropagation();
@@ -34920,7 +35189,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=75', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=76', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
