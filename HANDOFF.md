@@ -46,6 +46,10 @@
 > · **실클릭 검수** `tools/check_v76.py` — **390×844 28/28 · 360×800 28/28 PASS**(버전 · 육성 카드 배지/미니 게이지 · 상세 게이지/기질/목표 스탯 · 야간 특훈 4항목 · 훈련장 칩 · 결과 하이라이트 · 시설 문구 · 중학 연계 3항목 · 콘솔 0 · HTTP≥400 0 · 가로 넘침 0).
 > · **세이브 호환** `tools/compat_v76.py` **11/11 PASS** — `focusStat`·`night`·`midLink` 를 지운 v75 형태 세이브로 새로고침: 로드 · `c.v 38` · `focusStat {}` · `night{n:0}` · `awk` 누락 0 · 옛 집중 목록은 컨택/구위 기본 · 훈련 실행 · 콘솔 0.
 > · **3시즌(4시즌) 시뮬** `tools/sim_v76.py` — 위 ①의 수치. 콘솔/HTTP 오류 0.
+> · **라이브 검증** `https://hojin8811-dev.github.io/Dot-baseball/?v=76` — Pages `built`(커밋 `1277c319`) · 라이브 `index.html` 로컬과 md5 일치(`84818136…`).
+>   · **390×844 `tools/check_v76.py`(LIVE=1) 28/28 PASS** · **360×800 28/28 PASS** · 콘솔 오류 0 · HTTP≥400 0 · 문서 가로 넘침 0.
+>   · 첫 라이브 390 실행에서 `assets/chibi/fb_2.webp` **503 1건**(CDN 일시 오류 — 같은 주소 재요청 200 · 재실행 후 0건).
+>   · 증거: `work-kbb-v76/shots/v76-0*-*-390-live.png` · `…-360-live.png`(로스터 배지/미니 게이지 · 상세 게이지/목표 스탯 · 훈련장 칩 · 결과 하이라이트 · 야간 특훈 활성/각성 · 시설 문구 · 중학 연계 배지), `evidence/check_v76_live_390.json` · `_360.json`.
 
 
 ## ① v75 — 팀 토크 배지 잔존 (`talkChipPaint` · `setupMatch` · `finishGame`)
