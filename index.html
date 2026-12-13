@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v82b 고교야구</title>
+<title>꼬마베이스볼 · v83 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -5401,6 +5401,21 @@ body{background:radial-gradient(circle at 50% -12%,#fbf8f0,#e9e5da 68%)}
 .mjEnt .r{margin-top:4px;display:flex;gap:6px;align-items:center;font:700 9.5px/1.4 var(--sans);color:var(--ink2);word-break:keep-all}
 .mjEnt .r b{color:var(--ink);font-weight:900}
 .mjEnt .r em{font-style:normal;font-weight:900;color:var(--red)}
+/* ══ v83 — 중학부 진행 단계 칩(① 오퍼 › ② 교류전 › ③ 진학) · 오퍼만으로는 미확정 안내 ══ */
+.mjStg{display:flex;align-items:center;gap:2px;margin-top:3px;font:800 8px var(--sans);color:var(--ink3);
+  white-space:nowrap;overflow:hidden}
+.mjStg i{flex:0 0 auto;font-style:normal;font-weight:800;border:1px solid var(--line2);border-radius:2px;
+  padding:0 3px;line-height:1.6;color:#8a97a9;background:#fff}
+.mjStg i.on{color:#fff;background:var(--navy);border-color:var(--navy)}
+.mjStg i.ok{color:#fff;background:#2f7a4a;border-color:#2f7a4a}
+.mjStg span.ar{flex:0 0 auto;color:#b9b0a0;font-weight:900}
+.mjStg b{margin-left:auto;flex:0 0 auto;font:900 8px var(--sans);color:var(--ink2)}
+.mjStg b em{font-style:normal;color:var(--ink2)}
+.mjStg b em.hi{color:#a9442a}
+.mjStg b.ok{color:#2f7a4a}
+.mkBar.warn{color:#8a3a20;background:#fdf3e6;border:1px dashed #e0b07a;border-radius:4px;padding:3px 6px;
+  white-space:normal;word-break:keep-all}
+.stoveCard p.warn{color:#8a3a20;background:#fdf3e6;border:1px dashed #e0b07a;border-radius:4px;padding:4px 6px}
 
 .mjSchs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}
 .mjSch{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;background:#fff;
@@ -7841,7 +7856,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v82b</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v83</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8088,7 +8103,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v82b</i></div>
+          <div class="tsKick">고교야구 감독기<i>v83</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -9176,22 +9191,22 @@ const TOUR_TAGS = ['봄의 정상', '여름의 정상', '가을의 정상'];
 /* v64 — 봉황대기(가을 8강 단기 토너먼트): 128강 대회와 같은 엔진을 8강 라운드(4)부터 쓴다 */
 const TOUR8 = { idx: 2, name: '봉황대기', r0: 4, n: 3 };
 const TOUR8_PRIZES = [
-  { r: 4, name: '4강 진입', fund: 90, fame: 6 },
-  { r: 5, name: '결승 진입', fund: 180, fame: 12 },
+  { r: 4, name: '4강 진입', fund: 120, fame: 6 },
+  { r: 5, name: '결승 진입', fund: 200, fame: 12 },
   { r: 6, name: '준우승', fund: 300, fame: 20 },
   { r: 7, name: '우승', fund: 450, fame: 28, champ: true }
-];
+];   /* v83 — 90/180/300/450 → 120/200/300/450 (4강부터 원정 체류비를 넘기게) */
 function tourNameOf(ti) { return TOUR_NAMES[(ti | 0) === 1 ? 1 : (ti | 0) === 2 ? 2 : 0]; }
 function tourNameByIndex(i) { return TOUR_NAMES[(i | 0) === 1 ? 1 : (i | 0) === 2 ? 2 : 0]; }
 /* v34 — 라운드별 학교 발전기금(운영비) · 명성 포상 (만원 단위) */
 /* v54 — 돈줄 죄기: 대회 포상을 약 1/3로 줄였다(우승 2,500 → 800만원) */
 const TOUR_PRIZES = [
-  { r: 3, name: '16강 진입', fund: 120, fame: 5 },
-  { r: 4, name: '8강 진입',  fund: 200, fame: 8 },
-  { r: 5, name: '4강 진입',  fund: 320, fame: 12 },
-  { r: 6, name: '결승 진입', fund: 450, fame: 18 }
-];
-const TOUR_CHAMP = { fund: 1200, fame: 40 };   /* v67 — 우승 포상 800 → 1,200(8강 한 번으로 시설 한 칸을 살 수 있게) */
+  { r: 3, name: '16강 진입', fund: 150, fame: 5 },
+  { r: 4, name: '8강 진입',  fund: 220, fame: 8 },
+  { r: 5, name: '4강 진입',  fund: 300, fame: 12 },
+  { r: 6, name: '결승 진입', fund: 400, fame: 18 }
+];   /* v83 — 16강부터 원정 체류비(120~180)를 건지는 포상으로: 150/220/300/400 */
+const TOUR_CHAMP = { fund: 800, fame: 40 };   /* v83 — 1,200 → 800 (한 대회 우승 누적 1,870) */
 /* v42 — 전국대회 우승 명문 보너스(다음 시즌 시작 시 지원금·명성 + 신입생 원석 1명 보장) */
 const BOON = { fund: 200, fame: 15 };
 function boonHtml(b) {
@@ -9967,7 +9982,7 @@ function tourAdvance() {
 /* ══ v42 — 🔥 라이벌 더비 승리 보너스 ═══════════════════════════════
    권역 라이벌(또는 같은 지역 출신 대진)을 이기면 한 번만 특별 보너스.
    같은 경기에서 두 번 지급되지 않도록 CLUB.derby.last 에 경기 키를 남긴다. */
-const DERBY = { fund: 50, fame: 3, cond: 15 };
+const DERBY = { fund: 30, fame: 3, cond: 12 };   /* v83 — 50/3/15 → 30/3/12(권역 리그 승리마다 붙어 자금의 큰 줄기였다) */
 function derbyWinBonus(opp, armed, whyText) {
   if (!hasClub() || !armed || !opp || opp === MY) return null;
   const key = seasonNo() + '|' + (SEASON.d ? (SEASON.d.gp | 0) : 'f' + Math.round(st.clock)) + '|' + opp;
@@ -10425,6 +10440,10 @@ function seasonQuickMy() {
   seasonSave();
   /* v54 — 순간 시뮬도 실제 경기와 같은 수입·유지비를 반영한다(스킵으로 유지비를 피하지 못하게) */
   try { st.income = clubIncome(myWin); } catch (e) {}
+  /* v83 — 순간 시뮬·관리자 스킵도 **주간 고정 운영비**를 실제 경기와 같게 낸다.
+     v82b까지는 renderHub()에서만 weekOpsTick 이 돌아, 스킵으로 시즌을 넘기면 주간 운영비를
+     거의 빼지 않았다(주차가 그대로라 1회만 차김) → 스킵이 돈을 버는 구조였다. */
+  try { weekOpsTick(); } catch (e) {}
   /* v49 — 순간 시뮬도 체력(추정 투구 수 · 라인업 풀 출장)과 코치 시장 닫기를 똑같이 반영 */
   try { condQuickSim(); } catch (e) {}
   try { coachMarketOnGame(); } catch (e) {}
@@ -17870,6 +17889,8 @@ function showOverlay() {
   bits.push(`안타 ${st.hits[st.away] || 0}:${st.hits[st.home] || 0} · 실책 ${st.errors[st.away] || 0}:${st.errors[st.home] || 0}`);
   bits.push(`내 학교 ${t.w}승 ${t.l}패 (${pctStr(pct)}) · ${myGroupName()} ${rank}위`);
   if (st.income) bits.push(`야구부 운영비 ${st.income.net >= 0 ? '+' : '-'}${money(Math.abs(st.income.net))} (동문 후원금 ${money(st.income.gate)} · 보너스 ${money(st.income.bonus)} · 유지비 -${money(st.income.upkeep)})${st.income.fame ? ` · 명성 +${st.income.fame}` : ''}`);
+  /* v83 — 경기 후 체력 변화를 결과서에 노출(벤치 휴식 회복이 보이지 않아 '회복이 안 된다'로 읽혔다) */
+  try { const cl = cond49Line(); if (cl) bits.push(cl); } catch (e) {}
   if (st.growth && st.growth.length) bits.push(`훈련·특성 성장 ${st.growth.length}명`);
   /* v64 — MINOR-1: 서로 다른 집계(st.growth / st.xp)가 한 줄에 이어져 '2명 vs 0+1명'처럼 어긋나 보이던 것 */
   if (st.xp) {
@@ -18028,7 +18049,7 @@ document.addEventListener('click', e => {
   shareResult(b.dataset.share);
 });
 window.__V82B = {
-  get ver() { return 'v82b'; },
+  get ver() { return 'v83'; },
   get url() { return SHARE_URL; },
   get canShare() { return !!navigator.share; },
   ach(kind) { return shareAch(kind); },
@@ -19542,8 +19563,8 @@ const FACS = [
     eff: () => '훈련 성장 +5.5%/★ · 대성공 확률 +1%/★ · 3★부터 대성공 +1 · 4★부터 상승 상한 +1',
     now: lv => `지금 훈련 성장 +${(lv * 5.5).toFixed(1)}%p · 대성공 확률 +${lv}%${lv >= 3 ? ' · 대성공 상승 +1' : ''}${lv >= 4 ? ' · 상승 상한 +1' : ''}` },
   { k: 'stad', name: '동문회·후원회', ic: '후',
-    eff: () => '후원금 +7만원/★ · 명성 +0.5/★',
-    now: lv => `지금 경기 후 ${Math.round((0.8 + 0.35 * lv) * 20 * (typeof fameIncMul === 'function' ? fameIncMul() : 1))}만원(명성 배율 포함) · 명성 +${Math.floor(lv / 2)}` },
+    eff: () => '후원금 +4만원/★ · 명성 +0.5/★',
+    now: lv => `지금 경기 후 ${Math.round((0.62 + 0.26 * lv) * 17 * (typeof fameIncMul === 'function' ? fameIncMul() : 1))}만원(명성 배율 포함) · 명성 +${Math.floor(lv / 2)}` },
   { k: 'farm', name: '합숙소·식당', ic: '숙',
     eff: () => '컨디션 +2/★ · 훈련 피로 −3%/★',
     now: lv => `지금 경기 후 컨디션 +${7 + lv * 2} · 훈련 피로 −${lv * 3}%` },
@@ -22708,8 +22729,8 @@ function opsInfo() {
   const careCost = Math.max(30, 55 - med * 5);           /* ★1 50 → ★5 30만원 */
   const careN = clamp(4 + med, 5, 8);                    /* v67 — ★1 5명 → ★3↑ 7~8명(주당 지진 10명을 실제로 돌본다) */
   const careGain = 35 + med * 3;                         /* ★1 +38 → ★5 +50 */
-  const fundGain = Math.round(clamp(40 + stad * 12 + fame * 1.2, 40, 120));
-  const fundWait = Math.max(0, 2 - (wk - (o.fundWk == null ? -9 : o.fundWk)));
+  const fundGain = Math.round(clamp(14 + stad * 5 + fame * 0.35, 14, 40));   /* v83 — 40+12×★+1.2×명성(40~120) → 14+5×★+0.35×명성(14~40) */
+  const fundWait = Math.max(0, 3 - (wk - (o.fundWk == null ? -9 : o.fundWk)));   /* v83 — 2주 → 3주 간격 */
   return { wk: wk, farm: farm, med: med, stad: stad, fame: fame,
     mealCost: mealCost, mealGain: mealGain, careCost: careCost, careN: careN, careGain: careGain,
     fundGain: fundGain, fundWait: fundWait,
@@ -22773,7 +22794,7 @@ function hubOps() {
     </div>`;
   }).join('');
   return `<div class="moneyCard"><i>야구부 운영비</i><b>${money(CLUB.funds)}</b>
-      <span>경기 승리·동문 후원금으로 늘어납니다 · 승리 시 실수령 약 <span style="white-space:nowrap">${money(Math.round((0.8 + 0.35 * facLv('stad')) * 20 * fameIncMul() + 20 * (1 + Math.min(0.2, (CLUB.fame || 0) / 1800)) - clubUpkeep()))}</span> (경기당 유지비 <span style="white-space:nowrap">${money(clubUpkeep())}</span> 포함 · 명성 배율 ×${fameIncMul()}) · 명성 <b style="font:inherit;color:#ffd166">${CLUB.fame || 0}</b></span></div>
+      <span>경기 승리·동문 후원금으로 늘어납니다 · 승리 시 실수령 약 <span style="white-space:nowrap">${money(incomePreview(true).net)}</span> · 패배 시 <span style="white-space:nowrap">${money(incomePreview(false).net)}</span> (경기당 유지비 <span style="white-space:nowrap">${money(clubUpkeep())}</span> 포함 · 명성 ×${fameIncMul()} · 성적 ×${seasonFormMul()}) · 권역 라이벌 더비를 이기면 <span style="white-space:nowrap">+${DERBY.fund}만원</span> 더 · 명성 <b style="font:inherit;color:#ffd166">${CLUB.fame || 0}</b></span></div>
     ${wkOpsHtml()}
     ${campCardHtml()}
     ${(() => {
@@ -22927,10 +22948,30 @@ function upgradeFac(k) {
 }
 
 /* 경기 후 — 동문 후원금 · 시설 성장 */
-/* ══ v54 — 돈줄 압박: 경기 수입을 줄이고 **경기당 고정 유지비**를 뺀다 ══
-   초기(후원회 ★2) 기준 승리 40+20-유지비 → 실질 30~35만원. 시설을 올릴수록 유지비가 늘어
-   한 시즌에 시설 풀업을 다 못 채우고 특식·강화를 골라야 한다. */
-function clubUpkeep() { return 12 + FACS.reduce((s, f) => s + facLv(f.k), 0) * 2; }   /* 만 원 */
+/* ══ v83 — 초반·중반 자금 쪼이기 (상위권만 간신히 굴러가고 하위권은 적자) ══════
+   v82b 실측: 5시즌 만에 4,721만원 · 2승 12패 최하위 시즌에도 **+929만원 흑자** → 돈 쪼들림이 사라졌다.
+   손본 곳 네 군데:
+     ① 동문회·후원회 수입(gate) 하향 + **시즌 승률 배율**(0.82~1.12) — 이기는 팀만 후원이 늘어난다
+     ② 승리 기본금 20→13 · 패배 5→3 (승리 없는 기본 수당 하향)
+     ③ 경기당 유지비 12+★×2 → 15+★×2.4 · 주간 고정비 +20%대
+     ④ 라이벌 더비 보너스 50→30 · 대회 포상은 16강~결승을 낮추고 우승만 크게
+   → 하위권 시즌은 경기마다 −14만원씩 새고, 상위권·전국대회 진출이라야 시설·코치·전지훈련을 굴린다. */
+const ECO2 = {
+  gateBase: 0.62, gateStar: 0.26, gateMul: 17,   /* 만 원 · 후원회 ★2 → 19만원(옛 30만원) */
+  winBonus: 16, lossBonus: 3, bonusFameCap: 0.12, /* v83 — 승리 20→16(승리=E 무승부가 되지 않게 +2) · 패배 5→3 · 명성 가산 상한 20%→12% */
+  formLo: 0.82, formHi: 1.12, formMinN: 4         /* 시즌 승률 0% → ×0.82 · 100% → ×1.12 */
+};
+/* 시즌 승률 배율 — 표본 4경기 미만이면 1(시즌 초는 평년과 같다) */
+function seasonFormMul() {
+  const d = (typeof SEASON !== 'undefined') ? SEASON.d : null;
+  const rec = d && d.rec ? d.rec[MY] : null;
+  if (!rec) return 1;
+  const n = (rec.w | 0) + (rec.l | 0);
+  if (n < ECO2.formMinN) return 1;
+  const pct = clamp((rec.w | 0) / n, 0, 1);
+  return Math.round((ECO2.formLo + (ECO2.formHi - ECO2.formLo) * pct) * 100) / 100;
+}
+function clubUpkeep() { return 15 + FACS.reduce((s, f) => s + facLv(f.k), 0) * 2.4; }   /* 만 원 · v83 — 12+★×2 → 15+★×2.4 */
 
 /* ══ v65 — 자금 압박 ① 주간 고정 운영비 ═══════════════════════════════════
    경기당 유지비(clubUpkeep)만으로는 성적이 좋은 시즌에 돈이 쌓이기만 했다. 실제 야구부처럼
@@ -22938,13 +22979,15 @@ function clubUpkeep() { return 12 + FACS.reduce((s, f) => s + facLv(f.k), 0) * 2
    금액은 선수단 수 · 시설 ★합 · 명성에 비례한다(명성이 오르면 유지비도 오른다).
    한 시즌 28주 — 학사력 달력(seasonCalInfo().wk)이 바뀔 때 한 번만 차감한다. */
 const ECO = {
-  wkGearPer: 0.6,          /* 선수 1인당 장비 소모(만원/주) */
-  wkMeal: 5, wkMealFarm: 1.6,   /* 합숙소 식비 기본 + 식당 ★당 */
-  wkBus: 2.5, wkBusFac: 0.4,    /* 원정 버스 기본 + 시설 ★합당 */
+  wkGearPer: 0.8,          /* 선수 1인당 장비 소모(만원/주) · v83 0.6 → 0.8 */
+  wkMeal: 6, wkMealFarm: 1.8,   /* 합숙소 식비 기본 + 식당 ★당 · v83 5/1.6 → 6/1.8 */
+  wkBus: 3.0, wkBusFac: 0.5,    /* 원정 버스 기본 + 시설 ★합당 · v83 2.5/0.4 → 3.0/0.5 */
   coachWeek: { S: 10, A: 6, B: 4, C: 2 },
   /* v67 — 명성 배율 상한 1.8 → 1.35. 명성이 쌓여도 고정비가 수입을 앞질러 '지출 봉쇄'가 되지 않게. */
-  fameMax: 0.35, fameDiv: 900,   /* 지출 명성 배율(최대 +35%) */
-  fameIncMax: 0.40,              /* v67 — 수입 명성 배율(최대 +40%) — 고정비(+35%)보다 조금 더 따라간다 */
+  /* v83 — 지출 명성 배율을 수입보다 크게: 명문이 될수록 유지비가 먼저 늘어 자금이 쌓이지 않는다.
+     지출 최대 +50%(명성 1,000에서) · 수입 최대 +28% */
+  fameMax: 0.50, fameDiv: 1000,  /* 지출 명성 배율(최대 +50%) */
+  fameIncMax: 0.28,              /* 수입 명성 배율(최대 +28%) — v83 0.40 → 0.28 */
   camp: 350, lesson: 180,       /* 동계·하계 전지훈련 / 에이스 원포인트 레슨 */
   tourFee: { tr1: 120, tr2: 140, tr3: 180 },   /* 전국대회 원정 체류비 */
   gateFameDiv: 150              /* 명성 관중 효과: 명성 150당 경기 수입 +1만원 */
@@ -23141,20 +23184,27 @@ function campCardHtml() {
   </div>`;
 }
 
+/* v83 — 경기 수입 견적(화면·검수 공용). clubIncome 과 같은 식이라 숫자가 어긋나지 않는다. */
+function incomePreview(won) {
+  if (!hasClub()) return { gate: 0, bonus: 0, upkeep: 0, net: 0, mul: 1, form: 1 };
+  const im = fameIncMul(), fm = seasonFormMul();
+  const gate = R2((ECO2.gateBase + ECO2.gateStar * facLv('stad')) * ECO2.gateMul * im * fm);
+  const bm = 1 + Math.min(ECO2.bonusFameCap, (CLUB.fame || 0) / 1800);
+  const bonus = R2((won ? ECO2.winBonus : ECO2.lossBonus) * bm);
+  const upkeep = clubUpkeep();
+  return { gate: gate, bonus: bonus, upkeep: upkeep, net: R2(gate + bonus - upkeep), mul: im, form: fm };
+}
 function clubIncome(won) {
   if (!hasClub()) return null;
-  /* v67 — 동문회·후원회 수입(gate)과 승리 기본금에 **완만한 명성 배율**을 건다.
-     고정비가 명성으로 최대 1.35배가 되는 동안 수입은 1.40배까지 따라간다(그래야 '선택 투자'가 가능). */
-  const im = fameIncMul();
-  const gate = R2((0.8 + 0.35 * facLv('stad')) * 20 * im);     /* 만 원 · 동문회·후원회 */
-  const bm = 1 + Math.min(0.2, (CLUB.fame || 0) / 1800);       /* 승리·패배 기본금은 최대 +20%만 */
-  const bonus = R2((won ? 20 : 5) * bm);
-  const upkeep = clubUpkeep();
-  const net = R2(gate + bonus - upkeep);
+  /* v83 — 시즌 승률 배율(seasonFormMul)까지 곱해 이기는 팀만 후원이 늘어난다. */
+  const pv = incomePreview(won);
+  const im = pv.mul, fm = pv.form;
+  const gate = pv.gate, bonus = pv.bonus, upkeep = pv.upkeep;
+  const net = pv.net;
   const fame = (won ? 5 : 2) + Math.floor(facLv('stad') / 2);
   CLUB.funds = Math.max(0, R2((CLUB.funds || 0) + net));       /* 적자라도 마이너스로 내려가지 않는다 */
   CLUB.fame = R2((CLUB.fame || 0) + fame);
-  return { gate, bonus, upkeep, net, total: net, fame, mul: im };
+  return { gate, bonus, upkeep, net, total: net, fame, mul: im, form: fm };
 }
 function clubGrowth() {
   if (!hasClub()) return [];
@@ -24656,7 +24706,7 @@ function mjOffer(did) {
   if (mjOffersLeft(mj) <= 0) return toast(`이번 시즌 진학 오퍼는 ${MI.offerMax}명까지입니다`);
   mj.offers.push({ did: did, atWk: (typeof trainClockKey === 'function' ? trainClockKey() : 0), at: Date.now() });
   saveClub();
-  toast(`${p.mid} ${p.name}에게 진학 오퍼 — 관심 ${mjInterest(p, mj)} · 중반 이후 교류전 초대가 옵니다`);
+  toast(`${p.mid} ${p.name}에게 진학 오퍼 — 관심 ${mjInterest(p, mj)} · 오퍼만으로는 미확정, 교류전(관심 ${MI.signAt}+)까지 해야 진학합니다`);
   sfx.ui();
   try { mjRefresh(); } catch (e) {}
   try { renderHub(); } catch (e) {}
@@ -24810,13 +24860,34 @@ function mjOffseason() {
   return out;
 }
 /* ── 화면 조각 ───────────────────────────────────────────────────── */
+/* v83 — 진행 단계(0 관심 없음 · 1 오퍼만 = 미확정 · 2 교류전 대기/관심 부족 · 3 진학 확정) */
+function mjStageOf(p, mj) {
+  const o = mjOfferOf(mj, p.did), ev = mjEvOf(mj, p.did);
+  if (!o) return 0;
+  const it = mjInterest(p, mj);
+  if (ev) return it >= MI.signAt ? 3 : 2;
+  return 1;
+}
+function mjStageChips(p, mj) {
+  const stg = mjStageOf(p, mj), it = mjInterest(p, mj);
+  const c = (n, label) => {
+    const on = stg >= n && n > 0, ok = n === 3 && stg >= 3;
+    return `<i class="${ok ? 'ok' : on ? 'on' : ''}">${label}</i>`;
+  };
+  const tail = stg === 3 ? '<b class="ok">진학 확정</b>'
+    : stg === 0 ? '<b>관심 0</b>'
+      : `<b>관심 <em class="${stg === 2 ? 'hi' : ''}">${it}</em> / 확정 ${MI.signAt}</b>`;
+  return `<div class="mjStg">${c(1, '① 오퍼')}<span class="ar">›</span>${c(2, '② 교류전')}<span class="ar">›</span>${c(3, '③ 진학')}${tail}</div>`;
+}
 function mjStatusLine(mj, p) {
   const o = mjOfferOf(mj, p.did), ev = mjEvOf(mj, p.did);
   const pend = mj.ev && !mj.ev.done && mj.ev.did === p.did;
   if (!o) return { t: '관심 없음', k: '' };
-  if (ev) return { t: ev.kind === 'game' ? '교류전 마침' : '합동 연습 마침', k: 'done' };
-  if (pend) return { t: '구장에 찾아옴', k: 'hot' };
-  return { t: '오퍼 완료 · 교류전 대기', k: 'wait' };
+  if (ev) return mjInterest(p, mj) >= MI.signAt
+    ? { t: '교류전 마침 · 진학 확정', k: 'done' }
+    : { t: '교류전 마침 · 관심 부족(미확정)', k: 'wait' };
+  if (pend) return { t: '구장에 찾아옴 · 교류전 진행', k: 'hot' };
+  return { t: '오퍼 완료 · 교류전 필요(미확정)', k: 'wait' };
 }
 function mjRowsHtml(mj) {
   const clock = (typeof trainClockKey === 'function') ? trainClockKey() : 0;
@@ -24828,13 +24899,14 @@ function mjRowsHtml(mj) {
     const elite = (p.pot | 0) >= 88;
     const row = o ? ' on' : '';
     const bt = o
-      ? `<span class="mjB2 off">${st.k === 'done' ? '완료' : st.k === 'hot' ? '초대됨' : '오퍼'}</span>`
+      ? `<span class="mjB2 off">${st.k === 'done' ? (mjStageOf(p, mj) >= 3 ? '확정' : '미확정') : st.k === 'hot' ? '초대됨' : '오퍼'}</span>`
       : `<button class="mjB2" data-mjgo="${p.did}"${canOffer ? '' : ' disabled'}>관심</button>`;
     return `<div class="mjRow${row}">
       <img class="fc" src="${faceUrl(faceOf(p))}" alt="">
       <div class="w">
         <div class="l1"><b>${p.name}</b>${elite ? '<em>주목</em>' : ''}<span class="mjMid">${p.mid}</span></div>
         <div class="l2">중3 · ${posName(p)} · ${p.bt || ''} · ${p.mjNote || ''}</div>
+        ${mjStageChips(p, mj)}
         <div class="it"><span>관심 <b>${it}</b></span><i><u style="width:${it}%"></u></i><span>${st.t}</span></div>
       </div>
       <div class="rt"><b>${p.ovr}</b>${bt}</div>
@@ -24850,7 +24922,8 @@ function mjBodyHtml(mj) {
     <div class="mjLede"><div><div class="rd">중학부 연계</div>
       <div class="mt">연계 중학교 <b>${(mj.schools || []).length}</b>곳 · 중3 유망주 <b>${(mj.pool || []).length}</b>명 · 진학 오퍼 <b>${offers}/${MI.offerMax}</b></div></div>
       <div class="rn">교류전<br>${(mj.evs || []).length}회</div></div>
-    <div class="mNote">중3 유망주에게 <b>진학 오퍼</b>를 보내면 중반 이후 그 선수가 우리 구장으로 <b>합동 연습·교류전</b>을 오겠다고 찾아옵니다. 관심을 쌓을수록 다음 시즌 고1 입학 때 <b>초기 OVR +2~4</b> 와 <b>개성·특성</b>이 붙어 들어옵니다.</div>
+    <div class="mNote">중3 유망주에게 <b>진학 오퍼</b>를 보내면 비시즌에 그 선수가 우리 구장으로 <b>합동 연습·교류전</b>을 오겠다고 찾아옵니다. 관심을 쌓을수록 다음 시즌 고1 입학 때 <b>초기 OVR +2~4</b> 와 <b>개성·특성</b>이 붙어 들어옵니다.</div>
+    <div class="mNote" style="border-left:3px solid #c9a468;padding-left:6px"><b>오퍼만 보내면 진학이 확정되지 않습니다</b> — 오퍼로는 관심 <b>${MI.gainOffer}</b>에서 멈춥니다. <b>교류전(+${MI.gainGame})</b>이나 <b>합동 연습(+${MI.gainJoint})</b>을 한 번 더 해야 관심 <b>${MI.signAt} 이상</b>이 되어 진학이 확정됩니다.</div>
     <div class="mNote">· 정원 <b>25명(+확장)</b> · <b>1:1 충원</b> · 50경기 템포 그대로 — 별도 2군 로스터나 주간 고정비는 없습니다.<br>· 오퍼는 시즌당 <b>${MI.offerMax}명</b>까지. 오퍼를 보내지 않은 유망주는 다른 학교로 진학합니다.</div>
     <div class="mjSchs">${(mj.schools || []).map(s => `<span class="mjSch">${s.n} · ${s.k}</span>`).join('')}</div>
     ${pend ? `<div class="scVisit" style="margin:0 0 6px">
@@ -24898,6 +24971,14 @@ function mjQuickState() {
   if (!hasClub() || !SEASON.d) return null;
   try { return mjState(); } catch (e) { return null; }
 }
+function mjOfferNeed(mj) {
+  /* v83 — 오퍼만 보내고 교류전을 안 한 유망주(관심 < 확정선) 수 */
+  if (!mj || !Array.isArray(mj.offers)) return 0;
+  return mj.offers.filter(o => {
+    const p = (mj.pool || []).find(x => x && x.did === o.did);
+    return p && mjStageOf(p, mj) < 3;
+  }).length;
+}
 function scoutAreaHtml() {
   const stove = stoveOpen();
   const mj = mjQuickState();
@@ -24922,6 +25003,7 @@ function scoutAreaHtml() {
       <button data-act="mjevent">진행</button></div>` : ''}
     <div class="mkBar">신입생 풀 <b class="hl">${(CLUB.dr && CLUB.dr.pool ? CLUB.dr.pool.length : 36)}</b>명 · ${capTxt()} · 파견비 <b class="hl">${money(scoutFee())}</b>${drDone ? ' · 이번 시즌 스카우트 완료' : ''}</div>
     <div class="mkBar">중학부 — ${schools || '연계 중학교'} · 중3 <b class="hl">${poolN}</b>명 · 오퍼 <b class="hl">${offered}/${MI.offerMax}</b></div>
+    ${mj && offered ? `<div class="mkBar warn">오퍼만으로는 <b class="hl">미확정</b> — 교류전 필요 <b class="hl">${mjOfferNeed(mj)}</b>명 (관심 ${MI.signAt}+ 라야 진학)</div>` : ''}
     <div class="mkBar">입학 예정 — 중학부 <b class="hl">${midIn}</b>명(최대 2) · 스카우트 <b class="hl">${scIn + dp}</b>명(최대 3)</div>
     <div class="mkBar">새 시즌 1학년 <b class="hl">3학년 졸업 수만큼 1:1 충원</b> · 중학부 → 스카우트 → 일반 신입생 순서</div>
   </div>`;
@@ -24940,9 +25022,11 @@ function stoveCardHtml() {
     <div class="h"><i>비시즌</i>스토브리그<em>${seasonGpTxt(d)}</em></div>
     <p>모든 경기가 끝났습니다. <b>신입생 스카우트</b>와 <b>중학부 연계</b>를 여기서 마친 뒤 <b>[새 시즌 시작]</b>을 누르면
       3학년 <b>${grads}명</b> 졸업과 함께 <b>1:1 충원</b>으로 새 1학년이 입학합니다.</p>
+    ${(mj && mjOfferNeed(mj)) ? `<p class="warn">중학부 오퍼만 보낸 <b>${mjOfferNeed(mj)}명</b>은 <b>진학이 확정되지 않았습니다</b> — [교류전 진행]으로 관심 <b>${MI.signAt}+</b>을 넘겨야 입학합니다.</p>` : ''}
     <div class="rows">
       <span>졸업 예정 <b>${grads}명</b></span>
       <span>중학부 오퍼 <b>${offered}/${MI.offerMax}</b>${pend ? ' · <em>교류전 대기</em>' : ''}</span>
+      <span>교류전 필요 <b>${mj ? mjOfferNeed(mj) : 0}명</b>${(mj && mjOfferNeed(mj)) ? ' · <em>미확정</em>' : ''}</span>
       <span>스카우트 지명 <b>${dp}/3</b></span>
       <span>입학 예정 <b>${midIn + scIn + dp}명</b> · 중학부 ${midIn} · 스카우트 ${scIn + dp}</span>
     </div>
@@ -32837,7 +32921,11 @@ function focusPressureHere() {
 /* v55 — 다시 조인다(항상 98~100 최상 방지): 출장 7~10 → **11~15**, 벤치 회복 18~24 → **11~15**.
    이제 주전 야수 9명이 4~5경기 연속 나가면 50~60대로 내려와 2군 교대·특식·감독조가 필요해진다. */
 const COND49 = { batBase: 11, batRand: 4, pitPer: .65, pitMin: 12, pitMax: 60,
-  restBase: 11, restRand: 4, restMax: 16, subMin: .30, subMax: 1, paFull: 4 };
+  restBase: 15, restRand: 6, restMax: 26, subMin: .30, subMax: 1, paFull: 4,
+  /* v83 — 벤치 휴식 회복 11~15 → 15~21(+의무실 ★최대 +2 · 합숙소 ★최대 +2)
+     · 연속 선발 출장 피로: 3경기째부터 1경기당 +5%씩 더 깎인다(최대 +25%)
+     · 연투(2경기 연속 등판) 투수는 소모 +8~20% */
+  streakFrom: 3, streakStep: .05, streakCap: .25, pitStreakMul: .08, pitStreakCap: .20 };
 /* 컨디션 소모 완화(0~40%) — 합숙소·식당 시설 · 매니저 · 코치 회복 특기 */
 function condDrainMul() {
   let save = .04 * facLv('farm');
@@ -32847,6 +32935,7 @@ function condDrainMul() {
 /* 컨디션 회복 가산(미출장·벤치) — 시설·매니저 보정 */
 function condRestBonus() {
   let b = Math.min(2, facLv('farm'));
+  b += Math.min(2, facLv('med'));      /* v83 — 의무실 ★당 +1(최대 +2) */
   try { const m = myMgr(), mm = mgrMods(m.id); if (mm && mm.heal) b += Math.min(2, mm.heal / 2); } catch (e) {}
   return b;
 }
@@ -32866,28 +32955,37 @@ function condGameConsume() {
   const mul = condDrainMul();
   const restAdd = condRestBonus();
   const out = { bats: [], pits: [], rested: [], rest: 0, mul: Math.round(mul * 100) / 100 };
+  /* v83 — 연속 출장 카운터(출장하면 +1 · 벤치로 빠지면 0) */
+  const streakUp = (p) => { if (!p.cStreak || p.cStreak < 0) p.cStreak = 0; p.cStreak++; return p.cStreak; };
+  const streakDown = (p) => { p.cStreak = 0; };
+  const batStreakMul = (n) => (n >= COND49.streakFrom ? 1 + Math.min(COND49.streakCap, (n - COND49.streakFrom + 1) * COND49.streakStep) : 1);
   /* ① 야수 — 출장 타석 수 비중(기본 4타석 = 1경기) */
   CLUB.bat.forEach(p => {
     const pa = use.bat[p.name] | 0;
     if (pa > 0) {
       const w = clamp(pa / COND49.paFull, COND49.subMin, COND49.subMax);
-      const cut = R2((COND49.batBase + Math.random() * COND49.batRand) * w * mul);
+      const stk = streakUp(p);
+      const cut = R2((COND49.batBase + Math.random() * COND49.batRand) * w * mul * batStreakMul(stk));
       p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - cut), 15, 100);
-      out.bats.push({ pid: p.pid, name: p.name, pa: pa, cut: cut, cond: Math.round(p.cond) });
+      out.bats.push({ pid: p.pid, name: p.name, pa: pa, cut: cut, cond: Math.round(p.cond), streak: stk });
     } else {
+      streakDown(p);
       const gain = clamp(Math.round(COND49.restBase + Math.random() * COND49.restRand + restAdd), COND49.restBase, COND49.restMax);
       p.cond = clamp(R2((p.cond == null ? 100 : p.cond) + gain), 15, 100);
       out.rested.push({ pid: p.pid, name: p.name, gain: gain, cond: Math.round(p.cond) });
     }
   });
-  /* ② 투수 — 실제 투구 수에 비례(선발·중계·마무리 구분 없이) */
+  /* ② 투수 — 실제 투구 수에 비례(선발·중계·마무리 구분 없이) · v83 연투는 소모 가산 */
   CLUB.pit.forEach(p => {
     const n = use.pit[p.name];
     if (n != null && n > 0) {
-      const cut = R2(clamp(n * COND49.pitPer, COND49.pitMin, COND49.pitMax) * mul);
+      const stk = streakUp(p);
+      const pm = 1 + Math.min(COND49.pitStreakCap, Math.max(0, stk - 1) * COND49.pitStreakMul);
+      const cut = R2(clamp(n * COND49.pitPer, COND49.pitMin, COND49.pitMax) * mul * pm);
       p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - cut), 15, 100);
-      out.pits.push({ pid: p.pid, name: p.name, pitches: n, cut: cut, cond: Math.round(p.cond) });
+      out.pits.push({ pid: p.pid, name: p.name, pitches: n, cut: cut, cond: Math.round(p.cond), streak: stk });
     } else {
+      streakDown(p);
       const gain = clamp(Math.round(COND49.restBase + Math.random() * COND49.restRand + restAdd), COND49.restBase, COND49.restMax);
       p.cond = clamp(R2((p.cond == null ? 100 : p.cond) + gain), 15, 100);
       out.rested.push({ pid: p.pid, name: p.name, gain: gain, cond: Math.round(p.cond) });
@@ -32896,6 +32994,26 @@ function condGameConsume() {
   out.rest = out.rested.length ? out.rested[0].gain : 0;
   CLUB.cond49 = out;
   return out;
+}
+/* v83 — 결과서 한 줄: 벤치 휴식 회복 / 출장 소모(연속 출장 가산) */
+function cond49Line() {
+  const c = CLUB && CLUB.cond49;
+  if (!c || (!(c.rested || []).length && !(c.bats || []).length && !(c.pits || []).length)) return '';
+  const rested = (c.rested || []), played = (c.bats || []).concat(c.pits || []);
+  const range = (arr, key) => {
+    if (!arr.length) return '';
+    const v = arr.map(x => Math.round(x[key])).filter(x => isFinite(x));
+    if (!v.length) return '';
+    const lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+    return lo === hi ? String(lo) : lo + '~' + hi;
+  };
+  const bits2 = [];
+  if (rested.length) bits2.push(`벤치 휴식 ${rested.length}명 +${range(rested, 'gain')}`);
+  if (c.bats && c.bats.length) bits2.push(`출장 야수 ${c.bats.length}명 −${range(c.bats, 'cut')}`);
+  if (c.pits && c.pits.length) bits2.push(`등판 투수 ${c.pits.length}명 −${range(c.pits, 'cut')}`);
+  const hot = played.filter(x => (x.streak | 0) >= COND49.streakFrom).length;
+  if (hot) bits2.push(`연속 ${COND49.streakFrom}경기↑ ${hot}명(피로 누적)`);
+  return '체력 — ' + bits2.join(' · ');
 }
 function v18AfterGame() {
   if (!hasClub()) return;
@@ -32920,12 +33038,18 @@ function condQuickSim() {
   const inLine = {};
   (CLUB.lineup || []).forEach(e => { if (e && e.pid) inLine[e.pid] = 1; });
   const restOf = () => clamp(Math.round(COND49.restBase + Math.random() * COND49.restRand + restAdd), COND49.restBase, COND49.restMax);
+  /* v83 — 빠른 시뮬도 연속 출장 피로를 같이 센다(실경기와 같은 규칙) */
+  const streakUp = (p) => { if (!p.cStreak || p.cStreak < 0) p.cStreak = 0; p.cStreak++; return p.cStreak; };
+  const streakDown = (p) => { p.cStreak = 0; };
+  const batStreakMul = (n) => (n >= COND49.streakFrom ? 1 + Math.min(COND49.streakCap, (n - COND49.streakFrom + 1) * COND49.streakStep) : 1);
   CLUB.bat.forEach(p => {
     if (inLine[p.pid]) {
-      const cut = R2((COND49.batBase + Math.random() * COND49.batRand) * mul);
+      const stk = streakUp(p);
+      const cut = R2((COND49.batBase + Math.random() * COND49.batRand) * mul * batStreakMul(stk));
       p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - cut), 15, 100);
-      out.bats.push({ pid: p.pid, name: p.name, pa: 4, cut: cut, cond: Math.round(p.cond) });
+      out.bats.push({ pid: p.pid, name: p.name, pa: 4, cut: cut, cond: Math.round(p.cond), streak: stk });
     } else {
+      streakDown(p);
       const gain = restOf();
       p.cond = clamp(R2((p.cond == null ? 100 : p.cond) + gain), 15, 100);
       out.rested.push({ pid: p.pid, name: p.name, gain: gain, cond: Math.round(p.cond) });
@@ -32946,10 +33070,13 @@ function condQuickSim() {
   CLUB.pit.forEach(p => {
     const n = plan[p.pid];
     if (n) {
-      const cut = R2(clamp(n * COND49.pitPer, COND49.pitMin, COND49.pitMax) * mul);
+      const stk = streakUp(p);
+      const pm = 1 + Math.min(COND49.pitStreakCap, Math.max(0, stk - 1) * COND49.pitStreakMul);
+      const cut = R2(clamp(n * COND49.pitPer, COND49.pitMin, COND49.pitMax) * mul * pm);
       p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - cut), 15, 100);
-      out.pits.push({ pid: p.pid, name: p.name, pitches: n, cut: cut, cond: Math.round(p.cond) });
+      out.pits.push({ pid: p.pid, name: p.name, pitches: n, cut: cut, cond: Math.round(p.cond), streak: stk });
     } else {
+      streakDown(p);
       const gain = restOf();
       p.cond = clamp(R2((p.cond == null ? 100 : p.cond) + gain), 15, 100);
       out.rested.push({ pid: p.pid, name: p.name, gain: gain, cond: Math.round(p.cond) });
@@ -38020,7 +38147,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=82b', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=83', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
