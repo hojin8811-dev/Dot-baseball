@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v78 고교야구</title>
+<title>꼬마베이스볼 · v79 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7654,6 +7654,78 @@ table.stand tr.me td.pct{color:#a35f18!important}
 .obRes{margin-top:8px;padding:7px 9px;border-radius:3px;font-size:11px;font-weight:900;color:#1d6b3d;
   background:rgba(40,116,67,.10);border:1px solid rgba(40,116,67,.35)}
 @media (max-width:374px){#vsCut .vcStory{font-size:8px}}
+/* ══ v79 — ① 명예의전당 OB 드림팀 카드 ② 구단 코드 ③ 프리셋/코드 대결 ④ 대결 결과서 ══ */
+.ob79Card{display:flex;align-items:center;gap:9px;width:100%;margin:8px 0 2px;padding:9px 10px;border-radius:4px;text-align:left;cursor:pointer;background-color:#1c1609;
+  border:1px solid rgba(255,220,150,.42);background-image:radial-gradient(130% 130% at 0% 0%,rgba(255,200,90,.18),transparent 62%),linear-gradient(160deg,#2b2314,#171208);color:#f6ecd4;
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.16)}
+.ob79Card .ic{flex:0 0 auto;font-size:19px;line-height:1}
+.ob79Card .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ob79Card .tx b{font:900 12px var(--sans);color:#ffe6b0}
+.ob79Card .tx em{font:800 9px var(--sans);font-style:normal;color:#c8b585;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob79Card .go{flex:0 0 auto;font:900 10px var(--sans);font-style:normal;color:#1a1206;background:linear-gradient(180deg,#fff3c0,#f0b429);border-radius:3px;padding:3px 7px;white-space:nowrap}
+.ob79Card:active{transform:translateY(1px)}
+.ob79Wrap{background-color:#151d28;background-image:linear-gradient(180deg,#1d2735,#121a25);border:1px solid rgba(217,180,94,.32);border-radius:5px;
+  padding:8px 9px 9px;margin:2px 0 4px;box-shadow:inset 0 1px 0 rgba(255,240,200,.10)}
+.ob79Wrap .vhSecT{color:#c8b585;margin-top:6px}
+.ob79Wrap .vhSecT em{color:#8fa1b8}
+.ob79Sec{display:flex;align-items:baseline;gap:6px;margin:8px 0 3px;font:900 9.5px var(--sans);letter-spacing:.01em;color:#e8c98a}
+.ob79Sec em{font-style:normal;font:800 8.5px var(--sans);color:#9fb3c8;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob79Wrap .mNote{color:#a9b8c8}
+.ob79List{display:flex;flex-direction:column;gap:3px;margin:3px 0 6px}
+.ob79Row{display:flex;align-items:center;gap:7px;padding:3px 5px;border-radius:3px;background:rgba(255,240,200,.05);border:1px solid rgba(255,220,150,.15)}
+.ob79Row img{width:26px;height:26px;border-radius:3px;object-fit:cover;flex:0 0 auto}
+.ob79Row .pos{flex:0 0 30px;font:900 8.5px var(--sans);color:#d8c48f;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob79Row .who{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:0}
+.ob79Row .who b{font:900 11px var(--sans);color:#fbf0d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob79Row .who i{font:800 8px var(--sans);font-style:normal;color:#a99878;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob79Row .ov{flex:0 0 auto;font:900 10.5px var(--sans);color:#ffe6b0;display:inline-flex;align-items:center;gap:2px}
+.ob79Tag{display:inline-block;margin-left:3px;padding:0 3px;border-radius:2px;font:900 7.5px/12px var(--sans);color:#231604;background:linear-gradient(180deg,#ffe9b0,#dfae52);vertical-align:middle}
+.ob79Tag.cur{background:linear-gradient(180deg,#cfe6ff,#7fb2e0);color:#0c1a28}
+.ob79Tag.fill{background:linear-gradient(180deg,#e2dccf,#a99c86);color:#241c10}
+.ob79Acts{display:flex;gap:6px;margin:3px 0 8px}
+.ob79Acts button{flex:1 1 0;padding:7px 6px;border-radius:3px;font:900 10px var(--sans);cursor:pointer;background-color:#1c1709;
+  border:1px solid rgba(255,220,150,.30);background-image:linear-gradient(160deg,#2a2418,#161209);color:#f6ecd4}
+.ob79Acts button.main{background:linear-gradient(180deg,#fff3c0,#f0b429);color:#1a1206;border-color:#ffe1ad}
+.ob79Acts button:active{transform:translateY(1px)}
+.ob79Pres{display:flex;flex-direction:column;gap:4px;margin:3px 0 6px}
+.ob79Pre{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:3px;text-align:left;cursor:pointer;background-color:#191509;
+  border:1px solid rgba(255,220,150,.24);background-image:linear-gradient(160deg,#241f14,#141008);color:#f6ecd4}
+.ob79Pre .pt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ob79Pre .pt b{font:900 11.5px var(--sans);color:#fbf0d6}
+.ob79Pre .pt i{font:800 8.5px var(--sans);font-style:normal;color:#c8b585;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob79Pre em{flex:0 0 auto;font:900 9px var(--sans);font-style:normal;color:#1a1206;background:linear-gradient(180deg,#fff3c0,#f0b429);border-radius:2px;padding:2px 6px}
+.ob79Pre:active{transform:translateY(1px)}
+.ob79Rec{margin-top:6px;font:800 9px var(--sans);color:#c8b585;text-align:center;line-height:1.5}
+.ob79Err{margin:4px 0 2px;padding:6px 8px;border-radius:3px;font:800 9.5px var(--sans);color:#ffb3a0;background:rgba(232,96,60,.12);border:1px solid rgba(232,96,60,.4)}
+.ob79Code{width:100%;height:98px;resize:none;border-radius:3px;padding:6px 7px;font:800 8.5px/1.5 monospace;
+  color:#2a2318;background:#f7f0dc;border:1px solid #d8cba6;word-break:break-all}
+.ob79Hat{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:3px;background-color:#1c2532;background-image:linear-gradient(160deg,rgba(255,240,200,.06),rgba(255,240,200,.02));border:1px solid rgba(255,220,150,.22);margin:4px 0 6px}
+.ob79Hat img{width:34px;height:34px;border-radius:3px;object-fit:contain;flex:0 0 auto;background:#0b131c}
+.ob79Hat .w{min-width:0;display:flex;flex-direction:column;gap:1px}
+.ob79Hat b{font:900 12px var(--sans);color:#fbf0d6}
+.ob79Hat span{font:800 8.5px var(--sans);color:#c8b585}
+.ob79Res{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 6px;border-radius:4px;margin:2px 0 4px;background-color:#1c1609;
+  border:1px solid rgba(255,220,150,.30);background-image:radial-gradient(120% 120% at 0% 0%,rgba(255,200,90,.16),transparent 60%),linear-gradient(160deg,#2b2314,#171208)}
+.ob79Res b{font:900 19px var(--sans);color:#ffe6b0;letter-spacing:.02em}
+.ob79Res span{font:900 11px var(--sans);color:#e7dcc2;text-align:center}
+.ob79Res.win b{color:#8fd6a0}
+.ob79Res.lose b{color:#f0a08f}
+.ob79Mvp{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:3px;background:rgba(255,240,200,.06);border:1px solid rgba(255,220,150,.20);margin:5px 0}
+.ob79Mvp img{width:30px;height:30px;border-radius:3px;object-fit:cover;flex:0 0 auto}
+.ob79Mvp .w{display:flex;flex-direction:column;gap:0;min-width:0}
+.ob79Mvp b{font:900 11px var(--sans);color:#fbf0d6}
+.ob79Mvp span{font:800 8.5px var(--sans);color:#c8b585}
+.ob79Box{display:flex;flex-direction:column;gap:2px;margin:4px 0}
+.ob79Box .r{display:flex;align-items:center;gap:6px;font:800 9px var(--sans);color:#d8c9a8}
+.ob79Box .r b{font:900 9.5px var(--sans);color:#f2e6c8;flex:0 0 auto;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob79Box .r b i{font-style:normal;color:#8fd6a0;font-size:8px}
+.ob79Box .r em{font:900 9px var(--sans);color:#ffe6b0;font-style:normal;margin-left:auto}
+.ob79Btns{display:flex;gap:6px;margin-top:7px}
+.ob79Btns button{flex:1 1 0;padding:8px 5px;border-radius:3px;font:900 10.5px var(--sans);cursor:pointer;background-color:#1c1709;
+  border:1px solid rgba(255,220,150,.32);background-image:linear-gradient(160deg,#2a2418,#161209);color:#f6ecd4}
+.ob79Btns button.main{background:linear-gradient(180deg,#fff3c0,#f0b429);color:#1a1206;border-color:#ffe1ad}
+.ob79Btns button:active{transform:translateY(1px)}
+@media (max-width:374px){.ob79Card .tx em{font-size:8px}.ob79Row .pos{flex-basis:26px;font-size:8px}.ob79Res b{font-size:17px}}
 /* v77 — 호수비·병살 컷인은 수비 색(서늘한 하늘빛)으로 구분 */
 #bigCut.def .bcTx b{color:#eaf6ff!important;text-shadow:0 2px 0 #12324f,0 4px 16px rgba(0,0,0,.9)!important}
 #bigCut.def .bcTx u{background:#a8d6f2!important;color:#0d2233!important}
@@ -7664,7 +7736,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v78</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v79</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -15712,7 +15784,13 @@ function endReplay() {
 const TUNE = Object.assign({
   swingBase: .45, zoneBase: .42, contactBase: .65, foulRate: .20, stuffW: .004,
   catchGround: .67, catchLiner: .49, catchFly: .65,
-  homer: .008, extraAdv: .40
+  /* v79 — 호진 님 실기 제보: "홈런도 잘 안나오고 병살도 잘 안나오던데.. 땅볼인데 2~3루타되고ㅡㅡ"
+     · homer  .008 → .022  (인플레이 타구 중 홈런 비중 0.8% → 2.2%)
+     · dpBase .62 / 범위 .28~.84 (1루 주자 + 땅볼 포구 시 병살 50% → 62%, 땅볼 유도 지시 +10%)
+     · groundAdv .12 — 땅볼에 주자가 2루씩 과하게 진루하던 것을 막는다(단타·야수 선택 진루)
+     · 라인드라이브는 외야(out)일 때만 2루타, 내야(in)는 단타 / 깊은 뜬공 안타(dist≥98)는 2루타 */
+  homer: .022, extraAdv: .40, groundAdv: .12,
+  dpBase: .62, dpMin: .28, dpMax: .84, dpGround: .10
 }, window.__TUNE || {});
 
 /* ══ v52 — **수비력·주력이 실제 경기 판정에 들어간다** ══════════════════════
@@ -15851,7 +15929,7 @@ function pitchStuff(key) {
   /* v78 — 연투·체력 저하: 우리 투수가 지난 경기 30구 이상 + 휴식 없이 등판했거나 체력 55 미만이면
      구위·제구·구속이 소폭 떨어진다(마운드 시트·교체 화면에 배지로도 표시). */
   let fat78p = null;
-  if (key === (st && st.my)) {
+  if (key === (st && st.my) && !st.ob79) {
     fat78p = fat78(pit.p);
     if (fat78p) { stuff += fat78p.stuff; ctrl += fat78p.ctrl; }
     try {
@@ -16029,7 +16107,8 @@ function planPlay(pt) {
   const q = Math.random() - (power - 70) * .0022 - MK.h + pEdge * .014;
   let type;
   /* v35 — 인플레이 타구 분포를 실제 야구에 가깝게(땅볼 43% · 뜬공 35% · 라인드라이브 21% · 홈런 1%).
-     v34까지는 땅볼이 53%로 지나치게 많아 외야로 뻗는 타구가 거의 나오지 않았다. */
+     v34까지는 땅볼이 53%로 지나치게 많아 외야로 뻗는 타구가 거의 나오지 않았다.
+     v79 — 홈런 비중을 TUNE.homer(.022)로 올려 장타의 손맛을 살렸다(호진 님 제보). */
   if (q < TUNE.homer) type = 'homer';
   else if (q < .36) type = 'fly';
   else if (q < .57) type = 'liner';
@@ -16068,7 +16147,9 @@ function planPlay(pt) {
   let doublePlay = false, sacFly = false;
   if (type === 'ground' && willCatch && st.outs < 2 && st.bases[0]) {
     const def = (slotPlayer('fSS').stats[4][1] + slotPlayer('f2B').stats[4][1] + slotPlayer('f1B').stats[4][1]) / 3;
-    const dpP = clamp(.50 - (b.stats[3][1] - 70) * .014 + (def - 70) * .004 + MK.dp, .16, .76);
+    /* v79 — 병살 확률 보정: 기본 62%(범위 28~84%) · 땅볼 유도(opDef='ground') +10%p */
+    const dpP = clamp(TUNE.dpBase - (b.stats[3][1] - 70) * .014 + (def - 70) * .004 + MK.dp
+      + (opDef === 'ground' ? TUNE.dpGround : 0), TUNE.dpMin, TUNE.dpMax);
     doublePlay = Math.random() < dpP;
   }
   if (type === 'fly' && willCatch && st.outs < 2 && st.bases[2]) sacFly = Math.random() < .74;
@@ -16569,7 +16650,7 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
     if (plan.error) { st.errors[fk]++; }
     else { st.hits[bk]++; st.cnt.hit++; }
     /* v42 — 주간 미션: 내 팀 안타 · 홈런 */
-    if (bk === st.my && hasClub()) {
+    if (bk === st.my && hasClub() && !st.ob79) {
       misEvent('hit', 1);
       if (plan.type === 'homer') misEvent('hr', 1);
     }
@@ -16644,7 +16725,10 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
       }
     },
     onEnd() {
-      if (!out || plan.bunt) st.bases = runs.newBases;
+      /* v79 — 잡힌 타구도 computeRuns가 계산한 주자 상태(병살·희생플라이·태그업)를 그대로 반영한다.
+         v78까지는 아웃이면 bases를 갱신하지 않아 병살타 뒤 1루 주자가 남고, 희생플라이 뒤 3루 주자가
+         득점하면서도 베이스에 그대로 남았다. */
+      st.bases = runs.newBases;
       applyShift();
       if (runs.runs > 0) addScore(bk, runs.runs, plan, runs.moves.filter(m => m.to >= 4).map(m => m.name));
       updateHud();
@@ -16655,15 +16739,17 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
 }
 
 /* ── 16. 주루 계산 ─────────────────────────────────────── */
-function advanceBases(adv, batterAdv, bk, batterObj) {
+function advanceBases(adv, batterAdv, bk, batterObj, advRate) {
   const nb = [null, null, null];
   const moves = [];
   let runs = 0;
   const runners = [];
   for (let i = 2; i >= 0; i--) if (st.bases[i]) runners.push({ from: i + 1, o: st.bases[i] });
   runners.forEach(({ from, o }) => {
-    /* v52 — 발 빠른 주자는 추가 진루 확률이 높고, 느린 주자는 낮다(홈 쇄도 포함) */
-    const extra = clamp(TUNE.extraAdv + ((o.spd || 70) - 65) * D52.extraAdv, D52.extraMin, D52.extraMax);
+    /* v52 — 발 빠른 주자는 추가 진루 확률이 높고, 느린 주자는 낮다(홈 쇄도 포함)
+       v79 — 땅볼은 advRate(.12)로 낮춰 2루씩 진루하는 '땅볼 2~3루타'를 막는다 */
+    const baseAdv = (advRate == null) ? TUNE.extraAdv : advRate;
+    const extra = clamp(baseAdv + ((o.spd || 70) - 65) * D52.extraAdv, D52.extraMin, D52.extraMax);
     let to = from + adv + (Math.random() < extra ? 1 : 0);
     if (to >= 4) { runs++; moves.push({ team: bk, from, to: 4, name: o.name, spd: o.spd }); return; }
     while (to > 1 && nb[to - 1]) to--;
@@ -16719,16 +16805,22 @@ function computeRuns(plan) {
     }
     return { moves, runs, newBases: nb, batterOut: true };
   }
+  /* v79 — 타구 종류별 진루를 직관적으로: 땅볼=단타·낮은 추가 진루 / 라인드라이브=외야만 2루타 /
+     깊은 뜬공 안타(dist≥98)=2루타 / 그 밖의 안타=단타 */
   if (plan.type === 'homer') return advanceBases(4, 4, bk, batterObj);
   if (plan.bunt) return advanceBases(1, 0, bk, batterObj);
   if (plan.buntSingle || plan.error) return advanceBases(1, 1, bk, batterObj);
-  if (plan.type === 'liner') return advanceBases(2, 2, bk, batterObj);
+  if (plan.type === 'liner') {
+    return (plan.zone === 'out') ? advanceBases(2, 2, bk, batterObj) : advanceBases(1, 1, bk, batterObj);
+  }
+  if (plan.type === 'fly' && (plan.dist | 0) >= 98) return advanceBases(2, 2, bk, batterObj);
+  if (plan.type === 'ground') return advanceBases(1, 1, bk, batterObj, TUNE.groundAdv);
   return advanceBases(1, 1, bk, batterObj);
 }
 function addScore(bk, n, plan, scorers) {
   st.score[bk] = (st.score[bk] || 0) + n;
   /* v42 — 주간 미션: 내 팀 득점 */
-  if (bk === st.my && hasClub()) misEvent('run', n);
+  if (bk === st.my && hasClub() && !st.ob79) misEvent('run', n);
   /* v26 — 끝내기/역전승 판정용: 우리 팀이 몇 점 차까지 뒤졌었는지 기록 */
   try {
     if (st.my) {
@@ -16802,7 +16894,7 @@ function strikeout() {
   st.ball = 0; st.strike = 0;
   updateHud();
   /* v42 — 주간 미션: 내 투수가 잡은 삼진 */
-  if (fieldingKey() === st.my && hasClub()) misEvent('k', 1);
+  if (fieldingKey() === st.my && hasClub() && !st.ob79) misEvent('k', 1);
   /* 주요 장면만 — 득점권 주자가 있거나 이닝을 끝낸 삼진 */
   if (st.bases[1] || st.bases[2] || st.outs >= 3) startReplay('k', '삼진 아웃');
   endPlay();
@@ -16953,7 +17045,7 @@ function doSteal(key, quiet) {
         const sbb = bBox(bk, runner.name); if (sbb) sbb.sb = (sbb.sb | 0) + 1;
         crowdBurst(.55, 1.4);
         /* v42 — 주간 미션: 내 팀 도루 성공 */
-        if (bk === st.my && hasClub()) misEvent('sb', 1);
+        if (bk === st.my && hasClub() && !st.ob79) misEvent('sb', 1);
       } else {
         st.outs++;
         const pb = pBox(fieldingKey()); if (pb) pb.outs++;
@@ -17130,6 +17222,8 @@ function endHalf() {
 }
 function finishGame(reason) {
   if (st.over) return;
+  /* v79 — OB 드림팀 비동기 대결은 정규 시즌·체력·자금·통산 기록과 분리된 스페셜 매치 */
+  if (st.ob79) return v79Finish(reason);
   clutchAbort();
   try { lateClutchClear(); } catch (e) {}
   try { vsCutHide(true); } catch (e) {}   /* v77 — 경기 종료 시 VS 컷인 즉시 걷기 */
@@ -18321,6 +18415,7 @@ function setupMatch(mine, rival, startAuto, venue) {
   /* v24 — 주말리그·128~8강은 학교 흙운동장, 4강·결승(그리고 친선경기)은 스타디움 */
   setVenue(venue || 'stadium', !!startAuto);
   st.my = mine; st.home = mine; st.away = rival;
+  st.ob79 = null;   /* v79 — 스페셜 매치 플래그는 경기 세팅마다 초기화 */
   st.inning = 1; st.half = 'top'; st.outs = 0; st.ball = 0; st.strike = 0;
   /* v61 — 팀 토크·컷 상태는 경기마다 새로 시작한다 */
   st.talk = null; st.talkDone = false; st.dbg61 = null; st.dbg61b = null;
@@ -20561,7 +20656,7 @@ function hlInPlay(plan) {
       if (pb) { if (!plan.error) pb.h++; pb.r += runs.runs; pb.er += plan.error ? 0 : runs.runs; }
     }
   }
-  if (!out || plan.bunt) st.bases = runs.newBases;
+  st.bases = runs.newBases;   /* v79 — 아웃 타구도 병살·희생플라이·태그업 주자 상태를 반영 */
   if (runs.runs > 0) hlScore(bk, runs.runs, plan, runs.moves.filter(m => m.to >= 4).map(m => m.name));
   if (out) {
     return plan.doublePlay ? '병살타' : plan.sacFly ? '희생플라이' : plan.bunt ? '번트 아웃'
@@ -21654,6 +21749,7 @@ function openHall() {
     <div class="hofTop">${cup}<div class="n"><b>${wins}회 우승</b>
       <span>${wins ? '야구부의 금빛 역사' : '첫 전국 우승에 도전하세요'}</span></div></div>
     <div class="mNote">이번 시즌 ${cur.w}승 ${cur.l}패${d && d.champion ? ` · 우승 ${(TEAMS[d.champion] || {}).name || ''}` : ''}</div>
+    ${v79HallCard()}
     <div class="vhSecT" style="margin:12px 0 2px">트로피 컬렉션<em>전국대회 우승컵</em></div>
     ${cupShelfHtml()}
     <div class="vhSecT" style="margin:11px 0 2px">역대 기록실<em>우리 학교 통산 1위</em></div>
@@ -26460,6 +26556,849 @@ window.__V77 = {
   }
 };
 
+/* ══════════════════════════════════════════════════════════════════════════
+   v79 — ① 프로 지명 OB 스냅샷 저장  ② 명예의전당 OB 드림팀(혼성 보충)
+          ③ 구단 코드 공유 + 명문고 OB 프리셋 5팀  ④ 비동기 9이닝 대결 & 보상 루프
+   ──────────────────────────────────────────────────────────────────────────
+   · OB 드림팀 = CLUB.pros(프로 배출 선배) 우선 + 현재 고교 주전 + 기본 OB 보충
+     → 타자 9명(포수·1루·2루·3루·유격·좌익·중견·우익·우익) + 투수 5명(선발 1 + 불펜 4)
+   · 구단 코드 = `KBB1:` + base64url(바이너리). 팀명·약칭·감독·로고·색 + 선수 14명
+     (이름·투타·포지션·OVR·초상화 키·개성 2개·세부 능력치 6종) + 체크섬 2바이트.
+   · 대결은 **실제 경기 엔진**(setupMatch → 9이닝 중계)을 그대로 쓴다. 임시 구단 두 개를
+     TEAMS['ob79me'·'ob79foe']에 세우고 st.ob79 플래그로 정규 시즌 기록·체력·자금·미션·
+     통산 기록에 손대지 않는다(finishGame → v79Finish 로 갈라진다).
+   · 승리 보상: 운영비 +50만원 · 명성 +5 (주 3회 상한). 전적은 승/패/무 + 상대별 기록.
+   ══════════════════════════════════════════════════════════════════════════ */
+const OB79 = {
+  keyMe: 'ob79me', keyFoe: 'ob79foe', ver: 1,
+  slots: ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'RF'],
+  fund: 50, fame: 5, perWeek: 3
+};
+const OB79_BAT_LB = ['컨택', '파워', '선구', '주력', '수비', '멘탈'];
+const OB79_PIT_LB = ['구위', '제구', '변화', '멘탈', '구속', '체력'];
+const OB79_BAT_TR = ['defense', 'contact', 'eye', 'clutch', 'smallball', 'fiveTool'];
+const OB79_PIT_TR = ['surgeon', 'grounder', 'strikeout', 'setup', 'ace'];
+const OB79_PITCH = ['slider', 'curve', 'fork', 'sweeper', 'splitter', 'change', 'cutter'];
+const OB79_PRESETS = [
+  { id: 'eunbit', name: '은빛고 OB', abbr: '은빛', mgr: '차은석', tag: '투수 왕국',
+    color: '#3f5f9e', color2: '#e7edf7', logo: 'logos/logo_02', seed: 79011, base: 70,
+    batBias: [0, 0, 1, 0, 2, 0], pitBias: 5, pitStat: [7, 5, 1, 2, 4, 4], ace: 'fireball' },
+  { id: 'hwarang', name: '화랑고 OB', abbr: '화랑', mgr: '백도현', tag: '장타 군단',
+    color: '#9e3f3f', color2: '#f7e7e7', logo: 'logos/logo_04', seed: 79022, base: 68,
+    batBias: [-3, 11, 1, -2, -2, 0], pitBias: -2, pitStat: [2, -3, 0, 2, 3, -2], ace: 'fireball' },
+  { id: 'baekho', name: '백호고 OB', abbr: '백호', mgr: '오세준', tag: '스피드 야구',
+    color: '#2f7a52', color2: '#e7f4ec', logo: 'logos/logo_12', seed: 79033, base: 67,
+    batBias: [-1, -1, 4, 12, 1, 0], pitBias: 0, pitStat: [0, 2, 2, 3, -1, 2], ace: 'grounder' },
+  { id: 'cheongram', name: '청람고 OB', abbr: '청람', mgr: '한지우', tag: '수비·작전',
+    color: '#2d6f86', color2: '#e6f2f6', logo: 'logos/logo_13', seed: 79044, base: 68,
+    batBias: [2, -3, 4, 0, 11, 0], pitBias: 1, pitStat: [-2, 6, 4, 4, -2, 2], ace: 'surgeon' },
+  { id: 'geumseong', name: '금성고 OB', abbr: '금성', mgr: '서민규', tag: '불펜 요새',
+    color: '#8a6a1f', color2: '#f7f0dd', logo: 'logos/logo_06', seed: 79055, base: 68,
+    batBias: [1, 2, 1, 1, 1, 0], pitBias: 3, pitStat: [3, 4, 4, 4, 3, 0], ace: 'closer' }
+];
+
+/* ── 세이브(CLUB.ob79) — 옛 세이브는 기본값으로 시작 ─────────────────────── */
+function ob79State() {
+  if (typeof CLUB === 'undefined' || !CLUB) return null;
+  if (!CLUB.ob79 || typeof CLUB.ob79 !== 'object') CLUB.ob79 = {};
+  const o = CLUB.ob79;
+  ['w', 'l', 'd', 'n'].forEach(k => { if (typeof o[k] !== 'number' || !isFinite(o[k])) o[k] = 0; });
+  if (!o.foes || typeof o.foes !== 'object') o.foes = {};
+  if (!o.rw || typeof o.rw !== 'object') o.rw = { wk: 0, n: 0 };
+  if (typeof o.rw.wk !== 'number' || !isFinite(o.rw.wk)) o.rw.wk = 0;
+  if (typeof o.rw.n !== 'number' || !isFinite(o.rw.n)) o.rw.n = 0;
+  if (!Array.isArray(o.log)) o.log = [];
+  if (!('last' in o)) o.last = null;
+  return o;
+}
+function ob79WeekKey() {
+  let wk = 0;
+  try { wk = (typeof opsWeekIdx === 'function') ? (opsWeekIdx() | 0) : 0; } catch (e) { wk = 0; }
+  let sn = 1;
+  try { sn = (typeof seasonNo === 'function') ? (seasonNo() | 0) : 1; } catch (e) { sn = 1; }
+  return sn * 100 + wk;
+}
+function ob79WeekLeft() {
+  const o = ob79State(); if (!o) return OB79.perWeek;
+  const wk = ob79WeekKey();
+  return o.rw.wk === wk ? Math.max(0, OB79.perWeek - (o.rw.n | 0)) : OB79.perWeek;
+}
+
+/* ── 능력치 · 선수 레코드 ──────────────────────────────────────────────── */
+function v79SlotOf(pos) {
+  const s = String(pos || '');
+  if (OB79.slots.indexOf(s) >= 0) return s;
+  if (s === 'IF') return 'SS';
+  if (s === 'OF') return 'CF';
+  if (s === 'DH' || s === 'PH' || s === '1B') return s === '1B' ? '1B' : 'RF';
+  return 'RF';
+}
+function v79PitchMix(p) {
+  const k = OB79_PITCH[(hashStr(String((p && p.name) || '') + '|pm') >>> 0) % OB79_PITCH.length];
+  const m = { fast: 76 };
+  m[k] = 88;
+  return m;
+}
+/* 프로 지명 OB 의 세부 능력치 — v79부터 저장한 스냅샷을 쓰고,
+   옛 세이브(스냅샷 없음)는 OVR·포지션으로 자연스러운 프로필을 복원한다. */
+function v79ProStats(pr) {
+  const isP = !!(pr && pr.pit);
+  const LB = isP ? OB79_PIT_LB : OB79_BAT_LB;
+  if (pr && Array.isArray(pr.stats) && pr.stats.length >= 6) {
+    return LB.map((lb, i) => [lb, clamp(Math.round(Number(pr.stats[i] && pr.stats[i][1]) || 50), 20, 99)]);
+  }
+  const rng = makeRng(((hashStr(String(pr && pr.name) + '|ob79s') >>> 0) % 2147483647) || 3);
+  const key = String((pr && pr.pos) || '');
+  const bias = isP ? (key === '선발' ? [4, 4, 1, 2, 4, 7] : [5, 4, 2, 2, 5, -3])
+    : (key === 'C' ? [2, -1, 2, -4, 8, 4]
+      : (key === 'LF' || key === 'CF' || key === 'RF') ? [2, 6, 0, 7, 1, 0]
+        : [3, 2, 4, 1, 4, 0]);
+  const ovr = clamp(R2(pr && pr.ovr || 60), 30, 97);
+  const stats = LB.map((lb, i) => [lb, clamp(ovr + bias[i] + Math.round((rng() - .5) * 8), 20, 99)]);
+  const d = ovr - ovrOf({ stats: stats, role: isP ? '선발' : '' });
+  stats.forEach(s => { s[1] = clamp(s[1] + d, 20, 99); });
+  return stats;
+}
+function v79ProRec(pr, pos) {
+  const isP = !!pr.pit;
+  const stats = v79ProStats(pr);
+  return {
+    name: pr.name, pit: isP, pos: pos || (isP ? (pr.pos || '선발') : 'RF'),
+    stats: stats,
+    ovr: ovrOf({ stats: stats, role: isP ? '선발' : '' }),
+    art: (typeof pr.art === 'number') ? pr.art : artIndexOf(pr.name, isP),
+    hand: pr.hand || '우',
+    traits: (Array.isArray(pr.traits) ? pr.traits : []).filter(k => TRAITS[k]).slice(0, 2),
+    team: pr.team || '', year: pr.year || 0, src: 'pro'
+  };
+}
+function v79CurRec(p, pos) {
+  return {
+    name: p.name, pit: !!p.role, pos: pos || p.pos || (p.role ? '중간' : 'RF'),
+    stats: (p.stats || []).map(s => [s[0], s[1]]),
+    ovr: ovrOf({ stats: (p.stats || []).map(s => [s[0], s[1]]), role: p.role || '' }),
+    art: (typeof p.art === 'number') ? p.art : artIndexOf(p.name, !!p.role),
+    hand: p.hand || '우',
+    traits: (Array.isArray(p.traits) ? p.traits : []).filter(k => TRAITS[k]).slice(0, 2),
+    src: 'cur', grade: gradeNum(p)
+  };
+}
+function v79FillRec(seed, slot, isPit, used) {
+  const rng = makeRng(((seed >>> 0) % 2147483647) || 7);
+  let name = '';
+  for (let i = 0; i < 80; i++) {
+    const n = SUR[(rng() * SUR.length) | 0] + GIV[(rng() * GIV.length) | 0];
+    if (!used || !used[n]) { name = n; break; }
+  }
+  if (!name) name = 'OB' + ((seed >>> 0) % 900 + 100);
+  const LB = isPit ? OB79_PIT_LB : OB79_BAT_LB;
+  const ovr = isPit ? 64 : 62;
+  const stats = LB.map((lb, i) => [lb, clamp(ovr + Math.round((rng() - .5) * 9) + (i === 0 ? 2 : 0), 30, 90)]);
+  const tr = isPit ? OB79_PIT_TR : OB79_BAT_TR;
+  return {
+    name: name, pit: !!isPit, pos: isPit ? '중간' : (slot || 'RF'), stats: stats,
+    ovr: ovrOf({ stats: stats, role: isPit ? '선발' : '' }),
+    art: artIndexOf(name, !!isPit), hand: rng() < .3 ? '좌' : '우',
+    traits: [tr[(rng() * tr.length) | 0]], src: 'fill'
+  };
+}
+/* 레코드 → 경기 엔진 선수(스탯·포지션·개성·초상화) */
+function v79Engine(rec) {
+  const isP = !!rec.pit;
+  const LB = isP ? OB79_PIT_LB : OB79_BAT_LB;
+  const stats = LB.map((lb, i) => [lb, clamp(Math.round(Number(rec.stats && rec.stats[i] && rec.stats[i][1]) || 55), 20, 99)]);
+  const traits = (rec.traits || []).filter(k => TRAITS[k]);
+  let p;
+  if (isP) {
+    const role = rec.role || (rec.pos === '마무리' ? '마무리' : (rec.pos === '선발' ? '선발' : '중간'));
+    if (role !== '선발' && traits.indexOf('ace') >= 0) {
+      const i = traits.indexOf('ace'); traits.splice(i, 1);
+    }
+    if (!traits.length) traits.push(rec.hand === '좌' ? 'southpaw' : (hashStr(rec.name) % 2 ? 'overhand' : 'sidearm'));
+    p = { name: rec.name, num: 1 + (hashStr(rec.name + '|n') % 98), role: role,
+      hand: rec.hand || '우', stats: stats, traits: traits };
+  } else {
+    p = { name: rec.name, num: 1 + (hashStr(rec.name + '|n') % 98), pos: rec.pos || 'RF',
+      hand: rec.hand || '우', stats: stats, traits: traits };
+  }
+  p.ovr = ovrOf(p);
+  p.art = (typeof rec.art === 'number') ? rec.art : artIndexOf(rec.name, isP);
+  if (isP) {
+    p.kmh = pitcherKmh(p);
+    p.era = clamp(5.6 - (p.ovr - 40) * .082, 1.90, 7.20).toFixed(2);
+    p.pitchMix = v79PitchMix(p);
+  } else {
+    const c = stats[0][1], pw = stats[1][1], ey = stats[2][1];
+    p.avg = fmtAvg(clamp(.222 + (c - 62) * .0022 + (ey - 62) * .0008, .170, .348));
+    p.hr = R2(clamp((pw - 52) * .55 + 1, 0, 40));
+    p.rbi = R2(clamp((pw - 48) * .52 + (c - 48) * .30 + 3, 2, 99));
+  }
+  if (rec.grade) p.grade = rec.grade;
+  p.src = rec.src || 'fill';
+  if (rec.team) p.team = rec.team;
+  if (rec.year) p.year = rec.year;
+  return p;
+}
+
+/* ── 내 OB 드림팀 (프로 배출 선배 우선 + 현재 주전 + 기본 OB) ─────────────── */
+function v79Mine() {
+  const out = {
+    players: [], batters: [], arms: [], starter: null,
+    pros: 0, curs: 0, fills: 0,
+    name: '우리 학교 OB', abbr: 'OB', logo: LOGOS[0], color: '#d9b45e', color2: '#f2f4f7', mgr: ''
+  };
+  if (!hasClub()) return out;
+  out.name = String(CLUB.name || '우리 학교');
+  if (out.name.indexOf('OB') < 0) out.name = out.name + ' OB';
+  out.abbr = CLUB.abbr || 'OB';
+  out.logo = CLUB.logo || LOGOS[0];
+  out.color = CLUB.color || '#22418c';
+  out.color2 = CLUB.color2 || '#f2f4f7';
+  out.mgr = (CLUB.coach && CLUB.coach.mgr && CLUB.coach.mgr.name) ? CLUB.coach.mgr.name : '';
+  const pros = (typeof ob78Pros === 'function') ? ob78Pros() : [];
+  const line = (CLUB.lineup || []).map(e => {
+    const p = findP1(e.pid);
+    return p ? { p: p, pos: e.pos } : null;
+  }).filter(Boolean);
+  const used = {};
+  const slots = OB79.slots.slice();
+  const takeSlot = (want) => {
+    if (!slots.length) return '';
+    let i = slots.indexOf(want);
+    if (i < 0) i = 0;
+    return slots.splice(i, 1)[0];
+  };
+  /* ① 프로 배출 선배(야수) — OVR 높은 순, 원래 포지션 우선 */
+  pros.filter(pr => !pr.pit).sort((a, b) => (b.ovr | 0) - (a.ovr | 0)).forEach(pr => {
+    if (out.players.length >= 9 || used[pr.name]) return;
+    used[pr.name] = 1;
+    const slot = takeSlot(v79SlotOf(pr.pos));
+    out.players.push(v79ProRec(pr, slot));
+    out.pros++;
+  });
+  /* ② 현재 고교 주전(라인업 9명) */
+  line.slice().sort((a, b) => (b.p.ovr | 0) - (a.p.ovr | 0)).forEach(({ p, pos }) => {
+    if (out.players.length >= 9 || used[p.name]) return;
+    used[p.name] = 1;
+    out.players.push(v79CurRec(p, takeSlot(v79SlotOf(pos))));
+    out.curs++;
+  });
+  /* ③ 기본 OB 보충 — 1~2시즌만 해도 바로 대결할 수 있게 */
+  let guard = 0;
+  while (out.players.length < 9 && guard++ < 20) {
+    const slot = takeSlot('');
+    const rec = v79FillRec(hashStr('ob79f|' + (CLUB.school || 0) + '|' + out.players.length + '|' + slot), slot, false, used);
+    used[rec.name] = 1;
+    out.players.push(rec);
+    out.fills++;
+  }
+  /* ④ 투수 5명 — 프로 배출 선배 → 현재 투수 → 기본 OB */
+  const arms = [];
+  pros.filter(pr => pr.pit).sort((a, b) => (b.ovr | 0) - (a.ovr | 0)).forEach(pr => {
+    if (arms.length >= 5 || used[pr.name]) return;
+    used[pr.name] = 1;
+    arms.push(v79ProRec(pr, pr.pos));
+    out.pros++;
+  });
+  CLUB.pit.slice().sort((a, b) => (b.ovr | 0) - (a.ovr | 0)).forEach(p => {
+    if (arms.length >= 5 || used[p.name]) return;
+    used[p.name] = 1;
+    arms.push(v79CurRec(p, p.role));
+    out.curs++;
+  });
+  guard = 0;
+  while (arms.length < 5 && guard++ < 12) {
+    const rec = v79FillRec(hashStr('ob79p|' + (CLUB.school || 0) + '|' + arms.length), '', true, used);
+    used[rec.name] = 1;
+    arms.push(rec);
+    out.fills++;
+  }
+  arms.sort((a, b) => (b.ovr | 0) - (a.ovr | 0));
+  arms.forEach((r, i) => {
+    r.role = i === 0 ? '선발' : (i === arms.length - 1 ? '마무리' : '중간');
+    r.pos = r.role;
+  });
+  out.players = out.players.concat(arms);
+  out.batters = out.players.filter(p => !p.pit);
+  out.arms = out.players.filter(p => p.pit);
+  out.starter = out.arms[0] || null;
+  return out;
+}
+
+/* ── 명문고 OB 프리셋 5팀 ────────────────────────────────────────────────── */
+function v79PresetTeam(i) {
+  const P = OB79_PRESETS[i | 0];
+  if (!P) return null;
+  const rng = makeRng(P.seed);
+  const used = {};
+  const nm = () => {
+    for (let k = 0; k < 80; k++) {
+      const n = SUR[(rng() * SUR.length) | 0] + GIV[(rng() * GIV.length) | 0];
+      if (!used[n]) { used[n] = 1; return n; }
+    }
+    const n = 'OB' + (rng() * 900 + 100 | 0); used[n] = 1; return n;
+  };
+  const jit = () => Math.round((rng() - .5) * 7);
+  const players = [];
+  OB79.slots.forEach((slot, idx) => {
+    const tgt = clamp(P.base + (idx === 3 ? 2 : 0) + jit(), 46, 86);
+    const stats = OB79_BAT_LB.map((lb, k) => [lb, clamp(tgt + (P.batBias[k] || 0) + jit(), 32, 95)]);
+    const name = nm();
+    const p = { name: name, pit: false, pos: slot, stats: stats, hand: rng() < .32 ? '좌' : '우',
+      traits: [OB79_BAT_TR[(rng() * OB79_BAT_TR.length) | 0]], src: 'pre',
+      art: artIndexOf(name, false) };
+    p.ovr = ovrOf({ stats: stats });
+    players.push(p);
+  });
+  const roles = ['선발', '중간', '중간', '마무리', '중간'];
+  roles.forEach((role, idx) => {
+    const boost = idx === 0 ? 4 : (role === '마무리' ? 2 : 0);
+    const tgt = clamp(P.base + (P.pitBias || 0) + boost + jit(), 46, 88);
+    const stats = OB79_PIT_LB.map((lb, k) => [lb, clamp(tgt + ((P.pitStat || [])[k] || 0) + jit(), 32, 95)]);
+    const name = nm();
+    const p = { name: name, pit: true, pos: role, role: role, stats: stats, hand: rng() < .28 ? '좌' : '우',
+      traits: idx === 0 ? ['ace', P.ace === 'ace' ? 'strikeout' : P.ace] : (role === '마무리' ? ['closer'] : ['setup']),
+      src: 'pre', art: artIndexOf(name, true) };
+    p.ovr = ovrOf({ stats: stats, role: role });
+    players.push(p);
+  });
+  return { name: P.name, abbr: P.abbr, mgr: P.mgr, tag: P.tag, color: P.color, color2: P.color2,
+    logo: P.logo, key: 'pre' + (i | 0), players: players };
+}
+
+/* ── 데이터 → 경기용 구단(TEAMS 임시 키) ─────────────────────────────────── */
+function v79Norm(players) {
+  const bats = (players || []).filter(p => !p.pit);
+  const arms = (players || []).filter(p => p.pit).slice();
+  const slots = OB79.slots.slice();
+  bats.forEach(p => {
+    let i = slots.indexOf(v79SlotOf(p.pos));
+    if (i < 0) i = 0;
+    p.slot = slots.length ? slots.splice(i, 1)[0] : 'RF';
+    p.pos = p.slot;
+  });
+  let si = arms.findIndex(p => p.role === '선발' || p.pos === '선발');
+  if (si < 0) {
+    si = 0;
+    arms.forEach((p, i) => { if ((p.ovr | 0) > (arms[si].ovr | 0)) si = i; });
+  }
+  arms.forEach((p, i) => {
+    p.role = i === si ? '선발' : (i === arms.length - 1 ? '마무리' : '중간');
+    p.pos = p.role;
+  });
+  const starter = arms[si] || null;
+  return { bats: bats, starter: starter, arms: arms.filter(p => p !== starter) };
+}
+function v79TeamOf(meta, players, key) {
+  const N = v79Norm((players || []).map(p => Object.assign({}, p)));
+  const lineup = N.bats.map(v79Engine);
+  const starter = N.starter ? v79Engine(N.starter) : null;
+  const bullpen = N.arms.map(v79Engine);
+  return {
+    key: key, school: 0, city: 'OB', nick: meta.name, name: meta.name, abbr: meta.abbr || 'OB',
+    color: meta.color || '#22418c', color2: meta.color2 || '#f2f4f7', logo: meta.logo || LOGOS[0],
+    mascot: '', kind: '', group: 16, groupName: '', str: .62,
+    lineup: lineup, bench: [], rotation: starter ? [starter] : [], bullpen: bullpen,
+    rec: { w: 0, l: 0 }, form: []
+  };
+}
+
+/* ── 구단 코드 (KBB1:base64url) ──────────────────────────────────────────── */
+function ob79Utf8(s) {
+  try { return Array.from(new TextEncoder().encode(String(s == null ? '' : s))); }
+  catch (e) { return String(s == null ? '' : s).split('').map(c => c.charCodeAt(0) & 255); }
+}
+function ob79FromUtf8(arr) {
+  try { return new TextDecoder().decode(new Uint8Array(arr)); }
+  catch (e) { return (arr || []).map(b => String.fromCharCode(b)).join(''); }
+}
+function ob79B64u(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function ob79UnB64u(str) {
+  let s = String(str || '').replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+  while (s.length % 4) s += '=';
+  const raw = atob(s);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function ob79TraitCode(k) { const i = TRAIT_KEYS.indexOf(k); return i < 0 ? 0 : i + 1; }
+function v79CodeOf(mine) {
+  const B = [];
+  const put = n => B.push(n & 255);
+  const putT = (t) => {
+    const u = ob79Utf8(t || '');
+    const n = Math.min(48, u.length);
+    put(n);
+    for (let i = 0; i < n; i++) put(u[i]);
+  };
+  put(OB79.ver); put(0);
+  putT(mine.name); putT(mine.abbr); putT(mine.mgr);
+  let li = LOGOS.indexOf(mine.logo);
+  if (li < 0) li = 0;
+  put(li & 31);
+  const rgb = hex2rgb(mine.color);
+  put(rgb.r); put(rgb.g); put(rgb.b);
+  const list = mine.players || [];
+  put(list.length & 63);
+  list.forEach(pl => {
+    putT(pl.name);
+    const posCode = pl.pit
+      ? (pl.role === '선발' ? 9 : pl.role === '마무리' ? 11 : 10)
+      : Math.max(0, OB79.slots.indexOf(pl.slot || pl.pos));
+    const srcC = pl.src === 'pro' ? 1 : pl.src === 'cur' ? 2 : 3;
+    put((pl.pit ? 1 : 0) | ((posCode & 15) << 1) | ((srcC & 3) << 5) | ((pl.hand === '좌' ? 1 : 0) << 7));
+    put(clamp(pl.ovr | 0, 0, 127));
+    put((pl.art >> 8) & 255); put(pl.art & 255);
+    put(ob79TraitCode(pl.traits && pl.traits[0]));
+    put(ob79TraitCode(pl.traits && pl.traits[1]));
+    for (let i = 0; i < 6; i++) put(clamp(Math.round(pl.stats && pl.stats[i] ? pl.stats[i][1] : 60), 0, 127));
+  });
+  let h = 2166136261;
+  B.forEach(b => { h ^= b; h = Math.imul(h, 16777619) >>> 0; });
+  put(h & 255); put((h >>> 8) & 255);
+  return 'KBB1:' + ob79B64u(B);
+}
+function v79ParseCode(text) {
+  const raw = String(text == null ? '' : text).replace(/\s+/g, '');
+  if (!/^KBB1:/i.test(raw)) return { ok: false, why: 'notcode' };
+  let bytes;
+  try { bytes = ob79UnB64u(raw.slice(5)); } catch (e) { return { ok: false, why: 'base64' }; }
+  if (bytes.length < 20) return { ok: false, why: 'short' };
+  const chk = bytes[bytes.length - 2] | (bytes[bytes.length - 1] << 8);
+  let h = 2166136261;
+  for (let i = 0; i < bytes.length - 2; i++) { h ^= bytes[i]; h = Math.imul(h, 16777619) >>> 0; }
+  if (((h & 255) | (((h >>> 8) & 255) << 8)) !== chk) return { ok: false, why: 'checksum' };
+  const end = bytes.length - 2;
+  let i = 0;
+  const u8 = () => { if (i >= end) throw new Error('eof'); return bytes[i++]; };
+  const t = () => { const n = u8(); if (i + n > end) throw new Error('eof'); const a = bytes.slice(i, i + n); i += n; return ob79FromUtf8(a); };
+  try {
+    const scheme = u8(); u8();
+    if (scheme !== OB79.ver) return { ok: false, why: 'ver' };
+    const name = t(), abbr = t(), mgr = t();
+    const li = u8() & 31;
+    const r = u8(), g = u8(), b = u8();
+    const n = u8();
+    if (n < 10 || n > 20) return { ok: false, why: 'count' };
+    const players = [];
+    for (let k = 0; k < n; k++) {
+      const nm = t();
+      const f = u8();
+      const pit = !!(f & 1);
+      const posCode = (f >> 1) & 15;
+      const srcC = (f >> 5) & 3;
+      const lefty = !!(f & 128);
+      const ovr = u8();
+      const art = (u8() << 8) | u8();
+      const t1 = u8(), t2 = u8();
+      const stats = [];
+      for (let s = 0; s < 6; s++) stats.push(u8());
+      if (!nm) return { ok: false, why: 'name' };
+      const LB = pit ? OB79_PIT_LB : OB79_BAT_LB;
+      players.push({
+        name: nm, pit: pit, hand: lefty ? '좌' : '우',
+        pos: pit ? (posCode === 9 ? '선발' : posCode === 11 ? '마무리' : '중간') : (OB79.slots[posCode] || 'RF'),
+        role: pit ? (posCode === 9 ? '선발' : posCode === 11 ? '마무리' : '중간') : '',
+        ovr: clamp(ovr, 20, 110), art: art,
+        traits: [t1, t2].filter(x => x > 0).map(x => TRAIT_KEYS[x - 1]).filter(Boolean).slice(0, 2),
+        stats: stats.map((v, s) => [LB[s], clamp(v, 20, 99)]),
+        src: srcC === 1 ? 'pro' : srcC === 2 ? 'cur' : 'fill'
+      });
+    }
+    if (i !== end) return { ok: false, why: 'trailing' };
+    const color = '#' + [r, g, b].map(v => ('0' + (v & 255).toString(16)).slice(-2)).join('');
+    const team = { name: name || 'OB 드림팀', abbr: abbr || 'OB', mgr: mgr || '',
+      logo: LOGOS[li] || LOGOS[0], color: color, color2: '#f2f4f7', key: 'code', players: players };
+    v79Norm(team.players);
+    return { ok: true, team: team, bytes: bytes.length };
+  } catch (e) {
+    return { ok: false, why: 'parse' };
+  }
+}
+function v79CodeOfMine() {
+  const mine = v79Mine();
+  const code = v79CodeOf(mine);
+  return { code: code, len: code.length, players: mine.players.length };
+}
+
+/* ── UI — 명예의전당 카드 · 드림팀 화면 ─────────────────────────────────── */
+function v79TagHtml(src) {
+  if (src === 'pro') return '<span class="ob79Tag">OB</span>';
+  if (src === 'cur') return '<span class="ob79Tag cur">현역</span>';
+  if (src === 'pre') return '<span class="ob79Tag">프리셋</span>';
+  return '<span class="ob79Tag fill">기본</span>';
+}
+function v79RowHtml(pl) {
+  const isP = !!pl.pit;
+  const pos = isP ? (pl.role || pl.pos || '투수') : slotKo(pl.slot || pl.pos);
+  const sub = pl.team ? pl.team + (pl.year ? ' · ' + pl.year : '')
+    : (pl.src === 'cur' && pl.grade) ? pl.grade + '학년'
+    : (pl.src === 'fill') ? '기본 OB' : (isP ? (pl.role || '투수') : '');
+  return `<div class="ob79Row"><span class="pos">${pos}</span>
+    <img src="${faceUrl(faceOf({ name: pl.name, art: pl.art }, isP))}" alt="">
+    <span class="who"><b>${pl.name}${v79TagHtml(pl.src)}</b><i>${sub || '&nbsp;'}</i></span>
+    <b class="ov">${gradeHtml(ovrOf({ stats: (pl.stats || []).map(s => [s[0], s[1]]), role: isP ? '선발' : '' }), 'sm')}${ovrOf({ stats: (pl.stats || []).map(s => [s[0], s[1]]), role: isP ? '선발' : '' })}</b></div>`;
+}
+function v79HallCard() {
+  const o = ob79State() || { w: 0, l: 0, d: 0 };
+  const pros = (typeof ob78Pros === 'function') ? ob78Pros().length : 0;
+  return `<button class="ob79Card" data-ob79="open">
+    <span class="ic">🏆</span>
+    <span class="tx"><b>OB 드림팀 · 비동기 대결</b>
+      <em>프로 배출 선배 ${pros}명 · 명문고 OB 5팀 · 전적 ${o.w | 0}승 ${o.l | 0}패 ${o.d | 0}무</em></span>
+    <i class="go">입장</i></button>`;
+}
+function v79Open() {
+  if (!hasClub()) return openCreate();
+  const o = ob79State();
+  const mine = v79Mine();
+  const rows = mine.players.map(v79RowHtml).join('');
+  const pres = OB79_PRESETS.map((p, i) =>
+    `<button class="ob79Pre" data-ob79="pre" data-i="${i}">
+      <span class="pt"><b>${p.name}</b><i>${p.tag} · ${p.mgr} 감독 · ${p.abbr} OB</i></span><em>대결</em></button>`).join('');
+  const left = ob79WeekLeft();
+  openModal('OB 드림팀 · 비동기 대결',
+    `드림팀 ${mine.players.length}명 · 전적 ${o.w | 0}승 ${o.l | 0}패 ${o.d | 0}무`,
+    `<div class="mNote">명예의전당에 남은 프로 배출 선배를 모아 9이닝 스페셜 매치를 치릅니다.
+      정규 시즌 일정·주차·선수 체력·통산 기록에는 영향이 없습니다.</div>
+    <div class="ob79Wrap">
+      <div class="ob79Sec">내 OB 드림팀<em>OB ${mine.pros}명 · 현역 ${mine.curs}명 · 기본 ${mine.fills}명</em></div>
+      <div class="ob79List">${rows}</div>
+      <div class="ob79Acts">
+        <button data-ob79="code">내 구단 코드</button>
+        <button data-ob79="paste">상대 코드 붙여넣기</button>
+      </div>
+      <div class="ob79Sec">명문고 OB 프리셋<em>5팀 · 바로 대결</em></div>
+      <div class="ob79Pres">${pres}</div>
+      <div class="ob79Rec">승리 보상 운영비 +${money(OB79.fund)} · 명성 +${OB79.fame} (이번 주 ${left}/${OB79.perWeek}회 남음)</div>
+    </div>`);
+}
+function v79CodeModal() {
+  const r = v79CodeOfMine();
+  openModal('내 구단 코드', `${r.players}명 · ${r.len}자`,
+    `<div class="mNote">아래 코드를 복사해 다른 감독에게 보내면, 그쪽에서 이 드림팀과 바로 대결할 수 있습니다.
+      코드에는 팀명·로고·감독·선수 14명의 능력치가 들어 있고, 끝 2바이트 체크섬으로 위조·오타를 걸러 냅니다.</div>
+    <textarea class="ob79Code" id="ob79Code" readonly>${r.code}</textarea>
+    <div class="ob79Acts"><button data-ob79="copy" class="main">코드 복사</button><button data-ob79="back">돌아가기</button></div>
+    <div class="mNote">복사가 안 되면 위 코드를 길게 눌러 직접 선택해 주세요.</div>`);
+}
+function v79PasteModal(err) {
+  openModal('상대 구단 코드', '다른 감독의 OB 드림팀',
+    `<div class="mNote">받은 구단 코드(<b>KBB1:</b>…)를 붙여넣으면 상대 드림팀을 확인하고 바로 대결할 수 있습니다.</div>
+    <textarea class="ob79Code" id="ob79Paste" placeholder="KBB1:..." inputmode="text"></textarea>
+    ${err ? `<div class="ob79Err">${err}</div>` : ''}
+    <div class="ob79Acts"><button data-ob79="pastego" class="main">코드 확인</button><button data-ob79="back">돌아가기</button></div>`);
+}
+function v79FoeModal(team, note) {
+  const o = ob79State();
+  const rec = (o.foes && o.foes[team.key]) || { n: 0, w: 0, l: 0, d: 0 };
+  const rows = team.players.map(v79RowHtml).join('');
+  const left = ob79WeekLeft();
+  openModal(team.name, `${team.tag || 'OB 드림팀'}${team.mgr ? ' · ' + team.mgr + ' 감독' : ''}`,
+    `${note ? `<div class="mNote">${note}</div>` : ''}
+    <div class="ob79Wrap">
+    <div class="ob79Hat">
+      <img src="${IMG_BASE + (team.logo || LOGOS[0]) + '.png'}" alt="">
+      <span class="w"><b>${team.name}</b><span>${team.tag || 'OB 드림팀'} · ${team.mgr || '감독 미상'} · ${team.players.length}명</span>
+        <span>맞대결 ${rec.n | 0}경기 ${rec.w | 0}승 ${rec.l | 0}패 ${rec.d | 0}무</span></span></div>
+    <div class="ob79List">${rows}</div>
+    <div class="ob79Rec">9이닝 비동기 대결 · 승리 시 운영비 +${money(OB79.fund)} · 명성 +${OB79.fame} (이번 주 ${left}/${OB79.perWeek}회)</div>
+    </div>
+    <div class="ob79Btns"><button data-ob79="back">돌아가기</button><button class="main" data-ob79="go">대결 시작</button></div>`);
+}
+
+/* ── 대결 시작 ───────────────────────────────────────────────────────────── */
+let OB79_FOE = null;      /* 지금 고른 상대(프리셋/코드) — [다시 대결]용 */
+function v79PickPreset(i) {
+  const t = v79PresetTeam(i);
+  if (!t) return;
+  OB79_FOE = t;
+  v79FoeModal(t, '');
+}
+function v79PasteGo() {
+  const el = document.getElementById('ob79Paste');
+  const r = v79ParseCode(el ? el.value : '');
+  if (!r.ok) {
+    const msg = { notcode: '구단 코드는 <b>KBB1:</b>로 시작합니다.', checksum: '코드가 손상되었거나 잘못 복사되었습니다(체크섬 불일치).',
+      base64: '코드를 읽을 수 없습니다.', ver: '다른 버전의 구단 코드입니다.', count: '선수 수가 올바르지 않습니다.', short: '코드가 너무 짧습니다.' }[r.why] || '구단 코드를 확인해 주세요.';
+    v79PasteModal(msg);
+    return;
+  }
+  OB79_FOE = r.team;
+  v79FoeModal(r.team, `구단 코드 확인 완료 · ${r.bytes}바이트`);
+}
+function v79Begin(foe, opt) {
+  if (!hasClub() || !foe || !foe.players || foe.players.length < 10) return null;
+  if (!foe.players.some(p => !p.pit) || !foe.players.some(p => p.pit)) return null;
+  if (st.started && !st.over && !st.ob79) { toast('진행 중인 경기를 마친 뒤에 시작할 수 있습니다'); return null; }
+  if (opt !== 'hook' && !tapOnce('ob79go', 900)) return null;
+  const mine = v79Mine();
+  if (mine.batters.length < 9 || !mine.starter) { toast('드림팀을 구성하지 못했습니다'); return null; }
+  const mineMeta = { name: mine.name, abbr: mine.abbr, logo: mine.logo, color: mine.color, color2: mine.color2 };
+  TEAMS[OB79.keyMe] = v79TeamOf(mineMeta, mine.players, OB79.keyMe);
+  TEAMS[OB79.keyFoe] = v79TeamOf(foe, foe.players, OB79.keyFoe);
+  try { closeModal(); } catch (e) {}
+  try { closeMenu(); } catch (e) {}
+  $('hub').classList.add('hidden');
+  $('select').classList.add('hidden');
+  $('create').classList.add('hidden');
+  $('overlay').classList.add('hidden');
+  st.started = false; st.over = false;
+  setupMatch(OB79.keyMe, OB79.keyFoe, true, 'stadium');
+  st.ob79 = {
+    mine: OB79.keyMe, foe: OB79.keyFoe, foeKey: foe.key || 'code', foeName: foe.name,
+    foeData: { name: foe.name, abbr: foe.abbr, mgr: foe.mgr || '', logo: foe.logo || LOGOS[0],
+      color: foe.color || '#22418c', color2: foe.color2 || '#f2f4f7', tag: foe.tag || 'OB 드림팀', key: foe.key || 'code',
+      players: foe.players.map(p => Object.assign({}, p, { stats: (p.stats || []).map(s => [s[0], s[1]]), traits: (p.traits || []).slice(0, 2) })) },
+    at: Date.now(), from: opt || ''
+  };
+  navPush('game');
+  updateHud();
+  try { bgmSync(); } catch (e) {}
+  toast('OB 드림팀 대결 · ' + foe.name);
+  return st.ob79;
+}
+
+/* ── 대결 종료 — 정규 시즌·체력·기록에 손대지 않는 독립 스테이지 ────────── */
+function v79Finish(reason) {
+  if (st.over) return;
+  const M = st.ob79 || {};
+  try { clutchAbort(); } catch (e) {}
+  try { lateClutchClear(); } catch (e) {}
+  try { vsCutHide(true); } catch (e) {}
+  try { clearTimeout(BANNER_AFTER.t); } catch (e) {}
+  st.over = true; st.auto = false; st.stage = 'over'; st.step = null; st.seq = [];
+  st.paused = false;
+  A.runners.length = 0;
+  const aw = st.score[st.away] | 0, hm = st.score[st.home] | 0;
+  let winner = null, loser = null;
+  if (aw !== hm) {
+    winner = aw > hm ? st.away : st.home;
+    loser = winner === st.away ? st.home : st.away;
+  }
+  /* 승리·패전·세이브 투수 표시(박스스코어에만) */
+  try {
+    if (winner && st.pbox) {
+      const wbox = st.pbox[winner] || [], lbox = st.pbox[loser] || [];
+      const withOuts = a => a.filter(x => (x.outs | 0) > 0);
+      const wO = withOuts(wbox), lO = withOuts(lbox);
+      const starter = wbox.find(x => x.started) || null;
+      const lastW = wO.length ? wO[wO.length - 1] : (wbox[wbox.length - 1] || null);
+      const wp = (starter && (starter.outs | 0) >= 15) ? starter : (lastW || starter);
+      const lp = lO.length ? lO[lO.length - 1] : (lbox[lbox.length - 1] || null);
+      if (wp) wp.win = true;
+      if (lp && lp !== wp) lp.loss = true;
+      if (Math.abs(aw - hm) <= 3 && lastW && lastW !== wp && (lastW.outs | 0) >= 1) lastW.sv = true;
+    }
+  } catch (e) {}
+  st.result = { winner: winner, loser: loser, reason: reason, aw: aw, hm: hm };
+  const myR = st.score[st.my] | 0, foeR = st.score[st.my === st.away ? st.home : st.away] | 0;
+  const myWin = winner === st.my, draw = !winner;
+  const o = ob79State();
+  o.n = (o.n | 0) + 1;
+  if (myWin) o.w = (o.w | 0) + 1;
+  else if (draw) o.d = (o.d | 0) + 1;
+  else o.l = (o.l | 0) + 1;
+  const fk = M.foeKey || 'code';
+  if (!o.foes[fk] || typeof o.foes[fk] !== 'object') o.foes[fk] = { n: 0, w: 0, l: 0, d: 0 };
+  const f = o.foes[fk];
+  f.name = M.foeName || f.name || 'OB 드림팀';
+  f.n = (f.n | 0) + 1;
+  if (myWin) f.w = (f.w | 0) + 1; else if (draw) f.d = (f.d | 0) + 1; else f.l = (f.l | 0) + 1;
+  f.at = Date.now();
+  let rw = null;
+  if (myWin) {
+    const wk = ob79WeekKey();
+    if (o.rw.wk !== wk) { o.rw.wk = wk; o.rw.n = 0; }
+    if ((o.rw.n | 0) < OB79.perWeek) {
+      o.rw.n = (o.rw.n | 0) + 1;
+      CLUB.funds = R2((CLUB.funds || 0) + OB79.fund);
+      CLUB.fame = R2((CLUB.fame || 0) + OB79.fame);
+      rw = { fund: OB79.fund, fame: OB79.fame, n: o.rw.n, left: OB79.perWeek - o.rw.n };
+    } else rw = { capped: true, left: 0 };
+  }
+  o.last = { win: myWin, draw: draw, my: myR, foe: foeR, foeName: M.foeName || '', reason: reason || '',
+    at: Date.now(), reward: rw, season: (typeof seasonNo === 'function' ? seasonNo() : 1) };
+  o.log.push({ win: myWin, draw: draw, my: myR, foe: foeR, name: M.foeName || '', reward: rw ? (rw.fund | 0) : 0, at: Date.now() });
+  if (o.log.length > 30) o.log = o.log.slice(-30);
+  try { saveClub(); } catch (e) {}
+  try { const db = $('derbyBar'); if (db) db.classList.add('hidden'); } catch (e) {}
+  updateHud();
+  try { say(myWin ? 'OB 드림팀 승리! 선배들이 후배들 앞에서 한 수 보여 줬습니다.' : (draw ? '무승부 — 양 팀 드림팀이 팽팽했습니다.' : '패배 — 상대 드림팀이 한 수 위였습니다.'), '', 2.6); } catch (e) {}
+  try { sfx.cheer(myWin ? .9 : .35, 2.2); } catch (e) {}
+  try { bgmSync(); } catch (e) {}
+  v79ResultModal(myR, foeR, myWin, draw, rw, reason);
+}
+function v79MvpOf(mvp) {
+  if (!mvp) return null;
+  const keys = [st.away, st.home];
+  for (let i = 0; i < keys.length; i++) {
+    const r = st.roster && st.roster[keys[i]];
+    if (!r) continue;
+    const pool = (r.lineup || []).concat(r.bench || [], r.arms || []);
+    const p = pool.find(x => x && x.name === mvp.name);
+    if (p) return p;
+  }
+  return { name: mvp.name, art: artIndexOf(mvp.name, mvp.kind === 'pit') };
+}
+function v79ResultModal(myR, foeR, myWin, draw, rw, reason) {
+  const M = st.ob79 || {};
+  const mvp = (typeof gameMvp === 'function') ? gameMvp() : null;
+  const mvpP = v79MvpOf(mvp);
+  const bb = (st.bbox && st.bbox[st.my]) || {};
+  const bats = Object.keys(bb).map(n => ({ n: n, l: bb[n] })).filter(x => x.l.ab)
+    .sort((a, b) => (b.l.h * 2 + b.l.hr * 3 + b.l.rbi * 2 + b.l.r) - (a.l.h * 2 + a.l.hr * 3 + a.l.rbi * 2 + a.l.r))
+    .slice(0, 3);
+  const pb = ((st.pbox && st.pbox[st.my]) || []).filter(x => x.outs).slice(0, 3);
+  const myName = (TEAMS[st.my] || {}).name || '내 드림팀';
+  const foeName = (TEAMS[st.my === st.away ? st.home : st.away] || {}).name || '상대';
+  const o = ob79State() || { w: 0, l: 0, d: 0 };
+  const boxB = bats.map(x => `<div class="r"><b>${x.n}</b><em>${x.l.ab}타수 ${x.l.h}안타 ${x.l.hr ? x.l.hr + '홈런 ' : ''}${x.l.rbi}타점</em></div>`).join('');
+  const boxP = pb.map(x => `<div class="r"><b>${x.name}${x.win ? ' <i>승</i>' : x.sv ? ' <i>세</i>' : ''}</b><em>${ipText(x.outs)}이닝 ${x.k}K ${x.er}자책</em></div>`).join('');
+  const reward = rw
+    ? (rw.capped ? '이번 주 승리 보상 3회를 모두 받았습니다 — 다음 주에 다시 받을 수 있습니다.'
+      : `운영비 +${money(rw.fund)} · 명성 +${rw.fame} (이번 주 ${rw.left}/${OB79.perWeek}회 남음)`)
+    : (draw ? '무승부 — 보상은 없습니다.' : '패배 — 승리 보상은 없습니다.');
+  openModal('OB 드림팀 대결', `${myName} vs ${foeName}`,
+    `<div class="ob79Wrap">
+    <div class="ob79Res ${myWin ? 'win' : draw ? 'draw' : 'lose'}">
+      <b>${myWin ? '승리!' : draw ? '무승부' : '패배'}</b>
+      <span>${myName} ${myR} : ${foeR} ${foeName}</span></div>
+    ${reason ? `<div class="mNote">${reason}</div>` : ''}
+    <div class="ob79Mvp">${mvp ? `<img src="${faceUrl(faceOf(mvpP, mvp.kind === 'pit'))}" alt="">
+      <span class="w"><b>오늘의 MVP · ${mvp.name}</b><span>${mvp.text}</span></span>` : '<span class="w"><b>오늘의 MVP</b><span>기록 없음</span></span>'}</div>
+    <div class="ob79Box">${boxB}${boxP}</div>
+    <div class="ob79Rec">드림팀 전적 ${o.w | 0}승 ${o.l | 0}패 ${o.d | 0}무 · ${reward}</div>
+    </div>
+    <div class="ob79Btns"><button data-ob79="home">야구부 홈</button>
+      <button data-ob79="again" class="main">다시 대결</button></div>
+    <div class="mNote" style="text-align:center;margin-top:5px">정규 시즌 일정·주차·선수 체력·통산 기록은 그대로입니다.</div>`);
+}
+function v79Leave(toHall) {
+  try { closeModal(); } catch (e) {}
+  st.started = false; st.over = true; st.auto = false; st.paused = false;
+  st.ob79 = null;
+  try { REP38.auto = false; } catch (e) {}
+  $('overlay').classList.add('hidden');
+  if (hasClub()) showHub('dash');
+  if (toHall) { try { openHall(); } catch (e) {} }
+}
+function v79Again() {
+  const M = st.ob79;
+  const foe = (M && M.foeData) ? M.foeData : OB79_FOE;
+  if (!foe) { v79Leave(false); return; }
+  try { closeModal(); } catch (e) {}
+  st.started = false; st.over = true; st.ob79 = null;
+  v79Begin(foe, 'again');
+}
+function v79Copy() {
+  const el = document.getElementById('ob79Code');
+  const text = el ? el.value : '';
+  const done = () => { toast('구단 코드를 복사했습니다'); };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => { try { el.select(); document.execCommand('copy'); done(); } catch (e) { toast('길게 눌러 직접 복사해 주세요'); } });
+      return true;
+    }
+  } catch (e) {}
+  try { el.focus(); el.select(); document.execCommand('copy'); done(); }
+  catch (e) { toast('길게 눌러 직접 복사해 주세요'); }
+  return true;
+}
+
+/* ── 클릭 배선(모달 본문) ────────────────────────────────────────────────── */
+(function v79Wire() {
+  const body = document.getElementById('mBody');
+  if (!body) return;
+  body.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-ob79]');
+    if (!b) return;
+    const act = b.getAttribute('data-ob79');
+    try { sfxUnlock(); sfx.ui(); } catch (err) {}
+    if (act === 'open') { v79Open(); return; }
+    if (act === 'code') { v79CodeModal(); return; }
+    if (act === 'copy') { v79Copy(); return; }
+    if (act === 'paste') { v79PasteModal(''); return; }
+    if (act === 'pastego') { v79PasteGo(); return; }
+    if (act === 'pre') { v79PickPreset(Number(b.getAttribute('data-i')) || 0); return; }
+    if (act === 'back') { v79Open(); return; }
+    if (act === 'go') { if (OB79_FOE) v79Begin(OB79_FOE, 'pick'); return; }
+    if (act === 'again') { v79Again(); return; }
+    if (act === 'home') { v79Leave(false); return; }
+  });
+})();
+
+/* ── 검수 훅 ─────────────────────────────────────────────────────────────── */
+window.__V79 = {
+  get ver() { return { title: document.title, brand: (document.querySelector('.brand i') || {}).textContent || '' }; },
+  get tune() { return { homer: TUNE.homer, extraAdv: TUNE.extraAdv, groundAdv: TUNE.groundAdv,
+    dpBase: TUNE.dpBase, dpMin: TUNE.dpMin, dpMax: TUNE.dpMax, dpGround: TUNE.dpGround }; },
+  tuneSet(o) { if (!o) return this.tune; Object.keys(o).forEach(k => { if (k in TUNE) TUNE[k] = o[k]; }); return this.tune; },
+  get save() { return CLUB ? { v: CLUB.v, ob79: CLUB.ob79 ? { w: CLUB.ob79.w | 0, l: CLUB.ob79.l | 0, d: CLUB.ob79.d | 0,
+    n: CLUB.ob79.n | 0, rw: CLUB.ob79.rw, foes: Object.keys(CLUB.ob79.foes || {}).length } : null } : null; },
+  get rec() {
+    const o = ob79State(); if (!o) return null;
+    return { w: o.w | 0, l: o.l | 0, d: o.d | 0, n: o.n | 0, rw: Object.assign({}, o.rw), weekLeft: ob79WeekLeft(),
+      foes: Object.assign({}, o.foes), last: o.last, log: o.log.slice(-5) };
+  },
+  get mine() {
+    const m = v79Mine();
+    return { name: m.name, pros: m.pros, curs: m.curs, fills: m.fills, count: m.players.length,
+      batters: m.players.filter(p => !p.pit).length, arms: m.players.filter(p => p.pit).length,
+      starter: m.starter ? m.starter.name : '',
+      players: m.players.map(p => ({ name: p.name, pit: !!p.pit, pos: p.pos, slot: p.slot || '', role: p.role || '',
+        ovr: p.ovr, art: p.art, src: p.src, team: p.team || '', stats: (p.stats || []).map(s => [s[0], s[1]]) })) };
+  },
+  get pros() { return (CLUB && CLUB.pros ? CLUB.pros : []).map(p => ({ name: p.name, ovr: p.ovr, pos: p.pos, pit: !!p.pit,
+    snap: Array.isArray(p.stats) ? p.stats.map(s => [s[0], s[1]]) : null, traits: p.traits || [], art: p.art, hand: p.hand || '' })); },
+  code() { try { return v79CodeOfMine(); } catch (e) { return { err: String(e) }; } },
+  parse(c) { try { const r = v79ParseCode(c); return r.ok ? { ok: true, bytes: r.bytes, team: { name: r.team.name, abbr: r.team.abbr,
+    mgr: r.team.mgr, logo: r.team.logo, color: r.team.color, players: r.team.players.map(p => ({ name: p.name, pit: p.pit, pos: p.pos,
+      role: p.role, ovr: p.ovr, art: p.art, traits: p.traits, stats: p.stats })) } } : r; } catch (e) { return { ok: false, why: String(e) }; } },
+  presets() { return OB79_PRESETS.map((p, i) => { const t = v79PresetTeam(i); return { i: i, key: p.id, name: t.name, tag: t.tag,
+    mgr: t.mgr, color: t.color, logo: t.logo, count: t.players.length,
+    ace: (t.players.find(x => x.pit) || {}).name, aceTrait: ((t.players.find(x => x.pit) || {}).traits || [])[0],
+    ovr: Math.max.apply(null, t.players.map(x => x.ovr)), avg: Math.round(t.players.reduce((s, x) => s + x.ovr, 0) / t.players.length) }; }); },
+  preset(i) { const t = v79PresetTeam(i); if (!t) return null; return { name: t.name, tag: t.tag, mgr: t.mgr,
+    players: t.players.map(p => ({ name: p.name, pit: p.pit, pos: p.pos, role: p.role || '', ovr: p.ovr, stats: p.stats })) }; },
+  preview(i) { const t = v79PresetTeam(i); if (!t) return null; OB79_FOE = t; v79FoeModal(t, ''); return t.name; },
+  startPreset(i) { const t = v79PresetTeam(i); if (!t) return null; return v79Begin(t, 'hook'); },
+  startCode(c) { const r = v79ParseCode(c); if (!r.ok) return r; return v79Begin(r.team, 'hook'); },
+  get foeData() { return (st.ob79 && st.ob79.foeData) ? st.ob79.foeData : null; },
+  get match() {
+    const M = st.ob79;
+    if (!M) return { on: false, started: st.started, over: st.over };
+    return { on: true, started: st.started, over: st.over, inning: st.inning, half: st.half, outs: st.outs,
+      my: st.my, foe: st.my === st.away ? st.home : st.away,
+      myName: (TEAMS[st.my] || {}).name || '', foeName: (TEAMS[st.my === st.away ? st.home : st.away] || {}).name || '',
+      score: JSON.parse(JSON.stringify(st.score || {})), hits: JSON.parse(JSON.stringify(st.hits || {})),
+      foeKey: M.foeKey, stage: st.stage,
+      modal: (() => { const m = document.getElementById('modal'); return !!(m && m.classList.contains('show')); })(),
+      title: (document.getElementById('mTitle') || {}).textContent || '',
+      body: ((document.getElementById('mBody') || {}).innerText || '').slice(0, 600) };
+  },
+  finish(myR, foeR) {
+    if (!st.ob79) return null;
+    st.score[st.my] = myR == null ? 5 : (myR | 0);
+    st.score[st.my === st.away ? st.home : st.away] = foeR == null ? 3 : (foeR | 0);
+    try { finishGame('검수 종료'); } catch (e) { return { err: String(e) }; }
+    return this.match;
+  },
+  get seasonSnap() {
+    const d = SEASON.d;
+    const cond = CLUB ? CLUB.bat.concat(CLUB.pit).reduce((s, p) => s + (p.cond == null ? 100 : p.cond), 0) : 0;
+    return { gp: d ? (d.gp | 0) : -1, phase: d ? d.phase : null, wk: ob79WeekKey(), cond: Math.round(cond * 10) / 10,
+      funds: CLUB ? CLUB.funds : 0, fame: CLUB ? CLUB.fame : 0,
+      bat: CLUB ? CLUB.bat.map(p => [p.name, p.ab, p.h, p.hr, p.rbi]).join('|') : '',
+      pit: CLUB ? CLUB.pit.map(p => [p.name, p.outs, p.er, p.k, p.w, p.l]).join('|') : '' };
+  }
+};
+
+
 window.__V78 = {
   get ver() { return { title: document.title, brand: (document.querySelector('.brand i') || {}).textContent || '' }; },
   get ob() {
@@ -28571,6 +29510,8 @@ function ensureV18(c) {
   if (!c.cp || typeof c.cp !== 'object') c.cp = {};
   if (!c.hof || typeof c.hof !== 'object') c.hof = {};
   if (!c.hof.rec || typeof c.hof.rec !== 'object') c.hof.rec = {};
+  /* v79 — 명예의전당 OB 드림팀 비동기 대결 기록(옛 세이브는 기본값으로 채운다) */
+  if (typeof ob79State === 'function') { try { ob79State(); } catch (e) {} }
   if (!c.coach) {
     const h = (hashStr((c.school || 0) + '|' + (c.name || '')) >>> 0);
     c.coach = {
@@ -31238,9 +32179,14 @@ function v18ProDraft(grads) {
     if (!round) return;
     const tm = fit || PRO_TEAMS[(hashStr(p.name) + i) % PRO_TEAMS.length];
     p.proRound = round; p.proTeam = tm[0];
+    /* v79 — 졸업(프로 지명) 시점의 **세부 능력치·포지션·투타·개성·초상화 키**를 스냅샷으로 남긴다.
+       명예의전당 OB 드림팀(비동기 대결)이 이 값으로 선배를 그대로 복원한다. */
     const pro = { name: p.name, pos: finalPosOf(p), pit: !!p.role, ovr: p.ovr, pot: p.pot, art: p.art,
       team: tm[0], color: tm[1], round, school: CLUB.school, season: seasonNo(), year: 2026 + seasonNo() - 1,
-      interest: p.interest || '', career: v18Career(p, round) };
+      interest: p.interest || '', career: v18Career(p, round),
+      stats: (p.stats || []).map(s => [s[0], s[1]]), hand: p.hand || '우',
+      traits: (Array.isArray(p.traits) ? p.traits : []).filter(k => TRAITS[k]).slice(0, 2),
+      snapV: 79 };
     CLUB.pros.push(pro);
     out.push(pro);
   });
@@ -31671,7 +32617,7 @@ function v18HudSenior() {
       if (el) el.hidden = false;
     }
   }
-  if (bk === st.my) {
+  if (bk === st.my && !st.ob79) {
     const b = curBatter();
     if (b && gradeNum(b) === 3) {
       const tag = $('bGrade');
@@ -36204,6 +37150,7 @@ document.fonts && document.fonts.ready.then(() => { buildBg(); seedCrowd(); });
 decorateLeague();
 CLUB = loadClub();
 if (CLUB) {
+  try { ob79State(); } catch (e) {}   /* v79 — OB 드림팀 전적 기본값(옛 세이브도 필드를 갖는다) */
   applyRosterCaps();                 /* v65 — 상점 정원 확장(+1~3)을 상한에 반영 */
   pidSeq = maxPidOf(CLUB);
   if (CLUB.school > 0) delete TEAMS['h' + hsPad(CLUB.school)];
@@ -36241,7 +37188,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=78', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=79', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
