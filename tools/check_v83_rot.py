@@ -170,7 +170,7 @@ async def main():
         ok('지친 주전(%s · %s · 체력 %s)을 벤치로 내림' % (tired['name'], tired['pos'], tired['cond']),
            swapped and bench and not bench['inL'], bench)
 
-        m2 = await play_match(page)
+        m2 = await play_match(page, limit=int(os.environ.get('MLIMIT2', '150')))
         after2 = await page.evaluate("""(pid) => { const p = findP1(pid); const c = CLUB.cond49 || {};
           return { name: p.name, cond: Math.round(p.cond), inL: CLUB.lineup.some(e => e.pid === pid),
             rested: (c.rested||[]).filter(x => x.pid === pid), bats: (c.bats||[]).filter(x => x.pid === pid) }; }""", tired['pid'])
