@@ -47,6 +47,7 @@
 > · **라이브 검증** `https://hojin8811-dev.github.io/Dot-baseball/?v=80` — Pages `built`(커밋 `7b4f55f4`) · 라이브 `index.html` 로컬과 md5 일치(`aaaf2618…`) · `sw.js` 캐시 `dot-baseball-v80-20261213` · `manifest ?v=80`.
 >   · **LIVE=1 `tools/check_v80.py` 390×844 23/23 PASS · 360×800 23/23 PASS** · 콘솔 오류 0 · HTTP≥400 0(첫 라이브 런의 `f_320.webp` 503은 GitHub Pages 일시 응답으로 재요청 200) · 문서 가로 넘침 0 · 세이브 `c.v 38`.
 >   · **실경기 확인** — 9이닝 실시간 완주 `덕수고 OB 2 : 0 백호고 OB`(9회말 생략 · 143.5초 · 중계 6회), 결과서 → 야구부 홈 복귀 정상.
+> · **정규 시즌 회귀** — `tools/season_v80.py`: 야구부 홈 `[플레이 볼]` → `오늘의 마운드` → `[이대로 경기 시작]` 실클릭으로 정규 경기 9이닝 완주(51~89초) · 결과 화면(`st.result`·`ovText`)·시즌 기록 `gp 1 · phase reg` 정상 · 경기 중 중계 4~5회·홈 보살 0~1회 기록 · 콘솔 0(4/4 PASS, `evidence/season_v80.json`).
 > · **다음(v81) 인수인계** — ⑴ 주루 문맥은 `ctx80`(zone·homer·willCatch·hitSign·respDef) 하나로 넘긴다 — 새 규칙은 `advanceBases` 안에서 `C.*`로 분기 ⑵ 홈 보살 확률 노브 `TUNE.homeThrow·dir3B·twoOutAdv·foulCut·kCut2` ⑶ 2사 홈 보살은 3아웃·득점 취소 규칙 때문에 아직 제외 — 넣으려면 `computeRuns`에서 득점 순서를 정하고 3아웃 시 취소 규칙을 정할 것 ⑷ 중계 송구 스텝은 `arrival()`의 `relayStep`, 그리기는 `v80ThrowLine()` ⑸ 폭투는 `resolvePitch`의 볼 분기 한 곳에서만 판정.
 
 
