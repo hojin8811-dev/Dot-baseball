@@ -46,6 +46,7 @@
 > · **`tools/run83b.sh`** — 로컬 서버(8784) + 실행 · `LIVE=1` 라이브 · `VW/VH` 화면 크기.
 > · **증거 스크린샷**(`shots/v83b-*`) — `001-title` · `002-admit-card-1`(교내 입부 카드) · `003-admit-card-el` · `004-admit-done-strip`(입부 합격 컷) · `005-report-*` · `006-report-admit-card`(보고 모달) · `007-report-admit-el`(**[입부] 카드**) · `008-report-admit-done` · `009-report-admit-batter` · `010-report-admit-batter-el` (390·360 각각).
 > · **그림 무변경** → `ASSET_V 73` 유지 · `sw.js` 캐시 `dot-baseball-v83b-20261214` · `manifest` 아이콘 `?v=83b`.
+> · **라이브 확인** `https://hojin8811-dev.github.io/Dot-baseball/?v=83b` — 아래 「검증 결과 — 라이브 `?v=83b`」 참조.
 > · **다음(v84) 인수인계** — ⑴ 입부 생성은 반드시 `admitRng()` 를 쓴다(`makeRng(hashStr(...))` 첫 값은 이웃 키에서 거의 같다 — 초안·코치 시장 등 다른 시드 난수도 첫 값으로 중요한 갈림길을 정하면 같은 편향이 난다). ⑵ 포지션 표기는 `posFullLabel`(카드·보고) / `slotKo`(칩) 두 갈래 — 새 화면에서 `p.pos` 를 그대로 찍지 말 것. ⑶ 보고 빈도는 `repProspectGate()` 한 곳, 새 보고 종류를 넣으면 같은 상한·쿨다운을 함께 설계한다.
 
 ## ① v83 — 초반·중반 자금 쪼이기 (`ECO2` · `incomePreview` · `seasonFormMul` · `clubUpkeep` · `weekOpsTick`)
@@ -107,6 +108,13 @@
 > ⑶ 체력은 `COND49`(회복 15~21 · 연속 출장 3경기째부터 +5%) · `p.cStreak` · `condRestBonus()`(합숙소 + 의무실). 결과서 줄은 `cond49Line()`.
 > ⑷ 중학부 단계는 `mjStageOf()`(0~3) · `mjStageChips()` · `mjOfferNeed()` 한 곳 — 확정선은 `MI.signAt(50)`, 오퍼 38 / 교류전 30 / 합동 연습 18.
 > ⑸ 관리자 모드(엠블럼 5연타 · 관리자 상점 · 1경기/블록 스킵)와 50경기 구조는 이번에도 그대로 — 검수에 포함되어 있다.
+
+## 검증 결과 — 라이브 `?v=83b`
+
+> · **커밋** `b73a9f0d` (base `61ab9930` v83) · Pages **built** `2026-12-13T17:15:37Z`.
+> · **라이브 파일 = 로컬 md5 일치** — `index.html` `d32858ce847cc91c674b54796ae7eccb` · `sw.js` `209e4eca168b4aa6dc6266be61932638` · `manifest.json` `31a8d5acf67f073c70d4ea7304b86b9d`.
+> · **라이브 `?v=83b` 실클릭** — `tools/check_v83b.py` 390×844 **25/25** · 360×800 **25/25** (`evidence/check_v83b_*_live.json`).
+> · **라이브 `?v=83b` 통계** — `tools/sample_v83b.py` 390×844 **22/22** · 360×800 **22/22** (`evidence/sample_v83b_*_live.json`).
 
 ## 검증 결과 — 라이브 `?v=83`
 
