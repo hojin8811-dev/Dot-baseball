@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v79 고교야구</title>
+<title>꼬마베이스볼 · v80 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7736,7 +7736,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v79</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v80</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -14476,6 +14476,7 @@ function render() {
   drawCatcher();
   try { v66BallPre(); } catch (e) {}
   drawBall();
+  try { v80ThrowLine(); } catch (e) {}
   drawFx();
   try { v66FxLayer(); } catch (e) {}
   ctx.restore();
@@ -14498,7 +14499,9 @@ const CALLB = { text: '', sub: '', col: '#ffe08a', col2: '#c98a10', t: -1, dur: 
 const CALL_STYLE = {
   hit: ['#fff3c4', '#e8a41c'], out: ['#ffffff', '#d1503a'], dp: ['#ffcf9a', '#d0591f'],
   k: ['#d6ecff', '#3f86c8'], homer: ['#fff6c8', '#ff9a1f'], safe: ['#d3ffdc', '#2aa158'],
-  walk: ['#dfe9ff', '#5a76b8']
+  walk: ['#dfe9ff', '#5a76b8'],
+  /* v80 — 홈 보살: 강철빛 하이라이트 + 주황 테두리 느낌의 금속 콜 */
+  throw: ['#fff2c8', '#c9531e']
 };
 function callBanner(text, sub, style, stat) {
   const c = CALL_STYLE[style] || CALL_STYLE.hit;
@@ -14507,7 +14510,7 @@ function callBanner(text, sub, style, stat) {
   CALLB.stat = stat || '';
   CALLB.statAt = Math.round(performance.now());
   /* v67 — 콜 배너 체류 시간 단축(필드를 오래 가리지 않게). 홈런·끝내기급만 조금 길게. */
-  CALLB.t = 0; CALLB.dur = style === 'homer' ? 1.15 : CALLB.stat ? .92 : style === 'k' ? .90 : .78; CALLB.style = style || 'hit';
+  CALLB.t = 0; CALLB.dur = style === 'homer' ? 1.15 : style === 'throw' ? 1.30 : CALLB.stat ? .92 : style === 'k' ? .90 : .78; CALLB.style = style || 'hit';
   CALLB.log.push(text); if (CALLB.log.length > 60) CALLB.log.shift();
 }
 function drawCallBannerV65() {
@@ -15782,7 +15785,7 @@ function endReplay() {
    13. 투구 계획 · 판정 (감독 지시 · 체력 · 시프트 반영)
    ══════════════════════════════════════════════════════════════ */
 const TUNE = Object.assign({
-  swingBase: .45, zoneBase: .42, contactBase: .65, foulRate: .20, stuffW: .004,
+  swingBase: .45, zoneBase: .42, contactBase: .68, foulRate: .20, stuffW: .004,
   catchGround: .67, catchLiner: .49, catchFly: .65,
   /* v79 — 호진 님 실기 제보: "홈런도 잘 안나오고 병살도 잘 안나오던데.. 땅볼인데 2~3루타되고ㅡㅡ"
      · homer  .008 → .022  (인플레이 타구 중 홈런 비중 0.8% → 2.2%)
@@ -15790,7 +15793,9 @@ const TUNE = Object.assign({
      · groundAdv .12 — 땅볼에 주자가 2루씩 과하게 진루하던 것을 막는다(단타·야수 선택 진루)
      · 라인드라이브는 외야(out)일 때만 2루타, 내야(in)는 단타 / 깊은 뜬공 안타(dist≥98)는 2루타 */
   homer: .022, extraAdv: .40, groundAdv: .12,
-  dpBase: .62, dpMin: .28, dpMax: .84, dpGround: .10
+  dpBase: .62, dpMin: .28, dpMax: .84, dpGround: .10,
+  /* v80 — 리얼 야구 주루: 2사 스타트 보정 · 타구 방향(우전/좌전) 쇄도 · 풀카운트 파울 커트 · 홈 보살 기준 */
+  twoOutAdv: .20, dir3B: .22, foulCut: .10, kCut2: .10, homeThrow: .075
 }, window.__TUNE || {});
 
 /* ══ v52 — **수비력·주력이 실제 경기 판정에 들어간다** ══════════════════════
@@ -16016,6 +16021,13 @@ function traitFire(keys) {
 }
 
 function planPlay(pt) {
+  /* v80 — 검수 훅: 실기기 없이 주루·송구·폭투 상황을 재현한다(훅을 켠 동안만 동작) */
+  if (window.__V80 && __V80.pending) {
+    const q = __V80.pending;
+    if (q.bases) st.bases = q.bases.map(b => b && Object.assign({}, b));
+    if (q.outs != null) st.outs = q.outs;
+    st.pre80 = { sa: st.score[st.away] | 0, sh: st.score[st.home] | 0, outs: st.outs };
+  }
   const fk = fieldingKey(), bk = battingKey();
   const b = curBatter();
   const P_ = pitchStuff(fk);
@@ -16098,11 +16110,20 @@ function planPlay(pt) {
     bAdj: { c: bAdj.c, e: bAdj.e } };
 
   if (Math.random() > swingChance) { traitFire(MK.fire); return { kind: 'take', strike: Math.random() < zoneP, pt }; }
+  /* v80 — 3B-2S 풀카운트 공방: 풀카운트에서는 헛스윙성 스윙도 파울로 버티고,
+     맞힌 공도 파울로 커트될 확률이 조금 더 높아 투구수 싸움이 생긴다. */
+  const v80Full = (st.strike === 2 && st.ball === 3);
   if (Math.random() > contactP) {
-    const foul = Math.random() < .30 && st.strike < 2;
+    const roll = Math.random();
+    const foul = (st.strike < 2 && roll < .30) || (st.strike === 2 && roll < (v80Full ? TUNE.foulCut : TUNE.kCut2));
+    if (foul && v80Full) st.cnt.fcCut = (st.cnt.fcCut | 0) + 1;
     return { kind: foul ? 'foul' : 'miss', pt };
   }
-  if (Math.random() < TUNE.foulRate + (opAtk === 'battle' ? .10 : 0)) return { kind: 'foul', pt };
+  if (v80Full) st.cnt.fcBall = (st.cnt.fcBall | 0) + 1;
+  if (Math.random() < TUNE.foulRate + (opAtk === 'battle' ? .10 : 0) + (v80Full ? TUNE.foulCut * .6 : 0)) {
+    if (v80Full) st.cnt.fcCut = (st.cnt.fcCut | 0) + 1;
+    return { kind: 'foul', pt };
+  }
 
   const q = Math.random() - (power - 70) * .0022 - MK.h + pEdge * .014;
   let type;
@@ -16352,6 +16373,10 @@ function resolvePitch(plan, glovePt) {
       setZoneRes('볼', 'ball');
       say('볼! 바깥쪽으로 빠집니다.', anPick('ball'), 1.4);
       sfx.call('ball');
+      /* v80 — 폭투: 투수 체력이 떨어졌거나 제구가 흔들리면 간헐적으로 공이 뒤로 빠진다 */
+      if (st.ball < 3 && st.bases.some(Boolean) && Math.random() < wildPitchP52(plan.pt)) {
+        wildPitch52(plan.pt); addBall(); return;
+      }
       /* v52 — 볼넷이 아닌 볼에서 포수가 놓치면 주자가 한 루씩(볼카운트는 그대로) */
       if (st.ball < 3 && catcherPB52(plan.pt)) { addBall(); return; }
       addBall();
@@ -16558,6 +16583,28 @@ function hitCaption(plan) {
   if (plan.type === 'liner') return plan.willCatch ? '총알같은 라인! 야수가 잡아냅니다!' : '좌중간을 가르는 라인드라이브!' + d;
   return plan.willCatch ? '땅볼! 내야수가 몸을 날립니다!' : '땅볼이 내야 사이를 뚫고 나갑니다!' + d;
 }
+/* v80 — 외야 송구선: 공이 날아가는 1.1초 동안 외야수 → 홈/선행 베이스로 점선 궤적을 남긴다 */
+function v80ThrowLine() {
+  const t = A.throw80;
+  if (!t) return;
+  const k = clamp(1 - (performance.now() - t.t0) / 1100, 0, 1);
+  if (k <= 0) { A.throw80 = null; return; }
+  ctx.save();
+  ctx.globalAlpha = .58 * k;
+  ctx.strokeStyle = '#ffe9a8';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 7]);
+  ctx.beginPath();
+  ctx.moveTo(t.x0, t.y0);
+  ctx.quadraticCurveTo((t.x0 + t.x1) / 2, Math.min(t.y0, t.y1) - 16, t.x1, t.y1);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = .85 * k;
+  ctx.beginPath();
+  ctx.arc(t.x1, t.y1, 5, 0, 6.283);
+  ctx.stroke();
+  ctx.restore();
+}
 function nearestFielder(target) {
   let best = null, bd = 1e9;
   FIELDER_SLOTS.forEach(k => {
@@ -16712,12 +16759,66 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
       }
     };
   }
+  /* ── v80 — 외야 송구(중계) 궤적: 외야수 → 컷오프맨(내야) → 홈/선행 베이스 ──
+     · 포구된 타구(아웃)에는 달지 않는다. 외야로 빠진 안타·라인드라이브만.
+     · 주자는 송구 스텝에서 함께 출발해, 공이 내야로 들어오는 동안 베이스를 돈다. */
+  let relayStep = null;
+  if (!out && plan.zone === 'out' && plan.type !== 'homer' && !plan.error) {
+    const bx = { x: target.x, y: target.y - 6 };
+    const cutKey = target.x < W * .5 ? 'fSS' : 'f2B';
+    const cut = { x: SLOTS[cutKey].x * W + (P[cutKey] ? (P[cutKey].ox || 0) : 0), y: SLOTS[cutKey].y * H };
+    cut.y -= chibiFieldH(cut.y) * .56;
+    const destBase = Math.min(4, Math.max(1, ...runs.moves.map(m => m.to)));
+    const bpt = basePoint(destBase);
+    const send = { x: bpt.x, y: bpt.y - (destBase === 4 ? 12 : chibiFieldH(bpt.y) * .56) };
+    plan.relay = { cut: cutKey, dest: destBase, home: !!runs.homeOut, name: plan.respName || '' };
+    st.cnt.relay = (st.cnt.relay | 0) + 1;
+    relayStep = {
+      name: 'relay', dur: runs.homeOut ? .62 : .48,
+      onStart() {
+        /* 주자는 송구와 동시에 출발한다(한 번만 스폰) */
+        if (!runs.spawned) {
+          runs.moves.filter(m => m.from !== 0).forEach((m, i) => spawnRunner(bk, m.from, m.to, i * .12, m.name, !m.out, m.spd));
+          runs.spawned = true;
+        }
+        A.ball.on = true; A.ball.big = 0; A.ball.sc = 1; A.ball.groundY = null; A.ball.pk = null; A.ball.fx = '';
+        A.ball.x = bx.x; A.ball.y = bx.y; A.ball.trail.length = 0;
+        A.throw80 = { x0: bx.x, y0: bx.y, x1: send.x, y1: send.y, t0: performance.now() };
+        if (P[cutKey]) P[cutKey].catch = 1;
+        say(`중계 플레이! ${plan.respName || '외야수'}의 송구가 내야로 향합니다.`,
+          destBase === 4 ? '홈으로 송구선이 뻗습니다!' : '컷오프맨을 거쳐 선행 주자를 노립니다.', 1.6);
+      },
+      onUpdate(p) {
+        let x, y;
+        if (p < .48) {
+          const k = easeOut(p / .48);
+          x = lerp(bx.x, cut.x, k); y = lerp(bx.y, cut.y, k) - Math.sin(k * Math.PI) * 10;
+        } else {
+          const k = easeOut((p - .48) / .52);
+          x = lerp(cut.x, send.x, k); y = lerp(cut.y, send.y, k) - Math.sin(k * Math.PI) * 7;
+        }
+        A.ball.x = x; A.ball.y = y; A.ball.sc = .98;
+        A.ball.trail.push({ x, y, a: .62 });
+        if (A.ball.trail.length > 16) A.ball.trail.shift();
+      },
+      onEnd() {
+        A.ball.on = false;
+        if (P[cutKey]) P[cutKey].catch = 0;
+        burst(send.x, send.y, 6, 'rgba(255,250,220,.85)', 45, .3);
+        if (destBase === 4) { try { A.cat.catch = 1; } catch (e) {} }
+      }
+    };
+  }
   const steps = [
     ...(throwStep ? [throwStep] : []),
+    ...(relayStep ? [relayStep] : []),
     {
     name: 'run', dur: 1.1,
     onStart() {
-      runs.moves.filter(m => m.from !== 0).forEach((m, i) => spawnRunner(bk, m.from, m.to, i * .12, m.name, true, m.spd));
+      if (!runs.spawned) {
+        runs.moves.filter(m => m.from !== 0).forEach((m, i) => spawnRunner(bk, m.from, m.to, i * .12, m.name, !m.out, m.spd));
+        runs.spawned = true;
+      }
       if (!out && runs.runs > 0) {
         /* 주요 장면만 — 홈런 / 멀티 득점 / 득점권 적시타 */
         const big = plan.type === 'homer' || runs.runs >= 2 || !!(st.bases[1] || st.bases[2]);
@@ -16730,7 +16831,26 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
          득점하면서도 베이스에 그대로 남았다. */
       st.bases = runs.newBases;
       applyShift();
-      if (runs.runs > 0) addScore(bk, runs.runs, plan, runs.moves.filter(m => m.to >= 4).map(m => m.name));
+      /* v80 — 홈 보살: 홈으로 들어온 주자가 송구에 태그 아웃된다(득점 취소 · 아웃 +1 · 타점 없음) */
+      if (runs.homeOut) {
+        const hp = basePoint(4);
+        m42Dust(hp.x, hp.y + 1, 8, 1.7, 'rgba(226,200,160,.92)');
+        m42Pop('OUT!', hp.x, hp.y - 28, 'rgba(255,198,150,.98)');
+        burst(hp.x, hp.y - 5, 10, 'rgba(255,250,220,.9)', 70, .4);
+        shake(3.4);
+        callBanner('홈 보살!', '홈에서 아웃!', 'throw');
+        say(`홈 보살! ${runs.homeOut.name}, 홈에서 태그 아웃!`,
+          `${plan.respName ? plan.respName + '의 ' : ''}외야 송구가 정확했습니다.`, 2.2);
+        sfx.call('out');
+        crowdBurst(.72, 1.8);
+        st.outs++;
+        const pbx80 = pBox(fieldingKey()); if (pbx80) pbx80.outs++;
+        /* 검수용 — 홈 보살 순간의 점수·아웃·베이스를 그대로 남긴다(뒤 타석과 섞이지 않게) */
+        st.lastHome80 = { name: runs.homeOut.name, outs: st.outs, inning: st.inning, half: st.half,
+          sa: st.score[st.away] | 0, sh: st.score[st.home] | 0, pre: st.pre80 || null,
+          bases: st.bases.map(b => b && b.name), batter: (curBatter() || {}).name || '' };
+      }
+      if (runs.runs > 0) addScore(bk, runs.runs, plan, runs.moves.filter(m => m.to >= 4 && !m.out).map(m => m.name));
       updateHud();
       camReset();
     }
@@ -16739,18 +16859,39 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
 }
 
 /* ── 16. 주루 계산 ─────────────────────────────────────── */
-function advanceBases(adv, batterAdv, bk, batterObj, advRate) {
+function advanceBases(adv, batterAdv, bk, batterObj, advRate, ctx) {
   const nb = [null, null, null];
   const moves = [];
   let runs = 0;
   const runners = [];
+  const C = ctx || {};
+  /* v80 — 외야로 빠진 안타(포구 실패)일 때만 주루 보정·홈 보살 판정을 건다(내야 땅볼·번트 제외) */
+  const outHit = C.zone === 'out' && !C.homer && !C.willCatch && !C.error;
+  let homeOut = null;
   for (let i = 2; i >= 0; i--) if (st.bases[i]) runners.push({ from: i + 1, o: st.bases[i] });
   runners.forEach(({ from, o }) => {
     /* v52 — 발 빠른 주자는 추가 진루 확률이 높고, 느린 주자는 낮다(홈 쇄도 포함)
-       v79 — 땅볼은 advRate(.12)로 낮춰 2루씩 진루하는 '땅볼 2~3루타'를 막는다 */
+       v79 — 땅볼은 advRate(.12)로 낮춰 2루씩 진루하는 '땅볼 2~3루타'를 막는다
+       v80 — ① 2사 스타트: 타격과 동시에 출발하므로 외야 안타/라인드라이브에서 한 베이스 더 간다
+             ② 타구 방향: 우익수 방향(우전)이면 1루 주자의 3루 쇄도↑, 좌익수 방향(좌전)이면 2루 정지↑ */
     const baseAdv = (advRate == null) ? TUNE.extraAdv : advRate;
-    const extra = clamp(baseAdv + ((o.spd || 70) - 65) * D52.extraAdv, D52.extraMin, D52.extraMax);
+    let extra = baseAdv + ((o.spd || 70) - 65) * D52.extraAdv;
+    if (outHit && st.outs === 2) extra += TUNE.twoOutAdv;
+    if (outHit && from === 1 && adv === 1) extra += (C.hitSign > 0 ? TUNE.dir3B : -TUNE.dir3B * .70);
+    extra = clamp(extra, .06, .94);
     let to = from + adv + (Math.random() < extra ? 1 : 0);
+    /* v80 — 홈 보살: 홈으로 들어오는 주자를 외야수 수비력 vs 주력으로 태그 아웃.
+       3아웃이 되는 경우(2사)는 이닝 종료·득점 취소 규칙이 얽혀 v80에서는 제외한다. */
+    if (to >= 4 && outHit && !homeOut && st.outs < 2 && C.def != null) {
+      const hp = v80HomeThrowP(C.def, o.spd, from);
+      if (Math.random() < hp) {
+        homeOut = { name: o.name, spd: o.spd, from: from, p: Math.round(hp * 1000) / 10, def: C.def };
+        st.cnt.v80homeThrow = (st.cnt.v80homeThrow | 0) + 1;
+        st.lastHomeOut80 = homeOut;
+        moves.push({ team: bk, from, to: 4, name: o.name, spd: o.spd, out: true });
+        return;
+      }
+    }
     if (to >= 4) { runs++; moves.push({ team: bk, from, to: 4, name: o.name, spd: o.spd }); return; }
     while (to > 1 && nb[to - 1]) to--;
     nb[to - 1] = o; moves.push({ team: bk, from, to, name: o.name, spd: o.spd });
@@ -16762,7 +16903,7 @@ function advanceBases(adv, batterAdv, bk, batterObj, advRate) {
     else nb[to - 1] = batterObj;
     moves.push({ team: bk, from: 0, to: Math.min(4, to), name: batterObj.name, spd: batterObj.spd });
   }
-  return { moves, runs, newBases: nb };
+  return { moves, runs, newBases: nb, homeOut: homeOut };
 }
 function computeRuns(plan) {
   const bk = battingKey();
@@ -16807,15 +16948,18 @@ function computeRuns(plan) {
   }
   /* v79 — 타구 종류별 진루를 직관적으로: 땅볼=단타·낮은 추가 진루 / 라인드라이브=외야만 2루타 /
      깊은 뜬공 안타(dist≥98)=2루타 / 그 밖의 안타=단타 */
+  /* v80 — 주루 판단에 쓰는 문맥(아웃카운트 · 타구 방향 · 담당 야수 수비력) */
+  const ctx80 = { zone: plan.zone, homer: plan.type === 'homer', willCatch: !!plan.willCatch,
+    hitSign: plan.hitSign, def: plan.respDef == null ? 70 : plan.respDef, type: plan.type, error: !!plan.error };
   if (plan.type === 'homer') return advanceBases(4, 4, bk, batterObj);
   if (plan.bunt) return advanceBases(1, 0, bk, batterObj);
   if (plan.buntSingle || plan.error) return advanceBases(1, 1, bk, batterObj);
   if (plan.type === 'liner') {
-    return (plan.zone === 'out') ? advanceBases(2, 2, bk, batterObj) : advanceBases(1, 1, bk, batterObj);
+    return (plan.zone === 'out') ? advanceBases(2, 2, bk, batterObj, null, ctx80) : advanceBases(1, 1, bk, batterObj);
   }
-  if (plan.type === 'fly' && (plan.dist | 0) >= 98) return advanceBases(2, 2, bk, batterObj);
+  if (plan.type === 'fly' && (plan.dist | 0) >= 98) return advanceBases(2, 2, bk, batterObj, null, ctx80);
   if (plan.type === 'ground') return advanceBases(1, 1, bk, batterObj, TUNE.groundAdv);
-  return advanceBases(1, 1, bk, batterObj);
+  return advanceBases(1, 1, bk, batterObj, null, ctx80);
 }
 function addScore(bk, n, plan, scorers) {
   st.score[bk] = (st.score[bk] || 0) + n;
@@ -16988,6 +17132,70 @@ function droppedThird52(pt) {
   endPlay();
   return true;
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v80 — 리얼 야구 주루 · 외야 중계 송구 · 홈 보살 · 풀카운트 · 폭투
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── v80 ① 홈 보살 확률 — 수비측 외야수 수비력(respDef) vs 주자 주력(spd) ──
+   · 기준(수비 70 · 주력 70) 7.5% → 수비 85면 11.1%, 주력 85면 3.3% (범위 3~18%)
+   · 2루 주자의 단타 쇄도가 가장 잦고, 1루 주자의 장타 쇄도는 조금 더 잡힌다 */
+function v80HomeThrowP(def, spd, from) {
+  if (window.__V80 && __V80.force && __V80.force.throw) return 1;
+  let p = TUNE.homeThrow + ((Number(def) || 70) - 70) * .0024 - ((Number(spd) || 70) - 70) * .0028;
+  if (from === 1) p += .02;
+  return clamp(p, .03, .13);
+}
+
+/* ── v80 ② 폭투 — 투수 체력(<50%)·제구가 흔들릴 때 간헐적으로 ──
+   · 체력 50% 기준 0 · 35% → 1.7% · 20% → 3.3% · 제구 60이면 +1.1% (낙차 큰 변화구일수록 +)
+   · 상한 5.5% — 한 경기에 0~2회 정도만 나오는 '사건'으로 남긴다 */
+function wildPitchBase80(stam, ctrl, pt) {
+  let base = 0;
+  if (stam < .50) base += (.50 - stam) * .11;
+  if (ctrl < 70) base += (70 - ctrl) * .0011;
+  const risk = clamp(((pt && pt.drop ? pt.drop : 2) - 2) / 28, 0, 1);
+  return clamp(base * (.7 + risk * .6), 0, .055);
+}
+function wildPitchP52(pt) {
+  if (window.__V80 && __V80.force && __V80.force.wp) return 1;
+  const fk = fieldingKey();
+  const p = st.pit[fk];
+  if (!p) return 0;
+  return wildPitchBase80(p.stam, pitchStuff(fk).ctrl, pt);
+}
+function wildPitch52(pt) {
+  const bk = battingKey();
+  const nb = st.bases.slice();
+  let runs = 0; const scorers = [];
+  for (let i = 2; i >= 0; i--) {
+    if (!nb[i]) continue;
+    const o = nb[i];
+    nb[i] = null;
+    if (i === 2) { runs++; scorers.push(o.name); spawnRunner(bk, 3, 4, .02, o.name, true, o.spd); }
+    else { nb[i + 1] = o; spawnRunner(bk, i + 1, i + 2, .02, o.name, true, o.spd); }
+    st.lastWP80 = { name: o.name, from: i + 1, to: i === 2 ? 4 : i + 2 };
+  }
+  st.bases = nb;
+  st.cnt.wp = (st.cnt.wp | 0) + 1;
+  setZoneRes('폭투', 'ball');
+  say('폭투! 공이 뒤로 빠집니다.', '투수의 제구가 흔들립니다. 주자가 한 루씩 움직입니다.', 2.0);
+  callBanner('폭투!', '주자 한 루 진루', 'safe');
+  sfx.call('ball');
+  if (runs) addScore(bk, runs, { type: 'wp', noRbi: true }, scorers);
+  updateHud();
+  return true;
+}
+
+/* ── v80 ③ 검수 훅 — 주루·송구·폭투를 실기기 없이 재현·측정한다 ── */
+window.__V80 = {
+  tune: TUNE,
+  force: { throw: false, wp: false },
+  cnt() { try { return Object.assign({}, st.cnt); } catch (e) { return {}; } },
+  homeThrowP: (def, spd, from) => { const f = __V80.force.throw; __V80.force.throw = false; const p = v80HomeThrowP(def, spd, from); __V80.force.throw = f; return p; },
+  wildPitchP: (stam, ctrl, drop) => wildPitchBase80(stam, ctrl, { drop: drop == null ? 26 : drop }),
+  last: () => ({ relay: st.lastPlan && st.lastPlan.relay || null, homeOut: st.lastHomeOut80 || null })
+};
 
 /* ── 18. 도루 ─────────────────────────────────────────── */
 function doSteal(key, quiet) {
@@ -20657,7 +20865,16 @@ function hlInPlay(plan) {
     }
   }
   st.bases = runs.newBases;   /* v79 — 아웃 타구도 병살·희생플라이·태그업 주자 상태를 반영 */
-  if (runs.runs > 0) hlScore(bk, runs.runs, plan, runs.moves.filter(m => m.to >= 4).map(m => m.name));
+  /* v80 — 빠른 진행에서도 홈 보살은 아웃카운트·기록에 정확히 반영한다(득점 취소 · 타점 없음) */
+  if (runs.homeOut) {
+    st.outs++;
+    const pbx80 = pBox(fk); if (pbx80) pbx80.outs++;
+    st.cnt.v80homeThrow = (st.cnt.v80homeThrow | 0) + 1;
+    st.lastHome80 = { name: runs.homeOut.name, outs: st.outs, inning: st.inning, half: st.half,
+      sa: st.score[st.away] | 0, sh: st.score[st.home] | 0, pre: st.pre80 || null,
+      bases: st.bases.map(b => b && b.name), batter: b.name, quiet: true };
+  }
+  if (runs.runs > 0) hlScore(bk, runs.runs, plan, runs.moves.filter(m => m.to >= 4 && !m.out).map(m => m.name));
   if (out) {
     return plan.doublePlay ? '병살타' : plan.sacFly ? '희생플라이' : plan.bunt ? '번트 아웃'
       : plan.type === 'ground' ? '땅볼 아웃' : plan.type === 'liner' ? '라인드라이브 아웃' : '플라이 아웃';
@@ -37189,7 +37406,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=79', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=80', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
