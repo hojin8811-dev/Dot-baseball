@@ -49,6 +49,18 @@
 > · `<title>` · HUD 브랜드 `v81` · `sw.js?v=81` · `sw.js` 캐시 `dot-baseball-v81-20261213` · `manifest.json` 아이콘 `?v=81`.
 > · **`tools/check_v81.py`** — 실클릭 22항목(아래 ⑥). **`tools/run81.sh`** 로컬 서버(8781) + 실행.
 
+## ⑥ v81 검수 · 라이브 검증
+
+> · **`tools/check_v81.py`** — 실클릭 22항목: 부팅 8프레임(110ms 간격) 창단/홈 화면 미표시 · 타이틀 요소 · 넘침 0 · 글자 대비 실측 · [새 야구부 창단]→오프닝(create)→4컷→[시작하기]→학교 선택→창단 완료→홈 · 재부팅→[이어하기] 구단/시즌/주차→홈 · 학교 정보→오프닝 다시 보기(replay)→닫기 시 홈 유지 · 초기화 확인 [취소]/[실행] · 뒤로가기 4종 · `c.v 38` · 콘솔 0 · HTTP≥400 0 · 요청 실패(ERR_ABORTED 제외) 0.
+>   · **로컬 390×844 22/22 · 360×800 22/22** (`evidence/check_v81_390_local.json` · `_360_local.json`)
+>   · **라이브 `?v=81` 390×844 22/22 · 360×800 22/22** (`evidence/check_v81_390.json` · `_360.json`)
+> · **글자 대비 실측**(스크린샷 픽셀 — 배지 안쪽 여백·카드 여백·하단 안내 뒤 배경 중앙값): 로고 `19.19:1` · 키커 `15.38:1` · 버튼 제목 `14.10:1` · 버튼 메타 `6.28:1` · 하단 안내 `8.10:1` (배지 배경 실측 RGB `10,15,24` · 카드 `245,240,227` · 하단 `5,7,11`).
+> · **옛 세이브 호환** — `work-kbb-v80/live-v80-390` 브라우저 프로필(v80 실사용 세이브)을 그대로 복사해 라이브 v81 부팅 → 타이틀 [이어하기]에 `덕수고 · 시즌1 · 전반기 0/50경기` 표시 → 홈 진입 · 훈련장 · [플레이 볼]→마운드 시트→경기 시작까지 **5/5 PASS** (`evidence/flow_v81_live.json` · `tools/flow_v81.py`).
+>   · ⚠️ 프로필의 localStorage 는 **origin 별**이다 — 라이브 프로필은 `https://hojin8811-dev.github.io` 로 열어야 세이브가 보인다(127.0.0.1 로 열면 빈 세이브).
+> · **증거 스크린샷**(`evidence/`) — `v81-001-title-nosave` · `002-intro-cut1` · `003-intro-cut4` · `004-create-after-intro` · `005-hub-after-create` · `006-title-save` · `007-hub-continue` · `008-home-after-replay` · `009-reset-confirm` · `010-after-reset-intro` · `011-back-to-title` (390·360 라이브) · `020-old-save-title` · `021-old-save-hub` · `022-mound` · `023-game-start`.
+> · **라이브 확인** `https://hojin8811-dev.github.io/Dot-baseball/?v=81` — Pages `built`(커밋 `dee80b0`) · 라이브 `index.html` 로컬과 md5 일치(`09ce2c34…`) · `sw.js` 캐시 `dot-baseball-v81-20261213` · `manifest ?v=81`.
+> · **다음(v82) 인수인계** — ⑴ 부팅은 이제 **항상 `showTitle()`**. 홈/창단 화면을 부팅에서 직접 열던 코드를 다시 넣지 말 것(타이틀이 덮어 번쩍인다) ⑵ 오프닝 동선은 `INTRO.mode` 하나로 갈린다 — 새 입구를 만들면 `openIntro('create'|'replay')` 로 넣고 `closeIntro` 의 분기를 확인 ⑶ 타이틀 레이어 id 는 **`titleScreen`** (`navPush('title')` 은 조용히 무시된다 — 원소 id 와 같아야 한다) ⑷ 모달 안 버튼은 `#modal` 위임 리스너의 `if (d.act) return;` **앞**에 분기를 넣어야 눌린다 ⑸ 저장 구단 요약 문구는 `titleSaveInfo()` 한 곳에서 만든다(시즌·블록·경기수·순위).
+
 ## ① v80 — 아웃카운트·타구 방향 반영 주루 (`advanceBases` · `computeRuns`)
 
 > · **2사 스타트** — `advanceBases(adv, batterAdv, bk, batterObj, advRate, ctx)` 로 문맥(`ctx80`)을 받는다. 외야로 빠진 안타(`zone==='out'` · `willCatch` 없음 · 실책 아님 · 홈런 아님)이고 `st.outs === 2`면 추가 진루 확률에 `TUNE.twoOutAdv(.20)`를 더한다. 내야 땅볼·번트는 제외(문맥을 넘기지 않는다).
