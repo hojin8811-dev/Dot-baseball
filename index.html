@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v83 고교야구</title>
+<title>꼬마베이스볼 · v83b 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7856,7 +7856,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v83</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v83b</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8103,7 +8103,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v83</i></div>
+          <div class="tsKick">고교야구 감독기<i>v83b</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -8667,8 +8667,18 @@ const POS3 = ['C', 'IF', 'OF'];
 const POS3_KO = { C: '포수', IF: '내야', OF: '외야' };
 /* v73 — [버그5] 포지션 표기를 한글로 통일한다. 타순·다이아몬드·드래프트가
    '1B/LF/DH'(영문)와 '포수/지명/유격'(한글)을 섞어 쓰던 것을 다이아몬드와 같은 이름으로 맞춘다. */
-const SLOT_KO = { C: '포수', '1B': '1루', '2B': '2루', '3B': '3루', SS: '유격', LF: '좌익', CF: '중견', RF: '우익', DH: '지명' };
+const SLOT_KO = { C: '포수', '1B': '1루', '2B': '2루', '3B': '3루', SS: '유격', LF: '좌익', CF: '중견', RF: '우익', DH: '지명',
+  IF: '내야수', OF: '외야수', P: '투수' };   /* v83b — v51 3종 고유 포지션(IF·OF)이 그대로 영문으로 떠 '어디 포지션인지 모르겠다'(실플레이 제보) */
+/* v83b — 입부·유망주 카드용 **온전한 한국어** 포지션 이름.
+   라인업 칩은 자리가 좁아 SLOT_KO의 줄임말(1루·유격)을 그대로 쓰고, 카드·보고처럼 글줄이 넉넉한 곳만 이 표를 쓴다. */
+const POS_FULL_KO = { C: '포수', '1B': '1루수', '2B': '2루수', '3B': '3루수', SS: '유격수',
+  LF: '좌익수', CF: '중견수', RF: '우익수', DH: '지명타자', IF: '내야수', OF: '외야수', P: '투수' };
 function slotKo(pos) { return SLOT_KO[pos] || pos || '—'; }
+function posFullKo(pos) { return POS_FULL_KO[pos] || SLOT_KO[pos] || POS3_KO[normPos3(pos)] || '내야수'; }
+function posFullLabel(p) {
+  if (!p) return '—';
+  return p.role ? (PIT_ROLE_FULL[p.role] || pitRoleLabel(p.role)) : posFullKo(p.pos);
+}
 function posLabel(p) { if (!p) return '—'; return p.role ? pitRoleLabel(p.role) : slotKo(p.pos); }
 const POS_GROUP_OF = { C: 'C', '1B': 'IF', '2B': 'IF', '3B': 'IF', SS: 'IF', LF: 'OF', CF: 'OF', RF: 'OF', IF: 'IF', OF: 'OF' };
 function normPos3(pos) { return POS_GROUP_OF[pos] || 'IF'; }
@@ -18049,7 +18059,7 @@ document.addEventListener('click', e => {
   shareResult(b.dataset.share);
 });
 window.__V82B = {
-  get ver() { return 'v83'; },
+  get ver() { return 'v83b'; },
   get url() { return SHARE_URL; },
   get canShare() { return !!navigator.share; },
   ach(kind) { return shareAch(kind); },
@@ -19499,6 +19509,8 @@ const FRESH_TOTAL = 5, ADMIT_SEATS = 3, ADMIT_MAX = 3;
 const PIT_SLOTS = { '선발': 3, '중간': 2, '마무리': 1 };          /* 주력 6인 — 선발 3 · 중계 2 · 마무리 1 */
 const PIT_ROLES = ['선발', '중간', '마무리', '육성'];
 const PIT_ROLE_LABEL = { '선발': '선발', '중간': '중계', '마무리': '마무리', '육성': '육성' };
+/* v83b — 입부 카드·보고에서는 '중계'만으로는 무슨 보직인지 모르겠다 → 온전한 이름 */
+const PIT_ROLE_FULL = { '선발': '선발 투수', '중간': '중간 계투', '마무리': '마무리 투수', '육성': '육성 투수' };
 function pitRoleLabel(r) { return PIT_ROLE_LABEL[r] || (r || '투수'); }
 /* v50 — 지금 보직 분포(선발 3 · 중간 2 · 마무리 1 · 육성 4) */
 function pitRoleCounts() {
@@ -30136,16 +30148,44 @@ function openCoachCenter(role) {
       </div>${html}
       ${market ? `<button class="mkGo alt" data-ccclose="1" style="margin-top:4px">시장 닫기</button>` : ''}</div>`);
 }
-/* v28 — 입부·스카우트 센터: 중학교 유망주 / 교내 입부 테스트 */
+/* v28 — 입부·스카우트 센터: 중학교 유망주 / 교내 입부 테스트
+   v83b — 시드 난수(admitRng): `makeRng(hashStr(key))` 의 **첫 난수는 씨앗에 거의 선형**이라
+   순번·경기 번호가 1씩 다른 키에서 거의 같은 값이 나온다(실측 교내 지원자 0·1·2 = 0.6312·0.6316·0.6320,
+   시즌 내 경기 번호 50개도 폭 0.02 안). 그 값을 '투수/야수' 결정에 쓰면 **한 시즌 입부 테스트가
+   전부 투수거나 전부 야수**가 된다 — 제보 "입부 시 투수가 잘 안 뜸"의 진짜 원인.
+   씨앗을 한번 섞고(murmur 믹싱) 앞 3개를 버린 뒤 쓴다(같은 씨앗이면 언제나 같은 사람 — 다시 굴리기 방지). */
+function admitRng(key) {
+  let s = hashStr(key);
+  s = (s ^ (s >>> 16)) >>> 0;
+  s = Math.imul(s, 2246822507) >>> 0;
+  s = (s ^ (s >>> 13)) >>> 0;
+  s = Math.imul(s, 3266489909) >>> 0;
+  s = (s ^ (s >>> 16)) >>> 0;
+  const r = makeRng(s);
+  r(); r(); r();
+  return r;
+}
 function admitPool(seedKey) {
-  const rng = makeRng((hashStr('admit' + (CLUB.school || 0) + '|' + seasonNo() + '|' + seedKey) >>> 0));
+  const rng = admitRng('admit' + (CLUB.school || 0) + '|' + seasonNo() + '|' + seedKey);
   const out = [];
   const POS = ['CF', 'SS', '1B', 'C', 'RF', '3B', 'LF', '2B'];   /* v50 — 'P'·'DH' 같은 가짜 포지션 없이 실제 수비 자리만 */
   const SRC = ['육상부 단거리', '축구부 출신', '일반학생', '농구부 출신', '야구 동아리', '체육 특기생'];
+  /* ══ v83b — 입부 테스트에서 투수가 잘 안 뜨던 것(30% 고정 · 보직 '중간' 고정) ══════════
+     제보 — "입부 시 투수가 잘 안 뜸". v83까지는 3명을 독립적으로 `rng()<.3`으로 뽑아
+     **투수 0명인 풀이 34%**였고, 뜬 투수도 보직이 전부 '중간'이었다.
+     이제 **3명 중 최소 1명 투수 · 1명 야수 보장**, 세 번째만 45% 확률로 투수 → 기대 **48%**.
+     보직은 선발·중간·마무리를 같은 확률로 뽑고, 순서도 섞어 카드가 늘 같은 순서로 서지 않게 한다. */
+  const PICK_ROLES = ['선발', '중간', '마무리'];
+  const isPitch = [true, false, rng() < .45];
+  for (let i = isPitch.length - 1; i > 0; i--) {
+    const j = (rng() * (i + 1)) | 0;
+    const t = isPitch[i]; isPitch[i] = isPitch[j]; isPitch[j] = t;
+  }
   for (let i = 0; i < 3; i++) {
-    const isP = rng() < .3;
+    const isP = isPitch[i];
     const pos = POS[(rng() * POS.length) | 0];
-    const base = isP ? mkPitcher('중간', .40, new Set()) : mkBatter(pos, .42, new Set());
+    const role = PICK_ROLES[(rng() * PICK_ROLES.length) | 0];
+    const base = isP ? mkPitcher(role, .40, new Set()) : mkBatter(pos, .42, new Set());
     const p = tagP(base);
     /* v55 — 입부 테스트 1학년 36~44 → **48~58**(원석은 OVR 하한 55) */
     retune(p, 48 + R2(rng() * 10));
@@ -30166,12 +30206,14 @@ function admitPool(seedKey) {
 }
 /* v70 — 지원자 1명을 시즌·학교·순번 시드로 만든다(같은 순번은 항상 같은 사람 — 다시 굴리기 방지) */
 function admitApplicant(idx) {
-  const rng = makeRng((hashStr('adm70|' + (CLUB.school || 0) + '|' + seasonNo() + '|' + idx) >>> 0));
+  const rng = admitRng('adm70|' + (CLUB.school || 0) + '|' + seasonNo() + '|' + idx);
   const POS = ['CF', 'SS', '1B', 'C', 'RF', '3B', 'LF', '2B'];
   const SRC = ['육상부 단거리', '축구부 출신', '일반학생', '농구부 출신', '야구 동아리', '체육 특기생'];
-  const isP = rng() < .32;
+  /* v83b — 교내 입부 지원자도 투수 32% → **48%**, 보직은 '중간' 고정 → 선발·중간·마무리 균등 */
+  const isP = rng() < .48;
   const pos = POS[(rng() * POS.length) | 0];
-  const base = isP ? mkPitcher('중간', .40, new Set()) : mkBatter(pos, .42, new Set());
+  const role = ['선발', '중간', '마무리'][(rng() * 3) | 0];
+  const base = isP ? mkPitcher(role, .40, new Set()) : mkBatter(pos, .42, new Set());
   const p = tagP(base);
   retune(p, 48 + R2(rng() * 10));
   p.grade = 1; p.pot = clamp(p.ovr + 14 + R2(rng() * 18), p.ovr, 92);
@@ -30209,7 +30251,7 @@ function admitCardHtml(p) {
     <img class="admFace" src="${faceSrc}" width="52" height="52" decoding="sync" alt="">
     <div class="admId">
       <b>${p.name}<em>${p.src}</em></b>
-      <i>1학년 · ${isP ? pitRoleLabel(p.role) : posName(p)} · OVR <b>${p.ovr}</b> · 주력 ${p.spd}</i>
+      <i>1학년 · ${posFullLabel(p)} · OVR <b>${p.ovr}</b> · ${isP ? `구속 ${p.kmh || Math.round(pitcherKmh(p))}km/h` : `주력 ${p.spd}`}</i>
       <i>성장 기대 ${starStr(p)} · 잠재 ${p.pot >= 88 ? 'S급 원석' : p.pot >= 80 ? 'A급' : p.pot >= 72 ? 'B급' : 'C급'}</i>
     </div>
   </div>`;
@@ -30309,7 +30351,7 @@ function admitPlace(p, out) {
     CLUB.lastCuts.unshift({ name: out.name, pos: out.role || out.pos, ovr: out.ovr, pot: out.pot, at: Date.now(), why: '학업·진로' });
   }
   /* v40 — 입부 합격 직후 운영실에 웹툰 한 컷(운동장에서 테스트를 치르는 신입생) */
-  CLUB.wcut = { key: 'tryout', name: p.name, pos: (p.role ? p.role : p.pos), ovr: p.ovr, at: Date.now(), motiv: motivOf(p) };
+  CLUB.wcut = { key: 'tryout', name: p.name, pos: posFullLabel(p), ovr: p.ovr, at: Date.now(), motiv: motivOf(p) };
   try { balanceArms(); } catch (e) {}
   fixLineup(); assignClubArts(CLUB);
   window.__ADMIT_CUT = null;
@@ -31418,8 +31460,10 @@ function cutData(key, x) {
       chips: [`시설 ★${x.lv || 2}`, x.cost ? `-${money(x.cost)}` : '동문회 지원', '기초 시설'] });
   }
   if (key === 'tryout') {
+    /* v83b — 저장된 값이 'IF'·'OF'(v83까지)나 '중간'(보직)이어도 화면은 한국어 이름으로 그린다 */
+    const posTxt = POS_FULL_KO[x.pos] || PIT_ROLE_FULL[x.pos] || x.pos || '';
     return Object.assign(base, { src: 'scene_tryout', kicker: '입부 · 테스트', title: '새 식구 합격!', line: CUT_LINES.tryout.all, who: m.who, role: m.role, art: m.art,
-      chips: [`${x.name || '신입'} ${x.pos || ''}`.trim(), `OVR ${x.ovr == null ? '—' : x.ovr}`, '1학년 합류'] });
+      chips: [`${x.name || '신입'} ${posTxt}`.trim(), `OVR ${x.ovr == null ? '—' : x.ovr}`, '1학년 합류'] });
   }
   return base;
 }
@@ -34242,9 +34286,39 @@ function rollReportEvent() {
   if (!hasClub() || Math.random() >= REP38.evRate) return null;
   const kinds = [];
   if (CLUB.bat.concat(CLUB.pit).some(p => gradeNum(p) === 3)) kinds.push('scout');
-  kinds.push('prospect');
+  if (repProspectGate().ok) kinds.push('prospect');   /* v83b — 쿨다운 8경기 · 시즌 3회 상한 */
   kinds.push('alumni');
-  return makeReportEvent(kinds[(Math.random() * kinds.length) | 0]);
+  const kind = kinds[(Math.random() * kinds.length) | 0];
+  const ev = makeReportEvent(kind);
+  if (ev && kind === 'prospect') repProspectStamp();
+  return ev;
+}
+/* ══ v83b — 매니저 보고 [입부] 빈도 조절 (`repProspectGate`) ═══════════════════
+   제보 — "입부 테스트가 너무 자주 뜸". v83까지는 보고가 뜰 때마다(55%) 1/3 확률로 다시
+   `[입부] 중학교 유망주 입부 테스트`가 나와 쿨다운도 시즌 상한도 없이 반복됐다.
+   이제 **마지막 [입부] 보고로부터 8경기** + **시즌당 3회**까지만 — 막히면 그 자리는 동문회 보고로 간다.
+   기록은 `CLUB.repProspectAt`(마지막 [입부] 보고의 경기 번호) · `CLUB.repProspectSeason` · `CLUB.repProspectN`.
+   옛 세이브에 필드가 없으면 0/undefined로 읽혀 그대로 동작한다. */
+const REP38_PROSPECT = { cdGap: 8, perSeason: 3 };
+function repProspectGate() {
+  const gp = SEASON && SEASON.d ? (SEASON.d.gp | 0) : 0;
+  const sn = seasonNo();
+  const sameSeason = (CLUB.repProspectSeason | 0) === sn;
+  const n = sameSeason ? (CLUB.repProspectN | 0) : 0;
+  if (n >= REP38_PROSPECT.perSeason) return { ok: false, why: 'cap', gp: gp, season: sn, n: n, left: 0 };
+  const lastGp = sameSeason ? CLUB.repProspectAt : null;
+  if (lastGp != null && isFinite(lastGp)) {
+    const gap = gp - (lastGp | 0);
+    if (gap < REP38_PROSPECT.cdGap) return { ok: false, why: 'cd', gp: gp, season: sn, n: n, left: REP38_PROSPECT.cdGap - gap };
+  }
+  return { ok: true, gp: gp, season: sn, n: n, left: REP38_PROSPECT.perSeason - n };
+}
+function repProspectStamp() {
+  const sn = seasonNo(), gp = SEASON && SEASON.d ? (SEASON.d.gp | 0) : 0;
+  const n = (CLUB.repProspectSeason | 0) === sn ? (CLUB.repProspectN | 0) : 0;
+  CLUB.repProspectSeason = sn;
+  CLUB.repProspectN = n + 1;
+  CLUB.repProspectAt = gp;
 }
 function makeReportEvent(kind) {
   if (!hasClub()) return null;
@@ -34266,7 +34340,7 @@ function makeReportEvent(kind) {
     if (!one) return null;
     const isP = !!one.role;
     return { kind, tag: '입부', title: '중학교 유망주 입부 테스트', seed, who: one.name, ovr: one.ovr,
-      meta: `${posLabel(one)} · 1학년 · OVR ${one.ovr} · 성장 기대 ${starStr(one)}`,
+      meta: `${posFullLabel(one)} · 1학년 · OVR ${one.ovr} · 성장 기대 ${starStr(one)}`,
       p: `중학교 3학년 유망주 ${one.name}. 우리 야구부 문을 두드렸습니다. 테스트를 보고 데려올 수 있어요.`,
       eff: roomFor(isP) > 0 ? '입부비 면제 · 1학년 1명 바로 합류 (정원 여유)'
         : '입부비 면제 · 정원이 가득 차면 같은 유형에서 가장 약한 1명과 자리 교체',
@@ -34312,7 +34386,7 @@ function reportEventApply(ok) {
         grp.push(one);
         CLUB.admitN = (CLUB.admitN || 0) + 1;
         fixLineup(); applyClub();
-        ev.rs = `${one.name} 입부 완료 · 1학년 ${isPit ? pitRoleLabel(one.role) : one.pos} · OVR ${one.ovr} · 입부비 0원`
+        ev.rs = `${one.name} 입부 완료 · 1학년 ${posFullLabel(one)} · OVR ${one.ovr} · 입부비 0원`
           + (outName ? ` — ${outName}과(와) 자리 교체` : '');
         try { sfx.cheer(.32, 1.1); } catch (e) {}
       }
@@ -38147,7 +38221,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=83', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=83b', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
