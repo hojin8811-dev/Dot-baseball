@@ -17075,6 +17075,7 @@ function finishGame(reason) {
   clutchAbort();
   try { lateClutchClear(); } catch (e) {}
   try { vsCutHide(true); } catch (e) {}   /* v77 — 경기 종료 시 VS 컷인 즉시 걷기 */
+  try { clearTimeout(BANNER_AFTER.t); } catch (e) {}
   try { const db = $('derbyBar'); if (db) db.classList.add('hidden'); } catch (e) {}
   st.over = true; st.auto = false; st.stage = 'over'; st.step = null; st.seq = [];
   try { talkChipPaint(); } catch (e) {}   /* v75 — 경기 종료 = 팀 토크 배지 즉시 걷기 */
@@ -18274,6 +18275,7 @@ function setupMatch(mine, rival, startAuto, venue) {
   st.halfRuns = 0;
   /* v77 — 경기마다 VS 컷인·수비 컷인 횟수를 새로 센다 + 새 컷인 그림을 미리 받아 둔다(첫 발동에 빈 칸이 없게) */
   try { vsCutReset(); } catch (e) {}
+  try { clearTimeout(BANNER_AFTER.t); } catch (e) {}   /* v77 — 지난 경기의 지연 배너가 새 경기에 뜨지 않게 */
   try { ['cut_dive', 'cut_dp'].forEach(n => { const im = new Image(); im.src = 'assets/scenes/' + n + '.webp'; }); } catch (e) {}
   try { DEFCUT.dive = 0; DEFCUT.dp = 0; DEFCUT.log.length = 0; } catch (e) {}
   st.sp51 = (TEAMS[mine] && TEAMS[mine].rotation[0]) ? TEAMS[mine].rotation[0].name : '';   /* v51 — 오늘 선발(보직 기록용) */
