@@ -25883,6 +25883,7 @@ window.__V77 = {
     if (o.homeScore != null) st.score[st.home] = o.homeScore;
     if (o.awayScore != null) st.score[st.away] = o.awayScore;
     if (o.rate != null) st.rate = o.rate;
+    try { updateHud(); } catch (e) {}
     return { inning: st.inning, half: st.half, outs: st.outs, bases: st.bases.map(b => !!b), score: st.score, iov: !!$('vsCut') };
   },
   /* 검수용 — 진행을 멈춰 놓고 한 장면씩 확인한다(실제 트리거 함수는 그대로) */
