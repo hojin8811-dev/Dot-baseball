@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v77 고교야구</title>
+<title>꼬마베이스볼 · v78 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7611,6 +7611,49 @@ table.stand tr.me td.pct{color:#a35f18!important}
   #vsCut .vcLine{font-size:9px}
   #vsCut .vcLine b{font-size:11px}
 }
+/* ══ v78 — ① 라이벌 VS 컷인 한 줄 서사 ② 연투 피로 배지 ③ OB 모교 방문 선택지 ══
+   · 모달은 v61부터 **흰 종이** 지면이고 `#modal .mBody b{color:var(--ink)!important}` 가 글자색을
+     덮는다. OB 모달의 카드·버튼도 흰 지면 위 대비(4.5:1 이상)로 맞춘다. */
+#vsCut .vcStory{position:absolute;left:0;right:0;bottom:12.6%;z-index:6;padding:2px 12px;text-align:center;
+  font:800 9px var(--sans);letter-spacing:.01em;color:#ffe0a8;text-shadow:0 1px 4px rgba(0,0,0,.95);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vsCut .vcStory.hidden{display:none!important}
+.fat78{display:inline-flex;align-items:center;margin-left:4px;padding:0 3px;border-radius:2px;
+  font:900 8px/13px var(--sans);letter-spacing:-.01em;color:#2a1204;white-space:nowrap;
+  background:linear-gradient(180deg,#ffcf7a,#f09a3c);border:1px solid #ffe1ad;vertical-align:middle}
+.fat78.low{background:linear-gradient(180deg,#ffb3a0,#e8603c);color:#2a0804}
+/* 배지 글자색 — .mndRow .w i / .prow2 .meta 가 자기 색을 갖고 있어 배지 색을 덮는다 → 배지 쪽을 고정 */
+.mndRow .w i.fat78,.prow2 .meta .fat78{color:#2a1204!important;letter-spacing:-.01em}
+/* v78 — 마운드 카드 이름줄: 직함 줄은 말줄임, 연투 배지는 절대 줄이지 않는다(360px에서 잘리던 것) */
+.mndRow .w i.m78{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+.mndRow .w i.m78 .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mndRow .w i.m78 .fat78{flex:0 0 auto}
+.mndRow .w i.fat78.low,.prow2 .meta .fat78.low{color:#2a0804!important}
+/* OB 모교 방문 — 선배 카드 · 후배 칩 · 선택지 2개 (흰 지면) */
+#modal .senCard{background:#fbf6ea;border:1px solid var(--line2)}
+#modal .senWho b{color:var(--ink)!important}
+#modal .senWho span{color:#6b5a34!important}
+#modal .senWho em{color:#1d6b3d!important}
+#modal .senDesc{color:var(--ink2)!important;font-weight:800}
+.obWho{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:6px 7px;border-radius:3px;
+  background:#fbf6ea;border:1px solid var(--line2)}
+.obWho img{width:34px;height:34px;border-radius:3px;object-fit:cover;flex:0 0 auto;border:1px solid var(--line2)}
+.obWho .w{min-width:0;display:flex;flex-direction:column;gap:1px}
+.obWho b{font-size:11.5px;color:var(--ink)!important;font-weight:900}
+.obWho span{font-size:8.5px;color:var(--ink2)}
+.obTag,.obWho b .obTag{display:inline-block;margin-left:4px;padding:0 4px;border-radius:2px;font:900 8px/13px var(--sans);
+  color:#241503!important;background:linear-gradient(180deg,#ffe9b0,#dfae52)!important}
+.obOpts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.obOpt{display:flex;align-items:center;gap:7px;width:100%;padding:8px 9px;border-radius:3px;cursor:pointer;
+  text-align:left;border:1px solid var(--line2);background:#fff;color:var(--ink);box-shadow:var(--sh2)}
+.obOpt b{font-size:11.5px;font-weight:900;flex:1 1 auto;min-width:0;color:var(--ink)!important}
+.obOpt b i{font-style:normal;font-size:8.5px;color:var(--ink2)!important;display:block;margin-top:1px;font-weight:800}
+.obOpt u{text-decoration:none;font:900 10px var(--sans);color:#1a1206;background:linear-gradient(180deg,#fff3c0,#f0b429);
+  border:1px solid #e0b45c;border-radius:2px;padding:2px 5px;white-space:nowrap}
+.obOpt:active{transform:translateY(1px)}
+.obRes{margin-top:8px;padding:7px 9px;border-radius:3px;font-size:11px;font-weight:900;color:#1d6b3d;
+  background:rgba(40,116,67,.10);border:1px solid rgba(40,116,67,.35)}
+@media (max-width:374px){#vsCut .vcStory{font-size:8px}}
 /* v77 — 호수비·병살 컷인은 수비 색(서늘한 하늘빛)으로 구분 */
 #bigCut.def .bcTx b{color:#eaf6ff!important;text-shadow:0 2px 0 #12324f,0 4px 16px rgba(0,0,0,.9)!important}
 #bigCut.def .bcTx u{background:#a8d6f2!important;color:#0d2233!important}
@@ -7621,7 +7664,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v77</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v78</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -7801,6 +7844,8 @@ table.stand tr.me td.pct{color:#a35f18!important}
       <div class="vcSplit"></div>
       <div class="vcBadge"><b>VS</b></div>
       <div class="vcTop"><i id="vcTag">승부처</i><span id="vcSit">—</span></div>
+      <!-- v78 — 라이벌 더비면 지난 맞대결 전적/설욕전 한 줄 -->
+      <div class="vcStory hidden" id="vcStory" hidden></div>
       <div class="vcLine" id="vcLine">—</div>
       <div class="vcBar"><b></b></div>
       <div class="vcFlash"></div>
@@ -15803,13 +15848,26 @@ function pitchStuff(key) {
   const catDef = catP && catP.stats && catP.stats[4] ? catP.stats[4][1] : 70;
   const catCtrl = catCtrlBonus(catDef);
   ctrl += catCtrl;
+  /* v78 — 연투·체력 저하: 우리 투수가 지난 경기 30구 이상 + 휴식 없이 등판했거나 체력 55 미만이면
+     구위·제구·구속이 소폭 떨어진다(마운드 시트·교체 화면에 배지로도 표시). */
+  let fat78p = null;
+  if (key === (st && st.my)) {
+    fat78p = fat78(pit.p);
+    if (fat78p) { stuff += fat78p.stuff; ctrl += fat78p.ctrl; }
+    try {
+      st.fat78 = fat78p ? { name: pit.p.name, tag: fat78p.tag, dry: fat78p.dry, low: fat78p.low,
+        last: fat78p.last, rest: fat78p.rest, cond: fat78p.cond,
+        stuff: fat78p.stuff, ctrl: fat78p.ctrl, kmh: fat78p.kmh } : null;
+    } catch (e) {}
+  }
   return {
     stuff: clamp(stuff, 10, 99),
     ctrl: clamp(ctrl, 10, 99),
     catCtrl,
     catDef,
     vary: s[2][1],
-    kmh: pitcherKmh(pit.p) + (tr.indexOf('closer') >= 0 && saveSpot() ? 3 : 0),   /* v70 — 132~153km/h 직구 */
+    kmh: pitcherKmh(pit.p) + (tr.indexOf('closer') >= 0 && saveSpot() ? 3 : 0) + (fat78p ? fat78p.kmh : 0),   /* v70 — 132~153km/h 직구 */
+    fat: fat78p,
     stam
   };
 }
@@ -17143,6 +17201,7 @@ function finishGame(reason) {
     CLUB.form = TEAMS[MY].form.slice(-10);
     saveClub();
   }
+  try { rv78AfterGame(); } catch (e) {}            /* v78 — 라이벌 맞대결 전적·간판 선수 기록 누적 */
   /* v42 — 🔥 라이벌 더비를 이겼으면 결과 화면에 배지 + 운영비·명성·사기 보너스 */
   st.derbyBonus = null;
   if (hasClub() && winner === MY && st.v26 && st.v26.rival) {
@@ -17204,6 +17263,7 @@ function showOverlay() {
   if (st.xp) {
     const pl = st.xp.play.length, bn = st.xp.bench.length;
     if (pl || bn) bits.push(`경기 경험 성장 — 출장 ${pl}명 / 비출장 1·2학년 ${bn}명`);
+    if (st.xp.bak && st.xp.bak.length) bits.push(`🌱 실전 백업 성장 ${st.xp.bak.length}명(경험 1.8배)`);
     if (st.xp.awoken) bits.push(`각성 ${st.xp.awoken}명`);
   }
   if (st.prep) bits.push(`훈련 준비 +${st.prep} 적용`);
@@ -17297,7 +17357,7 @@ function armRow(p, idx, isCur) {
   return `<div class="prow2 ${isCur ? 'cur' : ''}" data-idx="${idx}">
     <img class="th" src="${faceUrl(faceOf(p))}" alt="">
     <span class="who"><span class="nm">${p.name}<span class="num2">#${p.num}</span>${gradeHtml(p.ovr, 'sm')}</span>
-      <span class="meta">${p.role} · 방어율 <b>${p.era}</b> · 구속 <b>${p.kmh}</b>km/h</span>${condBarRow(p)}</span>
+      <span class="meta">${p.role} · 방어율 <b>${p.era}</b> · 구속 <b>${p.kmh}</b>km/h${fat78Badge(p)}</span>${condBarRow(p)}</span>
     <span class="st"><span>구위<b>${s[0][1]}</b></span><span>제구<b>${s[1][1]}</b></span><span>변화<b>${s[2][1]}</b></span>
       <span>멘탈<b>${s[3][1]}</b></span><span>구속<b>${s[4][1]}</b></span><span>체력<b>${s[5][1]}</b></span></span>
     <span class="go">투입</span></div>`;
@@ -17403,7 +17463,11 @@ function moundSummary() {
   const nm = id => (findP1(id) || {}).name || '—';
   return `<div class="mndRowSum"><span>오늘 선발</span><b>${stp ? stp.name : '—'}</b></div>
     <div class="mndRowSum"><span>중계</span><b>${pen.mid.length ? pen.mid.map(nm).join(' → ') : '자동'}</b></div>
-    <div class="mndRowSum"><span>마무리</span><b>${pen.close ? nm(pen.close) : '자동'}</b></div>`;
+    <div class="mndRowSum"><span>마무리</span><b>${pen.close ? nm(pen.close) : '자동'}</b></div>
+    <div class="mndRowSum"><span>연투 경고</span><b>${(() => {
+      const dry = (CLUB.pit || []).filter(p => { const f = fat78(p); return f && f.dry; });
+      return dry.length ? dry.map(p => p.name).join(' · ') + ' — 구위·제구 저하' : '없음';
+    })()}</b></div>`;
 }
 function moundRowHtml(p) {
   const isS = p.pid === CLUB.starter;
@@ -17424,7 +17488,7 @@ function moundRowHtml(p) {
   }
   return `<div class="mndRow${isS ? ' isS' : ''}">
     <img src="${faceUrl(faceOf(p))}" alt="">
-    <span class="w"><b>${p.name}</b><i>${roleTxt} · ${gradeHtml(p.ovr, 'sm')}${p.ovr} · ${gradeTxt(p)}</i>${condBarRow(p)}</span>
+    <span class="w"><b>${p.name}</b><i class="m78"><span class="t">${roleTxt} · ${gradeHtml(p.ovr, 'sm')}${p.ovr} · ${gradeTxt(p)}</span>${fat78Badge(p)}</i>${condBarRow(p)}</span>
     ${btns.length ? `<span class="bt">${btns.join('')}</span>` : ''}</div>`;
 }
 function openMound(mode) {
@@ -18353,10 +18417,15 @@ function setupMatch(mine, rival, startAuto, venue) {
   camSnap();
   applyShift();
   updateHud();
+  /* v78 — 라이벌 더비는 경기 시작 안내에 지난 맞대결/설욕전 한 줄을 붙인다 */
+  let v78say = '';
+  try { v78say = (mine === MY) ? rv78Story(rival, 'cut') : ''; } catch (e) { v78say = ''; }
   say(startAuto
     ? `${st.inning}회초 · ${awayTeam().name} 공격 — 감독 모드 자동 중계`
     : '학교를 고르고 플레이 볼을 누르세요',
-    startAuto ? `${seasonYear()} 전국고교야구, 9이닝 승부입니다. 중계 시작합니다.` : '127개 학교 중에서 고르세요.', 3);
+    startAuto
+      ? `${seasonYear()} 전국고교야구, 9이닝 승부입니다. 중계 시작합니다.${v78say ? ' ' + v78say : ''}`
+      : '127개 학교 중에서 고르세요.', 3);
   /* v26 — 라이벌(같은 권역 상위 팀·같은 지역 토너먼트) 경기 전 대결 컷 */
   if (mine === MY) v26RivalryCheck(rival);
   derbyPaint();
@@ -18370,6 +18439,8 @@ function v26RivalryWhy(rival) {
   const s = TEAMS[rival].school ? HS_BY_ID[TEAMS[rival].school] : null;
   const me = (CLUB && HS_BY_ID[CLUB.school]) || null;
   if (!s || !me) return '';
+  /* v78 — 같은 권역 '숙명의 라이벌'(고정 간판이 있는 학교)은 순위·전력과 무관하게 라이벌전 */
+  try { if (rv78Ids().indexOf(s.i) >= 0) return `${s.n} · ${s.gn} 숙명의 라이벌`; } catch (e) {}
   const d = SEASON.d;
   if (d && d.phase === 'tour') {
     const stage = d.tour ? d.tour.r : 0;
@@ -18390,7 +18461,10 @@ function derbyPaint() {
   if (on && tx) {
     const nm = (TEAMS[rival] || {}).name || rival;
     const why = (st.v26 && st.v26.why) || '권역 라이벌';
-    tx.textContent = (why.indexOf(nm) === 0 ? why : nm + ' · ' + why) + ' — 한 경기로 권역 자존심이 갈립니다';
+    /* v78 — 권역 라이벌이면 지난 맞대결 전적/설욕전 한 줄을 배너에 붙인다 */
+    const story78 = rv78Story(rival, 'bar');
+    tx.textContent = (why.indexOf(nm) === 0 ? why : nm + ' · ' + why)
+      + (story78 ? ' — ' + story78 : ' — 한 경기로 권역 자존심이 갈립니다');
   }
   /* v42 — 라이벌전 보상이 걸려 있음을 배지로 보여 준다 */
   const ib = el.querySelector('i');
@@ -18402,7 +18476,10 @@ function v26RivalryCheck(rival) {
   if (!why) return null;
   st.v26 = st.v26 || {};
   st.v26.rival = true; st.v26.cut = 'rival_matchup'; st.v26.why = why;
-  showSceneFx('rival_matchup', '라이벌 대결', why, { pregame: true });
+  /* v78 — 같은 권역 숙명의 라이벌이면 '지난 맞대결 / 설욕전' 한 줄을 얹는다 */
+  /* 경기 전 컷 배너는 한 줄짜리 짧은 서사 — 긴 서사는 VS 컷인·매니저 브리핑이 맡는다 */
+  try { st.v26.story = rv78Story(rival, 'bar'); } catch (e) { st.v26.story = ''; }
+  showSceneFx('rival_matchup', '라이벌 대결', st.v26.story || why, { pregame: true });
   derbyPaint();
   return { opp: rival, why };
 }
@@ -19512,6 +19589,7 @@ function applyClub() {
   c.bat.concat(c.pit).forEach(artRegister);
   delete TCC[MY];
   refreshKeys();
+  try { rv78Apply(); } catch (e) {}   /* v78 — 같은 권역 라이벌 간판(에이스·4번) 고정 */
 }
 
 /* ── 창단 뽑기 (야수 15 · 투수 10 = 25명) ─────────────── */
@@ -20688,6 +20766,7 @@ function renderHubHead() {
 function renderHub() {
   if (!hasClub()) return;
   weekOpsTick();                     /* v65 — 주가 바뀌면 주간 고정 운영비를 한 번 차감 */
+  try { ob78Tick(); } catch (e) {}    /* v78 — 주간 루프: 프로 배출 선배의 OB 모교 방문 */
   /* v68 — 중학부 교류전 초대: 오퍼한 유망주가 중반(10주)·후반(18주) 이후 찾아온다 */
   try { mjTick(); } catch (e) {}
   renderHubHead();
@@ -22337,7 +22416,7 @@ function xpRoll(p, chance, idx, tag, out) {
   return got;
 }
 function gameXpGrowth(seen) {
-  const res = { play: [], bench: [], awoken: 0 };
+  const res = { play: [], bench: [], bak: [], awoken: 0 };
   if (!hasClub()) return res;
   const bb = (st.bbox && st.bbox[MY]) || {};
   const pb = (st.pbox && st.pbox[MY]) || [];
@@ -22352,7 +22431,10 @@ function gameXpGrowth(seen) {
     const perf = h * 1.0 + hr * 1.6 + bbw * .3 + rbi * .35;
     /* 안타 → 컨택 · 홈런/장타 → 파워 · 볼넷 → 선구 (삼진이 많으면 선구) */
     const idx = hr ? 1 : (h ? 0 : (bbw ? 2 : (so >= 2 ? 2 : 0)));
-    xpRoll(p, clamp(.22 + perf * .03, .22, .49) * paceMul(p), idx, '출장', res.play);
+    /* v78 — 주전이 아닌 1·2학년 백업(라인업 밖 야수)이 실전에서 성장하면 경험 1.8배 */
+    const bak = bak78IsBackup(p) ? BAK78.mul : 1;
+    const got = xpRoll(p, clamp((.22 + perf * .03) * bak, .22, .95) * paceMul(p), idx, bak > 1 ? '실전 백업' : '출장', res.play);
+    if (bak > 1 && got) res.bak.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], delta: got, kind: 'bat' });
     if (awakenAdd(p, 'game', 1 + Math.min(2, perf * .5))) res.awoken++;
   });
   /* ② 출장 투수 — 아웃카운트·탈삼진 성장 + 각성 */
@@ -22361,7 +22443,10 @@ function gameXpGrowth(seen) {
     if (!p) return;
     const outs = pl.outs | 0, k = pl.k | 0, bbw = pl.bb | 0;
     const idx = k >= 4 ? 0 : (bbw >= 2 ? 1 : 2);      /* 탈삼진 → 구위 · 볼넷 → 제구 · 그 밖 → 변화 */
-    xpRoll(p, clamp(.18 + outs * .007 + k * .025, .18, .46) * paceMul(p), idx, '출장', res.play);
+    /* v78 — 1·2학년 백업 투수(육성·비지정 불펜)의 실전 성장 1.8배 */
+    const bak = bak78IsBackup(p) ? BAK78.mul : 1;
+    const got = xpRoll(p, clamp((.18 + outs * .007 + k * .025) * bak, .18, .95) * paceMul(p), idx, bak > 1 ? '실전 백업' : '출장', res.play);
+    if (bak > 1 && got) res.bak.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], delta: got, kind: 'pit' });
     if (outs > 0 || pl.started) { if (awakenAdd(p, 'game', 1 + Math.min(2, outs * .02))) res.awoken++; }
   });
   /* ③ 비출장 1·2학년 — 2군/자체 연습 경험치(각성 + 성장 기회) */
@@ -23056,6 +23141,13 @@ $('mBody').addEventListener('click', e => {
     openMgrModal();
     toast('매니저 교체 · ' + myMgr().name);
     sfx.ui();
+    return;
+  }
+  /* v78 — OB 모교 방문 선택지(원포인트 특강 / 격려 후원) */
+  const ob = e.target.closest('[data-ob]');
+  if (ob) {
+    try { sfxUnlock(); sfx.ui(); } catch (err) {}
+    try { ob78Choose(ob.dataset.ob); } catch (err) {}
     return;
   }
   const sn = e.target.closest('[data-sen]');
@@ -25390,7 +25482,20 @@ function mgrBriefData() {
   else if (arm && (arm.ovr | 0) >= 80) advice = '상대 에이스가 강해요. 초구부터 승부하기보다 투구 수를 늘려 6회를 노려요.';
   else if (cond >= 85) advice = '전체 컨디션이 최상이에요. 오늘은 밀어붙여도 좋아요.';
   else advice = '지금 페이스면 충분해요. 수비 실책만 줄이면 이길 수 있어요.';
+  /* v78 — 권역 라이벌이면 지난 맞대결 전적/설욕전 한 줄 + 간판 선수 기록 */
+  let story = '', rvRec = '';
+  try {
+    const rv78 = m ? rv78Find(m.opp) : null;
+    if (rv78) {
+      story = rv78Story(m.opp, 'cut');
+      const a = rv78.ace, c2 = rv78.cleanup;
+      rvRec = `${rv78.meet.w | 0}승 ${rv78.meet.l | 0}패 ${rv78.meet.d | 0}무 · ` +
+        `에이스 ${a.name}(${(PITCHES[a.weapon] || {}).label || '포심'})` +
+        (rv78AceRec(a) ? ` ${rv78AceRec(a)}` : '') + ` · 4번 ${c2.name}`;
+    }
+  } catch (e) {}
   return { who: mgr.name, role: mgr.role, art: mgrArtUrl(mgr), head: head, key: key, tip: tip, advice: advice,
+    story: story, rvRec: rvRec,
     oppName: opp ? opp.name : '', oppRec: rec, cond: cond, lowN: lowAll.length,
     low: low.map(p => ({ name: p.name, cond: p.cond == null ? 100 : p.cond })),
     starter: sp ? { name: sp.name, rest: spRest, cond: spCond } : null,
@@ -25404,7 +25509,7 @@ function vhBriefHtml() {
     <img src="${mgrPoseUrl(myMgr(), 3)}" alt="${d.who}" loading="lazy" decoding="async">
     <span class="t">
       <b>${d.who}<em>매니저 브리핑</em></b>
-      <i>${d.key}</i>
+      <i>${d.story || d.key}</i>
       <span>${d.tip}</span>
     </span>
     <span class="vhBriefBtns">
@@ -25434,6 +25539,7 @@ function openMgrBrief() {
     <div class="mbHead"><img src="${mgrPoseUrl(myMgr(), 3)}" alt="${d.who}" loading="lazy" decoding="async">
       <div class="n"><b>${d.who}</b><span>${d.role} · 오늘의 브리핑</span></div>
       <span class="tag">BRIEFING</span></div>
+    ${d.story ? `<div class="mbRow rv78"><b>라이벌 서사</b><div>${d.story}<span>${d.rvRec || ''}</span></div></div>` : ''}
     <div class="mbRow"><b>상대 전력</b><div>${d.oppName} · ${d.oppRec}
       <span>${d.oppArm ? '에이스 ' + d.oppArm.name + ' OVR ' + d.oppArm.ovr + (d.oppArm.kmh ? ' · ' + d.oppArm.kmh + 'km/h' : '') : '선발 정보 없음'}
       ${d.oppBat ? ' / 중심 타자 ' + d.oppBat.name + ' OVR ' + d.oppBat.ovr : ''}</span></div></div>
@@ -25659,6 +25765,14 @@ function vsCutShow(mode) {
   if ($('vcTag')) $('vcTag').textContent = vsCutModeTag(mode);
   if ($('vcSit')) $('vcSit').textContent = vsCutSitText();
   if ($('vcLine')) $('vcLine').innerHTML = '최고 구속 <b>' + pit.kmh + '</b>km <em>VS</em> 타율 <b>' + bat.avg + '</b>';
+  /* v78 — 라이벌 더비면 지난 맞대결 전적/설욕전 한 줄 */
+  const st78 = (st.v26 && st.v26.rival) ? rv78Story(st.away, 'cut') : '';
+  const se78 = $('vcStory');
+  if (se78) {
+    se78.textContent = st78 || '';
+    se78.hidden = !st78;
+    se78.classList.toggle('hidden', !st78);
+  }
   el.classList.remove('hidden');
   el.setAttribute('aria-hidden', 'false');
   void el.offsetWidth;
@@ -25674,7 +25788,8 @@ function vsCutShow(mode) {
   VSC.last = { mode: mode, tag: vsCutModeTag(mode), inning: st.inning, half: st.half, outs: st.outs,
     bases: [!!st.bases[0], !!st.bases[1], !!st.bases[2]],
     pitcher: pit.name, kmh: pit.kmh, batter: bat.name, avg: bat.avg,
-    sit: ($('vcSit') || {}).textContent || '', line: ($('vcLine') || {}).textContent || '' };
+    sit: ($('vcSit') || {}).textContent || '', line: ($('vcLine') || {}).textContent || '',
+    story: ($('vcStory') || {}).textContent || '' };
   VSC.log.push(Object.assign({ at: Math.round(performance.now()) }, VSC.last));
   if (VSC.log.length > 20) VSC.log.shift();
   VSC.timer = setTimeout(() => vsCutHide(false), VSC.ms);
@@ -25851,6 +25966,431 @@ window.__V61 = {
 };
 
 /* v77 — 검수·시연용 훅 (VS 컷인 · 히트스톱 · 호수비/병살 컷인) */
+/* ══════════════════════════════════════════════════════════════════════════════
+   v78 — ① OB 모교 방문 특강(유산 루프) ② 숙명의 라이벌 간판 선수 ③ 연투 피로 · 백업 실전 보너스
+   · 세이브: CLUB.ob(주간 진행) · CLUB.rv(라이벌 간판·맞대결 전적) — 옛 세이브는 기본값으로 동작
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① OB(명예의전당 '프로 배출 선배') 모교 방문 ───────────────────────────
+   프로에 보낸 선배(CLUB.pros)가 한 명이라도 생기면, 시즌 중 주간 루프에서 일정 확률로
+   모교를 찾아온다. 감독은 ① 후배 1명 원포인트 특강(핵심 스탯 +3~4 · 같은 종류면 개성 전수)
+   또는 ② 모교 야구부 격려 후원(+60~100만원 · 전 선수 사기) 중 하나를 고른다. */
+const OB78 = { rate: .20, gapWk: 2, perSeason: 3, fundMin: 60, fundMax: 100 };
+const OB78_TRAIT_PIT = ['ace', 'fireball', 'surgeon', 'strikeout', 'grounder', 'closer'];
+const OB78_TRAIT_BAT = ['clutch', 'slugger', 'contact', 'eye', 'fiveTool', 'defense'];
+const OB78_PITCH = ['slider', 'fork', 'sweeper', 'curve', 'splitter', 'change', 'cutter'];
+let OB78_LAST = null;
+function ob78State() {
+  if (!CLUB) return null;
+  if (!CLUB.ob || typeof CLUB.ob !== 'object') CLUB.ob = {};
+  const o = CLUB.ob;
+  if (typeof o.n !== 'number') o.n = 0;
+  if (typeof o.wk !== 'string') o.wk = '';
+  if (typeof o.last !== 'number') o.last = -99;
+  if (typeof o.season !== 'number') o.season = 0;
+  if (typeof o.szn !== 'number') o.szn = 0;
+  if (!Array.isArray(o.log)) o.log = [];
+  return o;
+}
+function ob78Pros() { return (CLUB && Array.isArray(CLUB.pros)) ? CLUB.pros.filter(p => p && p.name) : []; }
+function ob78WeekSeq() { try { return seasonNo() * 100 + (opsWeekIdx() | 0); } catch (e) { return seasonNo() * 100; } }
+function ob78Junior() {
+  if (!CLUB) return null;
+  const pool = CLUB.bat.concat(CLUB.pit).filter(p => p && gradeNum(p) <= 2);
+  if (!pool.length) return null;
+  const val = p => (Number(p.pot) || p.ovr || 0) + (p.ovr | 0);
+  return pool.slice().sort((a, b) => val(b) - val(a))[0];
+}
+function ob78CoreStat(p) {
+  if (!p) return '';
+  try {
+    const fs = (CLUB.focusStat || {})[p.pid];
+    if (fs && p.stats && p.stats.some(s => s[0] === fs)) return fs;
+  } catch (e) {}
+  return p.role ? '구위' : '컨택';
+}
+function ob78WeaponK(pr) {
+  const h = (hashStr(String(pr && pr.name) + '|obw') >>> 0);
+  return (pr && pr.pit) ? OB78_PITCH[h % OB78_PITCH.length] : OB78_TRAIT_BAT[h % OB78_TRAIT_BAT.length];
+}
+function ob78WeaponLabel(pr) {
+  const k = ob78WeaponK(pr);
+  return (pr && pr.pit) ? ((PITCHES[k] || {}).label || '포심') : ((TRAITS[k] || {}).n || '배팅');
+}
+function ob78Trait(pr, jr) {
+  /* 선배의 개성 전수 — 같은 종류(투수↔투수 · 야수↔야수)일 때만, 이미 가진 개성은 넘기지 않는다 */
+  if (!pr || !jr) return '';
+  if (!!pr.pit !== !!jr.role) return '';
+  const h = (hashStr(String(pr.name) + '|obt') >>> 0);
+  const k = pr.pit ? OB78_TRAIT_PIT[h % OB78_TRAIT_PIT.length] : OB78_TRAIT_BAT[h % OB78_TRAIT_BAT.length];
+  if (!TRAITS[k]) return '';
+  if (hasT(jr, k) || traitOf(jr).length >= 3) return '';
+  return k;
+}
+function ob78Seed(pr, n) { return (hashStr(String(pr && pr.name) + '|ob|' + n + '|' + seasonNo()) >>> 0); }
+function ob78Open(pr) {
+  if (!hasClub() || !pr) return null;
+  const o = ob78State();
+  const jr = ob78Junior();
+  if (!jr) { try { toast('특강을 들을 1·2학년 후배가 없습니다'); } catch (e) {} return null; }
+  const stat = ob78CoreStat(jr);
+  const trait = ob78Trait(pr, jr);
+  const seed = ob78Seed(pr, o.n);
+  const amt = OB78.fundMin + (seed % (OB78.fundMax - OB78.fundMin + 1));
+  const delta = (seed % 10) < 3 ? 4 : 3;
+  const weapon = ob78WeaponLabel(pr);
+  const eff1 = `${jr.name} ${stat} +${delta}${trait ? ` · ${(TRAITS[trait] || {}).n} 전수` : ''}`;
+  const eff2 = `야구부 자금 +${money(amt)} · 전 선수 사기 +5`;
+  const face = faceUrl(faceOf({ name: pr.name, art: pr.art }, pr.pit));
+  const line = pr.pit
+    ? `“${weapon} 하나만 제대로 던져도 고교 무대는 달라집니다. 저는 그거 하나로 프로까지 왔어요.”`
+    : `“${weapon}(으)로 승부하는 법을 저는 후배 때 못 배웠습니다. 오늘 다 알려 주고 갈게요.”`;
+  const html = `
+    ${sceneBanner('event_4_senior', 'OB 모교 방문', `${pr.team} ${pr.round} · ${pr.name}`)}
+    <div class="senCard">
+      <img class="senFace" src="${face}" alt="">
+      <div class="senWho"><b>${pr.name}</b><span>${shortSchool(CLUB.name)} 졸업 · ${pr.team} ${pr.round}</span>
+        <em>${pr.career ? pr.career.txt : ''}</em></div>
+    </div>
+    <p class="senDesc">${line}</p>
+    <div class="obWho"><img src="${faceUrl(faceOf(jr))}" alt="">
+      <span class="w"><b>${jr.name}<span class="obTag">후배</span></b>
+        <span>${gradeTxt(jr)} · ${posName(jr)} · ${gradeHtml(jr.ovr, 'sm')}${jr.ovr}</span></span></div>
+    <div class="mNote">주무기 <b>${weapon}</b> · ${pr.team} ${pr.round} — 후배들에게 무엇을 남길까요?</div>
+    <div class="obOpts">
+      <button class="obOpt" data-ob="coach"><b>원포인트 특강<i>${eff1}</i></b><u>특강</u></button>
+      <button class="obOpt" data-ob="fund"><b>모교 야구부 격려 후원<i>${eff2}</i></b><u>후원</u></button>
+    </div>`;
+  openModal('OB 모교 방문', `${pr.team} · ${pr.round}`, html);
+  try { $('modal').classList.add('mk'); } catch (e) {}
+  try { sfx.cheer(.7, 1.8); } catch (e) {}
+  OB78_LAST = { stage: 'ask', senior: { name: pr.name, team: pr.team, round: pr.round, weapon: weapon, pit: !!pr.pit },
+    junior: { name: jr.name, pid: jr.pid, grade: gradeNum(jr), ovr: jr.ovr, stat: stat },
+    delta: delta, trait: trait, amt: amt, n: o.n };
+  return OB78_LAST;
+}
+function ob78Choose(kind) {
+  if (!hasClub()) return null;
+  const o = ob78State();
+  const pros = ob78Pros();
+  if (!pros.length) return null;
+  const pr = pros[(o.n % pros.length)];
+  const jr = ob78Junior();
+  const stat = jr ? ob78CoreStat(jr) : '';
+  const trait = jr ? ob78Trait(pr, jr) : '';
+  const seed = ob78Seed(pr, o.n);
+  const amt = OB78.fundMin + (seed % (OB78.fundMax - OB78.fundMin + 1));
+  const want = (seed % 10) < 3 ? 4 : 3;
+  const weapon = ob78WeaponLabel(pr);
+  let res = null;
+  if (kind === 'fund') {
+    CLUB.funds = R2((CLUB.funds || 0) + amt);
+    condAll(5);
+    res = { stage: 'done', kind: 'fund', title: '모교 야구부 격려 후원', head: `${pr.team} · ${pr.name}`,
+      amt: amt, funds: CLUB.funds, cond: condAvg(), junior: null, stat: '', delta: 0, trait: '',
+      eff: `야구부 자금 +${money(amt)} · 전 선수 사기(컨디션) +5`,
+      line: `“후배들 장비랑 급식비에 보태 쓰라고 보냈습니다. 제가 여기서 배운 걸로 지금도 공을 던지고 있어요.”` };
+  } else if (jr) {
+    let got = 0, used = stat;
+    const order = stat === '컨택' ? ['컨택', '파워', '선구']
+      : stat === '구위' ? ['구위', '제구', '변화']
+      : [stat, (stat === '파워' ? '컨택' : '파워'), '멘탈'];
+    for (let i = 0; i < order.length && !got; i++) {
+      for (let d = want; d >= 1 && !got; d--) { if (bumpStat(jr, order[i], d)) { got = d; used = order[i]; } }
+    }
+    let traitName = '';
+    if (got && trait && !hasT(jr, trait)) { jr.traits = traitOf(jr).concat([trait]); traitName = (TRAITS[trait] || {}).n || ''; }
+    if (!got) condAll(6);        /* 이미 학년 상한 — 대신 팀 전체 컨디션으로 남긴다 */
+    res = { stage: 'done', kind: 'coach', title: '원포인트 특강', head: `${pr.name} → ${jr.name}`,
+      junior: { name: jr.name, pid: jr.pid, grade: gradeNum(jr), ovr: jr.ovr }, stat: used, delta: got,
+      trait: traitName, amt: 0, traitKey: got ? trait : '',
+      eff: got ? `${jr.name} ${used} +${got}${traitName ? ` · ${traitName} 전수` : ''}`
+        : `${jr.name} 은(는) 학년 상한에 닿았습니다 — 대신 전 선수 컨디션 +6`,
+      line: got ? `“${weapon} 하나, 손목 각도 하나. 이거 하나 바꿨다고 제 인생이 바뀌었습니다.”`
+        : `“기록은 한계인데 눈빛은 아닙니다. 오늘은 팀 전체에 제 노하우를 풀어 놓고 갈게요.”` };
+  } else return null;
+  o.n++; o.season++; o.last = ob78WeekSeq(); o.szn = seasonNo();
+  o.log.push({ kind: res.kind, senior: pr.name, junior: res.junior ? res.junior.name : '',
+    stat: res.stat || '', delta: res.delta | 0, amt: res.amt | 0, season: seasonNo(), at: Date.now() });
+  if (o.log.length > 20) o.log = o.log.slice(-20);
+  saveClub(); applyClub();
+  try {
+    openModal('OB 모교 방문', `${pr.team} · ${pr.name}`, `
+      ${sceneBanner('event_4_senior', res.title, res.head)}
+      <div class="obRes">${res.eff}</div>
+      <p class="senDesc">${res.line}</p>
+      <button class="mkGo" data-sen="ok" style="margin-top:8px">고맙습니다, 선배!</button>`);
+    $('modal').classList.add('mk');
+  } catch (e) {}
+  OB78_LAST = res;
+  return res;
+}
+/* 주간 루프 — renderHub 가 주차를 확인할 때 한 번. 시즌 중 · 프로 배출 선배가 있을 때만. */
+function ob78Tick(force) {
+  if (!hasClub() || !SEASON.d) return null;
+  const o = ob78State();
+  if (!ob78Pros().length) return null;
+  if (SEASON.d.phase === 'done' && !force) return null;
+  if (!force) {
+    if (st && st.started && !st.over) return null;
+    if (document.querySelector('#modal.show')) return null;
+    const key = seasonNo() + '|' + opsWeekIdx();
+    if (o.wk === key) return null;                       /* 이번 주는 이미 굴렸다 */
+    o.wk = key;
+    if (o.szn !== seasonNo()) { o.szn = seasonNo(); o.season = 0; }
+    if (o.season >= OB78.perSeason) { try { saveClub(); } catch (e) {} return null; }
+    if (ob78WeekSeq() - (o.last | 0) < OB78.gapWk) { try { saveClub(); } catch (e) {} return null; }
+    if (Math.random() >= OB78.rate) { try { saveClub(); } catch (e) {} return null; }
+  }
+  return ob78Open(ob78Pros()[o.n % ob78Pros().length]);
+}
+
+/* ── ② 숙명의 라이벌 — 같은 권역 간판 선수(에이스 투수 · 4번 타자) ─────────
+   우리 학교가 속한 조(권역)에서 **전력 상위 1~2개교**를 라이벌로 잡고, 그 학교에
+   이름·초상화·주무기가 고정된 간판 선수를 심는다. 기록은 CLUB.rv 에 쌓여 시즌이 바뀌어도 남는다. */
+const RV78 = { max: 2, ovrAdd: 9, cur: null };
+const RV78_NAMES = ['한도윤', '서준혁', '문태오', '진하람', '차우진', '표지훈', '권세한',
+  '오현서', '백이준', '류민겸', '신우재', '임재하', '조태성', '남궁결'];
+const RV78_PITCH_WEAPON = ['slider', 'fork', 'sweeper', 'curve', 'splitter', 'change', 'cutter'];
+const RV78_BAT_WEAPON = ['clutch', 'slugger', 'contact', 'eye', 'fiveTool', 'defense'];
+function rv78State() {
+  if (!CLUB) return null;
+  if (!CLUB.rv || typeof CLUB.rv !== 'object') CLUB.rv = {};
+  const r = CLUB.rv;
+  if (!Array.isArray(r.list)) r.list = [];
+  if (!r.meet || typeof r.meet !== 'object') r.meet = {};
+  if (typeof r.seed !== 'number') r.seed = 0;
+  return r;
+}
+function rv78Ids() {
+  if (!CLUB || CLUB.school == null || !HS_BY_ID[CLUB.school]) return [];
+  const me = HS_BY_ID[CLUB.school];
+  const ids = (HS_GROUPS[(me.g | 0) - 1] || []).filter(id => id !== CLUB.school && HS_BY_ID[id]);
+  return ids.slice().sort((a, b) => ((HS_BY_ID[b].st || 0) - (HS_BY_ID[a].st || 0)) || (a - b)).slice(0, RV78.max);
+}
+function rv78Star(id, kind) {
+  const r = rv78State();
+  if (!r) return null;
+  const key = String(id) + ':' + kind;
+  let e = r.list.find(x => x && x.key === key);
+  if (e) return e;
+  const hs = HS_BY_ID[id] || {};
+  const isPit = kind === 'ace';
+  const seed = (hashStr(String(CLUB.school) + '|' + id + '|' + kind + '|rv78') >>> 0);
+  const used = {};
+  r.list.forEach(x => { if (x && x.name) used[x.name] = 1; });
+  let nm = RV78_NAMES[(seed + (isPit ? 0 : 5)) % RV78_NAMES.length], g = 0;
+  while (used[nm] && g++ < RV78_NAMES.length) nm = RV78_NAMES[(RV78_NAMES.indexOf(nm) + 1) % RV78_NAMES.length];
+  const pool = isPit ? RV78_PITCH_WEAPON : RV78_BAT_WEAPON;
+  e = { key, id, kind, name: nm, weapon: pool[seed % pool.length],
+    school: hs.n || '', team: hsKey(id), season: 0,
+    ast: isPit ? { app: 0, w: 0, l: 0, k: 0, outs: 0, er: 0 } : { ab: 0, h: 0, hr: 0, rbi: 0 } };
+  r.list.push(e);
+  return e;
+}
+function rv78Player(e) {
+  if (!e) return null;
+  const hs = HS_BY_ID[e.id] || { st: .55, n: '' };
+  const isPit = e.kind === 'ace';
+  const rng = makeRng((hashStr(e.key + '|rv78p') % 2147483647) || 7);
+  /* 간판 에이스는 그 학교 최상위 — 같은 학교 4번 타자보다 한 급 위로 보이게 +3 */
+  const tgt = clamp(Math.round(44 + (hs.st || .55) * 30) + RV78.ovrAdd + (isPit ? 3 : 0), 58, 84);
+  const bias = isPit ? [6, 3, 0, 2, 5, 4] : [4, 6, 3, 0, 1, 2];
+  const labels = isPit ? ['구위', '제구', '변화', '멘탈', '구속', '체력'] : ['컨택', '파워', '선구', '주력', '수비', '멘탈'];
+  const stats = labels.map((lb, i) => [lb, clamp(tgt + bias[i] + Math.round((rng() - .5) * 10), 30, 95)]);
+  const p = isPit
+    ? { name: e.name, num: 1 + (hashStr(e.key) % 98), role: '선발', hand: (hashStr(e.key + 'h') % 3 ? '우' : '좌'), stats }
+    : { name: e.name, num: 1 + (hashStr(e.key) % 98), pos: '3B', hand: (hashStr(e.key + 'h') % 3 ? '우' : '좌'), stats };
+  p.ovr = ovrOf(p);
+  p.art = artIndexOf(e.name, isPit);
+  p.star = e.kind;
+  p.weapon = e.weapon;
+  p.rvKey = e.key;
+  if (isPit) {
+    p.kmh = pitcherKmh(p);
+    p.era = clamp(5.6 - (p.ovr - 40) * .082, 1.90, 7.20).toFixed(2);
+    p.traits = ['ace'];
+    p.pitchMix = { fast: 78 };
+    p.pitchMix[e.weapon] = 90;              /* 주무기 고정 — AI 도 이 구종을 가장 믿는다 */
+  } else {
+    const c = p.stats[0][1], pw = p.stats[1][1], ey = p.stats[2][1];
+    p.avg = fmtAvg(clamp(.222 + (c - 62) * .0022 + (ey - 62) * .0008, .170, .348));
+    p.hr = R2(clamp((pw - 50) * .62 + 2, 0, 40));
+    p.rbi = R2(clamp((pw - 46) * .58 + (c - 48) * .30 + 4, 2, 99));
+    p.traits = [e.weapon];
+  }
+  return p;
+}
+function rv78Apply(force) {
+  if (!hasClub() || CLUB.school == null || !HS_BY_ID[CLUB.school]) return null;
+  const out = [];
+  rv78Ids().forEach(id => {
+    const k = hsKey(id);
+    const t = TEAMS[k];
+    if (!t || k === MY) return;
+    const eA = rv78Star(id, 'ace'), eB = rv78Star(id, 'cleanup');
+    const sig = String(CLUB.school) + '|' + eA.key + '|' + eB.key;
+    if (!force && t.__rv78 === sig && t.rotation && t.rotation[0] && t.rotation[0].rvKey === eA.key) {
+      out.push({ id: id, team: k, school: (HS_BY_ID[id] || {}).n || '', ace: eA, cleanup: eB });
+      return;
+    }
+    const aceP = rv78Player(eA), batP = rv78Player(eB);
+    if (!Array.isArray(t.rotation) || !t.rotation.length) t.rotation = [aceP];
+    else if (!t.rotation[0] || t.rotation[0].rvKey !== eA.key) t.rotation[0] = aceP;
+    if (!Array.isArray(t.lineup) || !t.lineup.length) t.lineup = [batP];
+    else {
+      const at = Math.min(3, t.lineup.length - 1);
+      if (!t.lineup[at] || t.lineup[at].rvKey !== eB.key) t.lineup[at] = batP;
+    }
+    t.stars = [{ kind: 'ace', key: eA.key, name: eA.name, weapon: eA.weapon },
+      { kind: 'cleanup', key: eB.key, name: eB.name, weapon: eB.weapon }];
+    t.__rv78 = sig;
+    out.push({ id: id, team: k, school: (HS_BY_ID[id] || {}).n || '', ace: eA, cleanup: eB });
+  });
+  RV78.cur = out;
+  return out;
+}
+function rv78Find(oppKey) {
+  if (!hasClub() || !oppKey || oppKey === MY || !TEAMS[oppKey]) return null;
+  const sid = TEAMS[oppKey].school;
+  if (sid == null || rv78Ids().indexOf(sid) < 0) return null;
+  const r = rv78State();
+  if (!r) return null;
+  return { id: sid, team: oppKey, school: (HS_BY_ID[sid] || {}).n || (TEAMS[oppKey].name || ''),
+    ace: rv78Star(sid, 'ace'), cleanup: rv78Star(sid, 'cleanup'),
+    meet: (r.meet[String(sid)] || { n: 0, w: 0, l: 0, d: 0, streak: 0, last: null }) };
+}
+function rv78AceRec(ace) {
+  if (!ace || !ace.ast) return '';
+  const a = ace.ast;
+  if (!a.app) return '';
+  return `${a.w}승 ${a.l}패 ${a.k}탈삼진`;
+}
+function rv78BatRec(cl) {
+  if (!cl || !cl.ast || !cl.ast.ab) return '';
+  const a = cl.ast;
+  return `${a.h}안타 ${a.hr}홈런 ${a.rbi}타점`;
+}
+/* 지난 맞대결 전적/설욕전 한 줄 — len: 'bar'(경기 배너) · 'cut'(VS 컷인) · 'full'(브리핑)
+   좁은 화면(360px)에서도 한 줄에 들어가도록 'bar'·'cut'은 학교 이름을 빼고 짧게 쓴다. */
+function rv78Story(oppKey, len) {
+  const rv = rv78Find(oppKey);
+  if (!rv) return '';
+  const ace = rv.ace, cl = rv.cleanup, m = rv.meet;
+  const wl = (PITCHES[ace.weapon] || {}).label || '포심';
+  const aceTxt = `${rv.school} 에이스 ${ace.name}`;
+  const rec = rv78AceRec(ace);
+  const clTxt = `4번 ${cl.name}(${((TRAITS[cl.weapon] || {}).n) || '중심타자'})`;
+  if (!m || !m.n) {
+    if (len === 'bar') return `첫 맞대결 · 에이스 ${ace.name}`;
+    if (len === 'cut') return `첫 맞대결 — 에이스 ${ace.name}, ${wl}의 권역 자존심`;
+    return `아직 맞대결이 없습니다 — ${aceTxt}(${wl})${rec ? ' · 통산 ' + rec : ''} · ${clTxt}의 첫 판`;
+  }
+  const L = m.last || {};
+  const diff = Math.abs((L.ms | 0) - (L.os | 0));
+  const sc = `${L.ms}:${L.os}`;
+  if (L.win) {
+    if (len === 'bar') return `지난 ${sc} 승리 · 설욕전, 에이스 ${ace.name}`;
+    if (len === 'cut') return `지난 대결 ${sc} 승리 — 설욕을 벼르는 에이스 ${ace.name}`;
+    return `지난 대결 ${sc} 승리 — 설욕을 벼르는 ${aceTxt}(${wl})${rec ? ` · 시즌 ${rec}` : ''} · ${clTxt}`;
+  }
+  if (L.lose) {
+    if (len === 'bar') return `지난 ${sc} 패배 · 이번엔 갚는다`;
+    if (len === 'cut') return `지난 대결 ${sc} 패배 — ${diff}점 차 설욕전, 에이스 ${ace.name}`;
+    return `지난 대결 ${sc} ${diff}점 차 패배 — 이번엔 갚을 차례, ${aceTxt}(${wl})${rec ? ` · 시즌 ${rec}` : ''} · ${clTxt}`;
+  }
+  if (len === 'bar') return `지난 ${sc} 무승부 · 승부를 가른다`;
+  if (len === 'cut') return `지난 대결 ${sc} 무승부 — 승부를 가르는 한 판`;
+  return `지난 대결 ${sc} 무승부 — 올 시즌 승부를 가르는 한 판, ${aceTxt}`;
+}
+/* 경기 종료 — 라이벌 맞대결 전적 + 간판 선수 기록 누적 (세이브) */
+function rv78AfterGame() {
+  if (!hasClub() || !st || !st.result) return null;
+  const oppK = st.my === st.away ? st.home : st.away;
+  const rv = rv78Find(oppK);
+  if (!rv) return null;
+  const r = rv78State();
+  if (!r) return null;
+  const key = String(rv.id);
+  const m = r.meet[key] || (r.meet[key] = { n: 0, w: 0, l: 0, d: 0, streak: 0, last: null });
+  const my = st.score[st.my] | 0, op = st.score[oppK] | 0;
+  const win = my > op, lose = my < op;
+  m.n = (m.n | 0) + 1;
+  if (win) m.w = (m.w | 0) + 1; else if (lose) m.l = (m.l | 0) + 1; else m.d = (m.d | 0) + 1;
+  m.streak = win ? Math.max(1, (m.streak | 0) > 0 ? (m.streak | 0) + 1 : 1)
+    : lose ? Math.min(-1, (m.streak | 0) < 0 ? (m.streak | 0) - 1 : -1) : 0;
+  m.last = { ms: my, os: op, win: win, lose: lose, draw: !win && !lose, season: seasonNo(), at: Date.now(),
+    type: (st.season && st.season.type) || 'free' };
+  const pb = (st.pbox && st.pbox[oppK]) || [];
+  const bb = (st.bbox && st.bbox[oppK]) || {};
+  const ace = rv.ace, cl = rv.cleanup;
+  if (!ace.ast || typeof ace.ast !== 'object') ace.ast = { app: 0, w: 0, l: 0, k: 0, outs: 0, er: 0 };
+  const ap = pb.find(x => x && x.name === ace.name);
+  if (ap) {
+    ace.ast.app = (ace.ast.app | 0) + 1;
+    ace.ast.outs = (ace.ast.outs | 0) + (ap.outs | 0);
+    ace.ast.k = (ace.ast.k | 0) + (ap.k | 0);
+    ace.ast.er = (ace.ast.er | 0) + (ap.er | 0);
+    if (ap.win) ace.ast.w = (ace.ast.w | 0) + 1;
+    if (ap.loss) ace.ast.l = (ace.ast.l | 0) + 1;
+  }
+  if (!cl.ast || typeof cl.ast !== 'object') cl.ast = { ab: 0, h: 0, hr: 0, rbi: 0 };
+  const bl = bb[cl.name];
+  if (bl) {
+    cl.ast.ab = (cl.ast.ab | 0) + (bl.ab | 0);
+    cl.ast.h = (cl.ast.h | 0) + (bl.h | 0);
+    cl.ast.hr = (cl.ast.hr | 0) + (bl.hr | 0);
+    cl.ast.rbi = (cl.ast.rbi | 0) + (bl.rbi | 0);
+  }
+  r.seed = (r.seed | 0) + 1;
+  try { saveClub(); } catch (e) {}
+  return { key: key, meet: m, ace: ace.ast, cleanup: cl.ast };
+}
+
+/* ── ③ 연투 피로 · 백업 실전 성장 보너스 ───────────────────────────────────
+   지난 경기에서 30구 이상 던진 투수가 휴식 없이 또 오르거나(rest>0), 체력이 55 미만이면
+   마운드 시트·교체 화면에 `연투 피로`·`체력 저하` 배지가 붙고 구위·제구·구속이 소폭 떨어진다.
+   1·2학년 백업(라인업 밖 야수 · 선발/지정 불펜이 아닌 투수)이 실전에서 성장하면 1.8배. */
+const FAT78 = { pitchMin: 30, condLow: 55, stuff: -4, ctrl: -5, kmh: -3 };
+const BAK78 = { mul: 1.8 };
+function fat78LastPitches(name) {
+  const c = (typeof CLUB !== 'undefined' && CLUB) ? CLUB.cond49 : null;
+  if (!c || !Array.isArray(c.pits)) return 0;
+  const r = c.pits.find(x => x && x.name === name);
+  return r ? (r.pitches | 0) : 0;
+}
+function fat78(p) {
+  if (!p || !hasClub()) return null;
+  const last = fat78LastPitches(p.name);
+  const rest = seasonRestOf(p.name);
+  const cond = condPct(p);
+  const dry = last >= FAT78.pitchMin && rest > 0;
+  const low = cond < FAT78.condLow;
+  if (!dry && !low) return null;
+  return { dry: dry, low: low, last: last, rest: rest, cond: cond,
+    stuff: (dry ? FAT78.stuff : 0) + (low ? -2 : 0),
+    ctrl: (dry ? FAT78.ctrl : 0) + (low ? -3 : 0),
+    kmh: (dry ? FAT78.kmh : 0) + (low ? -2 : 0),
+    tag: dry ? '연투 피로' : '체력 저하',
+    why: dry ? `지난 경기 ${last}구 · 휴식 ${rest}경기 남음` : `체력 ${cond}%` };
+}
+function fat78Badge(p) {
+  const f = fat78(p);
+  if (!f) return '';
+  return `<i class="fat78${f.dry ? '' : ' low'}" data-fat78="${f.tag}" title="${f.why}">${f.tag}</i>`;
+}
+function bak78IsBackup(p) {
+  if (!p || !hasClub() || gradeNum(p) > 2) return false;
+  if (!p.role) {
+    const inLine = (CLUB.lineup || []).some(e => e && e.pid === p.pid);
+    return !inLine;                                   /* 라인업(주전 9) 밖 야수 */
+  }
+  if (p.pid === CLUB.starter) return false;
+  const pen = (CLUB.pen && Array.isArray(CLUB.pen.mid)) ? CLUB.pen : { mid: [], close: '' };
+  if (pen.mid.indexOf(p.pid) >= 0 || pen.close === p.pid) return false;
+  return true;                                        /* 육성·비지정 불펜 */
+}
+
 window.__V77 = {
   get ver() { return { title: document.title, brand: (document.querySelector('.brand i') || {}).textContent || '' }; },
   get vs() { return { n: VSC.n, max: VSC.max, on: VSC.on, hidden: $('vsCut').classList.contains('hidden'),
@@ -25918,6 +26458,62 @@ window.__V77 = {
     startHit(plan, { x: cp.x, y: cp.y + cp.r * .9 });
     return this.feel;
   }
+};
+
+window.__V78 = {
+  get ver() { return { title: document.title, brand: (document.querySelector('.brand i') || {}).textContent || '' }; },
+  get ob() {
+    const o = (CLUB && CLUB.ob) || {};
+    const j = (typeof ob78Junior === 'function') ? ob78Junior() : null;
+    const m = $('modal');
+    return { n: o.n | 0, season: o.season | 0, lastSeq: o.last | 0, wk: o.wk || '',
+      pros: ob78Pros().length, rate: OB78.rate, perSeason: OB78.perSeason,
+      junior: j ? { name: j.name, pid: j.pid, grade: gradeNum(j), stat: ob78CoreStat(j), ovr: j.ovr } : null,
+      log: (o.log || []).slice(-3), last: OB78_LAST,
+      modal: { show: !!(m && m.classList.contains('show')), title: (($('mTitle') || {}).textContent || ''),
+        body: (($('mBody') || {}).innerText || ''), opts: document.querySelectorAll('#mBody [data-ob]').length } };
+  },
+  obTick(force) { try { return ob78Tick(force !== false); } catch (e) { return { err: String(e) }; } },
+  obFire() { try { return ob78Open(ob78Pros()[0]); } catch (e) { return { err: String(e) }; } },
+  obChoose(kind) { try { return ob78Choose(kind || 'coach'); } catch (e) { return { err: String(e) }; } },
+  get rv() {
+    const ids = (typeof rv78Ids === 'function' && hasClub()) ? rv78Ids() : [];
+    return { ids: ids, cur: RV78.cur, list: ((CLUB && CLUB.rv && CLUB.rv.list) || []).map(e => ({
+        key: e.key, name: e.name, kind: e.kind, weapon: e.weapon, school: e.school,
+        ace: e.kind === 'ace' ? e.ast : null, bat: e.kind === 'cleanup' ? e.ast : null })),
+      meet: (CLUB && CLUB.rv && CLUB.rv.meet) || {} };
+  },
+  rvOf(team) { try { const rv = rv78Find(team || st.away); if (!rv) return null;
+    return { id: rv.id, team: rv.team, school: rv.school, ace: { name: rv.ace.name, weapon: rv.ace.weapon, ast: rv.ace.ast },
+      cleanup: { name: rv.cleanup.name, weapon: rv.cleanup.weapon, ast: rv.cleanup.ast }, meet: rv.meet,
+      story: rv78Story(team || st.away, 'full'), cut: rv78Story(team || st.away, 'cut') }; } catch (e) { return { err: String(e) }; } },
+  rvApply(force) { try { return rv78Apply(force !== false); } catch (e) { return { err: String(e) }; } },
+  rvAfter() { try { return rv78AfterGame(); } catch (e) { return { err: String(e) }; } },
+  get vsStory() { return { rival: !!(st.v26 && st.v26.rival), story: (($('vcStory') || {}).textContent || ''),
+    hidden: !!(($('vcStory') || {}).hidden), derby: (($('derbyTxt') || {}).textContent || ''),
+    derbyOn: !!(($('derbyBar') || {}).classList && !$('derbyBar').classList.contains('hidden')),
+    brief: (($('hubBody') && $('hubBody').querySelector('.vhBrief i')) || {}).textContent || '' }; },
+  get fat() {
+    const rows = (CLUB ? CLUB.pit.map(p => { const f = fat78(p); return f ? { name: p.name, tag: f.tag, dry: f.dry, low: f.low,
+      last: f.last, rest: f.rest, cond: f.cond, stuff: f.stuff, ctrl: f.ctrl, kmh: f.kmh } : null; }).filter(Boolean) : []);
+    return { cur: (st && st.fat78) || null, rows: rows, badges: document.querySelectorAll('.fat78').length,
+      badgesMound: document.querySelectorAll('.mndRow .fat78').length,
+      badgesPen: document.querySelectorAll('.prow2 .fat78').length };
+  },
+  fatOf(name) { try { const p = CLUB.pit.find(x => x.name === name); return p ? fat78(p) : null; } catch (e) { return { err: String(e) }; } },
+  get bak() {
+    const x = (st && st.xp) || {};
+    return { play: (x.play || []).length, bench: (x.bench || []).length, bak: (x.bak || []),
+      summary: (($('ovText') || {}).textContent || ''),
+      report: ((CLUB && CLUB.rep && CLUB.rep.bak) || []) };
+  },
+  bakOf(names) {
+    try { const out = {}; (names || []).forEach(n => { const p = CLUB.bat.concat(CLUB.pit).find(x => x.name === n); if (p) out[n] = bak78IsBackup(p); }); return out; } catch (e) { return { err: String(e) }; }
+  },
+  openMound(mode) { try { return openMound(mode || 'season'); } catch (e) { return { err: String(e) }; } },
+  openBullpen() { try { return openBullpen(); } catch (e) { return { err: String(e) }; } },
+  get save() { return CLUB ? { v: CLUB.v, ob: CLUB.ob ? { n: CLUB.ob.n | 0 } : null, rv: CLUB.rv ? { list: (CLUB.rv.list || []).length,
+    meet: Object.keys(CLUB.rv.meet || {}).length } : null } : null; }
 };
 
 window.__V68 = {
@@ -27952,6 +28548,18 @@ function ensureV18(c) {
   if (typeof c.train.week !== 'number') c.train.week = -1;
   if (!c.sen || typeof c.sen.n !== 'number') c.sen = { n: 0, last: -1 };
   if (!c.ev || typeof c.ev.shown !== 'number') c.ev = { shown: 0, n: 0, pending: null };
+  /* v78 — OB 모교 방문(주간) · 권역 라이벌 간판/맞대결 전적. 옛 세이브는 빈 값으로 시작. */
+  if (!c.ob || typeof c.ob !== 'object') c.ob = { n: 0, wk: '', last: -99, season: 0, szn: 0, log: [] };
+  if (typeof c.ob.n !== 'number') c.ob.n = 0;
+  if (typeof c.ob.wk !== 'string') c.ob.wk = '';
+  if (typeof c.ob.last !== 'number') c.ob.last = -99;
+  if (typeof c.ob.season !== 'number') c.ob.season = 0;
+  if (typeof c.ob.szn !== 'number') c.ob.szn = 0;
+  if (!Array.isArray(c.ob.log)) c.ob.log = [];
+  if (!c.rv || typeof c.rv !== 'object') c.rv = { seed: 0, list: [], meet: {} };
+  if (!Array.isArray(c.rv.list)) c.rv.list = [];
+  if (!c.rv.meet || typeof c.rv.meet !== 'object') c.rv.meet = {};
+  if (typeof c.rv.seed !== 'number') c.rv.seed = 0;
   /* v25 — 야구부 여자 매니저. 기존 세이브에는 기본 매니저(한서연)를 배정 */
   /* v38b — 스페셜 매니저(SP_MGR)도 유효한 매니저 id 로 인정한다 */
   if (!c.mgr || !(MANAGERS.some(m => m.id === c.mgr) || (typeof SP_MGR !== 'undefined' && SP_MGR.some(m => m.id === c.mgr)))) c.mgr = MGR_DEFAULT;
@@ -31724,7 +32332,7 @@ function buildGameReport() {
     myName: (TEAMS[my] || {}).name || CLUB.name || '', oppName: (TEAMS[oppK] || {}).name || oppK,
     myScore: st.score[my] | 0, opScore: st.score[oppK] | 0, home: st.home === my,
     mvp: mvp ? { name: mvp.name, kind: mvp.kind, text: mvp.text, pid: mvp.pid } : null,
-    grow: (xp.play || []).slice(0, 4), bench: (xp.bench || []).slice(0, 4), awoken: xp.awoken | 0,
+    grow: (xp.play || []).slice(0, 4), bench: (xp.bench || []).slice(0, 4), bak: (xp.bak || []).map(x => x.name), awoken: xp.awoken | 0,
     notes: coachNotesFrom(),
     ev: rollReportEvent(), seen: 0
   });
@@ -31877,6 +32485,8 @@ function openGameReport() {
     if (r.awoken | 0) bits.push(`각성 ${r.awoken}명`);
     youngRows.push(`<div class="repRow"><i>1·2학년</i><span>${bits.join(' · ')}</span></div>`);
   }
+  const bk78 = (r.bak || []);
+  if (bk78.length) youngRows.push(`<div class="repRow bak78"><i>🌱 실전 백업</i><span>${bk78.slice(0, 3).join(', ')}${bk78.length > 3 ? ` 외 ${bk78.length - 3}명` : ''} — 실전 경험 1.8배로 성장</span></div>`);
   if (!youngRows.length) youngRows.push(`<div class="repRow"><i>1·2학년</i><span>이번 경기엔 눈에 띄는 성장은 없었어요. 다음 훈련에서 노려 봐요.</span></div>`);
   const nextTxt = r.next
     ? `${r.next.type === 'tour' ? '전국대회 ' + (r.next.tour || '') + (r.next.label ? ' ' + r.next.label : '') : r.next.type === 'pr' ? '연습경기' : '주말리그'} · vs ${r.next.opp} · 시즌 ${r.next.gp} / ${SEASON_MAX_GAMES}경기`
@@ -35631,7 +36241,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=77', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=78', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
