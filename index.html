@@ -14353,9 +14353,10 @@ function clutchPrepPaint() {
   if (q) { q.textContent = '준비'; q.style.color = '#ffe3b0'; }
   const fb = $('cuFb');
   if (fb) {
-    fb.textContent = (C.prepT || 0) > .38 ? '타석 준비!' : '준비 — 첫 공!';
+    const t = (C.prepT || 0) > .38 ? '타석 준비!' : '준비 — 첫 공!';
+    if (fb.textContent !== t) fb.textContent = t;   /* 프레임마다 같은 문구를 다시 쓰지 않는다(낭독 중복 방지) */
     fb.style.color = '';
-    fb.className = 'cuFb on prep';
+    if (!fb.classList.contains('on')) fb.className = 'cuFb on prep';
   }
   const info = $('cuInfo');
   if (info) info.textContent = clutchSitText() + ' · 준비';
