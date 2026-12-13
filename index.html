@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v82 고교야구</title>
+<title>꼬마베이스볼 · v82b 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -1712,6 +1712,16 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .bxR.hot .nm{color:#ffcf6a}
 .ovbtns{gap:6px}
 .ovbox button{padding:10px 12px;border-radius:2px;font-size:12px;letter-spacing:.04em}
+/* v82b — 결과 공유하기(승리·우승·프로 지명 결과서 하단) */
+.ovshare{margin:10px 0 7px}
+.ovshare[hidden]{display:none!important}
+.ovbox .ovShareBtn{width:100%;height:36px;padding:0 12px;border-radius:3px;cursor:pointer;
+  font:900 12.5px/1 var(--sans);letter-spacing:.02em;color:#231502;
+  background:linear-gradient(180deg,#ffe9b0,#d3a748 62%,#a87d2c);border:1px solid #8a6423;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 10px rgba(0,0,0,.35)}
+.ovbox .ovShareBtn:active{transform:translateY(1px)}
+.mFoot .mkGo + .mkGo{margin-top:6px}
+#cine .ciBar button#cineShare{flex:0 0 auto;padding:0 10px;font-size:11px}
 .trBox{position:relative;border-radius:3px;border:1px solid #4a3410;
   background:var(--br),linear-gradient(180deg,rgba(70,50,18,.97),rgba(12,9,5,.98));
   box-shadow:inset 0 1px 0 rgba(255,235,180,.35),inset 0 0 0 2px rgba(217,180,94,.45),0 0 50px rgba(255,190,80,.4),0 24px 50px rgba(0,0,0,.8)}
@@ -7808,7 +7818,18 @@ table.stand tr.me td.pct{color:#a35f18!important}
 #titleScreen .tsFoot{margin:2px 2px 0;font:700 8.5px/1.5 var(--sans);color:#93a6be;text-align:center}
 #titleScreen .tsFoot b{color:#e2c894;font-weight:900}
 #titleScreen .tsBtn[hidden]{display:none!important}
+/* ══ v82b — 타이틀 하단 '같은 개발자의 다른 작품' 1줄(교차 홍보) ═════════════════
+   360px 폭에서도 label + 링크 2개가 한 줄에 들어가고, 더 좁으면 자연스럽게 두 줄로 접힌다. */
+#titleScreen .tsX{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 6px;
+  margin:9px 0 0;padding:7px 2px 0;border-top:1px solid rgba(255,232,180,.16)}
+#titleScreen .tsXL{font:800 7.5px/1.2 var(--sans);letter-spacing:.06em;color:#8b9db4;white-space:nowrap}
+#titleScreen .tsXA{display:inline-flex;align-items:baseline;gap:3px;font:800 9px/1.3 var(--sans);
+  color:#ffe3ab;text-decoration:none;padding-bottom:1px;white-space:nowrap;
+  border-bottom:1px solid rgba(255,227,171,.42)}
+#titleScreen .tsXA i{font-style:normal;font-weight:800;font-size:7.5px;color:#a9bbd0}
+#titleScreen .tsXA:active{color:#fff6e2;border-bottom-color:#fff6e2}
 @media (max-height:700px){
+  #titleScreen .tsX{margin-top:6px;padding-top:5px}
   #titleScreen .tsBrand{padding-top:calc(14px + env(safe-area-inset-top))}
   #titleScreen .tsActs{margin-top:9px}
   .tsLogo{font-size:clamp(24px,7vw,30px)}
@@ -7820,7 +7841,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v82</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v82b</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8067,7 +8088,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v82</i></div>
+          <div class="tsKick">고교야구 감독기<i>v82b</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -8084,6 +8105,12 @@ table.stand tr.me td.pct{color:#a35f18!important}
         </button>
       </div>
       <p class="tsFoot">진행은 이 기기에 저장됩니다 · 처음이면 <b>[새 야구부 창단]</b>부터</p>
+      <!-- v82b — 같은 개발자의 다른 작품(교차 홍보) 1줄 : 새 창으로 연다 -->
+      <div class="tsX" aria-label="같은 개발자의 다른 작품">
+        <span class="tsXL">같은 개발자의 다른 작품</span>
+        <a class="tsXA" href="https://hojin8811-dev.github.io/Dot-soccer/" target="_blank" rel="noopener">꼬마일레븐 FC<i>(축구 감독)</i></a>
+        <a class="tsXA" href="https://hojin8811-dev.github.io/samgukji-jojo1/" target="_blank" rel="noopener">삼국지-꼬마영웅 난타전</a>
+      </div>
     </div>
   </div>
 
@@ -8178,6 +8205,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
     </div>
     <div class="ciBar">
       <button class="ghost" id="cineSkip">건너뛰기</button>
+      <button class="ghost" id="cineShare" data-share="draft" hidden>결과 공유하기</button>
       <button class="ghost" id="cinePrev">이전</button>
       <button class="main" id="cineNext">다음</button>
     </div>
@@ -8324,6 +8352,10 @@ table.stand tr.me td.pct{color:#a35f18!important}
       </div>
       <div class="ovbody" id="ovBody"></div>
       <p class="rec" id="ovText"></p>
+      <!-- v82b — 우리 팀 승리 결과서에만 보이는 [결과 공유하기] -->
+      <div class="ovshare" id="ovShareWrap" hidden>
+        <button class="ovShareBtn" id="btnOvShare" type="button" data-share="match">결과 공유하기</button>
+      </div>
       <div class="ovbtns">
         <button class="g" id="btnOvStand">권역 순위</button>
         <button id="btnTeams2">야구부 홈</button>
@@ -17889,9 +17921,143 @@ function showOverlay() {
        띄우지 않는다. 예전에는 둘이 겹쳐 '끝내기 승리!' 그림과 글이 결과서 위에 두 번 보였다. */
   }
   if ($('ovArt')) $('ovArt').innerHTML = ovArt;
+  /* v82b — 승리 결과서에만 [결과 공유하기](패배·무승부는 미노출) */
+  if ($('ovShareWrap')) $('ovShareWrap').hidden = !shareAch('match');
   $('overlay').classList.remove('hidden');
   navPush('overlay');
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v82b — 결과 공유하기 (경기 승리 · 시즌 결산/전국대회 우승 · 프로 지명)
+   · 문구: "꼬마베이스볼에서 [학교명] 야구부를 이끌고 [성과]을 달성했습니다! ⚾ 도전하기: URL"
+   · navigator.share 지원 → 공유 시트 / 미지원·오류(사용자 취소 제외) → 클립보드 복사 + 토스트
+   · 게임 로직·밸런스·저장(c.v 38)은 건드리지 않는다(UI·문구만). */
+const SHARE_URL = 'https://hojin8811-dev.github.io/Dot-baseball/';
+const SHARE_TITLE = '꼬마베이스볼';
+/* 받침 유무로 을/를 — '5:2 승리' → 를, '전국대회 우승' → 을 */
+function shareJosa(s) {
+  const t = String(s || '').trim();
+  if (!t) return '을';
+  const c = t.charCodeAt(t.length - 1);
+  if (c < 0xAC00 || c > 0xD7A3) return '을';
+  return ((c - 0xAC00) % 28) ? '을' : '를';
+}
+function shareSchoolName() {
+  return (CLUB && CLUB.name) || (TEAMS[MY] && TEAMS[MY].name) || '우리 학교';
+}
+function shareTextFor(ach) {
+  const a = String(ach || '').replace(/\s+$/, '');
+  return `꼬마베이스볼에서 ${shareSchoolName()} 야구부를 이끌고 ${a}${shareJosa(a)} 달성했습니다! ⚾ 도전하기: ${SHARE_URL}`;
+}
+/* 이 화면에서 자랑할 성과 — 없으면 빈 문자열(버튼 숨김) */
+function shareAch(kind) {
+  if (kind === 'draft') {
+    const d = draftCineData();
+    const n = (d && d.drafted) ? d.drafted.length : 0;
+    return n ? `프로 지명 ${n}명` : '';
+  }
+  if (kind === 'season') {
+    const d = SEASON.d || {};
+    const parts = [];
+    if (d.champion === MY) parts.push('전국대회 우승');
+    const pros = (d.off && d.off.pros) || [];
+    if (pros.length) parts.push(`프로 지명 ${pros.length}명`);
+    return parts.join(' · ');
+  }
+  /* match — 우리 팀 승리일 때만 */
+  const r = st.result || {};
+  if (!r.winner || r.winner !== st.my) return '';
+  const d = SEASON.d;
+  if (d && d.phase === 'done' && d.champion === MY) return '전국대회 우승';
+  if (st.tourPrize && st.tourPrize.champ) return `${st.tourPrize.tour || '전국대회'} 우승`;
+  const op = st.my === st.away ? st.home : st.away;
+  return `${st.score[st.my] | 0}:${st.score[op] | 0} 승리`;
+}
+function shareCopyLegacy(text, done) {
+  let ta = null;
+  try {
+    ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
+    const okc = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (okc) done(); else toast('길게 눌러 직접 복사해 주세요');
+  } catch (e) {
+    try { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); } catch (e2) {}
+    toast('길게 눌러 직접 복사해 주세요');
+  }
+}
+function shareCopy(text) {
+  const done = () => toast('결과를 클립보드에 복사했어요!');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => shareCopyLegacy(text, done));
+      return;
+    }
+  } catch (e) {}
+  shareCopyLegacy(text, done);
+}
+/* 공유 시트 → 취소가 아닌 오류면 클립보드로 폴백 */
+function shareResult(kind) {
+  const ach = shareAch(kind);
+  if (!ach) return false;
+  const text = shareTextFor(ach);
+  try { sfxUnlock(); sfx.ui(); } catch (e) {}
+  try {
+    if (navigator.share) {
+      navigator.share({ title: SHARE_TITLE, text: text, url: SHARE_URL }).catch(err => {
+        const nm = (err && err.name) || '';
+        if (nm === 'AbortError' || nm === 'NotAllowedError') return;
+        shareCopy(text);
+      });
+      return true;
+    }
+  } catch (e) {}
+  shareCopy(text);
+  return true;
+}
+/* 결과서·시즌 결과 모달·드래프트 컷의 [결과 공유하기] — 버튼 하나로 처리 */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-share]');
+  if (!b) return;
+  e.preventDefault();
+  shareResult(b.dataset.share);
+});
+window.__V82B = {
+  get ver() { return 'v82b'; },
+  get url() { return SHARE_URL; },
+  get canShare() { return !!navigator.share; },
+  ach(kind) { return shareAch(kind); },
+  text(kind) { const a = shareAch(kind); return a ? shareTextFor(a) : ''; },
+  share(kind) { return shareResult(kind); },
+  get overlayShare() {
+    const w = $('ovShareWrap'), b = $('btnOvShare');
+    return { wrap: !!w && !w.hidden, btn: !!b, txt: b ? b.textContent : '',
+      h: b ? Math.round(b.getBoundingClientRect().height) : 0 };
+  },
+  get cineShare() {
+    const b = $('cineShare');
+    return { btn: !!b, hidden: !b || b.hidden, txt: b && !b.hidden ? b.textContent : '' };
+  },
+  get footerShare() {
+    const b = document.querySelector('#mFoot [data-share]');
+    return { btn: !!b, txt: b ? b.textContent : '', kind: b ? b.dataset.share : null };
+  },
+  get titleX() {
+    const box = document.querySelector('#titleScreen .tsX');
+    if (!box) return null;
+    const r = box.getBoundingClientRect(), app = $('app').getBoundingClientRect();
+    return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height),
+      right: Math.round(r.right), vw: window.innerWidth, vh: window.innerHeight, appW: Math.round(app.width),
+      links: [...box.querySelectorAll('a')].map(a => ({ txt: a.textContent.replace(/\s+/g, ' ').trim(), href: a.getAttribute('href'),
+        target: a.getAttribute('target'), rel: a.getAttribute('rel'),
+        w: Math.round(a.getBoundingClientRect().width) })) };
+  }
+};
 
 /* v26 — 끝내기 / 역전승 / 완봉승 판정 (경기 종료 하이라이트 컷) */
 function v26ClimaxInfo() {
@@ -22502,7 +22668,8 @@ function openSeasonResult() {
       ${(off.fresh || []).length ? `<div class="mNote">${off.fresh.slice(0, 3).map(f => `<b>${f.name}</b> “${motivOf(f)}”`).join(' · ')}${off.fresh.length > 3 ? ` 외 ${off.fresh.length - 3}명` : ''}</div>` : ''}
       ${mjEnrollHtml(off.fresh || [])}</div>
     <div class="mNote">야구부 정원 <b>${clubTotal()} / ${ROSTER_CAP}명</b>${rosterBonus() ? ` (확장 +${rosterBonus()})` : ''} — 3학년 ${(off.grads || []).length}명 ${pending ? '졸업 예정' : '졸업'} · 신입생 <b>${(off.fresh || []).length}명</b> ${pending ? '입학 예정' : '입학'}</div>`);
-  openModalFoot(`<button class="mkGo" data-act="newseason">새 시즌 시작 · 신입생 입학</button>`);
+  openModalFoot((shareAch('season') ? `<button class="mkGo alt" data-share="season">결과 공유하기</button>` : '')
+    + `<button class="mkGo" data-act="newseason">새 시즌 시작 · 신입생 입학</button>`);
   $('modal').classList.add('mk');
 }
 
@@ -25630,6 +25797,9 @@ function renderCine() {
   $('cineDots').innerHTML = sl.map((_, i) => `<i class="${i === CINE.i ? 'on' : ''}"></i>`).join('');
   $('cinePrev').disabled = CINE.i === 0;
   $('cineNext').textContent = CINE.i === sl.length - 1 ? '확인' : '다음';
+  /* v82b — 프로 지명 성과가 있을 때만 [결과 공유하기] */
+  const cs = $('cineShare');
+  if (cs) cs.hidden = !(CINE.d && CINE.d.drafted && CINE.d.drafted.length);
   const l = $('cineList');
   if (s.list && CINE.d && CINE.d.drafted) {
     l.style.display = '';
@@ -37850,7 +38020,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=82', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=82b', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
