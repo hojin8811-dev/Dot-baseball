@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v76 고교야구</title>
+<title>꼬마베이스볼 · v77 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7551,13 +7551,77 @@ table.stand tr.me td.pct{color:#a35f18!important}
   #derbyBar span{font-size:8.5px;letter-spacing:-.01em}
   #derbyBar i{display:none}
 }
+
+/* ══ v77 — 승부처 '투수 vs 타자' 사선 VS 컷인 ═════════════════════════════
+   한 경기 1~2번, 8회 이후 직접 타격 승부처와 만루 위기/찬스에서만 1.4초.
+   좌(수비 팀 투수) / 우(공격 팀 타자) 사선 분할 + 가운데 VS + 맞대결 한 줄. */
+#vsCut{position:absolute;inset:0;z-index:129;pointer-events:none;overflow:hidden;opacity:0;
+  transition:opacity .16s ease-out;font-family:var(--sans)}
+#vsCut.hidden{display:none}
+#vsCut.show{opacity:1}
+#vsCut .vcL,#vsCut .vcR{position:absolute;top:0;bottom:0;width:58%;overflow:hidden;
+  transition:transform .26s cubic-bezier(.16,.9,.3,1);will-change:transform}
+#vsCut .vcL{left:0;background:var(--vc1,#1a2b4c);clip-path:polygon(0 0,100% 0,80% 100%,0 100%);transform:translateX(-103%)}
+#vsCut .vcR{right:0;background:var(--vc2,#c22a2a);clip-path:polygon(20% 0,100% 0,100% 100%,0 100%);transform:translateX(103%)}
+#vsCut.show .vcL,#vsCut.show .vcR{transform:none}
+#vsCut .vcL img,#vsCut .vcR img{position:absolute;left:50%;top:0;width:116%;height:100%;object-fit:cover;
+  object-position:center 16%;transform:translateX(-50%);filter:saturate(.94) contrast(1.06) brightness(.9)}
+#vsCut .vcR img{object-position:center 16%;transform:translateX(-50%) scaleX(-1)}
+#vsCut .vcL::after,#vsCut .vcR::after{content:'';position:absolute;inset:0;z-index:1}
+#vsCut .vcL::after{background:linear-gradient(180deg,rgba(4,8,14,.42) 0%,rgba(4,8,14,.05) 34%,rgba(4,8,14,.34) 62%,rgba(4,8,14,.92) 100%)}
+#vsCut .vcR::after{background:linear-gradient(180deg,rgba(4,8,14,.42) 0%,rgba(4,8,14,.05) 34%,rgba(4,8,14,.34) 62%,rgba(4,8,14,.92) 100%)}
+#vsCut .vcNm{position:absolute;left:7px;right:8px;bottom:19%;z-index:2;text-align:left}
+#vsCut .vcR .vcNm{text-align:right;left:8px;right:7px}
+#vsCut .vcNm i{display:inline-block;font-style:normal;font:900 7.5px var(--sans);letter-spacing:.14em;color:#241503;
+  background:linear-gradient(180deg,#ffe9b0,#dfae52);border-radius:1px;padding:1px 4px;margin-bottom:3px}
+#vsCut .vcNm b{display:block;font:900 14px var(--sans);letter-spacing:-.01em;color:#fff;
+  text-shadow:0 2px 0 rgba(4,8,14,.9),0 0 14px rgba(4,8,14,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vsCut .vcNm span{display:block;margin-top:1px;font:800 9.5px var(--sans);color:#ffe6b4;letter-spacing:.01em;
+  text-shadow:0 1px 3px rgba(0,0,0,.95)}
+#vsCut .vcSplit{position:absolute;left:50%;top:-3%;height:106%;width:3px;z-index:3;
+  background:linear-gradient(180deg,rgba(255,214,120,0) 0%,#ffd166 12%,#fff6d8 50%,#ffd166 88%,rgba(255,214,120,0) 100%);
+  transform:translateX(-50%) rotate(6.4deg);transform-origin:center;
+  box-shadow:0 0 10px rgba(255,209,102,.75),0 0 26px rgba(255,168,60,.35)}
+#vsCut .vcBadge{position:absolute;left:50%;top:47%;z-index:5;transform:translate(-50%,-50%) rotate(-7deg)}
+#vsCut .vcBadge b{display:grid;place-items:center;width:46px;height:46px;border-radius:3px;
+  font:900 19px var(--serif);letter-spacing:.02em;color:#1b1206;
+  background:linear-gradient(160deg,#fff4c8 0%,#ffd166 46%,#d99a2c 100%);
+  border:1px solid #fff0bf;box-shadow:0 3px 0 #7a4a10,0 0 22px rgba(255,196,80,.65)}
+#vsCut.show .vcBadge b{animation:vcPop .34s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes vcPop{0%{transform:scale(.5);opacity:.2}100%{transform:scale(1);opacity:1}}
+#vsCut .vcTop{position:absolute;left:0;right:0;top:5.5%;z-index:6;display:flex;align-items:center;justify-content:center;gap:5px}
+#vsCut .vcTop i{font-style:normal;font:900 8px var(--sans);letter-spacing:.12em;color:#241503;
+  background:linear-gradient(180deg,#ffe9b0,#dfae52);border-radius:1px;padding:1px 4px}
+#vsCut .vcTop span{font:800 9px var(--sans);letter-spacing:.04em;color:#f4e7cb;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+#vsCut .vcLine{position:absolute;left:0;right:0;bottom:6%;z-index:6;padding:5px 8px 6px;text-align:center;
+  background:linear-gradient(90deg,rgba(4,8,14,0) 0%,rgba(4,8,14,.8) 16%,rgba(4,8,14,.8) 84%,rgba(4,8,14,0) 100%);
+  font:800 10px var(--sans);letter-spacing:.01em;color:#f2e6cc;text-shadow:0 1px 4px rgba(0,0,0,.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vsCut .vcLine b{font:900 12px var(--sans);color:#ffd166;letter-spacing:0;margin:0 1px}
+#vsCut .vcLine em{font-style:normal;font:900 8px var(--sans);letter-spacing:.10em;color:#8fa6c0;margin:0 5px}
+#vsCut .vcBar{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:7;background:rgba(255,255,255,.14)}
+#vsCut .vcBar b{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(1);
+  background:linear-gradient(90deg,#ffd166,#ff8f3a);box-shadow:0 0 8px rgba(255,150,60,.7)}
+#vsCut.show .vcBar b{animation:vcBar 1.4s linear forwards}
+@keyframes vcBar{0%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+#vsCut .vcFlash{position:absolute;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none}
+#vsCut.show .vcFlash{animation:vcFl .3s ease-out .04s both}
+@keyframes vcFl{0%{opacity:.42}100%{opacity:0}}
+@media (max-width:374px){
+  #vsCut .vcNm b{font-size:12.5px}
+  #vsCut .vcLine{font-size:9px}
+  #vsCut .vcLine b{font-size:11px}
+}
+/* v77 — 호수비·병살 컷인은 수비 색(서늘한 하늘빛)으로 구분 */
+#bigCut.def .bcTx b{color:#eaf6ff!important;text-shadow:0 2px 0 #12324f,0 4px 16px rgba(0,0,0,.9)!important}
+#bigCut.def .bcTx u{background:#a8d6f2!important;color:#0d2233!important}
+#bigCut.def .bcTx b i{color:#9fd0f0!important}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v76</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v77</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -7725,6 +7789,21 @@ table.stand tr.me td.pct{color:#a35f18!important}
         </div>
         <div class="bcFlash" id="bcFlash"></div>
       </div>
+    </div>
+    <!-- v77 — 승부처 '투수 vs 타자' 사선 VS 컷인 (1.4초) -->
+    <div id="vsCut" class="hidden" aria-hidden="true">
+      <div class="vcL" id="vcL"><img id="vcPitImg" alt="">
+        <div class="vcNm"><i>투수</i><b id="vcPitNm">—</b><span id="vcPitSt">—</span></div>
+      </div>
+      <div class="vcR" id="vcR"><img id="vcBatImg" alt="">
+        <div class="vcNm"><i>타자</i><b id="vcBatNm">—</b><span id="vcBatSt">—</span></div>
+      </div>
+      <div class="vcSplit"></div>
+      <div class="vcBadge"><b>VS</b></div>
+      <div class="vcTop"><i id="vcTag">승부처</i><span id="vcSit">—</span></div>
+      <div class="vcLine" id="vcLine">—</div>
+      <div class="vcBar"><b></b></div>
+      <div class="vcFlash"></div>
     </div>
   </section>
 
@@ -12098,6 +12177,42 @@ const sfx = {
     sTone(58, .13, 'sine', .30, 42, .40);
     sTone(46, .17, 'sine', .24, 34, .525);
   },
+  /* v77 — 승부처 VS 컷인: 낮은 쿵 + 양쪽에서 밀려오는 바람 + 짧은 금속음(대치의 긴장) */
+  vs() {
+    sfxCall('vs');
+    sNoise(.34, 1150, .9, .15, 'bandpass', 220, 0);
+    sTone(72, .26, 'sine', .34, 42, .01);
+    sTone(1046, .10, 'triangle', .09, 1568, .05);
+    sTone(784, .12, 'triangle', .06, 1174, .14);
+  },
+  /* v77 — 다이빙 캐치: 몸이 날아가는 바람 → 글러브에 꽂히는 '퍽' → 숨죽인 관중 */
+  dive(level) {
+    sfxCall('dive');
+    const l = clamp(level == null ? .8 : level, .1, 1);
+    sNoise(.20, 1650, .8, .16 + l * .05, 'bandpass', 360, 0);
+    sTone(152, .12, 'sine', .34 + l * .10, 60, .15);
+    sNoise(.06, 1900, .9, .24 + l * .06, 'bandpass', 720, .15);
+    sNoise(.56, 860, .55, .07 + l * .05, 'bandpass', 350, .2);
+  },
+  /* v77 — 병살 타구: 2루 글러브 → 1루 송구 두 번의 '퍽' + 함성 */
+  dp(level) {
+    sfxCall('dp');
+    const l = clamp(level == null ? .8 : level, .1, 1);
+    sTone(130, .09, 'sine', .38 + l * .08, 58, 0);
+    sNoise(.05, 1520, .9, .22 + l * .06, 'bandpass', 650, 0);
+    sTone(154, .08, 'sine', .30 + l * .06, 64, .13);
+    sNoise(.05, 1620, .9, .19 + l * .05, 'bandpass', 700, .13);
+    sNoise(.34, 700, .6, .09 + l * .05, 'bandpass', 300, .2);
+  },
+  /* v77 — 관중 탄성 '으아—' (상대 홈런·삼진 등 아쉬운 순간) */
+  groan(level, dur) {
+    sfxCall('groan');
+    const l = clamp(level == null ? 1 : level, .1, 1), d = dur || 1.15;
+    sNoise(d, 620, .55, .06 + l * .10, 'bandpass', 230, 0);
+    sNoise(d * .8, 250, .8, .04 + l * .06, 'lowpass', 120, .04);
+    for (let i = 0; i < 3; i++)
+      sTone(238 - i * 19, .42 + Math.random() * .25, 'sine', .014 + l * .014, 148, Math.random() * d * .4);
+  },
   swoosh() { sfxCall('swoosh'); sNoise(.5, 1900, .8, .10, 'bandpass', 240); },
   /* 버튼 — 경쾌하고 산뜻한 UI 클릭 */
   ui() {
@@ -13757,7 +13872,11 @@ function clutchCheck() {
   C.used = true; C.ask = true; C.t = 0; C.done = '';
   C.saveRate = st.rate; C.saveAuto = !!st.auto;
   st.stage = 'clutchAsk';
-  clutchAskPaint();
+  /* v77 — 승부처 배너 앞에 '투수 vs 타자' VS 컷인 1.4초(스킵·리플레이·시뮬에서는 생략) */
+  let vs = null;
+  try { vs = vsCutCheck('clutch'); } catch (e) { vs = null; }
+  if (vs) setTimeout(() => { try { if (st.clutch && st.clutch.ask && !st.over) clutchAskPaint(); } catch (e) {} }, VSC.ms + 240);
+  else clutchAskPaint();
   crowdBurst(.82, 2.6);
   try { sfxUnlock(); sfx.cheer(.55, 1.8); } catch (e) {}
   sayC('승부처! 감독이 직접 타석에 서는 한 번의 기회입니다.', 2.8);
@@ -14264,11 +14383,14 @@ const CALL_STYLE = {
   k: ['#d6ecff', '#3f86c8'], homer: ['#fff6c8', '#ff9a1f'], safe: ['#d3ffdc', '#2aa158'],
   walk: ['#dfe9ff', '#5a76b8']
 };
-function callBanner(text, sub, style) {
+function callBanner(text, sub, style, stat) {
   const c = CALL_STYLE[style] || CALL_STYLE.hit;
   CALLB.text = text; CALLB.sub = sub || ''; CALLB.col = c[0]; CALLB.col2 = c[1];
+  /* v77 — 타구 속도·비거리 같은 수치를 제목 아래 금색으로 강조한다 */
+  CALLB.stat = stat || '';
+  CALLB.statAt = Math.round(performance.now());
   /* v67 — 콜 배너 체류 시간 단축(필드를 오래 가리지 않게). 홈런·끝내기급만 조금 길게. */
-  CALLB.t = 0; CALLB.dur = style === 'homer' ? 1.15 : style === 'k' ? .90 : .78; CALLB.style = style || 'hit';
+  CALLB.t = 0; CALLB.dur = style === 'homer' ? 1.15 : CALLB.stat ? .92 : style === 'k' ? .90 : .78; CALLB.style = style || 'hit';
   CALLB.log.push(text); if (CALLB.log.length > 60) CALLB.log.shift();
 }
 function drawCallBannerV65() {
@@ -14299,7 +14421,22 @@ function drawCallBannerV65() {
   const tg = ctx.createLinearGradient(0, -H * .045, 0, H * .045);
   tg.addColorStop(0, '#fffdf2'); tg.addColorStop(.46, CALLB.col); tg.addColorStop(1, CALLB.col2);
   ctx.fillStyle = tg; ctx.fillText(CALLB.text, 0, -1);
-  if (CALLB.sub) {
+  if (CALLB.stat) {
+    /* v77 — 타구 데이터: 이름(작게) + 수치(금색·강조) */
+    ctx.font = '900 ' + Math.round(H * .036) + 'px "Noto Sans CJK KR", sans-serif';
+    ctx.lineWidth = Math.max(4, H * .012); ctx.strokeStyle = 'rgba(6,3,0,.92)';
+    const sy = H * .068;
+    ctx.strokeText(CALLB.stat, 0, sy);
+    const sg = ctx.createLinearGradient(0, sy - H * .02, 0, sy + H * .022);
+    sg.addColorStop(0, '#fff6cf'); sg.addColorStop(.5, '#ffd166'); sg.addColorStop(1, '#e8942a');
+    ctx.fillStyle = sg; ctx.fillText(CALLB.stat, 0, sy);
+    if (CALLB.sub) {
+      ctx.font = '800 ' + Math.round(H * .024) + 'px "Noto Sans CJK KR", sans-serif';
+      ctx.lineWidth = Math.max(3, H * .008); ctx.strokeStyle = 'rgba(6,3,0,.9)';
+      ctx.strokeText(CALLB.sub, 0, H * .102);
+      ctx.fillStyle = 'rgba(255,246,224,.95)'; ctx.fillText(CALLB.sub, 0, H * .102);
+    }
+  } else if (CALLB.sub) {
     ctx.font = '700 ' + Math.round(H * .026) + 'px "Noto Sans CJK KR", sans-serif';
     ctx.lineWidth = Math.max(3, H * .009); ctx.strokeStyle = 'rgba(6,3,0,.9)';
     ctx.strokeText(CALLB.sub, 0, H * .062);
@@ -15312,10 +15449,27 @@ function drawBall() {
     ctx.fillStyle = g0;
     ctx.beginPath(); ctx.arc(b.x, b.y, r0 * 5.2, 0, 6.283); ctx.fill();
   }
+  /* v77 — 장타·홈런 타구는 잔상을 더 굵고 밝게(발광) 남긴다 */
+  const fxT = VIEW.on ? '' : (b.fx || '');
+  const fxW = fxT === 'homer' ? 1.95 : fxT === 'xbh' ? 1.55 : 1;
+  if (!pv && fxT && trail.length > 3) {
+    const a0 = trail[0], a1 = trail[trail.length - 1];
+    const gx = ctx.createLinearGradient(a0.x, a0.y, a1.x, a1.y);
+    const gc = fxT === 'homer' ? '255,238,170' : '255,246,214';
+    gx.addColorStop(0, `rgba(${gc},0)`);
+    gx.addColorStop(.55, `rgba(${gc},${fxT === 'homer' ? .34 : .24})`);
+    gx.addColorStop(1, `rgba(${gc},${fxT === 'homer' ? .92 : .72})`);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = gx; ctx.lineCap = 'round';
+    ctx.lineWidth = (fxT === 'homer' ? 9.5 : 7.5) * (b.sc == null ? 1 : Math.max(.6, b.sc));
+    ctx.beginPath(); ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y); ctx.stroke();
+    ctx.restore();
+  }
   for (let i = 0; i < trail.length; i++) {
     const t = trail[i], k = i / Math.max(1, trail.length - 1);
-    const rr = pv ? (2.1 + k * k * 6.4) * pv.w : 1.8 + k * k * 5.4;
-    const al = (.26 + .74 * k) * (pv ? .98 : .85);
+    const rr = (pv ? (2.1 + k * k * 6.4) * pv.w : 1.8 + k * k * 5.4) * fxW;
+    const al = Math.min(1, (.26 + .74 * k) * (pv ? .98 : .85) * (fxT ? 1.08 : 1));
     /* 잔디 위에서도 또렷하게 — 어두운 테두리 한 겹 + 밝은 코어 */
     if (pv) {
       ctx.beginPath(); ctx.arc(t.x, t.y, rr + 1.0, 0, 6.283);
@@ -15348,13 +15502,13 @@ function drawBall() {
     ctx.restore();
   }
   /* v31 — 원근: 가까이(홈) 올수록 커지고, 멀리(외야) 날아갈수록 작아진다 */
-  const r = (b.big ? 6.2 : 4.0) * (b.sc == null ? 1 : b.sc);
-  const halo = ctx.createRadialGradient(b.x, b.y, r * .6, b.x, b.y, r * 4.2);
-  halo.addColorStop(0, 'rgba(255,246,214,.55)');
-  halo.addColorStop(.45, 'rgba(255,240,190,.18)');
+  const r = (b.big ? 6.2 : 4.0) * (b.sc == null ? 1 : b.sc) * (fxT === 'homer' ? 1.18 : 1);
+  const halo = ctx.createRadialGradient(b.x, b.y, r * .6, b.x, b.y, r * (fxT ? 6.2 : 4.2));
+  halo.addColorStop(0, `rgba(255,246,214,${fxT ? .72 : .55})`);
+  halo.addColorStop(.45, `rgba(255,240,190,${fxT ? .30 : .18})`);
   halo.addColorStop(1, 'rgba(255,240,190,0)');
   ctx.fillStyle = halo;
-  ctx.beginPath(); ctx.arc(b.x, b.y, r * 4.2, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(b.x, b.y, r * (fxT ? 6.2 : 4.2), 0, 6.283); ctx.fill();
 
   let stretch = 1, ang = 0;
   if (trail.length > 2) {
@@ -15457,6 +15611,8 @@ function restoreLive(s) {
 }
 function startReplay(kind, label) {
   if (!REC.buf.length || REP.on) return;
+  /* v77 — 컷인(1.4~1.7초)이 화면에 떠 있으면 리플레이를 겹치지 않게 생략한다(컷인이 그 장면을 대신 보여 준다) */
+  if (BIGFX.on || VSC.on) { REP.skipCut = (REP.skipCut | 0) + 1; return; }
   REP.frames = REC.buf.slice();
   REP.saved = snapshotLive();
   REP.on = true; REP.t = 0; REP.dur = 3.0; REP.kind = kind;
@@ -15916,7 +16072,7 @@ function throwPitch(key) {
   /* v31 — 포구 순간의 미트 중심(fc_2)으로 꽂힌다. v30까지는 fc_0 미트로 계산해
      포수가 글러브를 올린 뒤(fc_1) 공이 그 아래로 지나가는 것처럼 보였다. */
   const glovePt = catCatchPt();
-  A.ball.on = false; A.ball.trail.length = 0; A.ball.groundY = null; A.ball.sc = 1; A.ball.pk = null;
+  A.ball.on = false; A.ball.trail.length = 0; A.ball.groundY = null; A.ball.sc = 1; A.ball.pk = null; A.ball.fx = '';
   A.bat.a = A.bat.b = 'idle'; A.bat.k = 0; A.bat.rot = 0;
   A.swing = -1; A.ring = null; A.particles.length = 0;
 
@@ -16149,8 +16305,14 @@ function hitAim(plan) {
 function startHit(plan, contactPt) {
   st.lastPlan = plan;
   A.swing = Math.max(A.swing, .58);
-  /* v42 — 타격감: 짧은 히트스톱 + 임팩트 스파크 */
-  m42Hitstop(plan.type === 'homer' ? .10 : .07);
+  /* v77 — 정타 티어: 홈런 · 2루타/3루타(장타) · 그 외
+     · 타자의 최종 진루(computeRuns)로 가른다 — 나중에 3루타가 생겨도 같은 식으로 잡힌다. */
+  const runs = computeRuns(plan);
+  const batTo = ((runs.moves || []).find(m => m.from === 0) || {}).to || 1;
+  const tier = plan.type === 'homer' ? 'homer'
+    : (!plan.willCatch && !plan.bunt && !plan.buntSingle && !plan.error && batTo >= 2) ? 'xbh' : '';
+  /* v42 — 타격감: 짧은 히트스톱 + 임팩트 스파크 (v77 — 히트스톱 70~90ms) */
+  m42Hitstop(tier === 'homer' ? .085 : tier === 'xbh' ? .075 : .07);
   M42.last.hit = { type: plan.type, x: Math.round(contactPt.x), y: Math.round(contactPt.y) };
   try { v66Impact(contactPt, plan); } catch (e) {}
   const bp0 = tokenPos('bat');
@@ -16158,14 +16320,16 @@ function startHit(plan, contactPt) {
   impactRing(contactPt.x, contactPt.y, plan.type === 'homer' ? 1.7 : 1.1);
   burst(contactPt.x, contactPt.y, 14, 'rgba(255,238,200,.95)', 150, .5);
   burst(contactPt.x, contactPt.y + 6, 8, 'rgba(176,128,80,.9)', 90, .7);
-  shake(plan.type === 'homer' ? 7 : 4.5);
-  A.flash = plan.type === 'homer' ? .42 : .13;
+  shake(tier === 'homer' ? 8.5 : tier === 'xbh' ? 7.5 : 4.5);
+  A.flash = tier === 'homer' ? .46 : tier === 'xbh' ? .30 : .13;
+  A.ball.fx = tier;                    /* v77 — 장타·홈런 궤적 잔상 굵기·발광 */
   /* v68c — 배트 3단: 잡히는 타구·땅볼 = '딱!' / 빠져나가는 장타·홈런 = '까앙!' */
   const batTier = plan.type === 'homer' ? 'blast'
     : plan.willCatch ? 'crack'
     : (plan.type === 'fly' || plan.type === 'liner') ? 'blast' : 'crack';
   sfx.bat(plan.type === 'homer' ? 1 : plan.willCatch ? .45 : .72, batTier);
-  if (plan.type === 'homer') { sfx.homer(); crowdBurst(1, 3.2); try { bigHitPunch(plan, contactPt); } catch (e) {} }
+  if (tier === 'homer') { sfx.homer(); crowdBurst(1, 3.2); try { bigHitPunch(plan, contactPt, tier); } catch (e) {} }
+  else if (tier === 'xbh') { crowdBurst(.9, 2.2); try { bigHitPunch(plan, contactPt, tier); } catch (e) {} }
   else crowdBurst(plan.willCatch ? .3 : .6, 1.6);
 
   const aim = hitAim(plan);
@@ -16186,7 +16350,6 @@ function startHit(plan, contactPt) {
   const hops = plan.bunt || plan.buntSingle ? 2 : plan.type === 'ground' ? (plan.willCatch ? 2 : 3)
              : plan.type === 'liner' ? (plan.willCatch ? 1 : 2) : plan.type === 'fly' ? 1 : 0;
 
-  const runs = computeRuns(plan);
   const steps = [];
   steps.push({
     name: 'contact', dur: .17,
@@ -16305,19 +16468,24 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
       plan.doublePlay ? '병살 수비!' : plan.sacFly ? '희생플라이' : plan.bunt ? '번트 아웃' :
       plan.type === 'ground' ? '땅볼 아웃' : plan.type === 'liner' ? '라인드라이브 아웃' : '플라이 아웃',
       plan.doublePlay ? 'dp' : 'out');
+    /* v77 — 수비 도파민 컷인: 다이빙 캐치 호수비 · 병살타 위기 탈출 (경기당 각 1회) */
+    try { v77DefCut(plan, fielderKey); } catch (e) {}
   } else {
     A.ball.on = false;
+    A.ball.fx = '';
     A.ball.big = 0;
     burst(target.x, target.y, 10, 'rgba(230,220,180,.8)', 70, .5);
     if (plan.type === 'homer') {
       A.flash = .5; shake(6);
       say(`홈런!!! ${plan.dist}m · 타구속도 ${plan.ev}km/h!`, anPick('homer'), 2.4);
       crowdBurst(1, 3.4);
-      callBanner('HOME RUN!', `${plan.dist}m · ${plan.ev}km/h · ${curBatter().name}`, 'homer');
+      /* v77 — 타구 데이터(속도·비거리)를 배너 금색 수치로 강조(컷인이 걷힌 뒤에 이어서) */
+      try { bannerAfterCut('HOME RUN!', curBatter().name, 'homer', `${plan.ev}km/h · ${plan.dist}m`); } catch (e) {}
       /* v61 — 홈런은 화면 컷인까지(우리 팀 = 배트 플립 · 상대 = 실점 경고) */
       try {
         bigCut('homer', { sub: `${curBatter().name} · ${plan.dist}m · ${plan.ev}km/h`,
-          tag: bk === st.my ? '배트 플립' : (((TEAMS[bk] || {}).name || '상대') + ' 홈런') });
+          tag: bk === st.my ? '배트 플립' : (((TEAMS[bk] || {}).name || '상대') + ' 홈런'),
+          ally: bk === st.my });
       } catch (e) {}
     } else if (plan.infSingle) {
       /* v52 — 발 빠른 타자의 내야안타 */
@@ -16332,7 +16500,8 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
       const bm = runs.moves.find(m => m.from === 0);
       const bt = bm ? bm.to : 1;
       callBanner(plan.buntSingle ? 'BUNT HIT!' : bt >= 3 ? 'TRIPLE!' : bt === 2 ? 'DOUBLE!' : 'HIT!',
-        `${curBatter().name} · ${plan.type === 'liner' ? '라인드라이브' : plan.type === 'fly' ? '외야 안타' : plan.buntSingle ? '번트 안타' : '안타'}`, 'hit');
+        `${curBatter().name} · ${plan.type === 'liner' ? '라인드라이브' : plan.type === 'fly' ? '외야 안타' : plan.buntSingle ? '번트 안타' : '안타'}`, 'hit',
+        bt >= 2 ? `${plan.ev}km/h · ${plan.dist}m` : '');
     }
   }
 
@@ -16808,7 +16977,10 @@ function afterPlay() {
   if (bk !== st.my) aiOffense();
   else aiDefense();
   /* v34 — 8회 이후 득점권 찬스: 경기당 1번 승부처 배너 */
-  if (bk === st.my) clutchCheck();
+  let vClutch = false;
+  if (bk === st.my) { try { vClutch = clutchCheck(); } catch (e) { vClutch = false; } }
+  /* v77 — 만루 위기/찬스 진입 VS 컷인(승부처 배너가 안 뜬 타석에 한해) */
+  if (!vClutch) { try { vsCutCheck('loaded'); } catch (e) {} }
   /* v69 — 9회말·연장 2사 승부처: 테두리 맥동 · 심장박동 · 짧은 진동 */
   try { lateClutchCheck(); } catch (e) {}
   /* v54 — 자동 불펜 운영: 이 타석이 끝난 뒤(수비 중) 투구수·9회 규칙을 판단해 교체 */
@@ -16902,6 +17074,7 @@ function finishGame(reason) {
   if (st.over) return;
   clutchAbort();
   try { lateClutchClear(); } catch (e) {}
+  try { vsCutHide(true); } catch (e) {}   /* v77 — 경기 종료 시 VS 컷인 즉시 걷기 */
   try { const db = $('derbyBar'); if (db) db.classList.add('hidden'); } catch (e) {}
   st.over = true; st.auto = false; st.stage = 'over'; st.step = null; st.seq = [];
   try { talkChipPaint(); } catch (e) {}   /* v75 — 경기 종료 = 팀 토크 배지 즉시 걷기 */
@@ -18099,6 +18272,10 @@ function setupMatch(mine, rival, startAuto, venue) {
   st.shift[mine] = 'normal'; st.shift[rival] = 'normal';
   st.bases = [null, null, null];
   st.halfRuns = 0;
+  /* v77 — 경기마다 VS 컷인·수비 컷인 횟수를 새로 센다 + 새 컷인 그림을 미리 받아 둔다(첫 발동에 빈 칸이 없게) */
+  try { vsCutReset(); } catch (e) {}
+  try { ['cut_dive', 'cut_dp'].forEach(n => { const im = new Image(); im.src = 'assets/scenes/' + n + '.webp'; }); } catch (e) {}
+  try { DEFCUT.dive = 0; DEFCUT.dp = 0; DEFCUT.log.length = 0; } catch (e) {}
   st.sp51 = (TEAMS[mine] && TEAMS[mine].rotation[0]) ? TEAMS[mine].rotation[0].name : '';   /* v51 — 오늘 선발(보직 기록용) */
   [mine, rival].forEach(k => {
     const t = TEAMS[k];
@@ -25319,20 +25496,52 @@ function mgrRepCheck() {
 }
 
 /* ══ ⑤ 도파민 컷인 — 홈런 · 끝내기 · 삼진 ═══════════════════════════ */
-const BIGFX = { on: false, n: 0, last: null, timer: 0 };
+const BIGFX = { on: false, n: 0, last: null, timer: 0, log: [] };
+/* v77 — 호수비(다이빙 캐치)·병살타 컷인 2종 추가 */
+const BIG_KIND = {
+  homer:   { kick: 'HOME RUN',     title: '홈런!',   img: 'cut_homer',       tag: '배트 플립',   ms: 1700 },
+  walkoff: { kick: 'SAYONARA',     title: '끝내기!', img: 'walkoff_climax',  tag: '끝내기 승리', ms: 1700 },
+  k:       { kick: 'STRIKE THREE', title: '삼진!',   img: 'cut_strikeout',   tag: '위기 탈출',   ms: 1250 },
+  dive:    { kick: 'DIVING CATCH', title: '호수비!', img: 'cut_dive',        tag: '다이빙 캐치', ms: 1500 },
+  dp:      { kick: 'DOUBLE PLAY',  title: '병살!',   img: 'cut_dp',          tag: '위기 탈출',   ms: 1500 }
+};
+/* v77 — 컷인이 화면을 덮는 동안 콜 배너는 죽이고(#bigCut이 CALLB.t=-1로 내린다),
+   컷인이 걷힌 뒤에 타구 수치 배너를 이어서 띄운다. */
+const BANNER_AFTER = { t: 0 };
+function bannerAfterCut(text, sub, style, stat) {
+  clearTimeout(BANNER_AFTER.t);
+  const delay = ((BIG_KIND[style] || {}).ms || 1500) + 80;
+  BANNER_AFTER.t = setTimeout(() => {
+    try { if (st.started && !st.over) callBanner(text, sub, style, stat); } catch (e) {}
+  }, delay);
+}
+/* v77 — 컷인과 같은 프레임에 관중 환호/탄성을 맞물려 재생한다(우리 팀 득실에 따라 갈린다). */
+function bigCutSfx(kind, d) {
+  const ally = (d && d.ally != null) ? !!d.ally : true;
+  if (kind === 'homer' || kind === 'walkoff') {
+    if (ally) { sfx.cheer(1, 2.0); } else { sfx.groan(1, 1.35); }
+  } else if (kind === 'k') {
+    /* 미트 소리는 투구 판정 순간(throwPitch)에 이미 맞아 들어간다 — 여기서는 관중만 얹는다 */
+    if (ally) sfx.cheer(.9, 1.5); else sfx.groan(.7, 1.0);
+  } else if (kind === 'dive') {
+    sfx.dive(ally ? .95 : .6); if (ally) sfx.cheer(.85, 1.5); else sfx.groan(.5, .9);
+  } else if (kind === 'dp') {
+    sfx.dp(ally ? .95 : .6); if (ally) sfx.cheer(.9, 1.4); else sfx.groan(.5, .9);
+  }
+}
 function bigCut(kind, d) {
   d = d || {};
   const el = $('bigCut');
   if (!el) return null;
+  const K = BIG_KIND[kind] || BIG_KIND.homer;
   const noArt = !!d.noart;   /* v62 — 삼진도 전용 컷인 그림(cut_strikeout)을 쓴다 */
   el.classList.toggle('noart', noArt);
   el.classList.toggle('knock', kind === 'k');
-  if (!noArt) $('bcImg').src = 'assets/scenes/' + (d.img || (kind === 'k' ? 'cut_strikeout' : 'cut_homer')) + '.webp';
-  const kick = kind === 'homer' ? 'HOME RUN' : kind === 'walkoff' ? 'SAYONARA' : 'STRIKE THREE';
-  const title = kind === 'homer' ? '홈런!' : kind === 'walkoff' ? '끝내기!' : '삼진!';
-  $('bcT').innerHTML = '<i>' + kick + '</i>' + title;
+  el.classList.toggle('def', kind === 'dive' || kind === 'dp');
+  if (!noArt) $('bcImg').src = 'assets/scenes/' + (d.img || K.img) + '.webp';
+  $('bcT').innerHTML = '<i>' + K.kick + '</i>' + K.title;
   $('bcS').textContent = d.sub || '';
-  $('bcU').textContent = d.tag || (kind === 'homer' ? '배트 플립' : kind === 'walkoff' ? '끝내기 승리' : '위기 탈출');
+  $('bcU').textContent = d.tag || K.tag;
   el.classList.remove('hidden');
   void el.offsetWidth;
   el.classList.add('show');
@@ -25353,14 +25562,18 @@ function bigCut(kind, d) {
     A.flash = Math.max(A.flash, kind === 'k' ? .18 : .34);
     shake(kind === 'k' ? 3 : 5);
   } catch (e) {}
+  /* v77 — 효과음 싱크: 컷인이 화면에 들어오는 순간 관중 환호/탄성 */
+  try { bigCutSfx(kind, d); } catch (e) {}
   clearTimeout(BIGFX.timer);
   BIGFX.timer = setTimeout(() => {
     BIGFX.on = false;
     el.classList.remove('show');
     setTimeout(() => { if (!BIGFX.on) el.classList.add('hidden'); }, 320);
-  }, kind === 'k' ? 1250 : 1700);
+  }, K.ms);
   BIGFX.on = true; BIGFX.n++;
   BIGFX.last = { kind: kind, sub: d.sub || '', tag: $('bcU').textContent };
+  BIGFX.log.push({ kind: kind, sub: d.sub || '', at: Math.round(performance.now()) });
+  if (BIGFX.log.length > 40) BIGFX.log.shift();
   return BIGFX.last;
 }
 /* v73 — [버그2] 경기 종료 결과서를 열기 전에 남아 있는 컷인(#bigCut)을 확실히 걷는다.
@@ -25374,17 +25587,175 @@ function bigCutClear() {
   el.classList.add('hidden');
 }
 
-/* 타격 순간 — 홈런이면 히트스톱·충격·파티클을 한 단계 더 */
-function bigHitPunch(plan, contactPt) {
-  if (!plan) return;
-  if (plan.type !== 'homer') return;
+/* ══ v77 — 승부처 '투수 vs 타자' 사선 VS 컷인 ══════════════════════════════
+   조건: ① 8회 이후 [승부처 직접 타격] 배너가 뜨는 순간 ② 만루 위기/찬스 진입.
+   경기당 최대 2회 · 1.4초 · 스킵(×3 이상)·리플레이·일시정지·모달·시뮬에서는 생략. */
+const VSC = { on: false, n: 0, max: 2, ms: 1400, key: '', at: 0, timer: 0, hideT: 0,
+  last: null, skip: 0, why: '', log: [] };
+
+function vsCutSkipWhy() {
+  if (typeof SIM !== 'undefined' && SIM) return 'sim';
+  if (!st.started || st.over) return 'state';
+  if (REP.on) return 'replay';
+  if (st.paused) return 'paused';
+  if ((Number(st.rate) || 1) >= 3) return 'rate';
+  if (VSC.on) return 'busy';
+  if (typeof BIGFX !== 'undefined' && BIGFX.on) return 'bigcut';
+  if (document.querySelector('#modal.show')) return 'modal';
+  return '';
+}
+function vscPitcher() {
   try {
-    m42Hitstop(.17);
-    impactRing(contactPt.x, contactPt.y, 2.2);
-    burst(contactPt.x, contactPt.y, 26, 'rgba(255,246,214,.98)', 210, .62);
-    burst(contactPt.x, contactPt.y + 8, 14, 'rgba(204,150,84,.9)', 140, .8);
-    A.flash = Math.max(A.flash, .5);
-    shake(8.5);
+    const p = curPitcher() || {};
+    const kmh = Number(p.kmh) || (typeof pitcherKmh === 'function' ? pitcherKmh(p) : 136);
+    return { name: p.name || '투수', kmh: Math.round(kmh), team: teamOf(fieldingKey()),
+      url: (typeof IMG_BASE !== 'undefined' ? IMG_BASE : 'assets/') + portraitOf(p, true) + '.png' };
+  } catch (e) { return null; }
+}
+function vscBatter() {
+  try {
+    const b = curBatter() || {};
+    let avg = b.avg, src = '타율';
+    /* 시즌 타수가 없으면 통산 → 그것도 없으면 능력치로 만든 기대 타율(상대 팀 타자와 같은 식) */
+    if (!avg || avg === '.000') {
+      try { const cl = careerLine(b); if (cl && cl.ab >= 8) { avg = cl.avg; src = '통산 타율'; } } catch (e2) {}
+    }
+    if (!avg || avg === '.000') {
+      const c = b.stats && b.stats[0] ? b.stats[0][1] : 62, ey = b.stats && b.stats[2] ? b.stats[2][1] : 62;
+      try { avg = fmtAvg(clamp(.222 + (c - 62) * .0022 + (ey - 62) * .0008, .170, .348)); }
+      catch (e3) { avg = '—'; }
+    }
+    return { name: b.name || '타자', avg: avg || '—', avgSrc: src, team: teamOf(battingKey()),
+      url: (typeof IMG_BASE !== 'undefined' ? IMG_BASE : 'assets/') + portraitOf(b, false) + '.png' };
+  } catch (e) { return null; }
+}
+function vsCutModeTag(mode) {
+  return mode === 'clutch' ? '승부처' : (battingKey() === st.my ? '만루 찬스' : '만루 위기');
+}
+function vsCutSitText() {
+  const inn = st.inning + '회' + (st.half === 'top' ? '초' : '말');
+  if (st.bases[0] && st.bases[1] && st.bases[2]) return inn + ' · ' + st.outs + '사 만루';
+  try { return clutchSitText(); } catch (e) { return inn + ' · ' + st.outs + '사'; }
+}
+function vsCutShow(mode) {
+  const el = $('vsCut');
+  if (!el) return null;
+  const pit = vscPitcher(), bat = vscBatter();
+  if (!pit || !bat) return null;
+  try {
+    const L = $('vcL'), R = $('vcR');
+    if (L) L.style.setProperty('--vc1', pit.team.color || '#1a2b4c');
+    if (R) R.style.setProperty('--vc2', bat.team.color || '#c22a2a');
+    const pi = $('vcPitImg'), bi = $('vcBatImg');
+    if (pi) pi.src = pit.url;
+    if (bi) bi.src = bat.url;
+  } catch (e) {}
+  if ($('vcPitNm')) $('vcPitNm').textContent = pit.name;
+  if ($('vcPitSt')) $('vcPitSt').textContent = '최고 구속 ' + pit.kmh + 'km';
+  if ($('vcBatNm')) $('vcBatNm').textContent = bat.name;
+  if ($('vcBatSt')) $('vcBatSt').textContent = (bat.avgSrc || '타율') + ' ' + bat.avg;
+  if ($('vcTag')) $('vcTag').textContent = vsCutModeTag(mode);
+  if ($('vcSit')) $('vcSit').textContent = vsCutSitText();
+  if ($('vcLine')) $('vcLine').innerHTML = '최고 구속 <b>' + pit.kmh + '</b>km <em>VS</em> 타율 <b>' + bat.avg + '</b>';
+  el.classList.remove('hidden');
+  el.setAttribute('aria-hidden', 'false');
+  void el.offsetWidth;
+  el.classList.add('show');
+  try {
+    const bar = el.querySelector('.vcBar b');
+    if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+  } catch (e) {}
+  try { sfxUnlock(); sfx.vs(); } catch (e) {}
+  try { shake(1.6); } catch (e) {}
+  clearTimeout(VSC.timer); clearTimeout(VSC.hideT);
+  VSC.on = true; VSC.n++; VSC.at = Date.now(); VSC.why = '';
+  VSC.last = { mode: mode, tag: vsCutModeTag(mode), inning: st.inning, half: st.half, outs: st.outs,
+    bases: [!!st.bases[0], !!st.bases[1], !!st.bases[2]],
+    pitcher: pit.name, kmh: pit.kmh, batter: bat.name, avg: bat.avg,
+    sit: ($('vcSit') || {}).textContent || '', line: ($('vcLine') || {}).textContent || '' };
+  VSC.log.push(Object.assign({ at: Math.round(performance.now()) }, VSC.last));
+  if (VSC.log.length > 20) VSC.log.shift();
+  VSC.timer = setTimeout(() => vsCutHide(false), VSC.ms);
+  return VSC.last;
+}
+function vsCutHide(instant) {
+  const el = $('vsCut');
+  clearTimeout(VSC.timer); VSC.timer = 0; VSC.on = false;
+  if (!el) return;
+  el.classList.remove('show');
+  if (instant) { el.classList.add('hidden'); el.setAttribute('aria-hidden', 'true'); return; }
+  clearTimeout(VSC.hideT);
+  VSC.hideT = setTimeout(() => {
+    if (VSC.on) return;
+    el.classList.add('hidden'); el.setAttribute('aria-hidden', 'true');
+  }, 200);
+}
+function vsCutReset() {
+  vsCutHide(true);
+  VSC.n = 0; VSC.key = ''; VSC.at = 0; VSC.log.length = 0; VSC.last = null; VSC.skip = 0; VSC.why = '';
+}
+/* v77 — 수비 컷인(호수비·병살타) 발동기 — 경기당 각 1회, 스킵·리플레이·시뮬에서는 생략 */
+const DEFCUT = { dive: 0, dp: 0, log: [] };
+function cutSkipWhy() {
+  if (typeof SIM !== 'undefined' && SIM) return 'sim';
+  if (!st.started || st.over) return 'state';
+  if (REP.on) return 'replay';
+  if ((Number(st.rate) || 1) >= 3) return 'rate';
+  if (BIGFX.on || VSC.on) return 'busy';
+  if (document.querySelector('#modal.show')) return 'modal';
+  return '';
+}
+function v77DefCut(plan, fielderKey) {
+  if (!plan || !plan.willCatch) return null;
+  const ally = fieldingKey() === st.my;
+  const bname = (() => { try { return curBatter().name; } catch (e) { return '타자'; } })();
+  if (plan.doublePlay && !DEFCUT.dp) {
+    if (!ally) return null;              /* 우리 수비의 병살만 축하한다 */
+    const skip = cutSkipWhy();
+    if (skip) { DEFCUT.log.push({ kind: 'dp', skip: skip, at: Math.round(performance.now()) }); return null; }
+    DEFCUT.dp++;
+    const outsAfter = st.outs + 2;
+    return bigCut('dp', { sub: `${bname} 병살타 · ${st.inning}회 ${outsAfter}사`,
+      tag: outsAfter >= 3 ? '위기 탈출' : '병살 수비', ally: true });
+  }
+  if (plan.dive && !DEFCUT.dive) {
+    if (!ally && (plan.diveLat || 0) < 30) return null;   /* 상대 호수비는 아주 대단한 것만 */
+    const skip = cutSkipWhy();
+    if (skip) { DEFCUT.log.push({ kind: 'dive', skip: skip, at: Math.round(performance.now()) }); return null; }
+    DEFCUT.dive++;
+    return bigCut('dive', { sub: `${bname} 타구를 다이빙 캐치! ${plan.dist}m ${plan.type === 'ground' ? '땅볼' : '라인드라이브'}`,
+      tag: '다이빙 캐치', ally: ally });
+  }
+  return null;
+}
+function vsCutCheck(mode) {
+  mode = mode || 'loaded';
+  const why = vsCutSkipWhy();
+  if (mode === 'loaded') {
+    if (!(st.bases[0] && st.bases[1] && st.bases[2])) return null;
+    if (st.outs >= 3) return null;
+  }
+  const key = (mode === 'clutch' ? 'c:' : 'l:') + st.inning + ':' + st.half;
+  if (VSC.key === key) return null;
+  if (Date.now() - (VSC.at || 0) < 7000) return null;
+  if (VSC.n >= VSC.max) { VSC.why = 'cap'; return null; }
+  if (why) { VSC.skip++; VSC.why = why; return null; }
+  VSC.key = key;
+  return vsCutShow(mode);
+}
+
+/* 타격 순간 — 정타(2루타·3루타·홈런) 티어에 따라 히트스톱·충격·파티클을 한 단계 더 */
+function bigHitPunch(plan, contactPt, tier) {
+  if (!plan) return;
+  const homer = plan.type === 'homer';
+  if (!homer && !tier) return;
+  try {
+    m42Hitstop(homer ? .085 : .075);      /* v77 — 70~90ms 프레임 정지 */
+    impactRing(contactPt.x, contactPt.y, homer ? 2.2 : 1.7);
+    burst(contactPt.x, contactPt.y, homer ? 26 : 18, 'rgba(255,246,214,.98)', homer ? 210 : 170, .62);
+    burst(contactPt.x, contactPt.y + 8, homer ? 14 : 10, 'rgba(204,150,84,.9)', 140, .8);
+    A.flash = Math.max(A.flash, homer ? .46 : .30);   /* 화이트 플래시 */
+    shake(homer ? 8.5 : 7.5);                          /* 강한 쉐이크 7~9 */
   } catch (e) {}
 }
 
@@ -25477,6 +25848,74 @@ window.__V61 = {
     get fxOn() { return { on: BIGFX.on, n: BIGFX.n, hidden: $('bigCut').classList.contains('hidden') }; }
 };
 
+/* v77 — 검수·시연용 훅 (VS 컷인 · 히트스톱 · 호수비/병살 컷인) */
+window.__V77 = {
+  get ver() { return { title: document.title, brand: (document.querySelector('.brand i') || {}).textContent || '' }; },
+  get vs() { return { n: VSC.n, max: VSC.max, on: VSC.on, hidden: $('vsCut').classList.contains('hidden'),
+    last: VSC.last, log: VSC.log.slice(-6), skip: VSC.skip, why: VSC.why }; },
+  get def() { return { dive: DEFCUT.dive, dp: DEFCUT.dp, log: DEFCUT.log.slice(-6) }; },
+  get rep() { return { replay: !!REP.on, big: !!BIGFX.on, vs: !!VSC.on, rate: st.rate, paused: !!st.paused, stage: st.stage,
+    step: st.step ? { name: st.step.name, t: Math.round((st.step.t || 0) * 1000) / 1000, dur: st.step.dur } : null,
+    seq: (st.seq || []).length, hold: HOLD.held, holdPhase: HOLD.phase, clock: Math.round((st.clock || 0) * 100) / 100 }; },
+  get big() { return { n: BIGFX.n, on: BIGFX.on, last: BIGFX.last, log: BIGFX.log.slice(-6) }; },
+  get feel() {
+    return { stop: Math.round(M42.stop * 1000) / 1000, hitstop: M42.log.hitstop,
+      flash: Math.round((A.flash || 0) * 100) / 100, shake: Math.round((A.shake || 0) * 10) / 10,
+      ballFx: (A.ball && A.ball.fx) || '', trail: (A.ball && A.ball.trail ? A.ball.trail.length : 0),
+      banner: { text: CALLB.text, sub: CALLB.sub, stat: CALLB.stat || '', dur: CALLB.dur },
+      calls: (SFX.calls || []).slice(-12) };
+  },
+  /* 상태 지정 — 실제 트리거(승부처 배너·만루)를 그대로 타기 위한 준비 */
+  sit(o) {
+    o = o || {};
+    if (!st.started || st.over) return null;
+    /* 검수 편의 — 진행을 멈추고 장면을 만든다(경기 규칙은 건드리지 않는다) */
+    if (o.freeze !== false) {
+      st.auto = false; st.paused = false; st.stage = 'idle';
+      st.seq = []; st.step = null; st.talkDone = true;
+      if (typeof autoTimer !== 'undefined') autoTimer = 0;
+      try { vsCutHide(true); } catch (e) {}
+    }
+    if (o.inning != null) st.inning = o.inning;
+    if (o.half) st.half = o.half;
+    if (o.outs != null) st.outs = o.outs;
+    if (o.bases) st.bases = [o.bases[0] || null, o.bases[1] || null, o.bases[2] || null];
+    if (o.homeScore != null) st.score[st.home] = o.homeScore;
+    if (o.awayScore != null) st.score[st.away] = o.awayScore;
+    if (o.rate != null) st.rate = o.rate;
+    return { inning: st.inning, half: st.half, outs: st.outs, bases: st.bases.map(b => !!b), score: st.score, iov: !!$('vsCut') };
+  },
+  /* 검수용 — 진행을 멈춰 놓고 한 장면씩 확인한다(실제 트리거 함수는 그대로) */
+  freeze() {
+    try {
+      st.auto = false; st.paused = false; st.stage = 'idle';
+      st.seq = []; st.step = null;
+      if (typeof autoTimer !== 'undefined') autoTimer = 0;
+      return { auto: st.auto, stage: st.stage, seq: st.seq.length };
+    } catch (e) { return { err: String(e) }; }
+  },
+  clutch() { try { return clutchCheck(); } catch (e) { return { err: String(e) }; } },
+  loaded() { try { return vsCutCheck('loaded'); } catch (e) { return { err: String(e) }; } },
+  vsShow(mode) { try { return vsCutShow(mode || 'loaded'); } catch (e) { return { err: String(e) }; } },
+  vsCount(n) { VSC.n = (n | 0); return VSC.n; },
+  vsHide() { try { vsCutHide(true); return true; } catch (e) { return false; } },
+  dive() { try { return v77DefCut({ willCatch: true, dive: true, diveLat: 38, dist: 62, type: 'liner', doublePlay: false }, 'fSS'); } catch (e) { return { err: String(e) }; } },
+  dp() { try { return v77DefCut({ willCatch: true, dive: false, dist: 28, type: 'ground', doublePlay: true }, 'fSS'); } catch (e) { return { err: String(e) }; } },
+  cut(kind, sub) { try { return bigCut(kind || 'dive', { sub: sub || '테스트 컷인', ally: true }); } catch (e) { return { err: String(e) }; } },
+  /* 실제 타격 엔진으로 장타를 태운다 — 히트스톱·플래시·쉐이크·잔상·배너 수치까지 계측 */
+  xbh(type) {
+    if (!st.started || st.over) return null;
+    const t = type || 'liner';
+    const plan = { kind: 'hit', type: t, willCatch: false, zone: t === 'homer' ? 'homer' : 'out', hitSign: 1,
+      dist: t === 'homer' ? 126 : 88, ev: t === 'homer' ? 152 : 146, forceDive: false, pt: PITCHES.fast };
+    st.auto = false; st.paused = false; st.strike = 0; st.ball = 0;
+    if (st.stage !== 'idle') { st.stage = 'idle'; st.seq = []; st.step = null; }
+    A.swing = -1; A.ball.on = false; A.fielders = {};
+    const cp = tokenPos('bat');
+    startHit(plan, { x: cp.x, y: cp.y + cp.r * .9 });
+    return this.feel;
+  }
+};
 
 window.__V68 = {
   get ver() { return { title: document.title, asset: (typeof ASSET_V !== 'undefined' ? ASSET_V : null) }; },
@@ -35189,7 +35628,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=76', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=77', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
@@ -35878,17 +36317,37 @@ function v66BannerDraw() {
     ctx.fillStyle = sg; ctx.fillText(text, 0, 0);
     ctx.restore();
   }
+  /* v77 — 타구 수치(속도·비거리) 금색 강조 — 장타·홈런 배너에서만 */
+  if (CALLB.stat) {
+    const kfs = clamp(fs * .40, 11, 24);
+    const ky = fs * .78;
+    ctx.save();
+    ctx.transform(1, 0, .19, 1, 0, 0);      /* 사선을 되돌린다 */
+    ctx.font = '900 ' + kfs.toFixed(1) + 'px ' + fam;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = kfs * .46; ctx.strokeStyle = 'rgba(14,10,5,.92)';
+    ctx.strokeText(CALLB.stat, 0, ky);
+    ctx.lineWidth = kfs * .20; ctx.strokeStyle = 'rgba(255,252,236,.95)';
+    ctx.strokeText(CALLB.stat, 0, ky);
+    const kg = ctx.createLinearGradient(0, ky - kfs * .55, 0, ky + kfs * .55);
+    kg.addColorStop(0, '#fff2b8'); kg.addColorStop(.40, '#ffc93e'); kg.addColorStop(1, '#ef8a10');
+    ctx.fillStyle = kg; ctx.fillText(CALLB.stat, 0, ky);
+    ctx.restore();
+  }
   /* 서브 문구 */
   if (CALLB.sub) {
-    const sfs = clamp(fs * .28, 9, 17);
+    const sfs = clamp(fs * (CALLB.stat ? .25 : .28), 9, 17);
+    const sy = fs * (CALLB.stat ? 1.10 : .78);
+    ctx.save();
     ctx.font = '900 ' + sfs.toFixed(1) + 'px ' + fam;
     ctx.transform(1, 0, .19, 1, 0, 0);      /* 서브는 사선을 되돌린다 */
     ctx.lineWidth = sfs * .55; ctx.strokeStyle = 'rgba(12,10,6,.92)';
-    ctx.strokeText(CALLB.sub, 0, fs * .78);
+    ctx.strokeText(CALLB.sub, 0, sy);
     ctx.lineWidth = sfs * .30; ctx.strokeStyle = 'rgba(255,253,244,.96)';
-    ctx.strokeText(CALLB.sub, 0, fs * .78);
+    ctx.strokeText(CALLB.sub, 0, sy);
     ctx.fillStyle = '#2a2118';
-    ctx.fillText(CALLB.sub, 0, fs * .78);
+    ctx.fillText(CALLB.sub, 0, sy);
+    ctx.restore();
   }
   ctx.restore();
 }
