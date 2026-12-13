@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v80 고교야구</title>
+<title>꼬마베이스볼 · v81 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7730,13 +7730,72 @@ table.stand tr.me td.pct{color:#a35f18!important}
 #bigCut.def .bcTx b{color:#eaf6ff!important;text-shadow:0 2px 0 #12324f,0 4px 16px rgba(0,0,0,.9)!important}
 #bigCut.def .bcTx u{background:#a8d6f2!important;color:#0d2233!important}
 #bigCut.def .bcTx b i{color:#9fd0f0!important}
+
+/* ══ v81 — 타이틀 화면 ═══════════════════════════════════════════════════════
+   부팅 즉시 이 화면이 먼저 뜬다(예전엔 0.52초 뒤 maybeAutoIntro 가 창단 화면을 덮어 번쩍였다).
+   · 고교야구 일러스트(흙운동장)를 배경으로 깔고, 아래로 갈수록 진해지는 그라디언트 + 반투명 네이비
+     배지 위에 로고를 얹어 어떤 그림 위에서도 글자 대비 4.5:1 이상을 지킨다.
+   · [이어하기]는 저장된 구단명·시즌·주차를 버튼 안에 그대로 보여 준다(아이보리 카드 + 네이비 글씨). */
+#titleScreen{position:absolute;inset:0;z-index:58;display:flex;flex-direction:column;
+  background:#070c14;overflow:hidden;color:#fff}
+#titleScreen.hidden{display:none}
+#titleScreen .tsBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;
+  image-rendering:auto}
+#titleScreen .tsShade{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,11,20,.42) 0%,rgba(6,11,20,.16) 26%,rgba(6,11,20,.40) 44%,
+    rgba(6,10,19,.74) 58%,rgba(5,9,17,.92) 72%,#05080d 100%)}
+#titleScreen .tsWrap{position:relative;z-index:2;flex:1 1 auto;display:flex;flex-direction:column;
+  justify-content:flex-end;gap:8px;padding:0 18px calc(16px + env(safe-area-inset-bottom));
+  overflow-y:auto;-webkit-overflow-scrolling:touch}
+#titleScreen .tsBrand{margin-top:auto;padding-top:calc(34px + env(safe-area-inset-top))}
+.tsBadge{display:inline-block;max-width:100%;padding:8px 13px 10px;border-radius:12px;
+  background:rgba(8,14,26,.76);border:1px solid rgba(255,232,180,.30);
+  box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10)}
+.tsKick{display:flex;align-items:center;gap:6px;font:800 8.5px/1.2 var(--sans);
+  letter-spacing:.16em;color:#ffe3ab}
+.tsKick i{font-style:normal;font-size:8px;font-weight:900;letter-spacing:.04em;color:#231502;
+  background:linear-gradient(180deg,#ffe9a8,#d3a748);border-radius:999px;padding:1px 6px}
+.tsLogo{margin:6px 0 0;font-family:var(--sans);font-size:clamp(27px,7.8vw,34px);font-weight:900;line-height:1.06;
+  letter-spacing:-.02em;color:#fff;text-shadow:0 2px 0 rgba(4,8,16,.9),0 8px 22px rgba(0,0,0,.55)}
+.tsSub{margin:5px 0 0;font:900 11px/1.35 var(--sans);color:#ffe9c2;letter-spacing:.02em}
+.tsSub span{color:#fff6e2}
+.tsTag{margin:6px 0 0;font:700 9.5px/1.5 var(--sans);color:#c9d6e6;letter-spacing:.01em}
+.tsTag b{color:#ffe9a8;font-weight:900}
+#titleScreen .tsActs{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.tsBtn{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:46px;
+  padding:9px 12px;border-radius:11px;cursor:pointer;text-align:left;font-family:var(--sans);
+  -webkit-tap-highlight-color:transparent;transition:transform .08s}
+.tsBtn:active{transform:translateY(1px)}
+.tsBtn .tsCol{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
+.tsBtn.main{background:linear-gradient(180deg,#f7f2e6,#e6dcc4);color:#1a2b4c;border:0;
+  box-shadow:0 3px 0 #b3a68a,0 10px 24px rgba(0,0,0,.42)}
+.tsBtn.main b{font-size:15.5px;font-weight:900;letter-spacing:-.01em;color:#12213c}
+.tsBtn.main .tsMeta{font-size:10px;font-weight:800;color:#46587a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsBtn.main .tsRec{font-size:9.5px;font-weight:800;color:#6b7b93}
+.tsBtn.alt{background:rgba(8,14,26,.74);color:#fff6e2;border:1px solid rgba(255,232,180,.44);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 20px rgba(0,0,0,.38)}
+.tsBtn.alt b{font-size:13.5px;font-weight:900;color:#fff6e2}
+.tsBtn.alt .tsMeta{font-size:9.5px;font-weight:800;color:#d7e0ec}
+.tsCrest{flex:0 0 auto;width:34px;height:34px;border-radius:50%;object-fit:contain;
+  background:#fff;box-shadow:0 0 0 1px rgba(26,43,76,.22),0 2px 6px rgba(0,0,0,.35)}
+.tsChev{flex:0 0 auto;width:16px;height:16px;stroke:currentColor;opacity:.8}
+.tsBtn.empty .tsEmpty{display:flex;flex-direction:column;gap:2px}
+#titleScreen .tsFoot{margin:2px 2px 0;font:700 8.5px/1.5 var(--sans);color:#93a6be;text-align:center}
+#titleScreen .tsFoot b{color:#e2c894;font-weight:900}
+#titleScreen .tsBtn[hidden]{display:none!important}
+@media (max-height:700px){
+  #titleScreen .tsBrand{padding-top:calc(14px + env(safe-area-inset-top))}
+  #titleScreen .tsActs{margin-top:9px}
+  .tsLogo{font-size:clamp(24px,7vw,30px)}
+  .tsBadge{padding:6px 11px 8px}
+}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v80</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v81</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -7971,6 +8030,35 @@ table.stand tr.me td.pct{color:#a35f18!important}
     </section>
 
     <div id="menu" class="hidden"></div>
+  </div>
+
+  <!-- v81 — 타이틀 화면: 부팅 즉시 이 화면이 먼저 뜬다(창단 화면이 번쩍이던 문제 제거)
+       · 저장된 구단이 있으면 [이어하기](구단명·시즌·주차) + [새 야구부 창단]
+       · 저장된 구단이 없으면 [새 야구부 창단] 하나 → 오프닝 4컷 → 학교 선택 -->
+  <div id="titleScreen" aria-label="타이틀 화면">
+    <img class="tsBg" src="assets/scenes/school_ground.webp" alt="" aria-hidden="true">
+    <div class="tsShade" aria-hidden="true"></div>
+    <div class="tsWrap">
+      <div class="tsBrand">
+        <div class="tsBadge">
+          <div class="tsKick">고교야구 감독기<i>v81</i></div>
+          <h1 class="tsLogo">꼬마베이스볼</h1>
+          <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
+          <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
+        </div>
+      </div>
+      <div class="tsActs">
+        <button class="tsBtn main" id="tsContinue" data-act="tscont" hidden>
+          <span class="tsCol"><b>이어하기</b><span class="tsMeta" id="tsContinueMeta">—</span></span>
+          <svg class="tsChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button class="tsBtn alt" id="tsNew" data-act="tsnew">
+          <span class="tsCol"><b>새 야구부 창단</b><span class="tsMeta" id="tsNewMeta">오프닝 4컷 → 모교 선택 → 신입생 뽑기</span></span>
+          <svg class="tsChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <p class="tsFoot">진행은 이 기기에 저장됩니다 · 처음이면 <b>[새 야구부 창단]</b>부터</p>
+    </div>
   </div>
 
   <div id="create" class="screen hidden">
@@ -17197,6 +17285,24 @@ window.__V80 = {
   last: () => ({ relay: st.lastPlan && st.lastPlan.relay || null, homeOut: st.lastHomeOut80 || null })
 };
 
+/* ── v81 검수 훅 — 타이틀 화면 · 오프닝 동선을 읽는다(클릭은 실제 버튼으로) ── */
+window.__V81 = {
+  get title() {
+    const el = $('titleScreen'), b = $('tsContinue'), n = $('tsNew');
+    return { open: !!el && !el.classList.contains('hidden'), save: titleSaveInfo(),
+      cont: b ? { hidden: !!b.hidden, txt: b.innerText.replace(/\s+/g, ' ').trim() } : null,
+      newBtn: n ? { cls: n.className, txt: n.innerText.replace(/\s+/g, ' ').trim() } : null };
+  },
+  get intro() { return { open: INTRO.open, mode: INTRO.mode, i: INTRO.i, total: INTRO_CUTS.length, seen: introSeen(),
+    src: $('introImg') ? $('introImg').getAttribute('src') : '' }; },
+  get screens() {
+    const on = id => { const e = $(id); return !!e && !e.classList.contains('hidden'); };
+    return { title: on('titleScreen'), create: on('create'), hub: on('hub'), intro: on('intro'),
+      modal: $('modal').classList.contains('show'), nav: NAV.stack.slice() };
+  },
+  save: () => titleSaveInfo()
+};
+
 /* ── 18. 도루 ─────────────────────────────────────────── */
 function doSteal(key, quiet) {
   /* v38b — [B-09] 투구·주루 시퀀스 도중 도루 지시는 진행 중인 플레이를 덮어쓴다 */
@@ -24802,7 +24908,10 @@ $('modal').addEventListener('click', e => {
   if (d.hire) { const [role, id] = d.hire.split(':'); if (!tapOnce('hire:' + role + ':' + id, 650)) return; hireCoach(role, id); return; }
   if (d.ccclose) { coachMarketSet(false); closeModal(); renderHub(); toast('코치 시장을 닫았습니다 — 시즌 중에는 교체할 수 없어요'); return; }
   if (d.exityes) { quitGame(); return; }
-  if (d.exitno) { closeModal(); if (hasClub()) showHub('dash'); return; }
+  if (d.exitno) { closeModal(); if (TITLE.open) { renderTitle(); return; } if (hasClub()) showHub('dash'); return; }
+  /* v81 — 타이틀 화면의 초기화 확인 시트(모달) */
+  if (d.act === 'tsreset') { titleReset(); return; }
+  if (d.act === 'tskeep') { closeModal(); try { sfx.ui(); } catch (err) {} return; }
   if (d.admit != null) { if (!tapOnce('admit:' + d.admit, 650)) return; admitJoin(Number(d.admit)); return; }
   if (d.admitskip) { if (!tapOnce('admitskip', 650)) return; admitSkip(); return; }
   if (d.admcut != null) { if (!tapOnce('admcut:' + d.admcut, 650)) return; admitCutDo(Number(d.admcut)); return; }
@@ -24904,7 +25013,13 @@ function closeLayer(id) {
   if (id === 'menu') return closeMenu();
   if (id === 'pick') return closePick();
   if (id === 'train') return closeTrain();
-  if (id === 'create') { if (hasClub()) closeCreate(); return; }
+  if (id === 'create') {
+    if (hasClub()) { closeCreate(); return; }
+    /* v81 — 저장된 구단이 없으면 창단 화면에서 뒤로가기 = 타이틀로 돌아간다 */
+    closeCreate();
+    showTitle();
+    return;
+  }
   if (id === 'select') return backToGame();
   if (id === 'overlay') {
     $('overlay').classList.add('hidden');
@@ -24915,6 +25030,7 @@ function closeLayer(id) {
   }
   if (id === 'trophy') { $('trophy').classList.add('hidden'); if (hasClub()) showHub('season'); return; }
   if (id === 'intro') return closeIntro(true);
+  if (id === 'titleScreen') { if (TITLE.open) { try { openExitModal(); } catch (e) {} } return; }
   if (id === 'cine') return closeCine();
   if (id === 'mgrTut') { closeMgrTut(true); return; }
   if (id === 'webtoon') { closeCut(true); return; }
@@ -25024,7 +25140,7 @@ const INTRO_CUTS = [
   { src: 'intro_3', t: '전국의 무대', p: '권역 주말리그를 넘어 전국 128강. 큰 구장의 조명 아래, 심장이 크게 뛰기 시작한다.' },
   { src: 'intro_4', t: '드래프트의 날', p: '그리고 3년 뒤. 이름이 불리는 순간, 우리의 여름은 프로 무대에서 다시 시작된다.' }
 ];
-const INTRO = { i: 0, open: false, auto: false };
+const INTRO = { i: 0, open: false, auto: false, mode: 'replay' };
 function introSeen() { try { return localStorage.getItem(INTRO_KEY) === '1'; } catch (e) { return false; } }
 function renderIntro() {
   const c = INTRO_CUTS[INTRO.i];
@@ -25037,9 +25153,16 @@ function renderIntro() {
   $('introPrev').disabled = INTRO.i === 0;
   $('introNext').textContent = INTRO.i === INTRO_CUTS.length - 1 ? '시작하기' : '다음';
 }
-function openIntro(auto) {
-  INTRO.i = 0; INTRO.open = true; INTRO.auto = !!auto;
+/* v81 — 오프닝은 두 동선을 구분한다.
+     · INTRO.mode 'create' : [새 야구부 창단] 으로 들어옴 — 닫으면(시작하기·건너뛰기) 학교 선택 #create 이어진다.
+     · INTRO.mode 'replay' : 홈·학교 정보의 [오프닝 다시 보기] — 닫으면 열었던 화면(홈/모달)으로 그대로 돌아간다.
+   옛 호출(openIntro(true/false))도 그대로 받는다: true → create · false → replay. */
+function openIntro(mode) {
+  INTRO.mode = (mode === true || mode === 'create') ? 'create' : 'replay';
+  INTRO.i = 0; INTRO.open = true; INTRO.auto = INTRO.mode === 'create';
+  if (typeof hideTitle === 'function') hideTitle();
   $('intro').classList.remove('hidden');
+  $('intro').classList.toggle('fromCreate', INTRO.mode === 'create');
   renderIntro();
   navPush('intro');
   try { sfxUnlock(); sfx.ui(); } catch (e) {}
@@ -25052,16 +25175,130 @@ function introGo(d) {
 }
 function closeIntro(skipped) {
   if (!INTRO.open) return;
+  const mode = INTRO.mode;
   INTRO.open = false;
   $('intro').classList.add('hidden');
+  $('intro').classList.remove('fromCreate');
   try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) {}
+  if (mode === 'create') {
+    /* 창단 동선 — 4컷의 [시작하기] / [건너뛰기] / 뒤로가기 모두 모교 선택으로 이어진다 */
+    openCreate();
+    return;
+  }
   if (skipped) toast('오프닝은 홈에서 다시 볼 수 있습니다');
 }
+/* v81 — 부팅 자동 팝업을 없챴다(타이틀 화면이 동선을 맡긴다). 호출부는 그대로 둔다. */
 function maybeAutoIntro() {
-  if (introSeen()) return false;
-  setTimeout(() => { if (!$('intro').classList.contains('hidden')) return; openIntro(true); }, 520);
+  return false;
+}
+
+/* ── v81 — 타이틀 화면 ──────────────────────────────────
+   부팅 즉시 #titleScreen 이 먼저 뜨고, 홈/창단 화면은 버튼을 눌렀을 때 연다.
+     · 이어하기  → 저장된 구단명·시즌·주차(블록 경기수)를 버튼 안에 표시 · 탭하면 홈(#hub) + 첫 터치 BGM unlock
+     · 새 야구부 창단 → 저장된 구단이 있으면 초기화 확인 모달 → (초기화 시) 오프닝 4컷 → 학교 선택
+                     저장된 구단이 없으면 곧바로 오프닝 4컷 → 학교 선택 */
+const TITLE = { open: false };
+function tsEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function titleSaveInfo() {
+  if (!hasClub()) return null;
+  const t = TEAMS[MY] || {};
+  const rec = (SEASON.d && SEASON.d.rec && SEASON.d.rec[MY]) || t.rec || { w: 0, l: 0 };
+  const done = !!(SEASON.d && SEASON.d.phase === 'done');
+  const gp = SEASON.d ? (SEASON.d.gp | 0) : 0;
+  const blk = SEASON.d ? seasonBlock(SEASON.d) : null;
+  let rank = 0;
+  try { rank = myRank() | 0; } catch (e) { rank = 0; }
+  return { nm: t.name || CLUB.name || '야구부', logo: hsLogoUrl(CLUB.school || 0),
+    no: seasonNo(), gp, max: SEASON_MAX_GAMES, rank,
+    stage: done ? '비시즌' : (blk ? blk.short : '시즌 준비'),
+    w: rec.w | 0, l: rec.l | 0 };
+}
+function renderTitle() {
+  const cont = $('tsContinue'), nw = $('tsNew');
+  if (!cont || !nw) return;
+  const inf = titleSaveInfo();
+  const chev = `<svg class="tsChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
+  if (inf) {
+    cont.hidden = false;
+    cont.innerHTML = `<img class="tsCrest" src="${inf.logo}" alt="">
+      <span class="tsCol"><b>이어하기</b>
+        <span class="tsMeta">${tsEsc(inf.nm)} · 시즌${inf.no} · ${tsEsc(inf.stage)} ${inf.gp}/${inf.max}경기</span>
+        <span class="tsRec">${inf.w}승 ${inf.l}패${inf.rank ? ' · ' + tsEsc(myGroupName()) + ' ' + inf.rank + '위' : ''}</span>
+      </span>${chev}`;
+    nw.className = 'tsBtn alt';
+    nw.innerHTML = `<span class="tsCol"><b>새 야구부 창단</b>
+      <span class="tsMeta">지금 구단을 초기화하고 오프닝부터 새로 시작합니다</span></span>${chev}`;
+  } else {
+    cont.hidden = true;
+    cont.innerHTML = '';
+    nw.className = 'tsBtn main';
+    nw.innerHTML = `<span class="tsCol"><b>새 야구부 창단</b>
+      <span class="tsMeta">오프닝 4컷 → 모교 선택 → 신입생 뽑기</span></span>${chev}`;
+  }
+  /* 화면 높이에 따라 배경 그림의 초점을 살짝 내린다(로그 배지가 그림을 덜 가리게) */
+  const el = $('titleScreen');
+  if (el && nw) { try { el.classList.toggle('one', !inf); } catch (e) {} }
+}
+function showTitle() {
+  renderTitle();
+  const el = $('titleScreen');
+  if (el) el.classList.remove('hidden');
+  TITLE.open = true;
+  /* v81 — 부팅 중 걸려 있던 배너·토스트가 타이틀 위에 남지 않게 걷어낸다 */
+  try {
+    const fb = $('fxbanner');
+    if (fb) { clearTimeout(showSceneFx._q); fb.classList.remove('show'); }
+    const st2 = $('toast'); if (st2) st2.classList.remove('show');
+  } catch (e) {}
+  navPush('titleScreen');
+}
+function hideTitle() {
+  const el = $('titleScreen');
+  if (el) el.classList.add('hidden');
+  TITLE.open = false;
+}
+function titleContinue() {
+  try { sfxUnlock(); sfx.ui(); } catch (e) {}
+  hideTitle();
+  if (!hasClub()) { openIntro('create'); return true; }   /* 세이브가 사라졌다면 창단 동선으로 */
+  showHub('dash');
+  try { warmHubArt(true); } catch (e) {}
   return true;
 }
+function titleNewTap() {
+  try { sfx.ui(); } catch (e) {}
+  if (!hasClub()) { hideTitle(); openIntro('create'); return true; }
+  openModal('새 야구부 창단', '지금 구단을 초기화합니다', `
+    <div class="mNote">저장된 구단·시즌 기록·명예의전당이 모두 지우게지고, <b>오프닝 4컷 → 모교 선택</b>으로 새로 시작합니다.<br>이 작업은 되돌릴 수 없습니다.</div>
+    <button class="mkGo" data-act="tsreset" style="margin-top:6px">초기화하고 새로 시작</button>
+    <button class="mkGo alt" data-act="tskeep" style="margin-top:4px">취소</button>`);
+  try { $('modal').classList.add('mk'); } catch (e) {}
+  return true;
+}
+function titleReset() {
+  try { closeModal(); } catch (e) {}
+  try { localStorage.removeItem(CLUB_KEY); } catch (e) {}
+  try { localStorage.removeItem(SEASON_KEY); } catch (e) {}
+  try { localStorage.removeItem(HOF_KEY); } catch (e) {}
+  try { localStorage.removeItem(INTRO_KEY); } catch (e) {}
+  CLUB = null; SEASON.d = null;
+  try { delete TEAMS[MY]; } catch (e) {}
+  try { buildLeague(); refreshKeys(); } catch (e) {}
+  HUB.tab = 'dash'; HUB.sub = 1;
+  newArmT = 0;
+  hideTitle();
+  openIntro('create');
+  return true;
+}
+$('titleScreen').addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act;
+  if (a === 'tscont') { titleContinue(); return; }
+  if (a === 'tsnew') { titleNewTap(); return; }
+});
 $('introSkip').addEventListener('click', () => closeIntro(true));
 $('introPrev').addEventListener('click', () => introGo(-1));
 $('introNext').addEventListener('click', () => introGo(1));
@@ -25141,9 +25378,11 @@ function showSceneFx(src, title, sub, opts) {
 }
 /* 경기 화면이 화면에 떠 있는지 — 토스트 위치 판정과 같은 조건 */
 function matchOnScreen() {
-  const fw = $('fieldWrap'), hub = $('hub'), cr = $('create'), se = $('select');
+  const fw = $('fieldWrap'), hub = $('hub'), cr = $('create'), se = $('select'), ts = $('titleScreen');
+  /* v81 — 타이틀 화면이 떠 있는 동안은 경기 화면이 아니다(부팅 직후 경기 전 컷 배너가 타이틀을 덮던 문제) */
   return !!(fw && hub && cr && se && hub.classList.contains('hidden') && cr.classList.contains('hidden')
-    && se.classList.contains('hidden') && fw.getBoundingClientRect().height > 60);
+    && se.classList.contains('hidden') && (!ts || ts.classList.contains('hidden'))
+    && fw.getBoundingClientRect().height > 60);
 }
 
 /* ── 3학년 프로 드래프트 TV 컷신 ──────────────────────── */
@@ -34487,7 +34726,7 @@ Object.assign(__G, {
     venueFor(type, stage) { return venueFor({ type, stage }); },
     setVenue(mode) { setVenue(mode, false); return FIELD_VENUE.mode; },
     startVenue(mode) { if (!hasClub()) return null; startGame(MY, (AI_KEYS[0] || TEAM_KEYS[0]), FIELD_ART[mode] ? mode : 'stadium'); return this.venue; },
-    get intro() { return { open: INTRO.open, i: INTRO.i, total: INTRO_CUTS.length, seen: introSeen(),
+    get intro() { return { open: INTRO.open, mode: INTRO.mode, i: INTRO.i, total: INTRO_CUTS.length, seen: introSeen(),
       src: $('introImg') ? $('introImg').getAttribute('src') : '', title: $('introT') ? $('introT').textContent : '' } },
     openIntro(auto) { return openIntro(auto !== false); },
     introGo(d) { introGo(Number(d) || 1); return this.intro; },
@@ -37394,7 +37633,11 @@ sfxMute(false);
 loadSprites(() => { updateHud(); });
 loadFieldArt(() => { buildBg(); });
 $('select').classList.add('hidden');
-if (hasClub()) { showHub('dash'); try { warmHubArt(true); } catch (e) {} } else openCreate();
+/* v81 — 부팅은 **타이틀 화면**부터. 홈·창단 화면은 [이어하기]/[새 야구부 창단]을 누를 때 연다.
+   (예전: 여기서 바로 showHub/openCreate 를 열고 0.52초 뒤 maybeAutoIntro 가 덮어 화면이 번쩍였다) */
+$('create').classList.add('hidden');
+$('hub').classList.add('hidden');
+showTitle();
 /* v69b — 뒤로가기 가드: 앱을 열자마자 기록 한 칸을 잡아 둔다.
    (예전엔 아무 레이어도 열지 않은 첫 화면에서 뒤로가기를 누르면 기록이 없어 그대로 앱을 떠났다) */
 try { if (!NAV.guard) { history.pushState({ kbb: 1, layer: 'root' }, ''); NAV.guard = true; } } catch (e) {}
@@ -37406,7 +37649,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=80', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=81', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);

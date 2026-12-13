@@ -1,4 +1,5 @@
-> 기준 **v80 · 2026-12-13 · 라이브 `?v=80`** (**리얼 야구 주루 & 외야 송구 — 2사 스타트 · 우전/좌전 방향 주루 · 외야 중계 송구선 · 홈 보살(태그 아웃) · 3B-2S 풀카운트 파컷 · 폭투 · 삼진율 22%대**)
+> 기준 **v81 · 2026-12-13 · 라이브 `?v=81`** (**타이틀 화면 & 오프닝 4컷 동선 — 부팅 즉시 #titleScreen(창단 화면 번쩍임 제거) · [이어하기](구단명·시즌·주차) 바로 홈 · [새 야구부 창단] → 오프닝 4컷 → 학교 선택 · 다시 보기는 홈 복귀**)
+> 이전 기준(v80): 리얼 야구 주루 & 외야 송구 — 2사 스타트 · 우전/좌전 방향 주루 · 외야 중계 송구선 · 홈 보살(태그 아웃) · 3B-2S 풀카운트 파컷 · 폭투 · 삼진율 22%대. (**리얼 야구 주루 & 외야 송구 — 2사 스타트 · 우전/좌전 방향 주루 · 외야 중계 송구선 · 홈 보살(태그 아웃) · 3B-2S 풀카운트 파컷 · 폭투 · 삼진율 22%대**)
 > 이전 기준(v79): 명예의전당 OB 드림팀 & 구단 코드 비동기 대결 — 프로 지명 OB 스냅샷 · 혼성 드림팀(OB+현역+기본) · KBB1 구단 코드 · 명문고 OB 프리셋 5팀 · 9이닝 스페셜 매치/보상 · 타구 판정 3종 보정.
 > 이전 기준(v78): OB 유산 루프 — OB 모교 방문 특강 · 숙명의 라이벌 간판(에이스/4번) · 연투 피로 · 백업 실전 성장.
 > 이전 기준(v77): 경기 중 연출 강화 — 승부처 vs 컷인 · 정타 히트스톱/타구 데이터 · 호수비·병살 컷인 · 사운드 싱크.
@@ -8,6 +9,45 @@
 > 이전 기준(v73b): 키링 v72 실플레이 리포트 2건(결과서 잔상 · 마운드 마지막 카드 가림).
 > 이전 기준(v73): 선수 초상화 300종 교체(500종 중 60%) + 미미 v72 리포트 5건.
 > 이전 기준(v72): 매니저 12명 × 동작 3종(36장) + 흰 공백 0 누끼 + 대사에 따라 동작이 바뀌는 무대.
+
+## ① v81 — 타이틀 화면 `#titleScreen` (부팅 번쩍임 제거)
+
+> · **무엇을** — 부팅하면 **타이틀 화면**이 먼저 뜬다. 예전에는 부팅 0.52초 뒤 `maybeAutoIntro()` 가 `openIntro(true)` 로 창단 화면을 덮어 화면이 번쩍였다.
+>   · **`maybeAutoIntro()` 는 자동 팝업을 하지 않는다**(`return false`). `INTRO_KEY`('kbb5_intro_v1')는 그대로 두어 `introSeen()`·[다시 보기] 판단에 쓴다.
+>   · **부팅 순서** — `CLUB = loadClub()` · `SEASON.d = seasonLoad()` · `setupMatch()` · `loadSprites`/`loadFieldArt` 는 그대로. 끝에서 `showHub()`/`openCreate()` 를 **부르지 않고** `showTitle()` 만 부른다. 홈·창단 화면은 버튼을 눌렀을 때 연다(부팅 중 매니저 첫 안내·경기 전 컷 배너가 타이틀을 덮지 않는다).
+>   · **`matchOnScreen()` 가드** — 타이틀이 떠 있으면 경기 화면이 아니다(`!$('titleScreen').classList.contains('hidden')` 조건 추가). 예전 `showSceneFx(..., {pregame:true})` 가 90ms 뒤 `matchOnScreen()` 만 보고 라이벌 배너를 타이틀 위에 띄웠다.
+>   · **디자인** — `assets/scenes/school_ground.webp`(흙운동장) 배경 + 아래로 진해지는 그라디언트. 로고는 반투명 네이비 배지(`.tsBadge`, rgba(8,14,26,.76)) 위에 얹어 어떤 그림 위에서도 대비를 지킨다. `꼬마베이스볼` · `고교야구 감독기` · `v81` 배지 · `128개교 주말리그` 부제.
+>   · **버튼** — `#tsContinue`(아이보리 카드) / `#tsNew`(다크 아웃라인). 구단이 없으면 `#tsContinue` 는 `hidden` 이고 `#tsNew` 가 메인(아이보리)이 된다(`renderTitle()`).
+>   · **`#tsContinue` 문구** — `이어하기` + `구단명 · 시즌N · 블록(전반기/황금사자…) n/50경기` + `n승 n패 · 권역 n위`(`titleSaveInfo()` · `seasonBlock()` · `v18GamesPlayed` 대신 `SEASON.d.gp`).
+>   · **CSS** — `#titleScreen` 은 `position:absolute; inset:0; z-index:58`(화면 46 · 모달 60 · 오프닝 72 사이). `.tsWrap` 은 `overflow-y:auto` 라 360×800·높이 700 이하에서도 잘리지 않는다.
+
+## ② v81 — [이어하기] · [새 야구부 창단] · 초기화 확인
+
+> · **`titleContinue()`** — `sfxUnlock()`+`sfx.ui()`(첫 터치 BGM unlock) → `hideTitle()` → `showHub('dash')` + `warmHubArt(true)`. 세이브가 사라졌으면(`!hasClub()`) 안전하게 오프닝(create)으로.
+> · **`titleNewTap()`** — 세이브 없음: 곧바로 `openIntro('create')`. 세이브 있음: `openModal('새 야구부 창단', …)` 확인 시트 → `[초기화하고 새로 시작]`(`data-act="tsreset"`) / `[취소]`(`data-act="tskeep"`). 취소하면 **타이틀 유지**.
+> · **`titleReset()`** — `CLUB_KEY`('kbb5_club_v1') · `SEASON_KEY` · `HOF_KEY` · `INTRO_KEY` 삭제 → `CLUB=null` · `SEASON.d=null` · `delete TEAMS[MY]` · `buildLeague()`+`refreshKeys()` (홈 [새 야구부] 와 같은 순서) → 오프닝(create).
+> · **모달 버튼 주의** — `#modal` 의 위임 리스너(`$('modal').addEventListener('click')`, `[data-act]` 포함)는 마지막에 `if (d.act) return;` 으로 **모르는 data-act 를 삼킨다**. 그래서 `tsreset`/`tskeep` 분기를 그 앞(같은 리스너 안)에 둔다. `#hub` 리스너에 넣으면 모달은 `#hub` 의 형제라 닿지 않는다.
+> · **종료 확인** — 타이틀에서 뒤로가기 → `openExitModal()`(‘게임 종료’). `[계속하기]`(`data-exitno`)는 `TITLE.open` 이면 `renderTitle()` 로 타이틀에 머문다(홈으로 새지 않게).
+
+## ③ v81 — 오프닝 4컷 동선 (`INTRO.mode = 'create' | 'replay'`)
+
+> · **`openIntro(mode)`** — `'create'`(창단 동선) · `'replay'`(다시 보기). 옛 호출도 그대로: `openIntro(true)` → create · `openIntro(false)` → replay.
+> · **`closeIntro(skipped)`** — `mode==='create'` 면 `다음/시작하기`(`introGo` 마지막) · `[건너뛰기]` · 뒤로가기 **모두 `openCreate()` 로 이어진다**. `replay` 면 지금처럼 닫히기만 해 **열었던 홈/모달로 돌아온다**.
+> · **진입점** — 타이틀 `[새 야구부 창단]`(`titleNewTap`·`titleReset`), 홈·학교 정보의 `[오프닝 다시 보기]`(`data-openintro` → `openIntro(false)`), `data-act="opening"`.
+> · **세이브** — `c.v 38` 유지(필드 변화 없음). `INTRO_KEY` 만 동선에 따라 지운다(새 구단은 오프닝부터).
+
+## ④ v81 — 뒤로가기(popstate) 정리
+
+> · **타이틀은 레이어 id `titleScreen`** — `showTitle()` 이 `navPush('titleScreen')` 으로 기록 한 칸을 잡는다. `closeLayer('titleScreen')` 은 종료 확인 모달을 띄운다.
+> · **창단 화면에서 뒤로가기(구단 없음)** — 예전엔 아무 일도 없었다. 이제 `closeCreate()` + `showTitle()` 로 타이틀에 돌아온다(`hasClub()` 이면 기존처럼 닫기만).
+> · **오프닝에서 뒤로가기** — `closeLayer('intro')` → `closeIntro(true)` → create 면 학교 선택, replay 면 홈.
+
+## ⑤ v81 — 검수 훅 · 파일
+
+> · **`window.__V81`** — `title`(open/save/cont/newBtn) · `intro`(open/mode/i/seen/src) · `screens`(title/create/hub/intro/modal/nav) · `save()`.
+> · `__V64.intro` 에 `mode` 추가. `st`·`c.v 38`·다른 훅은 그대로.
+> · `<title>` · HUD 브랜드 `v81` · `sw.js?v=81` · `sw.js` 캐시 `dot-baseball-v81-20261213` · `manifest.json` 아이콘 `?v=81`.
+> · **`tools/check_v81.py`** — 실클릭 22항목(아래 ⑥). **`tools/run81.sh`** 로컬 서버(8781) + 실행.
 
 ## ① v80 — 아웃카운트·타구 방향 반영 주루 (`advanceBases` · `computeRuns`)
 
