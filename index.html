@@ -27351,7 +27351,8 @@ window.__V79 = {
       batters: m.players.filter(p => !p.pit).length, arms: m.players.filter(p => p.pit).length,
       starter: m.starter ? m.starter.name : '',
       players: m.players.map(p => ({ name: p.name, pit: !!p.pit, pos: p.pos, slot: p.slot || '', role: p.role || '',
-        ovr: p.ovr, art: p.art, src: p.src, team: p.team || '', stats: (p.stats || []).map(s => [s[0], s[1]]) })) };
+        ovr: p.ovr, art: p.art, src: p.src, team: p.team || '', hand: p.hand || '',
+        traits: (p.traits || []).slice(0, 2), stats: (p.stats || []).map(s => [s[0], s[1]]) })) };
   },
   get pros() { return (CLUB && CLUB.pros ? CLUB.pros : []).map(p => ({ name: p.name, ovr: p.ovr, pos: p.pos, pit: !!p.pit,
     snap: Array.isArray(p.stats) ? p.stats.map(s => [s[0], s[1]]) : null, traits: p.traits || [], art: p.art, hand: p.hand || '' })); },
