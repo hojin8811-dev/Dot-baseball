@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v85 고교야구</title>
+<title>꼬마베이스볼 · v86 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7907,7 +7907,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v85</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v86</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8154,7 +8154,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v85</i></div>
+          <div class="tsKick">고교야구 감독기<i>v86</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -18112,7 +18112,7 @@ document.addEventListener('click', e => {
   shareResult(b.dataset.share);
 });
 window.__V82B = {
-  get ver() { return 'v85'; },
+  get ver() { return 'v86'; },
   get url() { return SHARE_URL; },
   get canShare() { return !!navigator.share; },
   ach(kind) { return shareAch(kind); },
@@ -31254,26 +31254,25 @@ const SHOP_CATALOG = [
     prices: [{ label: '500만원', won: 1200, fund: 500 }, { label: '1,800만원', won: 3300, fund: 1800 },
       { label: '4,000만원', won: 5500, fund: 4000 }, { label: '9,000만원', won: 9900, fund: 9000 }],
     perks: ['구매 즉시 운영비로 반영', '주간 운영비 · 전지훈련 · 코치 연봉에 그대로 사용', '반복 구매 가능'] },
-  { id: 'conv', name: '감독 편의 패스', ic: 'bolt', kind: 'perm', link: 'CLUB.pass.conv',
-    desc: '경기 4배속 · 연습경기 빠른 일괄 시뮬 · 라인업 프리셋을 함께 엽니다.',
-    prices: [{ label: '영구', won: 3900 }],
-    perks: ['경기 4배속 · 하이라이트 배속 잠금 없음', '연습경기 빠른 일괄 시뮬', '라인업 프리셋 3칸 저장'] },
-  { id: 'ad_remove', name: '광고 제거 패스', ic: 'tv', kind: 'perm', link: 'CLUB.pass.ad',
-    desc: '경기 3회마다 뜨는 5초 광고를 없앱니다. 출시 빌드의 광고가 이 플래그 하나로 꺼집니다.',
-    prices: [{ label: '영구', won: 3900 }],
-    perks: ['경기 3회마다 5초 광고 없음', '경기 시작·복귀 대기 0', '시즌·세이브와 무관하게 유지'] },
-  { id: 'sp_mgr', name: '스페셜 매니저 영입', ic: 'crown', kind: 'perm', link: 'CLUB.mgrSp · 감독실 교체',
-    desc: '감독실에 잠금 진열된 스페셜 매니저 10명. 한 명만 열거나 신규·특별 10종 전체를 엽니다.',
-    prices: [{ label: '스페셜 매니저 1명', won: 1900, one: 1 }, { label: '신규·특별 10종', won: 2500, all: 1 }],
-    perks: ['1단계 햇살 치어리더 → 10단계 전설의 아이콘', '해금 즉시 교체 · 전용 보너스 적용', '기본 매니저 2명은 그대로'] },
+  /* v86 — 《꼬마일레븐 FC》와 같은 「감독 패스 30일」 기간제 하나로 통합(편의 + 광고 제거) */
+  { id: 'director_pass', name: '감독 패스 30일', ic: 'bolt', kind: 'repeat',
+    link: 'CLUB.pass.directorUntil · 30일',
+    desc: '30일 동안 경기 4배속·광고 제거·훈련 효율 +5%를 함께 씁니다. 기간 중에 다시 사면 남은 기간 뒤에 30일이 더 붙습니다.',
+    prices: [{ label: '30일', won: 3900 }],
+    perks: ['경기 4배속 · 연습경기 일괄 시뮬 · 라인업 프리셋 3칸', '광고 제거 — 3경기마다 5초 광고 없음', '시즌 중 훈련 효율 +5%'] },
+  { id: 'sp_mgr', name: '스페셜 매니저 영입', ic: 'crown', kind: 'perm',
+    link: 'CLUB.mgrSp · 감독실 교체',
+    desc: '감독실에 잠금 진열된 스페셜 매니저 10명을 한 명씩 영입합니다. 살 때마다 다음 단계 매니저가 열립니다.',
+    prices: [{ label: '스페셜 매니저 1명', won: 1900, one: 1 }],
+    perks: ['구매할 때마다 다음 단계 매니저 1명 해금', '해금 즉시 교체 · 전용 보너스 적용', '기본 매니저 2명은 그대로'] },
   { id: 'skin', name: '홈런 폭죽 · 엠블럼 스킨', ic: 'spark', kind: 'perm', link: 'CLUB.pass.skin',
     desc: '홈런·끝내기 컷인에 폭죽 연출을 더하고 홈 헤더 엠블럼에 금빛 테를 두릅니다.',
     prices: [{ label: '영구', won: 900 }],
     perks: ['홈런·끝내기 컷인 폭죽 연출', '홈 헤더 엠블럼 금빛 스킨', '한 번 사면 계속 유지'] },
   { id: 'alumni', name: '동문회 특별 후원 팩', ic: 'gift', kind: 'perm', link: 'CLUB.pass.alumni', grant: 1,
-    desc: '스타트업 지원 팩. 초기 운영비와 기초 시설을 한 번에 받아 시즌 첫 주를 버팁니다.',
+    desc: '스타트업 지원 팩. 운영비 400만원과 기초 시설·용품을 한 번에 받아 시즌 첫 주를 버팁니다.',
     prices: [{ label: '1회', won: 1900 }],
-    perks: ['운영비 +150만원', '실내 연습장 · 합숙소 ★+1', '용품 지원 +2회'] },
+    perks: ['운영비 +400만원', '실내 연습장 · 합숙소 ★+1', '용품 지원 +2회'] },   /* v86 — 150만원 → 400만원(1,200원 500만원 긴급 지원보다 낮아 보이던 역전 해소) */
   { id: 'slots', name: '야구부 세이브 슬롯', ic: 'layers', kind: 'perm', link: 'CLUB.pass.slotMax',
     desc: '내 학교 하나뿐인 저장 슬롯을 2~5번까지 엽니다. 다른 고교를 함께 키울 수 있습니다.',
     prices: [{ label: '2~5번', won: 1900 }],
@@ -31303,6 +31302,36 @@ function shopState() {
 }
 function shopItem(id) { return SHOP_CATALOG.find(x => x.id === id) || null; }
 function shopOwned(id) { return !!shopState().owned[id]; }
+/* ══ v86 — 감독 패스 30일 (기간제) ══════════════════════════════════════
+   · CLUB.pass.directorUntil(ms 타임스탬프) 하나가 원본. 활성 중 재구매는
+     Math.max(now, directorUntil) + 30일 → 남은 기간 뒤로 30일이 누적된다.
+   · 옛 세이브(conv/ad 영구 플래그만 있던 판)는 directorUntil 키가 아예 없으므로
+     「무기한 활성」으로 하위 호환한다. 한 번이라도 사면 directorUntil 이 생겨 기간제로 넘어간다. */
+const DIRECTOR_DAYS = 30, DIRECTOR_MS = 30 * 86400000;
+function directorPassState() {
+  const p = (hasClub() && CLUB.pass) ? CLUB.pass : {};
+  const hasUntil = Object.prototype.hasOwnProperty.call(p, 'directorUntil');
+  const until = Number(p.directorUntil) || 0;
+  const now = Date.now();
+  const legacy = !hasUntil && !!(p.conv || p.ad);
+  const active = legacy || until > now;
+  const days = until > now ? Math.max(1, Math.ceil((until - now) / 86400000)) : 0;
+  return { active: active, legacy: legacy, until: until, days: days, conv: !!p.conv, ad: !!p.ad };
+}
+function directorPassActive() { return directorPassState().active; }
+/* 훈련 성장 확률에 곱하는 값 — 활성 중이면 +5% */
+function trainPassMul() { return directorPassActive() ? 1.05 : 1; }
+function dirDateTxt(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts), p2 = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+}
+/* v86 — 스페셜 매니저 해금은 CLUB.mgrSp 배열이 원본이다(10명 · 단품 1명씩) */
+function shopSpIds() {
+  const cur = (hasClub() && Array.isArray(CLUB.mgrSp)) ? CLUB.mgrSp : [];
+  return cur.filter(id => SP_MGR.some(m => m.id === id));
+}
+function shopSpNext() { const cur = shopSpIds(); return SP_MGR.find(m => cur.indexOf(m.id) < 0) || null; }
 function shopBought(id) { return shopState().bought[id] | 0; }
 function shopCount() { return SHOP_CATALOG.filter(x => shopOwned(x.id) || shopBought(x.id) > 0).length; }
 function wonTxt(v) { return (v | 0).toLocaleString('ko-KR') + '원'; }
@@ -31321,28 +31350,41 @@ function shopApply(it, on, price) {
     return { fund: add, funds: CLUB.funds };
   }
   if (it.id === 'sp_mgr') {
-    if (!on) { CLUB.mgrSp = []; if (CLUB.mgr && String(CLUB.mgr).indexOf('sp') === 0) CLUB.mgr = MGR_DEFAULT; return { mgrSp: 0 }; }
+    if (!on) { CLUB.mgrSp = []; if (CLUB.mgr && String(CLUB.mgr).indexOf('sp') === 0) CLUB.mgr = MGR_DEFAULT; st.owned[it.id] = 0; st.bought[it.id] = 0; return { mgrSp: 0 }; }
+    /* v86 — 단품(1,900원)만 남겨서 다음 미해금 매니저 1명을 순서대로 연다. 10명이 다 열리면 더 늘지 않는다. */
     const cur = Array.isArray(CLUB.mgrSp) ? CLUB.mgrSp.slice() : [];
-    if (price && price.all) CLUB.mgrSp = SP_MGR.map(m => m.id);
-    else {
-      const next = SP_MGR.find(m => cur.indexOf(m.id) < 0);
-      if (next) cur.push(next.id);
-      CLUB.mgrSp = cur;
-    }
-    return { mgrSp: CLUB.mgrSp.length };
+    const next = SP_MGR.find(m => cur.indexOf(m.id) < 0);
+    if (next) cur.push(next.id);
+    CLUB.mgrSp = cur;
+    st.owned[it.id] = cur.length ? 1 : 0;
+    st.bought[it.id] = cur.length;
+    return { mgrSp: cur.length, max: SP_MGR.length, next: next ? next.name : '' };
   }
-  if (it.id === 'ad_remove') { CLUB.pass.ad = on ? 1 : 0; return { ad: CLUB.pass.ad }; }
-  if (it.id === 'conv') { CLUB.pass.conv = on ? 1 : 0; return { conv: CLUB.pass.conv }; }
+  /* v86 — 감독 패스 30일: 남은 기간 뒤로 30일 누적. conv/ad 플래그는 옛 분기 호환용으로 같이 켠다. */
+  if (it.id === 'director_pass') {
+    if (!on) {
+      CLUB.pass.directorUntil = 0; CLUB.pass.conv = 0; CLUB.pass.ad = 0;
+      return { until: 0, days: 0, active: false };
+    }
+    const now = Date.now();
+    const cur = Number(CLUB.pass.directorUntil) || 0;
+    CLUB.pass.directorUntil = Math.max(now, cur) + DIRECTOR_MS;
+    CLUB.pass.conv = 1; CLUB.pass.ad = 1;
+    const stp = directorPassState();
+    return { until: CLUB.pass.directorUntil, days: stp.days, active: true };
+  }
   if (it.id === 'skin') { CLUB.pass.skin = on ? 1 : 0; return { skin: CLUB.pass.skin }; }
   if (it.id === 'slots') { CLUB.pass.slotMax = on ? 5 : 1; return { slotMax: CLUB.pass.slotMax }; }
   if (it.id === 'alumni') {
     CLUB.pass.alumni = on ? 1 : 0;
     if (on && !CLUB.pass.alumniAt) {
-      /* 스타트업 1회 지급 — 끄더라도 이미 받은 운영비·시설은 되돌리지 않는다 */
-      CLUB.funds = R2((CLUB.funds || 0) + 150);
+      /* 스타트업 1회 지급 — 끄더라도 이미 받은 운영비·시설은 되돌리지 않는다.
+         v86 — 운영비 +150 → +400만원(1,200원 500만원보다 낮아 보이던 역전 해소) · 실내 연습장/합숙소 ★+1 · 용품 +2회 */
+      CLUB.funds = R2((CLUB.funds || 0) + 400);
       ['train', 'farm'].forEach(k => { CLUB.fac[k] = Math.min(5, (CLUB.fac[k] || 1) + 1); });
       CLUB.gear = (CLUB.gear || 0) + 2;
       CLUB.pass.alumniAt = Date.now();
+      CLUB.ledger = (CLUB.ledger || []).concat([{ t: '동문회 특별 후원 팩', v: 400, at: Date.now() }]).slice(-40);
     }
     return { alumni: CLUB.pass.alumni };
   }
@@ -31364,8 +31406,36 @@ function shopBuy(id, pi) {
   const price = it.prices[pi || 0];
   if (!price) return { ok: false, why: 'price' };
   const st = shopState();
+  /* v86 — 감독 패스 30일: 살 때마다 30일 누적(활성 중이면 남은 기간 뒤로) */
+  if (it.id === 'director_pass') {
+    const res = shopApply(it, true, price);
+    st.bought[id] = (st.bought[id] | 0) + 1;
+    saveClub(); applyClub();
+    try { sfx.cheer(.34, 1.2); } catch (e) {}
+    toast(`감독 패스 30일 · D-${res.days} — ${dirDateTxt(res.until)}까지 (${st.bought[id]}회 구매)`);
+    const s0 = $('mBody') ? $('mBody').scrollTop : 0;
+    renderHub(); openShop();
+    if ($('mBody')) $('mBody').scrollTop = s0;
+    return { ok: true, id: id, n: st.bought[id], res: res, days: res.days, until: res.until };
+  }
+  /* v86 — 스페셜 매니저는 1명씩 사는 상품이다(스위치 아님). 10명이 다 열렸으면 구매 완료 처리. */
+  if (it.id === 'sp_mgr') {
+    const n0 = shopSpIds().length;
+    if (n0 >= SP_MGR.length) {
+      toast(`스페셜 매니저 ${SP_MGR.length}명 전부 영입 완료 — 더 살 사람이 없습니다`);
+      return { ok: false, why: 'full', n: n0, max: SP_MGR.length };
+    }
+    const res = shopApply(it, true, price);
+    saveClub(); applyClub();
+    try { sfx.cheer(.32, 1.15); } catch (e) {}
+    toast(`스페셜 매니저 ${res.mgrSp}/${SP_MGR.length}명 — ${res.next || ''} 해금 · 테스트 적용`);
+    const s1 = $('mBody') ? $('mBody').scrollTop : 0;
+    renderHub(); openShop();
+    if ($('mBody')) $('mBody').scrollTop = s1;
+    return { ok: true, id: id, n: res.mgrSp, max: SP_MGR.length, res: res };
+  }
   if (it.kind === 'perm') {
-    const on = !st.owned[id];
+    const on = !shopOwned(id);
     st.owned[id] = on ? 1 : 0;
     if (!on) st.bought[id] = 0;
     const res = shopApply(it, on, price);
@@ -31426,11 +31496,29 @@ function shopCardHtml(it) {
   const owned = shopOwned(it.id), bought = shopBought(it.id);
   const isStack = it.kind === 'stack', isRepeat = it.kind === 'repeat';
   const maxN = it.max || 3;
-  const status = isStack ? `확장 ${bought}/${maxN}` : owned ? '보유' : isRepeat && bought ? `${bought}회 구매` : '미보유';
+  const isSp = it.id === 'sp_mgr';
+  const isDp = it.id === 'director_pass';
+  const dp = isDp ? directorPassState() : null;
+  const spN = isSp ? shopSpIds().length : 0, spMax = SP_MGR.length;
+  const spNext = isSp ? shopSpNext() : null;
+  let status = isStack ? `확장 ${bought}/${maxN}` : owned ? '보유 중' : isRepeat && bought ? `${bought}회 구매` : '미보유';
+  if (isSp) status = `해금 ${spN}/${spMax}명`;
+  if (isDp) status = dp.active ? (dp.legacy ? '활성 중 · 무기한' : `활성 중 · D-${dp.days}`) : (bought ? `만료 · ${bought}회 구매` : '미보유');
   const prices = it.prices.map(p => `<span class="${p.all ? 'pack' : ''}">${p.label} <b>${wonTxt(p.won)}</b></span>`).join('');
   let btns = '';
-  if (it.kind === 'perm') {
-    btns = `<button data-shopbuy="${it.id}:0">${owned ? '해제 · 초기화' : '해금 (테스트)'}</button>`;
+  if (isSp) {
+    /* v86 — 단품 1,900원 버튼 하나. 10명이 다 열리면 구매 완료(비활성) */
+    const full = spN >= spMax;
+    btns = `<button data-shopbuy="${it.id}:0"${full ? ' disabled' : ''}>${full
+      ? `구매 완료 · 해금 ${spN}/${spMax}명`
+      : `다음 1명 영입<small>${wonTxt(it.prices[0].won)} · ${spNext ? spNext.name + ' ' + spNext.tag : '—'}</small>`}</button>`;
+  } else if (isDp) {
+    /* v86 — 30일 이용 / 활성 중이면 30일 연장(남은 일수 → +30) */
+    btns = dp.active && !dp.legacy
+      ? `<button data-shopbuy="${it.id}:0">30일 연장<small>${wonTxt(it.prices[0].won)} · D-${dp.days} → D-${dp.days + DIRECTOR_DAYS}</small></button>`
+      : `<button data-shopbuy="${it.id}:0">${dp.active ? '30일로 전환 (테스트)' : '30일 이용 (테스트)'}<small>${wonTxt(it.prices[0].won)} · 테스트 구매</small></button>`;
+  } else if (it.kind === 'perm') {
+    btns = `<button data-shopbuy="${it.id}:0">${owned ? '해제 · 초기화' : (it.buyTxt || '해금 (테스트)')}</button>`;
   } else if (isStack) {
     const full = bought >= maxN;
     btns = `<button data-shopbuy="${it.id}:0" ${full ? 'disabled' : ''}>${full ? '완료 · 최대 ' + (25 + maxN) + '명' : `확장 구매 (+1명)<small>${bought}/${maxN} → ${bought + 1}/${maxN}</small>`}</button>`;
@@ -31444,7 +31532,7 @@ function shopCardHtml(it) {
     <div class="shopPr">${prices}</div>
     <ul class="shopFet">${it.perks.map(x => `<li>${x}</li>`).join('')}</ul>
     <div class="shopBtns">${btns}</div>
-    <div class="shopNote">연결 — ${it.link}${it.id === 'roster' ? ` · 지금 총원 ${clubTotal()}명 / 정원 ${ROSTER_CAP}명 · 타자 ${CLUB.bat.length}/${BAT_CAP} · 투수 ${CLUB.pit.length}/${PIT_CAP}` : ''}</div>
+    <div class="shopNote">연결 — ${it.link}${it.id === 'roster' ? ` · 지금 총원 ${clubTotal()}명 / 정원 ${ROSTER_CAP}명 · 타자 ${CLUB.bat.length}/${BAT_CAP} · 투수 ${CLUB.pit.length}/${PIT_CAP}` : ''}${isSp ? ` · 지금 해금 ${spN}/${spMax}명 · 다음 ${spNext ? spNext.name + ' (' + spNext.tag + ')' : '전원 해금 완료'}` : ''}${isDp ? (dp.active ? ` · 만료 ${dirDateTxt(dp.until)}${dp.legacy ? ' (옛 세이브 — 영구)' : ` · 남은 ${dp.days}일`}` : ` · 아직 사용 안 함${bought ? ` · 지난 이용 ${bought}회` : ''}`) : ''}</div>
   </div>`;
 }
 function openShop() {
@@ -32646,9 +32734,12 @@ function trResultHtml() {
   if (R.capAwk) headBits.push(`상한 각성 +${R.capAwk}`);
   if (R.gainMax >= 3) headBits.push(`최대 +${R.gainMax}`);
   if (R.lucky) headBits.push('대성공의 날');
+  /* v86 — 감독 패스 30일: 훈련 성장 확률 +5% 가 실제로 걸렸음을 결과에 남긴다 */
+  const passChip = (R.passMul > 1) ? '감독 패스 훈련 +5%' : '';
+  if (passChip) headBits.unshift(passChip);   /* 결과 줄이 길어도 잘리지 않게 맨 앞에 */
   if (!R.gains.length && !nAw) {
     return `<div class="trRes"><div class="trResH"><b>이번 훈련 결과</b>
-      <em>이번엔 성장이 없었습니다 · ${R.lucky ? '대성공의 날이었지만 감이 안 올라왔네요' : '다음 훈련을 노려 보세요'}</em></div>${trPitchHtml()}${trCoachChips()}</div>`;
+      <em>${passChip ? passChip + ' · ' : ''}이번엔 성장이 없었습니다 · ${R.lucky ? '대성공의 날이었지만 감이 안 올라왔네요' : '다음 훈련을 노려 보세요'}</em></div>${trPitchHtml()}${trCoachChips()}</div>`;
   }
   /* v54 — 목록은 선수 단위(같은 선수의 여러 성장은 한 줄).
      성장한 선수 **전원**을 바로 보여 준다(12명에서 자르지 않는다 — 패널 자체가 스크롤된다). */
@@ -32746,6 +32837,14 @@ function runTraining() {
     if (grNow === 3) chance -= .03;
     /* v76 — 학년별 성장 목표선을 넘으면 확률이 줄어든다(3년 커브) */
     chance *= paceMul(p);
+    /* v86 — 감독 패스 30일: 시즌 중 훈련 효율 +5% — **성장 확률 자체**에 1.05 를 곱한다(상한 .88 그대로) */
+    const dpMul = trainPassMul();
+    if (dpMul > 1) {
+      const c0 = chance;
+      chance *= dpMul;
+      if (chance > c0) RES.passN = (RES.passN || 0) + 1;
+    }
+    RES.passMul = dpMul;
     chance = clamp(chance, .12, .88);
     /* 이번 훈련에서 이 선수가 받는 몫 — 특훈 > 대성공 > 평범 성장.
        상승치는 고정값이 아니라 **랜덤 범위(1 ~ cap)** 에서 굴린다. 코치가 좋을수록 상한이 올라간다. */
@@ -32885,6 +32984,7 @@ function runTraining() {
   TRN_RESULT.alt = RES.alt; TRN_RESULT.capAwk = RES.capAwk; TRN_RESULT.capN = RES.capN;
   TRN_RESULT.focusN = RES.focusN || 0; TRN_RESULT.focusNames = RES.focusNames || [];
   TRN_RESULT.sig = RES.sig || 0; TRN_RESULT.sigStat = RES.sigStat || '';
+  TRN_RESULT.passMul = RES.passMul || 1; TRN_RESULT.passN = RES.passN || 0;
   TRN_RESULT.newPitch = RES.newPitch; TRN_RESULT.pitchUp = RES.pitchUp;
   /* 대성공·특훈·각성은 맨 앞으로 모아 한눈에 보이게 */
   /* 대성공·특훈·각성은 맨 앞으로 모아 한눈에 보이게 — v41 ⭐집중이 가장 먼저 */
@@ -38711,7 +38811,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=85', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=86', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);

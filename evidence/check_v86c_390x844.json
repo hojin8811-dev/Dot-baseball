@@ -1,0 +1,132 @@
+{
+ "tag": "390x844",
+ "part": "c",
+ "live": false,
+ "url": "http://127.0.0.1:8785/?v=86",
+ "pass": 8,
+ "total": 8,
+ "console": [],
+ "http4xx": [],
+ "items": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "⓪ v86 표기(문서 제목·헤더 배지·타이틀·__V82B.ver)",
+   "detail": {
+    "t": "꼬마베이스볼 · v86 고교야구",
+    "brand": "v86",
+    "kick": "v86",
+    "ver": "v86"
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "⓪ 이어하기 — 창단 세이브 로드",
+   "detail": {
+    "started": false,
+    "admin": true,
+    "club": true,
+    "phase": null,
+    "sid": null,
+    "gp": null
+   }
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "⑨ sp_mgr 단품 1회 — 1,900원 단일 가격 · 1명 해금 · 해금 1/10명 · 다음 매니저 안내",
+   "detail": {
+    "prices0": [
+     "스페셜 매니저 1명 1,900원"
+    ],
+    "mgrSp": [
+     "sp1"
+    ],
+    "status": "해금 1/10명",
+    "btn": [
+     {
+      "t": "다음 1명 영입 1,900원 · 서아린 톡톡 아이돌",
+      "dis": false
+     }
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "name": "⑨ sp_mgr 10회 누적 — 10명 전원 · 버튼 비활성(구매 완료 10/10명)",
+   "detail": {
+    "n": 10,
+    "status": "해금 10/10명",
+    "btn": {
+     "t": "구매 완료 · 해금 10/10명",
+     "dis": true
+    }
+   }
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "name": "⑩ alumni — 운영비 +400만원 · 실내 연습장/합숙소 ★+1 · 용품 +2회",
+   "detail": {
+    "dfund": 400,
+    "fac0": {
+     "stad": 2,
+     "mgr": 1,
+     "train": 2,
+     "scout": 1,
+     "med": 1,
+     "farm": 1
+    },
+    "fac1": {
+     "stad": 2,
+     "mgr": 1,
+     "train": 3,
+     "scout": 1,
+     "med": 1,
+     "farm": 2
+    },
+    "gear": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "name": "⑪ 옛 세이브(conv/ad 영구 플래그만) 하위 호환 — 활성 중 · 무기한 · 훈련 배율 1.05",
+   "detail": {
+    "dp": {
+     "active": true,
+     "legacy": true,
+     "days": 0,
+     "until": 0
+    },
+    "card": "활성 중 · 무기한",
+    "note": "연결 — CLUB.pass.directorUntil · 30일 · 만료 — (옛 세이브 — 영구)",
+    "mul": 1.05
+   }
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "name": "⑫ 가로 넘침 0(문서·모달·허브)",
+   "detail": {
+    "body": 0,
+    "mBody": 0,
+    "hub": 0
+   }
+  },
+  {
+   "n": 8,
+   "ok": true,
+   "name": "⑫ 콘솔·페이지 오류 0 · HTTP≥400 0",
+   "detail": {
+    "err": [],
+    "bad": []
+   }
+  }
+ ]
+}
