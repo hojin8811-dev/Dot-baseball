@@ -26,7 +26,7 @@
 ### ⓐ GA4 태그 (지시 1)
 > · `index.html` **`<head>` 바로 다음**에 지시된 스니펫을 **정확히 1회** 삽입 — `https://www.googletagmanager.com/gtm.js?id=G-CCP05WMMWC` (전체 GTM `GTM-…` 아님 · `gtag/js` 아님 · 스니펫 앞뒤에 다른 태그 0).
 > · 런타임 확인 — `window.dataLayer` 배열 생성 · `gtag` 함수 정의 · gtag.js 요청 1건(200). `privacy.html`·`sw.js`는 손대지 않았다.
-> · ⚠️ 지시된 스니펫에는 `gtag('config','G-CCP05WMMWC')` 줄이 없어서 **태그는 로드되지만 page_view 이벤트는 전송되지 않는다**(측정은 지시대로 두고, 필요하면 그 한 줄만 추가하면 됨 · 보고에 명시).
+> · **실제 전송까지 확인** — 라이브 새 세션에서 gtm.js 로드 직후 `google-analytics.com/g/collect?v=2&tid=G-CCP05WMMWC` 요청 **2건**(page_view + 참여 이벤트)이 나갔다. 지시된 `gtm.js?id=G-…` + `gtag('js')` 조합만으로 GA4 가 자동 구성되므로 `gtag('config')` 줄은 넣지 않았다(지시 그대로 1회).
 
 ### ⓑ 초반 텍스트 다이어트 (지시 2)
 > · **첫 매니저 안내 `MGR_TUT_CUTS` 4단계 본문** — 말풍선(`#mtCard`) 높이 216px, 본문 길이 **335자 → 165자(49%)**: ① 85→44자 ② 61→31자 ③ 67→35자 ④ 122→51자. 말풍선에 한 번에 2~3줄로 들어온다(이전 3~5줄). 꼬리표(`tip`)는 그대로.
