@@ -1,0 +1,145 @@
+{
+ "part": "f",
+ "tag": "390x844",
+ "live": true,
+ "res": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "F1 시즌 종료(모든 경기) 도달",
+   "detail": {
+    "phase": "done",
+    "gp": 47,
+    "stove": true,
+    "newFlag": 1,
+    "season": 1,
+    "champ": "h060"
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "F2 비시즌 열림 + 알림 플래그(CLUB.stoveNew = 시즌)",
+   "detail": {
+    "phase": "done",
+    "gp": 47,
+    "stove": true,
+    "newFlag": 1,
+    "season": 1,
+    "champ": "h060"
+   }
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "F3 홈에 비시즌 배너(스카우트·중학부 연계 열림)",
+   "detail": {
+    "banner": true,
+    "fresh": true,
+    "txt": "비시즌 스카우트 · 중학부 연계가 열렸습니다 다음 시즌 1학년은 졸업 7명만큼 1:1로 들어옵니다 — 지금 신입생 스카우트와 중학부 진학 오퍼·교류전으로 채우세요. 입학 예정 0명. 운영 탭 열기 중학부 연계 신입생 스카우트",
+    "dot": true,
+    "notice": true,
+    "overX": 0
+   }
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "name": "F4 운영 탭 빨간 점(놓치지 않게)",
+   "detail": {
+    "banner": true,
+    "fresh": true,
+    "txt": "비시즌 스카우트 · 중학부 연계가 열렸습니다 다음 시즌 1학년은 졸업 7명만큼 1:1로 들어옵니다 — 지금 신입생 스카우트와 중학부 진학 오퍼·교류전으로 채우세요. 입학 예정 0명. 운영 탭 열기 중학부 연계 신입생 스카우트",
+    "dot": true,
+    "notice": true,
+    "overX": 0
+   }
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "name": "F5 배너 가로 넘침 0",
+   "detail": {
+    "overX": 0
+   }
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "name": "F6 [운영 탭 열기] → 운영 탭 · 배지 해제 · 비시즌 안내",
+   "detail": {
+    "tab": "ops",
+    "dot": false,
+    "notice": false,
+    "area": true,
+    "bar": "모든 경기가 끝난 비시즌입니다 — 스카우트·중학부 연계를 지금 진행하세요"
+   }
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "name": "F7 비시즌 중학부 연계 열림(오퍼 가능)",
+   "detail": {
+    "open": true,
+    "title": "중학부 연계",
+    "rows": 6,
+    "overX": 0
+   }
+  },
+  {
+   "n": 8,
+   "ok": true,
+   "name": "F8 졸업 예정 목록 = 드래프트 예고(지명자 수 일치)",
+   "detail": {
+    "drafted": [
+     {
+      "name": "장태건",
+      "team": "인천 랜더스",
+      "round": "2라운드"
+     }
+    ],
+    "grads": 7
+   }
+  },
+  {
+   "n": 9,
+   "ok": true,
+   "name": "F9 비시즌 프로 지명자가 \"대학 진학\"으로 표기되지 않음(시즌 탭 졸업 예정 실제 행)",
+   "detail": {
+    "mismatch": [],
+    "rows": [
+     "장태건 선발 · 89 인천 랜더스 2라운드",
+     "신하준 포수 · 75 대학 야구부 진학",
+     "노우찬 1루 · 68 대학 야구부 진학",
+     "권재우 2루 · 67 대학 야구부 진학"
+    ],
+    "drafted": [
+     {
+      "name": "장태건",
+      "team": "인천 랜더스",
+      "round": "2라운드"
+     }
+    ]
+   }
+  },
+  {
+   "n": 10,
+   "ok": true,
+   "name": "콘솔 오류 0",
+   "detail": {
+    "errors": [],
+    "ga": []
+   }
+  },
+  {
+   "n": 11,
+   "ok": true,
+   "name": "HTTP ≥400 응답 0 (GA 제외)",
+   "detail": {
+    "bad": []
+   }
+  }
+ ],
+ "ga": [],
+ "http_bad": []
+}

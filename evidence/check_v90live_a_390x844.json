@@ -1,0 +1,111 @@
+{
+ "part": "a",
+ "tag": "390x844",
+ "live": true,
+ "res": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "A1 버전 v90 타이틀",
+   "detail": {
+    "ver": "v90",
+    "title": "꼬마베이스볼 · v90 고교야구"
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "A2 홈 다음 경기 카드에 \"우리 팀 전력 N vs 상대 팀 전력 M\"",
+   "detail": "우리 팀 전력 74 vs 상대 팀 전력 67 우세"
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "A3 전력 숫자 = teamPowerOf 계산",
+   "detail": {
+    "myPw": 74,
+    "pw": "우리 팀 전력 74 vs 상대 팀 전력 67 우세"
+   }
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "name": "A4 우세/동률/열세 표기",
+   "detail": "우리 팀 전력 74 vs 상대 팀 전력 67 우세"
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "name": "A5 가로 넘침 0",
+   "detail": {
+    "overX": 0
+   }
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "name": "A6 시즌 중 = 비시즌 배너 없음 · 운영 탭 점 없음",
+   "detail": {
+    "tab": "dash",
+    "funds": 465,
+    "fame": 12,
+    "pw": "우리 팀 전력 74 vs 상대 팀 전력 67 우세",
+    "pwBox": {
+     "x": 11,
+     "y": 231,
+     "width": 368,
+     "height": 23,
+     "top": 231,
+     "right": 379,
+     "bottom": 254,
+     "left": 11
+    },
+    "nx": "다음 경기 · 0/50 배명고 VS 경동고",
+    "myPw": 74,
+    "opp": "h006",
+    "overX": 0,
+    "stove": false,
+    "banner": false,
+    "opsDot": false,
+    "ver": "v90",
+    "title": "꼬마베이스볼 · v90 고교야구"
+   }
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "name": "A7 창단 안내 전신이 390 뷰포트 안(우측 잘림 0px)",
+   "detail": {
+    "left": 211,
+    "right": 390,
+    "w": 179,
+    "h": 601,
+    "vw": 390,
+    "cut": 0,
+    "nat": [
+     327,
+     1024
+    ]
+   }
+  },
+  {
+   "n": 8,
+   "ok": true,
+   "name": "콘솔 오류 0",
+   "detail": {
+    "errors": [],
+    "ga": []
+   }
+  },
+  {
+   "n": 9,
+   "ok": true,
+   "name": "HTTP ≥400 응답 0 (GA 제외)",
+   "detail": {
+    "bad": []
+   }
+  }
+ ],
+ "ga": [],
+ "http_bad": []
+}

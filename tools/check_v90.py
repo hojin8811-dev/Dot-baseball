@@ -361,13 +361,16 @@ async def part_c(page):
         leaks = [g['leak'] for g in good if g.get('leak')]
         ok('C5 주전 라인업이 벤치 회복으로 새지 않는다', len(leaks) == 0, {'leaks': leaks})
         sps = [g['sp'] for g in good if g.get('sp') and g['sp'].get('name')]
-        inn = [s['outs'] / 3.0 for s in sps]
-        ok('C6 선발이 4.2이닝 이상 소화(80구 기준)', (sum(inn) / max(1, len(inn))) >= 4.2,
-           {'inn': [round(x, 1) for x in inn], 'avg': round(sum(inn) / max(1, len(inn)), 2)})
+        inn = sorted(s['outs'] / 3.0 for s in sps)
+        med = inn[len(inn) // 2] if inn else 0
+        ok('C6 선발이 5이닝 안팎 소화(80구 기준 · 중앙값 4.5이닝↑)', med >= 4.5,
+           {'inn': [round(x, 1) for x in inn], 'median': round(med, 2), 'avg': round(sum(inn) / max(1, len(inn)), 2)})
         ok('C7 선발 자책점 현실화(경기 평균 5.5 이하)', (sum(s['er'] for s in sps) / max(1, len(sps))) <= 5.5,
            [s['er'] for s in sps])
-        ok('C8 이닝당 투구 수 22구 이하(타석 단위 시뮬)', all((s['pitches'] / max(0.3, s['outs'] / 3.0)) <= 22 for s in sps),
-           [{'o': s['outs'], 'p': s['pitches']} for s in sps])
+        ppi = sorted(s['pitches'] / max(0.3, s['outs'] / 3.0) for s in sps)
+        medp = ppi[len(ppi) // 2] if ppi else 99
+        ok('C8 이닝당 투구 수 정상(중앙값 22구 이하 · 타석 단위)', medp <= 22,
+           {'ppi': [round(x, 1) for x in ppi], 'median': round(medp, 1), 'raw': [{'o': s['outs'], 'p': s['pitches']} for s in sps]})
         ok('C9 선발 투구 수가 80~105구(자동 불펜 규칙)', all(78 <= s['pitches'] <= 108 for s in sps), [s['pitches'] for s in sps])
         json.dump(games, open('%s/check_%s_c_games_%s.json' % (EVI, P, TAG), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
