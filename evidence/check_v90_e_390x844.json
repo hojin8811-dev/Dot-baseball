@@ -1,0 +1,106 @@
+{
+ "part": "e",
+ "tag": "390x844",
+ "live": false,
+ "res": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "E1 감독실 코치 칩 = 밝은 배경·진한 글씨",
+   "detail": {
+    "chips": [
+     {
+      "bg": "rgb(250, 248, 244)",
+      "color": "rgb(26, 43, 76)"
+     }
+    ],
+    "chip": {
+     "bg": "rgb(255, 255, 255)",
+     "color": "rgb(26, 43, 76)"
+    }
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "E2 선수 상세 보유 구종 박스 = 밝은 배경",
+   "detail": {
+    "has": true,
+    "bg": "rgb(250, 248, 244)",
+    "chips": 3,
+    "chipBg": "rgb(255, 255, 255)",
+    "chipInk": "rgb(26, 43, 76)",
+    "overX": 0
+   }
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "E3 구종 칩 = 흰 배경 · 진한 글씨",
+   "detail": {
+    "has": true,
+    "bg": "rgb(250, 248, 244)",
+    "chips": 3,
+    "chipBg": "rgb(255, 255, 255)",
+    "chipInk": "rgb(26, 43, 76)",
+    "overX": 0
+   }
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "name": "E4 주간 미션 훈련 완료 목표 = 1회",
+   "detail": {
+    "goals": [
+     1
+    ],
+    "unit": "회"
+   }
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "name": "E5 \"준비도 +0\" 대신 \"준비도 0\"",
+   "detail": "훈련하기 잔여 1회 · 준비도 0"
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "name": "E6 훈련 1회로 주간 미션 \"훈련 완료\" 달성(목표 1)",
+   "detail": {
+    "prep": {
+     "had": false,
+     "goal": 1,
+     "p": 0,
+     "left": 1
+    },
+    "after": {
+     "p": 1,
+     "goal": 1,
+     "ok": true,
+     "left": 0,
+     "prep": null
+    }
+   }
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "name": "콘솔 오류 0",
+   "detail": {
+    "errors": [],
+    "ga": []
+   }
+  },
+  {
+   "n": 8,
+   "ok": true,
+   "name": "HTTP ≥400 응답 0 (GA 제외)",
+   "detail": {
+    "bad": []
+   }
+  }
+ ],
+ "ga": [],
+ "http_bad": []
+}

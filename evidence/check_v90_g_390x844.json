@@ -1,0 +1,90 @@
+{
+ "part": "g",
+ "tag": "390x844",
+ "live": false,
+ "res": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "G1 v89 세이브 로드(구단·시즌 유지)",
+   "detail": {
+    "has": true,
+    "season": 1,
+    "name": "경동고",
+    "coach": 3,
+    "coachSign": null,
+    "pool": {
+     "mgr": 50,
+     "pit": 50,
+     "bat": 50
+    },
+    "list": [
+     "m34",
+     "m50",
+     "m39"
+    ],
+    "list2": [
+     "p40",
+     "p16",
+     "p19"
+    ],
+    "ver": "v90",
+    "stove": false,
+    "funds": 565
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "G2 옛 세이브에서도 코치 시장 3명 리스트업 정상 생성",
+   "detail": {
+    "mgr": [
+     "m34",
+     "m50",
+     "m39"
+    ],
+    "pit": [
+     "p40",
+     "p16",
+     "p19"
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "G3 옛 세이브의 코치 계약 유지",
+   "detail": {
+    "coach": 3
+   }
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "name": "G4 감독실이 옛 세이브에서도 그대로 그려진다",
+   "detail": {
+    "cards": 3,
+    "overX": 0
+   }
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "name": "콘솔 오류 0",
+   "detail": {
+    "errors": [],
+    "ga": []
+   }
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "name": "HTTP ≥400 응답 0 (GA 제외)",
+   "detail": {
+    "bad": []
+   }
+  }
+ ],
+ "ga": [],
+ "http_bad": []
+}
