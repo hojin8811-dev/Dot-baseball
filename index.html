@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v84 고교야구</title>
+<title>꼬마베이스볼 · v85 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7850,13 +7850,64 @@ table.stand tr.me td.pct{color:#a35f18!important}
   .tsLogo{font-size:clamp(24px,7vw,30px)}
   .tsBadge{padding:6px 11px 8px}
 }
+/* ══ v85 — 장기 리텐션 3종 ① OB 프로 활약 소식 ② 천재 중학생 예고 ③ 학교 장기 과제 ══ */
+/* ② 홈 — 소문의 천재 중학생 (한 줄 띠 · 360px에서도 두 줄로 접히지 않게 말줌임) */
+.g85Bar{display:flex;align-items:center;gap:7px;width:100%;margin:6px 0 0;padding:6px 8px;border-radius:4px;text-align:left;cursor:pointer;
+  border:1px solid #dcb96e;background:linear-gradient(160deg,#fff8e6,#fdefd0);color:var(--ink);box-shadow:var(--sh2)}
+.g85Bar .tg{flex:0 0 auto;padding:1px 5px;border-radius:2px;font:900 8px/13px var(--sans);color:#2b1a02;
+  background:linear-gradient(180deg,#ffe08a,#e9a93a);border:1px solid #d99f33}
+.g85Bar .w{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:0}
+.g85Bar .w b{font-size:11px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g85Bar .w i{font-style:normal;font-size:8.5px;font-weight:800;color:#7a5a1e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g85Bar em{flex:0 0 auto;font:900 9px var(--sans);color:#1a1206;background:#fff;border:1px solid #e0b45c;border-radius:2px;padding:2px 5px}
+.g85Bar:active{transform:translateY(1px)}
+/* ② 유망주 상세 — 흰 종이 모달 */
+.g85Who{display:flex;align-items:center;gap:8px;margin:8px 0 4px;padding:7px;border-radius:4px;background:#fbf6ea;border:1px solid var(--line2)}
+.g85Who img{width:46px;height:46px;border-radius:4px;object-fit:cover;flex:0 0 auto;border:1px solid var(--line2)}
+.g85Who .w{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.g85Who .w b{font-size:12.5px;font-weight:900;color:var(--ink)!important}
+.g85Who .w b em{margin-left:4px;padding:0 4px;border-radius:2px;font:900 8px/13px var(--sans);font-style:normal;
+  color:#2b1a02!important;background:linear-gradient(180deg,#ffe08a,#e9a93a)}
+.g85Who .w span{font-size:9px;font-weight:800;color:#6b5a34!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g85Who .ov{flex:0 0 auto;font-family:var(--num);font-size:19px;color:var(--navy)!important}
+.g85P{margin:6px 0;font-size:11px;font-weight:800;line-height:1.5;color:var(--ink2)!important}
+.g85Acts{display:flex;gap:6px;margin-top:8px}
+.g85Acts button{flex:1 1 0;padding:8px 6px;border-radius:3px;font:900 10.5px var(--sans);border:1px solid var(--line2);background:#fff;color:var(--ink);cursor:pointer}
+.g85Acts button.main{background:linear-gradient(180deg,#2c4a7c,#1a2b4c);color:#fff;border-color:#1a2b4c}
+/* ② 중학부 연계 — '천재' 배지 · 명예의전당 OB 카드의 최근 활약 1줄 */
+.mjRow .l1 em.genius{background:linear-gradient(180deg,#ffe08a,#e9a93a);color:#2b1a02}
+/* OB 카드는 어두운 판(#0b131c) 위에 놀는다 — 모달 공통 규칙(#modal .mBody b)이 이름을 진한 남색으로
+   덮어 읽히지 않던 것을 카드 안에서만 되돌리고, 새로 넣은 활약 1줄은 밝은 초록으로 */
+#modal .mBody .proRow b{color:#ffe9b4!important}
+.proRow .pn{font-size:8px;font-weight:900;color:#9fe0b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ③ 학교 장기 과제 보드 (명예의전당 모달) */
+.q85{margin:4px 0 2px;padding:7px 8px;border-radius:4px;border:1px solid var(--line2);background:#fdfaf3}
+.q85H{display:flex;align-items:baseline;gap:6px;padding-bottom:4px;border-bottom:1px solid rgba(217,180,94,.4)}
+.q85H b{font-size:12px;font-weight:900;color:var(--ink)!important}
+.q85H span{flex:1 1 auto;font-size:8.5px;font-weight:800;color:var(--ink3)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q85H em{font-style:normal;font-family:var(--num);font-size:11px;color:#8a5a12!important}
+.q85Row{padding:6px 0 5px;border-bottom:1px dashed rgba(217,180,94,.34)}
+.q85Row:last-child{border-bottom:0}
+.q85t{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.q85t b{font-size:11px;font-weight:900;color:var(--ink)!important}
+.q85t span{font-family:var(--num);font-size:10.5px;color:#8a5a12!important}
+.q85cs{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0}
+.q85c{display:inline-flex;align-items:baseline;gap:3px;padding:1px 5px;border-radius:2px;font:900 8.5px/14px var(--sans);
+  color:var(--ink3);background:#f2ece0;border:1px solid var(--line2)}
+.q85c u{text-decoration:none;font:800 8px var(--sans);color:#8a7a5a}
+.q85c.on{color:#2b1a02;background:#ffeec2;border-color:#e0b45c}
+.q85c.on u{color:#7a5a1e}
+.q85c.ok{color:#fff;background:linear-gradient(180deg,#3d7a4f,#25573a);border-color:#1f4a31}
+.q85bar{height:4px;border-radius:2px;background:#eee6d6;overflow:hidden}
+.q85bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a468,#8a5a12)}
+.q85n{margin-top:2px;font-size:8.5px;font-weight:800;color:var(--ink3)!important}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v84</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v85</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8103,7 +8154,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v84</i></div>
+          <div class="tsKick">고교야구 감독기<i>v85</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -18061,7 +18112,7 @@ document.addEventListener('click', e => {
   shareResult(b.dataset.share);
 });
 window.__V82B = {
-  get ver() { return 'v84'; },
+  get ver() { return 'v85'; },
   get url() { return SHARE_URL; },
   get canShare() { return !!navigator.share; },
   ach(kind) { return shareAch(kind); },
@@ -21575,6 +21626,7 @@ function renderHubHead() {
 function renderHub() {
   if (!hasClub()) return;
   weekOpsTick();                     /* v65 — 주가 바뀌면 주간 고정 운영비를 한 번 차감 */
+  try { q85Tick(); } catch (e) {}     /* v85 — 학교 장기 과제 달성 판정(달성 토스트 + 일회성 보상) */
   try { ob78Tick(); } catch (e) {}    /* v78 — 주간 루프: 프로 배출 선배의 OB 모교 방문 */
   /* v68 — 중학부 교류전 초대: 오퍼한 유망주가 중반(10주)·후반(18주) 이후 찾아온다 */
   try { mjTick(); } catch (e) {}
@@ -22326,6 +22378,7 @@ function hubDash() {
       </section>
       ${(mgrBriefHidden() || !mgrBriefData()) ? mgrHelloHtml() : ''}
       ${summer3Html()}
+      ${mj85Bar()}
       <div class="homeActs">
         <button class="haBtn play2" data-act="homeplay"><b>${actIc('ball')}플레이 볼</b><span>${playSub}</span></button>
         <button class="haBtn train2" data-act="train"><b>${actIc('dumb')}훈련하기</b><span>잔여 ${tleft}회 · 준비도 +${Math.min(3, CLUB.ready)}</span></button>
@@ -22449,9 +22502,13 @@ function openHall() {
   const prows = top.map(p => `<div class="hofProw"><img src="${faceUrl(faceOf(p))}" alt="">
       <span class="nm">${p.name}${gradeHtml(p.ovr, 'sm')}</span><span class="ov">${gradeTxt(p)} · ${p.ovr}</span></div>`).join('');
   const pros = (CLUB.pros || []).slice().reverse();
-  const proRows = pros.length ? pros.map(pr => `<div class="proRow"><img src="${faceUrl(faceOf({ name: pr.name, art: pr.art }, pr.pit))}" alt="">
+  const proRows = pros.length ? pros.map(pr => {
+    const nw = obn85NewsOf(pr);
+    return `<div class="proRow"><img src="${faceUrl(faceOf({ name: pr.name, art: pr.art }, pr.pit))}" alt="">
       <span class="who"><b>${pr.name}</b><span>${pr.pos ? pr.pos + ' · ' : ''}${pr.team} · ${pr.round} · ${pr.year}</span>
-        <span class="cr">${pr.career ? pr.career.txt : ''}</span></span></div>`).join('')
+        <span class="cr">${pr.career ? pr.career.txt : ''}</span>
+        ${nw ? `<span class="pn">${nw.yr ? nw.yr + ' · ' : ''}${nw.t}</span>` : ''}</span></div>`;
+  }).join('')
     : `<div class="hofEmpty">아직 프로에 보낸 선배가 없습니다.<br>3학년이 좋은 성적으로 졸업하면 프로 지명을 받고, 이곳에 영구히 남습니다.</div>`;
   const grads = (CLUB.grads || []).slice().reverse().slice(0, 8);
   const grows = grads.length ? grads.map(g => `<div class="hofRow grad">
@@ -22466,6 +22523,8 @@ function openHall() {
     ${v79HallCard()}
     <div class="vhSecT" style="margin:12px 0 2px">트로피 컬렉션<em>전국대회 우승컵</em></div>
     ${cupShelfHtml()}
+    <div class="vhSecT" style="margin:12px 0 2px">학교 장기 과제<em>한 시즌 너머의 목표</em></div>
+    ${q85BoardHtml()}
     <div class="vhSecT" style="margin:11px 0 2px">역대 기록실<em>우리 학교 통산 1위</em></div>
     ${hofRecHtml()}
     <div class="vhSecT" style="margin:11px 0 2px">역대 시즌</div>${rows}
@@ -23882,6 +23941,9 @@ $('hub').addEventListener('click', e => {
   else if (a === 'mjschool') { openMidSchool(); }
   else if (a === 'mjevent') { try { sfxUnlock(); } catch (e) {} mjEventOpen(); }
   else if (a === 'hall') openHall();
+  else if (a === 'mjgenius') openGeniusInfo();
+  else if (a === 'mjgeniusgo') { closeModal(); setTimeout(() => { try { openMidSchool(); } catch (e) {} }, 120); }
+  else if (a === 'mjgeniusclose') closeModal();
   else if (a === 'coupon') openCoupon();
   else if (a === 'szgo') showHub('season');
   else if (a === 'szplay') { sfxUnlock(); if (!tapOnce('play', 700)) return; openMound('season'); }
@@ -24918,7 +24980,7 @@ function mjRowsHtml(mj) {
     return `<div class="mjRow${row}">
       <img class="fc" src="${faceUrl(faceOf(p))}" alt="">
       <div class="w">
-        <div class="l1"><b>${p.name}</b>${elite ? '<em>주목</em>' : ''}<span class="mjMid">${p.mid}</span></div>
+        <div class="l1"><b>${p.name}</b>${p.geniusMid ? '<em class="genius">천재</em>' : elite ? '<em>주목</em>' : ''}<span class="mjMid">${p.mid}</span></div>
         <div class="l2">중3 · ${posName(p)} · ${p.bt || ''} · ${p.mjNote || ''}</div>
         ${mjStageChips(p, mj)}
         <div class="it"><span>관심 <b>${it}</b></span><i><u style="width:${it}%"></u></i><span>${st.t}</span></div>
@@ -34284,11 +34346,398 @@ function buildGameReport() {
   saveClub();
   return rep;
 }
+/* ══════════════════════════════════════════════════════════════════════════
+   v85 — 장기 리텐션 3종
+     ① OB(졸업생) 프로 활약 소식통 — 프로에 보낸 제자(CLUB.pros)가 몇 년 차인지에 맞는
+        활약 뉴스로 시즌마다 다시 등장한다. 뉴스가 뜨면 모교 명성·격려금·재학생 각성 중
+        하나가 따라오고, 명예의전당 OB 카드에 **최근 활약 1줄**이 남는다.
+        은퇴 연차가 쌓인 레전드 OB는 '모교 특별 인스트럭터 방문'으로 변형된다.
+     ② '천재 중학생' 입학 예고 — 시즌 후반(30경기 이후) 한 번, 중학부 연계 풀에
+        초기 OVR 58~62 · 잠재 92~95(성장 기대 ★5)의 특급 유망주가 '천재' 배지로 등장한다.
+        기존 절차(비시즌 진학 오퍼 → 교류전)를 밟으면 다음 시즌 1학년으로 합류한다.
+     ③ 학교 장기 과제 보드 — 통산 승수·프로 배출·전국대회 우승·명성·라이벌전 5분야 13목표.
+        옛 세이브의 누적 값(명예의전당·CLUB.pros·CLUB.fame·CLUB.rv)을 그대로 읽어
+        이미 이룬 목표는 처음 열 때 한꺼번에 인정하고 보상을 지급한다.
+   · 세이브 c.v 38 유지. 새 필드는 CLUB.obn / CLUB.mjGenius / CLUB.q85 (없으면 기본값).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① OB 프로 활약 소식통 ─────────────────────────────────────────────── */
+const OBN85 = { gapGp: 6, perSeason: 5, firstGp: 8, fundMin: 15, fundMax: 30, retPct: 40 };
+const OBN85_PIT = [
+  [['프로 1군 데뷔전 무실점', '1군 첫 등판 1이닝 무실점 — 새 구단 팬들이 이름을 외웠다'],
+   ['1군 데뷔전 3탈삼진', '첫 등판에서 삼진 3개 — 감독이 다음 등판을 약속했다']],
+  [['신인왕 후보 등극', '신인왕 레이스 3위 — 스카우트들이 다시 우리 구장을 찾았다'],
+   ['선발 로테이션 합류 · 5승', '시즌 5승으로 5선발 자리를 굳혔다']],
+  [['두 자릿수 승 달성', '프로 첫 10승 — 3년 차에 자기 자리를 만들었다']],
+  [['탈삼진 150개 돌파', '리그 탈삼진 3위 — 포수가 “고교 때보다 공이 좋다”고 했다']],
+  [['올스타전 선발 등판', '올스타전 선발 — 우리 학교 이름이 전국 중계에 나왔다'],
+   ['평균자책 2점대', '2.87로 규정이닝 5위에 올랐다']],
+  [['국가대표 발탁!', 'A대표팀 명단에 이름을 올렸다 — 모교 게시판이 들썩인다'],
+   ['통산 100승 달성', '통산 100승 — “진짜 감독님은 고교 은사님”이라 했다']]
+];
+const OBN85_BAT = [
+  [['1군 데뷔전 첫 안타', '데뷔 첫 타석 안타 — 더그아웃이 다 일어섰다'],
+   ['데뷔 첫 홈런', '프로 첫 홈런 — 그 공은 고교 감독님께 보냈다']],
+  [['신인왕 후보 등극', '신인왕 레이스 3위 — 우리 학교 출신이 처음이다'],
+   ['타율 .287 주전 자리', '타율 .287 · 2번 타자로 주전을 굳혔다']],
+  [['20홈런 돌파', '프로 20홈런 — 장타력이 리그에 통했다']],
+  [['30홈런 돌파!', '30홈런 고지 — 구단 기록실에 이름을 올렸다']],
+  [['타점 100 · 중심 타선', '100타점 4번 타자 — 구단이 재계약을 서두른다'],
+   ['골든글러브 후보', '외야수 골든글러브 후보 3인에 들었다']],
+  [['국가대표 발탁!', 'A대표팀 외야수로 발탁됐다 — 모교 응원석이 난리다'],
+   ['통산 200홈런', '통산 200홈런 — 은퇴 뒤 명예의전당 이야기가 나온다']]
+];
+function obn85State() {
+  if (!CLUB) return null;
+  if (!CLUB.obn || typeof CLUB.obn !== 'object') CLUB.obn = {};
+  const o = CLUB.obn;
+  if (typeof o.n !== 'number') o.n = 0;
+  if (typeof o.last !== 'number') o.last = -99;
+  if (typeof o.season !== 'number') o.season = 0;
+  if (typeof o.szn !== 'number') o.szn = 0;
+  if (!Array.isArray(o.log)) o.log = [];
+  return o;
+}
+function obn85Pros() { return ((CLUB && Array.isArray(CLUB.pros)) ? CLUB.pros : []).filter(pr => pr && pr.name); }
+function obn85Years(pr) { return Math.max(1, seasonYear() - ((pr && pr.year) | 0)); }
+function obn85Gate() {
+  const o = obn85State();
+  if (!o) return { ok: false, why: 'noclub' };
+  if (!obn85Pros().length) return { ok: false, why: 'nopros' };
+  const gp = (SEASON && SEASON.d) ? (SEASON.d.gp | 0) : 0;
+  if (gp < 2) return { ok: false, why: 'early' };
+  const sn = seasonNo();
+  const n = (o.season | 0) === sn ? (o.szn | 0) : 0;
+  if (n >= OBN85.perSeason) return { ok: false, why: 'cap', left: 0, n: n };
+  if (o.last != null && isFinite(o.last) && (o.season | 0) === sn && gp - (o.last | 0) < OBN85.gapGp) {
+    return { ok: false, why: 'cd', left: OBN85.gapGp - (gp - (o.last | 0)), n: n };
+  }
+  return { ok: true, n: n, left: OBN85.perSeason - n, gp: gp };
+}
+/* 시즌 첫 소식은 8경기 이후 한 번은 반드시 — 나머지는 보고 확률대로 */
+function obn85Due() {
+  const g = obn85Gate();
+  return !!(g.ok && (g.n | 0) === 0 && (g.gp | 0) >= OBN85.firstGp);
+}
+function obn85Stamp() {
+  const o = obn85State(); if (!o) return null;
+  const gp = (SEASON && SEASON.d) ? (SEASON.d.gp | 0) : 0, sn = seasonNo();
+  if ((o.season | 0) !== sn) { o.season = sn; o.szn = 0; }
+  o.szn = (o.szn | 0) + 1;
+  o.n = (o.n | 0) + 1;
+  o.last = gp;
+  return o;
+}
+function obn85Reward(h) {
+  const k = h % 3;
+  if (k === 0) return { k: 'fame', v: 1 + ((h >> 5) % 2) };
+  if (k === 1) return { k: 'fund', v: OBN85.fundMin + ((h >> 6) % (OBN85.fundMax - OBN85.fundMin + 1)) };
+  return { k: 'awake', v: 5 };
+}
+function obn85RewardTxt(rw) {
+  if (!rw) return '';
+  if (rw.k === 'fame') return `모교 명성 +${rw.v}`;
+  if (rw.k === 'fund') return `OB 격려금 +${money(rw.v)}`;
+  if (rw.k === 'awake') return `재학생 각성 +${rw.v}`;
+  return '';
+}
+function obn85RewardApply(rw) {
+  if (!rw || !CLUB) return '';
+  if (rw.k === 'fame') { CLUB.fame = (CLUB.fame | 0) + rw.v; return `지금 명성 ${CLUB.fame}`; }
+  if (rw.k === 'fund') { CLUB.funds = R2((CLUB.funds | 0) + rw.v); return `지금 자금 ${money(CLUB.funds)}`; }
+  const young = CLUB.bat.concat(CLUB.pit).filter(p => p && gradeNum(p) <= 2);
+  const t = young.slice().sort((a, b) => ((b.pot | 0) + b.ovr) - ((a.pot | 0) + a.ovr))[0]
+    || CLUB.bat.concat(CLUB.pit)[0];
+  if (!t) return '';
+  let st = 0;
+  try { st = awakenAdd(t, 'obn', rw.v) | 0; } catch (e) {}
+  return `${t.name} 각성 게이지 +${rw.v}${st ? ` (${st}단계 개화)` : ''}`;
+}
+function obn85Retired() {
+  const yr = seasonYear();
+  return obn85Pros().filter(pr => yr - ((pr.year) | 0) >= (((pr.career || {}).yrs) | 0));
+}
+/* OB 카드에 남는 최근 활약 1줄 */
+function obn85NewsOf(pr) { return (pr && pr.news && pr.news.t) ? pr.news : null; }
+function obn85Make() {
+  const o = obn85State();
+  if (!o) return null;
+  const pros = obn85Pros();
+  if (!pros.length) return null;
+  const h = (hashStr((CLUB.name || '') + '|obn85|' + (o.n | 0) + '|' + seasonNo() + '|' + (CLUB.created || 0)) >>> 0);
+  const rets = obn85Retired();
+  if (rets.length && (h % 100) < OBN85.retPct) {
+    const pr = rets[h % rets.length];
+    const yrs = ((pr.career || {}).yrs) | 0;
+    obn85Stamp();
+    try { saveClub(); } catch (e) {}
+    return { kind: 'obret', tag: 'OB 방문', title: '모교 특별 인스트럭터 방문', who: pr.name,
+      p: `${pr.team}에서 ${yrs ? yrs + '시즌을' : '여러 해를'} 뛰고 은퇴한 ${pr.season | 0}기 ${pr.name} 선배. 유소년 지도자로 지내던 그가 시간을 내어 모교 마운드에 다시 섰습니다.`,
+      eff: '전 선수 각성 +8 · 컨디션 +4 · 명성 +2',
+      ok: '특별 인스트럭션 받기', no: '인사만 나누고 보내기', done: 0,
+      ob: { name: pr.name, team: pr.team, pos: pr.pos || '', retired: 1 } };
+  }
+  const pr = pros[h % pros.length];
+  const yrs = obn85Years(pr);
+  const table = pr.pit ? OBN85_PIT : OBN85_BAT;
+  const row = table[Math.min(table.length - 1, Math.max(0, yrs - 1))];
+  const line = row[(h >> 7) % row.length];
+  const rw = obn85Reward(h);
+  const got = obn85RewardApply(rw);
+  pr.news = { t: line[0], d: line[1], yr: seasonYear(), at: Date.now() };
+  o.log = (o.log || []).concat([{ name: pr.name, team: pr.team, t: line[0], season: seasonNo(), yr: seasonYear(), at: Date.now() }]).slice(-20);
+  obn85Stamp();
+  try { saveClub(); } catch (e) {}
+  return { kind: 'obnews', tag: 'OB 소식', title: '프로에서 온 소식', who: pr.name,
+    p: `${pr.season | 0}기 ${pr.name} (${pr.team} · ${yrs}년차) — <b>${line[0]}</b><br>${line[1]}.`,
+    eff: `${obn85RewardTxt(rw)}${got ? ` · ${got}` : ''} · 명예의전당 카드에 최근 활약 1줄`,
+    ok: '모교 게시판에 크게 걸기', no: '조용히 축하하기', done: 0,
+    ob: { name: pr.name, team: pr.team, season: pr.season | 0, yrs: yrs, head: line[0] } };
+}
+
+/* ── ② '천재 중학생' 입학 예고 ──────────────────────────────────────────── */
+const MJG85 = { gpMin: 30, ovrLo: 58, ovrHi: 62, potLo: 92, potHi: 95 };
+function mj85Pool() {
+  const mj = CLUB && CLUB.mj;
+  return (mj && Array.isArray(mj.pool)) ? mj.pool : [];
+}
+function mj85Genius() {
+  const pool = mj85Pool();
+  for (let i = 0; i < pool.length; i++) if (pool[i] && pool[i].geniusMid) return pool[i];
+  return null;
+}
+function mj85Due() {
+  if (!hasClub() || !SEASON.d) return false;
+  if (mj85Genius()) return false;
+  if ((SEASON.d.gp | 0) < MJG85.gpMin) return false;
+  if (CLUB.mjGenius && (CLUB.mjGenius.season | 0) === seasonNo()) return false;
+  return true;
+}
+function mj85MakeGenius() {
+  let mj = null;
+  try { mj = mjState(); } catch (e) { return null; }
+  if (!mj) return null;
+  const no = seasonNo();
+  const r = makeRng((hashStr((CLUB.name || '야구부') + '|mjg85|' + (CLUB.created || 0) + '|' + no) >>> 0) % 2147483647);
+  const set = poolNameSet();
+  const sch = (mj.schools && mj.schools.length) ? mj.schools[(r() * mj.schools.length) | 0] : { n: '휘문중' };
+  const isPit = r() < .5;
+  const ovr = MJG85.ovrLo + R2(r() * (MJG85.ovrHi - MJG85.ovrLo + 1));
+  const pot = MJG85.potLo + R2(r() * (MJG85.potHi - MJG85.potLo + 1));
+  const taken = (mj.pool || []).filter(x => x && !!x.role === isPit).map(x => x.art);
+  const pos = isPit ? 'DH' : (r() < .5 ? 'SS' : 'CF');
+  const p = poolPlayer(r, set, { pos: pos, role: isPit ? '선발' : '', base: ovr, ovr: ovr, pot: pot, grade: 1, taken: taken });
+  p.grade = 1; p.mid = sch.n; p.did = 'mjg'; p.mjTier = 0; p.geniusMid = 1;
+  /* 원석의 초기 OVR을 58~62로 다듬는다 — poolPlayer 의 retune 이 ±1~2 흘러넘치는 것을 정리 */
+  let guard = 0;
+  while ((p.ovr | 0) > MJG85.ovrHi && guard++ < 40) {
+    const idx = p.stats.slice(0, 5).map((s, i) => i).sort((a, b) => p.stats[b][1] - p.stats[a][1])[0];
+    p.stats[idx][1] = Math.max(30, p.stats[idx][1] - 1);
+    p.ovr = ovrOf(p);
+  }
+  guard = 0;
+  while ((p.ovr | 0) < MJG85.ovrLo && guard++ < 40) {
+    const idx = p.stats.slice(0, 5).map((s, i) => i).sort((a, b) => p.stats[a][1] - p.stats[b][1])[0];
+    p.stats[idx][1] = Math.min(82, p.stats[idx][1] + 1);
+    p.ovr = ovrOf(p);
+  }
+  p.pot = clamp(Math.max(pot, p.ovr), p.ovr, 95);
+  const kmh = Math.round(148 + r() * 6);
+  p.mjNote = isPit ? `중학 최대어 · ${kmh}km/h` : '중학 최대어 · 고교 최대어 강타자';
+  const tk = isPit ? 'fireball' : 'slugger';
+  if (TRAITS[tk]) {
+    p.traits = (Array.isArray(p.traits) ? p.traits : []).filter(k => k !== tk).concat([tk]);
+    profilePlayer(p);
+  }
+  mj.pool = (mj.pool || []).concat([p]);
+  CLUB.mjGenius = { season: no, name: p.name, mid: p.mid, did: 'mjg', pit: isPit,
+    ovr: p.ovr, pot: p.pot, kmh: isPit ? kmh : 0, at: Date.now() };
+  try { saveClub(); } catch (e) {}
+  return p;
+}
+function mj85What(p) {
+  if (!p) return '';
+  const g = (CLUB && CLUB.mjGenius) || {};
+  return p.role ? `시속 ${g.kmh || 150}km 괴물 투수` : '고교 최대어 강타자';
+}
+/* 홈 — 소문의 천재 중학생 띠(중학부 연계 풀에 있을 때만) */
+function mj85Bar() {
+  const p = (hasClub() ? mj85Genius() : null);
+  if (!p) return '';
+  return `<button class="g85Bar" data-act="mjgenius" aria-label="소문의 천재 중학생 보기">
+    <span class="tg">소문</span>
+    <span class="w"><b>${p.mid} ${p.name}</b>
+      <i>중3 · ${posName(p)} · OVR ${p.ovr} · 잠재 S급 — 내년 봄 진학 희망</i></span>
+    <em>보기</em></button>`;
+}
+function openGeniusInfo() {
+  if (!hasClub()) return null;
+  const p = mj85Genius();
+  if (!p) { try { toast('지금은 소문뿐인 유망주가 없습니다'); } catch (e) {} return null; }
+  const stove = stoveOpen();
+  const what = mj85What(p);
+  const html = `
+    ${sceneBanner(MI_ART.visit, '중학부 · 소문의 천재', `${p.mid} 중3 · ${posName(p)}`, 'sm')}
+    <div class="g85Who"><img src="${faceUrl(faceOf(p))}" alt="">
+      <div class="w"><b>${p.name}<em>천재</em></b>
+        <span>${p.mid} · 중3 · ${posFullLabel(p)}</span>
+        <span>OVR ${p.ovr} · 성장 기대 ${starStr(p)} · ${p.mjNote || ''}</span></div>
+      <b class="ov">${p.ovr}</b></div>
+    <p class="g85P">“${p.mid}에 ${what}가 있다”는 소문이 법에 퍼졌습니다. 그 중3 ${p.name}이 내년 봄 우리 학교 진학을 희망한다고 합니다.</p>
+    <div class="mNote">· 중학부 연계 풀에 <b>특급 유망주</b>로 올라 있습니다.<br>
+      · <b>${stove ? '지금 비시즌입니다' : '비시즌(모든 경기 종료 후)'}</b>에 진학 오퍼 → 교류전까지 마치면 다음 시즌 1학년으로 합류합니다.<br>
+      · 오퍼는 시즌당 ${MI.offerMax}명까지 — 여럿을 함께 데려가려면 순서를 재 보세요.</div>
+    <div class="g85Acts">${stove ? '<button class="main" data-act="mjgeniusgo">중학부 연계 열기</button>' : ''}
+      <button data-act="mjgeniusclose">닫기</button></div>`;
+  openModal('소문의 천재 중학생', `${p.mid} · 중3 · ${posName(p)}`, html);
+  try { $('modal').classList.add('mk'); } catch (e) {}
+  try { sfx.ui(); } catch (e) {}
+  return p;
+}
+
+/* ── ③ 학교 장기 과제 보드 ──────────────────────────────────────────────── */
+const Q85 = [
+  { k: 'win', lb: '통산 승수', unit: '승', now: c => c.wins, steps: [
+    { need: 50, lb: '50승', rw: { fame: 5, fund: 150 } },
+    { need: 100, lb: '100승', rw: { fame: 8, fund: 300, train: 1 } },
+    { need: 200, lb: '200승', rw: { fame: 15, fund: 600, train: 2 } }] },
+  { k: 'pro', lb: '프로 배출', unit: '명', now: c => c.pro, steps: [
+    { need: 5, lb: '5명', rw: { fame: 6, fund: 200 } },
+    { need: 10, lb: '10명', rw: { fame: 10, fund: 400, train: 1 } },
+    { need: 20, lb: '20명', rw: { fame: 20, fund: 800 } }] },
+  { k: 'cup', lb: '전국대회 우승', unit: '회', now: c => c.champ, steps: [
+    { need: 1, lb: '첫 우승', rw: { fame: 10, fund: 500 } },
+    { need: 3, lb: '3회 우승', rw: { fame: 15, fund: 700 } },
+    { need: 2, lb: '2연패', now: c => c.streak, rw: { fame: 12, train: 2 } }] },
+  { k: 'fame', lb: '명성', unit: '', now: c => c.fame, steps: [
+    { need: 50, lb: '명성 50', rw: { fame: 5, fund: 200 } },
+    { need: 100, lb: '명성 100', rw: { fame: 8, fund: 400 } },
+    { need: 200, lb: '명성 200', rw: { fame: 15, train: 2 } }] },
+  { k: 'rv', lb: '라이벌전', unit: '승', now: c => c.rv, steps: [
+    { need: 10, lb: '통산 10승', rw: { fame: 8, fund: 250 } }] }
+];
+const Q85_TOTAL = Q85.reduce((s, g) => s + g.steps.length, 0);
+function q85State() {
+  if (!CLUB) return null;
+  if (!CLUB.q85 || typeof CLUB.q85 !== 'object') CLUB.q85 = {};
+  if (!CLUB.q85.done || typeof CLUB.q85.done !== 'object') CLUB.q85.done = {};
+  return CLUB.q85;
+}
+/* 누적 값 — 완주한 시즌(명예의전당) + 진행 중 시즌을 한 번만 세고,
+   우승 연속은 완주한 시즌의 우승 여부를 순서대로 이어 붙여 가장 긴 연속을 본다. */
+function q85Count() {
+  const list = hofList();
+  const d = SEASON.d;
+  const curId = d ? (d.created || 0) : 0;
+  const inList = !!(d && list.some(x => x.id === curId));
+  let wins = 0, champ = 0;
+  const seq = [];
+  list.forEach(x => { wins += (x.w | 0); champ += (x.mine ? 1 : 0); seq.push(!!x.mine); });
+  if (d && !inList) {
+    const rec = (d.rec && d.rec[MY]) || ((TEAMS[MY] || {}).rec) || { w: 0, l: 0 };
+    wins += (rec.w | 0);
+    if (d.phase === 'done') {
+      const me = d.champion === MY;
+      if (me) champ += 1;
+      seq.push(me);
+    }
+  }
+  let run = 0, best = 0;
+  seq.forEach(v => { if (v) { run += 1; if (run > best) best = run; } else run = 0; });
+  let rvW = 0;
+  const meet = (CLUB && CLUB.rv && CLUB.rv.meet) || {};
+  Object.keys(meet).forEach(k => { rvW += (meet[k] && meet[k].w) | 0; });
+  return { wins: wins, pro: ((CLUB && CLUB.pros) || []).length, champ: champ, streak: best,
+    fame: (CLUB && CLUB.fame) | 0, rv: rvW };
+}
+function q85RwTxt(rw) {
+  if (!rw) return '';
+  const out = [];
+  if (rw.fame) out.push(`명성 +${rw.fame}`);
+  if (rw.fund) out.push(`운영비 ${money(rw.fund)}`);
+  if (rw.train) out.push(`특훈권 +${rw.train}`);
+  return out.join(' · ');
+}
+function q85Grant(rw) {
+  if (!rw || !CLUB) return;
+  if (rw.fame) CLUB.fame = (CLUB.fame | 0) + rw.fame;
+  if (rw.fund) CLUB.funds = R2((CLUB.funds | 0) + rw.fund);
+  if (rw.train) {
+    if (!CLUB.train || typeof CLUB.train.left !== 'number') CLUB.train = { left: 1, week: -1, round: -1, sess: 0 };
+    CLUB.train.left = (CLUB.train.left | 0) + rw.train;
+  }
+}
+/* 달성 판정 — renderHub 맨 위에서 부른다(경기가 끝나고 홈이 그려질 때 토스트로 알린다).
+   옛 세이브는 처음 부를 때 이미 이룬 목표를 한꺼번에 인정하고 보상을 지급한다. */
+function q85Tick(quiet) {
+  if (!hasClub()) return null;
+  const Q = q85State();
+  if (!Q) return null;
+  const c = q85Count();
+  const got = [];
+  Q85.forEach(grp => {
+    grp.steps.forEach((st, i) => {
+      const key = grp.k + i;
+      if (Q.done[key]) return;
+      const now = (st.now ? st.now(c) : grp.now(c)) | 0;
+      if (now < st.need) return;
+      Q.done[key] = seasonNo();
+      q85Grant(st.rw);
+      got.push(`${grp.lb} ${st.lb}`);
+    });
+  });
+  if (!got.length) return [];
+  Q.at = Date.now();
+  Q.left = got.slice(-6);
+  try { saveClub(); } catch (e) {}
+  if (!quiet) {
+    try { toast(`장기 과제 달성 — ${got.join(' · ')} · 보상 지급 완료`); } catch (e) {}
+    try { sfx.cheer(.5, 1.4); } catch (e) {}
+  }
+  return got;
+}
+function q85BoardHtml() {
+  if (!hasClub()) return '';
+  const Q = q85State();
+  const c = q85Count();
+  const doneN = Object.keys(Q.done).length;
+  const rows = Q85.map(grp => {
+    const cur = grp.now(c) | 0;
+    let next = null;
+    const tiers = grp.steps.map((st, i) => {
+      const key = grp.k + i;
+      const now = (st.now ? st.now(c) : cur) | 0;
+      const done = !!Q.done[key];
+      const o = { st: st, now: now, done: done };
+      if (!done && !next) next = o;
+      return o;
+    });
+    const pct = next ? clamp(Math.round(next.now / next.st.need * 100), 0, 100) : 100;
+    const chips = tiers.map(t => `<span class="q85c${t.done ? ' ok' : (next && next.st === t.st ? ' on' : '')}">`
+      + `${t.st.lb}${t.done ? ' 달성' : `<u>${Math.min(t.now, t.st.need)}/${t.st.need}</u>`}</span>`).join('');
+    return `<div class="q85Row">
+      <div class="q85t"><b>${grp.lb}</b><span>${cur}${grp.unit || ''}</span></div>
+      <div class="q85cs">${chips}</div>
+      <div class="q85bar"><i style="width:${pct}%"></i></div>
+      <div class="q85n">${next ? `다음 — ${next.st.lb} · ${q85RwTxt(next.st.rw)}` : '모든 목표 달성 — 이 학교의 새 역사'}</div>
+    </div>`;
+  }).join('');
+  return `<div class="q85" id="q85Board">
+    <div class="q85H"><b>학교 장기 과제</b><span>${Q85.length}분야 ${Q85_TOTAL}목표 · 달성 즉시 지급</span><em>${doneN}/${Q85_TOTAL}</em></div>
+    ${rows}</div>`;
+}
+
 function rollReportEvent() {
-  if (!hasClub() || Math.random() >= REP38.evRate) return null;
+  if (!hasClub()) return null;
+  /* v85 — 천재 중학생 예고는 시즌 후반(30경기 이후) 한 번, 시즌 첫 OB 소식은 8경기 이후 한 번은 반드시 */
+  try { if (mj85Due()) return makeReportEvent('genius'); } catch (e) {}
+  try { if (obn85Due()) return makeReportEvent('obnews'); } catch (e) {}
+  if (Math.random() >= REP38.evRate) return null;
   const kinds = [];
   if (CLUB.bat.concat(CLUB.pit).some(p => gradeNum(p) === 3)) kinds.push('scout');
   if (repProspectGate().ok) kinds.push('prospect');   /* v83b — 쿨다운 8경기 · 시즌 3회 상한 */
+  if (obn85Gate().ok) kinds.push('obnews');           /* v85 — OB 프로 활약 소식(쿨다운 6경기 · 시즌 5회) */
+  if (mj85Due()) kinds.push('genius');                 /* v85 — 천재 중학생 예고 */
   kinds.push('alumni');
   const kind = kinds[(Math.random() * kinds.length) | 0];
   const ev = makeReportEvent(kind);
@@ -34324,6 +34773,20 @@ function repProspectStamp() {
 }
 function makeReportEvent(kind) {
   if (!hasClub()) return null;
+  /* v85 — ① OB 프로 활약 소식(은퇴 선배는 특별 인스트럭터 방문으로 변형) */
+  if (kind === 'obnews') return obn85Make();
+  /* v85 — ② 천재 중학생 입학 예고: 중학부 연계 풀에 특급 유망주를 올린다 */
+  if (kind === 'genius') {
+    const p = mj85Genius() || mj85MakeGenius();
+    if (!p) return null;
+    const g = (CLUB && CLUB.mjGenius) || {};
+    const what = mj85What(p);
+    return { kind: kind, tag: '소문', title: '천재 중학생 입학 예고', who: p.name,
+      meta: `${p.mid} 중3 · ${posFullLabel(p)} · OVR ${p.ovr} · 성장 기대 ${starStr(p)}`,
+      p: `“${p.mid}에 ${what}가 있다더라” — 소문의 중3 ${p.name}. 내년 봄 우리 학교 진학을 희망한다고 합니다.`,
+      eff: '중학부 연계 풀에 특급 유망주 등장 · 비시즌에 진학 오퍼 → 교류전까지 마치면 다음 시즌 1학년 합류',
+      ok: '직접 만나러 간다', no: '소문만 듣고 기다린다', done: 0, pid: p.did };
+  }
   if (kind === 'scout') {
     const g3 = CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 3)
       .sort((a, b) => (b.ovr + (b.hiddenPot || 0)) - (a.ovr + (a.hiddenPot || 0)));
@@ -34391,6 +34854,31 @@ function reportEventApply(ok) {
         ev.rs = `${one.name} 입부 완료 · 1학년 ${posFullLabel(one)} · OVR ${one.ovr} · 입부비 0원`
           + (outName ? ` — ${outName}과(와) 자리 교체` : '');
         try { sfx.cheer(.32, 1.1); } catch (e) {}
+      }
+    } else if (ev.kind === 'obnews') {
+      /* v85 — 소식·보상·명예의전당 1줄은 보고가 만들어질 때 이미 반영됐다. 여기서는 '자랑하기'만 더한다. */
+      CLUB.fame = (CLUB.fame | 0) + 1;
+      ev.rs = `모교 게시판에 걸었습니다 · 명성 +1 · ${ev.ob.name} ${ev.ob.head}`;
+    } else if (ev.kind === 'obret') {
+      if (ok) {
+        const young = CLUB.bat.concat(CLUB.pit).filter(p => p && gradeNum(p) <= 2).slice(0, 6);
+        young.forEach(p => { try { awakenAdd(p, 'obret', 8); } catch (e) {} });
+        condAll(4);
+        CLUB.fame = (CLUB.fame | 0) + 2;
+        ev.rs = `전 선수 각성 +8 · 컨디션 +4 · 명성 +2 — ${ev.ob.name} 선배가 하루를 남기고 갔습니다`;
+      } else {
+        CLUB.fame = (CLUB.fame | 0) + 1;
+        ev.rs = `짧게 인사만 나누었습니다 · 명성 +1`;
+      }
+    } else if (ev.kind === 'genius') {
+      const mj = CLUB.mj || null;
+      const g = (mj && Array.isArray(mj.pool)) ? mj.pool.filter(x => x && x.geniusMid)[0] : null;
+      if (ok) {
+        CLUB.fame = (CLUB.fame | 0) + 2;
+        if (g) g.pot = clamp((g.pot | 0) + 1, g.ovr, 95);
+        ev.rs = (g ? `${g.name} 직접 확인 — 명성 +2 · 잠재 +1 ` : '명성 +2 ') + '· 비시즌에 진학 오퍼를 보내세요';
+      } else {
+        ev.rs = '소문만 기억해 두었습니다 — 중학부 연계 풀에 그대로 있습니다(비시즌 오퍼 가능)';
       }
     } else {
       CLUB.funds = R2((CLUB.funds | 0) + ev.fund);
@@ -38223,7 +38711,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=84', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=85', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
