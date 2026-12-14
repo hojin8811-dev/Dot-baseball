@@ -1,0 +1,104 @@
+{
+ "part": "d",
+ "res": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "⑪ 8회 득점권 → 승부처 제안(직접 타격) 노출",
+   "detail": {
+    "started": true,
+    "over": false,
+    "paused": false,
+    "auto": true,
+    "stage": "clutchAsk",
+    "inning": 8,
+    "half": "bottom",
+    "my": "me",
+    "bat": "me",
+    "outs": 0,
+    "bases": [
+     "허태민",
+     "구승우",
+     "구승우"
+    ],
+    "clutch": {
+     "on": false,
+     "ask": true,
+     "used": false
+    },
+    "hubHidden": true
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "⑪ 스윙 순간 마커가 판정 위치에 고정(0.24초 뒤에도 같은 자리)",
+   "detail": {
+    "pre": {
+     "p": 0.6479629629629725,
+     "at": null
+    },
+    "at_swing": {
+     "p": 0.709814814814825,
+     "atP": 0.709814814814825,
+     "q": "good",
+     "at": 0.709814814814825,
+     "fx": 200.39951999134115
+    },
+    "later": {
+     "last": {
+      "q": "good",
+      "atP": 0.709814814814825,
+      "fx": 200.39951999134115,
+      "fy": 389.3850874606051,
+      "t": 34151.60000000009
+     }
+    }
+   }
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "⑪ 스윙 판정(FAST/LATE/PERFECT/MISS) 표기",
+   "detail": {
+    "last": "good",
+    "judge": {
+     "q": "good",
+     "atP": 0.709814814814825,
+     "fx": 200.39951999134115,
+     "fy": 389.3850874606051,
+     "t": 34151.60000000009
+    },
+    "fb": "좋아요!"
+   }
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "name": "⑫ 가로 넘침 0",
+   "detail": {
+    "season": 1,
+    "funds": 465,
+    "fame": 12,
+    "total": 25,
+    "phase": "reg",
+    "gp": 0,
+    "hOver": 0
+   }
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "name": "⑫ 콘솔 오류 0",
+   "detail": []
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "name": "⑫ HTTP ≥400 0",
+   "detail": []
+  }
+ ],
+ "err": [],
+ "bad": []
+}
