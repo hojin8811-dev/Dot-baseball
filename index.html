@@ -10884,7 +10884,16 @@ function seasonQuickMy() {
     seasonAfterGame(d);
     seasonCheckAdvance(d);
   } else if (m.type === 'pr') {
-    d.results.push({ r: '연습', opp, w: myWin, tie, sa: oppRuns, sh: myRuns, type: 'pr', item: m.block, ms: myRuns, os: oppRuns });
+    /* v90 — 대회 탈락 뒤 평가전도 빠른 시뮬에서 같은 표기·소액 후원금 */
+    const isEvalQ = (m.block === 'tr1' || m.block === 'tr2') && m.practice;
+    if (isEvalQ && hasClub()) {
+      try {
+        CLUB.funds = R2((CLUB.funds || 0) + 12);
+        CLUB.fame = R2((CLUB.fame || 0) + 1);
+        toast('평가전 후원금 +12만원 · 명성 +1 — 유망주 실전 경험');
+      } catch (e) {}
+    }
+    d.results.push({ r: isEvalQ ? '평가전' : '연습', opp, w: myWin, tie, sa: oppRuns, sh: myRuns, type: 'pr', item: m.block, ms: myRuns, os: oppRuns });
     d.bg = (d.bg | 0) + 1; d.gp = (d.gp | 0) + 1;
     [MY, opp].forEach(k => {
       d.rot[k] = (d.rot[k] + 1) % Math.max(1, (d.rotList[k] || []).length);

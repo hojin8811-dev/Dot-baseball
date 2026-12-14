@@ -1,0 +1,58 @@
+{
+ "phase": "done",
+ "gp": 44,
+ "tourBlocks": [
+  "tr1:128강",
+  "tr1:64강",
+  "tr1:평가전",
+  "tr1:평가전",
+  "tr2:128강",
+  "tr2:64강",
+  "tr2:평가전",
+  "tr2:평가전",
+  "tr3:8강",
+  "tr3:4강",
+  "tr3:결승"
+ ],
+ "evalN": 4,
+ "evalRows": [
+  {
+   "item": "tr1",
+   "r": "평가전",
+   "opp": "h078",
+   "w": false,
+   "ms": 5,
+   "os": 6
+  },
+  {
+   "item": "tr1",
+   "r": "평가전",
+   "opp": "h100",
+   "w": true,
+   "ms": 6,
+   "os": 5
+  },
+  {
+   "item": "tr2",
+   "r": "평가전",
+   "opp": "h076",
+   "w": false,
+   "ms": 2,
+   "os": 5
+  },
+  {
+   "item": "tr2",
+   "r": "평가전",
+   "opp": "h010",
+   "w": false,
+   "ms": 2,
+   "os": 5
+  }
+ ],
+ "tourHist": [
+  "undefined:우승",
+  "undefined:우승"
+ ],
+ "maxGames": 50,
+ "friendMax": 2
+}
