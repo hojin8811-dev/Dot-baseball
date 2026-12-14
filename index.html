@@ -1,9 +1,16 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<!-- v88 — 구글 애널리틱스(GA4) · 꼬마베이스볼 전용 측정 ID 1회 삽입(전체 GTM 아님) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=G-CCP05WMMWC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v87 고교야구</title>
+<title>꼬마베이스볼 · v88 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7913,13 +7920,34 @@ table.stand tr.me td.pct{color:#a35f18!important}
 .q85bar{height:4px;border-radius:2px;background:#eee6d6;overflow:hidden}
 .q85bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a468,#8a5a12)}
 .q85n{margin-top:2px;font-size:8.5px;font-weight:800;color:var(--ink3)!important}
+
+/* ══════════════════════════════════════════════════════════════════════
+   v88 — 경기장 상단 정보 카드 · 주자 태그 여백 정리 (호진 님 지시 2-2)
+   ① 상단 스코어 카드(#board) 안에서 주자 다이아몬드(.bases)가 이닝 배지
+      (.atkBadge)에 붙고 모드 줄(#modeRow)에도 바짝 붙어 답답하던 것을 위아래
+      여백으로 띄운다 — 위 6px 이상 · 아래 8px 이상, 겹침 0.
+   ② 필드 위 LIVE 배지가 구속 배지(#pitBadge) 뒤에 깔려 반쯤 가려지던 것을
+      오른쪽 배지 줄(B S O 램프 · 중계캠 아래)로 옮긴다. 좌측 줄은
+      구속 → 스킵하기 → 구장 배지 순서로만 쓰게 된다.
+   ③ 관리자 모드에서 구장 배지가 left+right 동시 지정으로 폭이 늘어나
+      정보 카드 3째 줄 밑으로 파고들던 것과, 스킵 FAB 이 배지 줄을 덮던 것을 막는다.
+   ══════════════════════════════════════════════════════════════════════ */
+#board .sb-center{gap:2px;padding:3px 0 4px}
+#board .sb-center .atkBadge{margin:0}
+#board .bases{margin-top:7px;margin-bottom:0}
+.schFeat{cursor:pointer}
+.schFeat .sfTap{display:block;margin-top:3px;font:900 8.5px var(--sans);color:#8a6a2a;opacity:.92;letter-spacing:-.01em}
+#live{left:auto;right:6px;top:72px}
+body.adminOn #camTag{right:6px}
+body.adminOn #venueTag{right:auto}
+body.adminOn #adminSkipFab{top:140px}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v87</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v88</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8166,7 +8194,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v87</i></div>
+          <div class="tsKick">고교야구 감독기<i>v88</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -18280,7 +18308,7 @@ document.addEventListener('click', e => {
   shareResult(b.dataset.share);
 });
 window.__V82B = {
-  get ver() { return 'v87'; },
+  get ver() { return 'v88'; },
   get url() { return SHARE_URL; },
   get canShare() { return !!navigator.share; },
   ach(kind) { return shareAch(kind); },
@@ -20991,9 +21019,10 @@ function renderWz1() {
         <div class="stlRow">${s ? styleChipsHtml(s.i) : ''}</div>
       </div>
     </div>
-    ${s ? `<div class="schFeat"><p>${schoolDesc(s.i)}</p>
+    ${s ? `<div class="schFeat" data-sfnext="1"><p>${schoolDesc(s.i)}</p>
       <span class="sfT">팀 컬러 <i style="background:${s.c}"></i><i style="background:${s.c2}"></i> · 스타일 ${schoolStyles(s.i).map(k => V26_STYLES[k].n).join(' · ') || '—'}</span>
-      <em class="sfLine">${teamColorLine(s.i)}</em></div>` : `<div class="schFeat dim"><p>학교를 고르면 그 학교의 전통과 야구 스타일, 팀 컬러가 함께 표시됩니다. 같은 학교 출신 선수는 그 학교의 개성 특성이 조금 더 자주 나옵니다.</p></div>`}
+      <em class="sfLine">${teamColorLine(s.i)}</em><span class="sfTap">톡 누르면 바로 다음 단계 ›</span></div>`
+      : `<div class="schFeat dim" data-sfnext="1"><p>학교를 고르면 그 학교의 전통과 야구 스타일, 팀 컬러가 함께 표시됩니다. 같은 학교 출신 선수는 그 학교의 개성 특성이 조금 더 자주 나옵니다.</p></div>`}
     <div class="schSearch"><input class="fIn" id="schQ" maxlength="10" placeholder="학교명 · 마스코트 검색" value="${wz.q}">
       <span class="cnt">${HS_SCHOOLS.length}개교</span></div>
     <div class="schRegions">${regions.map(r => `<span class="chip${wz.reg === r ? ' sel' : ''}" data-reg="${r}">${r}</span>`).join('')}</div>
@@ -24042,8 +24071,13 @@ function pdAct(act, val) {
 
 /* ── 새 화면 입력 ───────────────────────── */
 $('create').addEventListener('click', e => {
-  const el = e.target.closest('[data-act],[data-school],[data-reg],[data-custom],[data-all]');
+  const el = e.target.closest('[data-act],[data-school],[data-reg],[data-custom],[data-all],[data-sfnext]');
   if (!el) return;
+  /* v88 — 학교 설명 카드를 톡 누르면 설명을 다 읽지 않아도 바로 다음 단계(선수 뽑기)로 넘어간다 */
+  if (el.dataset.sfnext) {
+    if (!HS_BY_ID[wz.school]) return toast('모교를 먼저 고르세요');
+    wz.step = 2; renderWz2(); return;
+  }
   if (el.dataset.school) { chooseSchool(Number(el.dataset.school)); renderWz1(); return; }
   if (el.dataset.reg) { wz.reg = el.dataset.reg; wz.all = false; renderWz1(); return; }
   if (el.dataset.all) { wz.all = true; renderWz1(); return; }
@@ -26128,6 +26162,36 @@ $('titleScreen').addEventListener('click', e => {
 $('introSkip').addEventListener('click', () => closeIntro(true));
 $('introPrev').addEventListener('click', () => introGo(-1));
 $('introNext').addEventListener('click', () => introGo(1));
+/* v88 — 오프닝 4컷: 그림이나 대사 카드를 톡 누르면 [다음]을 기다리지 않고
+   즉시 다음 컷으로 넘어간다(마지막 컷이면 시작하기 → 모교 선택).
+   페이드가 도는 중이면 먼저 끝내 문장·그림이 한 번에 보이게 한다. */
+function v88SkipAnim(el) {
+  try { el.getAnimations({ subtree: true }).forEach(a => { try { a.finish(); } catch (e) {} }); } catch (e) {}
+}
+(function introTapSkip() {
+  const box = $('intro');
+  if (!box) return;
+  box.addEventListener('click', e => {
+    if (!INTRO.open) return;
+    if (e.target.closest('button')) return;              /* 이전·다음·건너뛰기 버튼은 그대로 */
+    if (!e.target.closest('.ciStage, .ciCap')) return;   /* 그림 · 대사 카드 영역만 */
+    if (INTRO.sw) { INTRO.sw = 0; return; }              /* 방금 스와이프로 넘졌으면 중복 넘김 방지 */
+    v88SkipAnim(box);
+    introGo(1);
+  });
+})();
+(function mgrTutTapSkip() {
+  /* v88 — 창단 직후 '야구부 첫걸음' 4단계도 카드를 톡 누르면 다음 단계 */
+  const box = $('mgrTut');
+  if (!box) return;
+  box.addEventListener('click', e => {
+    if (!MTUT.open) return;
+    if (e.target.closest('button')) return;
+    if (!e.target.closest('.mtStage, .mtCard')) return;
+    v88SkipAnim(box);
+    mgrTutGo(1);
+  });
+})();
 (function introSwipe() {
   const stg = document.querySelector('#intro .ciStage');
   if (!stg) return;
@@ -26136,7 +26200,7 @@ $('introNext').addEventListener('click', () => introGo(1));
   stg.addEventListener('pointerup', e => {
     if (x0 == null) return;
     const dx = e.clientX - x0; x0 = null;
-    if (Math.abs(dx) > 42) introGo(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 42) { INTRO.sw = 1; introGo(dx < 0 ? 1 : -1); }
   });
 })();
 
@@ -34504,16 +34568,16 @@ function openMgrModal() {
 const MGR_TUT_KEY = 'kbb5_mgrtut_v1';
 const MGR_TUT_CUTS = [
   { k: '라커룸', t: '야구는 9명, 마운드는 3·2·1',
-    p: '타순 9명이 공격하고, 투수는 선발 3 · 중계 2 · 마무리 1로 나눠 써요. 라커룸에서 카드를 한 번만 톡 누르면 그 자리에서 바로 바꿀 수 있어요.',
+    p: '타순 9명이 공격하고, 투수는 선발 3 · 중계 2 · 마무리 1로 나눠 써요.',
     tip: '라커룸 › 다이아몬드 — 카드 톡 = 1탭 교체 · 추천 라인업 = 자동 베스트 9' },
   { k: '훈련', t: '경기 전엔 훈련 두 번',
-    p: '주에 한 번 훈련할 수 있어요. 컨디션을 쓰는 대신 준비도가 쌓이고, 그 준비도가 경기 집중력으로 이어집니다.',
+    p: '주 1회 훈련, 준비도가 쌓이면 경기 집중력이 올라가요.',
     tip: '홈의 훈련하기 — 잔여 1/1 · 준비도가 높을수록 경기력이 올라가요' },
   { k: '시즌 목표', t: '주말리그 50경기, 그리고 여름',
-    p: '한 시즌은 50경기예요. 주말리그를 치르고 황금사자배 · 청룡대기 전국대회에 나갑니다. 3학년에게는 마지막 여름이니까요.',
+    p: '한 시즌 50경기, 주말리그와 전국대회. 3학년의 마지막 여름.',
     tip: '홈의 진행 현황 — 권역 순위 · 시즌 경기 수 · 다음 상대를 항상 확인' },
   { k: '매니저', t: '기록은 저, 컨디션은 채린 언니가',
-    p: '저는 훈련 일지를 쓰고, 채린 언니는 선수들 컨디션을 봐요. 마음에 드는 한 명과 함께할 수 있고, 감독실에서 언제든 바꿀 수 있어요. 스페셜 매니저 10명은 감독실에 모두 진열돼 있고, 스페셜 패스로 한 명씩 열려요!',
+    p: '저는 훈련 일지, 채린 언니는 컨디션을 봐요. 스페셜 매니저 10명은 패스로 하나씩 열려요!',
     tip: '감독실 › 매니저 카드 — 교체 · 이 안내는 ⓘ 학교 정보에서 다시 볼 수 있어요' }
 ];
 const MTUT = { i: 0, open: false, auto: false };
