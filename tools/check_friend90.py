@@ -31,6 +31,31 @@ async def main():
                 await page.wait_for_timeout(900)
         except Exception:
             pass
+        # 세이브가 없으면(라이브) 새 구단을 실제 클릭으로 창단
+        if not await page.evaluate("() => (typeof CLUB !== 'undefined' && !!CLUB)"):
+            await page.evaluate("() => { try { localStorage.clear(); } catch(e){} }")
+            await page.reload(wait_until='load')
+            await page.wait_for_timeout(1400)
+            await page.locator('#tsNew').first.click(); await page.wait_for_timeout(700)
+            for _ in range(4):
+                try:
+                    await page.locator('#introNext').first.click(timeout=3000)
+                except Exception:
+                    pass
+                await page.wait_for_timeout(320)
+            await page.locator('[data-school="3"]').first.click(); await page.wait_for_timeout(260)
+            for sel, w in [('[data-act="next"]', 260), ('[data-act="d16"]', 240), ('[data-act="dp"]', 240), ('[data-act="make"]', 2800)]:
+                await page.locator(sel).first.click(timeout=9000); await page.wait_for_timeout(w)
+            for _ in range(14):
+                try:
+                    if await page.evaluate("() => document.getElementById('mgrTut').classList.contains('hidden')"):
+                        break
+                    await page.locator('#mtCard').click(position={'x': 20, 'y': 12}, timeout=2500)
+                except Exception:
+                    pass
+                await page.wait_for_timeout(240)
+            await page.evaluate("() => { try { closeModal(); } catch(e){} }")
+            await page.wait_for_timeout(400)
         await page.evaluate("() => { try { adminSet(true, true); } catch(e){} }")
         for _ in range(18):
             ph = await page.evaluate("() => (SEASON.d || {}).phase")

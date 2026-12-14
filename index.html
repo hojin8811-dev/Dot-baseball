@@ -10158,7 +10158,7 @@ function seasonCheckAdvance(d) {
   if (b.kind === 'tour' && b.tidx === TOUR8.idx) return (d.bg | 0) >= (b.n || TOUR8.n) ? seasonAdvanceBlock(d) : null;
   if (b.kind === 'tour' && d.tour && d.tour.done) {
     /* v90 — 탈락 뒤 평가전 2경기를 다 치르면 다음 블록으로 */
-    if (b.tidx !== TOUR8.idx && tourFriendCnt(d, b.id) < TOUR_FRIEND_MAX) return null;
+    if (b.tidx !== TOUR8.idx && tourFriendCnt(d, b.id) < TOUR_FRIEND_MAX && tourFriendQuota(d, b) > 0) return null;
     return seasonAdvanceBlock(d);
   }
   return null;
@@ -10336,6 +10336,14 @@ function tour8FriendlyOpp(d, g) {
 const TOUR_FRIEND_MAX = 2;
 function tourFriendCnt(d, blkId) {
   return ((d || SEASON.d || {}).results || []).filter(r => r && r.type === 'pr' && r.item === blkId).length;
+}
+/* 그 대회 블록에 남은 자리 수(최대 2) — 결승까지 올라가 7경기를 다 쓴 팀은 0 (총 50경기 상한 유지) */
+function tourFriendQuota(d, b) {
+  const x = d || SEASON.d;
+  if (!x || !b) return 0;
+  const used = ((x.results || []).filter(r => r && r.item === b.id)).length;
+  const left = (b.n || 7) - used - tourFriendCnt(x, b.id);
+  return clamp(left, 0, TOUR_FRIEND_MAX);
 }
 function tourFriendOpp(d, blkId, g) {
   const x = d || SEASON.d; if (!x) return null;
@@ -10698,7 +10706,7 @@ function nextMatchup() {
     if (d.tour && d.tour.done) {
       /* v90 — 조기 탈락 → 남는 자리에 평가전 1~2경기 */
       const cnt = tourFriendCnt(d, b.id);
-      if (cnt < TOUR_FRIEND_MAX) {
+      if (cnt < TOUR_FRIEND_MAX && tourFriendQuota(d, b) > 0) {
         const oppF = tourFriendOpp(d, b.id, cnt);
         if (oppF) return { type: 'pr', round: cnt, stage: null, opp: oppF, practice: true, block: b.id,
           label: b.name + ' 평가전 ' + (cnt + 1) + ' / ' + TOUR_FRIEND_MAX };
