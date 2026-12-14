@@ -1,0 +1,189 @@
+{
+ "part": "a",
+ "tag": "390x844",
+ "live": true,
+ "res": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "① index.html 에 G-CCP05WMMWC 정확히 1회",
+   "detail": {
+    "count": 1
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "① 스니펫이 <head> 바로 다음(사이에 다른 태그·본문 없음)",
+   "detail": {
+    "gap": 71,
+    "between": ""
+   }
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "① 전체 GTM(gtm.js?id=GTM-) 미포함",
+   "detail": {}
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "name": "① 런타임 dataLayer·gtag 준비",
+   "detail": {
+    "dl": true,
+    "gtag": "function",
+    "scripts": [
+     "https://www.googletagmanager.com/gtm.js?id=G-CCP05WMMWC"
+    ],
+    "inline": 0
+   }
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "name": "① gtag.js 요청은 1개",
+   "detail": [
+    "https://www.googletagmanager.com/gtm.js?id=G-CCP05WMMWC"
+   ]
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "name": "② 창단 → 오프닝 4컷 열림(1 / 4)",
+   "detail": {
+    "open": true,
+    "step": "1 / 4",
+    "hidden": false,
+    "mode": "create"
+   }
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "name": "② 그림 톡 1번 = 다음 컷 즉시(1→2→3→4)",
+   "detail": {
+    "steps": [
+     "2 / 4",
+     "3 / 4",
+     "4 / 4"
+    ],
+    "ms": 790
+   }
+  },
+  {
+   "n": 8,
+   "ok": true,
+   "name": "② 마지막 컷 대사 카드 톡 = 즉시 창단(학교 선택) 화면",
+   "detail": {
+    "introOpen": false,
+    "introHidden": true,
+    "createOpen": true,
+    "step": "STEP 1 / 2"
+   }
+  },
+  {
+   "n": 9,
+   "ok": true,
+   "name": "② 학교 미선택 상태 설명 톡 = 안내만(단계 유지)",
+   "detail": {
+    "step": "STEP 1 / 2",
+    "title": "고교야구부 창단",
+    "toast": "모교를 먼저 고르세요"
+   }
+  },
+  {
+   "n": 10,
+   "ok": true,
+   "name": "② 학교 설명 카드 톡 = 즉시 선수 뽑기(STEP 2)",
+   "detail": {
+    "step": "STEP 2 / 2 · 0 / 25명",
+    "title": "신입생 선수 뽑기"
+   }
+  },
+  {
+   "n": 11,
+   "ok": true,
+   "name": "③ 첫 매니저 안내가 창단 직후 자동으로 뜬다",
+   "detail": {
+    "step": "1 / 4",
+    "h": 216
+   }
+  },
+  {
+   "n": 12,
+   "ok": true,
+   "name": "③ 4단계 본문이 모두 v87 대비 절반 이하",
+   "detail": {
+    "v87": [
+     85,
+     61,
+     67,
+     122
+    ],
+    "v88": [
+     44,
+     31,
+     35,
+     51
+    ],
+    "ratio": [
+     0.52,
+     0.51,
+     0.52,
+     0.42
+    ],
+    "cardH": 216
+   }
+  },
+  {
+   "n": 13,
+   "ok": true,
+   "name": "② 창단 안내 카드 톡 = 즉시 다음 단계(1→2)",
+   "detail": {
+    "step": "2 / 4"
+   }
+  },
+  {
+   "n": 14,
+   "ok": true,
+   "name": "② 창단 안내 마지막 단계 톡 = 안내 닫힘",
+   "detail": {
+    "stillOpen": false
+   }
+  },
+  {
+   "n": 15,
+   "ok": true,
+   "name": "⑥ 콘솔 오류 0 (GA 요청 실패는 분리 표기)",
+   "detail": {
+    "errors": [],
+    "ga": []
+   }
+  },
+  {
+   "n": 16,
+   "ok": true,
+   "name": "⑥ HTTP ≥400 응답 0 (GA 요청 제외)",
+   "detail": {
+    "bad": []
+   }
+  }
+ ],
+ "ga_err": [],
+ "http_bad": [],
+ "extra": {
+  "cut_lens": [
+   44,
+   31,
+   35,
+   51
+  ],
+  "old_lens": [
+   85,
+   61,
+   67,
+   122
+  ]
+ }
+}
