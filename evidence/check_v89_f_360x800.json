@@ -1,0 +1,139 @@
+{
+ "part": "f",
+ "tag": "360x800",
+ "live": false,
+ "res": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "⑩ 팀 토크 적용 → 칩(#talkChip)이 보인다",
+   "detail": {
+    "label": "“초구부터 과감하게”",
+    "on": true,
+    "txt": "팀 토크 컨택 +2 · 파워 +6"
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "⑩ CLUTCH 배지(득점권)와 겹치지 않게 칩이 위로 올라간다",
+   "detail": {
+    "talk": {
+     "x": 235.4,
+     "y": 588,
+     "r": 354,
+     "b": 604,
+     "vis": true
+    },
+    "badge": {
+     "x": 286.5,
+     "y": 609.6,
+     "r": 354,
+     "b": 638,
+     "vis": true
+    },
+    "pairs": []
+   }
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "⑩ 승부처 등장(직접 타격 선택 창)",
+   "detail": {
+    "asked": true
+   }
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "name": "⑩ 직접 타격 진입(스윙 UI 표시)",
+   "detail": {
+    "on": true,
+    "ui": true
+   }
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "name": "⑩ 직접 타격 중 토크 칩은 숨는다(겹침 0)",
+   "detail": {
+    "talk": {
+     "x": 0,
+     "y": 0,
+     "r": 0,
+     "b": 0,
+     "vis": false
+    },
+    "talkOn": true,
+    "chip": "none",
+    "guard": true,
+    "#clutchUI": {
+     "x": 0,
+     "y": 591,
+     "r": 360,
+     "b": 678,
+     "vis": true
+    },
+    "#cuSwing": {
+     "x": 7,
+     "y": 630,
+     "r": 273,
+     "b": 672,
+     "vis": true
+    },
+    "#clutch": {
+     "x": 0,
+     "y": 0,
+     "r": 0,
+     "b": 0,
+     "vis": false
+    },
+    "pairs": []
+   }
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "name": "⑩ 토크 칩 ↔ 스윙 버튼·게이지 겹침 0",
+   "detail": []
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "name": "⑩ 직접 타격이 끝나면 토크 칩이 원래대로 돌아온다",
+   "detail": {
+    "talk": {
+     "x": 235.4,
+     "y": 588,
+     "r": 354,
+     "b": 604,
+     "vis": true
+    },
+    "talkOn": true,
+    "chip": "flex",
+    "guard": false,
+    "pairs": []
+   }
+  },
+  {
+   "n": 8,
+   "ok": true,
+   "name": "⑥ 콘솔 오류 0",
+   "detail": {
+    "errors": [],
+    "ga": []
+   }
+  },
+  {
+   "n": 9,
+   "ok": true,
+   "name": "⑥ HTTP ≥400 응답 0 (GA 제외)",
+   "detail": {
+    "bad": []
+   }
+  }
+ ],
+ "ga_err": [],
+ "http_bad": [],
+ "extra": {}
+}

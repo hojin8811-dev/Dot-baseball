@@ -1,0 +1,37 @@
+{
+ "part": "c",
+ "tag": "390x844",
+ "live": false,
+ "res": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "⑦ 하이라이트 실경기 9이닝 완주(실클릭)",
+   "detail": {
+    "over": true,
+    "inning": 11,
+    "mode": "live"
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "⑥ 콘솔 오류 0",
+   "detail": {
+    "errors": [],
+    "ga": []
+   }
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "⑥ HTTP ≥400 응답 0 (GA 제외)",
+   "detail": {
+    "bad": []
+   }
+  }
+ ],
+ "ga_err": [],
+ "http_bad": [],
+ "extra": {}
+}

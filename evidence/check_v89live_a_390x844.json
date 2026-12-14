@@ -1,0 +1,252 @@
+{
+ "part": "a",
+ "tag": "390x844",
+ "live": true,
+ "res": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "① 새 구단 기본 매니저 = 강준호(남자)",
+   "detail": {
+    "mgr": "junho",
+    "name": "강준호",
+    "picks": [
+     "junho:강준호",
+     "seoyeon:한서연",
+     "chaerin:윤채린"
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "① 기본 매니저에 한서연·윤채린도 그대로(교체 가능)",
+   "detail": [
+    "junho:강준호",
+    "seoyeon:한서연",
+    "chaerin:윤채린"
+   ]
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "① 창단 안내가 기본 매니저(강준호)로 진행",
+   "detail": {
+    "open": true,
+    "step": "1 / 4",
+    "name": "강준호",
+    "art": "assets/managers/junho_full.webp"
+   }
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "name": "① 남자 매니저 3동작 이미지 로드(전신 1024px)",
+   "detail": [
+    {
+     "p": "junho_full",
+     "w": 327,
+     "h": 1024
+    },
+    {
+     "p": "junho_p2",
+     "w": 298,
+     "h": 1024
+    },
+    {
+     "p": "junho_p3",
+     "w": 327,
+     "h": 1024
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "name": "① 창단 안내 4단계 톡으로 완료",
+   "detail": {
+    "closed": true
+   }
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "name": "② 상단 우편함 배지에 안 읽은 우편 수(1)",
+   "detail": {
+    "badge": "1"
+   }
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "name": "② 우편함이 열리고 환영 우편 1통 + 받기 버튼",
+   "detail": {
+    "open": true,
+    "title": "우편함 · 공지",
+    "items": [
+     "✉ 야구부에 오신 것을 환영합니다 야구부 사무실 · 12.15 00:13 새 야구부의 첫날입니다. 운영비 100만원과 명성 3을 챙겨 드립니다."
+    ],
+    "claimBtns": 1,
+    "tabs": [
+     "우편함 1",
+     "공지사항"
+    ],
+    "overX": 0,
+    "funds": 465,
+    "fame": 12
+   }
+  },
+  {
+   "n": 8,
+   "ok": true,
+   "name": "② 우편함·공지 두 탭",
+   "detail": [
+    "우편함 1",
+    "공지사항"
+   ]
+  },
+  {
+   "n": 9,
+   "ok": true,
+   "name": "② 우편함 모달 가로 넘침 0",
+   "detail": {
+    "overX": 0
+   }
+  },
+  {
+   "n": 10,
+   "ok": true,
+   "name": "② 환영 우편 수령 = 운영비 +100만원 · 명성 +3",
+   "detail": {
+    "before": 465,
+    "after": {
+     "funds": 565,
+     "fame": 15,
+     "claimed": 1,
+     "btn": "수령 완료",
+     "badge": 0
+    }
+   }
+  },
+  {
+   "n": 11,
+   "ok": true,
+   "name": "② 수령 후 버튼 비활성(수령 완료) · 배지 사라짐",
+   "detail": {
+    "funds": 565,
+    "fame": 15,
+    "claimed": 1,
+    "btn": "수령 완료",
+    "badge": 0
+   }
+  },
+  {
+   "n": 12,
+   "ok": true,
+   "name": "② 공지 탭에 v89 패치 노트가 맨 위",
+   "detail": {
+    "open": true,
+    "n": 5,
+    "first": "축구 동기화 · 감독 50명 · 경제 구멍 보완v89 2026-12-14 처음 시작 매니저가 남자 매니저(강준호)로 바뀌었습니다. 한서연·윤채린은 그대로 감독실에서 교체할 수 있습니다. 감독 50명 · 투수 코치 20명 · 타격 코치 20명 — 등급(",
+    "overX": 0
+   }
+  },
+  {
+   "n": 13,
+   "ok": true,
+   "name": "② 공지 탭 가로 넘침 0",
+   "detail": {
+    "overX": 0
+   }
+  },
+  {
+   "n": 14,
+   "ok": true,
+   "name": "③ 매니저 교체 모달 — 기본 매니저 3명(강준호 포함)",
+   "detail": [
+    "junho",
+    "seoyeon",
+    "chaerin"
+   ]
+  },
+  {
+   "n": 15,
+   "ok": true,
+   "name": "③ 스페셜 매니저 10명 전원 2줄 스탯(공통 +5% · 고유)",
+   "detail": {
+    "picks": [
+     "junho",
+     "seoyeon",
+     "chaerin"
+    ],
+    "cur": "junho",
+    "meA": 10,
+    "meB": 10,
+    "spN": 10,
+    "overX": 0
+   }
+  },
+  {
+   "n": 16,
+   "ok": true,
+   "name": "③ 매니저 모달 가로 넘침 0",
+   "detail": {
+    "overX": 0
+   }
+  },
+  {
+   "n": 17,
+   "ok": true,
+   "name": "⑥ 콘솔 오류 0",
+   "detail": {
+    "errors": [],
+    "ga": []
+   }
+  },
+  {
+   "n": 18,
+   "ok": true,
+   "name": "⑥ HTTP ≥400 응답 0 (GA 제외)",
+   "detail": {
+    "bad": []
+   }
+  }
+ ],
+ "ga_err": [],
+ "http_bad": [],
+ "extra": {
+  "mgr": "junho",
+  "poses": [
+   {
+    "p": "junho_full",
+    "w": 327,
+    "h": 1024
+   },
+   {
+    "p": "junho_p2",
+    "w": 298,
+    "h": 1024
+   },
+   {
+    "p": "junho_p3",
+    "w": 327,
+    "h": 1024
+   }
+  ],
+  "mail": {
+   "open": true,
+   "title": "우편함 · 공지",
+   "items": [
+    "✉ 야구부에 오신 것을 환영합니다 야구부 사무실 · 12.15 00:13 새 야구부의 첫날입니다. 운영비 100만원과 명성 3을 챙겨 드립니다."
+   ],
+   "claimBtns": 1,
+   "tabs": [
+    "우편함 1",
+    "공지사항"
+   ],
+   "overX": 0,
+   "funds": 465,
+   "fame": 12
+  }
+ }
+}

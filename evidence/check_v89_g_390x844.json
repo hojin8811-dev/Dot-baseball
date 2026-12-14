@@ -1,0 +1,143 @@
+{
+ "part": "g",
+ "tag": "390x844",
+ "live": false,
+ "res": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "⑪ 훈련장 집중 육성 빈 칸 1개 이상",
+   "detail": {
+    "open": true,
+    "empty": 2,
+    "slots": 2,
+    "focus": 0
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "⑪ 빈 칸 탭 → 후보 선택 모달(투수/야수 구분)",
+   "detail": {
+    "open": true,
+    "title": "집중 육성 선수 고르기",
+    "rows": 10,
+    "tabs": [
+     "투수 10명 · 비어 있음",
+     "야수 15명 · 비어 있음"
+    ],
+    "tabOn": "투수 10명 · 비어 있음",
+    "overX": 0
+   }
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "⑪ 후보 모달 가로 넘침 0",
+   "detail": {
+    "overX": 0
+   }
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "name": "⑪ 야수 탭 = 야수 15명 · OVR 내림차순",
+   "detail": {
+    "rows": 15,
+    "tabOn": "야수 15명 · 비어 있음",
+    "sorted": [
+     78,
+     66,
+     65,
+     64,
+     58,
+     58,
+     58,
+     57,
+     56,
+     56,
+     56,
+     55,
+     55,
+     54,
+     44
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "name": "⑪ 후보 1탭 → 그 자리에 바로 지정(모달 닫힘)",
+   "detail": {
+    "modal": false,
+    "focus": [
+     "p9"
+    ],
+    "name": "신하준",
+    "card": "신하준 포수 · 3학년 ✕",
+    "chipOn": 1,
+    "toast": "신하준 · ★ 집중 육성 지정 (훈련마다 확정 +2~+3)"
+   }
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "name": "⑪ 카드·선수 칩 ★ 동기화",
+   "detail": {
+    "card": "신하준 포수 · 3학년 ✕",
+    "chipOn": 1
+   }
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "name": "⑪ 다시 그려도 지정 유지(saveClub)",
+   "detail": {
+    "focus": [
+     "p9"
+    ],
+    "slot": "신하준 포수 · 3학년 ✕"
+   }
+  },
+  {
+   "n": 8,
+   "ok": true,
+   "name": "⑪ 지정 칸을 눌러도 교체 모달이 열린다",
+   "detail": {
+    "open": true,
+    "rows": 15
+   }
+  },
+  {
+   "n": 9,
+   "ok": true,
+   "name": "⑪ 교체도 원터치",
+   "detail": {
+    "focus": [
+     "p5"
+    ],
+    "modal": false
+   }
+  },
+  {
+   "n": 10,
+   "ok": true,
+   "name": "⑥ 콘솔 오류 0",
+   "detail": {
+    "errors": [],
+    "ga": []
+   }
+  },
+  {
+   "n": 11,
+   "ok": true,
+   "name": "⑥ HTTP ≥400 응답 0 (GA 제외)",
+   "detail": {
+    "bad": []
+   }
+  }
+ ],
+ "ga_err": [],
+ "http_bad": [],
+ "extra": {}
+}
