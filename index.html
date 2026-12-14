@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v83b 고교야구</title>
+<title>꼬마베이스볼 · v84 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7856,7 +7856,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v83b</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v84</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8103,7 +8103,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v83b</i></div>
+          <div class="tsKick">고교야구 감독기<i>v84</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -8565,7 +8565,9 @@ const HS_SCHOOLS = [
   {i:124,n:'EP BC',r:'서울',c:'#5b2f86',c2:'#16181d',m:'흑표범',e:42,k:'최근/불참',lg:13,st:0.50,g:5,gn:'서울 5조',d:'흑표범처럼 민첩하게 움직이는 신생 팀. 아직 낯설지만 날카로운 시도들이 있다.',sy:['fiveTool','defense']},
   {i:125,n:'광주BC',r:'기타',c:'#c22a2a',c2:'#f2f4f7',m:'백호',e:125,k:'최근/불참',lg:1,st:0.40,g:16,gn:'기타 1조',d:'백호의 기세로 시작한 신생 팀. 거친 공격력을 앞세워 이름을 알리고 있다.',sy:['slugger','fireball']},
   {i:126,n:'글로벌선진학교',r:'기타',c:'#2059b0',c2:'#d4a531',m:'지구·독수리',e:39,k:'역사',lg:8,st:0.62,g:16,gn:'기타 1조',d:'지구를 품은 독수리의 팀. 여러 고장에서 모인 선수들이 넓은 시야의 야구를 한다.',sy:['fiveTool','clutch']},
-  {i:127,n:'전남고',r:'기타',c:'#6d2033',c2:'#f2f4f7',m:'표범',e:117,k:'전설/해체',lg:15,st:0.40,g:16,gn:'기타 1조',d:'표범처럼 빠르게 움직였던 전통의 팀. 지금도 민첩한 수비 조직력을 이어 가고 있다.',sy:['fiveTool','smallball']},
+  /* v84 — 유저 요청 학교 `금남고`(경남 하동, 2026-12-14). 128개교·16조×8교·128강 구조는 그대로 두어야 해서
+     해체된 옛 학교(전남고 · k:'전설/해체')의 한 자리(i:127)를 넘겨받았다. 엠블럼은 그 자리의 그림(hs_117 · 표범)을 그대로 쓴다. */
+  {i:127,n:'금남고',r:'경남',c:'#14512e',c2:'#d4a531',m:'지리산표범',e:117,k:'현역',lg:15,st:0.44,g:16,gn:'기타 1조',d:'지리산 자락, 섬진강 물안개 속에서 야구를 시작한 팀. 지리산표범처럼 번트와 땅볼로 한 점을 짜낸다.',sy:['smallball','grounder']},
   {i:128,n:'울산공고',r:'울산',c:'#1f2a52',c2:'#b9c0c9',m:'돌고래',e:98,k:'전설/이관',lg:2,st:0.40,g:13,gn:'부산 1조',d:'돌고래처럼 유연했던 팀. 지금은 젊은 선수들이 다시 수면 위로 올라오려 한다.',sy:['defense','grounder']},];
 const HS_BY_ID = {};
 HS_SCHOOLS.forEach(s => { HS_BY_ID[s.i] = s; });
@@ -18059,7 +18061,7 @@ document.addEventListener('click', e => {
   shareResult(b.dataset.share);
 });
 window.__V82B = {
-  get ver() { return 'v83b'; },
+  get ver() { return 'v84'; },
   get url() { return SHARE_URL; },
   get canShare() { return !!navigator.share; },
   ach(kind) { return shareAch(kind); },
@@ -38221,7 +38223,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=83b', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=84', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
