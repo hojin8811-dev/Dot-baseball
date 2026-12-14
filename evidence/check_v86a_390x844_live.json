@@ -1,0 +1,175 @@
+{
+ "tag": "390x844",
+ "part": "a",
+ "live": true,
+ "url": "https://hojin8811-dev.github.io/Dot-baseball/?v=86",
+ "pass": 11,
+ "total": 11,
+ "console": [],
+ "http4xx": [],
+ "items": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "⓪ v86 표기(문서 제목·헤더 배지·타이틀·__V82B.ver)",
+   "detail": {
+    "t": "꼬마베이스볼 · v86 고교야구",
+    "brand": "v86",
+    "kick": "v86",
+    "ver": "v86"
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "⓪ 이어하기 — 창단 세이브 로드",
+   "detail": {
+    "started": false,
+    "admin": true,
+    "club": true,
+    "phase": null,
+    "sid": null,
+    "gp": null
+   }
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "① 관리자 OFF(5연타) — 일반 플레이어 화면에 상점 바 없음",
+   "detail": {
+    "admin": false,
+    "bar": false
+   }
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "name": "① 관리자 5연타 ON — 상점 바 노출",
+   "detail": {
+    "admin": true,
+    "bar": true,
+    "barTxt": "상점 (관리자) 7종 · 보유 0 · 테스트 전용"
+   }
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "name": "② 카탈로그 7종 — conv · ad_remove · bundle_pass 삭제, director_pass 1종으로 통합",
+   "detail": {
+    "n": 7,
+    "ids": [
+     "fund",
+     "director_pass",
+     "sp_mgr",
+     "skin",
+     "alumni",
+     "slots",
+     "roster"
+    ],
+    "overflow": 0,
+    "hOver": 0
+   }
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "name": "② 감독 패스 카드 — 이름 · 「30일 3,900원」 · 혜택 3줄(4배속 / 광고 제거 / 훈련 +5%)",
+   "detail": {
+    "name": "감독 패스 30일",
+    "prices": [
+     "30일 3,900원"
+    ],
+    "perks": [
+     "경기 4배속 · 연습경기 일괄 시뮬 · 라인업 프리셋 3칸",
+     "광고 제거 — 3경기마다 5초 광고 없음",
+     "시즌 중 훈련 효율 +5%"
+    ],
+    "status": "미보유"
+   }
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "name": "③ 전체 초기화 — 감독 패스 미보유 · directorUntil 0 · 훈련 배율 1.00",
+   "detail": {
+    "card": "미보유",
+    "dp": {
+     "active": false,
+     "legacy": false,
+     "days": 0,
+     "until": 0
+    },
+    "mul": 1,
+    "pass": {
+     "directorUntil": 0,
+     "conv": 0,
+     "ad": 0,
+     "skin": 0,
+     "alumni": 0,
+     "slotMax": 1,
+     "rosterBonus": 0
+    }
+   }
+  },
+  {
+   "n": 8,
+   "ok": true,
+   "name": "④ 대조군 훈련(패스 없음) — TRN_RESULT.passMul 1.00 · 결과 칩 없음",
+   "detail": {
+    "passMul": 1,
+    "passN": 0,
+    "sess": 1,
+    "gains": 14,
+    "left": 0,
+    "panel": "최고 성장 하우혁 제구 +3 손이 터졌다! 대성공 1명 · 준비도 +2 · 팀 사기 상승 이번 훈련 결과 14명 성장 · 구종 상승 4 · 대성공 1 · 깜짝 특훈 2 · 최대 +3 하우혁 제구 +3 대성공 신주혁 멘탈 +2 특훈 장태건 제구 +2 특훈 고준혁 제구 +3 권재우 주력 +2 신하준 주력 +2 김재훈 제구 +2 허연우 수비 +2 송성현 제구 +1 허태민 컨택 +1 구승우 컨택 +1 오혁준 멘탈 +1 오로운 컨택 +1 신시현 주력 +1 구종 상승 하우혁 — 커브 52→54 (B) 구종 상승 한시우 — 포크볼 52→53 (",
+    "chip": false,
+    "ran": true
+   }
+  },
+  {
+   "n": 9,
+   "ok": true,
+   "name": "⑤ 감독 패스 구매 — 활성 D-30 · directorUntil ≈ now+30일 · conv/ad=1 · 훈련 배율 1.05",
+   "detail": {
+    "dp": {
+     "active": true,
+     "legacy": false,
+     "days": 30,
+     "until": 1799840397510
+    },
+    "daysFromNow": 30.0,
+    "pass": {
+     "directorUntil": 1799840397510,
+     "conv": 1,
+     "ad": 1,
+     "skin": 0,
+     "alumni": 0,
+     "slotMax": 1,
+     "rosterBonus": 0
+    },
+    "card": "활성 중 · D-30",
+    "note": "연결 — CLUB.pass.directorUntil · 30일 · 만료 2027.01.13 20:39 · 남은 30일",
+    "mul": 1.05
+   }
+  },
+  {
+   "n": 10,
+   "ok": true,
+   "name": "⑫ 가로 넘침 0(문서·모달·허브)",
+   "detail": {
+    "body": 0,
+    "mBody": 0,
+    "hub": 0
+   }
+  },
+  {
+   "n": 11,
+   "ok": true,
+   "name": "⑫ 콘솔·페이지 오류 0 · HTTP≥400 0",
+   "detail": {
+    "err": [],
+    "bad": []
+   }
+  }
+ ]
+}

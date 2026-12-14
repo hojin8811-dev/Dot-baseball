@@ -1,0 +1,125 @@
+{
+ "tag": "360x800",
+ "part": "b",
+ "live": true,
+ "url": "https://hojin8811-dev.github.io/Dot-baseball/?v=86",
+ "pass": 7,
+ "total": 7,
+ "console": [],
+ "http4xx": [],
+ "items": [
+  {
+   "n": 1,
+   "ok": true,
+   "name": "⓪ v86 표기(문서 제목·헤더 배지·타이틀·__V82B.ver)",
+   "detail": {
+    "t": "꼬마베이스볼 · v86 고교야구",
+    "brand": "v86",
+    "kick": "v86",
+    "ver": "v86"
+   }
+  },
+  {
+   "n": 2,
+   "ok": true,
+   "name": "⓪ 이어하기 — 창단 세이브 로드",
+   "detail": {
+    "started": false,
+    "admin": true,
+    "club": true,
+    "phase": null,
+    "sid": null,
+    "gp": null
+   }
+  },
+  {
+   "n": 3,
+   "ok": true,
+   "name": "⑥ 새 시즌 리필 후 패스 훈련 — TRN_RESULT.passMul 1.05 · 확률 적용 인원(passN) 10명+ · 결과 칩 [감독 패스 훈련 +5%]",
+   "detail": {
+    "passMul": 1.05,
+    "passN": 25,
+    "sess": 2,
+    "gains": 19,
+    "left": 0,
+    "panel": "최고 성장 홍태호 제구 +3 손이 터졌다! 대성공 1명 · 준비도 +2 · 팀 사기 상승 이번 훈련 결과 감독 패스 훈련 +5% · 19명 성장 · 구종 상승 5 · 대성공 1 · 깜짝 특훈 1 · 최대 +3 신시현 멘탈 +2 대성공 차태오 제구 +2 특훈 고준혁 제구 +3 홍태호 제구 +3 고영재 구위 +3 구승우 선구 +2 오로운 컨택 +2 김재훈 제구 +2 구동현 멘탈 +2 성인규 주력 +2 박도경 컨택 +2 한시우 제구 +1 허연우 주력 +1 백영민 멘탈 +1 차준영 컨택 +1 정성민 제구 +1 하우혁 체력 +1 최우찬 선구",
+    "chip": true,
+    "ran": true
+   }
+  },
+  {
+   "n": 4,
+   "ok": true,
+   "name": "⑦ 재구매 — 남은 기간 뒤로 +30일 누적 · D-60 · 버튼 [30일 연장]",
+   "detail": {
+    "added": 30.0,
+    "days": 60,
+    "until": 1802432484653,
+    "card": "활성 중 · D-60",
+    "btn": [
+     {
+      "t": "30일 연장 3,900원 · D-60 → D-90",
+      "dis": false
+     }
+    ],
+    "note": "연결 — CLUB.pass.directorUntil · 30일 · 만료 2027.02.12 20:41 · 남은 60일"
+   }
+  },
+  {
+   "n": 5,
+   "ok": true,
+   "name": "⑧ 실경기 ×4 배속 — 감독 패스 보유 상태에서 잠금 없이 ×4 적용",
+   "detail": {
+    "started": true,
+    "rate": 4,
+    "btns": [
+     {
+      "r": "0.5",
+      "on": false,
+      "dis": false
+     },
+     {
+      "r": "1",
+      "on": false,
+      "dis": false
+     },
+     {
+      "r": "2",
+      "on": false,
+      "dis": false
+     },
+     {
+      "r": "4",
+      "on": true,
+      "dis": false
+     }
+    ],
+    "pass": {
+     "conv": 1,
+     "ad": 1,
+     "until": 1802432484653
+    },
+    "dis": false
+   }
+  },
+  {
+   "n": 6,
+   "ok": true,
+   "name": "⑫ 가로 넘침 0(문서·모달·허브)",
+   "detail": {
+    "body": 0,
+    "mBody": 0,
+    "hub": 0
+   }
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "name": "⑫ 콘솔·페이지 오류 0 · HTTP≥400 0",
+   "detail": {
+    "err": [],
+    "bad": []
+   }
+  }
+ ]
+}
