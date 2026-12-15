@@ -12,12 +12,16 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v95 고교야구</title>
+<title>꼬마베이스볼 · v96 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<!-- v96 — 경기 전광판 LED 숫자 폰트(DSEG7 Classic Bold · SIL Open Font License 1.1)를 저장소에서 직접 받는다 -->
+<link rel="preload" href="assets/fonts/DSEG7Classic-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face{font-family:'DSEG7';src:url('assets/fonts/DSEG7Classic-Bold.woff2') format('woff2');
+    font-weight:400 900;font-style:normal;font-display:swap}
   :root{
     --gold:#d9b45e; --gold-lt:#f4dfa2; --gold-dk:#8a6423;
     --serif:"Noto Serif CJK KR","Nanum Myeongjo",serif;
@@ -7573,6 +7577,8 @@ html.clutchBadge #talkChip{bottom:74px}
 #sndPop label i{font:600 10px var(--sans);font-style:normal;color:var(--ink2);white-space:nowrap}
 #sndPop label em{font:900 10.5px var(--num);font-style:normal;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
 #sndPop input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:none;cursor:pointer}
+#sndPop .spCr{font-size:8.5px;line-height:1.5;color:#8a8272;text-align:center;margin-top:7px;
+  padding-top:6px;border-top:1px solid rgba(148,120,70,.16);word-break:keep-all}
 #sndPop input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#e7e0d1}
 #sndPop input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#e7e0d1}
 #sndPop input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;margin-top:-5.5px;
@@ -8264,13 +8270,56 @@ html,body{
   background-size:42px 42px,auto!important;
   background-repeat:repeat,no-repeat!important;
 }
+
+/* ══ v96 — ① 경기 전광판 LED 숫자 ② 야구 컬러 아이콘 ③ 연출 스파클 ══════════
+   호진 님 지시: "실제 야구 효과음? 경기 스코어보드. 연출까지" — 그림·카드 프레임 톤은 그대로.
+   ① 점수·구속만 DSEG7(7세그먼트)로 바꿔 진짜 구장 전광판의 LED 질감을 낸다(나머지 글씨는 종이 톤 유지).
+   ② 홈·운영·상점의 큰 카드에 남아 있던 단색 SVG 대신 고해상도 2D 컬러 아이콘을 쓴다(작게, 한 자리에 하나).
+   ③ 각성·시설 강화·우승 같은 순간에 sparkle.png 반짝임을 얹는다(가산 혼합 · 0.8초 · 입력 차단 없음). */
+/* ① 스코어보드 — 원정/홈 점수·구속 */
+#board .score{font-family:'DSEG7',var(--num);font-weight:700;font-size:24px;letter-spacing:.02em;
+  font-variant-numeric:normal;display:inline-flex;align-items:center;justify-content:flex-end;
+  height:30px;min-width:26px;padding:0 6px;border-radius:4px;color:#ffcf6a;
+  background:linear-gradient(180deg,#12202e 0%,#0a121b 62%,#070c12 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -2px 5px rgba(0,0,0,.7),
+    0 0 0 1px rgba(26,43,76,.30),0 1px 2px rgba(26,43,76,.16);
+  text-shadow:0 0 5px rgba(255,186,70,.62),0 0 12px rgba(255,150,40,.26)}
+#board .team.mine .score{color:#fff2cf;
+  text-shadow:0 0 6px rgba(255,206,110,.78),0 0 15px rgba(255,170,60,.34)}
+#board .team.away .score{margin-left:auto;margin-right:2px}
+#board .team.home .score{margin-left:2px;margin-right:auto}
+#pKmh{display:inline-flex;align-items:baseline;gap:0}
+#pKmh b{font-family:'DSEG7',var(--num);font-weight:700;font-size:13px;letter-spacing:.02em;
+  text-shadow:0 0 6px rgba(255,180,60,.5)}
+/* ② 컬러 아이콘 — 크림 배경에서 그림자만 살짝 */
+.ciIc{display:inline-block;width:24px;height:24px;object-fit:contain;vertical-align:-6px;
+  filter:drop-shadow(0 1px 1.5px rgba(60,40,10,.28));pointer-events:none}
+.ciIc.sm{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.ciIc.lg{width:34px;height:34px;vertical-align:-9px;margin-right:6px}
+.ciIc.xl{width:44px;height:44px;vertical-align:middle;margin-right:8px}.ciIc.xs{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
+.moneyCard .mcIc{width:26px;height:26px;vertical-align:-7px;margin:0 6px 0 0;filter:drop-shadow(0 1px 1.5px rgba(60,40,10,.25))}
+.lkFoot .ciIc,.homeLinks .ciIc{opacity:.95}   /* 링크 줄 아이콘은 글자와 같은 높이 */
+.homeLinks button{display:inline-flex;align-items:center;justify-content:center;gap:2px;padding:0 3px}
+.homeLinks .ciIc.sm{width:13px;height:13px;margin:0;flex:0 0 auto}
+/* ③ 반짝임 오버레이(각성·강화·우승) */
+#vfxSpark{position:fixed;inset:0;z-index:78;pointer-events:none;display:none}
+#vfxSpark.on{display:block}
+#vfxSpark i{position:absolute;width:92px;height:92px;margin:-46px 0 0 -46px;
+  background:url('assets/vfx/sparkle_gold.png') center/contain no-repeat;
+  transform-origin:50% 50%;animation:v96Spark .82s cubic-bezier(.2,.7,.3,1) forwards;
+  filter:drop-shadow(0 0 7px rgba(255,190,90,.55))}
+@keyframes v96Spark{
+  0%{opacity:0;transform:scale(.18) rotate(-18deg)}
+  16%{opacity:1;transform:scale(.9) rotate(-4deg)}
+  56%{opacity:.85;transform:scale(1.12) rotate(6deg)}
+  100%{opacity:0;transform:scale(1.6) rotate(20deg)}}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v95</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v96</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8521,7 +8570,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v95</i></div>
+          <div class="tsKick">고교야구 감독기<i>v96</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -8804,6 +8853,8 @@ html,body{
   <label for="volBgm"><i>배경음</i><input type="range" id="volBgm" min="0" max="100" step="1" value="20"><em id="volBgmV">20%</em></label>
   <label for="volSfx"><i>효과음</i><input type="range" id="volSfx" min="0" max="100" step="1" value="98"><em id="volSfxV">98%</em></label>
   <div class="spN">배경음은 낮게, 효과음은 또렷하게 맞춰 두었습니다. 기기에 저장됩니다.</div>
+  <!-- v96 — 실제 녹음 효과음·BGM·전광판 폰트 출처(모두 상업 이용 가능 라이선스) -->
+  <div class="spCr">효과음·연출: OpenGameArt · Kenney <b>CC0</b> · 배경음: al-office 자체 제작 곡 · 전광판 숫자: DSEG (SIL OFL 1.1)</div>
 </div>
 <script>
 /* ══════════════════════════════════════════════════════════════
@@ -10782,7 +10833,7 @@ function tourBannerHtml(idx, round, sub, prize) {
   const ti = (idx | 0) === 1 ? 1 : (idx | 0) === 2 ? 2 : 0;
   const nm = tourNameOf(ti);
   const cls = ti === 1 ? 'drg' : ti === 2 ? 'phx' : 'gsb';
-  const pr = prize ? `<span class="tbPrize">학교 발전기금 +${money(prize.fund)} · 명성 +${prize.fame}</span>` : '';
+  const pr = prize ? `<span class="tbPrize"><img class="ciIc xs" src="assets/icons/trophy_gold.webp" alt="">학교 발전기금 +${money(prize.fund)} · 명성 +${prize.fame}</span>` : '';
   return `<div class="tourB ${cls}">
     <span class="tbArt">${tourCrestSvg(ti, 44)}</span>
     <span class="tbTx"><b>${nm}</b><span>${round || TOUR_TAGS[ti]}${sub ? ' · ' + sub : ''}</span>${pr}</span>
@@ -11165,6 +11216,19 @@ function v26TourDeparture(m) {
   return { stage: 0, label: TOUR_LABEL[0] };
 }
 let trophyShown = false;
+/* v96 — 우승 세리머니: BGM 을 10초 비켜 두고 실제 팡파르(bgm_victory_fanfare) + 박수 + 반짝임.
+   팡파르 파일이 없거나 못 여는 브라우저면 예전 sfx.win() 그대로(소리가 비지 않는다). */
+function v96Celebrate() {
+  let played = false;
+  try { played = audPlay('fanfare', { gain: .95 }); } catch (e) { played = false; }
+  try { audPlay('applause', { gain: .8 }); } catch (e) {}
+  if (played) {
+    try { bgmDuck(10000); } catch (e) {}
+    try { sfx.cheer(1, 3.0); } catch (e) {}
+  } else { try { sfx.win(); } catch (e) {} }
+  try { sfrSparkle(7); } catch (e) {}
+  return played;
+}
 function showTrophy() {
   const d = SEASON.d;
   $('overlay').classList.add('hidden');
@@ -11195,7 +11259,7 @@ function showTrophy() {
   $('trophy').classList.remove('hidden');
   navPush('trophy');
   trophyShown = true;
-  sfxUnlock(); sfx.win(); crowdBurst(1, 4);      /* v68c — 우승 팡파르 + 관중 환호 */
+  sfxUnlock(); try { v96Celebrate(); } catch (e) { sfx.win(); } crowdBurst(1, 4);   /* v68c 우승 팡파르 + 관중 환호 · v96 실제 팡파르·박수·반짝임 */
 }
 
 /* ── 2. 스프라이트 ─────────────────────────────────────── */
@@ -12956,6 +13020,7 @@ function sfxUnlock() {
   if (SFX.ctx && SFX.ctx.state === 'suspended') {
     try { const pr = SFX.ctx.resume(); if (pr && pr.catch) pr.catch(() => {}); } catch (err) {}
   }
+  try { audPreload(); } catch (e) {}      /* v96 — 실제 야구 효과음 18개를 4개씩 나눠 받는다 */
   bgmSync();
 }
 function sfxMute(on) {
@@ -12986,6 +13051,86 @@ function sfxCall(name) {
   SFX.calls.push({ n: name, t: Math.round(performance.now()), v: SFX.voices });
   if (SFX.calls.length > 80) SFX.calls.shift();
 }
+
+/* ══ v96 — 실제 야구 녹음 효과음 (al-office v2.5 assets · 이 저장소에 직접 호스팅) ═════
+   호진 님 지시: "실제 야구 효과음? 경기 스코어보드. 연출까지"
+   · 기존 합성 효과음(sfx 카탈로그)은 그대로 남기고, **녹음 파일이 준비돼 있으면 그쪽을 먼저** 쓴다.
+     파일이 아직 안 받아졌거나(첫 터치 직후 0.1~0.4초) 브라우저가 못 여는 형식이면 합성음으로 자연히 되돌아간다.
+   · 신호 경로는 기존과 같다: AudioBufferSource → (게인) → SFX.bus → 컴프레서 → 리미터 → SFX.master.
+     그래서 🔊 음소거·효과음 볼륨(VOL.sfx)·동시 발음 상한(SFX.vmax)·검수 미터(sfxMeter)가 한 곳에서 그대로 먹는다.
+   · OGG(Vorbis)를 못 여는 브라우저(Safari 계열)는 canPlayType 으로 미리 판정해 .mp3 사본을 받는다 — 404 없음.
+   · 파일: assets/audio/sfx/*.ogg (al-office CC0 원본) · assets/audio/sfx/*.mp3 (호환 사본)
+   · 크레딧: 효과음·BGM 은 CC0 또는 자체 제작이라 표기 의무가 없다(설정 모달 하단에 1줄로 밝혀 둔다). */
+const AUD_BASE = 'assets/audio/';
+const AUD_FILE = {
+  bat_hit: 'sfx/bat_hit', bat_crack: 'sfx/bat_crack', bat_hard: 'sfx/bat_crack_hard',
+  swing: 'sfx/bat_swing', glove: 'sfx/glove_catch', catch2: 'sfx/ball_catch',
+  cheer: 'sfx/crowd_cheer', applause: 'sfx/applause', whistle: 'sfx/whistle',
+  victory: 'sfx/victory', defeat: 'sfx/defeat',
+  click: 'sfx/ui_click', confirm: 'sfx/ui_confirm', cancel: 'sfx/ui_cancel',
+  coin: 'sfx/coin_burst', buy: 'sfx/purchase',
+  levelup: 'sfx/levelup', upgrade: 'sfx/upgrade_success',
+  fanfare: 'bgm/bgm_victory_fanfare'      /* 우승 세리머니 — 9초 오케스트라 팡파르(한 번만) */
+};
+const AUD = { ext: 'ogg', buf: {}, bad: {}, want: 0, ready: 0, plays: 0, fail: 0, err: '',
+  started: false, pending: 0, maxPending: 4, queue: [] };
+(function () {
+  try {
+    const a = document.createElement('audio');
+    AUD.ext = a.canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3';
+  } catch (e) { AUD.ext = 'mp3'; }
+})();
+function audUrl(k) { return AUD_BASE + AUD_FILE[k] + '.' + AUD.ext; }
+/* 한 파일 — 받아서 디코드. 실패는 조용히 bad 로 두고 합성음이 대신한다(콘솔 오류 0). */
+function audLoad(k) {
+  if (AUD.buf[k] || AUD.bad[k] || !SFX.ctx) return;
+  AUD.want++;
+  let r;
+  try { r = fetch(audUrl(k), { cache: 'force-cache' }); } catch (e) { AUD.bad[k] = 1; AUD.fail++; return; }
+  r.then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.arrayBuffer(); })
+    .then(ab => new Promise((ok, no) => { try { SFX.ctx.decodeAudioData(ab, ok, no); } catch (e) { no(e); } }))
+    .then(buf => { AUD.buf[k] = buf; AUD.ready++; })
+    .catch(e => { AUD.bad[k] = 1; AUD.fail++; AUD.err = String((e && e.message) || e).slice(0, 60); })
+    .then(() => audPump());
+}
+function audPump() {
+  AUD.pending = Math.max(0, AUD.pending - 1);
+  while (AUD.pending < AUD.maxPending && AUD.queue.length) { AUD.pending++; audLoad(AUD.queue.shift()); }
+}
+/* 첫 터치(sfxUnlock) 뒤 한 번 — 18개를 4개씩 나눠 받는다(부팅 대역폭을 뺏지 않는다) */
+function audPreload() {
+  if (AUD.started || !SFX.ctx) return false;
+  AUD.started = true;
+  AUD.queue = Object.keys(AUD_FILE).filter(k => !AUD.buf[k] && !AUD.bad[k]);
+  const n = Math.min(AUD.maxPending, AUD.queue.length);
+  for (let i = 0; i < n; i++) { AUD.pending++; audLoad(AUD.queue.shift()); }
+  return true;
+}
+/* 녹음 파일 재생 — 재생했으면 true(호출부는 합성음을 건너뛴다) */
+function audPlay(k, o) {
+  const b = AUD.buf[k];
+  if (!b || !SFX.ok || !SFX.ctx) return false;
+  if (SFX.muted) return false;
+  if (SFX.voices >= SFX.vmax) { SFX.dropped++; return false; }
+  const op = o || {};
+  let src = null, g = null;
+  try {
+    SFX.voices++; SFX.made++;
+    src = SFX.ctx.createBufferSource(); src.buffer = b;
+    src.playbackRate.value = clamp(op.rate == null ? 1 : op.rate, .5, 2);
+    g = SFX.ctx.createGain(); g.gain.value = clamp(op.gain == null ? 1 : op.gain, 0, 2);
+    src.connect(g); g.connect(SFX.bus);
+    src.onended = () => sfxRelease([src, g]);
+    src.start(SFX.ctx.currentTime + Math.max(0, op.delay || 0));
+    AUD.plays++;
+    return true;
+  } catch (e) {
+    AUD.fail++; AUD.err = String((e && e.message) || e).slice(0, 60);
+    sfxRelease([src, g].filter(Boolean));
+    return false;
+  }
+}
+
 /* ── 원자 악기 ─────────────────────────────────────────────────────────── */
 function sNoise(dur, freq, q, gain, type, sweepTo, delay) {
   if (!sfxCap()) return null;
@@ -13058,6 +13203,7 @@ const sfx = {
   /* 포수 미트 — 묵직한 가죽 '퍽!' (미트 도착) */
   mitt() {
     sfxCall('mitt');
+    if (audPlay('glove', { gain: .92, rate: .97 })) return;   /* v96 — 실제 글러브 포구음 */
     sTone(148, .10, 'sine', .52, 62);
     sNoise(.06, 1450, .9, .34, 'bandpass', 640);
     sNoise(.026, 3200, 2.1, .16, 'highpass', null, .004);
@@ -13066,6 +13212,7 @@ const sfx = {
   /* 헛스윙 — 배트가 바람을 가르는 소리 */
   whiff() {
     sfxCall('whiff');
+    if (audPlay('swing', { gain: .95 })) return;              /* v96 — 실제 배트 스윙 바람소리 */
     sNoise(.20, 1500, .75, .20, 'bandpass', 240, 0);
     sNoise(.11, 520, .6, .06, 'lowpass', 180, .025);
   },
@@ -13073,6 +13220,9 @@ const sfx = {
   bat(power, kind) {
     sfxCall('bat:' + (kind || ''));
     const k = kind || (power >= .9 ? 'blast' : power >= .5 ? 'crack' : 'tip');
+    /* v96 — 실제 배트음 3단: 약한 팁=bat_hit · 안타=bat_crack · 강타·홈런=bat_crack_hard */
+    if (audPlay(k === 'blast' ? 'bat_hard' : k === 'crack' ? 'bat_crack' : 'bat_hit',
+      { gain: k === 'blast' ? 1 : k === 'crack' ? .92 : .78, rate: k === 'blast' ? .97 : 1.03 })) return;
     if (k === 'blast') {
       sNoise(.085, 2500, .7, .46, 'bandpass', 900, 0);
       sTone(1170, .30, 'sine', .30, 860, 0);
@@ -13092,6 +13242,8 @@ const sfx = {
   cheer(level, dur) {
     sfxCall('cheer');
     const l = clamp(level, .1, 1), d = dur || 1.6;
+    if (audPlay('cheer', { gain: .26 + l * .58, rate: .95 + l * .07 })) return;   /* v96 — 실제 관중 환호 */
+
     sNoise(d, 780, .5, .10 + l * .22, 'bandpass', 430);
     sNoise(d * .8, 1600, 1.3, .05 + l * .08, 'bandpass');
     sNoise(d * .5, 300, .8, .05 + l * .10, 'lowpass', null, .05);
@@ -13106,10 +13258,11 @@ const sfx = {
   /* 득점 — 짧은 브라스 팡파르 + 관중 환호 */
   score() {
     sfxCall('score');
+    /* v96 — 실제 관중 환호(녹음) + 짧은 브라스 팡파르(합성). 환호가 없으면 예전 합성 함성이 대신한다. */
+    const cr = audPlay('cheer', { gain: .52 });
     [[392, 0], [523, .12], [659, .24], [784, .36]].forEach(([f, d], i) =>
       sBrass(f, i === 3 ? .42 : .18, i === 3 ? .30 : .24, d));
-    sNoise(.9, 780, .55, .16, 'bandpass', 420, .05);
-    sNoise(.7, 1600, 1.3, .07, 'bandpass', null, .08);
+    if (!cr) { sNoise(.9, 780, .55, .16, 'bandpass', 420, .05); sNoise(.7, 1600, 1.3, .07, 'bandpass', null, .08); }
   },
   /* 홈런 — 길고 화려한 팡파르 + 환호 + 불꽃 */
   homer() {
@@ -13117,7 +13270,8 @@ const sfx = {
     [[523, 0], [659, .10], [784, .20], [1047, .30], [1319, .42]].forEach(([f, d], i) =>
       sBrass(f, i === 4 ? .70 : .20, i === 4 ? .34 : .26, d));
     sTone(131, .5, 'sawtooth', .10, 98, .03);
-    sfx.cheer(1, 2.6);
+    audPlay('applause', { gain: .46, delay: .16 });                  /* v96 — 박수 갈채 */
+    if (!audPlay('cheer', { gain: .95 })) sfx.cheer(1, 2.6);        /* v96 — 실제 함성 */
     for (let i = 0; i < 3; i++) sNoise(.10, 2600, .6, .14, 'bandpass', 900, .55 + i * .18);
     sNoise(.5, 240, .7, .18, 'lowpass', null, .02);
   },
@@ -13126,10 +13280,12 @@ const sfx = {
     sfxCall('win');
     [[392, 0], [523, .14], [659, .28], [784, .42], [1047, .56], [1319, .72]].forEach(([f, d], i) =>
       sBrass(f, i >= 5 ? .85 : .22, i >= 5 ? .32 : .25, d));
-    sfx.cheer(1, 3.2);
+    audPlay('applause', { gain: .78, delay: .1 });                  /* v96 — 우승 박수 */
+    audPlay('victory', { gain: .9 });                               /* v96 — 실제 승리 팡파르 */
+    if (!audPlay('cheer', { gain: 1 })) sfx.cheer(1, 3.2);
     for (let i = 0; i < 4; i++) sNoise(.12, 2800, .7, .12, 'bandpass', 900, .9 + i * .22);
   },
-  horn() { sfx.score(); },        /* 기존 호출부 호환 — 짧은 팡파르 */
+  horn() { sfxCall('horn'); if (audPlay('whistle', { gain: .82 })) return; sfx.score(); },        /* 기존 호출부 호환 — 짧은 팡파르 */
   /* v69 — 클러치 심장박동 '두근 · 두근' (마스터 버스 경유 · 폰 스피커에서 낮게 울린다) */
   heart() {
     sfxCall('heart');
@@ -13176,12 +13332,40 @@ const sfx = {
       sTone(238 - i * 19, .42 + Math.random() * .25, 'sine', .014 + l * .014, 148, Math.random() * d * .4);
   },
   swoosh() { sfxCall('swoosh'); sNoise(.5, 1900, .8, .10, 'bandpass', 240); },
+  /* v96 — 실제 녹음 계열 3종(자금·구매·성장) · 녹음이 없으면 짧은 합성음으로 대신한다 */
+  coin(n) {
+    sfxCall('coin');
+    const g = clamp(.55 + (n || 1) * .06, .55, .9);
+    if (audPlay('coin', { gain: g, rate: .96 + Math.random() * .07 })) return;
+    sTone(1180, .09, 'sine', .12, 1560, 0); sTone(1760, .07, 'sine', .08, 2100, .06);
+  },
+  buy() {
+    sfxCall('buy');
+    if (audPlay('buy', { gain: .85 })) return;
+    sTone(760, .10, 'triangle', .12, 1080, 0); sNoise(.05, 2400, 1.2, .10, 'highpass', null, .02);
+  },
+  level() {
+    sfxCall('level');
+    if (audPlay('levelup', { gain: .88 })) return;
+    [[784, 0], [988, .1], [1175, .2]].forEach(([f, d]) => sBrass(f, .22, .2, d));
+  },
+  upgradeNow() {
+    sfxCall('upgrade');
+    if (audPlay('upgrade', { gain: .85 })) return;
+    sTone(1046, .18, 'triangle', .12, 1568, 0); sTone(1568, .16, 'sine', .08, 2093, .1);
+  },
+  lose() {
+    sfxCall('lose');
+    if (audPlay('defeat', { gain: .8 })) return;
+    [[392, 0], [330, .14], [262, .3]].forEach(([f, d]) => sBrass(f, .4, .18, d));
+  },
   /* 버튼 — 경쾌하고 산뜻한 UI 클릭 */
   ui() {
     const now = performance.now();
     if (now - SFX.lastUi < 40) return;       /* 한 번의 탭에서 중복 호출은 한 번만 */
     SFX.lastUi = now;
     sfxCall('ui');
+    if (audPlay('click', { gain: .5 })) return;               /* v96 — 실제 UI 클릭 */
     sTone(1380, .045, 'sine', .075, 1860, 0);
     sTone(880, .05, 'triangle', .045, 1240, .006);
     sNoise(.018, 4200, 1.6, .06, 'highpass', null, 0);
@@ -13792,17 +13976,33 @@ function bgmTick() {
      BGM 볼륨 0.38 — 효과음 master 0.50 아래에서 효과음을 덮지 않는다(요구 범위 0.35~0.45).
    · 첫 터치(sfxUnlock) 전에는 play() 를 아예 부르지 않고, 부른 play() 의 실패 promise 는 반드시 catch 한다
      (자동재생 정책 · unhandled rejection 0). */
-const BGM_SRC = { hub: 'assets/bgm/lobby.mp3', game: 'assets/bgm/match.mp3' };
+/* v96 — BGM 을 al-office v2.5 의 실제 녹음 스포츠 곡으로 바꿨다(전부 자체 제작/CC0 · 표기 의무 없음).
+     hub    = bgm_sports_upbeat  (122 BPM · 브라스·클랩, 구장 응원 분위기)  — 홈·육성·드래프트·모달
+     game   = bgm_battle_tense   (119 BPM · 스타카토 현악·북)              — 경기 화면
+     clutch = tension_clutch     (추격·역전 직전)                          — 직접 타격(승부처) 동안만 갈아탄다
+   세 곡 모두 −16 LUFS 로 정규화돼 있어, 예전 MP3(−11 LUFS)와 같은 체감 음량이 되도록 곡별 게인을 곱한다.
+   OGG 를 못 여는 브라우저(Safari 계열)는 예전 MP3 로 내려간다(클러치 곡은 생략). */
+const BGM_SRC = {
+  hub: 'assets/audio/bgm/bgm_sports_upbeat.ogg',
+  game: 'assets/audio/bgm/bgm_battle_tense.ogg',
+  clutch: 'assets/audio/bgm/tension_clutch.ogg'
+};
+const BGM_ALT = { hub: 'assets/bgm/lobby.mp3', game: 'assets/bgm/match.mp3', clutch: '' };
+const BGM_GAIN = { hub: 1.55, game: 1.5, clutch: 1.2 };
 const BGM_VOL = .20;   /* v70 — 기본 BGM 20%(v69b 38%) · 실제 재생은 VOL.bgm(bgmVolNow) */
-const BGM_MP3 = { el: {}, active: null, unlocked: false, blocked: 0, starts: 0, timer: null, lastErr: '' };
+const BGM_MP3 = { el: {}, active: null, unlocked: false, blocked: 0, starts: 0, timer: null, lastErr: '',
+  duck: 0 };   /* v96 — 우승 팡파르처럼 잠깐 BGM 을 비켜 주는 구간(ms 타임스탬프) */
 function bgmEl(mode) {
-  const m = mode === 'game' ? 'game' : 'hub';
+  const m = mode === 'game' ? 'game' : mode === 'clutch' ? 'clutch' : 'hub';
   let a = BGM_MP3.el[m];
   if (!a) {
     try {
+      const useAlt = (AUD.ext !== 'ogg') && BGM_ALT[m];
+      const src = useAlt ? BGM_ALT[m] : BGM_SRC[m];
+      if (!src) return null;                    /* 이 브라우저가 못 여는 곡(클러치)은 만들지 않는다 */
       a = document.createElement('audio');
-      a.id = m === 'game' ? 'bgmMatch' : 'bgmLobby';
-      a.src = BGM_SRC[m];
+      a.id = m === 'game' ? 'bgmMatch' : m === 'clutch' ? 'bgmClutch' : 'bgmLobby';
+      a.src = src;
       a.loop = true; a.preload = 'auto'; a.volume = 0;
       a.setAttribute('playsinline', '');
       a.setAttribute('aria-hidden', 'true');
@@ -13815,10 +14015,12 @@ function bgmEl(mode) {
 }
 function bgmFadeStep() {
   let busy = false;
-  for (const m of ['hub', 'game']) {
+  const ducked = BGM_MP3.duck > Date.now();
+  for (const m of ['hub', 'game', 'clutch']) {
     const a = BGM_MP3.el[m];
     if (!a) continue;
-    const tv = (BGM_MP3.active === m && BGM.on && !SFX.muted && BGM_MP3.unlocked) ? bgmVolNow() : 0;
+    const tv = (BGM_MP3.active === m && BGM.on && !SFX.muted && BGM_MP3.unlocked && !ducked)
+      ? Math.min(1, bgmVolNow() * (BGM_GAIN[m] || 1)) : 0;
     if (a.paused && tv > 0) { a.volume = 0; busy = true; continue; }   /* 재생 전에는 볼륨을 올려 두지 않는다(페이드 인) */
     if (a.volume > tv) a.volume = Math.max(tv, a.volume - .045);
     else if (a.volume < tv) a.volume = Math.min(tv, a.volume + .045);
@@ -13844,7 +14046,7 @@ function bgmMode() {
   return 'hub';
 }
 function bgmPlay(mode) {
-  const m = mode === 'game' ? 'game' : 'hub';
+  const m = mode === 'game' ? 'game' : mode === 'clutch' ? 'clutch' : 'hub';
   const a = bgmEl(m);
   BGM.mode = m; BGM.want = m;
   if (!a) return false;
@@ -13864,6 +14066,12 @@ function bgmPlay(mode) {
   return BGM.playing;
 }
 function bgmStart(mode) { return bgmPlay(mode); }
+/* v96 — BGM 잠깐 비켜 주기(우승 팡파르·승부처 진입). duck(ms) 뒤 스스로 돌아온다. */
+function bgmDuck(ms) {
+  BGM_MP3.duck = Date.now() + Math.max(0, ms || 0);
+  bgmFadeGo();
+  setTimeout(() => { try { bgmFadeGo(); } catch (e) {} }, Math.max(0, ms || 0) + 60);
+}
 function bgmStop() {
   BGM.playing = false;
   BGM_MP3.active = null;
@@ -14204,6 +14412,8 @@ function m42ThrowFx(x, y, face) {
 }
 function m42SlideFx(x, y, face, safe) {
   M42.log.slide++;
+  /* v96 — 실제 흙먼지 스프라이트(al-office dust_puff)를 베이스 앞뒤로 터뜨린다 */
+  try { sfrDust(x - face * 7, y + 1, 3, 1.25); sfrDust(x + face * 3, y, 2, .85); } catch (e) { SFR.err = 'slide:' + (e && e.message); }
   m42Dust(x - face * 6, y, 5, 1.5, 'rgba(214,186,146,.85)');
   m42Dust(x, y, 3, 1.1, 'rgba(236,220,186,.9)');
   m42Pop(safe ? 'SAFE!' : 'OUT!', x, y - 34, safe ? '#c9ffd8' : '#ffc9bc');
@@ -14501,7 +14711,7 @@ function updateHud() {
   const b = curBatter(), p = curPitcher(fk), pit = st.pit[fk];
   /* 스코어보드 */
   $('pName').textContent = p.name; $('pNum').textContent = p.num;
-  $('pKmh').textContent = st.speed ? st.speed.toFixed(0) + 'km/h' : '0km/h';
+  $('pKmh').innerHTML = st.speed ? '<b>' + st.speed.toFixed(0) + '</b>km/h' : '<b>0</b>km/h';   /* v96 — 숫자만 전광판 폰트 */
   $('pFlag').textContent = 'P';
   $('pFlag').style.background = fieldTeam().color;
   $('pFlag').style.color = '#fff';
@@ -14944,6 +15154,21 @@ function clutchStart() {
   sayA('골드 구간에 맞히면 퍼펙트, 그 밖은 빠름·늦음입니다.');
   crowdBurst(1, 3);
   try { sfxUnlock(); sfx.horn(); } catch (e) {}
+  /* v96 — 승부처 한 타석 동안만 클러치 곡으로 갈아탄다(끝나면 경기 곡으로 돌아온다).
+     · 클러치 곡을 못 여는 브라우저(OGG 미지원)면 갈아타지 않는다 — 경기 곡이 끊기지 않게.
+     · 갈아탄 뒤 0.9초 안에 실제 재생이 안 되면(차단 등) 경기 곡으로 되돌린다. */
+  try {
+    if (AUD.ext === 'ogg') {
+      BGM.force = 'clutch'; bgmSync();
+      setTimeout(() => {
+        try {
+          if (BGM.force === 'clutch' && (!BGM.playing || (BGM_MP3.el.clutch && BGM_MP3.el.clutch.paused))) {
+            BGM.force = null; bgmSync();
+          }
+        } catch (e) {}
+      }, 900);
+    }
+  } catch (e) {}
   return { on: true, stage: st.stage };
 }
 /* 1타석 종료 — 자동으로 감독 모드 복귀 */
@@ -14957,6 +15182,7 @@ function clutchEnd(reason) {
   st.manual = null;
   st.rate = C.saveRate || 1;
   st.auto = C.saveAuto !== false;
+  try { BGM.force = null; bgmSync(); } catch (e) {}    /* v96 — 경기 곡으로 복귀 */
   try { document.documentElement.classList.remove('clutchOn'); } catch (e) {}
   const ui = $('clutchUI'); if (ui) ui.classList.add('hidden');
   const zm = $('zoneMini'); if (zm) { zm.classList.remove('dim'); zm.style.display = ZONE.off ? 'none' : ''; }
@@ -14971,6 +15197,7 @@ function clutchAbort() {   /* 경기 종료·이닝 종료·관리자 스킵 등
   const C = st.clutch;
   if (!C) return;
   if (C.on) { C.on = false; st.rate = C.saveRate || 1; }
+  try { BGM.force = null; bgmSync(); } catch (e) {}    /* v96 — 승부처가 중간에 끊겨도 경기 곡으로 */
   C.ask = false; st.manual = null;
   C.prepT = 0; C.prepOn = false;
   if (C.fbT) { clearTimeout(C.fbT); C.fbT = 0; }
@@ -15373,6 +15600,109 @@ function shadow(cx, footY, w, a = .22) {
   ctx.fillStyle = g2;
   ctx.beginPath(); ctx.arc(cx, footY, rx, 0, 6.283); ctx.fill();
   ctx.restore();
+}
+
+/* ══ v96 — 경기 연출 스프라이트 (al-office v2.5 VFX · CC0)
+   호진 님 지시 "연출까지" — 기존 Canvas 2D 파티클(동그란 점) 위에 실제 그림 스프라이트를 얹는다.
+     · dust_puff.png   — 주자 슬라이딩이 베이스에 닿는 순간 흙먼지 퍼프
+     · hit_spark_gold  — 홈런·강타 배트 접촉 순간 7프레임 임팩트 스파크(al-office 원본 hit_spark.png 를
+                          이 게임의 크림·황토 톤에 맞춰 금빛으로 다시 칠했다 — CC0)
+     · sparkle_gold    — 각성·강화·우승 반짝임(DOM 오버레이 #vfxSpark)
+   파티클은 기존 A.particles 배열을 그대로 쓴다(스프라이트 파티클은 spr 필드를 갖는다).
+   그림이 아직 안 받아졌으면 예전처럼 점 파티클만 남는다 — 연출이 멈추지 않는다. */
+const SFR = { img: {}, ok: 0, miss: [], tint: {}, shots: 0, last: '', err: '', sparks: 0, drawn: 0,
+  src: { dust: 'assets/vfx/dust_puff_tan.png', spark: 'assets/vfx/hit_spark_gold.png', sparkle: 'assets/vfx/sparkle_gold.png' },
+  sheet: { spark: { w: 32, h: 32, n: 7 } } };
+(function sfrInit() {
+  Object.keys(SFR.src).forEach(k => {
+    try {
+      const im = new Image();
+      im.onload = () => { SFR.ok++; };
+      im.onerror = () => { SFR.miss.push(k); };
+      im.src = SFR.src[k];
+      SFR.img[k] = im;
+    } catch (e) { SFR.miss.push(k); }
+  });
+})();
+/* 스프라이트를 게임 톤으로 물들인 사본(한 번만 만든다) — multiply 는 명암을 살리고 색만 입힌다 */
+function sfrTint(key, rgb, mode) {
+  const id = key + '|' + rgb + '|' + (mode || 'multiply');
+  if (SFR.tint[id] !== undefined) return SFR.tint[id];
+  const im = SFR.img[key];
+  if (!im || !im.complete || !im.naturalWidth) return null;
+  try {
+    const c = document.createElement('canvas');
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext('2d');
+    g.drawImage(im, 0, 0);
+    g.globalCompositeOperation = mode || 'multiply';
+    g.fillStyle = rgb; g.fillRect(0, 0, c.width, c.height);
+    SFR.tint[id] = c;
+    return c;
+  } catch (e) { SFR.tint[id] = null; return null; }
+}
+/* 흙먼지 퍼프 — 베이스 도착·슬라이딩 */
+function sfrDust(x, y, n, power) {
+  const cv = (SFR.img.dust && SFR.img.dust.complete && SFR.img.dust.naturalWidth) ? SFR.img.dust : null;
+  if (!cv) return 0;
+  const p = power || 1;
+  let made = 0;
+  for (let i = 0; i < (n || 2); i++) {
+    A.particles.push({ x: x + rand(-5, 5), y: y - rand(0, 3),
+      vx: rand(-30, 30) * p, vy: -rand(4, 20) * p,
+      r: 1, life: rand(.40, .68), t: 0, spr: cv, frame: null,
+      size: rand(24, 36) * (0.85 + p * .25), g: 26, rot: rand(0, 6.28), spin: rand(-1.6, 1.6),
+      sc: .5, grow: 1.5, alpha: 1 });
+    made++;
+  }
+  SFR.shots++;
+  SFR.last = 'dust';
+  return made;
+}
+/* 배트 임팩트 스파크 — 7프레임 시트를 한 파티클이 재생한다 */
+function sfrSpark(x, y, big) {
+  const cv = SFR.img.spark && SFR.img.spark.complete && SFR.img.spark.naturalWidth ? SFR.img.spark : null;
+  if (!cv) return 0;
+  A.particles.push({ x, y, vx: 0, vy: 0, r: 1, life: big ? .46 : .38, t: 0, spr: cv, frame: 1,
+    size: big ? 74 : 58, g: 0, rot: rand(-.3, .3), spin: 0, sc: 1, grow: 0, alpha: 1 });
+  SFR.shots++; SFR.sparks++;
+  SFR.last = 'spark';
+  return 1;
+}
+/* 반짝임 — 우승·각성·시설 강화 순간 화면 위에 별을 흩뿌린다(입력은 막지 않는다) */
+function sfrSparkle(n, at) {
+  let el = document.getElementById('vfxSpark');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'vfxSpark';
+    (document.getElementById('app') || document.body).appendChild(el);
+  }
+  const box = (function () {
+    const app = document.getElementById('app');
+    const r = app ? app.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    return r;
+  })();
+  const cnt = clamp(n || 5, 1, 9);
+  el.innerHTML = '';
+  for (let i = 0; i < cnt; i++) {
+    const i2 = document.createElement('i');
+    const pt = at && i === 0 ? at : null;
+    /* #vfxSpark 는 #app 안에 있고 #app 이 transform 으로 자기 좌표계를 만들므로
+       좌표는 **#app 기준**으로 넣는다(뷰포트 좌표에서 app 좌상단을 뺀다). */
+    const x = (pt ? pt.x : box.left + box.width * (0.22 + Math.random() * 0.56)) - box.left;
+    const y = (pt ? pt.y : box.top + box.height * (0.28 + Math.random() * 0.34)) - box.top;
+    const sz = (i === 0 ? 1.25 : 0.62 + Math.random() * 0.62);
+    i2.style.left = Math.round(x) + 'px';
+    i2.style.top = Math.round(y) + 'px';
+    i2.style.width = i2.style.height = Math.round(92 * sz) + 'px';
+    i2.style.margin = Math.round(-46 * sz) + 'px 0 0 ' + Math.round(-46 * sz) + 'px';
+    i2.style.animationDelay = (i * 55) + 'ms';
+    el.appendChild(i2);
+  }
+  el.classList.add('on');
+  clearTimeout(sfrSparkle._t);
+  sfrSparkle._t = setTimeout(() => { try { el.classList.remove('on'); el.innerHTML = ''; } catch (e) {} }, 1150);
+  return cnt;
 }
 function burst(x, y, n, color, spread = 90, life = .55) {
   for (let i = 0; i < n; i++) {
@@ -16759,6 +17089,8 @@ function drawRunnersTokens() {
     /* v66 — 베이스 직전 슬라이딩: 몸을 눕히고 흙먼지가 크게 터진다 */
     if (sl > .22 && !r.slid) {
       r.slid = 1;
+      /* v96 — 화면에 보이는 슬라이딩 순간에 실제 흙먼지 스프라이트를 터뜨린다 */
+      try { sfrDust(pos.x - faceR * 9, pos.y + 3, 3, 1.3); sfrDust(pos.x, pos.y + 2, 2, .95); } catch (e) { SFR.err = 'draw:' + (e && e.message); }
       m42Dust(pos.x - faceR * 8, pos.y + 2, 8, 1.8, 'rgba(226,200,160,.92)');
       m42Dust(pos.x, pos.y + 1, 4, 1.2, 'rgba(244,232,206,.85)');
       m42Pop('SLIDE!', pos.x, pos.y - 30, 'rgba(255,240,196,.95)');
@@ -16908,6 +17240,25 @@ function drawBall() {
 function drawFx() {
   A.particles.forEach(p => {
     const k = 1 - p.t / p.life;
+    if (p.spr) {                                  /* v96 — 그림 스프라이트 파티클(흙먼지·임팩트) */
+      const sc2 = p.sc == null ? 1 : p.sc;
+      const w = (p.size || 20) * sc2;
+      if (!w || w < 1) return;
+      ctx.save();
+      ctx.globalAlpha = clamp(k, 0, 1) * (p.alpha == null ? 1 : p.alpha);
+      ctx.translate(p.x, p.y);
+      if (p.rot) ctx.rotate(p.rot);
+      try {
+        if (p.frame != null) {
+          const sh = SFR.sheet.spark;
+          const fi = clamp(Math.floor((1 - k) * sh.n), 0, sh.n - 1);
+          ctx.drawImage(p.spr, fi * sh.w, 0, sh.w, sh.h, -w / 2, -w / 2, w, w);
+        } else ctx.drawImage(p.spr, -w / 2, -w / 2, w, w);
+      } catch (e) { SFR.err = 'draw2:' + (e && e.message); }
+      ctx.restore();
+      SFR.drawn = (SFR.drawn || 0) + 1;
+      return;
+    }
     ctx.globalAlpha = clamp(k, 0, 1);
     ctx.fillStyle = p.color;
     ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.4 + k * .8), 0, 6.283); ctx.fill();
@@ -19250,7 +19601,7 @@ document.addEventListener('click', e => {
   shareResult(b.dataset.share);
 });
 window.__V82B = {
-  get ver() { return 'v95'; },
+  get ver() { return 'v96'; },
   get url() { return SHARE_URL; },
   get canShare() { return !!navigator.share; },
   ach(kind) { return shareAch(kind); },
@@ -20028,7 +20379,9 @@ function update(dt, seqDt) {
   A.particles.forEach(p => {
     p.t += dt;
     p.x += p.vx * dt; p.y += p.vy * dt;
-    p.vy += 260 * dt; p.vx *= .98;
+    p.vy += (p.g == null ? 260 : p.g) * dt; p.vx *= .98;
+    if (p.spin) p.rot = (p.rot || 0) + p.spin * dt;      /* v96 — 스프라이트 회전 */
+    if (p.grow) p.sc = (p.sc == null ? 1 : p.sc) + p.grow * dt;
   });
   A.particles = A.particles.filter(p => p.t < p.life);
   if (CER.dur && CER.t <= CER.dur) CER.t += dt;
@@ -21212,6 +21565,9 @@ function awakenFire(p) {
   if (hasClub() && findP1(p.pid)) saveClub();
   try { toast(`잠재 개화! ${p.name} — 각성 ${stage}단계`); } catch (e) {}
   try { showSceneFx('event_3_awakening', `잠재 개화! ${p.name}`, `각성 ${stage}단계 · 야간 특훈의 불빛`); } catch (e) {}
+  /* v96 — 개화 순간 반짝임 + 성장 사운드(실제 levelup.ogg) */
+  try { sfrSparkle(5); } catch (e) {}
+  try { sfx.level(); } catch (e) {}
   return stage;
 }
 
@@ -22925,6 +23281,14 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v96', d: '2026-12-15', t: '실제 야구 사운드 · 전광판 LED · 연출 강화', b: [
+    '배트·글러브·관중 함성·휘슬·승리 팡파르를 실제 녹음 음원으로 바꿨습니다(첫 터치 뒤 조용히 내려받습니다).',
+    '경기 스코어보드의 점수와 구속이 실제 구장 전광판처럼 7세그먼트 LED 숫자로 표시됩니다.',
+    '주자가 베이스에 슬라이딩할 때 흙먼지가, 홈런·강타 순간 배트 자리에 임팩트 스파크가 터집니다.',
+    '선수 잠재 개화·시설 강화·우승 순간에 반짝임이 더해지고, 우승하면 팡파르와 박수가 흐릅니다.',
+    '홈·운영·대회·상점 카드에 야구 컬러 아이콘(공·글러브·트로피·운영비·티켓·음료)을 넣었습니다.',
+    '배경음악이 경기장 분위기의 실제 녹음 곡으로 바뀌고, 승부처 직접 타격 동안에는 긴장감 있는 곡으로 바뀝니다.'
+  ] },
   { v: 'v95', d: '2026-12-15', t: '경제 밸런스 · 계약 부족액 · 작전 메뉴 개선', b: [
     '경기 뒤 이벤트로 들어오던 목돈(동문회 후원·OB 격려금·라이벌 더비·평가전 후원금·학창시절 이벤트)을 절반 이하로 줄였습니다.',
     '대신 경기 승리 수입을 조금 올려, 이기는 주는 조금 남고 지는 주는 조금 새는 구조로 바꿨습니다(주간 미션 보상도 소폭 상향).',
@@ -23860,7 +24224,7 @@ function hubDash() {
       <section class="vhHero">
         <button class="vhInfoBtn" data-act="schoolinfo" aria-label="학교 정보">ⓘ 학교 정보</button>
         <div class="vhHeroIn">
-          <div class="vhHeroT">${ball}진행 현황</div>
+          <div class="vhHeroT"><img class="ciIc lg" src="assets/icons/baseball_gear.webp" alt="">진행 현황</div>
           <div class="vhHeroS"><b>${t.name || CLUB.name}</b><span>${seasonYear()} 시즌${no} · ${myGroupName()} ${rank}위 · ${rec.w}승 ${rec.l}패</span></div>
           ${nmRow}
           ${(() => { try { return m ? powerLineHtml(m.opp, 'powerLn vhPw') : ''; } catch (e) { return ''; } })()}
@@ -23889,7 +24253,7 @@ function hubDash() {
         <button data-act="select">상대 학교</button>
         <button data-act="newclub">새 야구부</button>
         <button class="cpLink" data-act="coupon" aria-label="쿠폰 코드 입력">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.2V6.6h18v2.6a2.6 2.6 0 0 0 0 5.2v2.6H3v-2.6a2.6 2.6 0 0 0 0-5.2z"/><path d="M9.4 6.6v10.8" stroke-dasharray="2 2.4"/></svg>
+          <img class="ciIc sm" src="assets/icons/stadium_ticket.webp" alt="">
           <span>쿠폰</span>
           ${couponUsedCount() < COUPONS.length ? '<i class="cpDot" aria-hidden="true"></i>' : ''}
         </button>
@@ -24124,7 +24488,7 @@ function hubSeason() {
     match = `<div class="szCard"><div class="mh">시즌 종료<span class="tag">${seasonYear()} 전국고교야구</span></div>
       <div class="szRow"><span class="tg">${teamBadge(ch, 'sm')}
         <span class="t"><b>${ch ? nameOf(ch) : '—'}</b><span>${ch ? '전국대회 우승' : '대회 기록 없음'}</span></span></span>
-        <span class="vs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4.5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.2a2.6 2.6 0 0 0 2.6 2.6M17 5.5h2.8a2.6 2.6 0 0 1-2.6 2.6"/><path d="M12 13.5v3.5M8.6 20h6.8M9.6 20l.8-3h3.2l.8 3"/></svg></span></div></div>`;
+        <span class="vs"><img class="ciIc" src="assets/icons/trophy_gold.webp" alt="우승"></span></div></div>`;
   } else if (m) {
     const opp = TEAMS[m.opp] || {};
     const tag = m.type === 'tour'
@@ -24427,7 +24791,7 @@ function hubOps() {
   }).join('');
   /* v89 — 지출 판단용: 지금 자금으로 몇 경기를 버티는지 */
   const lastN = Math.floor((CLUB.funds || 0) / Math.max(1, clubUpkeep()));
-  return `<div class="moneyCard"><i>야구부 운영비</i><b>${money(CLUB.funds)}</b>
+  return `<div class="moneyCard"><i><img class="ciIc mcIc" src="assets/icons/coins_pile.webp" alt="">야구부 운영비</i><b>${money(CLUB.funds)}</b>
       <span class="mcLife">현재 자금 약 <b>${lastN}경기분</b> 버팀 · 경기당 유지비 ${money(clubUpkeep())}</span>
       <span>경기 승리·동문 후원금으로 늘어납니다 · 승리 시 실수령 약 <span style="white-space:nowrap">${money(incomePreview(true).net)}</span> · 패배 시 <span style="white-space:nowrap">${money(incomePreview(false).net)}</span> (경기당 유지비 <span style="white-space:nowrap">${money(clubUpkeep())}</span> 포함 · 명성 ×${fameIncMul()} · 성적 ×${seasonFormMul()}) · 권역 라이벌 더비를 이기면 <span style="white-space:nowrap">+${DERBY.fund}만원</span> 더 · 명성 <b style="font:inherit;color:#ffd166">${CLUB.fame || 0}</b></span></div>
     ${wkOpsHtml()}
@@ -24592,7 +24956,8 @@ function upgradeFac(k) {
   saveClub();
   renderHub();
   toast(`${FAC_NAME[k]} ★${lv + 1} 강화 · -${money(cost)}`);
-  sfx.ui();
+  try { sfx.upgradeNow(); } catch (e) { sfx.ui(); }   /* v96 — 강화 성공음(실제 upgrade_success.ogg) */
+  try { sfrSparkle(4); } catch (e) {}                 /* v96 — 강화 순간 반짝임 */
 }
 
 /* 경기 후 — 동문 후원금 · 시설 성장 */
@@ -25240,7 +25605,7 @@ function openDetail(pid, pObj, list) {
   if (mine) {
     /* v69 — 회복 음료(쿠폰 보상). 보유 0개여도 자리를 두어 어디서 쓰는지 보이게 한다. */
     const dn = itemState().drink | 0;
-    acts.push(`<button class="pdBtn drink${dn ? '' : ' zero'}" data-pd="drink">회복 음료 · 컨디션 +${DRINK_COND} <small>${dn}개</small></button>`);
+    acts.push(`<button class="pdBtn drink${dn ? '' : ' zero'}" data-pd="drink"><img class="ciIc sm" src="assets/icons/energy_drink.webp" alt="">회복 음료 · 컨디션 +${DRINK_COND} <small>${dn}개</small></button>`);
     const onPin = pinHas(p.pid);
     acts.push(`<button class="pdBtn alt pinBtn${onPin ? ' on' : ''}" data-pd="pin">${actIc('pin', 'sm')}${onPin ? '관전 핀 해제' : '관전 핀 고정'}</button>`);
   }
@@ -28740,6 +29105,7 @@ function bigHitPunch(plan, contactPt, tier) {
   if (!homer && !tier) return;
   try {
     m42Hitstop(homer ? .085 : .075);      /* v77 — 70~90ms 프레임 정지 */
+    try { sfrSpark(contactPt.x, contactPt.y, homer); } catch (e) { SFR.err = 'hit:' + (e && e.message); }   /* v96 — 배트 접촉 임팩트 스파크 */
     impactRing(contactPt.x, contactPt.y, homer ? 2.2 : 1.7);
     burst(contactPt.x, contactPt.y, homer ? 26 : 18, 'rgba(255,246,214,.98)', homer ? 210 : 170, .62);
     burst(contactPt.x, contactPt.y + 8, homer ? 14 : 10, 'rgba(204,150,84,.9)', 140, .8);
@@ -30539,11 +30905,39 @@ window.__G = {
   get teams() { return TEAMS; },
   get cam() { return CAM; },
   get crowd() { return CROWD; },
+  /* v96 — 실제 녹음 효과음 · 연출 스프라이트 · 전광판 · BGM 검수 훅 */
+  get v96() {
+    const sc = $('scoreHome'), cs = sc ? getComputedStyle(sc) : null;
+    const km = $('pKmh'), ck = km ? getComputedStyle(km) : null;
+    return {
+      aud: __G.audio.aud,
+      sfr: { ok: SFR.ok, miss: SFR.miss.slice(), shots: SFR.shots, last: SFR.last, err: SFR.err, sparks: SFR.sparks, drawn: SFR.drawn,
+        particles: A.particles.filter(p => p.spr).length,
+        log: Object.assign({}, M42.log) },
+      bgm: { src: BGM_SRC, alt: BGM_ALT, gain: BGM_GAIN, active: BGM_MP3.active, mode: BGM.mode,
+        force: BGM.force || null, playing: BGM.playing, duck: BGM_MP3.duck > Date.now(),
+        starts: BGM_MP3.starts, blocked: BGM_MP3.blocked, err: BGM_MP3.lastErr,
+        el: Object.keys(BGM_MP3.el).map(k => ({ k: k, src: (BGM_MP3.el[k] || {}).src || '',
+          vol: Math.round(((BGM_MP3.el[k] || {}).volume || 0) * 100) / 100,
+          paused: !!(BGM_MP3.el[k] || {}).paused })) },
+      score: cs ? { font: cs.fontFamily.split(',')[0].replace(/"/g, ''), color: cs.color, size: cs.fontSize,
+        w: Math.round(sc.getBoundingClientRect().width) } : null,
+      kmh: ck ? { font: ck.fontFamily.split(',')[0].replace(/"/g, ''), size: ck.fontSize } : null,
+      font: (function () { try { return document.fonts.check('700 24px DSEG7'); } catch (e) { return false; } })(),
+      icons: Array.prototype.map.call(document.querySelectorAll('#hubBody img.ciIc, .homeLinks img.ciIc'), e => ({
+        src: (e.getAttribute('src') || '').split('/').pop(), w: Math.round(e.getBoundingClientRect().width) })),
+      spark: (function () { const e = document.getElementById('vfxSpark'); return e ? { on: e.classList.contains('on'), n: e.children.length } : null; })(),
+      ver: document.title
+    };
+  },
   get audio() { return { ok: SFX.ok, muted: SFX.muted, state: SFX.ctx ? SFX.ctx.state : 'none',
     master: SFX.master ? Math.round(SFX.master.gain.value * 100) / 100 : null,
     bus: !!SFX.bus, comp: SFX.comp ? Math.round(SFX.comp.threshold.value * 100) / 100 : null,
     lim: SFX.lim ? Math.round(SFX.lim.threshold.value * 100) / 100 : null,
     limRatio: SFX.lim ? SFX.lim.ratio.value : null,
+    aud: { ext: AUD.ext, ready: AUD.ready, want: AUD.want, fail: AUD.fail, plays: AUD.plays,
+      started: AUD.started, bad: Object.keys(AUD.bad), err: AUD.err,
+      buf: Object.keys(AUD.buf).map(k => ({ k, dur: Math.round(AUD.buf[k].duration * 100) / 100, ch: AUD.buf[k].numberOfChannels, sr: AUD.buf[k].sampleRate })) },
     voices: SFX.voices, vmax: SFX.vmax, made: SFX.made, done: SFX.done, dropped: SFX.dropped,
     calls: SFX.calls.slice(-40) }; },
   get bgm() { return { on: BGM.on, mode: BGM.mode, playing: BGM.playing, timer: !!BGM.timer,
@@ -33663,7 +34057,7 @@ function couponUsedCount() { return COUPONS.filter(c => couponUsed(c.code)).leng
 function couponInvHtml() {
   const it = itemState();
   const rows = [
-    { b: '회복 음료', n: it.drink | 0, u: '개', s: '선수 상세에서 사용 · 컨디션 +' + DRINK_COND },
+    { b: '<img class="ciIc sm" src="assets/icons/energy_drink.webp" alt="">회복 음료', n: it.drink | 0, u: '개', s: '선수 상세에서 사용 · 컨디션 +' + DRINK_COND },
     { b: '용품 지원', n: (CLUB && CLUB.gear) | 0, u: '회', s: '다음 훈련에 자동 적용 · 성장 확률↑' },
     { b: '스카우트 파견권', n: it.scout | 0, u: '장', s: '신입생 스카우트 시작 때 파견비 대신' }
   ];
@@ -34083,8 +34477,7 @@ function shopBarHtml() {
   if (!ADMIN_MODE || !hasClub()) return '';
   const n = shopCount(), b = rosterBonus();
   return `<button class="shopBar" id="shopBar" data-act="shop" aria-label="관리자 상점">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M4 7h16l-1.2 12.2H5.2z"/><path d="M8.4 7V5.6a3.6 3.6 0 0 1 7.2 0V7"/></svg>
+    <img class="ciIc sm" src="assets/icons/coins_pile.webp" alt="">
     <span>상점 (관리자)</span><em>${SHOP_CATALOG.length}종 · 보유 ${n}${b ? ` · 정원 +${b}` : ''} · 테스트 전용</em></button>`;
 }
 function shopCardHtml(it) {
@@ -34378,7 +34771,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 73;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 96;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -41518,7 +41911,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=95', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=96', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);

@@ -1,4 +1,9 @@
-/*! 꼬마베이스볼 v95 — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+/*! 꼬마베이스볼 v96 — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+    v96 변경
+     · 전광판 LED 폰트(DSEG7) · 연출 스프라이트(dust_puff · hit_spark_gold · sparkle_gold)가 새로 들어와
+       PRECACHE 에 넣고 캐시 이름을 v96 으로 올린다.
+       실제 녹음 효과음 19개(assets/audio/sfx/*)와 BGM 4곡(assets/audio/bgm/*)은 첫 터치 뒤
+       필요할 때 받는다(fetch force-cache) — install 에서 350KB 를 받지 않는다.
     v95 변경
      · 경제 밸런스(경기 수입·이벤트 자금·주간 미션) · 계약 부족액 표시 · 작전 메뉴(번트/도루) ·
        낮 경기 멘트 · 경기 중 토스트 위치는 index.html 만 바뀌었다.
@@ -79,9 +84,12 @@
     v72 변경
      · 매니저 동작 3종(`_full`·`_p2`·`_p3`)은 **무대를 열 때 그 매니저의 나머지 동작만** 미리 받는다
        (전 36장 2.9MB 를 install 에서 받지 않는다 — 첫 화면 부하는 v71 그대로). */
-var CACHE = 'dot-baseball-v95-20261215';
+var CACHE = 'dot-baseball-v96-20261215';
 var CACHE_OLD = /^dot-baseball-v/;
 var PRECACHE = ['./', './index.html', './manifest.json',
+  /* v96 — 전광판 LED 폰트 · 경기 연출 스프라이트(모두 작다: 5KB + 40KB) */
+  './assets/fonts/DSEG7Classic-Bold.woff2',
+  './assets/vfx/dust_puff.png', './assets/vfx/hit_spark_gold.png', './assets/vfx/sparkle_gold.png',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',
   './assets/favicon.png', './assets/apple-touch-icon.png',
   './assets/hub/hero_stadium.webp', './assets/scenes/mgr_1.webp', './assets/managers/seoyeon_full.webp',
