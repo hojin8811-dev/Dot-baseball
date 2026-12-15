@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v94 고교야구</title>
+<title>꼬마베이스볼 · v94b 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -3016,7 +3016,7 @@ body.adminOn #venueTag{right:96px}
   border:1px solid #ffcf6a;background:linear-gradient(180deg,rgba(58,42,14,.94),rgba(16,11,4,.95));
   box-shadow:0 6px 20px rgba(0,0,0,.6),0 0 22px rgba(255,180,60,.34);opacity:0}
 #hlBanner.hidden{display:none}
-#hlBanner.on{animation:hlb 2.1s ease-out forwards}
+#hlBanner.on{animation:hlb 1.05s ease-out forwards}  /* v94b — 2.1s → 1.05s */
 #hlBanner b{font:900 13px var(--sans);color:#ffe9b4;letter-spacing:.02em}
 #hlBanner span{font:800 9.5px var(--sans);color:#e0b877}
 @keyframes hlb{0%{opacity:0;transform:translate(-50%,-50%) scale(.86)}
@@ -4805,6 +4805,8 @@ body{background:#101419;color:var(--tx)}
 #bigCut.knock .bcTx b{color:#d9ecff;text-shadow:0 2px 0 #0d2b45,0 4px 16px rgba(0,0,0,.9)}
 #bigCut.knock .bcTx u{background:#a8c8e8}
 #bigCut .bcFlash{position:absolute;inset:0;background:#fff;opacity:0;animation:bcFl .5s ease-out}
+/* v94b — 컷인을 누르면 바로 걷히게(보이는 동안만 터치를 받는다) */
+#bigCut.show{pointer-events:auto;cursor:pointer}
 @keyframes bcFl{0%{opacity:.55}100%{opacity:0}}
 
 /* 팀 토크 HUD 칩 — 지금 어떤 토크가 걸려 있는지 한 줄로 남긴다 */
@@ -8190,13 +8192,38 @@ body.adminOn #adminSkipFab{top:140px}
     .cpTop .cpPho{flex:0 0 78px;width:78px;height:78px}
     .cpTop .cpNm{font-size:17px}
   }
+/* ══ v94b — 상단 배너 문양: 시안 1 「다이아몬드 백네트 그물」 ═════════════════════
+   라이트 테마(야구부 사무실)의 흰색/크림색 배너에만, 백네트 그물처럼 아주 옅게(6.5%) 깐다.
+   · 배경 이미지 레이어로 넣어 글자·아이콘 위에는 아무것도 올리지 않는다(별도 레이어·pointer-events 문제 없음).
+   · 18px 주기 · 다이아몬드(마름모) 격자 — 인쇄물의 그물 결처럼만 보이게. */
+:root{
+  --kbbNet:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M0 10 L10 0 L20 10 L10 20 Z' fill='none' stroke='%231a2d4c' stroke-width='0.75' stroke-opacity='0.065'/%3E%3C/svg%3E");
+}
+#hub .hubHead{
+  background-image:var(--kbbNet)!important;
+  background-size:18px 18px!important;
+  background-repeat:repeat!important;
+  background-position:0 0!important;
+}
+/* 크림색 섹션 타이틀 배너 — 그라데이션 위에 문양 한 겹 */
+#hub .ofLead,#hub .moneyCard,#hub .tourB,#hub .vhBrief{
+  background-image:var(--kbbNet),linear-gradient(180deg,#fffdf6,#fdf3de)!important;
+  background-size:18px 18px,auto!important;
+  background-repeat:repeat,no-repeat!important;
+}
+/* 락커룸·시즌 탭의 흰 카드 제목줄 계열(둥근 카드 안 흰 바탕) */
+#hub .szCal,#hub .lkTabs button.on,#hub .szCard{
+  background-image:var(--kbbNet)!important;
+  background-size:18px 18px!important;
+  background-position:0 0!important;
+}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v94</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v94b</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8447,7 +8474,7 @@ body.adminOn #adminSkipFab{top:140px}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v94</i></div>
+          <div class="tsKick">고교야구 감독기<i>v94b</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -16901,7 +16928,14 @@ function startReplay(kind, label) {
   if (BIGFX.on || VSC.on) { REP.skipCut = (REP.skipCut | 0) + 1; return; }
   REP.frames = REC.buf.slice();
   REP.saved = snapshotLive();
-  REP.on = true; REP.t = 0; REP.dur = 3.0; REP.kind = kind;
+  /* v94b — 호진 님 실기 제보("삼진 하이라이트가 너무 느림", "하이라이트 연출 전체 딜레이 감소").
+     예전엔 종류와 무관하게 3.0초 고정이었고 배속(st.rate)도 반영되지 않았다.
+     · 주요 타구(홈런·적시타) 1.4초 · 삼진 1.0초
+     · 배속(×1.5~×3)이면 그만큼 더 빠르게(최대 2.2배) · ×4 는 초고속(0.7 / 0.5초)으로 넘긴다 */
+  const base = kind === 'k' ? 1.0 : 1.4;
+  const rate = st.rate >= 4 ? 0 : Math.min(2.2, Math.max(1, (st.rate || 1) * .7));
+  REP.dur = rate ? base / rate : (kind === 'k' ? .5 : .7);
+  REP.on = true; REP.t = 0; REP.kind = kind;
   $('rpKind').textContent = label || '주요 장면';
   $('replay').classList.add('on');
   $('rpBar').style.width = '0%';
@@ -18390,8 +18424,10 @@ function strikeout() {
   updateHud();
   /* v42 — 주간 미션: 내 투수가 잡은 삼진 */
   if (fieldingKey() === st.my && hasClub() && !st.ob79) misEvent('k', 1);
-  /* 주요 장면만 — 득점권 주자가 있거나 이닝을 끝낸 삼진 */
-  if (st.bases[1] || st.bases[2] || st.outs >= 3) startReplay('k', '삼진 아웃');
+  /* v94b — 삼진 리플레이는 **정말 결정적인 장면만**: 득점권 주자를 남긴 채 이닝을 끊은 삼진
+     (예전엔 득점권 주자만 있거나 이닝이 끝나면 매번 3초 슬로우로 끌었다).
+     배속(×2 이상)·하이라이트 빠른 진행에서는 아예 생략해 템포를 지킨다. */
+  if (st.outs >= 3 && (st.bases[1] || st.bases[2]) && !(st.rate > 1) && !hlFastOn()) startReplay('k', '삼진 아웃');
   endPlay();
 }
 function walk(intentional) {
@@ -18680,7 +18716,7 @@ function doSteal(key, quiet) {
 
 /* ── 19. 플레이 종료 · 이닝 전환 ───────────────────────── */
 function endPlay() {
-  runSeq([{ name: 'result', dur: .7 }]);
+  runSeq([{ name: 'result', dur: .5 }]);   /* v94b — 타석 종료 대기 .7초 → .5초 */
 }
 function applyShift() {
   if (!P.f2B) return;
@@ -19147,7 +19183,7 @@ document.addEventListener('click', e => {
   shareResult(b.dataset.share);
 });
 window.__V82B = {
-  get ver() { return 'v94'; },
+  get ver() { return 'v94b'; },
   get url() { return SHARE_URL; },
   get canShare() { return !!navigator.share; },
   ach(kind) { return shareAch(kind); },
@@ -20071,7 +20107,7 @@ function update(dt, seqDt) {
   } else if (canAuto) {
     if (HL.on && HL.mode === 'live') hlCalmCheck();
     autoTimer += dt;
-    if (autoTimer > .62) {
+    if (autoTimer > .42) {   /* v94b — 다음 공 대기 .62초 → .42초 */
       autoTimer = 0;
       if (fieldingKey() !== st.my) aiPitchChangeCheck();
       if (battingKey() !== st.my && !st.ord[battingKey()]) aiOffense();
@@ -22363,7 +22399,7 @@ function adminSkipBlock() {
    라이브 중계로 전환한다. 찬스가 끝나 평온해지면 다시 빠른 진행으로 돌아간다.
    [📺 풀경기]를 켜면 1회초부터 모든 타석을 라이브로 본다. 선택은 localStorage에 남는다. */
 const HL_KEY = 'kbb5_hl_mode_v1';
-const HL = { on: true, mode: 'live', t: 0, interval: .38, plays: 0, live: 0, fast: 0,
+const HL = { on: true, mode: 'live', t: 0, interval: .22, plays: 0, live: 0, fast: 0,
   liveMine: 0, liveOpp: 0,          /* v87 — 하이라이트 라이브 진입 횟수(공격/수비 균형 검수용) */
   lastLive: null, sim: 0, lastStep: null, autoSwitch: true };
 function hlLoad() {
@@ -22507,7 +22543,8 @@ function hlBannerShow(t, s2) {
   void el.offsetWidth;
   el.classList.add('on');
   clearTimeout(HL.bannerT);
-  HL.bannerT = setTimeout(() => { el.classList.remove('on'); el.classList.add('hidden'); }, 2200);
+  /* v94b — 배너 체류 2.2초 → 1.05초(글자는 1초 안에 읽히고 바로 다음 타석으로) */
+  HL.bannerT = setTimeout(() => { el.classList.remove('on'); el.classList.add('hidden'); }, 1050);
 }
 function hlToFast(quiet) {
   if (HL.mode === 'fast') return;
@@ -22817,6 +22854,13 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v94b', d: '2026-12-15', t: '안드로이드 뒤로가기 수정 · 하이라이트 템포 단축', b: [
+    '안드로이드 Chrome에서 훈련장·모달을 열고 뒤로가기를 누르면 게임 밖으로 나가던 문제를 고쳤습니다.',
+    '뒤로가기 한 번에 열린 화면 하나씩 닫히고, 홈에서는 [게임 종료] 확인을 물어봅니다.',
+    '삼진 리플레이는 득점권 위기를 끊은 삼진에서만, 1초로 짧게 나옵니다.',
+    '홈런·삼진 컷인, 하이라이트 진입 배너, 장면 컷이 더 짧게 지나갑니다(컷인은 탭하면 바로 넘어갑니다).',
+    '상단 야구부 배너·크림색 섹션 배너에 다이아몬드 백네트 그물 문양을 옅게 넣었습니다.'
+  ] },
   { v: 'v94', d: '2026-12-15', t: '볼배합 버튼 한 글자 라벨 · 결과 팝 비겹침', b: [
     '볼배합 사인·노림 버튼에 아이콘과 함께 한 글자 라벨(몸·바·정 / 직·변·컷)을 넣었습니다.',
     '볼배합 선택 안내가 결과 팝(OUT! · 땅볼 아웃) 글자를 덮지 않도록 버튼 바로 위로 옮겼습니다.',
@@ -27045,7 +27089,26 @@ function decorateLeague() {
    v24 — 뒤로가기(popstate) · 오프닝 4컷 · 드래프트 TV 컷신 · 감성 이벤트 배너
    ══════════════════════════════════════════════════════════ */
 /* ── 뒤로가기: 페이지 이탈 대신 열린 오버레이/서브화면을 하나씩 닫는다 ── */
-const NAV = { guard: false, busy: false, stack: [], rootT: 0 };
+/* v94b — 안드로이드 Chrome '히스토리 조작 차단'(History Manipulation Intervention) 대응.
+   Chrome(모바일)은 **유저 제스처 없이** 쌓인 pushState 엔트리를 뒤로가기에서 건너뛰고
+   곧바로 페이지 밖으로 내보낸다. 예전(v94)은 (1) 부팅하자마자 제스처 없이 가드 엔트리를 심고
+   (2) 레이어가 열릴 때 replaceState 로 덮어써서, 훈련장·모달을 실제로 눌러 열어도
+   '유효한' 엔트리가 하나도 없어 뒤로가기 한 번에 브라우저 밖으로 나갔다.
+   → v94b 규칙: ⓐ 히스토리는 첫 실제 터치(pointerdown/click)에서 잡고,
+                ⓑ 레이어가 새로 열릴 때는 pushState 로 엔트리를 **쌓고**,
+                ⓒ 같은 레이어가 연속 호출되면(모달 안에서 상세 열기 등) 그때만 replaceState. */
+const NAV = { guard: false, busy: false, touched: false, stack: [], rootT: 0 };
+/* v94b — 첫 유저 제스처에서 루트 가드 엔트리를 확보한다(이 엔트리는 제스처 안에서 만들어져
+   Chrome 이 건너뛰지 않는다). 이후에 쌓이는 엔트리도 모두 제스처 이후라 안전하다. */
+function navArm() {
+  if (NAV.touched) return;
+  NAV.touched = true;
+  try { history.pushState({ kbb: 1, layer: 'root' }, ''); NAV.guard = true; } catch (e) {}
+}
+window.addEventListener('pointerdown', navArm, true);
+window.addEventListener('touchstart', navArm, { capture: true, passive: true });
+window.addEventListener('click', navArm, true);
+window.addEventListener('keydown', navArm, true);
 function gameVisible() {
   return !!(st.started && !st.over && $('hub').classList.contains('hidden') &&
     $('select').classList.contains('hidden') && $('overlay').classList.contains('hidden'));
@@ -27059,12 +27122,22 @@ function layerOpen(id) {
 }
 function navPush(id) {
   if (id !== 'game' && !$(id)) return;
+  navSync();                                   /* v94b — 이미 닫힌 레이어는 중복 판단에서 뺀다 */
+  const top = NAV.stack[NAV.stack.length - 1];
   NAV.stack = NAV.stack.filter(x => x !== id);
   NAV.stack.push(id);
-  if (NAV.busy) return;
+  if (NAV.busy) return;                        /* navBack 이 히스토리 정합을 직접 맞춘다 */
+  if (!NAV.touched) return;                    /* v94b — 첫 터치 전에는 히스토리를 건드리지 않는다 */
   try {
-    if (!NAV.guard) { NAV.guard = true; history.pushState({ kbb: 1, layer: id }, ''); }
-    else history.replaceState({ kbb: 1, layer: id }, '');
+    if (top === id) {
+      /* 같은 레이어가 이미 최상단(모달 위에 모달·상세 등) — 엔트리를 겹쳐 쌓지 않고 라벨만 맞춘다 */
+      history.replaceState({ kbb: 1, layer: id }, '');
+    } else {
+      /* v94b 핵심 — 레이어가 새로 열릴 때는 replaceState 로 덮지 않고 실제 엔트리를 쌓는다.
+         뒤로가기 한 번 = 이 레이어 하나 닫기. */
+      history.pushState({ kbb: 1, layer: id }, '');
+      NAV.guard = true;
+    }
   } catch (e) {}
 }
 function navSync() { NAV.stack = NAV.stack.filter(layerOpen); }
@@ -27122,13 +27195,15 @@ function navBack() {
   NAV.busy = true;
   NAV.guard = false;
   navSync();
-  const id = NAV.stack[NAV.stack.length - 1];
+  const id = NAV.stack.pop();
   if (id) closeLayer(id);
   navSync();
   if (NAV.stack.length) {
-    try { NAV.guard = true; history.pushState({ kbb: 1, layer: NAV.stack[NAV.stack.length - 1] }, ''); } catch (e) {}
+    /* 레이어가 남았다 — 지금 놓인 엔트리가 바로 아래 레이어(또는 루트)를 대표하므로
+       엔트리를 새로 쌓지 않고 라벨만 맞춘다. 뒤로가기를 더 누르면 그 레이어가 닫힌다. */
+    try { NAV.guard = true; history.replaceState({ kbb: 1, layer: NAV.stack[NAV.stack.length - 1] }, ''); } catch (e) {}
   } else if (id) {
-    /* v46 — 레이어를 닫아 홈까지 왔다. 가드 상태를 조용히 다시 세워 두어
+    /* v46 — 레어어를 닫아 홈까지 왔다. 가드 상태를 조용히 다시 세워 두어
        다음 뒤로가기가 콘바로 페이지를 떠나지 않게 한다. */
     try { NAV.guard = true; history.pushState({ kbb: 1, layer: 'root' }, ''); } catch (e) {}
   } else {
@@ -27136,7 +27211,7 @@ function navBack() {
        [취소]는 홈에 그대로, [종료]는 실제로 페이지를 떠난다(닫기 → 안 되면 빈 페이지). */
     NAV.rootT = 0;
     try { NAV.guard = true; history.pushState({ kbb: 1, layer: 'root' }, ''); } catch (e) {}
-    try { openExitModal(); } catch (e) {}
+    try { openExitModal(); } catch (e) {}   /* navPush('modal') 이 busy 로 막혀 위 root 엔트리가 모달 자리를 겸한다 */
   }
   NAV.busy = false;
 }
@@ -27502,7 +27577,7 @@ function showSceneFx(src, title, sub, opts) {
   } catch (e) { el.style.top = ''; }
   el.classList.add('show');
   clearTimeout(showSceneFx._t);
-  showSceneFx._t = setTimeout(() => el.classList.remove('show'), 3000);
+  showSceneFx._t = setTimeout(() => el.classList.remove('show'), 1900);   /* v94b — 3.0초 → 1.9초 */
 }
 /* 경기 화면이 화면에 떠 있는지 — 토스트 위치 판정과 같은 조건 */
 function matchOnScreen() {
@@ -28270,7 +28345,7 @@ function mgrRepShow(text, sub, warn, kind) {
     el.classList.remove('show');
     try { const fw = $('fieldWrap'); if (fw) fw.classList.remove('mrepOn'); } catch (e) {}
     setTimeout(() => { if (!MGRREP.on) el.classList.add('hidden'); }, 260);
-  }, 4600);
+  }, 3400);   /* v94b — 4.6초 → 3.4초 */
   MGRREP.on = true; MGRREP.n++;
   MGRREP.lastT = st.clock || 0;
   MGRREP.last = { kind: kind || '', text: text, sub: sub || '', warn: !!warn };
@@ -28305,11 +28380,12 @@ function mgrRepCheck() {
 const BIGFX = { on: false, n: 0, last: null, timer: 0, log: [] };
 /* v77 — 호수비(다이빙 캐치)·병살타 컷인 2종 추가 */
 const BIG_KIND = {
-  homer:   { kick: 'HOME RUN',     title: '홈런!',   img: 'cut_homer',       tag: '배트 플립',   ms: 1700 },
-  walkoff: { kick: 'SAYONARA',     title: '끝내기!', img: 'walkoff_climax',  tag: '끝내기 승리', ms: 1700 },
-  k:       { kick: 'STRIKE THREE', title: '삼진!',   img: 'cut_strikeout',   tag: '위기 탈출',   ms: 1250 },
-  dive:    { kick: 'DIVING CATCH', title: '호수비!', img: 'cut_dive',        tag: '다이빙 캐치', ms: 1500 },
-  dp:      { kick: 'DOUBLE PLAY',  title: '병살!',   img: 'cut_dp',          tag: '위기 탈출',   ms: 1500 }
+  /* v94b — 컷인이 경기를 오래 멈춰 세우지 않게 지속 시간을 1.0~1.3초로 단축(예전 1.25~1.7초) */
+  homer:   { kick: 'HOME RUN',     title: '홈런!',   img: 'cut_homer',       tag: '배트 플립',   ms: 1250 },
+  walkoff: { kick: 'SAYONARA',     title: '끝내기!', img: 'walkoff_climax',  tag: '끝내기 승리', ms: 1300 },
+  k:       { kick: 'STRIKE THREE', title: '삼진!',   img: 'cut_strikeout',   tag: '위기 탈출',   ms: 950 },
+  dive:    { kick: 'DIVING CATCH', title: '호수비!', img: 'cut_dive',        tag: '다이빙 캐치', ms: 1050 },
+  dp:      { kick: 'DOUBLE PLAY',  title: '병살!',   img: 'cut_dp',          tag: '위기 탈출',   ms: 1050 }
 };
 /* v77 — 컷인이 화면을 덮는 동안 콜 배너는 죽이고(#bigCut이 CALLB.t=-1로 내린다),
    컷인이 걷힌 뒤에 타구 수치 배너를 이어서 띄운다. */
@@ -28392,11 +28468,19 @@ function bigCutClear() {
   el.classList.remove('show');
   el.classList.add('hidden');
 }
+/* v94b — 컷인을 탭하면 기다리지 않고 바로 걷는다(컷인은 1.0~1.3초로 짧아졌지만, 보고 싶은 사람은 즉시 넘긴다). */
+try {
+  const bcEl = $('bigCut');
+  if (bcEl) {
+    bcEl.style.pointerEvents = '';   /* CSS #bigCut.show{pointer-events:auto} 로 .show 일 때만 받는다 */
+    bcEl.addEventListener('pointerdown', () => { bigCutClear(); }, true);
+  }
+} catch (e) {}
 
 /* ══ v77 — 승부처 '투수 vs 타자' 사선 VS 컷인 ══════════════════════════════
    조건: ① 8회 이후 [승부처 직접 타격] 배너가 뜨는 순간 ② 만루 위기/찬스 진입.
    경기당 최대 2회 · 1.4초 · 스킵(×3 이상)·리플레이·일시정지·모달·시뮬에서는 생략. */
-const VSC = { on: false, n: 0, max: 2, ms: 1400, key: '', at: 0, timer: 0, hideT: 0,
+const VSC = { on: false, n: 0, max: 2, ms: 900, key: '', at: 0, timer: 0, hideT: 0,
   last: null, skip: 0, why: '', log: [] };
 
 function vsCutSkipWhy() {
@@ -37706,8 +37790,8 @@ function cheerBurst(kind, key) {
     CHEERCUT.on = false;
     const e2 = $('cheerCut');
     if (e2) { e2.classList.remove('show'); setTimeout(() => { if (!CHEERCUT.on && e2) e2.classList.add('hidden'); }, 260); }
-  }, 2000);
-  return { kind, key: k, text: txt, label, bonus, ms: 2000,
+  }, 1400);   /* v94b — 응원 컷신 2.0초 → 1.4초 */
+  return { kind, key: k, text: txt, label, bonus, ms: 1400,
     pointer: el ? getComputedStyle(el).pointerEvents : '' };
 }
 /* 응원 보너스 — 컷신 직후 우리 팀 타자의 컨택을 잠깐 끌어올린다 */
@@ -41317,9 +41401,10 @@ $('select').classList.add('hidden');
 $('create').classList.add('hidden');
 $('hub').classList.add('hidden');
 showTitle();
-/* v69b — 뒤로가기 가드: 앱을 열자마자 기록 한 칸을 잡아 둔다.
-   (예전엔 아무 레이어도 열지 않은 첫 화면에서 뒤로가기를 누르면 기록이 없어 그대로 앱을 떠났다) */
-try { if (!NAV.guard) { history.pushState({ kbb: 1, layer: 'root' }, ''); NAV.guard = true; } } catch (e) {}
+/* v94b — v69b 의 '부팅하자마자 가드 엔트리 심기'를 **없앴다**.
+   안드로이드 Chrome 은 제스처 없는 pushState 엔트리를 뒤로가기에서 건너뛰므로(History Manipulation
+   Intervention), 그 엔트리는 되려 '한 번에 페이지 밖으로 나가는' 통로가 됐다.
+   가드 엔트리는 이제 첫 실제 터치에서 navArm() 이 잡는다(위 NAV 블록). */
 /* v46 — 정적 HTML의 아이콘 자리(data-actic)를 SVG로 채우고, 구종존 설정을 적용 */
 try { paintStaticIcons(); } catch (e) {}
 try { zoneLoad(); zoneApply(); } catch (e) {}
@@ -41328,7 +41413,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=94', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=94b', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
