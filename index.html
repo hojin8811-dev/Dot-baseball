@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v90b 고교야구</title>
+<title>꼬마베이스볼 · v91 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2642,6 +2642,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .schFeat{margin:4px 0 6px;padding:5px 8px;border-radius:3px;border:1px solid rgba(200,162,83,.35);
   background:linear-gradient(180deg,rgba(255,232,170,.07),rgba(8,12,18,.55))}
 .schFeat p{margin:0;font-size:10px;line-height:1.6;color:#e7dcc4;word-break:keep-all}
+/* v91 — 학교 소개는 요약 1~2줄 카드(전문은 ⓘ 학교 정보) */
+.schFeat p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .schFeat .sfT{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:8.5px;font-weight:800;color:#9fb8d4}
 .schFeat .sfT i{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
 .schFeat.dim p{color:#aeb9c8}
@@ -4729,6 +4731,9 @@ body{background:#101419;color:var(--tx)}
   box-shadow:0 6px 20px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,230,170,.14);
   opacity:0;transform:translateY(-8px);transition:opacity .22s,transform .22s}
 #mgrRep.hidden{display:none}
+/* v91 — 매니저 제보가 떠 있는 동안은 LIVE 칩을 감춰 필드 태그가 겹치지 않는다 */
+#fieldWrap.mrepOn #live{opacity:0;transition:opacity .18s}
+#fieldWrap:has(#mgrRep.show) #live{opacity:0}
 #mgrRep.show{opacity:1;transform:none}
 #mgrRep>img{flex:0 0 auto;width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:center 20%;
   box-shadow:0 0 0 1px #0a1119,0 0 0 2px rgba(192,160,108,.4)}
@@ -8100,7 +8105,7 @@ body.adminOn #adminSkipFab{top:140px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v90b</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v91</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8347,7 +8352,7 @@ body.adminOn #adminSkipFab{top:140px}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v90b</i></div>
+          <div class="tsKick">고교야구 감독기<i>v91</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -8847,6 +8852,15 @@ function schoolStyles(id) {
   return (s && Array.isArray(s.sy)) ? s.sy.filter(k => !!V26_STYLES[k]) : [];
 }
 function schoolDesc(id) { const s = HS_BY_ID[id]; return s ? (s.d || '') : ''; }
+/* v91 — 창단 직후 연속으로 뜨는 **학교 소개 긴 문단**을 요약 카드 1~2줄로.
+   첫 문장만 쓰고 44자에서 끊는다(전문은 허브 ⓘ 학교 정보에서 그대로). */
+function v91SchoolLine(id) {
+  const d = String(schoolDesc(id) || '').trim();
+  if (!d) return '';
+  const first = (d.match(/^[^.!?。]*[.!?。]?/) || [d])[0].trim() || d;
+  const base = first.length >= 14 ? first : d;
+  return base.length > 44 ? base.slice(0, 44).replace(/\s+\S*$/, '') + '…' : base;
+}
 /* v38b — 학교 대표 스타일 한 줄(팀 컬러) */
 function teamColorLine(id) {
   const ks = schoolStyles(id);
@@ -14051,10 +14065,13 @@ function m42DrawFx() {
     const sc = k < .16 ? .7 + k / .16 * .45 : 1.15 - (k - .16) * .18;
     ctx.save();
     ctx.globalAlpha = a;
-    ctx.translate(p.x, y);
-    ctx.scale(sc, sc);
+    /* v91 — 베이스 팝(SAFE!/OUT!)이 캔버스 양끌에서 잘리지 않게 안으로 민다(1루·3루 끝) */
     ctx.font = '900 13px "Noto Sans CJK KR", sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const pw = ctx.measureText(p.text).width * sc * .5 + 6;
+    const pxx = clamp(p.x, pw, W - pw);
+    ctx.translate(pxx, y);
+    ctx.scale(sc, sc);
     ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(8,12,18,.9)';
     ctx.strokeText(p.text, 0, 0);
     ctx.fillStyle = p.col;
@@ -15170,13 +15187,70 @@ function pathFor(from, to) {
   for (let i = from + 1; i <= to; i++) pts.push(basePoint(i));
   return pts;
 }
+/* ══ v91 — 곡선 주루(라운딩) ══════════════════════════════════════════
+   v90b까지는 1루→2루→3루→홈을 직선 꼭짓점으로 각지게 꺾었다.
+   이제 베이스 1~2m 전(V91.roundM 1.9m ≈ 13px · 홈→1루 187px = 27.43m → 6.8px/m)부터
+   바깥쪽(다이아몬드 바깥)으로 둥글게 휘어 돌아 나가고, 꼭짓점은 2차 베지어로 이어 붙인다.
+   · `pathFor`(베이스 좌표)는 그대로 두고 — 베이스 밟기·아웃 판정이 쓰는 원본 —
+     주자가 화면에서 지나가는 선만 `v91CurvePath`가 만든다(`r.path`).
+   · 각 점에 누적 호장(s)을 달아 두어 곡선에서도 속도가 일정하다(runnerXY). */
+const V91 = { roundM: 1.9, cornerK: .36, perM: 0, cache: {}, lastSlide: null, lastDp: null, lastRelay: null };
+const V91_SLIDE_T = .18;   /* 슬라이딩 시작 = 베이스 도달 0.18초 전 */
+function v91PxPerM() {
+  if (V91.perM) return V91.perM;
+  const a = px(GEO.plate.x, GEO.plate.y), b = px(GEO.b1.x, GEO.b1.y);
+  V91.perM = Math.hypot(b.x - a.x, b.y - a.y) / 27.43 || 6.8;
+  return V91.perM;
+}
+function v91Arc(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    if (i) s += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    pts[i].d = s;
+  }
+  const L = s || 1;
+  pts.forEach(p => { p.s = p.d / L; });
+  pts.len = L;
+  return pts;
+}
+function v91CurvePath(base) {
+  const key = (base.length) + ':' + base.map(p => Math.round(p.x) + ',' + Math.round(p.y)).join('|');
+  if (V91.cache[key]) return V91.cache[key];
+  const P0 = base.map(p => ({ x: p.x, y: p.y }));
+  if (P0.length < 3) return (V91.cache[key] = v91Arc(P0));
+  const home = px(GEO.plate.x, GEO.plate.y);
+  const Rmax = V91.roundM * v91PxPerM();
+  const out = [P0[0]];
+  for (let i = 1; i < P0.length - 1; i++) {
+    const A = P0[i - 1], V = P0[i], B = P0[i + 1];
+    const l1 = Math.hypot(V.x - A.x, V.y - A.y), l2 = Math.hypot(B.x - V.x, B.y - V.y);
+    if (l1 < 1 || l2 < 1) { out.push(V); continue; }
+    const R = Math.min(Rmax, l1 * .34, l2 * .34);
+    const d1 = { x: (V.x - A.x) / l1, y: (V.y - A.y) / l1 };
+    const d2 = { x: (B.x - V.x) / l2, y: (B.y - V.y) / l2 };
+    const S = { x: V.x - d1.x * R, y: V.y - d1.y * R };
+    const E = { x: V.x + d2.x * R, y: V.y + d2.y * R };
+    /* 바깥 방향 = 홈에서 베이스로 나가는 방향(다이아몬드 바깥). 2루·3루·1루 모두 성립. */
+    let ox = V.x - home.x, oy = V.y - home.y;
+    const ol = Math.hypot(ox, oy) || 1; ox /= ol; oy /= ol;
+    const C = { x: V.x + ox * R * V91.cornerK, y: V.y + oy * R * V91.cornerK };
+    out.push(S);
+    const N = 12;
+    for (let k = 1; k <= N; k++) {
+      const t = k / N, u = 1 - t;
+      out.push({ x: u * u * S.x + 2 * u * t * C.x + t * t * E.x, y: u * u * S.y + 2 * u * t * C.y + t * t * E.y });
+    }
+  }
+  out.push(P0[P0.length - 1]);
+  return (V91.cache[key] = v91Arc(out));
+}
 function spawnRunner(team, from, to, delay = 0, name = null, safe = true, spd = null) {
   if (to <= from) return;
   /* v52 — 주자의 **주력**이 실제 이동 시간을 바꾼다(spd 95 ≈ −18% · 40 ≈ +12%).
      발걸음 빈도(stride)도 같은 비율로 올라가 폰 화면에서 속도 차이가 눈에 보인다. */
   const mul = runMul52(spd == null ? 70 : spd);
   A.runners.push({ team, name, spd: spd == null ? 70 : spd, stride: 1 / mul,
-    pts: pathFor(from, to), t: -delay * .25, run: 0, dur: (1.15 + (to - from) * .16) * mul,
+    pts: pathFor(from, to), path: v91CurvePath(pathFor(from, to)), t: -delay * .25, run: 0, dur: (1.15 + (to - from) * .16) * mul,
     done: false, from, to, trail: [], safe: !!safe });
 }
 
@@ -16141,12 +16215,28 @@ function drawCatcher() {
   ctx.restore();
 }
 function runnerXY(r) {
-  const seg = r.pts.length - 1;
-  if (seg < 1) return { x: r.pts[0].x, y: r.pts[0].y };
-  const q = clamp(Number.isFinite(r.run) ? r.run : 0, 0, 1) * seg;
-  const i0 = Math.min(seg - 1, Math.floor(q)), f = q - i0;
-  const a = r.pts[i0], b2 = r.pts[i0 + 1];
+  /* v91 — 곡선 주루: 미리 계산한 둥근 길(r.path)을 호장 비율로 따라간다. */
+  const path = (r.path && r.path.length > 1) ? r.path : r.pts;
+  const seg = path.length - 1;
+  if (seg < 1) return { x: path[0].x, y: path[0].y };
+  const u = clamp(Number.isFinite(r.run) ? r.run : 0, 0, 1);
+  let i0 = 0;
+  while (i0 < seg - 1 && path[i0 + 1].s < u) i0++;
+  const a = path[i0], b2 = path[i0 + 1];
+  const span = Math.max(1e-6, (b2.s - a.s));
+  const f = clamp((u - a.s) / span, 0, 1);
   return { x: lerp(a.x, b2.x, f), y: lerp(a.y, b2.y, f) };
+}
+/* v91 — 주자가 바라보는 방향(곡선의 접선). 베이스에 가까워도 몸이 베이스 쪽을 향한다. */
+function runnerTan(r) {
+  const path = (r.path && r.path.length > 1) ? r.path : r.pts;
+  const seg = path.length - 1;
+  if (seg < 1) return 0;
+  const u = clamp(Number.isFinite(r.run) ? r.run : 0, 0, 1);
+  let i0 = 0;
+  while (i0 < seg - 1 && path[i0 + 1].s < u) i0++;
+  const a = path[Math.max(0, i0 - 1)], b2 = path[Math.min(seg, i0 + 2)];
+  return Math.atan2(b2.y - a.y, b2.x - a.x);
 }
 /* v24 — 주자: ff_2/ff_3 2프레임 달리기 + 머리 위 베이스 다이아몬드 표시 */
 function drawRunnerMark(x, topY) {
@@ -16285,9 +16375,11 @@ function drawRunnersTokens() {
     /* v52 — 발 빠른 주자는 발걸음도 빠르게(프레임 전환 주기 = 9.4 × stride) */
     const hop = Math.abs(Math.sin(r.run * Math.PI * 3.2 * (r.stride || 1))) * 4.6;
     const fade = r.t > r.dur ? clamp(1 - (r.t - r.dur) / .35, 0, 1) : 1;
-    const dir = Math.atan2(r.pts[r.pts.length - 1].y - pos.y, r.pts[r.pts.length - 1].x - pos.x);
-    /* v42 — 마지막 22%에서 슬라이딩(몸을 낮게 기울인다) */
-    const sl = r.run > .78 ? clamp((r.run - .78) / .18, 0, 1) : 0;
+    const dir = runnerTan(r);   /* v91 — 곡선 길의 접선 방향 */
+    /* v91 — 슬라이딩 타이밍: 비율(.78)이 아니라 **도착 0.18초 전**부터.
+       주력·베이스 거리와 상관없이 포즈·흙먼지가 베이스 도달 직전에 맞물린다. */
+    const tLeft = (1 - clamp(r.run, 0, 1)) * (r.dur || 1);
+    const sl = tLeft <= V91_SLIDE_T ? clamp(1 - tLeft / V91_SLIDE_T, 0, 1) : 0;
     const faceR = Math.cos(dir) < 0 ? -1 : 1;
     /* v66 — 베이스 직전 슬라이딩: 몸을 눕히고 흙먼지가 크게 터진다 */
     if (sl > .22 && !r.slid) {
@@ -16295,6 +16387,8 @@ function drawRunnersTokens() {
       m42Dust(pos.x - faceR * 8, pos.y + 2, 8, 1.8, 'rgba(226,200,160,.92)');
       m42Dust(pos.x, pos.y + 1, 4, 1.2, 'rgba(244,232,206,.85)');
       m42Pop('SLIDE!', pos.x, pos.y - 30, 'rgba(255,240,196,.95)');
+      V91.lastSlide = { x: Math.round(pos.x), y: Math.round(pos.y), tLeft: Math.round(tLeft * 1000) / 1000,
+        base: r.to, t: Math.round((st.clock || 0) * 100) / 100 };
     }
     /* v66 — 슬라이딩은 발이 베이스로 먼저 가고 몸이 뒤로 눕는다(머리가 진행 반대쪽) */
     drawRunnerToken(key, r.name, pos.x, pos.y + 2 + sl * 1.2, { face: faceR, moving: true, slide: sl,
@@ -17457,12 +17551,14 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
     sfx.mitt(); sfx.call('out');
     crowdBurst(.34, 1.2);
     /* v28 — 콜 배너 */
-    callBanner(plan.doublePlay ? 'DOUBLE PLAY!' : 'OUT!',
-      plan.doublePlay ? '병살 수비!' : plan.sacFly ? '희생플라이' : plan.bunt ? '번트 아웃' :
+    if (!plan.doublePlay) callBanner('OUT!',
+      plan.sacFly ? '희생플라이' : plan.bunt ? '번트 아웃' :
       plan.type === 'ground' ? '땅볼 아웃' : plan.type === 'liner' ? '라인드라이브 아웃' : '플라이 아웃',
-      plan.doublePlay ? 'dp' : 'out');
-    /* v77 — 수비 도파민 컷인: 다이빙 캐치 호수비 · 병살타 위기 탈출 (경기당 각 1회) */
-    try { v77DefCut(plan, fielderKey); } catch (e) {}
+      'out');
+    /* v77 — 수비 도파민 컷인: 다이빙 캐치 호수비 · 병살타 위기 탈출 (경기당 각 1회)
+       v91 — 병살 컷인·배너는 **2단 송구가 끝난 뒤**로 미룬다(송구 장면을 가리지 않게). */
+    if (plan.doublePlay) st.dpCutPending = 1;
+    else try { v77DefCut(plan, fielderKey); } catch (e) {}
   } else {
     A.ball.on = false;
     A.ball.fx = '';
@@ -17499,7 +17595,12 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
   }
 
   /* 아웃 · 안타 · 실책 기록 */
-  if (out) st.outs += plan.doublePlay ? 2 : 1;
+  /* v91 — 병살은 **두 번의 송구**에 아웃을 하나씩 나눠 붙인다(2루 포스 → 1루).
+     st.dpPending = 2 : 아직 아웃을 하나도 안 적은 병살 · 1 : 2루 아웃까지 적음 · 0 : 완료. */
+  if (out) {
+    if (plan.doublePlay) { st.dpPending = 2; if (V91.lastDp) V91.lastDp.outs = [st.outs]; }
+    else st.outs += 1;
+  }
   if (!out && !plan.bunt) {
     if (plan.error) { st.errors[fk]++; }
     else { st.hits[bk]++; st.cnt.hit++; }
@@ -17532,7 +17633,7 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
   }
 
   /* v25 — 내야 땅볼 아웃: 야수가 1루(병살은 2루)로 송구하는 장면을 이어 붙인다 */
-  let throwStep = null;
+  let throwStep = null, throwStep2 = null;
   if (out && (plan.type === 'ground' || plan.doublePlay || plan.type === 'fly' || plan.type === 'liner') && fielderKey && P[fielderKey]) {
     const fp = { x: SLOTS[fielderKey].x * W + P[fielderKey].ox, y: SLOTS[fielderKey].y * H + P[fielderKey].oy };
     const tb = basePoint(plan.type === 'ground' && !plan.doublePlay ? 1 : 2);
@@ -17565,6 +17666,89 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
         burst(te.x, te.y, 5, 'rgba(255,250,220,.85)', 40, .3);
       }
     };
+    /* ══ v91 — 병살 2단 송구 ══════════════════════════════════════════
+       v90b까지는 병살타도 2루로 **한 번만** 던지고 아웃 2개가 한꺼번에 붙었다.
+       이제 ① 유격수/2루수 포구 → ② 2루 베이스로 뛰어든 커버 플레이어에게 송구(2루 포스 아웃)
+            → ③ 2루에서 1루로 꺾어 다시 송구(1루 아웃) — 두 번 꺾이는 궤적과 아웃 타이밍을 보여 준다. */
+    if (plan.doublePlay) {
+      const coverKey = (fk2 === 'fSS') ? 'f2B' : (fk2 === 'f2B') ? 'fSS'
+        : (Math.abs(tb.x - SLOTS.f2B.x * W) < Math.abs(tb.x - SLOTS.fSS.x * W) ? 'f2B' : 'fSS');
+      const bag = basePoint(2);
+      const coverPt = { x: bag.x + (coverKey === 'f2B' ? 9 : -9), y: bag.y + 4 };
+      const cvH = chibiFieldH(coverPt.y);
+      const cvGlove = { x: coverPt.x, y: coverPt.y - cvH * .56 };
+      const first = basePoint(1);
+      const rc1H = chibiFieldH(SLOTS.f1B.y * H);
+      const firstGlove = { x: first.x, y: SLOTS.f1B.y * H - rc1H * .56 };
+      const ck2 = coverKey;
+      V91.lastDp = { field: fk2, cover: coverKey, outs: [st.outs], t: Math.round((st.clock || 0) * 100) / 100 };
+      throwStep.dur = .54;
+      throwStep.onStart = function () {
+        P[fk2].thr = st.clock;
+        /* 커버 플레이어가 2루 베이스로 **달려 들어간다**(걸어가듯 이동 + 달리기 프레임 + 흙먼지) */
+        A.fielders[ck2] = { tx: coverPt.x, ty: coverPt.y, sx: SLOTS[ck2].x * W + (P[ck2].ox || 0),
+          sy: SLOTS[ck2].y * H + (P[ck2].oy || 0), t: 0, dur: .40, stride: 1 };
+        A.ball.on = true; A.ball.big = 0; A.ball.sc = 1.02;
+        A.ball.x = th.x; A.ball.y = th.y; A.ball.trail.length = 0; A.ball.groundY = null;
+        m42ThrowFx(th.x, th.y, cvGlove.x < th.x ? -1 : 1);
+        say('병살 중계 — 2루로!', '유격수·2루수가 2루에서 공을 주고받습니다.', 1.5);
+      };
+      throwStep.onUpdate = function (p2) {
+        const e = p2 * p2;
+        A.ball.x = lerp(th.x, cvGlove.x, e);
+        A.ball.y = lerp(th.y, cvGlove.y, e) - Math.sin(p2 * Math.PI) * 11;
+        A.ball.sc = 1.02 - .22 * Math.min(1, e * 1.4);
+        A.ball.trail.push({ x: A.ball.x, y: A.ball.y, a: .6 });
+        if (A.ball.trail.length > 8) A.ball.trail.shift();
+      };
+      throwStep.onEnd = function () {
+        A.ball.on = false;
+        P[ck2].catch = 1; P[ck2].thr = 0;
+        A.fielders[ck2] = null;
+        burst(cvGlove.x, cvGlove.y, 6, 'rgba(255,250,220,.9)', 46, .3);
+        impactRing(bag.x, bag.y - 4, .5);
+        m42Dust(bag.x, bag.y + 1, 5, 1.1, 'rgba(226,200,160,.85)');
+        m42Pop('OUT!', bag.x, bag.y - 26, 'rgba(255,214,170,.98)');
+        sfx.mitt();
+        /* ① 2루 포스 아웃 — 여기서 아웃 하나 */
+        st.outs += 1;
+        st.dpPending = 1;
+        if (V91.lastDp) V91.lastDp.outs.push(st.outs);
+        updateHud();
+      };
+      throwStep2 = {
+        name: 'throw2', dur: .50,
+        onStart() {
+          P[ck2].thr = st.clock;      /* v92 — 던지기 전 스텝: ff_4 송구 자세 */
+          const from = { x: cvGlove.x, y: cvGlove.y };
+          throwStep2._from = from;
+          A.ball.on = true; A.ball.big = 0; A.ball.sc = .92; A.ball.groundY = null;
+          A.ball.x = from.x; A.ball.y = from.y; A.ball.trail.length = 0;
+          A.throw80 = { x0: from.x, y0: from.y, x1: firstGlove.x, y1: firstGlove.y, t0: performance.now() };
+          m42ThrowFx(from.x, from.y, firstGlove.x < from.x ? -1 : 1);
+        },
+        onUpdate(p2) {
+          const from = throwStep2._from || cvGlove;
+          const e = p2 * p2;
+          A.ball.x = lerp(from.x, firstGlove.x, e);
+          A.ball.y = lerp(from.y, firstGlove.y, e) - Math.sin(p2 * Math.PI) * 13;
+          A.ball.sc = .92 - .34 * e;
+          A.ball.trail.push({ x: A.ball.x, y: A.ball.y, a: .62 });
+          if (A.ball.trail.length > 10) A.ball.trail.shift();
+        },
+        onEnd() {
+          A.ball.on = false;
+          P.f1B.catch = 1;
+          burst(firstGlove.x, firstGlove.y, 5, 'rgba(255,250,220,.9)', 40, .3);
+          m42Pop('OUT!', first.x, first.y - 26, 'rgba(255,214,170,.98)');
+          sfx.mitt(); sfx.call('out');
+          /* ② 1루 아웃 — 병살 완성 */
+          if (st.dpPending) { st.outs += 1; st.dpPending = 0; }
+          if (V91.lastDp) { V91.lastDp.outs.push(st.outs); V91.lastDp.ok = true; }
+          updateHud();
+        }
+      };
+    }
   }
   /* ── v80 — 외야 송구(중계) 궤적: 외야수 → 컷오프맨(내야) → 홈/선행 베이스 ──
      · 포구된 타구(아웃)에는 달지 않는다. 외야로 빠진 안타·라인드라이브만.
@@ -17573,13 +17757,20 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
   if (!out && plan.zone === 'out' && plan.type !== 'homer' && !plan.error) {
     const bx = { x: target.x, y: target.y - 6 };
     const cutKey = target.x < W * .5 ? 'fSS' : 'f2B';
-    const cut = { x: SLOTS[cutKey].x * W + (P[cutKey] ? (P[cutKey].ox || 0) : 0), y: SLOTS[cutKey].y * H };
+    /* v91 — 컷오프맨이 **중간 지점으로 뛰어 나와** 받는다(제자리에서 받지 않는다).
+       슬롯 위치와 타구 지점 사이 40% 지점까지 달려 나가 글러브를 내밀고, 받은 뒤 다시 꺾어 던진다. */
+    const slotFeet = { x: SLOTS[cutKey].x * W + (P[cutKey] ? (P[cutKey].ox || 0) : 0),
+                       y: SLOTS[cutKey].y * H + (P[cutKey] ? (P[cutKey].oy || 0) : 0) };
+    const midFeet = { x: lerp(slotFeet.x, bx.x, .40), y: lerp(slotFeet.y, bx.y, .40) };
+    const cut = { x: midFeet.x, y: midFeet.y };
     cut.y -= chibiFieldH(cut.y) * .56;
     const destBase = Math.min(4, Math.max(1, ...runs.moves.map(m => m.to)));
     const bpt = basePoint(destBase);
     const send = { x: bpt.x, y: bpt.y - (destBase === 4 ? 12 : chibiFieldH(bpt.y) * .56) };
     plan.relay = { cut: cutKey, dest: destBase, home: !!runs.homeOut, name: plan.respName || '' };
     st.cnt.relay = (st.cnt.relay | 0) + 1;
+    V91.lastRelay = { cut: cutKey, dest: destBase, runOut: Math.round(Math.hypot(midFeet.x - slotFeet.x, midFeet.y - slotFeet.y)),
+      t: Math.round((st.clock || 0) * 100) / 100 };
     relayStep = {
       name: 'relay', dur: runs.homeOut ? .62 : .48,
       onStart() {
@@ -17591,7 +17782,9 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
         A.ball.on = true; A.ball.big = 0; A.ball.sc = 1; A.ball.groundY = null; A.ball.pk = null; A.ball.fx = '';
         A.ball.x = bx.x; A.ball.y = bx.y; A.ball.trail.length = 0;
         A.throw80 = { x0: bx.x, y0: bx.y, x1: send.x, y1: send.y, t0: performance.now() };
-        if (P[cutKey]) P[cutKey].catch = 1;
+        if (P[cutKey]) {
+          A.fielders[cutKey] = { tx: midFeet.x, ty: midFeet.y, sx: slotFeet.x, sy: slotFeet.y, t: 0, dur: .30, stride: 1 };
+        }
         say(`중계 플레이! ${plan.respName || '외야수'}의 송구가 내야로 향합니다.`,
           destBase === 4 ? '홈으로 송구선이 뻗습니다!' : '컷오프맨을 거쳐 선행 주자를 노립니다.', 1.6);
       },
@@ -17603,6 +17796,8 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
         } else {
           const k = easeOut((p - .48) / .52);
           x = lerp(cut.x, send.x, k); y = lerp(cut.y, send.y, k) - Math.sin(k * Math.PI) * 7;
+          /* 받은 순간 — 컷오프맨의 글러브 포구 표시 + 송구로 꺾는 자세 */
+          if (P[cutKey] && !P[cutKey].catch) { P[cutKey].catch = 1; P[cutKey].thr = st.clock; }
         }
         A.ball.x = x; A.ball.y = y; A.ball.sc = .98;
         A.ball.trail.push({ x, y, a: .62 });
@@ -17610,7 +17805,8 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
       },
       onEnd() {
         A.ball.on = false;
-        if (P[cutKey]) P[cutKey].catch = 0;
+        A.fielders[cutKey] = null;
+        if (P[cutKey]) { P[cutKey].catch = 0; P[cutKey].thr = st.clock; }
         burst(send.x, send.y, 6, 'rgba(255,250,220,.85)', 45, .3);
         if (destBase === 4) { try { A.cat.catch = 1; } catch (e) {} }
       }
@@ -17618,6 +17814,7 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
   }
   const steps = [
     ...(throwStep ? [throwStep] : []),
+    ...(throwStep2 ? [throwStep2] : []),
     ...(relayStep ? [relayStep] : []),
     {
     name: 'run', dur: 1.1,
@@ -17625,6 +17822,12 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
       if (!runs.spawned) {
         runs.moves.filter(m => m.from !== 0).forEach((m, i) => spawnRunner(bk, m.from, m.to, i * .12, m.name, !m.out, m.spd));
         runs.spawned = true;
+      }
+      /* v91 — 병살은 2단 송구가 끝난 지금 컷인·배너를 띄운다(아웃 2개가 이미 다 적힌 뒤) */
+      if (st.dpCutPending) {
+        st.dpCutPending = 0;
+        callBanner('DOUBLE PLAY!', '병살 수비!', 'dp');
+        try { v77DefCut(plan, fielderKey, true); } catch (e) {}
       }
       if (!out && runs.runs > 0) {
         /* 주요 장면만 — 홈런 / 멀티 득점 / 득점권 적시타 */
@@ -17636,6 +17839,8 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
       /* v79 — 잡힌 타구도 computeRuns가 계산한 주자 상태(병살·희생플라이·태그업)를 그대로 반영한다.
          v78까지는 아웃이면 bases를 갱신하지 않아 병살타 뒤 1루 주자가 남고, 희생플라이 뒤 3루 주자가
          득점하면서도 베이스에 그대로 남았다. */
+      /* v91 — 병살 아웃 안전망: 송구 단계를 건너뛴 경로(야수 없음 등)에서도 아웃 2개가 반드시 적힌다 */
+      if (st.dpPending) { st.outs += (st.dpPending > 1 ? 2 : 1); st.dpPending = 0; }
       st.bases = runs.newBases;
       applyShift();
       /* v80 — 홈 보살: 홈으로 들어온 주자가 송구에 태그 아웃된다(득점 취소 · 아웃 +1 · 타점 없음) */
@@ -18602,7 +18807,7 @@ document.addEventListener('click', e => {
   shareResult(b.dataset.share);
 });
 window.__V82B = {
-  get ver() { return 'v90b'; },
+  get ver() { return 'v91'; },
   get url() { return SHARE_URL; },
   get canShare() { return !!navigator.share; },
   ach(kind) { return shareAch(kind); },
@@ -18822,8 +19027,8 @@ function openMound(mode) {
   const sp = findP1(CLUB.starter);
   const order = { '선발': 0, '중간': 1, '마무리': 2, '육성': 3 };
   const list = CLUB.pit.slice().sort((a, b) => (order[a.role] || 0) - (order[b.role] || 0) || b.ovr - a.ovr);
-  const h = `<div class="mndScroll"><div class="mNote">경기 전 마운드 점검 — <b>오늘 선발</b>과 <b>중계 1·2순위 · 마무리</b>를 1탭으로 정하고 바로 시작합니다. 체력이 낮은 투수는 쉬게 하는 편이 좋아요.</div>
-    <div class="mndHint">육성 투수도 <b>[중계]</b> · <b>[마무리]</b>로 불펜에 올릴 수 있어요 — 피로가 찬 투수와 자리를 맞바꾸면 됩니다. (선발은 선발 보직 투수만)</div>
+  const h = `<div class="mndScroll"><div class="mNote">오늘 선발과 중계·마무리를 1탭으로 정하고 바로 시작합니다.</div>
+    <div class="mndHint">육성 투수도 <b>[중계]</b>·<b>[마무리]</b>로 불펜에 오를 수 있어요.</div>
     ${moundWarn58()}
     <div class="mndSum" id="mndSum">${moundSummary()}</div>
     <div class="mndList">${list.map(moundRowHtml).join('')}</div></div>
@@ -19667,6 +19872,8 @@ function setupMatch(mine, rival, startAuto, venue) {
   try { talkChipPaint(); } catch (e) {}   /* v75 — 새 경기 = 팀 토크 배지 0(1~5회에 뜨지 않는다) */
   st.score = {}; st.line = {}; st.hits = {}; st.errors = {};
   st.roster = {}; st.pit = {}; st.ord = {}; st.shift = {}; st.batIdx = {}; st.op = {}; st.dop = {};
+  st.dpPending = 0;   /* v91 — 병살 2단 송구 아웃 카운터 */
+  st.dpCutPending = 0;   /* v91 — 병살 컷인 지연 플래그 */
   st.score[mine] = 0; st.score[rival] = 0;
   st.line[mine] = new Array(9).fill(null);
   st.line[rival] = new Array(9).fill(null);
@@ -19803,8 +20010,8 @@ function derbyPaint() {
     const why = (st.v26 && st.v26.why) || '권역 라이벌';
     /* v78 — 권역 라이벌이면 지난 맞대결 전적/설욕전 한 줄을 배너에 붙인다 */
     const story78 = rv78Story(rival, 'bar');
-    tx.textContent = (why.indexOf(nm) === 0 ? why : nm + ' · ' + why)
-      + (story78 ? ' — ' + story78 : ' — 한 경기로 권역 자존심이 갈립니다');
+    /* v91 — 경기 중 상단 안내는 **핵심 1줄**만: 긴 서사는 VS 컷인·매니저 브리핑이 맡는다 */
+    tx.textContent = (why.indexOf(nm) === 0 ? why : nm + ' · ' + why);
   }
   /* v42 — 라이벌전 보상이 걸려 있음을 배지로 보여 준다 */
   const ib = el.querySelector('i');
@@ -21320,7 +21527,7 @@ function renderWz1() {
         <div class="stlRow">${s ? styleChipsHtml(s.i) : ''}</div>
       </div>
     </div>
-    ${s ? `<div class="schFeat" data-sfnext="1"><p>${schoolDesc(s.i)}</p>
+    ${s ? `<div class="schFeat" data-sfnext="1" title="${schoolDesc(s.i).replace(/"/g, '&quot;')}"><p>${v91SchoolLine(s.i)}</p>
       <span class="sfT">팀 컬러 <i style="background:${s.c}"></i><i style="background:${s.c2}"></i> · 스타일 ${schoolStyles(s.i).map(k => V26_STYLES[k].n).join(' · ') || '—'}</span>
       <em class="sfLine">${teamColorLine(s.i)}</em><span class="sfTap">톡 누르면 바로 다음 단계 ›</span></div>`
       : `<div class="schFeat dim" data-sfnext="1"><p>학교를 고르면 그 학교의 전통과 야구 스타일, 팀 컬러가 함께 표시됩니다. 같은 학교 출신 선수는 그 학교의 개성 특성이 조금 더 자주 나옵니다.</p></div>`}
@@ -27653,10 +27860,12 @@ function mgrRepShow(text, sub, warn, kind) {
   el.classList.remove('hidden');
   void el.offsetWidth;
   el.classList.add('show');
+  try { const fw = $('fieldWrap'); if (fw) fw.classList.add('mrepOn'); } catch (e) {}
   clearTimeout(MGRREP.timer);
   MGRREP.timer = setTimeout(() => {
     MGRREP.on = false;
     el.classList.remove('show');
+    try { const fw = $('fieldWrap'); if (fw) fw.classList.remove('mrepOn'); } catch (e) {}
     setTimeout(() => { if (!MGRREP.on) el.classList.add('hidden'); }, 260);
   }, 4600);
   MGRREP.on = true; MGRREP.n++;
@@ -27908,7 +28117,7 @@ function cutSkipWhy() {
   if (document.querySelector('#modal.show')) return 'modal';
   return '';
 }
-function v77DefCut(plan, fielderKey) {
+function v77DefCut(plan, fielderKey, dpDone) {
   if (!plan || !plan.willCatch) return null;
   const ally = fieldingKey() === st.my;
   const bname = (() => { try { return curBatter().name; } catch (e) { return '타자'; } })();
@@ -27917,7 +28126,7 @@ function v77DefCut(plan, fielderKey) {
     const skip = cutSkipWhy();
     if (skip) { DEFCUT.log.push({ kind: 'dp', skip: skip, at: Math.round(performance.now()) }); return null; }
     DEFCUT.dp++;
-    const outsAfter = st.outs + 2;
+    const outsAfter = dpDone ? st.outs : st.outs + 2;
     return bigCut('dp', { sub: `${bname} 병살타 · ${st.inning}회 ${outsAfter}사`,
       tag: outsAfter >= 3 ? '위기 탈출' : '병살 수비', ally: true });
   }
@@ -29662,6 +29871,49 @@ window.__V69 = {
 };
 
 window.__G = {
+  /* v91 — 곡선 주루·슬라이딩 타이밍·병살 2단 송구·중계 컷오프 검수 훅 */
+  get v91() {
+    const pathOf = (a, b) => v91CurvePath(pathFor(a, b)).map(q => ({ x: Math.round(q.x), y: Math.round(q.y) }));
+    const devOf = (a, b) => {
+      const pp = v91CurvePath(pathFor(a, b));
+      const A0 = pp[0], B0 = pp[pp.length - 1];
+      const dx = B0.x - A0.x, dy = B0.y - A0.y, L = Math.hypot(dx, dy) || 1;
+      let m = 0;
+      pp.forEach(q => { m = Math.max(m, Math.abs((q.x - A0.x) * dy - (q.y - A0.y) * dx) / L); });
+      return Math.round(m * 10) / 10;
+    };
+    /* turnOf — 경로에서 한 점이 꺾는 최대 각(도). 직선 꼭짓점이면 90°, 둥근 호면 12~25°로 나뉜다. */
+    const turnOf = (a, b, raw) => {
+      const pp = raw ? pathFor(a, b).map(q => ({ x: q.x, y: q.y })) : v91CurvePath(pathFor(a, b));
+      let mx = 0, n = 0;
+      for (let i = 1; i < pp.length - 1; i++) {
+        const a1 = Math.atan2(pp[i].y - pp[i - 1].y, pp[i].x - pp[i - 1].x);
+        const a2 = Math.atan2(pp[i + 1].y - pp[i].y, pp[i + 1].x - pp[i].x);
+        let d = Math.abs(a2 - a1) * 180 / Math.PI; if (d > 180) d = 360 - d;
+        if (d > 1) n++;
+        mx = Math.max(mx, d);
+      }
+      return { max: Math.round(mx * 10) / 10, n: n, pts: pp.length };
+    };
+    /* nearOf — 둥근 길이 그 베이스 점에서 가장 가까운 거리(px). 4px 이하면 실제로 베이스를 밟는다 */
+    const nearOf = (a, b, base) => {
+      const pp = v91CurvePath(pathFor(a, b));
+      const v = basePoint(base);
+      let m = 1e9; pp.forEach(q => { m = Math.min(m, Math.hypot(q.x - v.x, q.y - v.y)); });
+      return Math.round(m * 10) / 10;
+    };
+    return { ver: 'v91', slideT: V91_SLIDE_T,
+      round: { m: V91.roundM, px: Math.round(V91.roundM * v91PxPerM() * 10) / 10, cornerK: V91.cornerK },
+      lastSlide: V91.lastSlide, lastDp: V91.lastDp, lastRelay: V91.lastRelay, dpPending: st.dpPending | 0,
+      runners: A.runners.map(x => ({ from: x.from, to: x.to, run: Math.round(x.run * 100) / 100,
+        pts: x.pts.length, path: x.path ? x.path.length : 0 })),
+      pathOf: pathOf, devOf: devOf,
+      /* turn — 한 점 꺾임 최대 각(도). v90b 직선 꼭짓점(raw) = 90°, v91 둥근 길 = 30° 미만 */
+      turn: { full: turnOf(0, 4).max, fullN: turnOf(0, 4).n, to2: turnOf(0, 2).max, to3: turnOf(0, 3).max,
+        b1b3: turnOf(1, 3).max, raw: turnOf(0, 4, true).max, rawTo2: turnOf(0, 2, true).max },
+      /* 베이스 점까지 최소 거리(px) — 둥근 길도 베이스를 실제로 밟는다 */
+      near: { b1: nearOf(0, 2, 1), b2: nearOf(0, 3, 2), b3: nearOf(0, 4, 3), home: nearOf(0, 4, 0) } };
+  },
   get v69() { return window.__V69; },
   get v64() { return window.__V64; },
   get v65() { return window.__V65; },
@@ -35738,17 +35990,17 @@ function openMgrModal() {
 const MGR_TUT_KEY = 'kbb5_mgrtut_v1';
 const MGR_TUT_CUTS = [
   { k: '라커룸', t: '야구는 9명, 마운드는 3·2·1',
-    p: '타순 9명이 공격하고, 투수는 선발 3 · 중계 2 · 마무리 1로 나눠 써요.',
-    tip: '라커룸 › 다이아몬드 — 카드 톡 = 1탭 교체 · 추천 라인업 = 자동 베스트 9' },
+    p: '타순 9명, 투수는 선발 3·중계 2·마무리 1.',
+    tip: '라커룸 › 카드 톡 = 1탭 교체' },
   { k: '훈련', t: '경기 전엔 훈련 두 번',
-    p: '주 1회 훈련, 준비도가 쌓이면 경기 집중력이 올라가요.',
-    tip: '홈의 훈련하기 — 잔여 1/1 · 준비도가 높을수록 경기력이 올라가요' },
+    p: '훈련하면 준비도·집중력 ↑',
+    tip: '홈 › 훈련하기 (주 1회)' },
   { k: '시즌 목표', t: '주말리그 50경기, 그리고 여름',
-    p: '한 시즌 50경기, 주말리그와 전국대회. 3학년의 마지막 여름.',
-    tip: '홈의 진행 현황 — 권역 순위 · 시즌 경기 수 · 다음 상대를 항상 확인' },
+    p: '시즌 50경기, 3학년 마지막 여름.',
+    tip: '홈 › 진행 현황 (순위·다음 상대)' },
   { k: '매니저', t: '기록은 저, 컨디션은 다른 매니저가',
-    p: '저는 훈련 일지, 다른 매니저는 컨디션을 봐요. 스페셜 매니저 10명은 패스로 하나씩 열려요!',
-    tip: '감독실 › 매니저 카드 — 교체 · 이 안내는 ⓘ 학교 정보에서 다시 볼 수 있어요' }
+    p: '훈련 일지·컨디션, 매니저가 나눠 봐요.',
+    tip: '감독실 › 매니저 카드' }
 ];
 const MTUT = { i: 0, open: false, auto: false };
 function mgrTutSeen() {
@@ -40423,7 +40675,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=90b', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=91', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
