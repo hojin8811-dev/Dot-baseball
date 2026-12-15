@@ -11,7 +11,7 @@
 >   `#hubBody` · `#train` · `#create` · `#select`.
 > · **적용 ② 흰색/크림색 카드·배너·섹션** — `.hubHead` `.moneyBox` `.vhNext` `.powerLn` `.vhStats` `.summer3` `.moodBar`
 >   `.misBar` `.lkRow` `.diaCard` `.diaBn` `.lkTabs .lkTb:not(.on)` `.szCal` `.szCard` `.lbSum` `.sMini` `.pzRow`
->   `.ofCard` `.ofRow` `.vhMgr` `.fac` `.opsWk` `.owC` `.stoveBar` `.coachCard` `.campRow` `.opsGo` `.hubTabs`
+>   `.ofCard` `.ofRow` `.vhMgr` `.haBtn.train2` `.fac` `.opsWk` `.owC` `.stoveBar` `.coachCard` `.campRow` `.opsGo` `.hubTabs`
 >   `#board` `.team` `.mcard` `.pcard` `#booth` `.trHead` `.trPanel` `.trMgr` `.trFocus` `.trCol` `.trGo`
 >   `.mBox` `.mHead` `#pick .pickBox` `.pickHead` `.pickRow` `.mgrBig` `#hlFast .hfBox` `#menu`
 >   `#create .scHead` `.schTop` `.schFeat` `.stg` `#cwFoot`.
@@ -24,6 +24,7 @@
 > · **제외** — 어두운 네이비 버튼·배너(`.hubBody .go`·`.mbtn`·`.lkTb.on`·`.ovtab.on`·`.play` 등), 선수 사진·초상화 박스
 >   (`.pwrap`·`.pdPort`·`.ccPho`·`.cpPho` — 자기 바탕색이 있어 문양이 비치지 않는다), 야구장 캔버스(`#canvas`·`#trainCanvas`),
 >   42px 격자가 잘려 '얼룩'처럼 보이는 크기의 작은 칩·아이콘 버튼.
+> · **추가(2차 커밋)** — 홈의 '훈련하기' 카드(`.haBtn.train2`)가 흰 카드인데 문양이 빠져 있어 넣었다. 남은 흰 바탕 중 문양이 없는 것은 `추천 라인업`·`선발 로테이션 칩` 같은 **작은 버튼**과 사진 위 반투명 라벨(`.vhHeroS`·`.vhBrief .t`)뿐이다 — 작은 격자는 얼룩처럼 보여 일부러 뺐다.
 > · **실측(390×844 · DPR2)** — 홈 화면 같은 상태에서 `--kbbDia:none` 과 A/B 픽셀 비교:
 >   바탕 공백 ΔL **최대 9/255(3.5%)** · 카드 1.9~5.7% 픽셀에만 선이 닿는다 → **글자 대비를 해치지 않는 진하기**.
 >   격자 주기 **21.5px(CSS)** = 42px 타일의 마름모 변(0/22/44px)과 일치.
