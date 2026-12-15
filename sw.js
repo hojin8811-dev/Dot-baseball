@@ -1,4 +1,7 @@
-/*! 꼬마베이스볼 v91 — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+/*! 꼬마베이스볼 v92 — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+    v92 변경
+     · 볼배합 수싸움(사인·노림) · 시프트 이동 연출 · 포구/송구 동작은 index.html 만 바뀌었다.
+       그림 추가가 없어 캐시 이름만 v92 로 올린다.
     v91 변경
      · 텍스트 다이어트(첫 안내·학교 소개·경기 전 안내) · 곡선 주루·슬라이딩 타이밍 ·
        병살 2단 송구·외야 중계 컷오프는 index.html 만 바뀌었다.
@@ -65,7 +68,7 @@
     v72 변경
      · 매니저 동작 3종(`_full`·`_p2`·`_p3`)은 **무대를 열 때 그 매니저의 나머지 동작만** 미리 받는다
        (전 36장 2.9MB 를 install 에서 받지 않는다 — 첫 화면 부하는 v71 그대로). */
-var CACHE = 'dot-baseball-v91-20261215';
+var CACHE = 'dot-baseball-v92-20261215';
 var CACHE_OLD = /^dot-baseball-v/;
 var PRECACHE = ['./', './index.html', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',
