@@ -8277,17 +8277,17 @@ html,body{
    ② 홈·운영·상점의 큰 카드에 남아 있던 단색 SVG 대신 고해상도 2D 컬러 아이콘을 쓴다(작게, 한 자리에 하나).
    ③ 각성·시설 강화·우승 같은 순간에 sparkle.png 반짝임을 얹는다(가산 혼합 · 0.8초 · 입력 차단 없음). */
 /* ① 스코어보드 — 원정/홈 점수·구속 */
-#board .score{font-family:'DSEG7',var(--num);font-weight:700;font-size:24px;letter-spacing:.02em;
-  font-variant-numeric:normal;display:inline-flex;align-items:center;justify-content:flex-end;
-  height:30px;min-width:26px;padding:0 6px;border-radius:4px;color:#ffcf6a;
+#board .score{font-family:'DSEG7',var(--num);font-weight:700;font-size:21px;letter-spacing:0;
+  font-variant-numeric:normal;display:inline-flex;align-items:center;justify-content:center;
+  height:28px;min-width:22px;padding:0 3px;border-radius:4px;color:#ffcf6a;
   background:linear-gradient(180deg,#12202e 0%,#0a121b 62%,#070c12 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -2px 5px rgba(0,0,0,.7),
     0 0 0 1px rgba(26,43,76,.30),0 1px 2px rgba(26,43,76,.16);
   text-shadow:0 0 5px rgba(255,186,70,.62),0 0 12px rgba(255,150,40,.26)}
 #board .team.mine .score{color:#fff2cf;
   text-shadow:0 0 6px rgba(255,206,110,.78),0 0 15px rgba(255,170,60,.34)}
-#board .team.away .score{margin-left:auto;margin-right:2px}
-#board .team.home .score{margin-left:2px;margin-right:auto}
+#board .team.away .score{margin-left:auto;margin-right:0}
+#board .team.home .score{margin-left:0;margin-right:auto}
 #pKmh{display:inline-flex;align-items:baseline;gap:0}
 #pKmh b{font-family:'DSEG7',var(--num);font-weight:700;font-size:13px;letter-spacing:.02em;
   text-shadow:0 0 6px rgba(255,180,60,.5)}
