@@ -22822,7 +22822,8 @@ const NOTICES = [
     '볼배합 선택 안내가 결과 팝(OUT! · 땅볼 아웃) 글자를 덮지 않도록 버튼 바로 위로 옮겼습니다.',
     '사인·노림 배지 문구를 짧게(사인 · 몸쪽 / 노림 · 직구) 줄였습니다.',
     '중계캠 배지가 배율(×1.35)까지 잘리지 않고 보입니다.',
-    '코치 초빙 센터 모달의 안내문·우측 라벨 여백을 정리했고, 훈련 안내를 주 1회 기준으로 바로잡았습니다.'
+    '코치 초빙 센터 모달의 안내문·우측 라벨 여백을 정리했고, 훈련 안내를 주 1회 기준으로 바로잡았습니다.',
+    '선임 전 기본 감독·투수 코치·타격 코치도 자기 프로필 사진으로 표시됩니다(감독실·라커룸).'
   ] },
   { v: 'v93', d: '2026-12-15', t: '감독·코치 150명 프로필 사진과 소개', b: [
     '투수 코치 30명 · 타격 코치 30명이 새로 들어와 인재 풀이 보직마다 50명씩, 모두 150명이 되었습니다.',
@@ -24362,7 +24363,7 @@ function officeCoachCards() {
     if (hired && fc) chips.push(['전용', fc.label]);
     return `<div class="ofCard" style="--oc:${c.color}">
       <div class="ofTop">
-        <span class="ofCv${shown && shown.id ? ' ph' : ''}">${shown && shown.id ? `<img src="assets/coaches/${shown.id}.webp" alt="${shown.name}">` : c.short}</span>
+        <span class="ofCv ph"><img src="${shown && shown.id ? `assets/coaches/${shown.id}.webp` : coachDefPhoto(c.k)}" alt="${shown ? shown.name : info.person.name}" loading="lazy" decoding="async"></span>
         <span class="ofNm"><b>${shown ? shown.name : info.person.name}</b><em>${c.name} · ${c.role}${shown ? `<i class="ofTier t${shown.tier}">${shown.tier}</i>` : '<i class="ofTier">기본</i>'}</em></span>
         <button class="ofBtn" data-coach="${c.k}">${hired ? '교체' : gone ? '재계약' : '초빙'}</button>
       </div>
@@ -33096,6 +33097,12 @@ function bulkTrainAssign(kind, quiet) {
   if (!quiet) toast(`${(BULK_DEF[kind] || BULK_DEF.auto).hint} — ${n}명 이동`);
   return { kind, moved: n, groups: { def: m.def.length, pit: m.pit.length, bat: m.bat.length } };
 }
+/* v94 — 선임 전 **기본 코치**도 글자 배지(감독/투코/타코) 대신 프로필 사진을 쓴다.
+   assets/coaches/def_m.webp(감독) · def_p.webp(투수 코치) · def_b.webp(타격 코치) — 192×192 webp q85,
+   기존 코치 초상화와 같은 아트(만화풍·노을 야구장)로 맞췄다. 선임하면 그 코치 사진으로 바뀐다. */
+function coachDefPhoto(k) {
+  return 'assets/coaches/def_' + (k === 'pit' ? 'p' : k === 'bat' ? 'b' : 'm') + '.webp';
+}
 function coachInfo(gk) {
   const key = COACH_OF[gk] || 'mgr';
   /* v67 — 세이브에 빈 코치 자리({})가 남아도 화면이 죽지 않게 st·name 을 보정한다 */
@@ -33112,10 +33119,10 @@ function coachStripHtml() {
   return `<div class="coachRow">` + COACHES.map(c => {
     const info = coachInfo(c.group), n = (mem[c.group] || []).length;
     const hired = coachHired(c.k);
-    /* v93 — 배정된 코치의 프로필 사진. 아직 선임 전(기본 코치)이면 이름 첫 글자 아바타 */
+    /* v93 — 배정된 코치의 프로필 사진. v94 — 선임 전 기본 코치도 기본 프로필 사진 */
     const ph = (hired && hired.id)
-      ? `<img class="cPho" src="assets/coaches/${hired.id}.webp" alt="${hired.name}">`
-      : `<span class="cPho init">${String(info.person.name || '?').slice(0, 1)}</span>`;
+      ? `<img class="cPho" src="assets/coaches/${hired.id}.webp" alt="${hired.name}" loading="lazy" decoding="async">`
+      : `<img class="cPho" src="${coachDefPhoto(c.k)}" alt="${info.person.name}" loading="lazy" decoding="async">`;
     return `<button class="coachCard" data-act="coach" title="${c.name} 초빙 센터">
       <span class="cTop"><span class="cAv" style="--cc:${c.color}">${c.short}${hired ? ' <b style="font-size:8px;color:#ffd166">' + hired.tier + '</b>' : ''}</span>${ph}</span>
       <b>${c.name} ${info.person.name}</b>
