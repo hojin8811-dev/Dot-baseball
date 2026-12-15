@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v94b 고교야구</title>
+<title>꼬마베이스볼 · v94c 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8192,30 +8192,72 @@ body.adminOn #adminSkipFab{top:140px}
     .cpTop .cpPho{flex:0 0 78px;width:78px;height:78px}
     .cpTop .cpNm{font-size:17px}
   }
-/* ══ v94b — 상단 배너 문양: 시안 1 「다이아몬드 백네트 그물」 ═════════════════════
-   라이트 테마(야구부 사무실)의 흰색/크림색 배너에만, 백네트 그물처럼 아주 옅게(6.5%) 깐다.
-   · 배경 이미지 레이어로 넣어 글자·아이콘 위에는 아무것도 올리지 않는다(별도 레이어·pointer-events 문제 없음).
-   · 18px 주기 · 다이아몬드(마름모) 격자 — 인쇄물의 그물 결처럼만 보이게. */
+/* ══ v94c — 전체 다이아몬드 질감 통일 (호진 님 승인: 42px 은은한 다이아몬드) ═══════
+   v94b 의 18px 네이비 그물(.hubHead 한정)을 걷어내고, 같은 결을 화면 전체로 넓힌다.
+   · 배경 이미지 레이어로만 넣는다 — 글자·아이콘 위에 덮는 별도 레이어를 만들지 않으므로
+     pointer-events·z-index·가독성 문제가 생기지 않는다.
+   · 42px 주기 · 베이지(#8c7b60) 0.9px 선 · 6.5% — 인쇄물의 은은한 격자처럼만 보이게.
+   · 넣는 곳: 화면 바탕 공백(html·body·#app·.screen·허브 본문) → 흰/크림색 카드·배너·섹션
+     → 모달·시트 → 경기 결과창.
+   · 넣지 않는 곳: 어두운 네이비 버튼·배너(.hubBody .go·.mbtn·.lkTb.on·.ovtab.on 등),
+     선수 사진·초상화 박스(.pwrap·.pdPort·.ccPho·.cpPho 등), 야구장 캔버스, 42px 격자가
+     잘려 '얼룩'처럼 보이는 크기의 작은 칩·아이콘 버튼. */
 :root{
-  --kbbNet:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M0 10 L10 0 L20 10 L10 20 Z' fill='none' stroke='%231a2d4c' stroke-width='0.75' stroke-opacity='0.065'/%3E%3C/svg%3E");
+  --kbbDia:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M0 22 L22 0 L44 22 L22 44 Z' fill='none' stroke='%238c7b60' stroke-width='0.9' stroke-opacity='0.065'/%3E%3C/svg%3E");
 }
-#hub .hubHead{
-  background-image:var(--kbbNet)!important;
-  background-size:18px 18px!important;
+/* ① 바탕 공백 전체 — 페이지 바탕 · 앱 판 · 화면(.screen) · 허브 스크롤 본문 · 훈련장 */
+html,body{
+  background-image:var(--kbbDia),radial-gradient(circle at 50% -12%,#fbf8f0,#e9e5da 68%)!important;
+  background-size:42px 42px,auto!important;
+  background-repeat:repeat,no-repeat!important;
+}
+#app{
+  background-image:var(--kbbDia)!important;
+  background-size:42px 42px!important;
+  background-repeat:repeat!important;
+}
+#hub.screen,#create,#select{
+  background-image:var(--kbbDia),radial-gradient(120% 46% at 50% -6%,#ffffff,transparent 62%),linear-gradient(180deg,#faf8f4,#f2efe6)!important;
+  background-size:42px 42px,auto,auto!important;
+  background-repeat:repeat,no-repeat,no-repeat!important;
+}
+#hubBody,#train{
+  background-image:var(--kbbDia)!important;
+  background-size:42px 42px!important;
+  background-repeat:repeat!important;
+}
+/* ② 흰색/크림색 카드·배너·섹션·모달 — 바탕이 단색인 것 */
+#hub .hubHead,#hub .moneyBox,.vhNext,.powerLn,.vhStats,.summer3,.moodBar,.misBar,
+#hub .lkRow,#hub .diaCard,#hub .diaBn,#hub .lkTabs .lkTb:not(.on),
+#hub .szCal,#hub .szCard,#hub .lbSum,#hub .sMini,#hub .pzRow,
+#hub .ofCard,#hub .ofRow,#hub .vhMgr,#hub .fac,#hub .opsWk,#hub .owC,
+#hub .stoveBar,#hub .coachCard,#hub .campRow,#hub .opsGo,
+#create .scHead,.schTop,.schFeat,.stg,#cwFoot,
+.hubTabs,#board,.team,.mcard,.pcard,#booth,
+.trHead,.trPanel,.trMgr,.trFocus,.trCol,.trGo,
+.mBox,.mHead,#pick .pickBox,.pickHead,.pickRow,
+.ovbox,.ovbox .bxBlock,.mgrBig,#hlFast .hfBox,#menu{
+  background-image:var(--kbbDia)!important;
+  background-size:42px 42px!important;
   background-repeat:repeat!important;
   background-position:0 0!important;
 }
-/* 크림색 섹션 타이틀 배너 — 그라데이션 위에 문양 한 겹 */
-#hub .ofLead,#hub .moneyCard,#hub .tourB,#hub .vhBrief{
-  background-image:var(--kbbNet),linear-gradient(180deg,#fffdf6,#fdf3de)!important;
-  background-size:18px 18px,auto!important;
+/* 경기 헤더는 흰→아이보리 그라데이션을 유지한 채 문양만 한 겹 */
+#hud{
+  background-image:var(--kbbDia),linear-gradient(180deg,#fff 0%,#f8f5ee 100%)!important;
+  background-size:42px 42px,auto!important;
   background-repeat:repeat,no-repeat!important;
 }
-/* 락커룸·시즌 탭의 흰 카드 제목줄 계열(둥근 카드 안 흰 바탕) */
-#hub .szCal,#hub .lkTabs button.on,#hub .szCard{
-  background-image:var(--kbbNet)!important;
-  background-size:18px 18px!important;
-  background-position:0 0!important;
+/* ③ 크림 그라데이션 카드 — 원래 톤을 그대로 두고 문양을 맨 위 레이어로 */
+#hub .ofLead,#hub .moneyCard,#hub .tourB{
+  background-image:var(--kbbDia),linear-gradient(180deg,#fffdf6,#fdf3de)!important;
+  background-size:42px 42px,auto!important;
+  background-repeat:repeat,no-repeat!important;
+}
+#hub .vhBrief,.ovbox .mvp{
+  background-image:var(--kbbDia),linear-gradient(180deg,#fffdf6,#fbf1dc)!important;
+  background-size:42px 42px,auto!important;
+  background-repeat:repeat,no-repeat!important;
 }
 </style>
 </head>
@@ -8223,7 +8265,7 @@ body.adminOn #adminSkipFab{top:140px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v94b</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v94c</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8474,7 +8516,7 @@ body.adminOn #adminSkipFab{top:140px}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v94b</i></div>
+          <div class="tsKick">고교야구 감독기<i>v94c</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -19183,7 +19225,7 @@ document.addEventListener('click', e => {
   shareResult(b.dataset.share);
 });
 window.__V82B = {
-  get ver() { return 'v94b'; },
+  get ver() { return 'v94c'; },
   get url() { return SHARE_URL; },
   get canShare() { return !!navigator.share; },
   ach(kind) { return shareAch(kind); },
@@ -22854,6 +22896,11 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v94c', d: '2026-12-15', t: '전체 다이아몬드 질감 통일', b: [
+    '상단 배너에만 있던 다이아몬드 문양을 42px 은은한 질감으로 다듬어 화면 전체에 같은 결로 깔았습니다.',
+    '바탕 공백·흰색/크림색 카드·배너·모달·경기 결과창까지 종이 질감이 이어집니다.',
+    '어두운 네이비 버튼, 선수 사진·초상화 박스, 야구장 화면 위에는 넣지 않아 글자와 그림이 또렷합니다.'
+  ] },
   { v: 'v94b', d: '2026-12-15', t: '안드로이드 뒤로가기 수정 · 하이라이트 템포 단축', b: [
     '안드로이드 Chrome에서 훈련장·모달을 열고 뒤로가기를 누르면 게임 밖으로 나가던 문제를 고쳤습니다.',
     '뒤로가기 한 번에 열린 화면 하나씩 닫히고, 홈에서는 [게임 종료] 확인을 물어봅니다.',
@@ -41413,7 +41460,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=94b', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=94c', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);

@@ -1,8 +1,7 @@
-/*! 꼬마베이스볼 v94b — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
-    v94b 변경
-     · 안드로이드 Chrome 뒤로가기 이탈 수정(첫 터치에서 가드 엔트리 · 레이어마다 실제 pushState)
-       · 삼진 리플레이·하이라이트 배너·컷인·장면 컷 지속 시간 단축은 index.html 만 바뀌었다.
-       그림 추가가 없어 캐시 이름만 v94b 로 올린다.
+/*! 꼬마베이스볼 v94c — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+    v94c 변경
+     · 전체 다이아몬드 질감 통일(CSS 배경 이미지 · 42px)은 index.html 만 바뀌었다.
+       그림 추가가 없어 캐시 이름만 v94c 로 올린다.
     v93 변경
      · 코치 프로필 사진 150장(assets/coaches/{m1~m50,p1~p50,b1~b50}.webp)이 새로 들어와
        감독실·라커룸 코치 카드와 초빙 센터 목록·상세 모달이 그 사진을 쓴다. 그림이 늘었으니
@@ -76,7 +75,7 @@
     v72 변경
      · 매니저 동작 3종(`_full`·`_p2`·`_p3`)은 **무대를 열 때 그 매니저의 나머지 동작만** 미리 받는다
        (전 36장 2.9MB 를 install 에서 받지 않는다 — 첫 화면 부하는 v71 그대로). */
-var CACHE = 'dot-baseball-v94b-20261215';
+var CACHE = 'dot-baseball-v94c-20261215';
 var CACHE_OLD = /^dot-baseball-v/;
 var PRECACHE = ['./', './index.html', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',

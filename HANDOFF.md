@@ -1,4 +1,43 @@
-> 기준 **v94b · 2026-12-15 · 라이브 `?v=94b`** (**안드로이드 뒤로가기 이탈 수정 + 하이라이트 템포 단축 + 상단 배너 문양** — 첫 터치에서 히스토리 가드를 잡고 레이어마다 실제 `pushState` · 삼진 리플레이는 1초·결정적 장면만 · 배너/컷인/장면 컷 지속 시간 40~55% 단축 · 컷인 탭 닫기 · `.hubHead`·크림색 섹션 배너에 다이아몬드 백네트 그물 문양)
+> 기준 **v94c · 2026-12-15 · 라이브 `?v=94c`** (**전체 다이아몬드 질감 통일** — v94b 의 18px 네이비 그물을 걷어내고 42px·`#8c7b60`·6.5% 다이아몬드 패턴 하나로 바탕 공백·흰/크림색 카드·배너·모달·경기 결과창까지 같은 결로 · 어두운 네이비·선수 사진·캔버스는 제외)
+
+## ★ v94c — 전체 다이아몬드 질감 통일 (호진 님 승인: 42px 은은한 다이아몬드)
+
+> · **무엇** — v94b 에서 `.hubHead` 등 몇 개 배너에만 넣었던 문양을, 호진 님이 고른 **42px 다이아몬드 패턴**으로
+>   다듬어 **화면 전체의 바탕 질감**으로 넓혔다. 별도 레이어 없이 **`background-image` 한 겹**으로만 깔아
+>   글자·아이콘 위에 아무것도 얹지 않는다(`pointer-events`·`z-index`·가독성 문제 0).
+> · **패턴** — `:root{--kbbDia:url("data:image/svg+xml,…")}` · `44×44 viewBox` · `background-size:42px 42px` ·
+>   `stroke:'#8c7b60'` `stroke-width:0.9` `stroke-opacity:0.065`. v94b 의 `--kbbNet`(18px `#1a2d4c`)은 **참조 0줄**로 제거.
+> · **적용 ① 바탕 공백** — `html,body`(기존 radial 그라데이션 위) · `#app` · `#hub.screen`(radial+linear 두 겹 위) ·
+>   `#hubBody` · `#train` · `#create` · `#select`.
+> · **적용 ② 흰색/크림색 카드·배너·섹션** — `.hubHead` `.moneyBox` `.vhNext` `.powerLn` `.vhStats` `.summer3` `.moodBar`
+>   `.misBar` `.lkRow` `.diaCard` `.diaBn` `.lkTabs .lkTb:not(.on)` `.szCal` `.szCard` `.lbSum` `.sMini` `.pzRow`
+>   `.ofCard` `.ofRow` `.vhMgr` `.fac` `.opsWk` `.owC` `.stoveBar` `.coachCard` `.campRow` `.opsGo` `.hubTabs`
+>   `#board` `.team` `.mcard` `.pcard` `#booth` `.trHead` `.trPanel` `.trMgr` `.trFocus` `.trCol` `.trGo`
+>   `.mBox` `.mHead` `#pick .pickBox` `.pickHead` `.pickRow` `.mgrBig` `#hlFast .hfBox` `#menu`
+>   `#create .scHead` `.schTop` `.schFeat` `.stg` `#cwFoot`.
+> · **적용 ③ 원래 크림 그라데이션이 있던 카드** — 문양을 맨 위 레이어로 얹고 톤은 그대로:
+>   `.ofLead`·`.moneyCard`·`.tourB`(`#fffdf6→#fdf3de`) · `.vhBrief`·`.ovbox .mvp`(`#fffdf6→#fbf1dc`).
+>   경기 헤더 `#hud` 는 `#fff→#f8f5ee` 그라데이션 유지.
+> · **경기 결과창** — `.ovbox`(흰 판) + `.ovbox .mvp` + `.ovbox .bxBlock`(타자/투수 표 블록)에 적용.
+>   **어두운 스크림 `#overlay`(rgba(26,43,76,.42))에는 넣지 않았다** — 베이지 격자를 42% 네이비 위에 얹으면
+>   '때'처럼 보이고, 브리프의 "어두운 네이비에는 덮지 않기"와도 어긋난다. 결과창의 흰 창 자체가 대상이다.
+> · **제외** — 어두운 네이비 버튼·배너(`.hubBody .go`·`.mbtn`·`.lkTb.on`·`.ovtab.on`·`.play` 등), 선수 사진·초상화 박스
+>   (`.pwrap`·`.pdPort`·`.ccPho`·`.cpPho` — 자기 바탕색이 있어 문양이 비치지 않는다), 야구장 캔버스(`#canvas`·`#trainCanvas`),
+>   42px 격자가 잘려 '얼룩'처럼 보이는 크기의 작은 칩·아이콘 버튼.
+> · **실측(390×844 · DPR2)** — 홈 화면 같은 상태에서 `--kbbDia:none` 과 A/B 픽셀 비교:
+>   바탕 공백 ΔL **최대 9/255(3.5%)** · 카드 1.9~5.7% 픽셀에만 선이 닿는다 → **글자 대비를 해치지 않는 진하기**.
+>   격자 주기 **21.5px(CSS)** = 42px 타일의 마름모 변(0/22/44px)과 일치.
+> · **검수** — `390×844`·`360×800` 안드로이드 Chrome UA 실클릭: 홈 / 라커룸 / 시즌 / 감독실 / 운영 / 훈련장 /
+>   선수 상세 모달 / **경기 결과창(×4 자동 1경기 완주 64.7초, 웹툰 컷·승부처 [감독 위임] 실클릭)**.
+>   콘솔 오류 **0** · HTTP≥400 **0** · 문서 `scrollWidth 360/390`(가로 넘침 0).
+>   증거 `work-kbb-v94c/shots/` — `after-10-home.png` `after-1x-locker.png` `after-1x-season.png` `after-1x-office.png`
+>   `after-1x-ops.png` `after-20-train.png` `after-21-modal.png` `res-30-result.png` `res-31-result-bottom.png`
+>   `360-05-home.png` `360-06-*.png` `360-07-train.png` `360-08-modal.png` · A/B `tex-01-home-on.png`/`tex-02-home-off.png`
+>   · 적용 전 `before-10-home.png` 등.
+> · **표기·캐시** — `<title>`·헤더·타이틀 `v94c` · `__V82B.ver='v94c'` · `sw.js` 캐시 `dot-baseball-v94c-20261215` ·
+>   `sw.js?v=94c` · 공지 v94c 1건 추가(기존 v94b 이하 유지).
+> · **무손상** — v94b 의 `NAV` 뒤로가기·리플레이 길이·컷인 시간, v94 의 볼배합 라벨, GA4, 128개교,
+>   게임 로직·밸런스 수치 **0줄 변경**(이번 판은 CSS 배경 한 겹 + 표기 문자열만).
 
 ## ★ v94b — 안드로이드 뒤로가기 이탈 · 하이라이트 템포 · 배너 문양 (호진 님 지시 3건)
 
