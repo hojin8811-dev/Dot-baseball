@@ -36076,7 +36076,7 @@ const SCHOOL_EVENTS = [
   { id: 'melon', title: '수박 화채 파티', when: '한여름 · 훈련 중간', who: '야구부 부실', icon: '화채',
     desc: '“감독님, 수박 화채 좀 먹고 할까요?” 후배들이 커다란 수박을 들고 왔습니다.',
     opts: [
-      { label: '화채 파티 열기', hint: '전 선수 컨디션 +7 · 운영비 -15만원', fn: () => { condAll(7); CLUB.funds = R2(CLUB.funds - 15); return '달콤한 화채에 웃음꽃이 폈습니다. 컨디션 +7 · 운영비 -15만원'; } },
+      { label: '화채 파티 열기', hint: '전 선수 컨디션 +7 · 운영비 -15만원', fn: () => { condAll(7); const cut = Math.min(15, CLUB.funds || 0); CLUB.funds = R2((CLUB.funds || 0) - cut); return '달콤한 화채에 웃음꽃이 폈습니다. 컨디션 +7 · 운영비 -' + cut + '만원'; } },
       { label: '훈련 먼저', hint: '타격조 컨택 +1', fn: () => { grpBump('bat', ['컨택'], 1); return '“이겨 놓고 먹자!” 타격조 컨택 +1'; } }
     ] },
   { id: 'rain', title: '비 오는 날', when: '우천 · 훈련 취소', who: '실내 체육관', icon: '우천',
