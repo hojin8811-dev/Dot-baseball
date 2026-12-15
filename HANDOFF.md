@@ -48,7 +48,8 @@
 > · 볼배합 — 사인 3종·노림 3종 실제 탭 → 배지 문구 6종 확인 · 버튼 라벨 6종 넘침 0 · 결과 팝(`OUT!` 라인드라이브 아웃 · 땅볼 아웃)과 배지 동시 노출 상태에서 겹침 0.
 > · 360 — 경기 화면에서 볼배합 바 x 223.4~354 · 배지 294.6~354(바 위 6px) · 필드 가로 넘침 0 · 문서 scrollWidth 360.
 > · 콘솔 오류 **0** · HTTP≥400 **0** · 허브/경기 가로 넘침 **0** · 128개교·코치 150명·GA4 태그 무변경(라인 diff = 이 6건 + 버전 표기).
-> · 증거 스크린샷 `work-kbb-v94/shots/` — `l7-v94-banner-0.png`(결과 팝 + 배지 비겹침) · `l7-v93-banner-0.png`(v93 before — 토스트가 `OUT!`를 덮음) · `l4b-sign-labels.png`(사인 라벨 3종) · `l4b-hunt-labels.png`(노림 라벨) · `l2-coach-390.png` / `l2-coach-360.png`(모달 헤더) · `l6-result-390.png`(완주 결과서) · `l6-360-mix-*.png`.
+> · 증거 스크린샷 `work-kbb-v94/shots/` — `l7-v94-banner-0.png`(결과 팝 + 배지 비겹침) · `l7-v93-banner-0.png`(v93 before — 토스트가 `OUT!`를 덮고 중계캠이 `×1....`로 잘림) · `l4b-sign-labels.png`(사인 라벨 3종) · `l4b-hunt-labels.png`(노림 라벨) · `l2-coach-390.png` / `l2-coach-360.png`(모달 헤더) · `l6-result-390.png`(완주 결과서) · `l6-360-mix-*.png` · `l9-office-390.png`(기본 코치 사진) · `l10-locker-roster-390.png` · `l11-office-after.png`(선임 코치 사진으로 교체) · 라이브 `live-390-office-defcoach.png` · `live-390-banner-badge.png` · `live-360-coach.png`.
+> · 남은 관찰(이번 범위 밖) — 경기 중 **일반 토스트**(예: `주간 미션 달성 …` · `배속 ×0.5`)는 여전히 필드 28.5%에 떠서 결과 팝과 겹친다(실측 y 355~379 vs 배너 대역 345~420). 볼배합 안내만 전용 배지로 뺐다.
 
 ---
 
