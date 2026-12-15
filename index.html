@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v92 고교야구</title>
+<title>꼬마베이스볼 · v93 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8109,13 +8109,73 @@ html.clutchBadge #talkChip{bottom:74px}
 body.adminOn #camTag{right:6px}
 body.adminOn #venueTag{right:auto}
 body.adminOn #adminSkipFab{top:140px}
+  /* ══ v93 — 코치 프로필 사진 · 프로필 상세 모달 (150명) ═══════════════════
+     감독 50 · 투수 코치 50 · 타격 코치 50 각자의 사진 assets/coaches/{id}.webp 를
+     감독실 카드(32px) · 초빙 센터 목록(40px) · 상세 모달(92px)에 쓴다. */
+  .coachCard .cTop{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;margin-bottom:3px}
+  .coachCard .cPho{flex:0 0 auto;width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:top center;
+    display:block;background:#ece6d6;border:1.5px solid var(--gold);box-shadow:0 1px 3px rgba(40,28,0,.22)}
+  .coachCard .cPho.init{display:grid;place-items:center;font:900 12px var(--sans);color:var(--gold-dk,#8a6423);
+    background:#f7f1e2;border-style:dashed}
+  /* 감독실 탭 코치 카드 — 원형 칸에 프로필 사진 */
+  .ofCv.ph{overflow:hidden;padding:0;background:#ece6d6;width:30px;height:30px}
+  .ofCv img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;border-radius:50%}
+  /* v90 — 선임 코치 카드의 훈련 칩이 어두운 판 위에 어두운 글씨로 거의 안 보이던 것
+     (라이트 지면 규칙 `.ofCard i{color:var(--ink)}` 이 칩 배경까지 덮어썼다) */
+  .ofCard .ofChips span{background:#eef7f0!important;border:1px solid #cfe6d6!important}
+  .ofCard .ofChips span i{color:#5d7a68!important}
+  .ofCard .ofChips span b{color:#2c6743!important}
+  .ofCard .ofChips span.ofSig{background:#fff6e6!important;border-color:#e8c48c!important}
+  .ofCard .ofChips span.ofSig i{color:#8a6423!important}
+  .ofCard .ofChips span.ofSig b{color:#7a5410!important}
+  .ccRow .ccPho{flex:0 0 40px;width:40px;height:40px;border-radius:50%;overflow:hidden;display:block;cursor:pointer;
+    background:#f2eee4;border:1.5px solid #e2d8c2}
+  .ccRow .ccPho img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .ccRow.on .ccPho{border-color:var(--gold);box-shadow:0 0 0 1.5px rgba(217,180,94,.35)}
+  .ccRow .nm{cursor:pointer}
+  /* 상세 모달 */
+  .cpTop{display:flex;gap:10px;align-items:flex-start}
+  .cpTop .cpPho{flex:0 0 92px;width:92px;height:92px;border-radius:12px;object-fit:cover;object-position:top center;
+    display:block;background:#f2eee4;border:2px solid var(--gold);box-shadow:0 2px 8px rgba(40,28,0,.16)}
+  .cpTop .cpId{flex:1 1 auto;min-width:0}
+  .cpTop .cpNm{display:block;font:900 19px var(--sans);color:var(--ink);line-height:1.2;letter-spacing:-.01em}
+  .cpTop .cpTag{display:inline-block;margin-top:4px;font:800 11px var(--sans);color:var(--gold-dk,#8a6423);
+    background:#fff6e6;border:1px solid #e8c48c;border-radius:3px;padding:1px 6px}
+  .cpMeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}
+  .cpMeta em{font-style:normal;font:800 9.5px var(--sans);color:#fff;background:var(--navy,#22304a);
+    border-radius:3px;padding:2px 6px;white-space:nowrap}
+  .cpMoney{margin-top:6px;font:800 12px var(--sans);color:var(--ink)}
+  .cpMoney i{font-style:normal;font-weight:700;color:var(--mute2,#6a7383)}
+  .cpSec{margin-top:10px}
+  .cpSec b{display:block;font:800 10.5px var(--sans);color:var(--gold-dk,#8a6423);margin-bottom:2px}
+  .cpSec p{margin:0;font:600 12px var(--sans);color:var(--ink2);line-height:1.55;word-break:keep-all}
+  .cpQuote{margin-top:10px;padding:9px 11px;border-radius:8px;background:#fff8ec;border:1px dashed #e8c48c;
+    font:800 12.5px var(--sans);color:#3a2d13;line-height:1.5;word-break:keep-all}
+  .cpQuote::before{content:'\201C'}.cpQuote::after{content:'\201D'}
+  .cpBox{margin-top:10px;border:1px solid #efeade;border-radius:8px;background:#faf8f4;padding:7px 10px}
+  .cpBox .r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+    font:700 11px var(--sans);color:var(--mute2,#6a7383);padding:2.5px 0}
+  .cpBox .r b{color:var(--ink);font-weight:800;text-align:right}
+  .cpEf{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+  .cpEf span{font:700 10px var(--sans);color:#2c6743;background:#eef7f0;border:1px solid #cfe6d6;
+    border-radius:3px;padding:2px 6px}
+  .cpFoot{display:flex;gap:6px;align-items:stretch}
+  .cpFoot .cpBack{flex:0 0 auto;min-width:64px;padding:0 10px;border-radius:8px;border:1px solid #d6dee9;
+    background:#fff;color:var(--navy,#22304a);font:800 12.5px var(--sans)}
+  .cpFoot .mkGo{flex:1 1 auto;width:auto!important;margin:0!important}
+  @media (max-width:374px){
+    .ofCv.ph{width:26px;height:26px}
+    .ccRow .ccPho{flex:0 0 34px;width:34px;height:34px}
+    .cpTop .cpPho{flex:0 0 78px;width:78px;height:78px}
+    .cpTop .cpNm{font-size:17px}
+  }
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v92</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v93</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8364,7 +8424,7 @@ body.adminOn #adminSkipFab{top:140px}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v92</i></div>
+          <div class="tsKick">고교야구 감독기<i>v93</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -19050,7 +19110,7 @@ document.addEventListener('click', e => {
   shareResult(b.dataset.share);
 });
 window.__V82B = {
-  get ver() { return 'v92'; },
+  get ver() { return 'v93'; },
   get url() { return SHARE_URL; },
   get canShare() { return !!navigator.share; },
   ach(kind) { return shareAch(kind); },
@@ -22717,6 +22777,12 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v93', d: '2026-12-15', t: '감독·코치 150명 프로필 사진과 소개', b: [
+    '투수 코치 30명 · 타격 코치 30명이 새로 들어와 인재 풀이 보직마다 50명씩, 모두 150명이 되었습니다.',
+    '감독·코치 150명 전원이 자기 프로필 사진과 출신 경력 · 지도 철학 · 한마디를 갖고 있습니다.',
+    '초빙 센터 목록에서 사진이나 이름을 누르면 프로필 상세가 열리고, 거기서 바로 초빙할 수 있습니다.',
+    '감독실·라커룸 코치 카드에도 지금 담당 코치의 얼굴이 표시됩니다(선임 전에는 기본 아바타).'
+  ] },
   { v: 'v89', d: '2026-12-14', t: '축구 동기화 · 감독 50명 · 경제 구멍 보완', b: [
     '처음 시작 매니저가 남자 매니저(강준호)로 바뀌었습니다. 한서연·윤채린은 그대로 감독실에서 교체할 수 있습니다.',
     '감독 50명 · 투수 코치 20명 · 타격 코치 20명 — 등급(S/A/B/C)·성향·몸값을 나란히 보고 선임하세요.',
@@ -24249,7 +24315,7 @@ function officeCoachCards() {
     if (hired && fc) chips.push(['전용', fc.label]);
     return `<div class="ofCard" style="--oc:${c.color}">
       <div class="ofTop">
-        <span class="ofCv">${c.short}</span>
+        <span class="ofCv${shown && shown.id ? ' ph' : ''}">${shown && shown.id ? `<img src="assets/coaches/${shown.id}.webp" alt="${shown.name}">` : c.short}</span>
         <span class="ofNm"><b>${shown ? shown.name : info.person.name}</b><em>${c.name} · ${c.role}${shown ? `<i class="ofTier t${shown.tier}">${shown.tier}</i>` : '<i class="ofTier">기본</i>'}</em></span>
         <button class="ofBtn" data-coach="${c.k}">${hired ? '교체' : gone ? '재계약' : '초빙'}</button>
       </div>
@@ -26814,9 +26880,12 @@ function draftDone(d) {
 
 /* ── 특별 영입 · 스카우트 입력 ─────────────────── */
 $('modal').addEventListener('click', e => {
-  const el = e.target.closest('[data-mk],[data-mkp],[data-mks],[data-mkt],[data-mkdet],[data-mkfa],[data-mktr],[data-mksign],[data-mkmy],[data-mklv],[data-mkcash],[data-mkgo],[data-mkback],[data-mkclose],[data-mkadd],[data-drstart],[data-drsign],[data-drdet],[data-drskip],[data-drend],[data-hire],[data-cyes],[data-cno],[data-admit],[data-admitskip],[data-admcut],[data-admcutpick],[data-admcutsel],[data-admback],[data-ccclose],[data-cctier],[data-cctab],[data-mailtab],[data-mailclaim],[data-focpick],[data-focptab],[data-notchip],[data-exitno],[data-exityes],[data-mjgo],[data-mjev],[data-mjclose],[data-act]');
+  const el = e.target.closest('[data-mk],[data-mkp],[data-mks],[data-mkt],[data-mkdet],[data-mkfa],[data-mktr],[data-mksign],[data-mkmy],[data-mklv],[data-mkcash],[data-mkgo],[data-mkback],[data-mkclose],[data-mkadd],[data-drstart],[data-drsign],[data-drdet],[data-drskip],[data-drend],[data-cp],[data-cpback],[data-hire],[data-cyes],[data-cno],[data-admit],[data-admitskip],[data-admcut],[data-admcutpick],[data-admcutsel],[data-admback],[data-ccclose],[data-cctier],[data-cctab],[data-mailtab],[data-mailclaim],[data-focpick],[data-focptab],[data-notchip],[data-exitno],[data-exityes],[data-mjgo],[data-mjev],[data-mjclose],[data-act]');
   if (!el) return;
   const d = el.dataset;
+  /* v93 — 코치 프로필 상세(큰 사진 · 경력 · 철학 · 한마디) · 목록으로 돌아가기 */
+  if (d.cp) { const [cpr, cpi] = d.cp.split(':'); openCoachProfile(cpr, cpi); return; }
+  if (d.cpback) { openCoachCenter(d.cpback); return; }
   /* v44 — 연타 가드(운영비·명성 두 번 차감·같은 선수 중복 입부 방지) */
   if (d.hire) {
     const [role, id] = d.hire.split(':');
@@ -31641,6 +31710,171 @@ const CC90 = {
 };
 Object.keys(CC90).forEach(k => CC90[k].forEach(r => COACH_POOL[k].push(ccNew(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]))));
 
+/* ══ v93 — 감독·코치 150명 프로필 (경력 · 지도 철학 · 한마디 · 사진) ═══════════════
+   감독 50 · 투수 코치 50 · 타격 코치 50 — 150명 전원이 자기 얼굴과 자기 말을 갖는다.
+   · 기존 코치의 id·능력·가격·특기는 그대로 두고 **표시용 필드만** 더한다(옛 세이브 호환).
+   · m1~m7 · p1~p7 · b1~b7 은 v28 원본이라 tend 가 없어서 대표 성향을 채워 준다.
+   · 원본 데이터는 tools/coach_spec_150.py 하나뿐 — 빌드할 때 이 표가 자동 생성된다. */
+const COACH_TEND0 = {'m1': '수비형', 'm2': '열혈형', 'm3': '육성형', 'm4': '명장형', 'm5': '수비형', 'm6': '육성형', 'm7': '명장형', 'p1': '구위형', 'p2': '구속형', 'p3': '제구형', 'p4': '구위형', 'p5': '변화구형', 'p6': '제구형', 'p7': '구속형', 'b1': '장타형', 'b2': '컨택형', 'b3': '선구안형', 'b4': '장타형', 'b5': '컨택형', 'b6': '컨택형', 'b7': '장타형'};
+const COACH_PROFILE = {
+    m1: { c: "고교 명문 감독 20년 · 전국대회 준우승 3회 · 국가대표 코치 역임", b: "표정을 거의 바꾸지 않고 경기 전체를 읽는다. 수비 위치와 송구 순서를 소리 없이 정리해 한 점을 아껴 쓰는 야구를 한다.", q: "실수는 훈련장에서 다 하고, 경기에서는 하지 마라." },
+    m2: { c: "실업팀 주장 출신 · 2군 감독 3년 · 선수단 투표 1위 지도자", b: "목이 쉬도록 소리치는 지도자. 훈련량으로 선수를 믿게 만들고, 지는 날엔 벤치에 남아 마지막까지 정리한다.", q: "오늘 흘린 땀은 내일 점수로 돌아온다!" },
+    m4: { c: "프로 2군 수비 코치 8년 · 작전 성공률 리그 1위", b: "숫자로 승부를 계산한다. 볼카운트와 주자 위치에 따라 작전을 미리 정해 두고, 선수에게는 결론만 말한다.", q: "한 점이 필요한 순간에 한 점을 내는 팀이 이긴다." },
+    m3: { c: "중학교 야구부 30년 · 제자 12명 프로 진출", b: "선수마다 다른 말투로 조언하는 노스승. 잘못을 지적하기 전에 왜 그랬는지를 먼저 묻는다.", q: "어제보다 하나만 나아지면 오늘은 성공이다." },
+    m5: { c: "생활체육 지도자 12년 · 그라운드 정비 명인", b: "몸으로 가르치는 지도자. 시범을 열 번 보여 주고 나서야 설명을 한 줄 붙인다.", q: "발이 먼저 배우고, 머리는 그다음에 따라온다." },
+    m6: { c: "고교 야구 3년 주전 · 대학 야구부 조교 출신", b: "아직 배우는 중인 젊은 지도자. 선수들과 같은 눈높이에서 같이 뛰고 같이 틀린다.", q: "저도 아직 배우는 중입니다. 같이 해 봐요!" },
+    m7: { c: "동네 야구회 회장 15년 · 소년 야구 자원봉사 코치", b: "큰 소리보다 짧은 한마디로 선수를 세운다. 화가 나도 다음 날 아침에 웃으며 먼저 말을 건다.", q: "공은 정직해. 네가 정직하면 공도 정직하게 날아가." },
+    m8: { c: "전 프로 유격수 · 리그 수비율 1위 4회", b: "수비를 공격으로 바꾼 지도자. 시프트와 중계 플레이를 판짜기처럼 설계해 상대의 안타를 하나씩 지운다.", q: "공을 잡기 전에 이미 다음 베이스를 보고 있어야 한다." },
+    m9: { c: "체력 훈련 전문 · 3년 연속 후반전 실점 최소 팀", b: "훈련을 사랑하는 지도자. 지친 선수에게 쉬는 법 대신 버티는 법을 가르친다.", q: "지칠 때 진짜 실력이 나온다. 지금 그걸 만들고 있는 거다." },
+    m10: { c: "프로 전력분석원 10년 · 데이터 감독 1세대", b: "모든 경기를 기록하고 확률로 지휘한다. 선수의 감각도 데이터로 옮겨 설명해 준다.", q: "느낌은 근거가 아니야. 근거를 만들면 느낌도 믿을 수 있지." },
+    m11: { c: "우승 3회 · 30년 지도 경력 · 통산 900승", b: "한눈에 선수의 상태를 읽는 노장. 지금 뽑아야 할 선수와 아껴야 할 선수를 정확히 안다.", q: "지금 잘하는 선수보다, 내일 잘할 선수를 봐야 한다." },
+    m12: { c: "전 프로 도루왕 · 주루 코치 출신", b: "발로 경기를 뒤집는 지도자. 리드 폭과 출발 타이밍을 0.1초 단위로 가르친다.", q: "한 베이스 더 가면 상대 수비가 흔들린다. 그게 우리 무기야." },
+    m13: { c: "대학 야구 감독 6년 · 도루 성공률 82%", b: "작은 차이를 반복해서 크게 만드는 지도자. 진루 하나, 사인 하나를 끝까지 확인한다.", q: "세이프와 아웃 사이엔 종이 한 장 차이밖에 없어." },
+    m14: { c: "유소년 지도자 25년 · 부상 없이 3년 보낸 팀", b: "선수를 아들딸처럼 챙기는 지도자. 컨디션과 마음을 먼저 보고 훈련 강도를 정한다.", q: "다치지 않고 오래 하는 선수가 결국 제일 강하다." },
+    m15: { c: "실업팀 작전 코치 5년 · 희생플라이 성공률 1위", b: "한 점을 짜는 데 능한 지도자. 어떤 상황에서도 두 가지 선택지를 미리 준비해 둔다.", q: "작전은 두 개만 준비해. 하나가 틀리면 다른 하나를 쓰면 되니까." },
+    m16: { c: "프로 주루 코치 4년 · 도루왕 2명 배출", b: "빠른 야구를 강요하는 지도자. 안타를 잊고 진루만 생각하게 만든다.", q: "안타 하나로 두 베이스, 그게 우리 야구야." },
+    m17: { c: "구단 기록원 7년 · 투구 수 관리 모델 개발", b: "기록표를 손에서 놓지 않는 지도자. 투구 수와 상대 패턴을 표로 만들어 지시한다.", q: "세 번째 대결은 데이터가 이겨. 그걸 준비하는 게 감독 일이야." },
+    m18: { c: "고교 야구 20년 · 말수 적은 지도자로 정평", b: "말 대신 결과로 보여 주는 지도자. 지시는 눈빛과 손짓으로 끝난다.", q: "조용히, 그러나 확실하게." },
+    m19: { c: "대학 야구 체력 코치 출신 · 세이프티 번트 2,000구 훈련", b: "같은 동작을 만 번 시키는 지도자. 잘못된 폼은 손으로 잡아 고친다.", q: "한 번 더. 아직 몸이 기억 못 해." },
+    m20: { c: "전 프로 거포 · 통산 220홈런", b: "장타를 믿는 지도자. 점수가 필요할 때 큰 한 방을 준비하는 타순을 짠다.", q: "경기는 한 방이면 뒤집혀. 그 한 방을 기다릴 줄 알아야 해." },
+    m21: { c: "전 프로 2루수 · 내야 수비 지도 9년", b: "내야를 지휘하는 지도자. 더블플레이 각과 베이스 커버를 지도 위에 그려 가르친다.", q: "내야는 손발이 아니라 입으로 막는 거야. 서로 말해." },
+    m22: { c: "초등 야구 교실 8년 · 학부모 만족도 1위", b: "서두르지 않는 지도자. 아이가 공을 무서워하지 않을 때까지 기다려 준다.", q: "잘 던지는 것보다, 내일도 오고 싶은 게 먼저야." },
+    m23: { c: "주말리그 우승 감독 · 도루 시도 리그 1위", b: "몸이 먼저 움직이는 지도자. 훈련에도 항상 전력으로 달려 선수를 따라오게 만든다.", q: "생각은 달리면서 해! 멈추면 늦어!" },
+    m24: { c: "프로 벤치 코치 7년 · 역전승 42회", b: "흐름을 바꾸는 타이밍을 아는 지도자. 투수 교체와 대타 한 장을 아껴 가장 좋은 순간에 쓴다.", q: "흐름은 한 번만 온다. 그때 손을 놀려야 해." },
+    m25: { c: "중학교 야구부 수비 코치 8년", b: "기본기만 반복하는 지도자. 공을 정면으로 잡는 자세를 하루 종일 고친다.", q: "기본이 무너지면 화려한 건 아무 소용 없어." },
+    m26: { c: "고교 체력 훈련 6년 · 여름철 탈진 관리 베테랑", b: "한계까지 몰아붙이는 지도자. 지친 선수에게 물과 함께 다음 목표를 준다.", q: "지금 힘든 게 실력이 되는 거야. 한 세트만 더." },
+    m27: { c: "주루 클럽 코치 · 도루 성공률 76%", b: "속도를 집요하게 파는 지도자. 도루 타이밍을 초 단위로 재서 알려 준다.", q: "0.2초면 충분해. 그 0.2초를 위해서 오늘도 뛰자." },
+    m28: { c: "고등학교 기록 담당 12년 · 스카우트 경력 5년", b: "기록으로 조언하는 조용한 지도자. 선수의 장점을 표로 보여 주며 자신감을 만든다.", q: "네 강점은 이 표 안에 다 있어. 읽어 보면 알 거야." },
+    m29: { c: "대학 야구 분석원 5년", b: "모든 훈련을 기록하는 지도자. 잘한 순간을 저장해 두고 힘든 날에 꺼내 보여 준다.", q: "기록은 거짓말을 안 해. 그래서 네 편이야." },
+    m30: { c: "실업팀 외야수 출신 · 다이빙 캐치 지도 전문", b: "시범을 몸으로 보여 주는 지도자. 말보다 동작이 먼저라 선수들이 따라 하며 배운다.", q: "말은 한 번, 몸은 열 번. 눈으로 훔쳐 가." },
+    m31: { c: "주루 코치 10년 · 진루 성공률 68%", b: "한 베이스를 더 가게 만드는 지도자. 위험한 진루도 계산이 서면 과감하게 보낸다.", q: "멈추면 절반이야. 돌아! 내가 책임질게." },
+    m32: { c: "생활체육 야구 지도자 15년", b: "그라운드를 정성으로 가꾸는 지도자. 선수가 넘어지지 않는 흙을 먼저 만든다.", q: "좋은 땅에서 좋은 플레이가 나온다. 오늘도 정비부터." },
+    m33: { c: "사회인 야구 감독 7년 · 팀 해체 0회", b: "분위기를 만드는 지도자. 경기 전에 모두의 이름을 한 번씩 불러 준다.", q: "우리는 열 명이 아니라 하나야. 오늘도 같이 가자." },
+    m34: { c: "주루 지도자 6년 · 번트 진루 성공률 1위", b: "빠른 공격을 조립하는 지도자. 번트와 진루를 반복해 상대 수비를 흔든다.", q: "짧게, 빠르게, 계속. 상대가 지칠 때까지." },
+    m35: { c: "고교 야구 18년 · 3년 연속 무결석 팀", b: "빼지 않고 기다려 주는 지도자. 부진한 선수를 끝까지 믿어 마지막에 꽃피운다.", q: "너를 믿는 사람이 여기 있다는 걸 잊지 마." },
+    m36: { c: "전 포수 출신 · 실점 최소 팀 감독 4년", b: "수비로 이기는 지도자. 한 점을 지키기 위해 배터리 호흡을 매일 맞춘다.", q: "지키면 이긴다. 한 점도 주지 마." },
+    m37: { c: "고교 야구 감독 30년 · 졸업생 1,200명", b: "한 학교에 30년을 산 지도자. 이름을 다 외우는 학생 수만큼 이야기가 있다.", q: "야구는 졸업해도 남는 거야. 그게 내가 30년 한 이유야." },
+    m38: { c: "동네 야구팀 감독 5년 · 주말 리그 참가", b: "일과 야구를 같이 하는 지도자. 퇴근 후 모인 선수들에게 짧고 정확한 숙제를 준다.", q: "우리끼리만 잘하자. 그게 제일 재밌어." },
+    m39: { c: "대학 야구부 주장 출신 · 첫 지도자 생활 1년", b: "시작한 지 얼마 안 된 막내 지도자. 모르는 건 모른다고 말하고 바로 배운다.", q: "잘 부탁드립니다! 오늘 하루도 열심히 배우겠습니다." },
+    m40: { c: "주말리그 4년 · 우승 1회", b: "즐기는 야구를 아는 지도자. 경기 전 스트레칭부터 웃으면서 시작한다.", q: "이기면 좋고, 재밌으면 더 좋고!" },
+    m41: { c: "초등 야구부 감독 6년", b: "항상 웃는 지도자. 진 선수에게도 먼저 웃으며 다음 경기를 말한다.", q: "이겨도 웃고 져도 웃자. 야구가 재밌어야 하잖아!" },
+    m42: { c: "아마추어 기록원 8년", b: "기록을 모으는 지도자. 선수마다 장타 방향을 노트에 적어 두고 다음 타석에 알려 준다.", q: "여기 적어 뒀어. 네가 어디로 치면 되는지." },
+    m43: { c: "생활체육 체력 코치 4년", b: "체력부터 만드는 지도자. 달리기 기록표를 벽에 붙여 두고 모두가 보게 한다.", q: "기록은 숨길 수 없어. 벽에 붙여 놓고 올라가자." },
+    m44: { c: "소년 야구회 운영 12년", b: "뒤에서 챙기는 지도자. 잊고 온 장비와 물을 항상 두 배로 준비한다.", q: "물 마셔라, 모자 써라. 그리고 잘해 봐라." },
+    m45: { c: "실업 야구 20년 · 지도자 생활 15년", b: "기록엔 남지 않은 노장. 이름보다 야구를 오래 한 사람으로 기억되고 싶어 한다.", q: "이름은 잊혀도 야구는 남는다." },
+    m46: { c: "야구 훈련 기구 개발 · 특허 2건", b: "훈련 도구를 직접 만드는 지도자. 이상한 기구가 오늘도 하나씩 늘어난다.", q: "이거 한번 써 봐. 어제 밤에 만든 건데 잘 될 것 같아!" },
+    m47: { c: "생활체육 수비 코치 9년", b: "먼저 나가서 하는 지도자. 지시 대신 직접 흙을 고르고 공을 줍는다.", q: "말은 안 해. 보고 따라 해." },
+    m48: { c: "첫 지도자 생활 · 고교 야구 주장 출신", b: "이제 막 시작한 지도자. 배운 것을 그대로 해 보려고 매일 노트를 들고 다닌다.", q: "오늘은 하나만 확실히 해 봅시다. 하나면 됩니다!" },
+    m49: { c: "목수 · 야구 방망이 제작 30년", b: "손으로 만드는 지도자. 방망이의 무게와 균형을 손끝으로 읽어 선수에게 맞춰 준다.", q: "좋은 방망이는 손이 먼저 알아. 네 손으로 느껴 봐." },
+    m50: { c: "직장인 야구 동호인 20년 · 지도자 경력 2년", b: "야구를 사랑해서 시작한 지도자. 이기고 지는 것보다 내일도 공을 던지는 게 목표다.", q: "잘하는 날도, 못하는 날도 야구는 재밌어." },
+    p1: { c: "프로 1군 선발 12년 · 통산 118승 · 투수 인스트럭터 6년", b: "프로에서 배운 것을 그대로 옮기는 지도자. 릴리스 포인트 하나를 고치기 위해 3개월을 함께 간다.", q: "공은 손끝에서 나오는 게 아니라 발에서 나온다." },
+    p2: { c: "전 프로 마무리 · 최고 구속 152km/h", b: "속도를 최우선으로 보는 지도자. 팔 각도와 하체 회전을 하나씩 맞춰 공을 빠르게 만든다.", q: "빠른 공은 못 속여. 일단 빠르게 던지고 나머지를 생각해." },
+    p3: { c: "실업팀 투수 코치 14년 · 볼넷 최소 팀 4회", b: "코너를 찌르는 법을 가르치는 지도자. 스트라이크 존을 종이에 그려 손가락으로 짚어 준다.", q: "빠를 필요 없어. 네가 원하는 곳에 던지면 돼." },
+    p4: { c: "구단 전력분석원 출신 · 투구 회전 분석 5년", b: "회전수와 무브먼트로 투수를 설명하는 지도자. 숫자로 납득시키고 몸으로 확인한다.", q: "네 공은 아래로 12cm 떨어져. 그게 네 무기야." },
+    p5: { c: "실업팀 투수 8년 · 변화구 6종 구사", b: "그립을 연구하는 지도자. 손가락 위치 하나로 공의 궤적이 달라지는 걸 재미있어 한다.", q: "그립만 바꿔도 다른 투수가 돼. 해 볼까?" },
+    p6: { c: "동네 야구 투수 10년 · 생활체육 지도자", b: "동네 투수들의 고민을 들어 주는 지도자. 어깨 아픈 이야기부터 듣는다.", q: "아프면 던지지 마. 내일도 던져야 하니까." },
+    p7: { c: "대학 야구 투수 출신 · 첫 코치 생활", b: "형 같은 막내 코치. 선배 투수들과 같이 뛰며 하루에 하나씩 배운다.", q: "같이 던져 봐요! 저도 아직 배우는 중이에요." },
+    p8: { c: "프로 1군 불펜 9년 · 최고 구속 150km/h · 투수 육성 4년", b: "구속을 끌어올리는 전문가. 하체 힘을 공에 싣는 법을 반복해서 가르친다.", q: "힘은 다리에서 와. 팔로 던지면 오래 못 가." },
+    p9: { c: "프로 1군 10년 · 통산 볼넷 122개 · 제구상 4회", b: "존의 네 귀퉁이를 자유롭게 쓰는 지도자. 어떤 카운트에서도 자신 있게 던질 곳을 정해 준다.", q: "카운트가 불리해도 겁내지 마. 던질 곳은 이미 정했어." },
+    p10: { c: "전 프로 투수 · 슬라이더·포크·커브 완성형", b: "손목의 각도를 바꿔 궤적을 숨기는 지도자. 타자가 읽지 못하는 릴리스를 만든다.", q: "타자가 알면 마술이 아니야. 마지막까지 숨겨." },
+    p11: { c: "프로 2군 선발 8년 · 연속 200이닝 소화", b: "길게 던지는 법을 아는 지도자. 힘을 아껴 7회까지 책임지는 투수로 만든다.", q: "빨리 이기려 하지 마. 끝까지 던지는 게 강한 거야." },
+    p12: { c: "프로 불펜 코치 6년 · 홀드 1위 팀", b: "불펜을 지휘하는 지도자. 오늘 누가 어떤 타자에게 강한지 표로 미리 정리해 둔다.", q: "지금 준비해. 다음 타자 셋 중에 한 명은 네가 잡아." },
+    p13: { c: "대학 투수 코치 7년 · 릴리스 포인트 교정 전문", b: "릴리스 순간을 느리게 보는 지도자. 팔꿈치 각도와 손끝 방향을 하나씩 맞춰 간다.", q: "릴리스는 한 점이야. 그 점을 흔들지 마." },
+    p14: { c: "실업팀 투수 12년 · 슬라이더 하나로 리그 정상", b: "한 구종을 완성하는 지도자. 슬라이더를 1,000구 넘게 던져 몸에 새기게 한다.", q: "한 구종으로 평생 먹고살 수 있어. 그 하나를 제대로 만들어." },
+    p15: { c: "실업팀 에이스 출신 · 투혼상 3회", b: "마운드에서 물러서지 않는 지도자. 힘든 순간일수록 한 발 더 공을 던지게 한다.", q: "마운드에서는 아무도 도망치지 마. 내가 뒤에 있다." },
+    p16: { c: "독립리그 투수 출신 · 최고 구속 148km/h", b: "힘을 키우는 훈련을 즐기는 지도자. 플라이오 훈련을 직접 만들어 함께 한다.", q: "공 하나에 힘을 다 실어 봐. 그 느낌을 기억해야 해." },
+    p17: { c: "독립리그 마무리 4년 · 세이브 30개", b: "마지막 아웃을 책임지는 마음을 가르치는 지도자. 호흡을 세 번 세는 법부터 알려 준다.", q: "마지막 한 아웃, 그걸로 다 잊혀. 네가 제일 강해." },
+    p18: { c: "사회인 야구 불펜 6년 · 시즌 40경기 등판", b: "꾸준함을 무기로 하는 지도자. 매일 같은 준비를 하는 것이 가장 어렵다는 걸 안다.", q: "대단한 건 필요 없어. 매일 나오면 돼." },
+    p19: { c: "생활체육 투수 8년 · 땅볼 유도 전문", b: "낮게 던지는 법만 파는 지도자. 공이 높으면 이유를 묻고 팔 각도를 낮춘다.", q: "낮게, 낮게. 땅볼이면 우리가 잡아 줄게." },
+    p20: { c: "고교 야구부 3년 · 공익 코치 1년", b: "야구부 출신 막내 코치. 기본 투구 폼을 학생들과 같이 다시 배운다.", q: "기본 동작부터 같이 해요. 저도 처음부터 다시 해 볼게요." },
+    b1: { c: "프로 1군 타격 코치 5년 · 팀 타율 1위 2회", b: "타격을 사랑하는 열혈 지도자. 매일 300구를 직접 던져 주며 타자의 손을 맞춘다.", q: "한 번 더! 아직 방망이가 가벼워!" },
+    b2: { c: "프로 1군 타격 12년 · 통산 타율 3할 1푼", b: "정확한 타격을 가르치는 지도자. 공의 실밥을 맞히는 법부터 다시 세운다.", q: "세게 치지 마. 정확히 맞히면 공이 알아서 멀리 가." },
+    b3: { c: "실업팀 타격 코치 15년 · 볼넷 1위 팀 5회", b: "공을 고르는 눈을 만드는 지도자. 지나가는 공을 끝까지 보게 하는 훈련을 반복한다.", q: "안 좋은 공은 치지 마. 그게 제일 강한 타격이야." },
+    b4: { c: "전 프로 외야수 · 통산 180홈런 · 타격 코치 4년", b: "장타를 만드는 지도자. 배트 스피드와 타구 각도를 함께 키워 담장을 넘게 한다.", q: "높게, 세게. 각도가 맞으면 담장은 가까워." },
+    b5: { c: "실업팀 타격왕 3회 · 연습 벌크 1일 500구", b: "반복만 믿는 지도자. 같은 스윙을 500번 시켜 몸이 기억하게 만든다.", q: "머리로 치지 마. 손이 기억하게 만들어." },
+    b6: { c: "주말리그 5년 · 타율 3할 2푼", b: "즐기면서 치는 법을 아는 지도자. 힘 빼고 방망이를 돌리는 감각을 알려 준다.", q: "힘 빼! 그게 제일 어렵고 제일 중요해." },
+    b7: { c: "대학 야구부 출신 · 첫 타격 코치", b: "이제 막 배우는 코치. 선배 타자들의 스윙을 영상으로 찍어 하나씩 분석한다.", q: "영상으로 같이 봐요! 어디가 다른지 찾아 봐요." },
+    b8: { c: "프로 1군 15년 · 통산 2,100안타", b: "정석을 지키는 지도자. 그립·스탠스·스텝을 순서대로 다시 세우게 한다.", q: "정석을 벗어나려면 정석을 먼저 알아야 해." },
+    b9: { c: "전 프로 4번 타자 · 통산 260홈런", b: "장타를 찍어 내는 지도자. 매일 같은 코스로 50구를 보내는 정확한 파워를 만든다.", q: "힘은 방향이야. 방향이 맞으면 공이 알아서 멀리 가." },
+    b10: { c: "프로 2군 타격 코치 7년 · 출루율 1위 팀", b: "공을 끝까지 보는 지도자. 치지 않고 기다리는 훈련을 두려워하지 않는다.", q: "한 번 더 기다려. 네 공이 올 때까지." },
+    b11: { c: "전 프로 주루 코치 4년 · 도루왕 2명 배출", b: "발로 안타를 만드는 지도자. 타격 후 첫 세 걸음을 초 단위로 잰다.", q: "치는 순간 이미 달리고 있어야 해." },
+    b12: { c: "대학 야구 코치 3년 · 희생타 성공률 1위", b: "팀을 위한 타격을 가르치는 지도자. 상황에 맞는 타격을 반복해서 몸에 익힌다.", q: "내 안타보다 팀 한 점이 먼저야." },
+    b13: { c: "실업팀 4번 타자 6년 · 장타율 5할", b: "힘을 다루는 법을 가르치는 지도자. 스윙 궤도를 낮게 깔아 강한 타구를 만든다.", q: "돌려! 끝까지 돌려! 중간에 멈추지 마!" },
+    b14: { c: "실업팀 작전 코치 6년 · 번트 성공률 78%", b: "작전 타격을 조립하는 지도자. 번트 각도와 방향을 손으로 잡아 맞춰 준다.", q: "번트는 겁쟁이 야구가 아니야. 가장 정확한 타격이지." },
+    b15: { c: "실업팀 타격 코치 3년 · 짧은 스윙으로 타율 3할", b: "짧게 치는 법을 가르치는 지도자. 배트를 짧게 잡고 정확하게 맞히게 만든다.", q: "짧게 잡아. 짧게 잡으면 늦지 않아." },
+    b16: { c: "실업팀 기록원 출신 · 볼넷 비율 1위 팀", b: "공 하나하나를 기록하는 지도자. 상대 투수의 습관을 표로 만들어 타자에게 건넨다.", q: "이 투수는 첫 공을 안 던져. 그걸 알고 들어가." },
+    b17: { c: "생활체육 타격 코치 9년", b: "기본기부터 가르치는 지도자. 티볼부터 다시 시작해 폼을 세운다.", q: "티부터 다시 하자. 기본이 제일 빨라." },
+    b18: { c: "대학 야구 주루 코치 2년", b: "안타를 발로 바꾸는 지도자. 타격 후 첫 스텝을 몇 번이고 다시 시킨다.", q: "치는 것보다 뛰는 게 빨라야 안타가 돼!" },
+    b19: { c: "생활체육 야수 출신 · 수비와 타격 겸업 코치", b: "수비도 타격처럼 연습하는 지도자. 타격 후 바로 달려 수비 위치를 잡는다.", q: "치고 나서 바로 뛰어. 그게 진짜 야구야." },
+    b20: { c: "대학 야구부 출신 · 첫 타격 코치 생활", b: "영상으로 배우는 젊은 코치. 선수 스윙을 찍어 같이 보며 고칠 곳을 찾는다.", q: "찍어 봤어요! 같이 보면서 고쳐 봐요." },
+    p21: { c: "프로 1군 선발 10년 · 최고 구속 158km/h · 탈삼진왕 3회", b: "속도가 모든 것을 이긴다고 믿는 지도자. 팔 각도와 하체 회전을 한 번에 잡아 선수의 공을 몇 km씩 끌어올린다.", q: "빠르면 못 쳐. 계산은 그다음이야." },
+    p22: { c: "프로 1군 14년 · 통산 볼넷 89개 · 제구상 5회", b: "공 하나를 원하는 곳에 꽂는 데 평생을 쓴 지도자. 스트라이크 존 네 귀퉁이를 손끝으로 짚어 가며 가르친다.", q: "던질 곳을 정했으면, 의심하지 마." },
+    p23: { c: "프로 1군 11년 · 변화구 7종 구사 · 통산 1,100 탈삼진", b: "변화구를 설계하듯 만드는 지도자. 타자의 타이밍을 먼저 계산하고, 그 계산을 깨는 공을 하나씩 조합한다.", q: "세 번째 공은 내가 정해. 타자보다 반 박자 먼저." },
+    p24: { c: "프로 2군 선발 9년 · 3년 연속 190이닝 · 완투 12회", b: "길게 던지는 법을 몸으로 아는 지도자. 무리하지 않고 이닝을 쌓는 요령을 하루 루틴으로 만들어 준다.", q: "천천히 강해져라. 9회까지 남는 게 이기는 거야." },
+    p25: { c: "프로 1군 마무리 8년 · 통산 210세이브 · 불펜 평균자책 1위", b: "짧고 강한 승부를 설계하는 지도자. 오늘 어떤 타자에게 누가 올라갈지 경기 전에 표로 다 정해 둔다.", q: "지금이 네 순서야. 준비는 이미 끝났어." },
+    p26: { c: "독립리그 투수 6년 · 릴리스 포인트 교정 300명", b: "릴리스 하나만 파는 지도자. 팔이 나오는 각도가 같아야 공이 흔들리지 않는다고 믿는다.", q: "릴리스가 흔들리면 공도 흔들려. 한 점만 봐." },
+    p27: { c: "실업팀 투수 코치 9년 · 땅볼 유도 1위 팀", b: "공을 낮게 던지는 미학을 가르치는 지도자. 높이 뜬 공은 이유가 있다며 손목 각도를 다시 잡아 준다.", q: "낮게, 더 낮게. 땅에 붙이면 야수가 잡아 줄게." },
+    p28: { c: "실업팀 투수 10년 · 슬라이더 하나로 리그 탈삼진 2위", b: "한 구종을 끝까지 파는 지도자. 슬라이더 1,000구를 던지게 해 손끝에 각도를 새긴다.", q: "한 구종이면 충분해. 그 하나가 두려우면 돼." },
+    p29: { c: "프로 불펜 코치 7년 · 투구 수 관리 시스템 도입", b: "투구 수를 세며 선수를 지키는 지도자. 오늘 몇 개를 던졌는지 정확히 기억해 다음 날을 바꾼다.", q: "오늘 20구를 아끼면 내일의 20구가 살아." },
+    p30: { c: "프로 2군 불펜 8년 · 통산 홀드 60개", b: "대기조를 조련하는 지도자. 불려 나갈 순간을 대비해 하루 종일 몸을 풀어 두게 만든다.", q: "언제 불릴지 모르면, 항상 준비하고 있어." },
+    p31: { c: "대학 투수 코치 8년 · 폼 교정 전문", b: "폼을 고치는 데 정평이 난 지도자. 영상으로 한 프레임씩 멈춰 세워 어긋난 곳을 찾아낸다.", q: "폼은 거짓말을 안 해. 한 프레임만 봐도 알아." },
+    p32: { c: "독립리그 최고 구속 151km/h · 스피드 트레이닝 5년", b: "속도에 미쳐 있는 지도자. 플라이오와 웨이트를 직접 짜서 선수들과 같이 뛴다.", q: "빠른 공은 하루아침에 안 나와. 오늘도 1km 올리자." },
+    p33: { c: "리틀야구 지도자 6년 · 어린이 투수 200명 배출", b: "작은 손으로 공을 잡는 법부터 가르치는 지도자. 힘보다 정확함이 먼저라고 믿는다.", q: "힘 빼고 던져. 정확하면 공이 알아서 간다." },
+    p34: { c: "군 야구팀 투수 5년 · 팔 힘 훈련 베테랑", b: "공에 힘을 싣는 법만 아는 지도자. 팔을 쓰는 게 아니라 몸을 쌓는 거라고 말한다.", q: "팔로 던지면 반년이야. 몸으로 던지면 10년이야." },
+    p35: { c: "사회인 야구 에이스 10년 · 커터 완성", b: "커터 한 구를 더 얹는 지도자. 직구처럼 오다가 마지막에 꺾이는 공을 반복해서 만든다.", q: "한 구만 더. 그 한 구가 타자를 흔들어." },
+    p36: { c: "주말리그 불펜 8년 · 시즌 30경기 등판", b: "말없이 준비를 다 해 두는 지도자. 자기 공을 던지는 순서를 절대 어기지 않는다.", q: "말은 안 해도 준비는 다 해 뒀어. 올라가." },
+    p37: { c: "실업팀 선발 7년 · 완투 8회 · 러닝 지도 전문", b: "달리기로 투수를 만드는 지도자. 오래 던지는 몸은 결국 다리에서 나온다고 말한다.", q: "오늘도 5km. 공은 그다음에 생각해." },
+    p38: { c: "대학 야구 불펜 6년 · 릴리스 타이밍 연구", b: "타자의 타이밍을 빼앗는 법을 가르치는 지도자. 같은 폼으로 다른 속도를 던지게 만든다.", q: "폼은 그대로, 속도만 바꿔. 타자가 못 읽어." },
+    p39: { c: "주말리그 최고 구속 146km/h · 직구 승부 고집", b: "직구 하나로 이기는 야구를 믿는 지도자. 변화구를 줄이고 정면 승부를 가르친다.", q: "직구로 이겨 봐. 그 맛을 알면 못 잊어." },
+    p40: { c: "생활체육 투수 12년 · 그립 지도 300회", b: "공을 감싸 쥐는 감각을 가르치는 지도자. 손가락 하나 차이로 궤적이 바뀐다고 믿는다.", q: "손끝을 느껴 봐. 공이 손 안에서 말을 걸어." },
+    p41: { c: "사회인 야구 마무리 6년 · 세이브 25개", b: "한 이닝을 계산하는 지도자. 등판하면 어떤 타자부터 상대할지 미리 시나리오를 짠다.", q: "한 이닝은 세 타자야. 첫 타자만 잡으면 돼." },
+    p42: { c: "고교 야구부 출신 · 공익 코치 2년", b: "야구부 막내 지도자. 선배들에게 배운 것을 매일 노트에 적어 다시 확인한다.", q: "하나씩 배워서 하나씩 가르칠게요!" },
+    p43: { c: "사회인 야구 투수 5년 · 캐치볼 지도 전문", b: "캐치볼을 가장 중요하게 여기는 지도자. 매일 같은 거리에서 같은 힘으로 던지게 한다.", q: "캐치볼이 전부야. 오늘도 같이 하자." },
+    p44: { c: "생활체육 지도자 4년 · 즐거운 야구 교실 운영", b: "공을 던지는 게 즐거운 지도자. 잘 던지지 못해도 웃으며 다음 공을 권한다.", q: "재밌으면 돼! 공은 저절로 좋아져." },
+    p45: { c: "주말리그 투수 4년 · 변화구 취미 연구", b: "주말리그에서 배운 잔기술을 나눠 주는 지도자. 손목 쓰는 법부터 하나씩 알려 준다.", q: "이거 해 봐, 나도 주말리그에서 배운 거야." },
+    p46: { c: "아마추어 기록원 5년 · 불펜 준비 루틴 정리", b: "모든 등판을 기록하는 지도자. 누가 언제 올라갔는지 표로 남겨 다음 준비에 쓴다.", q: "다 적어 뒀어. 네 차례는 여기 있어." },
+    p47: { c: "고교 야구부 3년 · 투구 폼 기초 지도", b: "기본 폼만 고집하는 지도자. 발 디딤부터 팔 스윙까지 순서대로 다시 가르친다.", q: "기본부터. 순서만 지키면 공이 들어가." },
+    p48: { c: "생활체육 투수 8년 · 조용한 조언자", b: "말수 적은 지도자. 선수가 물어볼 때까지 기다렸다가 한마디만 한다.", q: "필요하면 불러. 난 여기 있어." },
+    p49: { c: "여자 야구 클럽 투수 6년 · 볼 배합 노트 12권", b: "볼 배합을 노트에 적어 두는 지도자. 어떤 카운트에 무슨 공을 던졌는지 전부 기억한다.", q: "이 타자한테는 이 공. 내 노트에 다 있어." },
+    p50: { c: "직장인 야구단 투수 10년 · 캐치볼 모임 운영", b: "오늘도 캐치볼을 하는 지도자. 거창한 훈련보다 매일 공을 잡는 습관을 먼저 만든다.", q: "오늘도 캐치볼! 그거면 충분해." },
+    b21: { c: "프로 1군 16년 · 통산 타율 3할 4푼 · 타격왕 4회", b: "교타의 끝을 보여 주는 지도자. 공의 실밥에 배트를 맞히는 감각을 손끝으로 전한다.", q: "맞히는 게 아니라 얹는 거야. 그 느낌을 찾아." },
+    b22: { c: "프로 1군 4번 타자 12년 · 통산 340홈런", b: "4번 타자를 만드는 지도자. 타구 각도와 스윙 스피드를 함께 키워 담장을 넘게 한다.", q: "각도만 맞으면 공은 알아서 넘어가. 힘은 그다음이야." },
+    b23: { c: "프로 2군 타격 코치 9년 · 출루율 1위 팀 3회", b: "공을 고르는 눈을 만드는 지도자. 지나가는 공을 끝까지 보고 손을 참는 훈련을 시킨다.", q: "안 좋은 공은 치지 마. 그게 가장 강한 타격이야." },
+    b24: { c: "프로 도루왕 2회 · 주루 코치 6년", b: "발로 이기는 타격을 가르치는 지도자. 타격 후 첫 세 걸음을 초 단위로 잰다.", q: "치는 순간 이미 달리고 있어야 해." },
+    b25: { c: "프로 1군 3루수 11년 · 골든글러브 3회", b: "수비형 타격의 교과서 같은 지도자. 상황에 맞는 타격을 반복해 몸에 익힌다.", q: "내 안타보다 팀 한 점. 그게 오래 가는 야구야." },
+    b26: { c: "실업팀 타격 코치 7년 · 배트 컨트롤 전문", b: "배트를 자유자재로 다루는 지도자. 짧게 잡고 늦게 나오는 스윙을 반복해서 만든다.", q: "배트를 손 안에서 놀려 봐. 그게 컨트롤이야." },
+    b27: { c: "독립리그 4번 타자 8년 · 장타율 6할", b: "한 방이면 된다고 믿는 지도자. 큰 스윙을 두려워하지 않게 만든다.", q: "한 방이면 충분해. 겁내지 말고 돌려." },
+    b28: { c: "주말리그 타자 7년 · 초구 타격 성공률 1위", b: "첫 공부터 승부하는 지도자. 좋은 공이 오면 망설이지 말라고 가르친다.", q: "첫 공이 제일 좋아. 망설이면 놓쳐." },
+    b29: { c: "실업팀 주루 코치 5년 · 도루 성공률 80%", b: "누상에서 이기는 법을 가르치는 지도자. 리드 폭과 귀루 동작을 집요하게 반복한다.", q: "누상에서 한 발이 점수야. 세게 뛰어." },
+    b30: { c: "대학 야구 수비 코치 6년 · 수비 위치 선정 지도", b: "위치를 먼저 잡는 지도자. 타자 성향에 따라 한 발씩 미리 움직이게 만든다.", q: "공이 오기 전에 움직여. 그게 수비야." },
+    b31: { c: "실업팀 3할 타자 6년 · 정확한 스윙 지도", b: "스윙을 정확하게 만드는 지도자. 헛스윙을 줄이는 것부터 시작한다.", q: "정확하게 맞히면 결과는 따라와. 서두르지 마." },
+    b32: { c: "대학 야구 4번 타자 · 장타 지도 4년", b: "장타의 기본기를 세우는 지도자. 하체 회전과 배트 궤도를 순서대로 맞춘다.", q: "기본만 되면 공은 멀리 가. 순서를 지켜." },
+    b33: { c: "배팅 케이지 운영 8년 · 하루 800구 상대", b: "케이지에서 하루를 보내는 지도자. 같은 공을 계속 던져 주며 손을 맞춘다.", q: "한 100구만 더. 손이 기억하게." },
+    b34: { c: "사회인 야구 4번 타자 10년 · 팀 홈런 1위", b: "힘을 키우자는 지도자. 웨이트와 스윙을 함께 늘려 타구를 강하게 만든다.", q: "힘은 배신 안 해. 오늘도 한 세트 더." },
+    b35: { c: "사회인 야구 3할 타자 8년 · 시즌 볼넷 60개", b: "공을 오래 보는 지도자. 치지 않고 기다리는 연습을 두려워하지 않는다.", q: "기다려. 네 공이 올 때까지." },
+    b36: { c: "주말리그 도루 40개 · 스타트 지도 5년", b: "스타트의 기술을 가르치는 지도자. 투수의 버릇을 읽고 출발 신호를 만든다.", q: "투수 발을 봐. 그게 출발 신호야." },
+    b37: { c: "실업팀 유격수 7년 · 송구 정확도 1위", b: "송구를 정확하게 만드는 지도자. 발과 어깨를 같이 돌려 공을 똑바로 보낸다.", q: "정확하게 던져. 세게는 그다음이야." },
+    b38: { c: "실업팀 타격 코치 4년 · 짧은 스윙 지도", b: "짧은 스윙을 고집하는 지도자. 배트를 짧게 잡으면 늦지 않는다고 말한다.", q: "짧게 잡아. 짧으면 늦지 않아." },
+    b39: { c: "사회인 야구 장타자 8년 · 봉중간 타격 연구", b: "방망이 가운데에 맞히는 법을 파는 지도자. 힘을 빼야 공이 멀리 간다고 믿는다.", q: "봉중간! 거기 맞으면 공이 날아가." },
+    b40: { c: "대학 야구 기록원 6년 · 볼넷 비율 1위 팀", b: "기다리는 야구를 가르치는 지도자. 상대 투수의 습관을 표로 정리해 건넨다.", q: "이 투수는 첫 공을 안 던져. 알고 들어가." },
+    b41: { c: "실업팀 2루수 8년 · 더블플레이 120회", b: "수비를 지휘하는 지도자. 내야를 입으로 막는 법을 가르친다.", q: "서로 말해. 내야는 소리로 막는 거야." },
+    b42: { c: "여자 야구단 타자 5년 · 타격 교실 운영", b: "타격을 처음 배우는 사람을 가르치는 지도자. 티볼부터 다시 시작해 폼을 세운다.", q: "처음부터 같이 해요. 티부터 다시!" },
+    b43: { c: "생활체육 야구 6년 · 배트 스윙 교실", b: "일단 휘두르라고 말하는 지도자. 고민보다 스윙이 먼저라고 믿는다.", q: "생각은 나중에! 일단 휘둘러!" },
+    b44: { c: "고교 야구부 출신 · 볼 보는 연습 지도", b: "공을 보는 연습만 시키는 지도자. 지나가는 공을 세지 않는 법을 가르친다.", q: "안 치는 연습도 훈련이야. 해 봐." },
+    b45: { c: "사회인 야구 주루 5년 · 달리기 교실 운영", b: "달리는 재미를 알려 주는 지도자. 빠르지 않아도 끝까지 뛰게 만든다.", q: "빠르지 않아도 돼. 멈추지 마!" },
+    b46: { c: "아마추어 기록원 5년 · 수비 기록 정리", b: "기록으로 수비를 가르치는 지도자. 어느 코스로 공이 오는지 표로 보여 준다.", q: "네 자리로 오는 공은 정해져 있어. 표를 봐." },
+    b47: { c: "타격 교실 4년 · 자세 교정 전문", b: "타격 자세를 고치는 지도자. 거울 앞에서 스탠스를 다시 세우게 한다.", q: "거울 봐. 어깨가 먼저 돌아가고 있어." },
+    b48: { c: "생활체육 타자 8년 · 힘 빼기 지도", b: "힘을 빼는 스윙을 가르치는 지도자. 긴장을 풀어야 배트가 빨라진다고 말한다.", q: "힘 빼! 그게 제일 어렵고 제일 중요해." },
+    b49: { c: "주말리그 대주자 출신 · 스타트 교실 3년", b: "한 발 빠르게 움직이는 법을 가르치는 지도자. 출발 신호를 몸에 새기게 한다.", q: "한 발만 빨라도 안타야. 그거면 돼." },
+    b50: { c: "고교 야구 외야수 3년 · 뜬공 지도 2년", b: "뜬공을 잡는 법을 가르치는 지도자. 첫 스텝과 낙하 지점을 읽는 눈을 만든다.", q: "첫 스텝이 전부야. 공보다 먼저 움직여." },
+};
+Object.keys(COACH_POOL).forEach(k => COACH_POOL[k].forEach(c => {
+  if (!c.tend) c.tend = COACH_TEND0[c.id] || '';
+  const p = COACH_PROFILE[c.id];
+  if (p) { c.career = p.c; c.bio = p.b; c.quote = p.q; }
+  c.img = 'assets/coaches/' + c.id + '.webp';
+}));
+
 /* 등급별 인원 — 검수·화면이 이 표를 그대로 읽는다 */
 const COACH_TIER_NEED = { mgr: { S: 8, A: 12, B: 15, C: 15 }, pit: { S: 8, A: 12, B: 15, C: 15 }, bat: { S: 8, A: 12, B: 15, C: 15 } };   /* v90 — 150명 통일 */
 const COACH_POOL_SIZE = 50;   /* v90 — 보직별 인재 풀 50명 */
@@ -32058,7 +32292,8 @@ function openCoachCenter(role) {
         : blocked ? '계약 중 · 교체 불가' : money(coachCostOf(x, false)) + (x.fame ? ` + 명성 ${x.fame}` : '');
       return `<div class="ccRow${on ? ' on' : ''}" style="border:1px solid ${on ? 'rgba(255,209,102,.85)' : 'rgba(160,190,230,.22)'};background:${on ? 'linear-gradient(160deg,#3a2a13,#171006)' : 'rgba(10,16,28,.72)'}">
         <span class="tier" style="background:${x.tier === 'S' ? '#ffd166' : x.tier === 'A' ? '#c9d6ea' : '#d3a679'}">${x.tier}</span>
-        <span class="w"><b class="nm">${x.name} · ${x.tag}<i class="tend">${x.tend || c.role}</i></b><span class="ef">${eff}${sig}</span></span>
+        <span class="ccPho" data-cp="${c.k}:${x.id}" title="${x.name} 프로필"><img src="assets/coaches/${x.id}.webp" alt="${x.name}" loading="lazy"></span>
+        <span class="w"><b class="nm" data-cp="${c.k}:${x.id}">${x.name} · ${x.tag}<i class="tend">${x.tend || c.role}</i></b><span class="ef">${eff}${sig}</span></span>
         <button class="hire" data-hire="${c.k}:${x.id}" ${dis ? 'disabled' : ''} style="border:1px solid ${on ? 'rgba(255,209,102,.5)' : 'rgba(255,209,102,.9)'};background:${dis ? 'rgba(255,209,102,.12)' : 'linear-gradient(#f6d98a,#c9992f)'};color:${dis ? '#ffd166' : '#231703'}">${label}</button>
       </div>`;
     }).join('');
@@ -32104,6 +32339,64 @@ function openCoachCenter(role) {
         <div class="bs">계약 — 보직마다 <b>한 시즌 1명</b>. 계약하면 다음 시즌까지 바꿀 수 없고, 새 시즌에 새 후보 3명이 리스트업됩니다.</div>
       </div></details>${html}
       ${market ? `<button class="mkGo alt" data-ccclose="1" style="margin-top:4px">시장 닫기</button>` : ''}</div>`);
+}
+/* ══ v93 — 코치 프로필 상세 모달 ══════════════════════════════════════════
+   초빙 센터 목록에서 **사진이나 이름**을 누르면 열린다. 한 화면에
+   큰 사진(92px) · 이름·별명 · 등급·보직·성향 · 몸값 · 출신 경력 · 지도 철학 · 한마디 ·
+   훈련 효과를 보여 주고, 하단 버튼은 목록의 [초빙]과 **똑같은 길(data-hire)**로 들어간다
+   (보직당 시즌 1명 계약 · 고액·명성 조건은 coachConfirm 확인 시트를 거친다).
+   목록으로 돌아가는 [목록] 버튼도 둔다. */
+function openCoachProfile(role, id) {
+  if (!hasClub()) return false;
+  const cand = (COACH_POOL[role] || []).find(x => x.id === id);
+  if (!cand) { toast('코치 정보를 찾을 수 없습니다'); return false; }
+  const roleName = (COACHES.find(c => c.k === role) || {}).name || '코치';
+  const on = (CLUB.coach[role] || {}).id === cand.id;
+  const ct = coachContractOf(role);
+  const lock = coachLocked(role);
+  const market = coachMarketOpen();
+  const signed = coachSignedThisSeason(role);
+  const blocked = !on && !!lock;
+  const done = on && !!ct && ct.covered;
+  const renewNow = on && !!ct && ct.expired && market;
+  const closed = !on && signed;                       /* v90 — 보직마다 한 시즌 1명 계약 */
+  const dis = (on && (done || !market)) || blocked || closed;
+  const hireFee = coachCostOf(cand, false);
+  const label = on
+    ? (renewNow ? '재계약 ' + money(coachCostOf(cand, true))
+      : done ? (market ? '계약 완료' : '재임 중')
+      : (market ? '재계약 ' + money(coachCostOf(cand, true)) : '재임 중'))
+    : closed ? '이번 시즌 계약 완료'
+    : blocked ? '계약 중 · 교체 불가'
+    : money(hireFee) + (cand.fame ? ` + 명성 ${cand.fame}` : '') + ' 초빙';
+  const eff = String(cand.ef || '').split(' · ').filter(Boolean).map(s2 => `<span>${s2}</span>`).join('');
+  const html = `<div class="cpWrap">
+    <div class="cpTop">
+      <img class="cpPho" src="assets/coaches/${cand.id}.webp" alt="${cand.name}">
+      <div class="cpId">
+        <b class="cpNm">${cand.name}</b>
+        <span class="cpTag">${cand.tag}</span>
+        <div class="cpMeta"><span class="ofTier t${cand.tier}">${cand.tier}</span>
+          <em>${roleName}</em><em>${cand.tend || roleName}</em>${on ? '<em style="background:#8a6423">현재 담당</em>' : ''}</div>
+        <div class="cpMoney">${money(hireFee)}<i>${cand.fame ? ` · 명성 ${cand.fame}` : ''} · 계약 1년</i></div>
+      </div>
+    </div>
+    <div class="cpSec"><b>출신 경력</b><p>${cand.career || '—'}</p></div>
+    <div class="cpSec"><b>지도 철학</b><p>${cand.bio || '—'}</p></div>
+    <div class="cpQuote">${cand.quote || ''}</div>
+    <div class="cpBox">
+      <div class="r"><span>기본 훈련 성장</span><b>${coachBaseTxt(cand.tier)}</b></div>
+      <div class="r"><span>개인 특기</span><b>${cand.sig ? cand.sig + ' 훈련 +' + cand.sigPct + '%' : '—'}</b></div>
+      <div class="r"><span>${roleName} 전용</span><b>${(COACH_FOCUS[role] || {}).txt || '—'}</b></div>
+    </div>
+    <div class="cpEf">${eff}</div>
+  </div>`;
+  openModal(`${cand.name} · ${cand.tag}`,
+    `${roleName} · ${cand.tier}급 · ${cand.tend || roleName} · ${money(hireFee)}${cand.fame ? ` + 명성 ${cand.fame}` : ''}`,
+    html);
+  openModalFoot(`<div class="cpFoot"><button class="cpBack" data-cpback="${role}">목록</button>
+    <button class="mkGo" data-hire="${role}:${cand.id}" ${dis ? 'disabled' : ''}>${label}</button></div>`);
+  return true;
 }
 /* v28 — 입부·스카우트 센터: 중학교 유망주 / 교내 입부 테스트
    v83b — 시드 난수(admitRng): `makeRng(hashStr(key))` 의 **첫 난수는 씨앗에 거의 선형**이라
@@ -32771,10 +33064,14 @@ function coachStripHtml() {
   return `<div class="coachRow">` + COACHES.map(c => {
     const info = coachInfo(c.group), n = (mem[c.group] || []).length;
     const hired = coachHired(c.k);
+    /* v93 — 배정된 코치의 프로필 사진. 아직 선임 전(기본 코치)이면 이름 첫 글자 아바타 */
+    const ph = (hired && hired.id)
+      ? `<img class="cPho" src="assets/coaches/${hired.id}.webp" alt="${hired.name}">`
+      : `<span class="cPho init">${String(info.person.name || '?').slice(0, 1)}</span>`;
     return `<button class="coachCard" data-act="coach" title="${c.name} 초빙 센터">
-      <span class="cAv" style="--cc:${c.color}">${c.short}${hired ? ' <b style="font-size:8px;color:#ffd166">' + hired.tier + '</b>' : ''}</span>
+      <span class="cTop"><span class="cAv" style="--cc:${c.color}">${c.short}${hired ? ' <b style="font-size:8px;color:#ffd166">' + hired.tier + '</b>' : ''}</span>${ph}</span>
       <b>${c.name} ${info.person.name}</b>
-      <i>${info.style.n}</i>
+      <i>${hired ? hired.tag : info.style.n}</i>
       <em>${TRAIN_GROUPS[c.group].name} ${n}명 · 초빙</em>
       <span class="cEf">${hired ? hired.ef : info.style.txt}</span>
     </button>`;
@@ -40976,7 +41273,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=92', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=93', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);

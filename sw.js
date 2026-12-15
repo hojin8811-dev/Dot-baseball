@@ -1,4 +1,8 @@
-/*! 꼬마베이스볼 v92 — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+/*! 꼬마베이스볼 v93 — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+    v93 변경
+     · 코치 프로필 사진 150장(assets/coaches/{m1~m50,p1~p50,b1~b50}.webp)이 새로 들어와
+       감독실·라커룸 코치 카드와 초빙 센터 목록·상세 모달이 그 사진을 쓴다. 그림이 늘었으니
+       캐시 이름을 v93 으로 올린다(사진은 화면에 필요할 때 받는다 — PRECACHE 는 그대로).
     v92 변경
      · 볼배합 수싸움(사인·노림) · 시프트 이동 연출 · 포구/송구 동작은 index.html 만 바뀌었다.
        그림 추가가 없어 캐시 이름만 v92 로 올린다.
@@ -68,7 +72,7 @@
     v72 변경
      · 매니저 동작 3종(`_full`·`_p2`·`_p3`)은 **무대를 열 때 그 매니저의 나머지 동작만** 미리 받는다
        (전 36장 2.9MB 를 install 에서 받지 않는다 — 첫 화면 부하는 v71 그대로). */
-var CACHE = 'dot-baseball-v92-20261215';
+var CACHE = 'dot-baseball-v93-20261215';
 var CACHE_OLD = /^dot-baseball-v/;
 var PRECACHE = ['./', './index.html', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',
