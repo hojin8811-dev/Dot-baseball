@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v93 고교야구</title>
+<title>꼬마베이스볼 · v94 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -300,6 +300,13 @@
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .mHead .x{margin-left:auto;width:26px;height:26px;border-radius:5px;cursor:pointer;flex:0 0 auto;
     border:1px solid #6b4f1e;background:#1a1108;color:#e8dcc0;font-size:12px;line-height:1;font-weight:800}
+  /* v94 — 안내문이 긴 모달(코치 초빙 센터)은 부제를 제목·✕ 아래 **한 줄 전체 폭**으로 내린다.
+     예전엔 제목과 ✕ 사이에 끼어 2줄로 쪼개지고 아래 경계에 붙었다. */
+  .mHead.stack{flex-wrap:wrap;row-gap:2px;padding-bottom:9px}
+  .mHead.stack h3{order:1}
+  .mHead.stack .x{order:2}
+  .mHead.stack .sub{order:3;flex:1 1 100%;margin-top:2px;padding:0 1px 1px;
+    -webkit-line-clamp:2;line-height:1.45}
   .mBody{padding:7px 9px 9px;overflow:auto;display:flex;flex-direction:column;gap:5px}
   .mBody>*{flex:0 0 auto}
   .mNote{font-size:9.5px;color:#9a8a6c;padding:0 3px 3px;letter-spacing:.01em;line-height:1.6}
@@ -4731,16 +4738,28 @@ body{background:#101419;color:var(--tx)}
   box-shadow:0 6px 20px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,230,170,.14);
   opacity:0;transform:translateY(-8px);transition:opacity .22s,transform .22s}
 #mgrRep.hidden{display:none}
-/* v92 — 볼배합 작은 아이콘 버튼(필드 아래 오른쪽 · 야구장을 가리지 않는다) */
+/* v92 — 볼배합 작은 아이 버튼(필드 아래 오른쪽 · 야구장을 가리지 않는다)
+   v94 — 아이콘 아래 한 글자 라벨(몸·바·정 / 직·변·컷)을 넣어 폰에서도 무엇을 누르는지 보이게.
+   버튼 높이가 24→30px 로 커진 만큼 배지는 그 위(bottom 100px)에 둔다. */
 #mixBar{position:absolute;right:6px;bottom:56px;z-index:8;display:flex;gap:4px;align-items:center;
   padding:3px 4px;border-radius:6px;background:rgba(12,18,28,.62);border:1px solid rgba(255,220,150,.24)}
 #mixBar .mxLbl{font:900 8px var(--sans);color:#ffd9a0;letter-spacing:.04em;padding:0 1px;white-space:nowrap}
-#mixBar button{width:26px;height:24px;display:grid;place-items:center;border-radius:4px;padding:0;
-  border:1px solid rgba(255,255,255,.18);background:rgba(26,34,46,.78);color:#dfe8f2}
-#mixBar button svg{width:14px;height:14px}
+#mixBar button{width:30px;height:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  border-radius:4px;padding:0;border:1px solid rgba(255,255,255,.18);background:rgba(26,34,46,.78);color:#dfe8f2}
+#mixBar button svg{width:12px;height:12px;flex:0 0 auto}
+#mixBar button i{font:900 7.5px var(--sans);font-style:normal;line-height:1;letter-spacing:-.02em;margin-top:1px}
 #mixBar button.on{background:linear-gradient(180deg,#ffe08a,#d9a940);color:#2a1a05;border-color:#fff0c0}
 #mixBar button:active{transform:translateY(1px)}
 #fieldWrap.mrepOn #mixBar{opacity:.35}
+/* v94 — 볼배합 선택 배지 — 예전엔 toast 가 필드 28.5%에 떠서 결과 팝(OUT!·땅볼 아웃) 글자를 덮었다.
+   버튼 바로 위(필드 아래 오른쪽)로 옮겨 결과 팝·존과 절대 겹치지 않게 한다. */
+#mixBadge{position:absolute;right:6px;bottom:100px;z-index:8;display:none;max-width:170px;
+  padding:2px 7px 3px;border-radius:5px;border:1px solid rgba(255,215,140,.55);
+  background:rgba(10,16,24,.9);color:#ffe8bb;font:900 9px var(--sans);letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+  box-shadow:0 3px 10px rgba(0,0,0,.45)}
+#mixBadge.on{display:block}
+#fieldWrap.mrepOn #mixBadge{opacity:.35}
 /* v91 — 매니저 제보가 떠 있는 동안은 LIVE 칩을 감춰 필드 태그가 겹치지 않는다 */
 #fieldWrap.mrepOn #live{opacity:0;transition:opacity .18s}
 #fieldWrap:has(#mgrRep.show) #live{opacity:0}
@@ -6482,7 +6501,8 @@ table.stand tr.me td.pct{color:#a35f18!important}
 .ccTier button{flex:0 0 auto;font:800 10px var(--sans);padding:4px 10px;border-radius:99px;
   background:#fff;border:1px solid #ddd6c6;color:var(--mute2);cursor:pointer;line-height:1.2}
 .ccTier button.on{background:var(--navy);border-color:var(--navy);color:#fff}
-.ccTier em{font:700 9.5px var(--sans);color:var(--mute);margin-left:auto;align-self:center;font-style:normal}
+.ccTier em{font:700 9.5px var(--sans);color:var(--mute);margin-left:auto;align-self:center;font-style:normal;
+  padding:0 6px;margin-right:2px;border-radius:99px;background:#f2eee4}
 .ccRow .tend{display:inline-block;font:700 8.5px var(--sans);color:var(--mute2);background:#f2eee4;
   border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:1px}
 @media (max-width:374px){
@@ -8101,8 +8121,9 @@ html.clutchBadge #talkChip{bottom:74px}
 #board .sb-center .atkBadge{margin:0}
 #board .bases{margin-top:7px;margin-bottom:0}
 /* ③ 오른쪽 배지 줄(중계캠·LIVE)이 카드 3째 줄 끝과 스치는 것 — 카드 안쪽 오른 여백을 배지 폭에 맞춘다 */
-#hlFast .hfBox{padding-right:76px!important}
-#camTag{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hlFast .hfBox{padding-right:94px!important}
+/* v94 — `중계캠 ×1.35` 가 66px 에서 `중계캠 ×1....` 로 잘리던 것 — 배율이 끝까지 보이게 폭을 넓힌다 */
+#camTag{max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.06em;padding:2px 6px}
 .schFeat{cursor:pointer}
 .schFeat .sfTap{display:block;margin-top:3px;font:900 8.5px var(--sans);color:#8a6a2a;opacity:.92;letter-spacing:-.01em}
 #live{left:auto;right:6px;top:72px}
@@ -8175,7 +8196,7 @@ body.adminOn #adminSkipFab{top:140px}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v93</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v94</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8271,6 +8292,8 @@ body.adminOn #adminSkipFab{top:140px}
     <div class="corner" id="cornerR"><img id="cornerRImg" alt="" src="assets/logos/logo_01.png"><span>HOME</span></div>
     <!-- v92 — 볼배합 수싸움: 경기 흐름을 가리지 않는 작은 아이콘 버튼 3개(수비=사인 · 공격=노림) -->
     <div id="mixBar" aria-label="볼배합"></div>
+    <!-- v94 — 볼배합 선택 배지: 결과 팝과 겹치지 않게 버튼 바로 위에 띄운다 -->
+    <div id="mixBadge" aria-live="polite"></div>
     <button id="skipBtn" hidden><b>▶▶</b> 스킵하기</button>
     <!-- v25 — 학교 응원전 치어리더 컷신(비차단·약 2초·터치 통과) -->
     <div id="cheerCut" class="hidden" aria-hidden="true">
@@ -8424,7 +8447,7 @@ body.adminOn #adminSkipFab{top:140px}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v93</i></div>
+          <div class="tsKick">고교야구 감독기<i>v94</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -15357,18 +15380,32 @@ function spawnRunner(team, from, to, delay = 0, name = null, safe = true, spd = 
    · 상대(AI)도 같은 규칙을 쓴다 — 타자의 컨택·파워·선구안·개성으로 약점을 찔러 사인을 고른다. */
 const V92_FAST = ['fast', 'twoseam', 'cutter', 'sinker', 'rising', 'gyro'];   /* 직구 계열 */
 const V92_SIGNS = [
-  { k: 'inside', n: '몸쪽 승부', s: '몸쪽', tone: 'red' },
-  { k: 'away', n: '바깥쪽 유인', s: '바깥', tone: 'sky' },
-  { k: 'center', n: '정면 승부', s: '정면', tone: 'cream' }
+  { k: 'inside', n: '몸쪽 승부', s: '몸쪽', lb: '몸', tone: 'red' },
+  { k: 'away', n: '바깥쪽 유인', s: '바깥쪽', lb: '바', tone: 'sky' },
+  { k: 'center', n: '정면 승부', s: '정면', lb: '정', tone: 'cream' }
 ];
 const V92_HUNTS = [
-  { k: 'fast', n: '직구 노림', s: '직구', tone: 'red' },
-  { k: 'break', n: '변화구 노림', s: '변화', tone: 'lav' },
-  { k: 'cut', n: '커트', s: '커트', tone: 'aqua' }
+  { k: 'fast', n: '직구 노림', s: '직구', lb: '직', tone: 'red' },
+  { k: 'break', n: '변화구 노림', s: '변화구', lb: '변', tone: 'lav' },
+  { k: 'cut', n: '커트', s: '커트', lb: '컷', tone: 'aqua' }
 ];
 const V92_NAME = {};
 V92_SIGNS.concat(V92_HUNTS).forEach(o => { V92_NAME[o.k] = o.n; });
 const V92 = { sign: null, hunt: null, last: null, log: [], shift: null, pops: 0 };
+/* v94 — 볼배합 선택 배지(필드 아래 오른쪽 · 결과 팝을 덮지 않는다). toast 는 경기장 28.5%에 떠서
+   `OUT!` · `땅볼 아웃` 배너 글자를 가렸기 때문에 이 안내만 전용 배지로 띄운다. */
+let v92BadgeT = 0;
+function v92Badge(txt) {
+  const el = $('mixBadge'); if (!el) return null;
+  el.textContent = txt; el.classList.add('on');
+  clearTimeout(v92BadgeT);
+  v92BadgeT = setTimeout(() => el.classList.remove('on'), 2000);
+  return txt;
+}
+function v92BadgeHide() {
+  const el = $('mixBadge'); if (el) el.classList.remove('on');
+  clearTimeout(v92BadgeT);
+}
 function v92Ensure() {
   if (!st.mix || typeof st.mix !== 'object') st.mix = {};
   if (!st.hunt || typeof st.hunt !== 'object') st.hunt = {};
@@ -15449,7 +15486,7 @@ const V92_ICON = {
 function v92PaintMix(force) {
   const bar = $('mixBar');
   if (!bar) return null;
-  if (!st.started || st.over) { bar.style.display = 'none'; return null; }
+  if (!st.started || st.over) { bar.style.display = 'none'; v92BadgeHide(); return null; }
   bar.style.display = '';
   const batting = battingKey() === st.my;
   const list = batting ? V92_HUNTS : V92_SIGNS;
@@ -15460,7 +15497,7 @@ function v92PaintMix(force) {
   bar.innerHTML = '<span class="mxLbl">' + (batting ? '노림' : '사인') + '</span>' + list.map(o =>
     '<button type="button" class="mx' + (cur === o.k ? ' on' : '') + '" data-mix="' + (batting ? 'hunt' : 'sign') + ':' + o.k +
     '" aria-label="' + o.n + '" aria-pressed="' + (cur === o.k ? 'true' : 'false') + '" title="' + o.n + '">' +
-    (V92_ICON[o.k] || '') + '</button>').join('');
+    (V92_ICON[o.k] || '') + '<i>' + o.lb + '</i></button>').join('');
   return { batting: batting, cur: cur, n: list.length };
 }
 function v92TapMix(kind, k) {
@@ -15476,8 +15513,8 @@ function v92TapMix(kind, k) {
   V92.lastCmd = { kind: kind, k: next, at: Math.round((st.clock || 0) * 100) / 100 };
   v92PaintMix(true);
   try { sfx.ui(); } catch (e) {}
-  if (next === 'normal') { toast((batting ? '노림 해제' : '사인 해제') + ' · 기본 승부'); return next; }
-  toast((batting ? '노림 · ' : '사인 · ') + o.n);
+  if (next === 'normal') { v92Badge((batting ? '노림 해제' : '사인 해제') + ' · 기본 승부'); return next; }
+  v92Badge((batting ? '노림' : '사인') + ' · ' + o.s);
   if (st.stage === 'idle' && !st.over) {
     if (batting) sayC(o.k === 'fast' ? '직구를 노립니다 — 초구부터 돌립니다.' : o.k === 'break' ? '변화구를 노리고 기다립니다.' : '커트로 버팁니다 — 볼을 흘려보내지 않습니다.', 1.8);
     else sayC(o.k === 'inside' ? '몸쪽 승부 — 타자 몸쪽으로 붙입니다.' : o.k === 'away' ? '바깥쪽 유인 — 존 밖으로 빼어냅니다.' : '정면 승부 — 존 한가운데로 밀어붙입니다.', 1.8);
@@ -19110,7 +19147,7 @@ document.addEventListener('click', e => {
   shareResult(b.dataset.share);
 });
 window.__V82B = {
-  get ver() { return 'v93'; },
+  get ver() { return 'v94'; },
   get url() { return SHARE_URL; },
   get canShare() { return !!navigator.share; },
   ach(kind) { return shareAch(kind); },
@@ -19607,9 +19644,12 @@ function doPinch(i) {
 
 /* ── 22. 모달 · 지시 메뉴 ─────────────────────────────── */
 let pausedByModal = false;
-function openModal(title, sub, html) {
+function openModal(title, sub, html, opts) {
   $('mTitle').textContent = title;
   $('mSub').textContent = sub || '';
+  /* v94 — 부제가 긴 모달은 헤더를 2줄 구성(제목·✕ / 부제 전체 폭)으로 연다 */
+  const mh = document.querySelector('#modal .mHead');
+  if (mh) mh.classList.toggle('stack', !!(opts && opts.stack));
   $('mBody').innerHTML = html;
   $('mBody').classList.remove('mndBody');   /* v73b — 마운드 시트 전용 레이아웃 클래스는 열 때마다 초기화 */
   $('mBody').scrollTop = 0;
@@ -22777,6 +22817,13 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v94', d: '2026-12-15', t: '볼배합 버튼 한 글자 라벨 · 결과 팝 비겹침', b: [
+    '볼배합 사인·노림 버튼에 아이콘과 함께 한 글자 라벨(몸·바·정 / 직·변·컷)을 넣었습니다.',
+    '볼배합 선택 안내가 결과 팝(OUT! · 땅볼 아웃) 글자를 덮지 않도록 버튼 바로 위로 옮겼습니다.',
+    '사인·노림 배지 문구를 짧게(사인 · 몸쪽 / 노림 · 직구) 줄였습니다.',
+    '중계캠 배지가 배율(×1.35)까지 잘리지 않고 보입니다.',
+    '코치 초빙 센터 모달의 안내문·우측 라벨 여백을 정리했고, 훈련 안내를 주 1회 기준으로 바로잡았습니다.'
+  ] },
   { v: 'v93', d: '2026-12-15', t: '감독·코치 150명 프로필 사진과 소개', b: [
     '투수 코치 30명 · 타격 코치 30명이 새로 들어와 인재 풀이 보직마다 50명씩, 모두 150명이 되었습니다.',
     '감독·코치 150명 전원이 자기 프로필 사진과 출신 경력 · 지도 철학 · 한마디를 갖고 있습니다.',
@@ -32338,7 +32385,8 @@ function openCoachCenter(role) {
         <div class="bs">몸값 — C 200~280 · B 380~520 · A 1,100~1,400 · <b>S 2,800~3,400만원</b> (S는 명성 43~55 필요)</div>
         <div class="bs">계약 — 보직마다 <b>한 시즌 1명</b>. 계약하면 다음 시즌까지 바꿀 수 없고, 새 시즌에 새 후보 3명이 리스트업됩니다.</div>
       </div></details>${html}
-      ${market ? `<button class="mkGo alt" data-ccclose="1" style="margin-top:4px">시장 닫기</button>` : ''}</div>`);
+      ${market ? `<button class="mkGo alt" data-ccclose="1" style="margin-top:4px">시장 닫기</button>` : ''}</div>`,
+    { stack: true });   /* v94 — 긴 안내문은 헤더 부제를 전체 폭(제목/✕ 아래)으로 내린다 */
 }
 /* ══ v93 — 코치 프로필 상세 모달 ══════════════════════════════════════════
    초빙 센터 목록에서 **사진이나 이름**을 누르면 열린다. 한 화면에
@@ -36590,7 +36638,7 @@ const MGR_TUT_CUTS = [
   { k: '라커룸', t: '야구는 9명, 마운드는 3·2·1',
     p: '타순 9명, 투수는 선발 3·중계 2·마무리 1.',
     tip: '라커룸 › 카드 톡 = 1탭 교체' },
-  { k: '훈련', t: '경기 전엔 훈련 두 번',
+  { k: '훈련', t: '경기 전엔 훈련 한 번',
     p: '훈련하면 준비도·집중력 ↑',
     tip: '홈 › 훈련하기 (주 1회)' },
   { k: '시즌 목표', t: '주말리그 50경기, 그리고 여름',
@@ -41273,7 +41321,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=93', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=94', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
