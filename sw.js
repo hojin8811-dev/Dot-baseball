@@ -1,4 +1,7 @@
-/*! 꼬마베이스볼 v90 — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+/*! 꼬마베이스볼 v90b — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+    v90b 변경
+     · GA4 표준 스니펫 교체(gtag.js + gtag('config') · 기존 GTM 로더 제거)는 index.html 만 바뀌었다.
+       그림 추가가 없어 캐시 이름만 v90b 로 올린다.
     v90 변경
      · 스킵 엔진 정상화(타석 단위 시뮬 · 투수 OVR 반영 · 타율/체력 정상) · 선발 80구/중계 20구 ·
        코치 인재 풀 150명·보직별 탭·시즌당 3명 리스트업 · 입부 교체 대상 미리보기 · 팀 전력 비교 ·
@@ -58,7 +61,7 @@
     v72 변경
      · 매니저 동작 3종(`_full`·`_p2`·`_p3`)은 **무대를 열 때 그 매니저의 나머지 동작만** 미리 받는다
        (전 36장 2.9MB 를 install 에서 받지 않는다 — 첫 화면 부하는 v71 그대로). */
-var CACHE = 'dot-baseball-v90-20261215';
+var CACHE = 'dot-baseball-v90b-20261215';
 var CACHE_OLD = /^dot-baseball-v/;
 var PRECACHE = ['./', './index.html', './manifest.json',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',
