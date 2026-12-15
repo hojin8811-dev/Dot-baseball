@@ -1,3 +1,27 @@
+> 기준 **v90b · 2026-12-15 · 라이브 `?v=90b`** (**GA4 표준 태그 교체 핫픽스** — `gtm.js?id=G-…`(GTM 로더) 제거 · `gtag.js` + `gtag('config','G-CCP05WMMWC')` 1회 · 게임 로직·밸런스·UI 무변경)
+
+
+## ★ v90b — GA4 표준 스니펫 교체 (뮤즈 08:00 QA · GTM 태그 미인식 메일)
+
+> · **왜** — `<head>`에 `gtm.js?id=G-CCP05WMMWC`(GTM 로더)만 있고 `gtag('config', …)`가 없어 GA4 속성이 페이지 조회를 받지 못했다(Google Tag Manager에서도 태그 미인식 메일). 호진 님 승인("네, 표준 GA4 스니펫으로 바로 교체해 줘")으로 v88 스니펫을 표준형으로 바꾼 **핫픽스** — 게임 로직·밸런스·UI는 손대지 않았다.
+
+### ⓐ 태그 교체
+> · `<head>` 직후에 표준 GA4 스니펫 **1회**: `gtag/js?id=G-CCP05WMMWC`(async) + `window.dataLayer`/`function gtag()` + `gtag('js', new Date())` + **`gtag('config', 'G-CCP05WMMWC')`**.
+> · 기존 `<script async src=".../gtm.js?id=G-CCP05WMMWC">` 삭제 — 측정 ID를 GTM 로더로 부르던 잘못된 조합이었다.
+> · 중복 0 전수 확인: `index.html` 안 `googletagmanager` 요청 1개 · `gtag('config')` 1회 · `dataLayer` 정의 1회. `privacy.html` · `sw.js` · `manifest.json` · `tools/` 에는 태그 삽입 없음.
+
+### ⓑ 표기·캐시
+> · `<title>` `꼬마베이스볼 · v90b 고교야구` · 헤더 브랜드 배지 `v90b` · 타이틀 화면 `고교야구 감독기 v90b` · 내부 표기 `__V82B.ver = 'v90b'` (`?v=90b` 쿼리와 같은 번호).
+> · `sw.js` 캐시 이름 `dot-baseball-v90b-20261215` · 등록 쿼리 `sw.js?v=90b` — 그림 추가가 없어 캐시 이름만 올렸다.
+
+### ⓒ 라이브 검증 (`?v=90b` · 390×844 · 360×800 · 새 구단 창단→홈 완주)
+> · **GA4 수신 실측**: `POST https://www.google-analytics.com/g/collect?v=2&tid=G-CCP05WMMWC…&en=page_view&dl=…%3Fv%3D90b` → **HTTP 204**(390 네트워크 요청 4건 = page_view 2 · scroll 2 전부 204 / 360 3건 전부 204). `window.dataLayer` 5~6개(`js`·`config G-CCP05WMMWC` 포함) · `typeof gtag === 'function'` · 옛 `gtm.js` 요청 **0건**.
+> · **콘솔 오류 0 · HTTP≥400 0 · 가로 넘침 0**(#app 폭 = 뷰포트 390·360, 양옆 여백 0) · 창단 로스터 **25/25**(투수 10 · 타자 15).
+> · v90 검수 하네스 PART=a 라이브 재실행: **390×844 9/9 · 360×800 9/9 PASS**(버전 v90b · 팀 전력 비교 · 창단 안내 잘림 0 · 콘솔/HTTP 0).
+> · 증거: `evidence/ga_v90b_390x844.json` · `evidence/ga_v90b_360x800.json` · `evidence/ga_v90b_summary.json`(18/18 PASS) · `shots/v90b-*`(저장소에는 올리지 않고 로컬 보관).
+
+---
+
 > 기준 **v90 · 2026-12-15 · 라이브 `?v=90`** (**스킵 엔진 정상화 · 코치 150명/보직 탭/시즌 3명 · 가독성 7건 · 신규 편의 3종 · 밸런스 4종** — 스킵 타율 .839→.27 · 선발 80구/중계 20구 · 투수 능력 반영 · 입부 교체 미리보기 · 팀 전력 비교 · 대회 탈락 후 평가전 · 비시즌 진입 알림 · 각성 요구치 ×1.9 · 상금/명성 −38% · 성장 −30% · 비시즌 프로 지명 진로 표기)
 
 
