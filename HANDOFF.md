@@ -1,3 +1,98 @@
+> 기준 **v96 · 2026-12-15 · 라이브 `?v=96`** (**실제 야구 사운드 · 전광판 LED · 연출** — al-office v2.5의 실제 녹음 효과음 18종·BGM 4곡, DSEG7 전광판 숫자, 슬라이딩 흙먼지·배트 임팩트 스파크·각성/강화/우승 반짝임, 홈·운영·대회·상점 컬러 아이콘. **밸런스·경제 수치는 한 줄도 건드리지 않았다**)
+
+## ★ v96 — 실제 야구 사운드 · 경기 전광판 · 연출 (호진 님 지시)
+
+> 호진 님 지시: *"실제 야구 효과음? 경기 스코어보드. 연출까지"*
+> al-office 에 이미 올라와 있던 **실제 녹음 야구 사운드·전광판 폰트·VFX·컬러 아이콘**(assets v2.5)을
+> 《꼬마베이스볼》의 청춘 웹툰 톤에 맞춰 옮겼다. 판타지/RPG 톤(메탈릭 등급 카드 프레임·광택 금색 리본)은 넣지 않았다.
+> v95의 경제·작전·토스트, v94c 다이아몬드 질감, v94b 뒤로가기, GA4, 128개교는 그대로다.
+
+### ⓐ 실제 녹음 효과음 — `assets/audio/sfx/` (18종 × ogg + mp3 사본)
+> · **경로** — `AUD_BASE='assets/audio/'` · `AUD_FILE`(키→파일) 19개 · `audPreload()` 가 첫 터치(`sfxUnlock`) 뒤 **4개씩 나눠** 받고
+>   `SFX.ctx.decodeAudioData` 로 AudioBuffer 로 만든다. 재생은 `audPlay(key,{gain,rate,delay})`.
+> · **신호 경로는 기존 그대로** — AudioBufferSource → 게인 → `SFX.bus` → 컴프레서(−12dB·5:1) → 리미터(−3dB·20:1) → `SFX.master`.
+>   그래서 🔊 음소거·효과음 볼륨(`VOL.sfx`)·동시 발음 상한(`SFX.vmax`=30)·검수 미터(`sfxMeter`)가 **한 곳에서 그대로** 먹는다.
+> · **폴백 3단** — ① 파일이 아직 안 받아졌으면(첫 0.1~0.4초) ② 디코드에 실패했으면(`AUD.bad`) ③ 형식을 못 여는 브라우저면
+>   기존 **합성 효과음(sfx 카탈로그)이 그대로** 난다. 즉 소리가 비는 순간이 없다.
+> · **형식** — OGG(Vorbis) 우선, `canPlayType('audio/ogg; codecs="vorbis"')` 가 비면 `.mp3` 사본을 받는다(사파리 계열 · 404 없음).
+> · **매핑(브리프 그대로)** — 타격 `bat_hit` / 안타 `bat_crack` / 강타·홈런 `bat_crack_hard` / 헛스윙 `bat_swing` /
+>   포구 `glove_catch`(+`ball_catch`) / 휘슬·경기 시작 `whistle` / 환호 `crowd_cheer` / 박수 `applause` /
+>   승리 `victory` / 패배 `defeat` / UI `ui_click` / 자금 `coin_burst` / 구매 `purchase` / 성장 `levelup` / 강화 `upgrade_success` /
+>   우승 팡파르 `bgm_victory_fanfare`.
+> · **새 카탈로그 3종** — `sfx.coin(n)` · `sfx.buy()` · `sfx.level()` · `sfx.upgradeNow()` · `sfx.lose()`. 각성 개화는 `sfx.level()`,
+>   시설 강화는 `sfx.upgradeNow()` 로 연결했다(둘 다 녹음이 없으면 합성음으로 대신).
+> · **라이선스** — 효과음·VFX 전부 **CC0**(OpenGameArt · Kenney), BGM 은 자체 제작 또는 CC0. 표기 의무 없음(설정 모달 하단에 1줄로 밝혀 둠).
+
+### ⓑ BGM — 실제 녹음 스포츠 곡 (`assets/audio/bgm/`)
+> · `BGM_SRC = { hub: bgm_sports_upbeat.ogg, game: bgm_battle_tense.ogg, clutch: tension_clutch.ogg }`
+>   — hub 122 BPM 브라스·클랩(구장 응원) / game 119 BPM 스타카토 현악·북 / clutch 추격·역전 직전.
+> · **곡별 게인** `BGM_GAIN {hub 1.55, game 1.5, clutch 1.2}` — al-office 곡은 −16 LUFS 로 정규화돼 있어(기존 mp3 는 −11 LUFS)
+>   같은 슬라이더 값에서 체감 음량이 같아지게 곱한다. 기본 BGM 20% → 실제 0.30.
+> · **클러치** — `clutchStart()` 가 `BGM.force='clutch'` + `bgmSync()`, `clutchEnd()/clutchAbort()` 가 `force=null` 로 경기 곡 복귀.
+>   OGG 를 못 여는 브라우저는 갈아타지 않고, 0.9초 안에 실제 재생이 안 되면(차단) 경기 곡으로 되돌린다.
+>   클러치 곡은 두 번째 `<audio id="bgmClutch">` 이고 페이드는 기존 40ms×±0.045 그대로(≈0.35초 크로스페이드).
+> · **비켜 주기** `bgmDuck(ms)` — 우승 세리머니에서 BGM 을 10초 죽이고 팡파르를 들려준다(`BGM_MP3.duck` 타임스탬프).
+> · **폴백** — OGG 미지원 브라우저는 예전 `assets/bgm/lobby.mp3`·`match.mp3` 로 내려간다(`BGM_ALT`, 404 없음).
+> · 첫 터치 전에는 여전히 `play()` 를 부르지 않고, 부른 promise 는 반드시 `.catch`(자동재생 정책 · unhandled rejection 0) — v68c 규칙 그대로.
+
+### ⓒ 경기 스코어보드 LED 전광판 (`assets/fonts/DSEG7Classic-Bold.woff2`)
+> · `@font-face` DSEG7(SIL OFL 1.1 · 저장소 로컬 호스팅, `<link rel=preload>`) → `#board .score` 만 7세그먼트로.
+> · 점수는 **짙은 LED 창**(#12202e→#070c12) + 호박색 숫자(#ffcf6a, 내 팀은 #fff2cf) + `text-shadow` 글로우.
+>   크림 종이 테마 위에서 흰 글씨는 보이지 않으므로(v95 `.score` 는 네이비였고, 내 팀만 크림색이라 흐렸다) 창을 깔아 대비를 만들었다.
+> · 구속은 `#pKmh` 안의 숫자만 `<b>` 로 감싸 DSEG7 13px — `km/h` 글자는 기존 폰트 그대로(세그먼트 폰트에 없는 글자).
+> · 실측 — 390×844 · 360×800 모두 한 자리 점수 32×30px, 두 자리도 24px 에서 44px 이내로 `.sb-row`(62px 중앙 열) 안에 들어간다. 줄바꿈·넘침 0.
+> · 폰트가 없거나 로딩 전이면 `var(--num)` 으로 자연 폴백.
+
+### ⓓ 연출 VFX (`assets/vfx/`)
+> · **`dust_puff_tan.png`** — al-office `dust_puff.png`(검은 바탕 위 흰 연기)의 **휘도를 알파로 바꾸고 황토색으로 구운** 가공본.
+>   주자 슬라이딩이 시작되는 순간(`drawRunnersTokens` 의 `sl > .22`)과 베이스 도착(`m42SlideFx`)에 3~5개가 퍼진다
+>   (24~36px · 0.4~0.7초 · 중력 26 · 회전 · 성장).
+> · **`hit_spark_gold.png`** — al-office `hit_spark.png`(224×32 · 7프레임 시트)의 청록색을 이 게임 팔레트의 **금빛 램프**로 다시 칠한 가공본.
+>   홈런·2루타 이상(`bigHitPunch`)의 배트 접촉 순간에 58/74px 로 7프레임 재생(0.38/0.46초). 기존 임팩트 링·화이트 플래시·쉐이크는 그대로 겹친다.
+> · **`sparkle_gold.png`** — al-office `sparkle.png`(검은 바탕 흰 별)의 휘도를 알파로 바꾼 금빛 별.
+>   DOM 오버레이 `#vfxSpark`(입력 차단 없음 · 0.82초 · 4~7개 · 화면 22~78% 무작위)로
+>   **잠재 개화(`awakenFire`)** · **시설 강화** · **대회 우승(`showTrophy`)** 순간에 뜬다.
+> · 파티클은 기존 `A.particles` 배열을 그대로 쓴다 — 스프라이트 파티클만 `spr` 필드를 갖고
+>   `drawFx()` 가 `drawImage`(시트는 프레임 계산)로, 나머지는 예전 점 파티클로 그린다. 그림이 안 받아졌으면 점만 남는다.
+
+### ⓔ 야구 컬러 아이콘 (`assets/icons/*.webp` · 자체 제작 · 크레딧 불필요)
+> · 홈 **진행 현황** 제목 `baseball_gear`(34px) · 홈 링크 **쿠폰** `stadium_ticket` · 운영 **야구부 운영비** `coins_pile`(26px)
+>   · 시즌 종료 카드 트로피 `trophy_gold` · 대회 배너 포상 줄 `trophy_gold`(13px) · 관리자 상점 바 `coins_pile`
+>   · 선수 상세 **회복 음료**·쿠폰 보유 아이템 `energy_drink`.
+> · **홈 링크 5칸에는 16px 아이콘을 넣지 않았다** — 360px 에서 '명예의전당'이 `…` 로 잘린다(실측: 버튼 폭 64px). 아이콘은 자리가 있는 카드로만.
+
+### ⓕ 검수 (실클릭 · 390×844 / 360×800 · 로컬 + 라이브 `?v=96`)
+> · **로컬 390×844** — 새 게임 시작 → 오프닝 → 창단 → 홈 → 경기 → **9이닝 완주(서울고 1 : 0 경기고)** → 결과서 → 홈 복귀.
+>   **콘솔 오류 0 · HTTP≥400 0 · 요청 실패 0 · 넘침 0.** 효과음 **19/19 디코드(실패 0)**, 한 경기에서 **123회** 샘플 재생.
+>   BGM 은 hub→game 크로스페이드 실측 vol **0.30**(=20%×1.5) · 경기 후 hub 복귀 · AudioContext `running`.
+> · **360×800** — 문서 폭 **360**, 넘침 0. 홈 링크 5칸 `…` 잘림 **0**(64px), 스코어보드 구단명 폭 57px 잘림 0, 점수창 23×28px.
+> · **라이브 `?v=96`** — 새로 넣은 에셋 **49개 전부 HTTP 200**(실패 0) · 콘솔 0 · HTTP≥400 0 · `document.fonts.check('700 24px DSEG7')` true
+>   · BGM `…/assets/audio/bgm/bgm_battle_tense.ogg` vol 0.3 재생 · 효과음 ready 19 / fail 0.
+> · **실클릭 확인 장면** — 주자 슬라이딩 흙먼지(SAFE!/SLIDE! 순간), 홈런·2루타 임팩트 스파크(7프레임), 시설 강화 반짝임(★2→★3 160만원).
+> · **손대지 않은 것 확인** — v94c 42px 다이아몬드 질감(허브 배경 그대로), GA4(`window.gtag` function), 128개교, v95 경제·작전·토스트.
+> 스크린샷은 `work-kbb-v96/shots/` (v96_home · v96_360_home · v96_ops390 · v96_spark1 · v96_snd · sb96_360 · live_home_390 · live_match_play_390 · live_match_360).
+
+### ⓖ 표기 · 캐시
+> · `?v=96` · `sw.js?v=96` · **캐시 `dot-baseball-v96-20261215`** · `ASSET_V 96` · `NOTICES` 맨 앞 v96 · 타이틀/브랜드 `v96` · `__G.ver` `v96`.
+> · `PRECACHE` 에 **DSEG7 폰트 + VFX 3장**(dust_puff_tan · hit_spark_gold · sparkle_gold) 추가 — 합 45KB.
+>   오디오 23파일(약 350KB)은 install 에서 받지 않고 첫 터치 뒤 4개씩 디코드한다.
+> · 파일 — `assets/audio/sfx/*.ogg`(18) + `*.mp3`(18 사본) · `assets/audio/bgm/`(4 ogg + 팡파르 mp3 사본) ·
+>   `assets/fonts/DSEG7Classic-Bold.woff2` · `assets/vfx/{dust_puff_tan,hit_spark_gold,sparkle_gold}.png`(가공본) +
+>   al-office 원본 3장(`dust_puff.png`·`hit_spark.png`·`sparkle.png`, 출처 보관용) · `assets/icons/*.webp`(9).
+
+### ⓗ 다음 작업자에게
+> · **사운드** — 매핑은 `AUD_FILE`(키→경로) 하나, 재생은 `audPlay(key,{gain,rate,delay})`, 폴백 판정은 `AUD.bad`/`AUD.ext`.
+>   새 소리를 붙이면 ① `AUD_FILE` 에 키 ② `sfx` 카탈로그 해당 함수 맨 앞에 `if (audPlay(...)) return;` 두 줄이면 끝이다.
+> · **BGM** — `BGM_SRC`(ogg) / `BGM_ALT`(미지원 브라우저 mp3) / `BGM_GAIN`(곡별 음량) 세 표만 고치면 된다.
+>   승부처 곡은 `BGM.force='clutch'` 한 줄로 갈아탄다(`clutchStart/clutchEnd` 참고).
+> · **연출** — `SFR`(그림 3장) + `sfrDust/sfrSpark/sfrSparkle`. 파티클은 `A.particles` 에 `spr` 필드를 붙이면
+>   `drawFx()` 가 자동으로 그림으로 그린다(시트는 `p.frame`).
+> · **전광판** — `.score` 만 DSEG7 이다. 숫자 폭을 키우면 360px 에서 구단명이 잘리니 `#board .score` 의
+>   `font-size`(21px)·`padding`(3px)을 넘기지 말 것. 구속은 `#pKmh b` 만 폰트가 다르다.
+> · **함정** — al-office 원본 `dust_puff.png`·`sparkle.png` 는 **검은 바탕에 불투명**이다. 그대로 그리면 검은 사각형이 뜬다.
+>   반드시 휘도를 알파로 바꾼 가공본(`*_tan`/`*_gold`)을 쓴다(`hit_spark.png` 는 알파가 정상).
+
+
 > 기준 **v95 · 2026-12-15 · 라이브 `?v=95`** (**경제 밸런스 · 계약 부족액 · 작전 메뉴 · 연출 정리** — 경기 후 이벤트 목돈 절반 이하, 경기 수입·주간 미션 소폭 상향, 코치·시설·전지훈련 버튼에 부족액 표시와 비활성, 번트·도루 조건 안내와 성공률, 낮 경기 야간 조명 멘트 수정, 경기 중 토스트 위치)
 
 ## ★ v95 — 경제·작전·연출 밸런스 패치 (호진 님 지시)
