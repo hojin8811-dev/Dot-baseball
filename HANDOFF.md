@@ -51,7 +51,13 @@
 > · **승부처 직접 타격(실클릭 · 상대 학교 선택에서 서울동산고와 연습경기)**: 6회말 0사 2루에서 `#clutchAsk`(`6회말 · 0사 2루`, 오혁준 vs 윤광수) 실제 발동 → `[승부처 직접 타격]` 클릭 → 타이밍 게이지 바늘이 금색 존에 들어온 순간 `[지금 스윙!]` → 판정 **perfect**(`st.clutch.last='perfect'`, `build` 1회 스윙 → `타석 종료`, `used=true`). 훅 로그상 이 경기 승부처 배너는 **6회 1회뿐**(1~5회 0회). 결과 5 : 1.
 > · **360×800** — 이어하기 → 홈 → 플레이 볼 → 9이닝 완주(서울고 3 : 0 경기고). 수동 전환 후 땅볼 유도 카드 활성(109×40px · 화면 안) · 뒤로가기 모달 3.2초 고정/재개 · 5회 WCUT 3.2초 고정/재개 · 표본 1,533회 HUD 불일치 0 · 가로 넘침 0(문서 폭 360) · 콘솔 0 · HTTP≥400 0.
 > · **회귀 확인(로컬)** — `ECO2.winMinNet=18 · winBonus=22 · lossBonus=8` 그대로 · `HS_SCHOOLS.length=128` · `window.gtag` function · `document.fonts.check('700 24px DSEG7')` true · 점수 DSEG7 21px · 컬러 아이콘(홈) · 효과음 19/19 디코드(실패 0) · BGM ogg `bgm_sports_upbeat.ogg` 재생 · 공지 맨 앞 v97 + v96 유지 · `sw.js` 캐시 `dot-baseball-v97-20261216`.
-> · **라이브 `?v=97`** — (배포 뒤 기재)
+> · **라이브 `?v=97`** (`https://hojin8811-dev.github.io/Dot-baseball/?v=97` · 배포 커밋 `c826329`) — 390×844 · 360×800 모두 실클릭.
+>   · 표기 — 제목 `꼬마베이스볼 · v97 고교야구` · 브랜드 `v97` · `ASSET_V 97` · `sw.js?v=97` 캐시 `dot-baseball-v97-20261216` · 공지 맨 앞 v97(v96 유지).
+>   · v96 회귀 — `document.fonts.check('700 24px DSEG7')` true · 점수 DSEG7 21px · 효과음 19/19 디코드(실패 0) · BGM `hub` 재생 · 아이콘 2 · `assets/fonts/DSEG7…woff2` · `assets/vfx/hit_spark_gold.png` · `assets/audio/sfx/bat_hit.ogg` · `assets/audio/bgm/bgm_battle_tense.ogg` HTTP 200.
+>   · **390×844** — 플레이 볼 → 9이닝 완주(`서울고 0 : 1 경기고` 승리) → 결과서 → 홈. 뒤로가기 일시정지 모달 3.2초 고정(`diff []`·`clockDelta 0`) 후 재개 · 5회 팀 토크 WCUT 3.2초 고정 후 닫힘(`paused=false`·`wcutOpen=false`) · 수동 전환 시 작전 카드 펼침(`opsVisible true`)과 땅볼 유도 비활성 `주자 없음`(119×40px) · 표본 2,534회 HUD 불일치 0 · 가로 넘침 0 · 콘솔 오류 0 · HTTP≥400 0.
+>   · **360×800** — 9이닝 완주(`서울고 0 : 5 경기고` 승리) → 결과서 → 홈. 뒤로가기 모달 3.2초 고정 후 재개 · 5회 WCUT 3.2초 고정 후 닫힘 · 수동 땅볼 유도 활성 `병살 노리기`(109×40px · 화면 안) · 표본 1,665회 HUD 불일치 0 · 가로 넘침 0(문서 폭 360) · 콘솔 오류 0 · HTTP≥400 0.
+>   · 참고: ×4 빠른 진행 중 교체된 선수 초상화의 지연 로딩 요청이 `net::ERR_ABORTED`로 취소되는 이벤트가 몇 건 있었으나(해당 URL은 모두 200) HTTP≥400 응답은 0건이다.
+>   · 라이브 스크린샷 `work-kbb-v97/shots/`: `live390_home` · `live390_notice` · `live390_modal` · `live390_ground` · `live390_wcut` · `live390_result` · `live360_home` · `live360_notice` · `live360_modal` · `live360_ground` · `live360_wcut` · `live360_result`.
 > · 스크린샷 `work-kbb-v97/shots/`: `v97_home_390` · `v97_mound_modal` · `v97_wcut_pause` · `v97_wcut_opts` · `v97_modal_pause` · `v97_bullpen_modal` · `v97_ground_off` · `v97_ground_off2` · `v97_ground_off_tap` · `v97_manual_ops` · `v97_ground_on` · `v97_ground_tap` · `v97_ground_revert` · `v97_clutch_ask` · `v97_clutch_start` · `v97_clutch_swing` · `v97_clutch_after` · `v97_result` · `v97_notice` · `v97_360_home` · `v97_360_mound` · `v97_360_modal` · `v97_360_wcut` · `v97_360_ground` · `v97_360_result`.
 
 ### ⓗ 표기 · 캐시
