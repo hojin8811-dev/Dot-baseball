@@ -5801,6 +5801,11 @@ body{background:radial-gradient(circle at 50% -12%,#fbf8f0,#e9e5da 68%)}
 #mgrTut .mtWho b{color:var(--ink)}
 #mgrTut .mtWho em{color:var(--ink3)}
 #mgrTut .mtTip{color:var(--ink2)}
+/* v100 — 창단 직후 안내의 비활성 단계 줄(2~4번)이 흰 카드 위 흰 글씨(≈1.2:1)로 보이던 것 → 잉크색으로 읽히게 */
+#mgrTut .mtRow{border-color:var(--line);background:#f8f6f1}
+#mgrTut .mtRow>i{color:var(--ink2);background:#fff;border-color:var(--line2)}
+#mgrTut .mtRow b{color:var(--ink)}
+#mgrTut .mtRow em{color:var(--ink2)}
 #train{background:var(--p1)}
 .trHead{background:#fff;border-bottom:2px solid var(--navy);color:var(--ink)}
 .trHead b{color:var(--ink)}
@@ -6865,7 +6870,7 @@ table.stand tr.me td.pct{color:#a35f18!important}
 #hlFast .hfLast{line-height:1.2!important}
 /* v100 — ⚡하이라이트 빠른 진행 티커가 떠 있는 동안에는 응원 알약(#cheerCut)을 티커 **아래**로 내려
    '서울고 0 : 0 경기고' 점수 줄을 가리지 않게 한다(티커 최대 높이 72px + 여백). */
-html.hlTickerOn #cheerCut{top:76px!important}
+html.hlTickerOn #cheerCut{top:var(--hfB,88px)!important}
 /* 컷인은 항상 최상위 — 뒤 화면 UI가 가장자리로 비치지 않게 */
 #bigCut{z-index:130!important}
 
@@ -7333,6 +7338,8 @@ html.hlTickerOn #cheerCut{top:76px!important}
    겹쳐 [지금 스윙!]과 게이지 끝을 가리던 것. 직접 타격이 켜져 있는 동안(html.clutchOn)에는
    칩을 숨기고, 타석이 끝나면(clutchEnd/clutchAbort) 원래대로 되돌린다. */
 html.clutchOn #talkChip{display:none!important}
+/* v100 — 승부처 직접 타격 동안에는 노림/사인 바(#mixBar)와 선택 배지(#mixBadge)를 숨겨 타이밍 게이지를 가리지 않게 */
+html.clutchOn #mixBar,html.clutchOn #mixBadge{display:none!important}
 /* v89 — 직접 타격 전에도 CLUTCH 배지(득점권)와 팀 토크 칩이 같은 자리에서 겹쳤다(1,080px²).
    배지가 켜져 있으면 칩을 배지 위로 올려 둘 다 읽히게 한다. */
 html.clutchBadge #talkChip{bottom:74px}
@@ -23136,6 +23143,23 @@ function hlHighlightNow() {
   }
   return null;
 }
+/* v100 — 응원 알약(#cheerCut)을 티커 **실제** 아래 끝(+4px)으로 내린다.
+   360 폭에서는 티커가 3줄로 넘쳐 상자 높이가 76px을 넘기도 해(테두리·여백 포함) 고정값 대신 실측 높이를 쓴다. */
+function hlTickerDrop() {
+  try {
+    const f = $('hlFast'), box = f && f.querySelector('.hfBox');
+    if (!f || !box) return;
+    const fr = f.getBoundingClientRect();
+    let btm = box.getBoundingClientRect().bottom - fr.top;
+    ['hfInn', 'hfAway', 'hfHome', 'hfWho', 'hfLast', 'hfAbA', 'hfAbH'].forEach(id => {
+      const e = $(id); if (!e) return;
+      const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
+      btm = Math.max(btm, r.bottom - fr.top);
+    });
+    /* v100 — .show 전환(translateY −8px) 동안 위로 8px 떠오르는 몫까지 더해 어느 프레임에도 티커와 겹치지 않게 */
+    document.documentElement.style.setProperty('--hfB', Math.max(40, Math.round(btm) + 12) + 'px');
+  } catch (e) {}
+}
 function hlPaintFast() {
   const inn = $('hfInn'); if (!inn) return;
   const b = hlBaseTxt();
@@ -23171,12 +23195,14 @@ function hlPaint() {
     }
   }
   const f = $('hlFast');
-  if (f) f.classList.toggle('hidden', !(on && HL.mode === 'fast'));
-  /* v100 — 티커가 떠 있는 동안에는 html.hlTickerOn 으로 응원 배너(#cheerCut)를 티커 아래로 내린다 */
-  try { document.documentElement.classList.toggle('hlTickerOn', !!(on && HL.mode === 'fast')); } catch (e) {}
+  const tickOn = !!(on && HL.mode === 'fast');
+  if (f) f.classList.toggle('hidden', !tickOn);
+  if (tickOn) hlPaintFast();
+  /* v100 — 티커가 떠 있는 동안에는 html.hlTickerOn 으로 응원 배너(#cheerCut)를 티커 실제 아래 끝으로 내린다 */
+  if (tickOn) { try { hlTickerDrop(); } catch (e) {} }
+  try { document.documentElement.classList.toggle('hlTickerOn', tickOn); } catch (e) {}
   const pb = $('mbPin');
   if (pb) { pb.classList.toggle('hidden', !pinIds().length); pb.classList.toggle('on', !!PIN.on); }
-  if (on && HL.mode === 'fast') hlPaintFast();
 }
 function hlBannerShow(t, s2) {
   const el = $('hlBanner'); if (!el) return;
@@ -23512,14 +23538,15 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
-  { v: 'v100', d: '2026-12-16', t: 'QA 버그 13건 — 타순·실점·표기·겹침·투수 체력·승부처 입력', b: [
+  { v: 'v100', d: '2026-12-16', t: 'QA 버그 16건 — 타순·실점·표기·겹침·투수 체력·승부처 입력', b: [
     '3아웃으로 끝나는 타석의 타자도 타순을 넘어갑니다. 다음 이닝 선두 타자가 정상 순번으로 이어집니다.',
     '폭투·포일·홈도루·볼넷·희생플라이로 들어온 점수까지 투수 실점에 모두 적힙니다. 박스스코어 투수 실점 합이 팀 실점과 같아집니다.',
     '라이벌 VS 컷인이 불펜 같은 열린 모달을 덮지 않습니다. 결과 카드의 빈 "컷 준비 중" 판도 없앴고, 결과 점수는 모두 원정:홈 순서입니다.',
     '오늘의 MVP는 승리 팀에서 한 명만 고르고, 결과 화면과 홈 매니저 보고가 같은 선수를 보여 줍니다. 패전 투수에게 "패"가 붙습니다.',
     '휴식 중인 투수는 오늘의 마운드에서 [중계]·[마무리]가 잠깁니다. 투수 카드의 체력도 투구 수에 따라 실제로 줄어듭니다.',
     '승부처 직접 타격은 공이 날아오는 투구 구간에만 [지금 스윙!]이 열립니다. 타석 준비·와인드업 입력은 헛스윙이 되지 않습니다.',
-    '계투 합작 무실점은 "팀 무실점 승리!"로, 한 투수가 9이닝을 끝낸 경우에만 "완봉승!"으로 적습니다. 첫 안내(튜토리얼)는 완료하거나 건너뛰면 이어하기 때 다시 뜨지 않습니다.'
+    '계투 합작 무실점은 "팀 무실점 승리!"로, 한 투수가 9이닝을 끝낸 경우에만 "완봉승!"으로 적습니다. 첫 안내(튜토리얼)는 완료하거나 건너뛰면 이어하기 때 다시 뜨지 않습니다.',
+    '창단 직후 첫 안내의 남은 단계 줄도 흰 카드 위에서 읽히게 고쳤고, 기본 매니저 강준호의 웹툰(팀 휴식·회식) 초상과 대사가 정상으로 나옵니다. 승부처 직접 타격 중에는 노림 바가 타이밍 게이지를 가리지 않습니다.'
   ] },
   { v: 'v99', d: '2026-12-16', t: '숫자 신뢰 5종 — 홈런·타수·승리투수·토스트·구속', b: [
     '홈런 타구가 수비수에게 잡히던 문제를 고쳤습니다. 홈런 사운드와 궤적이 나왔는데 기록은 잡힌 아웃이라 홈런 0으로 남던 것을, 이제 담장을 넘으면 반드시 홈런·안타·타점·타수로 함께 기록합니다.',
@@ -34888,9 +34915,12 @@ $('mBody').addEventListener('click', e => {
 const CUT = { open: false, key: '', data: null, n: 0 };
 const CUT_LINES = {
   rest: { seoyeon: '다 같이 바닥에 누워요. 오늘은 쉬는 것도 훈련이에요 — 일지에 ‘충전 완료’라고 적어 둘게요!',
-          chaerin: '담요 여기 있어요. 발끝까지 덮고 10분만 눈 붙여요. 다 끝나면 제가 깨워 드릴게요.' },
+          chaerin: '담요 여기 있어요. 발끝까지 덮고 10분만 눈 붙여요. 다 끝나면 제가 깨워 드릴게요.',
+          /* v100 — 기본 매니저 강준호 대사 누락(빈칸 "") 보완 */
+          junho: '다들 잠깐 누워 계세요. 스톱워치 끄고 10분 뒤에 제가 깨워 드릴게요!' },
   feast: { seoyeon: '삼겹살 3인분씩 나왔어요! 오늘은 사양 말고 먹어요, 내일부터 다시 달려요!',
-           chaerin: '고기 먹고 비타민도 챙겨요. 다들 얼굴에 살이 붙어야 제가 안심하죠.' },
+           chaerin: '고기 먹고 비타민도 챙겨요. 다들 얼굴에 살이 붙어야 제가 안심하죠.',
+           junho: '삼겹살 3인분씩 나왔어요! 오늘 기록은 접어 두고, 다들 배 터지게 먹고 가요!' },
   train: { all: '봐요, 오늘 다들 손이 터졌어요! 이 느낌 그대로 내일도 가요 — 하이파이브!' },
   facility: { all: '동문 선배들이 새 배트와 글러브를 보내 왔어요. 올해는 장비 걱정 없이 칠 수 있겠어요!' },
   tryout: { all: '긴장 풀고 한 번만 휘둘러 봐요. 저희가 처음 왔을 때보다 훨씬 좋아요 — 기록은 제가 할게요!' }
@@ -34898,7 +34928,9 @@ const CUT_LINES = {
 function cutMgrLine(key) {
   const m = hasClub() ? myMgr() : (MANAGERS[0] || { id: 'seoyeon' });
   const set = CUT_LINES[key] || {};
-  return { line: set[m.id] || set.all || '', who: m.name || '매니저', role: m.role || '', art: m.art || 'mgr_1' };
+  /* v100 — 대사가 없는 매니저(강준호·스페셜 등)도 빈칸(“”)이 되지 않게 인사말로 채운다 */
+  const line = set[m.id] || set.all || (m.intro ? String(m.intro).replace(/^[“"']+|[”"']+$/g, '') : '') || '오늘도 함께 힘내요, 감독님!';
+  return { line: line, who: m.name || '매니저', role: m.role || '', art: m.art || 'mgr_1' };
 }
 function cutData(key, x) {
   x = x || {};
