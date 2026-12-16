@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v96 고교야구</title>
+<title>꼬마베이스볼 · v97 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7820,7 +7820,7 @@ html.clutchBadge #talkChip{bottom:74px}
 }
 
 /* ══ v77 — 승부처 '투수 vs 타자' 사선 VS 컷인 ═════════════════════════════
-   한 경기 1~2번, 8회 이후 직접 타격 승부처와 만루 위기/찬스에서만 1.4초.
+   한 경기 1~2번, 6회 이후 직접 타격 승부처와 만루 위기/찬스에서만 1.4초.
    좌(수비 팀 투수) / 우(공격 팀 타자) 사선 분할 + 가운데 VS + 맞대결 한 줄. */
 #vsCut{position:absolute;inset:0;z-index:129;pointer-events:none;overflow:hidden;opacity:0;
   transition:opacity .16s ease-out;font-family:var(--sans)}
@@ -8319,7 +8319,7 @@ html,body{
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v96</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v97</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8442,7 +8442,7 @@ html,body{
     <div id="clutchAsk" class="hidden">
       <div class="caBox">
         <div class="caTop"><i>한 경기 1회</i>승부처</div>
-        <div class="caSit" id="caSit">8회말 · 1사 2루</div>
+        <div class="caSit" id="caSit">6회말 · 1사 2루</div>
         <div class="caWho" id="caWho">—</div>
         <p>감독이 직접 방망이를 집니다. 타이밍을 맞혀 장타를 노릴까요?</p>
         <div class="caBtns">
@@ -8453,7 +8453,7 @@ html,body{
       </div>
     </div>
     <div id="clutchUI" class="hidden">
-      <div class="cuTop"><i>직접 타격</i><b>타이밍</b><span id="cuInfo">8회말 · 1사 2루</span></div>
+      <div class="cuTop"><i>직접 타격</i><b>타이밍</b><span id="cuInfo">6회말 · 1사 2루</span></div>
       <div class="cuGauge"><i class="cuSweet" id="cuSweet"></i><b class="cuNeedle" id="cuNeedle"></b></div>
       <div class="cuRow"><button class="cuSwing" id="cuSwing">지금 스윙!</button><span class="cuQ" id="cuQ">대기</span></div>
       <div class="cuFb" id="cuFb" aria-live="polite"></div>
@@ -8570,7 +8570,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v96</i></div>
+          <div class="tsKick">고교야구 감독기<i>v97</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -14597,6 +14597,13 @@ function toast(t) {
   el.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1200);
 }
+/* v97 — 화면 전환·모달 열림/닫힘 때 이전 토스트가 남아 보이지 않게 즉시 정리한다. */
+function toastClear() {
+  const el = $('toast');
+  if (toast._t) { clearTimeout(toast._t); toast._t = 0; }
+  if (el) { el.classList.remove('show'); el.classList.remove('mt'); el.style.top = ''; }
+  return true;
+}
 /* ══ v44 — 연타 가드 ══
    폰에서 훈련하기 · 플레이 볼 · 입부 · 선임처럼 운영비/기회를 쓰는 버튼을 빠르게 두 번 누르면
    같은 동작이 두 번 실행되던 문제를 막는다. 같은 키의 두 번째 탭은 ms 안에서 무시한다. */
@@ -15040,7 +15047,7 @@ function lateClutchCheck() {
 }
 
 /* ══ v34 — 승부처 '1타석 직접 타격' ══════════════════════════════════
-   경기당 딱 1번 — 8회 이후(연장 포함) 우리 학교 타석에 득점권 주자가 있으면
+   경기당 딱 1번 — 6회 이후(5회 클리닝 타임 팀 토크 뒤 · 연장 포함) 우리 학교 타석에 득점권 주자가 있으면
    [승부처 직접 타격] / [감독 위임] 배너가 뜬다. 직접 타격을 고르면 투구마다
    스트라이크존 + 타이밍 게이지가 뜨고, 탭한 순간의 타이밍(퍼펙트/굿/빠름/늦음/미스)과
    구종이 타격 결과를 가른다. 1타석이 끝나면 자동으로 감독 모드로 돌아온다. */
@@ -15068,7 +15075,7 @@ const MAN_POWER = { fast: 1, slider: .92, curve: .84, change: .88, fork: .82 };
 function clutchInit() {
   st.clutch = { used: false, ask: false, on: false, t: 0, pitchNo: 0, saveRate: 1, saveAuto: true,
     last: null, perfect: 0, good: 0, swings: 0, log: [], lastPlan: null, done: '',
-    prepT: 0, prepMax: 0, prepOn: false, fbT: 0 };
+    prepT: 0, prepMax: 0, prepOn: false, fbT: 0, askDefer: false };
   st.manual = null;
 }
 function clutchModeOn() { return !!(st.clutch && st.clutch.on); }
@@ -15079,27 +15086,52 @@ function clutchSitText() {
   if (st.bases[2]) on.push('3루');
   return st.inning + '회' + (st.half === 'top' ? '초' : '말') + ' · ' + st.outs + '사' + (on.length ? ' ' + on.join('·') : '');
 }
-/* 발동 조건 — 8회 이후 · 우리 학교 타석 · 득점권 주자 · 경기당 1회 */
+/* 발동 조건 — v97: 6회 이후(5회 클리닝 타임 팀 토크 뒤) · 우리 학교 타석 · 득점권 주자 · 경기당 1회 */
 function clutchCanTrigger() {
   const C = st.clutch;
   if (!C || C.used || C.on || C.ask) return false;
   if (!st.started || st.over || st.paused) return false;
   if (battingKey() !== st.my) return false;
-  if (st.inning < 8) return false;
+  if (st.inning < 6) return false;
   if (st.outs >= 3) return false;
   return !!(st.bases[1] || st.bases[2]);
 }
+/* v97 — VS 컷인 뒤에 배너를 띄우는 setTimeout 예약이 모달·웹툰 컷 뒤에서 실행되면
+   배너를 뒤에 깔지 않고 보류했다가, 레이어가 모두 닫힌 뒤(releaseGame)에 띄운다. */
+function clutchAskDeferFlush() {
+  try {
+    if (!st || !st.clutch || !st.clutch.askDefer) return false;
+    st.clutch.askDefer = false;
+    if (!st.clutch.ask || st.over) return false;
+    if (WCUT.open || document.querySelector('#modal.show') || !$('menu').classList.contains('hidden')) {
+      st.clutch.askDefer = true; return false;
+    }
+    clutchAskPaint();
+    return true;
+  } catch (e) { return false; }
+}
+function clutchAskShowNow() {
+  try {
+    if (!st.clutch || !st.clutch.ask || st.over) return;
+    if (WCUT.open || document.querySelector('#modal.show') || !$('menu').classList.contains('hidden')) {
+      st.clutch.askDefer = true; return;     /* 레이어 뒤에서는 띄우지 않는다 */
+    }
+    clutchAskPaint();
+  } catch (e) {}
+}
 function clutchCheck() {
   if (!clutchCanTrigger()) return false;
+  /* v97 — 모달·웹툰 컷·메뉴 뒤에서는 승부처 배너를 띄우지 않는다 */
+  try { if (WCUT.open || document.querySelector('#modal.show') || !$('menu').classList.contains('hidden')) return false; } catch (e) {}
   const C = st.clutch;
-  C.used = true; C.ask = true; C.t = 0; C.done = '';
+  C.used = true; C.ask = true; C.t = 0; C.done = ''; C.askDefer = false;
   C.saveRate = st.rate; C.saveAuto = !!st.auto;
   st.stage = 'clutchAsk';
   /* v77 — 승부처 배너 앞에 '투수 vs 타자' VS 컷인 1.4초(스킵·리플레이·시뮬에서는 생략) */
   let vs = null;
   try { vs = vsCutCheck('clutch'); } catch (e) { vs = null; }
-  if (vs) setTimeout(() => { try { if (st.clutch && st.clutch.ask && !st.over) clutchAskPaint(); } catch (e) {} }, VSC.ms + 240);
-  else clutchAskPaint();
+  if (vs) setTimeout(() => { try { clutchAskShowNow(); } catch (e) {} }, VSC.ms + 240);
+  else clutchAskShowNow();
   crowdBurst(.82, 2.6);
   try { sfxUnlock(); sfx.cheer(.55, 1.8); } catch (e) {}
   sayC('승부처! 감독이 직접 타석에 서는 한 번의 기회입니다.', 2.8);
@@ -15108,6 +15140,7 @@ function clutchCheck() {
 }
 function clutchAskPaint() {
   const el = $('clutchAsk'); if (!el) return;
+  if (st.clutch) st.clutch.askDefer = false;
   el.classList.remove('hidden');
   const sit = $('caSit'); if (sit) sit.textContent = clutchSitText();
   const who = $('caWho');
@@ -17823,6 +17856,8 @@ function planPlay(pt) {
 /* ── 14. 투구 실행 ─────────────────────────────────────── */
 function throwPitch(key) {
   if (st.stage !== 'idle' || st.paused || st.over || !st.started) return;
+  /* v97 — 모달·웹툰 컷·지시 메뉴가 떠 있으면 투구 자체를 막는다 */
+  try { if (WCUT.open || document.querySelector('#modal.show') || !$('menu').classList.contains('hidden')) return; } catch (e) {}
   const pt = PITCHES[key] || PITCHES.fast;
   const fk = fieldingKey();
   const pit = st.pit[fk];
@@ -17851,6 +17886,7 @@ function throwPitch(key) {
   V92.last = { sign: sg92, hunt: st.zone.hunt, pitch: pt.key, inZone: !!st.zone.inZone, zx: Math.round(st.zone.zx * 100) / 100,
     zy: Math.round(st.zone.zy * 100) / 100, kind: plan.kind };
   paintZoneLabels();
+  try { updateHud(); } catch (e) {}   /* v97 — 이번 투구 구속(#pKmh·구속 배지)을 던지는 순간 바로 반영 */
   setZoneRes('—', '');
   /* v34 — 승부처 직접 타격: 이번 투구는 타이밍 입력으로 결과가 갈린다 */
   const man = clutchModeOn();
@@ -18014,6 +18050,8 @@ function resolvePitch(plan, glovePt) {
       toast(pit.p.name + ' 구위가 떨어집니다');
     }
   }
+  /* v97 — 투구 수(pit.pitches++)를 올린 순간 투수 카드 (N구)에 바로 반영 */
+  try { updateHud(); } catch (e) {}
   if (plan.kind !== 'hit') sfx.mitt();
 
   if (plan.kind === 'take') {
@@ -19187,6 +19225,7 @@ function afterPlay() {
   const bk = battingKey();
   st.batIdx[bk] = (st.batIdx[bk] || 0) + 1;
   st.ball = 0; st.strike = 0;
+  st.speed = 0;   /* v97 — 새 타석: 직전 투구 구속은 지우고 다음 투구에서 새 값으로 채운다 */
   st.batterStam = clamp(st.batterStam + .12, 0, 1);
   st.ord[bk] = '';
   v66OpDefault(); st.op[bk] = 'normal';
@@ -19197,7 +19236,7 @@ function afterPlay() {
   say(`${curBatter().name} 타석 · ${((st.batIdx[bk]) % 9) + 1}번 타자`, anPick('generic'), 1.4);
   if (bk !== st.my) aiOffense();
   else aiDefense();
-  /* v34 — 8회 이후 득점권 찬스: 경기당 1번 승부처 배너 */
+  /* v34 — 후반(6회 이후) 득점권 찬스: 경기당 1번 승부처 배너 */
   let vClutch = false;
   if (bk === st.my) { try { vClutch = clutchCheck(); } catch (e) { vClutch = false; } }
   /* v77 — 만루 위기/찬스 진입 VS 컷인(승부처 배너가 안 뜬 타석에 한해) */
@@ -19238,6 +19277,7 @@ function endHalf() {
   A.runners.length = 0;
   st.bases = [null, null, null];
   st.outs = 0; st.ball = 0; st.strike = 0;
+  st.speed = 0;   /* v97 — 이닝이 바뀌면 직전 투구 구속 표시를 지운다 */
   v66OpDefault(); st.dop = {}; st.op = {}; st.pendingOp = null;
   st.halfRuns = 0;
   const wasTop = st.half === 'top';
@@ -19309,6 +19349,7 @@ function pickWp82(wbox) {
 }
 function finishGame(reason) {
   if (st.over) return;
+  try { toastClear(); } catch (e) {}   /* v97 — 경기 종료 시 남아 있는 토스트 정리 */
   /* v79 — OB 드림팀 비동기 대결은 정규 시즌·체력·자금·통산 기록과 분리된 스페셜 매치 */
   if (st.ob79) return v79Finish(reason);
   clutchAbort();
@@ -19408,6 +19449,7 @@ function stmtScore(stage) {
   return `${m.a === MY ? m.sa : m.sb}:${m.a === MY ? m.sb : m.sa} ${m.w === MY ? '승' : '패'}`;
 }
 function showOverlay() {
+  try { toastClear(); } catch (e) {}   /* v97 — 경기 종료 결과서에 이전 토스트가 겹치지 않게 */
   try { bigCutClear(); } catch (e) {}   /* v73 — [버그2] 컷인이 결과서를 덮지 않게 */
   try { const fb = $('fxbanner'); if (fb) { fb.classList.remove('show'); clearTimeout(showSceneFx._t); fxbannerClearText(); } } catch (e) {}
   const r = st.result || {};
@@ -19904,6 +19946,7 @@ function doPitchChange(i) {
   const p = arms.splice(i, 1)[0];
   const old = st.pit[k].p;
   st.pit[k] = { p, pitches: 0, stam: 1 };
+  st.speed = 0;   /* v97 — 새 투수의 첫 투구 전까지 구속은 0 */
   if (st.pbox && st.pbox[k]) st.pbox[k].push({ name: p.name, num: p.num, role: p.role, started: false,
     outs: 0, h: 0, r: 0, er: 0, k: 0, bb: 0, win: false, loss: false, sv: false });
   closeModal();
@@ -20088,6 +20131,7 @@ function doPinch(i) {
   p.pos = old.pos; p.isPH = true; p.phFor = old.name;
   r.lineup[slot] = p;
   st.batterStam = 1;
+  st.speed = 0;   /* v97 — 대타가 들어오면 앞 타자의 직전 투구 구속을 지운다 */
   /* v51 — 대타는 싱싱한 집중력 100%로 타석에 선다 */
   focusSet(p, 1);
   closeModal();
@@ -20098,7 +20142,38 @@ function doPinch(i) {
 
 /* ── 22. 모달 · 지시 메뉴 ─────────────────────────────── */
 let pausedByModal = false;
+/* v97 — 경기 위에 뜬 레이어(모달 · 지시 메뉴 · 웹툰 컷)가 경기를 붙잡는 상태를 한 곳에서 센다.
+   레이어가 겹쳐 열리고 닫히는 순서가 어긋나도, 하나라도 남아 있으면 경기를 재개하지 않는다. */
+const GAME_HOLD = { locks: {}, running: false };
+function holdGame(id) {
+  if (!(st.started && !st.over)) return false;
+  if (!Object.keys(GAME_HOLD.locks).length) GAME_HOLD.running = !st.paused;
+  GAME_HOLD.locks[id] = true;
+  st.paused = true;
+  autoTimer = 0;
+  return true;
+}
+function releaseGame(id) {
+  if (!GAME_HOLD.locks[id]) return false;
+  delete GAME_HOLD.locks[id];
+  if (Object.keys(GAME_HOLD.locks).length) return true;
+  const run = GAME_HOLD.running;
+  GAME_HOLD.running = false;
+  if (run && st.started && !st.over) { st.paused = false; autoTimer = 0; }
+  try { clutchAskDeferFlush(); } catch (e) {}
+  return true;
+}
+function gameLayerUp() {
+  try {
+    if (WCUT.open) return true;
+    if (document.querySelector('#modal.show')) return true;
+    const m = $('menu');
+    if (m && !m.classList.contains('hidden')) return true;
+  } catch (e) {}
+  return Object.keys(GAME_HOLD.locks).length > 0;
+}
 function openModal(title, sub, html, opts) {
+  try { toastClear(); } catch (e) {}   /* v97 — 이전 토스트가 모달 위에 남지 않게 */
   $('mTitle').textContent = title;
   $('mSub').textContent = sub || '';
   /* v94 — 부제가 긴 모달은 헤더를 2줄 구성(제목·✕ / 부제 전체 폭)으로 연다 */
@@ -20110,7 +20185,10 @@ function openModal(title, sub, html, opts) {
   openModalFoot('');                 /* v65 — 이전 모달의 푸터가 남지 않게 */
   $('modal').classList.add('show');
   try { scnWarm($('mBody')); } catch (e) {}
-  if (st.started && !st.paused) { st.paused = true; pausedByModal = true; }
+  if (st.started && !st.over) {
+    if (!st.paused) pausedByModal = true;
+    holdGame('modal');      /* v97 — 경기 중 모달은 언제나 경기를 잠근다(닫을 때 다른 레이어가 없으면 재개) */
+  }
   syncButtons();
   navPush('modal');
 }
@@ -20138,12 +20216,15 @@ function closeModal() {
   }
   $('modal').classList.remove('show');
   $('modal').classList.remove('mk');
-  if (pausedByModal) { st.paused = false; pausedByModal = false; }
+  try { toastClear(); } catch (e) {}   /* v97 — 모달이 닫힐 때 뒤에 남은 토스트도 정리 */
+  pausedByModal = false;
+  releaseGame('modal');                /* v97 — 모달이 잡았던 일시정지 해제(다른 레이어가 남았으면 유지) */
   syncButtons();
 }
 let menuPaused = false;
 function openMenu(which) {
   const m = $('menu');
+  try { toastClear(); } catch (e) {}   /* v97 — 메뉴를 열 때 이전 토스트 정리 */
   if (!canManage()) { m.classList.add('hidden'); return toast('경기 중에만 지시할 수 있습니다'); }
   /* v63 — 투구 중에 눌러도 막지 않는다. 지금 플레이를 그대로 두고, 끝나는 순간( idle )
      시트를 자동으로 연다(도루 연타로 플레이가 덮어쓰이던 v38b 사고는 그대로 피한다). */
@@ -20175,14 +20256,18 @@ function openMenu(which) {
       <button data-act="pull" class="${s === 'pull' ? 'sel' : ''}">당겨치기<em>풀 쪽</em></button>
       <button data-act="oppo" class="${s === 'oppo' ? 'sel' : ''}">밀어치기<em>반대 쪽</em></button>`;
   }
-  if (!st.paused) { st.paused = true; menuPaused = true; }
+  if (st.started && !st.over) {
+    if (!st.paused) menuPaused = true;
+    holdGame('menu');     /* v97 — 지시 메뉴도 경기를 잠근다 */
+  }
   m.classList.remove('hidden');
   syncButtons();
   navPush('menu');
 }
 function closeMenu() {
   $('menu').classList.add('hidden');
-  if (menuPaused) { st.paused = false; menuPaused = false; }
+  menuPaused = false;
+  releaseGame('menu');    /* v97 — 다른 레이어가 남아 있으면 재개하지 않는다 */
   syncButtons();
 }
 
@@ -20323,9 +20408,14 @@ function camAuto(dt) {
 }
 function update(dt, seqDt) {
   if (REP.on) return;
-  /* v82 — 5회 클리닝 타임 팀 토크가 열려 있는데 어떤 이유로든 pause 가 풀렸다면 스스로 다시 멈춘다
-     (모달 뒤에서 투구가 계속 돌던 잔여 경로 차단). wcutClose 는 WCUT.open 을 먼저 끄고 재개한다. */
-  if (WCUT.open && WCUT.gameHold && st.started && !st.over && !SIM && !st.paused) st.paused = true;
+  /* v97 — 웹툰 컷(이벤트·5회 팀 토크) · 모달 · 지시 메뉴 중 어느 하나라도 경기 위에 떠 있으면
+     pause 가 풀려도 스스로 다시 잠근다(뒤에서 투구·VS 컷인이 진행되던 잔여 경로 차단).
+     wcutOpen/closeModal/closeMenu 는 레이어를 먼저 내린 뒤 releaseGame 으로 재개한다. */
+  if (st.started && !st.over && !SIM && !st.paused) {
+    let layerUp = !!WCUT.open;
+    if (!layerUp) { try { layerUp = !!document.querySelector('#modal.show') || !$('menu').classList.contains('hidden'); } catch (e) {} }
+    if (layerUp) { st.paused = true; try { syncButtons(); } catch (e) {} }
+  }
   if (st.paused && !SIM) { updateCam(dt); return; }
   st.clock += dt;
   m42Tick(dt);
@@ -20511,6 +20601,7 @@ function update(dt, seqDt) {
 
   /* 자동 진행 — v36: 하이라이트 모드는 0.38초마다 타석 하나씩 빠르게 넘긴다 */
   const modalOpen = document.querySelector('#modal.show');
+  const cutOpen = !!WCUT.open || !$('menu').classList.contains('hidden');   /* v97 — 컷·메뉴 뒤에서는 자동 투구 금지 */
   /* v82 — 승부처 직접 타격 진입 준비 카운트(1.2초). 끝나기 전에는 자동 투구를 막는다. */
   let manPrep = false;
   if (clutchModeOn() && (st.clutch.prepT || 0) > 0) {
@@ -20524,7 +20615,7 @@ function update(dt, seqDt) {
       autoTimer = .30;   /* 준비가 끝나면 0.3초 뒤 첫 공 — '준비!' 직후 바로 들어온다 */
     }
   }
-  const canAuto = st.started && st.auto && !st.over && st.stage === 'idle' && !st.paused && !modalOpen && !manPrep;
+  const canAuto = st.started && st.auto && !st.over && st.stage === 'idle' && !st.paused && !modalOpen && !cutOpen && !manPrep;
   if (canAuto && HL.autoSwitch && hlFastOn()) {
     HL.t += dt;
     if (HL.t >= HL.interval) { HL.t = 0; hlStep(); }
@@ -20669,6 +20760,7 @@ function clearResultOverlay() {
 function startGame(mine, rival, venue) {
   if (!mine || !rival || mine === rival) return;
   if (!TEAMS[rival]) return;
+  try { toastClear(); } catch (e) {}   /* v97 — 경기 시작 시 이전 화면의 토스트 정리 */
   $('select').classList.add('hidden');
   $('hub').classList.add('hidden');
   setupMatch(MY, rival, true, venue);
@@ -20692,6 +20784,8 @@ function repairLineup() {
 let SETUP_N = 0;    /* v44 — 경기 세팅 횟수(연타로 두 번 시작되는지 검수) */
 function setupMatch(mine, rival, startAuto, venue) {
   SETUP_N++;
+  try { toastClear(); } catch (e) {}   /* v97 — 새 경기 시작에 지난 화면의 토스트를 정리 */
+  GAME_HOLD.locks = {}; GAME_HOLD.running = false;   /* v97 — 지난 경기의 레이어 잠금 흔적 제거 */
   /* v45 — 경기 화면이 처음 그려질 때(카드·중계석·더비 배너 내용이 차면서) 야구장 높이가 줄어드는데,
      부팅 때 잡아 둔 캔버스 크기가 그대로라 그림이 세로로 7~10% 찌그러졌다.
      레이아웃이 확정된 다음 두 프레임에 실측 크기로 맞춤다(같으면 resize가 그냥 돌아간다). */
@@ -23183,6 +23277,7 @@ function hlAfterPA() {
   const bk = battingKey();
   st.batIdx[bk] = (st.batIdx[bk] || 0) + 1;
   st.ball = 0; st.strike = 0;
+  st.speed = 0;   /* v97 — 새 타석: 직전 투구 구속은 지우고 다음 투구에서 새 값으로 채운다 */
   st.batterStam = clamp(st.batterStam + .12, 0, 1);
   st.ord[bk] = '';
   v66OpDefault(); st.op[bk] = 'normal';
@@ -23224,6 +23319,7 @@ function hlCalmCheck() {
 
 function showHub(tab) {
   if (!hasClub()) return openCreate();
+  try { toastClear(); } catch (e) {}   /* v97 — 화면 전환 시 이전 토스트 정리 */
   try { const fb = $('fxbanner'); if (fb) { fb.classList.remove('show'); clearTimeout(showSceneFx._t); fxbannerClearText(); } } catch (e) {}   /* v73 — 허브에서 경기 컷 배너가 남아 카드 상단을 덮지 않게 */
   try { warmHubArt(); } catch (e) {}
   if (TEAMS[MY] == null) applyClub();
@@ -23281,6 +23377,13 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v97', d: '2026-12-16', t: '마감 QA 5건 · 후반 승부처 직접 타격 · 경기 일시정지 정리', b: [
+    '수비 작전 [땅볼 유도]는 1루 주자가 있고 2사 미만일 때만 쓸 수 있습니다. 조건이 꺼지면 기본 투구로 자동으로 돌아갑니다.',
+    '이벤트·5회 클리닝 타임 팀 토크·모달·작전 메뉴가 떠 있는 동안에는 경기가 완전히 멈추고, 닫으면 하던 곳에서 이어집니다.',
+    '투구를 던지는 순간 전광판 구속과 투수 카드의 투구 수가 한 박자 늦지 않고 바로 바뀝니다.',
+    '주간 미션 보상 등 안내 문구가 화면을 옮기거나 모달을 여닫을 때 남아 있지 않습니다.',
+    '승부처 직접 타격이 6회부터(5회 클리닝 타임 팀 토크 뒤) 우리 팀 공격 득점권에서 한 경기 한 번 발동합니다.'
+  ] },
   { v: 'v96', d: '2026-12-15', t: '실제 야구 사운드 · 전광판 LED · 연출 강화', b: [
     '배트·글러브·관중 함성·휘슬·승리 팡파르를 실제 녹음 음원으로 바꿨습니다(첫 터치 뒤 조용히 내려받습니다).',
     '경기 스코어보드의 점수와 구속이 실제 구장 전광판처럼 7세그먼트 LED 숫자로 표시됩니다.',
@@ -28217,12 +28320,18 @@ function wcutPaint() {
 function wcutOpen(def, o) {
   o = o || {};
   if (!def) return null;
+  const wasOpen97 = WCUT.open;
   WCUT.open = true; WCUT.mode = o.mode || 'event'; WCUT.id = def.id || '';
   WCUT.def = def; WCUT.beat = 0; WCUT.ask = false; WCUT.result = ''; WCUT.from = o.from || '';
-  WCUT.gameHold = !!o.game;
-  if (WCUT.gameHold && st.started && !st.over) {
-    WCUT.savedAuto = !!st.auto;
-    st.paused = true; st.auto = false;
+  /* v97 — o.game 여부와 무관하게 **경기 중이면 항상** 컷이 경기를 잠근다(컷 뒤에서 투구가 진행되지 않게).
+     컷이 연속으로 열릴 때는 처음 저장한 auto 상태를 그대로 지킨다. */
+  const inGame97 = !!(st.started && !st.over);
+  WCUT.gameHold = inGame97;
+  if (inGame97) {
+    if (!wasOpen97) WCUT.savedAuto = !!st.auto;
+    st.auto = false;
+    holdGame('wcut');
+    autoTimer = 0;
     try { syncButtons(); } catch (e) {}
   }
   $('wcImg').src = 'assets/scenes/' + (def.art || V61_ART.dugout) + '.webp';
@@ -28260,8 +28369,11 @@ function wcutClose(quiet) {
   if (WCUT.gameHold) {
     WCUT.gameHold = false;
     if (st.started && !st.over) {
-      st.paused = false; st.auto = WCUT.savedAuto; autoTimer = 0;
+      /* v97 — 모달 등 다른 레이어가 남아 있으면 releaseGame 이 재개를 보류한다 */
+      st.auto = WCUT.savedAuto; autoTimer = 0;
       st.stage = st.stage === 'over' ? 'over' : 'idle';
+      releaseGame('wcut');
+      try { updateHud(); } catch (e) {}
       try { syncButtons(); } catch (e) {}
     }
   }
@@ -28933,7 +29045,7 @@ try {
 } catch (e) {}
 
 /* ══ v77 — 승부처 '투수 vs 타자' 사선 VS 컷인 ══════════════════════════════
-   조건: ① 8회 이후 [승부처 직접 타격] 배너가 뜨는 순간 ② 만루 위기/찬스 진입.
+   조건: ① 6회 이후 [승부처 직접 타격] 배너가 뜨는 순간 ② 만루 위기/찬스 진입.
    경기당 최대 2회 · 1.4초 · 스킵(×3 이상)·리플레이·일시정지·모달·시뮬에서는 생략. */
 const VSC = { on: false, n: 0, max: 2, ms: 900, key: '', at: 0, timer: 0, hideT: 0,
   last: null, skip: 0, why: '', log: [] };
@@ -28947,6 +29059,7 @@ function vsCutSkipWhy() {
   if (VSC.on) return 'busy';
   if (typeof BIGFX !== 'undefined' && BIGFX.on) return 'bigcut';
   if (document.querySelector('#modal.show')) return 'modal';
+  if (WCUT.open) return 'wcut';   /* v97 — 웹툰 컷 뒤에서 VS 컷인이 겹치지 않게 */
   return '';
 }
 function vscPitcher() {
@@ -34771,7 +34884,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 96;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 97;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -41911,7 +42024,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=96', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=97', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
@@ -42302,6 +42415,15 @@ function v95BuntTxt() {
   const single = hasT(b, 'smallball') ? 26 : 17;
   return `진루 ${single + 65}% · 안타 ${single}%`;
 }
+/* v97 — 수비 작전 [땅볼 유도(병살 노리기)]도 공격 카드처럼 조건이 맞을 때만 쓴다.
+   엔진(planPlay)은 `st.outs < 2 && st.bases[0]` 일 때만 병살 확률 보정(TUNE.dpGround)을 걸고,
+   나머지 상황에서는 일반 투구와 같았다(눌리는데 효과가 없음). */
+function v97GroundReady() { return !!(st.bases && st.bases[0]) && st.outs < 2; }
+function v97GroundWhy() {
+  if (st.outs >= 2) return '2사 — 병살 불가';
+  if (!(st.bases && st.bases[0])) return (st.bases && st.bases.some(Boolean)) ? '1루 주자 없음' : '주자 없음';
+  return '';
+}
 /* 도루 성공률 — doSteal이 쓰는 stealChance52를 그대로 부른다(표시와 판정이 같은 식) */
 function v95StealPct() {
   try {
@@ -42327,10 +42449,13 @@ function v66OpsRender(force) {
   const mineBat = st.started && battingKey() === st.my;
   const mode = mineBat ? 'atk' : 'def';
   const list = mode === 'atk' ? V66_OP_ATK : V66_OP_DEF;
+  /* v97 — 1루 주자가 사라지거나 2사가 되어 병살 조건이 꺼지면 땅볼 유도를 기본 투구로 자동 복귀 */
+  if (st.dop && st.dop[st.my] === 'ground' && !v97GroundReady()) st.dop[st.my] = 'normal';
   const sel = mode === 'atk' ? v66AtkOp() : v66DefOp();
   const hr = v66HitrunReady();
   const buntOk = v95BuntReady(), buntWhy = v95BuntWhy();
-  const sig = [mode, sel, hr, buntOk, buntWhy, st.started, st.over, st.my, st.shift[st.my]].join('|');
+  const grOk = v97GroundReady(), grWhy = v97GroundWhy();
+  const sig = [mode, sel, hr, buntOk, buntWhy, grOk, grWhy, st.started, st.over, st.my, st.shift[st.my]].join('|');
   if (!force && sig === V66SIG) { v66ShiftChip(); return; }
   V66SIG = sig;
   const t = $('opsTitle'), s = $('opsSub');
@@ -42338,9 +42463,11 @@ function v66OpsRender(force) {
   if (s) s.textContent = mode === 'atk' ? '타석마다 새로 · 누르면 바로 적용' : '이닝 내내 유지 · 누르면 바로 적용';
   grid.innerHTML = list.map(function (o) {
     /* v95 — 히트앤런에 더해 **번트**도 조건이 안 되면 눌리지 않고 이유를 보여 준다.
-       조건이 되면 예상 성공률(진루%·안타%)을 카드에 적는다(브리프 4번-②). */
-    const off = (o.k === 'hitrun' && !hr) || (o.k === 'bunt' && !buntOk);
-    const sub = (o.k === 'bunt') ? (buntOk ? v95BuntTxt() : buntWhy) : o.s;
+       조건이 되면 예상 성공률(진루%·안타%)을 카드에 적는다(브리프 4번-②).
+       v97 — 수비 작전 **땅볼 유도**도 같은 규칙: 1루 주자가 있고 2사 미만일 때만 활성. */
+    const off = (o.k === 'hitrun' && !hr) || (o.k === 'bunt' && !buntOk) || (o.k === 'ground' && !grOk);
+    const sub = (o.k === 'bunt') ? (buntOk ? v95BuntTxt() : buntWhy)
+      : (o.k === 'ground' && !grOk) ? grWhy : o.s;
     return '<button class="opCard' + (sel === o.k ? ' on' : '') + (off ? ' off' : '') +
       '" data-op="' + o.k + '" data-tone="' + o.tone + '"' + (off ? ' aria-disabled="true"' : '') + '>' +
       '<b>' + o.n + '</b><i>' + sub + '</i></button>';
@@ -42386,6 +42513,7 @@ function v66OpTap(k) {
     return;
   }
   /* 수비 작전 */
+  if (k === 'ground' && !v97GroundReady()) return toast('땅볼 유도 — ' + v97GroundWhy());   /* v97 */
   if (k === 'ibb') {
     v66OpDefault(); st.dop[st.my] = 'normal'; v66OpsRender(true);
     return intentionalWalk();
