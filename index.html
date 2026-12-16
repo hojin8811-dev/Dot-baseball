@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v98 고교야구</title>
+<title>꼬마베이스볼 · v99 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8319,7 +8319,7 @@ html,body{
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v98</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v99</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8570,7 +8570,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v98</i></div>
+          <div class="tsKick">고교야구 감독기<i>v99</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -9261,16 +9261,18 @@ function pitcherKmh(p) {
   if (!p) return 136;
   const v = Number(p.stats && p.stats[4] && p.stats[4][1]);
   const velo = isFinite(v) ? v : 62;
-  /* 일반 투수 직구 **132~142** — 구속 40→129.7 · 45→131 · 55→133.6 · 65→136.2 · 80→140.1 · 95→144 */
-  let k = 131 + (velo - 45) * .26;
+  /* v99 — 구속 능력치 하나로 직구 구속을 **한 줄**에 잇는다(특성은 ±2km/h 보정만).
+     구속 50→128 · 55→130.6 · 65→135.8 · 75→141 · 80→143.6 · 90→148.8 · 95→151.4
+     v98까지는 'ace·fireball 이면 하한 145' 라서 **구속 50대 D급 투수도 145km/h**를 찍었다(호진 님 제보).
+     이제 능력치가 낮으면 실제로 느리다 — D급 128~133 · C급 136~140 · A/S급 144~151. */
+  let k = 128 + (velo - 50) * .52;
   const tr = Array.isArray(p.traits) ? p.traits : [];
   if (tr.indexOf('overhand') >= 0) k += 1;       /* 오버핸드 — 직구가 조금 더 빠르다 */
   if (tr.indexOf('sidearm') >= 0) k -= 2;
   if (tr.indexOf('under') >= 0) k -= 4;
-  /* 에이스·파이어볼러 직구는 **145~153** — 능력치가 낮게 나온 해도 하한 145를 보장한다 */
-  if (tr.indexOf('fireball') >= 0) k = Math.max(k + 7, 145 + clamp((velo - 50) * .16, 0, 7));
-  else if (tr.indexOf('ace') >= 0) k = Math.max(k + 5, 145 + clamp((velo - 50) * .16, 0, 6));
-  return R2(clamp(k, 120, 156));
+  if (tr.indexOf('fireball') >= 0) k += 2.5;     /* 파이어볼러 — 같은 구속 능력치라도 조금 더 빠르다 */
+  if (tr.indexOf('ace') >= 0) k += 1.5;
+  return R2(clamp(k, 118, 156));
 }
 const PITCH_FAST_KMH = 143;                  /* PITCHES.fast.kmh — 변화구 감속 비율의 기준 */
 function mkPitcher(role, teamStr, usedNums) {
@@ -14595,7 +14597,23 @@ function toast(t) {
   }
   else el.style.top = '';
   el.classList.add('show');
+  /* v99 — 경기 중 토스트는 **볼배합 바(#mixBar = 사인·노림 버튼)를 절대 덮지 않는다**.
+     겹치면 바 바로 위로 올리고, 그래도 화면 밖이면 바 아래 여백으로 내린다. */
+  if (inMatch) { try { toastAvoidMix99(el, ar); } catch (e) {} }
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 1200);
+}
+/* v99 — 토스트·볼배합 바 겹침 0 보장(검수 훅 __G.v99.toastMix에서 같은 식으로 측정) */
+function toastAvoidMix99(el, ar) {
+  const mb = $('mixBar');
+  if (!el || !mb || !ar) return false;
+  if (mb.classList.contains('hidden') || $('fieldWrap').classList.contains('hidden')) return false;
+  const r = el.getBoundingClientRect(), b = mb.getBoundingClientRect();
+  const ox = Math.min(r.right, b.right) - Math.max(r.left, b.left);
+  const oy = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
+  if (!(ox > 0 && oy > 0)) return false;
+  const want = Math.round(b.top - ar.top - r.height - 6);
+  el.style.top = (want > 4 ? want : Math.round(b.bottom - ar.top + 6)) + 'px';
+  return true;
 }
 /* v97 — 화면 전환·모달 열림/닫힘 때 이전 토스트가 남아 보이지 않게 즉시 정리한다. */
 function toastClear() {
@@ -17818,6 +17836,11 @@ function planPlay(pt) {
   let willCatch = Math.random() < catchChance52(baseCatch + pEdge * .030, shiftAdj, MK.cch, kind52, respDef, respSpd);
 
   let error = false;
+  /* v99 — **홈런 타구는 수비수가 잡을 수 없다**(담장 밖으로 넘어간다).
+     v98까지는 홈런에도 kind52='out' 포구 판정이 그대로 걸려(뜬공 포구율 65%) 홈런 타구의 3분의 2가
+     '홈런 사운드·궤적·컷인 → 기록은 잡힌 플라이 아웃(홈런 0·안타 0·타점 0)' 이 됐다(호진 님 제보:
+     "홈런 연출인데 기록 0"). 이 한 줄로 연출과 기록이 같은 사건이 된다. */
+  if (type === 'homer') { willCatch = false; error = false; }
   /* v52 — 실책률은 담당 야수의 **수비력에 반비례**(전력분석실 감소는 그대로 곱) */
   const errP = errChance52(respDef) * (fk === st.my ? 1 - facLv('mgr') * .05 : 1);
   if (willCatch && Math.random() < errP) { willCatch = false; error = true; }
@@ -18342,7 +18365,9 @@ function v92HuntPop(plan, out, runs) {
 function arrival(plan, target, fielderKey, runs, chaseKey) {
   const out = plan.willCatch;
   st.cnt.bip++;
-  if (plan.type === 'homer') st.cnt.hr++;
+  /* v99 — 홈런 카운터는 '기록되는 홈런'과 같은 조건(잡히면 홈런이 아니다) */
+  const hr99 = plan.type === 'homer' && !out;
+  if (hr99) st.cnt.hr++;
   const fk = fieldingKey(), bk = battingKey();
   if (chaseKey) A.fielders[chaseKey] = null;
   if (out) {
@@ -19220,7 +19245,7 @@ function afterPlay() {
   if (st.clutch && st.clutch.on) clutchEnd('타석 종료');
   if (st.outs >= 3) return endHalf();
   if (st.half === 'bottom' && st.inning >= 9 && st.score[st.home] > st.score[st.away]) {
-    return finishGame('끝내기');
+    return finishGame(st.inning >= 10 ? '연장 ' + st.inning + '회 끝내기' : '끝내기');
   }
   const bk = battingKey();
   st.batIdx[bk] = (st.batIdx[bk] || 0) + 1;
@@ -19289,7 +19314,13 @@ function endHalf() {
     st.half = 'bottom';
   } else {
     if (st.inning >= 9) {
-      if (st.score[st.home] !== st.score[st.away]) return finishGame(st.score[st.home] > st.score[st.away] ? '끝내기' : null);
+      if (st.score[st.home] !== st.score[st.away]) {
+        /* v99 — 연장까지 간 경기는 결과서에 '연장 N회'를 적는다.
+           (적혀 있지 않으면 11회까지 간 경기의 타수 7개가 '불가능한 숫자'로 보인다) */
+        return finishGame(st.score[st.home] > st.score[st.away]
+          ? (st.inning >= 10 ? '연장 ' + st.inning + '회 끝내기' : '끝내기')
+          : (st.inning >= 10 ? '연장 ' + st.inning + '회' : null));
+      }
       if (st.inning >= MAX_INN) return finishGame('연장 ' + MAX_INN + '회 무승부');
     }
     st.inning++;
@@ -19392,6 +19423,17 @@ function finishGame(reason) {
       if (lp && lp !== wp) lp.loss = true;
       /* 세이브 — 3점차 이내 · 마지막 투수가 승리투수가 아니고 1아웃 이상 */
       if (Math.abs(aw - hm) <= 3 && lastW && lastW !== wp && (lastW.outs | 0) >= 1) lastW.sv = true;
+      /* v99 — **표기 고정**: 승리투수(W)는 승리 팀 투수에게만, 패전투수는 패배 팀에만 붙는다.
+         (패배 팀 선발에 '승리투수'가 붙는 일이 없도록 경기 종료 때 한 번 더 못 박는다.
+          승리 팀에 승리가 하나도 없으면 그 팀 마지막 아웃 투수에게 붙여 공백을 막는다.) */
+      if (wbox.length && !wbox.some(x => x.win)) {
+        const f99 = wO.length ? wO[wO.length - 1] : wbox[0];
+        if (f99) f99.win = true;
+      }
+      [st.away, st.home].forEach(k => {
+        if (k === winner) return;
+        ((st.pbox && st.pbox[k]) || []).forEach(pl => { pl.win = false; });
+      });
     }
   } catch (e) {}
   /* v87 — 박스스코어 정합(불가능한 성적·안타 수 불일치를 기록 누적 전에 바로잡는다) */
@@ -23165,7 +23207,8 @@ function hlInPlay(plan) {
   const fk = fieldingKey(), bk = battingKey(), b = curBatter();
   const out = plan.willCatch;
   st.cnt.bip++;
-  if (plan.type === 'homer') st.cnt.hr++;
+  /* v99 — 빠른 진행도 '기록되는 홈런'과 같은 조건으로 센다 */
+  if (plan.type === 'homer' && !out) st.cnt.hr++;
   const runs = computeRuns(plan);
   if (out) st.outs += plan.doublePlay ? 2 : 1;
   if (!out && !plan.bunt) {
@@ -23272,7 +23315,7 @@ function hlAfterPA() {
     updateHud(); return endHalf();
   }
   if (st.half === 'bottom' && st.inning >= 9 && st.score[st.home] > st.score[st.away]) {
-    updateHud(); return finishGame('끝내기');
+    updateHud(); return finishGame(st.inning >= 10 ? '연장 ' + st.inning + '회 끝내기' : '끝내기');
   }
   const bk = battingKey();
   st.batIdx[bk] = (st.batIdx[bk] || 0) + 1;
@@ -23377,6 +23420,13 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v99', d: '2026-12-16', t: '숫자 신뢰 5종 — 홈런·타수·승리투수·토스트·구속', b: [
+    '홈런 타구가 수비수에게 잡히던 문제를 고쳤습니다. 홈런 사운드와 궤적이 나왔는데 기록은 잡힌 아웃이라 홈런 0으로 남던 것을, 이제 담장을 넘으면 반드시 홈런·안타·타점·타수로 함께 기록합니다.',
+    '연장까지 간 경기는 결과서에 몇 회까지 갔는지(예: 연장 11회) 적습니다. 11회까지 간 경기의 타수 6~7개가 화면에 이유 없이 보이던 것을 알 수 있게 했습니다.',
+    '승리투수(W)는 승리 팀 투수에게만 붙습니다. 패배 팀 투수에게는 붙지 않고, 패배 팀 마지막 투수에게 패전이 남습니다.',
+    '경기 중 안내 문구(토스트)가 볼배합 사인·노림 버튼을 가리지 않습니다. 겹칠 자리면 버튼 바로 위로 올라갑니다.',
+    '전광판 구속이 투수의 구속 능력치를 그대로 따릅니다. 구속 50대 D급 투수의 직구는 128~133km/h, 구속 80~90대 에이스는 144~151km/h이고 변화구는 더 느립니다.'
+  ] },
   { v: 'v98', d: '2026-12-16', t: '경제 밸런스 — 이긴 주가 적자로 끝나지 않게, 지면 확실히 쪼들리게', b: [
     '승리 수당이 오르고(기본 22→30만원) 승리 최소 흑자선이 +28만원으로 올랐습니다. 한 주 고정 운영비(약 28만원)를 이긴 주가 스스로 법니다.',
     '패배 수당은 줄었습니다(8→3만원). 지는 경기는 운영비가 실제로 마이너스로 새고, 주간 고정비까지 겹쳐 한 주에 30만원 안팎이 나갑니다.',
@@ -30948,6 +30998,25 @@ window.__V69 = {
 };
 
 window.__G = {
+  /* v99 — 숫자 신뢰 5종 검수 훅(읽기 전용). 토스트↔볼배합 바 겹침 · 박스 합계 · 홈런 카운터 · 구속 */
+  get v99() {
+    const mixRect = () => {
+      const t = $('toast'), mb = $('mixBar');
+      if (!t || !mb || !t.classList.contains('show')) return { on: false, overlap: 0 };
+      const r = t.getBoundingClientRect(), b = mb.getBoundingClientRect();
+      const ox = Math.min(r.right, b.right) - Math.max(r.left, b.left);
+      const oy = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
+      return { on: true, overlap: (ox > 0 && oy > 0) ? Math.round(ox * oy) : 0, top: t.style.top,
+        toast: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
+        mix: { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) } };
+    };
+    const sum = (k, f) => Object.keys((st.bbox && st.bbox[k]) || {}).reduce((s2, n) => s2 + ((st.bbox[k][n] || {})[f] | 0), 0);
+    return { ver: 'v99', inning: st.inning, toastMix: mixRect(),
+      box: st.bbox ? [st.away, st.home].map(k => ({ k: k, ab: sum(k, 'ab'), bb: sum(k, 'bb'), h: sum(k, 'h'), hr: sum(k, 'hr'), teamH: st.hits[k] | 0 })) : [],
+      hrCounted: st.cnt ? (st.cnt.hr | 0) : 0,
+      kmhOf: (name) => { try { const p = CLUB.pit.concat(CLUB.bat).find(x => x && x.name === name); return p ? pitcherKmh(p) : null; } catch (e) { return null; } },
+      speed: Math.round((st.speed || 0) * 10) / 10 };
+  },
   /* v92 — 볼배합 수싸움·시프트 이동·포구 동작 검수 훅 */
   get v92() {
     v92Ensure();
@@ -34903,7 +34972,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 98;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 99;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -42043,7 +42112,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=98', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=99', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
