@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v99 고교야구</title>
+<title>꼬마베이스볼 · v100 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -2492,8 +2492,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .scnB{position:relative;height:auto;min-height:76px;overflow:hidden;border-radius:2px;
   background:radial-gradient(rgba(217,180,94,.15) 1px,transparent 1.4px) 0 0/4px 4px,linear-gradient(180deg,#0e1620,#141b23);
   border:1px solid #5d4318;box-shadow:inset 0 0 0 1px rgba(255,220,150,.12),0 2px 8px rgba(0,0,0,.55)}
-.scnB::before{content:"컷 준비 중";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:0;
-  text-align:center;font:900 9px var(--sans);letter-spacing:.18em;color:#8a7c5e;pointer-events:none}
+.scnB::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:0;pointer-events:none}   /* v100 — '컷 준비 중' 빈 문구 제거(미완성 판으로 보이던 것) */
 .scnB.err::before{content:"컷을 불러오지 못했어요";color:#b98a6a}
 .scnB img{position:relative;z-index:1;display:block;width:100%;height:auto;max-height:46vh;object-fit:cover;object-position:center 28%;opacity:.96}
 /* v69b — 컷 라벨은 사진 밝기와 무관하게 읽히도록 진한 네이비 판 위에 올린다(대비 10:1 이상) */
@@ -2927,6 +2926,9 @@ body.adminOn #venueTag{right:96px}
   background:linear-gradient(180deg,#fff3c8,#ffcf5c 52%,#e09a20);
   box-shadow:inset 0 1px 0 #fffbe8,0 3px 0 #6d4408,0 0 16px rgba(255,190,80,.5)}
 #clutchUI .cuSwing:active{transform:translateY(2px);box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+/* v100 — 타석 준비·와인드업 구간에는 [지금 스윙!]을 비활성으로 보여 준다 */
+#clutchUI .cuSwing.off,#clutchUI .cuSwing:disabled{filter:grayscale(.75);opacity:.48;cursor:default;pointer-events:none;
+  box-shadow:none;transform:none}
 #clutchUI .cuQ{flex:0 0 74px;text-align:right;font:900 13px var(--sans);color:#cfe0ff;letter-spacing:.01em;
   text-shadow:0 1px 0 #000}
 /* v82 — 스윙 판정 피드백(게이지 바로 위 · 화면 중앙) · 진입 준비 카운트 */
@@ -6861,6 +6863,9 @@ table.stand tr.me td.pct{color:#a35f18!important}
   #hlFast .hfLast{font-size:7.6px!important}
 }
 #hlFast .hfLast{line-height:1.2!important}
+/* v100 — ⚡하이라이트 빠른 진행 티커가 떠 있는 동안에는 응원 알약(#cheerCut)을 티커 **아래**로 내려
+   '서울고 0 : 0 경기고' 점수 줄을 가리지 않게 한다(티커 최대 높이 72px + 여백). */
+html.hlTickerOn #cheerCut{top:76px!important}
 /* 컷인은 항상 최상위 — 뒤 화면 UI가 가장자리로 비치지 않게 */
 #bigCut{z-index:130!important}
 
@@ -8319,7 +8324,7 @@ html,body{
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v99</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v100</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8570,7 +8575,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v99</i></div>
+          <div class="tsKick">고교야구 감독기<i>v100</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -10670,8 +10675,11 @@ function derbyWinBonus(opp, armed, whyText) {
 }
 function derbyBadgeHtml(b) {
   if (!b) return '';
+  /* v100 — why(v26RivalryWhy)가 이미 학교명으로 시작하면(예: '서울고 · 서울 1조 라이벌') 학교명을 앞에 또 붙이지 않는다 */
+  const whyT = String(b.why || '').trim();
+  const subT = (whyT && whyT.indexOf(b.oppName) === 0) ? whyT : `${b.oppName}${whyT ? ' · ' + whyT : ''}`;
   return `<div class="derbyWin"><span class="dwIc">${actIc('fire', 'big')}</span><span class="dwTx"><b>라이벌 더비 승리!</b>
-    <span>${b.oppName} · ${b.why}</span><em>운영비 +${money(b.fund)} · 명성 +${b.fame} · 팀 사기 +${b.cond}</em></span>
+    <span>${subT}</span><em>운영비 +${money(b.fund)} · 명성 +${b.fame} · 팀 사기 +${b.cond}</em></span>
     <i class="dwBadge">DERBY WIN</i></div>`;
 }
 /* ══ v34 — 전국대회 라운드별 학교 발전기금·명성 포상 ══════════════
@@ -14749,7 +14757,11 @@ function updateHud() {
   $('pOvr').textContent = p.ovr;
   gradeInto($('pGrd'), p.ovr);
   $('pPitch').textContent = pit ? pit.pitches : 0;
-  statCells($('pStats'), p.stats);
+  /* v100 — 투수 카드의 '체력' 수치는 능력치 고정값이 아니라 경기 중 실제 체력(stam)만큼 줄어든다 */
+  if (pit && st.started) {
+    const stPct = clamp(pit.stam == null ? 1 : pit.stam, 0, 1);
+    statCells($('pStats'), p.stats.map((s, i) => i === 5 ? ['체력', Math.round((s[1] | 0) * stPct)] : s));
+  } else statCells($('pStats'), p.stats);
   /* v23 — 투수 개성 배지(투구폼 + 보직) · 발동하면 반짝인다 */
   if ($('pTr')) { $('pTr').innerHTML = cardTraits(p); fitTraits($('pTr')); }
   /* v10 — 경기 중일 때만 카드 초상화를 받는다(부팅·허브에서는 지연 로딩 유지) */
@@ -15195,6 +15207,7 @@ function clutchStart() {
   C.prepT = MAN_PREP_SEC; C.prepMax = MAN_PREP_SEC; C.prepOn = true;
   autoTimer = 0;
   const ui = $('clutchUI'); if (ui) ui.classList.remove('hidden');
+  try { const sw0 = $('cuSwing'); if (sw0) { sw0.disabled = true; sw0.classList.add('off'); } } catch (e) {}   /* v100 — 준비 단계부터 잠금 */
   /* v89 — 직접 타격 동안 팀 토크 칩이 같은 자리를 덮지 않게(겹침 0) */
   try { document.documentElement.classList.add('clutchOn'); } catch (e) {}
   const zm = $('zoneMini'); if (zm) { zm.classList.add('dim'); zm.style.display = 'none'; }
@@ -15266,10 +15279,24 @@ function manElapsed(M) {
   return (M.p || 0) * (M.dur || .34) + (M.tail || 0) * MAN_TAIL;
 }
 function manWinLen(M) { return (M.dur || .34) + MAN_TAIL; }
+/* v100 — 실제 투구 구간(공이 손을 떠나 미트에 들어오기 전)에만 스윙을 받는다.
+   타석 준비(1.2초)·와인드업·릴리즈 중의 이른 입력은 헛스윙 삼진으로 만들지 않고 무시한다. */
+function clutchArmed() {
+  const C = st.clutch;
+  return !!(clutchModeOn() && st.manual && st.manual.at == null && !(C && (C.prepT || 0) > 0)
+    && (st.stage === 'pitch' || st.stage === 'mtail'));
+}
+function clutchSwingBtnPaint() {
+  const sw = $('cuSwing'); if (!sw) return;
+  const arm = clutchArmed();
+  if (!!sw.disabled === arm) sw.disabled = !arm;
+  sw.classList.toggle('off', !arm);
+}
 /* 타이밍 입력 */
 function clutchSwingNow(atP) {
   const M = st.manual;
   if (!M || M.at != null) return false;
+  if (!clutchArmed()) return false;
   /* at = 진행도(0~1, 검수 훅 호환) · atSec = 실제 시간(초, 판정 기준) */
   M.at = atP == null ? (M.p || 0) + (M.tail || 0) * (MAN_TAIL / (M.dur || .34)) : atP;
   M.atSec = atP == null ? manElapsed(M) : (MAN_P * (M.dur || .34) + (Number(atP) - MAN_P) * (M.dur || .34));
@@ -15289,6 +15316,7 @@ function clutchSwingNow(atP) {
 }
 function clutchTap() {
   if (!clutchModeOn() || !st.manual) return false;
+  if (!clutchArmed()) return false;   /* v100 — 준비·와인드업 입력 무시 */
   return clutchSwingNow(null);
 }
 /* 검수·자동 테스트 — 접점에서 offset(초)만큼 이르게(−)/늦게(+) 스윙 */
@@ -15463,6 +15491,7 @@ function clutchPaintHud(q) {
 }
 function clutchFrame(dt) {
   const C = st.clutch;
+  try { clutchSwingBtnPaint(); } catch (e) {}   /* v100 — 투구 구간에만 버튼 활성 */
   if (C && (C.prepT || 0) > 0) { clutchPrepPaint(); return; }
   if (st.manual) { clutchPaintGauge(st.manual.p); clutchPaintHud(); }
   else if (C && C.on && C.last) clutchPaintHud();
@@ -15610,6 +15639,11 @@ function gameMvpCands() {
         text: `${ipText(pl.outs)}이닝 ${pl.h}피안타 ${pl.k}탈삼진 ${pl.er}자책${pl.win ? ' · 승리투수' : pl.sv ? ' · 세이브' : ''}` });
     });
   });
+  /* v100 — MVP는 승리 팀에서만 고른다(무승부는 양 팀). 결과 모달·허브 매니저 보고가 같은 한 명을 본다. */
+  if (w) {
+    const wc = cands.filter(c => c.team === w);
+    if (wc.length) { wc.sort((a, b) => b.sc - a.sc); return wc; }
+  }
   cands.sort((a, b) => b.sc - a.sc);
   return cands;
 }
@@ -15631,7 +15665,7 @@ function renderOvBody() {
       : '<div class="bxH"><span>투수</span><span>IP</span><span>H</span><span>K</span><span>실점</span></div>';
     const body = rows.map(r => kind === 'bat'
       ? `<div class="bxR ${(r.l.h >= 2 || r.l.hr) ? 'hot' : ''}"><span class="nm">${r.n}</span><b>${r.l.ab}</b><b>${r.l.h}</b><b>${r.l.hr}</b><b>${r.l.rbi}</b></div>`
-      : `<div class="bxR ${(r.l.win || r.l.sv) ? 'hot' : ''}"><span class="nm">${r.n}${r.l.win ? ' 승' : r.l.sv ? ' 세' : ''}</span><b>${ipText(r.l.outs)}</b><b>${r.l.h}</b><b>${r.l.k}</b><b>${r.l.r}</b></div>`).join('');
+      : `<div class="bxR ${(r.l.win || r.l.sv || r.l.loss) ? 'hot' : ''}"><span class="nm">${r.n}${r.l.win ? ' 승' : r.l.loss ? ' 패' : r.l.sv ? ' 세' : ''}</span><b>${ipText(r.l.outs)}</b><b>${r.l.h}</b><b>${r.l.k}</b><b>${r.l.r}</b></div>`).join('');
     /* v74 — [경미] 약칭과 애칭이 같은 학교(경기고·배재고 등)는 '경기고 경기고'로 두 번 찍혔다 */
     const tName = (t.nick && t.nick !== t.abbr) ? `${t.abbr} <span>${t.nick}</span>` : `${t.abbr}`;
     return `<div class="bxBlock"><div class="bxT">${tName}</div>${head}${body}</div>`;
@@ -18478,7 +18512,7 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
       if (pb) pb.outs += plan.doublePlay ? 2 : 1;
     } else if (!plan.bunt) {
       if (bb) { bb.ab++; if (!plan.error) bb.h++; if (plan.type === 'homer') bb.hr++; }
-      if (pb) { if (!plan.error) pb.h++; pb.r += runs.runs; pb.er += plan.error ? 0 : runs.runs; }
+      if (pb && !plan.error) pb.h++;   /* v100 — 실점(pb.r·er)은 addScore 한 곳에서 적는다 */
     }
   }
 
@@ -18829,6 +18863,16 @@ function computeRuns(plan) {
 }
 function addScore(bk, n, plan, scorers) {
   st.score[bk] = (st.score[bk] || 0) + n;
+  /* v100 — 실점은 그 순간 마운드에 있던 투수에게. 타격·희생플라이·볼넷·폭투·포일·홈도루 모두 이 한 곳에서 적는다
+     (v99까지는 타격 안타 경로에서만 pb.r 을 더해, 비타격 득점이 나온 경기의 Σ투수 실점 ≠ 팀 실점이었다). */
+  try {
+    const fkp = fieldingKey();
+    const pb0 = pBox(fkp);
+    if (pb0) {
+      pb0.r = (pb0.r | 0) + n;
+      pb0.er = (pb0.er | 0) + ((plan && (plan.error || plan.type === 'pb')) ? 0 : n);
+    }
+  } catch (e) {}
   /* v42 — 주간 미션: 내 팀 득점 */
   if (bk === st.my && hasClub() && !st.ob79) misEvent('run', n);
   /* v26 — 끝내기/역전승 판정용: 우리 팀이 몇 점 차까지 뒤졌었는지 기록 */
@@ -19170,7 +19214,7 @@ function doSteal(key, quiet) {
     onEnd() {
       st.bases[from - 1] = null;
       if (ok) {
-        if (to >= 4) { addScore(bk, 1, { noRbi: true }); }
+        if (to >= 4) { addScore(bk, 1, { noRbi: true }, [runner.name]); }   /* v100 — 홈도루 득점자 r·투수 실점 함께 기록 */
         else st.bases[to - 1] = runner;
         say(`도루 성공! ${runner.name} ${to >= 4 ? '홈으로' : to + '루'} 진루!`, '주루 센스가 돋보입니다.', 1.8);
         callBanner('SAFE!', `${runner.name} 도루 성공 · ${to >= 4 ? '홈' : to + '루'}`, 'safe');
@@ -19243,12 +19287,13 @@ function afterPlay() {
   try { focusDecayPA(curBatter(), st.inning, focusPressureHere()); } catch (e) {}
   /* v34 — 승부처 1타석이 끝났으면 자동으로 감독 모드 복귀 */
   if (st.clutch && st.clutch.on) clutchEnd('타석 종료');
+  /* v100 — 3아웃으로 끝난 타석도 타순을 넘긴다(예전엔 endHalf 로 먼저 빠져, 마지막 아웃 타자가 다음 이닝 선두로 또 섰다) */
+  const bk = battingKey();
+  st.batIdx[bk] = (st.batIdx[bk] || 0) + 1;
   if (st.outs >= 3) return endHalf();
   if (st.half === 'bottom' && st.inning >= 9 && st.score[st.home] > st.score[st.away]) {
     return finishGame(st.inning >= 10 ? '연장 ' + st.inning + '회 끝내기' : '끝내기');
   }
-  const bk = battingKey();
-  st.batIdx[bk] = (st.batIdx[bk] || 0) + 1;
   st.ball = 0; st.strike = 0;
   st.speed = 0;   /* v97 — 새 타석: 직전 투구 구속은 지우고 다음 투구에서 새 값으로 채운다 */
   st.batterStam = clamp(st.batterStam + .12, 0, 1);
@@ -19578,6 +19623,7 @@ function showOverlay() {
        띄우지 않는다. 예전에는 둘이 겹쳐 '끝내기 승리!' 그림과 글이 결과서 위에 두 번 보였다. */
   }
   if ($('ovArt')) $('ovArt').innerHTML = ovArt;
+  try { scnWarm($('ovArt')); } catch (e) {}   /* v100 — 결과 컷을 여는 순간 바로 디코드해 빈 판을 없앤다 */
   /* v82b — 승리 결과서에만 [결과 공유하기](패배·무승부는 미노출) */
   if ($('ovShareWrap')) $('ovShareWrap').hidden = !shareAch('match');
   $('overlay').classList.remove('hidden');
@@ -19722,8 +19768,17 @@ function v26ClimaxInfo() {
   if (!r || !r.winner || r.winner !== st.my) return null;
   const oppK = st.my === st.away ? st.home : st.away;
   const my = st.score[st.my] || 0, op = st.score[oppK] || 0;
-  if (r.reason === '끝내기') return { k: 'walkoff', t: '끝내기 승리!', s: `${my}:${op} · 마지막 타석에서 끝냈다` };
-  if (op === 0) return { k: 'shutout', t: '완봉승!', s: `${my}:0 · 상대 타선을 잠재웠다` };
+  /* v100 — 결과서 큰 점수(원정:홈)와 같은 순서로 적는다('완봉승! 2:0' vs 큰 점수 '0:2' 반전 방지) */
+  const sc = `${st.score[st.away] | 0}:${st.score[st.home] | 0}`;
+  if (r.reason === '끝내기') return { k: 'walkoff', t: '끝내기 승리!', s: `${sc} · 마지막 타석에서 끝냈다` };
+  if (op === 0) {
+    /* v100 — '완봉승!'은 투수 1명이 9이닝(27아웃) 이상 무실점으로 끝냈을 때만. 계투 합작 무실점은 '팀 무실점 승리!' */
+    const pbx = (st.pbox && st.pbox[st.my]) || [];
+    const used = pbx.filter(p => (p.outs | 0) > 0 || p.started);
+    const solo = used.length === 1 && (used[0].outs | 0) >= 27;
+    return solo ? { k: 'shutout', t: '완봉승!', s: `${sc} · 상대 타선을 잠재웠다` }
+      : { k: 'shutout', t: '팀 무실점 승리!', s: `${sc} · 마운드가 상대 타선을 잠재웠다` };
+  }
   if ((st.v26Def || 0) >= 2) return { k: 'comeback', t: '역전승!', s: `${st.v26Def}점 차를 뒤집었다` };
   return null;
 }
@@ -19785,8 +19840,9 @@ function penEnsure() {
   if (!CLUB.pen || typeof CLUB.pen !== 'object') CLUB.pen = { mid: [], close: '' };
   if (!Array.isArray(CLUB.pen.mid)) CLUB.pen.mid = [];
   if (typeof CLUB.pen.close !== 'string') CLUB.pen.close = '';
-  CLUB.pen.mid = CLUB.pen.mid.filter(id => { const p = findP1(id); return p && p.pid !== CLUB.starter; });
-  if (CLUB.pen.close) { const c = findP1(CLUB.pen.close); if (!c || c.pid === CLUB.starter) CLUB.pen.close = ''; }
+  /* v100 — 휴식 중인 투수는 불펜 순서(중계·마무리)에서도 뺀다 */
+  CLUB.pen.mid = CLUB.pen.mid.filter(id => { const p = findP1(id); return p && p.pid !== CLUB.starter && !(seasonRestOf(p.name) > 0); });
+  if (CLUB.pen.close) { const c = findP1(CLUB.pen.close); if (!c || c.pid === CLUB.starter || seasonRestOf(c.name) > 0) CLUB.pen.close = ''; }
   return CLUB.pen;
 }
 function penIdxOf(pid) {
@@ -19814,7 +19870,7 @@ function moundSetStarter(pid) {
 /* v59 — 마운드 버튼 실패 사유를 한 곳에서 안내 */
 function moundSetMsg(r) {
   if (!r || r.ok) return '';
-  if (r.why === 'rest') return `${r.name} · 휴식 ${r.rest}경기 — 오늘 선발로 세울 수 없습니다`;
+  if (r.why === 'rest') return `${r.name} · 휴식 ${r.rest}경기 — 오늘은 마운드에 세울 수 없습니다`;
   return '선발 보직 투수만 오늘 선발로 세울 수 있습니다 — 보직은 투수 상세에서 바꿀 수 있어요';
 }
 /* v59 — 오늘 선발 정합 — 마운드 시트의 '오늘 선발'은 **실제로 마운드에 오를 선발**이어야 한다.
@@ -19843,6 +19899,9 @@ function moundToggleMid(pid) {
   const p = findP1(pid) || CLUB.pit.find(x => x.name === pid); if (!p) return { ok: false };
   pid = p.pid;
   if (pid === CLUB.starter) return { ok: false, why: 'starter' };
+  /* v100 — 휴식 중인 투수는 중계로 올릴 수 없다 */
+  const restN = seasonRestOf(p.name);
+  if (restN > 0) return { ok: false, why: 'rest', name: p.name, rest: restN };
   const i = pen.mid.indexOf(pid);
   if (pen.close === pid) pen.close = '';
   if (i >= 0) pen.mid.splice(i, 1);
@@ -19855,6 +19914,9 @@ function moundSetClose(pid) {
   const p = findP1(pid) || CLUB.pit.find(x => x.name === pid); if (!p) return { ok: false };
   pid = p.pid;
   if (pid === CLUB.starter) return { ok: false, why: 'starter' };
+  /* v100 — 휴식 중인 투수는 마무리로 세울 수 없다 */
+  const restN = seasonRestOf(p.name);
+  if (restN > 0) return { ok: false, why: 'rest', name: p.name, rest: restN };
   pen.mid = pen.mid.filter(x => x !== pid);
   pen.close = (pen.close === pid) ? '' : pid;
   saveClub(); applyClub();
@@ -19889,8 +19951,14 @@ function moundRowHtml(p) {
   /* v68 — 육성 투수도 불펜에 올릴 수 있다. 피로가 찬 중계/마무리를 육성과 맞바꾸는 길이 없어
      '휴식 1경기' 투수를 그대로 쓰던 문제(호진 님 실기 제보). 육성은 중계/마무리 두 자리로만 올린다. */
   if (!isS) {
-    btns.push(`<button class="mBtn${pi <= 2 ? ' on' : ''}" data-mmid="${p.pid}">${pi <= 2 ? '중계 ' + pi + '순위' : '중계'}</button>`);
-    btns.push(`<button class="mBtn${pi === 3 ? ' on' : ''}" data-mclose="${p.pid}">마무리</button>`);
+    /* v100 — 휴식 중인 투수는 [중계]·[마무리] 모두 비활성(클릭 불가) */
+    if (rested) {
+      btns.push(`<button class="mBtn off" disabled aria-disabled="true" data-mrest="${p.pid}">중계</button>`);
+      btns.push(`<button class="mBtn off" disabled aria-disabled="true" data-mrest="${p.pid}">마무리</button>`);
+    } else {
+      btns.push(`<button class="mBtn${pi <= 2 ? ' on' : ''}" data-mmid="${p.pid}">${pi <= 2 ? '중계 ' + pi + '순위' : '중계'}</button>`);
+      btns.push(`<button class="mBtn${pi === 3 ? ' on' : ''}" data-mclose="${p.pid}">마무리</button>`);
+    }
   }
   return `<div class="mndRow${isS ? ' isS' : ''}">
     <img src="${faceUrl(faceOf(p))}" alt="">
@@ -19985,6 +20053,10 @@ function doPitchChange(i) {
   const r = rosterOf(k);
   const arms = r.arms;
   if (!arms || !arms[i]) return;
+  /* v100 — 경기 중 수동 불펜에서도 휴식 중인 투수는 등판 불가 */
+  if (arms[i].name && seasonRestOf(arms[i].name) > 0) {
+    toast(arms[i].name + ' · 휴식 ' + seasonRestOf(arms[i].name) + '경기 — 오늘은 등판할 수 없습니다'); return;
+  }
   const p = arms.splice(i, 1)[0];
   const old = st.pit[k].p;
   st.pit[k] = { p, pitches: 0, stam: 1 };
@@ -20062,7 +20134,8 @@ function autoPenArms(k) {
   const r = rosterOf(k);
   const arms = (r && r.arms) || [];
   const cur = st.pit[k] && st.pit[k].p;
-  return arms.filter(p => p && pitId(p) !== pitId(cur) && p.role !== '선발');
+  /* v100 — 내 팀 자동 불펜은 휴식 중인 투수를 쓰지 않는다 */
+  return arms.filter(p => p && pitId(p) !== pitId(cur) && p.role !== '선발' && !(k === st.my && seasonRestOf(p.name) > 0));
 }
 /* 지정 순서(중계1·중계2·마무리) 중 남아 있는 첫 투수 → 없으면 가장 준비된 불펜 */
 function autoPenFind(k, order) {
@@ -20216,6 +20289,9 @@ function gameLayerUp() {
 }
 function openModal(title, sub, html, opts) {
   try { toastClear(); } catch (e) {}   /* v97 — 이전 토스트가 모달 위에 남지 않게 */
+  /* v100 — z-index 가 모달(60)보다 높은 컷인(#vsCut 129 · #bigCut 130)이 열린 모달을 덮지 않게 먼저 걷는다 */
+  try { if (typeof vsCutHide === 'function') vsCutHide(true); } catch (e) {}
+  try { if (typeof bigCutClear === 'function') bigCutClear(); } catch (e) {}
   $('mTitle').textContent = title;
   $('mSub').textContent = sub || '';
   /* v94 — 부제가 긴 모달은 헤더를 2줄 구성(제목·✕ / 부제 전체 폭)으로 연다 */
@@ -20803,6 +20879,8 @@ function startGame(mine, rival, venue) {
   if (!mine || !rival || mine === rival) return;
   if (!TEAMS[rival]) return;
   try { toastClear(); } catch (e) {}   /* v97 — 경기 시작 시 이전 화면의 토스트 정리 */
+  /* v100 — 결과서에 뜨는 컷들을 경기 시작 때 미리 받아 둔다(끝내기·완봉·우승·고별) */
+  try { ['walkoff_climax', 'youth_stands', 'event_2_championship', 'event_1_farewell'].forEach(n => { const im = new Image(); im.decoding = 'async'; im.src = 'assets/scenes/' + n + '.webp'; }); } catch (e) {}
   $('select').classList.add('hidden');
   $('hub').classList.add('hidden');
   setupMatch(MY, rival, true, venue);
@@ -22576,6 +22654,7 @@ function updateWzProg() {
 function buildClub() {
   const d = wz.d;
   const s = HS_BY_ID[wz.school];
+  try { localStorage.removeItem(MGR_TUT_KEY); } catch (e) {}   /* v100 — 새 야구부는 첫 안내를 다시 본다 */
   CLUB = {
     v: 38, school: wz.school, name: wz.name.trim() || (s ? s.n : '고교야구부'), tut: { mgr: 0 },
     /* v89 — 처음 시작은 남자 매니저(강준호) */
@@ -23093,6 +23172,8 @@ function hlPaint() {
   }
   const f = $('hlFast');
   if (f) f.classList.toggle('hidden', !(on && HL.mode === 'fast'));
+  /* v100 — 티커가 떠 있는 동안에는 html.hlTickerOn 으로 응원 배너(#cheerCut)를 티커 아래로 내린다 */
+  try { document.documentElement.classList.toggle('hlTickerOn', !!(on && HL.mode === 'fast')); } catch (e) {}
   const pb = $('mbPin');
   if (pb) { pb.classList.toggle('hidden', !pinIds().length); pb.classList.toggle('on', !!PIN.on); }
   if (on && HL.mode === 'fast') hlPaintFast();
@@ -23161,6 +23242,14 @@ function hlPitchUsed(fk) {
 /* 득점 반영(addScore의 조용한 판) — 이닝 스코어 스트립·타점·득점까지 실제와 같다 */
 function hlScore(bk, n, plan, scorers) {
   st.score[bk] = (st.score[bk] || 0) + n;
+  /* v100 — 빠른 진행도 같은 한 곳에서 투수 실점을 적는다 */
+  try {
+    const pb0 = pBox(fieldingKey());
+    if (pb0) {
+      pb0.r = (pb0.r | 0) + n;
+      pb0.er = (pb0.er | 0) + ((plan && (plan.error || plan.type === 'pb')) ? 0 : n);
+    }
+  } catch (e) {}
   if (st.my) {
     const opp = st.my === st.away ? st.home : st.away;
     const def = (st.score[opp] || 0) - (st.score[st.my] || 0);
@@ -23196,11 +23285,12 @@ function hlWalk() {
   }
   st.ball = 0; st.strike = 0;
   const nb = st.bases.slice();
-  let runs = 0;
-  if (nb[0]) { if (nb[1]) { if (nb[2]) runs++; nb[2] = nb[1]; } nb[1] = nb[0]; }
+  let runs = 0, scorer = '';
+  if (nb[0]) { if (nb[1]) { if (nb[2]) { runs++; scorer = nb[2].name; } nb[2] = nb[1]; } nb[1] = nb[0]; }
   nb[0] = { name: b.name, spd: b.stats[3][1] };
   st.bases = nb;
-  if (runs) hlScore(bk, runs, null, [b.name]);
+  /* v100 — 밀어내기 득점자는 3루 주자(예전엔 타자 이름으로 적혀 타자 r 이 잘못 늘었다) */
+  if (runs) hlScore(bk, runs, null, scorer ? [scorer] : []);
 }
 /* 인플레이 결과 반영(arrival의 조용한 판). 결과 이름을 돌려준다. */
 function hlInPlay(plan) {
@@ -23222,7 +23312,7 @@ function hlInPlay(plan) {
       if (pb) pb.outs += plan.doublePlay ? 2 : 1;
     } else if (!plan.bunt) {
       if (bb) { bb.ab++; if (!plan.error) bb.h++; if (plan.type === 'homer') bb.hr++; }
-      if (pb) { if (!plan.error) pb.h++; pb.r += runs.runs; pb.er += plan.error ? 0 : runs.runs; }
+      if (pb && !plan.error) pb.h++;   /* v100 — 실점(pb.r·er)은 hlScore 한 곳에서 적는다 */
     }
   }
   st.bases = runs.newBases;   /* v79 — 아웃 타구도 병살·희생플라이·태그업 주자 상태를 반영 */
@@ -23301,6 +23391,9 @@ function hlAfterPA() {
   st.stage = 'idle';
   /* v51 — 하이라이트(조용한) 경로도 같은 집중력 감소 */
   try { focusDecayPA(curBatter(), st.inning, focusPressureHere()); } catch (e) {}
+  /* v100 — 빠른 진행도 3아웃 타석의 타순을 넘긴다(endHalf 전에 확정) */
+  const bk0 = battingKey();
+  st.batIdx[bk0] = (st.batIdx[bk0] || 0) + 1;
   if (st.outs >= 3) {
     /* v69b — 하이라이트로 건너뛴 타석이 많아도 한 하프이닝 13~17구는 실제로 던진 것으로 남긴다.
        (5회까지 선발 65~85구 · 체력 60~70% — 예전엔 7구·93% 처럼 남아 대사가 어긋났다) */
@@ -23317,8 +23410,7 @@ function hlAfterPA() {
   if (st.half === 'bottom' && st.inning >= 9 && st.score[st.home] > st.score[st.away]) {
     updateHud(); return finishGame(st.inning >= 10 ? '연장 ' + st.inning + '회 끝내기' : '끝내기');
   }
-  const bk = battingKey();
-  st.batIdx[bk] = (st.batIdx[bk] || 0) + 1;
+  const bk = bk0;
   st.ball = 0; st.strike = 0;
   st.speed = 0;   /* v97 — 새 타석: 직전 투구 구속은 지우고 다음 투구에서 새 값으로 채운다 */
   st.batterStam = clamp(st.batterStam + .12, 0, 1);
@@ -23420,6 +23512,15 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v100', d: '2026-12-16', t: 'QA 버그 13건 — 타순·실점·표기·겹침·투수 체력·승부처 입력', b: [
+    '3아웃으로 끝나는 타석의 타자도 타순을 넘어갑니다. 다음 이닝 선두 타자가 정상 순번으로 이어집니다.',
+    '폭투·포일·홈도루·볼넷·희생플라이로 들어온 점수까지 투수 실점에 모두 적힙니다. 박스스코어 투수 실점 합이 팀 실점과 같아집니다.',
+    '라이벌 VS 컷인이 불펜 같은 열린 모달을 덮지 않습니다. 결과 카드의 빈 "컷 준비 중" 판도 없앴고, 결과 점수는 모두 원정:홈 순서입니다.',
+    '오늘의 MVP는 승리 팀에서 한 명만 고르고, 결과 화면과 홈 매니저 보고가 같은 선수를 보여 줍니다. 패전 투수에게 "패"가 붙습니다.',
+    '휴식 중인 투수는 오늘의 마운드에서 [중계]·[마무리]가 잠깁니다. 투수 카드의 체력도 투구 수에 따라 실제로 줄어듭니다.',
+    '승부처 직접 타격은 공이 날아오는 투구 구간에만 [지금 스윙!]이 열립니다. 타석 준비·와인드업 입력은 헛스윙이 되지 않습니다.',
+    '계투 합작 무실점은 "팀 무실점 승리!"로, 한 투수가 9이닝을 끝낸 경우에만 "완봉승!"으로 적습니다. 첫 안내(튜토리얼)는 완료하거나 건너뛰면 이어하기 때 다시 뜨지 않습니다.'
+  ] },
   { v: 'v99', d: '2026-12-16', t: '숫자 신뢰 5종 — 홈런·타수·승리투수·토스트·구속', b: [
     '홈런 타구가 수비수에게 잡히던 문제를 고쳤습니다. 홈런 사운드와 궤적이 나왔는데 기록은 잡힌 아웃이라 홈런 0으로 남던 것을, 이제 담장을 넘으면 반드시 홈런·안타·타점·타수로 함께 기록합니다.',
     '연장까지 간 경기는 결과서에 몇 회까지 갔는지(예: 연장 11회) 적습니다. 11회까지 간 경기의 타수 6~7개가 화면에 이유 없이 보이던 것을 알 수 있게 했습니다.',
@@ -23634,6 +23735,9 @@ function renderHub() {
   try { ob78Tick(); } catch (e) {}    /* v78 — 주간 루프: 프로 배출 선배의 OB 모교 방문 */
   /* v68 — 중학부 교류전 초대: 오퍼한 유망주가 중반(10주)·후반(18주) 이후 찾아온다 */
   try { mjTick(); } catch (e) {}
+  /* v100 — 주차가 바뀌며 지난주 미수령 미션 보상이 자동 지급(misEnsure→misPayoutOld)되는데,
+     그게 본문(misBarHtml) 렌더 중에 일어나면 헤더의 운영비·명성이 한 박자 늦게 갱신됐다 → 헤더 그리기 전에 먼저 돌린다 */
+  try { misEnsure(); } catch (e) {}
   renderHubHead();
   const body = $('hubBody');
   const sc = body.scrollTop;
@@ -26034,13 +26138,13 @@ $('hub').addEventListener('click', e => {
   }
   if (d.mmid) {
     const r = moundToggleMid(d.mmid);
-    if (!r.ok) toast('오늘 선발은 불펜 순서에서 빠집니다');
+    if (!r.ok) toast(r.why === 'rest' ? moundSetMsg(r) : '오늘 선발은 불펜 순서에서 빠집니다');
     else { const p = findP1(d.mmid); const lb = penLabelOf(d.mmid); toast(lb ? `불펜 · ${p ? p.name : ''} ${lb}` : `${p ? p.name : ''} 불펜 순서에서 뺐습니다`); }
     moundRepaint(); sfx.ui(); return;
   }
   if (d.mclose) {
     const r = moundSetClose(d.mclose);
-    if (!r.ok) toast('오늘 선발은 마무리로 세울 수 없습니다');
+    if (!r.ok) toast(r.why === 'rest' ? moundSetMsg(r) : '오늘 선발은 마무리로 세울 수 없습니다');
     else { const p = findP1(d.mclose); toast(r.close ? `마무리 · ${p ? p.name : ''}` : `${p ? p.name : ''} 마무리 해제`); }
     moundRepaint(); sfx.ui(); return;
   }
@@ -28133,7 +28237,9 @@ function seasonArtPrefetch() {
   SEASON_ART.forEach(n => { try { const im = new Image(); im.decoding = 'async'; im.src = 'assets/scenes/' + n + '.webp'; } catch (e) {} });
 }
 function sceneBanner(src, label, sub, cls) {
-  return `<div class="scnB ${cls || ''}"><img loading="lazy" decoding="async" src="assets/scenes/${src}.webp" alt="">
+  /* v100 — 결과서 배너(sm)는 '컷 준비 중' 빈 판이 한 프레임도 보이지 않게 즉시 로드·동기 디코드한다 */
+  const eager = String(cls || '').indexOf('sm') >= 0;
+  return `<div class="scnB ${cls || ''}"><img ${eager ? 'loading="eager" decoding="sync"' : 'loading="lazy" decoding="async"'} src="assets/scenes/${src}.webp" alt="">
     <span class="lb">${label}${sub ? `<em>${sub}</em>` : ''}</span></div>`;
 }
 let LAST_AWAKEN = null;
@@ -29167,6 +29273,7 @@ function vsCutSitText() {
 function vsCutShow(mode) {
   const el = $('vsCut');
   if (!el) return null;
+  if (document.querySelector('#modal.show')) return null;   /* v100 — 모달 위에는 띄우지 않는다 */
   const pit = vscPitcher(), bat = vscBatter();
   if (!pit || !bat) return null;
   try {
@@ -30602,7 +30709,7 @@ function v79ResultModal(myR, foeR, myWin, draw, rw, reason) {
   const foeName = (TEAMS[st.my === st.away ? st.home : st.away] || {}).name || '상대';
   const o = ob79State() || { w: 0, l: 0, d: 0 };
   const boxB = bats.map(x => `<div class="r"><b>${x.n}</b><em>${x.l.ab}타수 ${x.l.h}안타 ${x.l.hr ? x.l.hr + '홈런 ' : ''}${x.l.rbi}타점</em></div>`).join('');
-  const boxP = pb.map(x => `<div class="r"><b>${x.name}${x.win ? ' <i>승</i>' : x.sv ? ' <i>세</i>' : ''}</b><em>${ipText(x.outs)}이닝 ${x.k}K ${x.er}자책</em></div>`).join('');
+  const boxP = pb.map(x => `<div class="r"><b>${x.name}${x.win ? ' <i>승</i>' : x.loss ? ' <i>패</i>' : x.sv ? ' <i>세</i>' : ''}</b><em>${ipText(x.outs)}이닝 ${x.k}K ${x.er}자책</em></div>`).join('');
   const reward = rw
     ? (rw.capped ? (rw.why === 'season'
         ? `이번 시즌 승리 보상 ${OB79.perSeason}회를 모두 받았습니다 — 다음 시즌에 다시 받을 수 있습니다.`
@@ -34972,7 +35079,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 99;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 100;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -35830,6 +35937,13 @@ function renderTrainPanel() {
     </div>`;
   if (TRN.open) { trResize(); trDraw(); }
 }
+/* v100 — 받침 유무에 맞는 '로/으로' (감독조·투수조·타격조 → 모두 '로') */
+function roJosa(word) {
+  const t = String(word || ''); if (!t) return '로';
+  const c = t.charCodeAt(t.length - 1);
+  if (c < 0xAC00 || c > 0xD7A3) return '로';
+  return ((c - 0xAC00) % 28) ? '으로' : '로';
+}
 function assignTrainGroup(pid, gk, quiet) {
   const p = findAny(pid);
   if (!p) return null;
@@ -35840,7 +35954,7 @@ function assignTrainGroup(pid, gk, quiet) {
   p.group = to;
   saveClub();
   trBuild(); renderTrainPanel();
-  if (!quiet) toast(`${p.name} · ${TRAIN_GROUPS[to].name}으로 이동`);
+  if (!quiet) toast(`${p.name} · ${TRAIN_GROUPS[to].name}${roJosa(TRAIN_GROUPS[to].name)} 이동`);
   return to;
 }
 const POPQ = {};
@@ -37439,15 +37553,17 @@ const MGR_TUT_CUTS = [
 ];
 const MTUT = { i: 0, open: false, auto: false };
 function mgrTutSeen() {
-  if (hasClub()) return !!(CLUB.tut && CLUB.tut.mgr);
-  try { return localStorage.getItem(MGR_TUT_KEY) === '1'; } catch (e) { return false; }
+  /* v100 — 세이브(CLUB.tut.mgr) 또는 브라우저 저장 키 중 하나라도 '봤음'이면 다시 띄우지 않는다 */
+  if (hasClub() && CLUB.tut && CLUB.tut.mgr) return true;
+  try { return localStorage.getItem(MGR_TUT_KEY) === '1'; } catch (e) { return !!(CLUB && CLUB.tut && CLUB.tut.mgr); }
 }
 function mgrTutDone(skipped) {
   if (hasClub()) {
     CLUB.tut = Object.assign({}, CLUB.tut || {}, { mgr: 1, at: Date.now(), skip: skipped ? 1 : 0 });
     saveClub();
   }
-  if (!skipped) { try { localStorage.setItem(MGR_TUT_KEY, '1'); } catch (e) {} }
+  /* v100 — 완료·스킵 모두 '본 것'으로 기록(스킵은 저장 키가 비어 있어 이어하기 때 다시 뜰 여지가 있었다) */
+  try { localStorage.setItem(MGR_TUT_KEY, '1'); } catch (e) {}
 }
 function mtutGuide() {
   /* 점선 가이드 — 안내 카드 아래에서 한서연이 가리키는 손끝(또는 얼굴)까지.
@@ -37648,24 +37764,12 @@ function findPN(nm) {
   return CLUB.bat.find(p => p.name === nm) || CLUB.pit.find(p => p.name === nm) || null;
 }
 function myGameMvp() {
-  if (!st || !st.bbox) return null;
-  const bb = st.bbox[MY] || {};
-  const cands = [];
-  for (const nm in bb) {
-    const l = bb[nm] || {};
-    if (!l.ab && !l.bb) continue;
-    cands.push({ kind: 'bat', name: nm, sc: l.h * 2 + l.hr * 3 + l.rbi * 1.5 + l.r * .8,
-      text: `${l.ab}타수 ${l.h}안타 ${l.hr ? l.hr + '홈런 ' : ''}${l.rbi}타점 ${l.sb ? (l.sb | 0) + '도루 ' : ''}${l.r}득점` });
-  }
-  ((st.pbox && st.pbox[MY]) || []).forEach(pl => {
-    if (!pl.outs && !pl.started) return;
-    cands.push({ kind: 'pit', name: pl.name, sc: pl.k * .8 + pl.outs * .22 - pl.er * 1.3 + (pl.win ? 4 : 0) + (pl.sv ? 2.5 : 0),
-      text: `${ipText(pl.outs)}이닝 ${pl.h}피안타 ${pl.k}탈삼진 ${pl.er}자책${pl.win ? ' · 승리투수' : pl.sv ? ' · 세이브' : ''}` });
-  });
-  cands.sort((a, b) => b.sc - a.sc);
-  const best = cands[0] || null;
-  if (best) best.pid = (findPN(best.name) || {}).pid || '';
-  return best;
+  /* v100 — 결과 모달의 gameMvp()와 **같은 한 명**을 매니저 보고·허브 뉴스에도 쓴다
+     (예전엔 내 팀 전용 다른 가중치로 따로 뽑아, 결과 모달 MVP와 허브 뉴스 MVP가 서로 달랐다). */
+  const m = (typeof gameMvp === 'function') ? gameMvp() : null;
+  if (!m) return null;
+  const p = findPN(m.name);
+  return { kind: m.kind, name: m.name, sc: m.sc, text: m.text, pid: (p && p.pid) || '' };
 }
 /* v64 — 감독 노트 3줄: 통한 점 · 아쉬운 점 · 다음 상대 포인트(경기 기록에서 뽑는다) */
 function coachNotesFrom() {
@@ -42112,7 +42216,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=99', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=100', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
