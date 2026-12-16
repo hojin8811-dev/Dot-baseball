@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v101 고교야구</title>
+<title>꼬마베이스볼 · v102 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -7660,6 +7660,7 @@ html.clutchBadge #talkChip{bottom:74px}
 .vhBrief .t{padding-bottom:2px}
 .vhBrief .vhBriefBtns{align-self:center!important}
 .repBar .w{padding-bottom:2px}
+.repBar .w .rv{margin-top:1px;font-size:8.5px;font-weight:700;color:#efe6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 홈 — 매니저 인사 카드(전신 미니 스탠딩 + 말풍선) */
 .vhMgrHello{position:relative;display:flex;align-items:flex-end;gap:0;width:100%;min-height:96px;
   padding:7px 9px 7px 6px;border-radius:10px;cursor:pointer;text-align:left;
@@ -8360,13 +8361,105 @@ html,body{
   16%{opacity:1;transform:scale(.9) rotate(-4deg)}
   56%{opacity:.85;transform:scale(1.12) rotate(6deg)}
   100%{opacity:0;transform:scale(1.6) rotate(20deg)}}
+
+/* ══ v102 — 지역 신문 1면 헤드라인 카드 · 매니저 한 줄 리뷰 · 튜토리얼/훈련 여백 ══ */
+/* 홈 카드가 눌려 찌그러지지 않고 본문이 자연스럽게 스크롤되게(신문 카드·리뷰 칩 추가분) */
+.homeOne>*{flex-shrink:0}
+.npCard{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;margin:0;padding:7px 10px 7px;
+  text-align:left;cursor:pointer;font-family:var(--sans);color:var(--ink);position:relative;overflow:hidden;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),
+    repeating-linear-gradient(90deg,rgba(26,43,76,.035) 0 1px,transparent 1px 24px),
+    #fcf8ee;
+  border:1.5px solid var(--navy);border-radius:10px;box-shadow:0 2px 0 #d9d2c2;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.npCard:active{transform:translateY(1px)}
+.npTop{display:flex;align-items:center;gap:5px;padding-bottom:3px;border-bottom:3px double var(--navy);min-width:0}
+.npMast{flex:0 0 auto;font-family:"Noto Serif CJK KR","Nanum Myeongjo",Georgia,serif;font-weight:900;font-size:12.5px;
+  letter-spacing:.02em;color:var(--navy);white-space:nowrap}
+.npTag{flex:0 0 auto;font-style:normal;font-weight:800;font-size:7px;line-height:1.5;letter-spacing:.02em;
+  color:#fff;background:#c83737;border-radius:2px;padding:0 3px;white-space:nowrap}
+.npDate{flex:0 1 auto;margin-left:auto;min-width:0;font-weight:700;font-size:8px;color:#7d6f58;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.npHead{display:block;font-family:"Noto Serif CJK KR","Nanum Myeongjo",Georgia,serif;font-weight:900;font-size:14px;
+  line-height:1.32;letter-spacing:-.03em;color:#141d31;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npLead{display:block;font-weight:600;font-size:9.5px;line-height:1.35;color:#5c5344;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npFoot{display:flex;align-items:center;gap:5px;min-width:0}
+.npSc{flex:0 1 auto;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:3px;min-width:0;
+  background:var(--navy);color:#fff;font-weight:800;font-size:8.5px;line-height:1.45;white-space:nowrap;overflow:hidden}
+.npSc b,.npSc em{font-style:normal;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis}
+.npSc i{flex:0 0 auto;font-style:normal;color:#ffd166;font-weight:900}
+.npMvp{flex:0 1 auto;min-width:0;padding:1px 5px;border:1px solid var(--line2);border-radius:3px;
+  font-weight:700;font-size:8.5px;line-height:1.45;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff}
+.npGo{flex:0 0 auto;margin-left:auto;font-weight:900;font-size:8.5px;color:var(--navy);white-space:nowrap}
+.npCard.npHot{border-color:#a9442a}
+.npCard.npHot .npTag{background:#a9442a}
+.npCard.npHot .npSc i{color:#ffe2b0}
+/* 지역 신문 기사 모달 — 종이 1면 */
+.npArt{margin:-2px -3px 0;padding:10px 11px 11px;border-radius:8px;color:#182238;
+  background:repeating-linear-gradient(90deg,rgba(26,43,76,.03) 0 1px,transparent 1px 24px),#fcf8ee;
+  border:1px solid #d8cfba;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.npArtTop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.npArtTop b{font-family:"Noto Serif CJK KR","Nanum Myeongjo",Georgia,serif;font-weight:900;font-size:15px;
+  letter-spacing:.03em;color:#141d31}
+.npArtTop i{font-style:normal;font-weight:800;font-size:7.5px;color:#fff;background:#a9442a;border-radius:2px;padding:1px 4px}
+.npArtTop span{margin-left:auto;font-weight:700;font-size:8.5px;color:#7d6f58;white-space:nowrap}
+.npArtRule{height:4px;margin:5px 0 7px;border-top:2px solid #182238;border-bottom:1px solid #182238}
+.npArtHead{margin:0;font-family:"Noto Serif CJK KR","Nanum Myeongjo",Georgia,serif;font-weight:900;
+  font-size:20px;line-height:1.3;letter-spacing:-.03em;color:#141d31;word-break:keep-all}
+.npArtDeck{margin:4px 0 0;font-weight:700;font-size:11px;line-height:1.45;color:#5c5344;word-break:keep-all}
+.npArtMeta{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}
+.npArtMeta span{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:3px;
+  font-weight:800;font-size:9px;line-height:1.5;background:#182238;color:#fff;white-space:nowrap}
+.npArtMeta span.lt{background:#fff;color:#46587a;border:1px solid #cfc7b6}
+.npArtBody{margin-top:8px;padding-top:7px;border-top:1px solid #cfc7b6}
+.npArtBody p{margin:0 0 6px;font-weight:500;font-size:10.5px;line-height:1.62;color:#2c3648;word-break:keep-all}
+.npArtBox{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin-top:7px;padding:6px 8px;border-radius:4px;
+  background:rgba(26,43,76,.05);border:1px solid #d8cfba;font-size:9.5px;line-height:1.5}
+.npArtBox i{font-style:normal;font-weight:800;color:#7d6f58;white-space:nowrap}
+.npArtBox b{font-weight:700;color:#182238;word-break:keep-all}
+.npArtFoot{margin-top:7px;font-weight:600;font-size:8.5px;line-height:1.45;color:#7d6f58}
+.npArtClose{width:100%;height:36px;margin-top:9px;border-radius:5px;cursor:pointer;font-weight:900;font-size:11.5px;font-family:var(--sans)}
+/* 결과서 · 홈 매니저 한 줄 리뷰 */
+.ovReview{display:flex;align-items:center;gap:7px;margin:8px 0 0;padding:6px 8px;border-radius:8px;text-align:left;
+  background:#fbf7ec;border:1px solid #e2d8c2;box-shadow:0 1px 0 #e4dfd2}
+.ovReview:empty{display:none}
+.ovReview img{flex:0 0 auto;width:24px;height:33px;object-fit:contain;object-position:bottom center;
+  background:linear-gradient(180deg,#fffaf0,#f0e6d2);border-radius:4px;padding-bottom:1px}
+.ovReview .w{flex:1 1 auto;min-width:0}
+.ovReview b{display:block;font-weight:900;font-size:9px;color:var(--navy);line-height:1.35}
+.ovReview b em{font-style:normal;font-weight:800;font-size:8px;color:var(--ink3);margin-left:4px}
+.ovReview span{display:block;font-weight:600;font-size:10px;line-height:1.4;color:#2c3648;word-break:keep-all}
+.mgRevChip{position:relative;display:flex;align-items:center;gap:6px;padding:5px 8px 5px 6px;border-radius:9px;text-align:left;
+  background:#fbf7ec;border:1px solid #e2d8c2;box-shadow:0 2px 0 #e4dfd2}
+.mgRevChip img{flex:0 0 auto;width:22px;height:30px;object-fit:contain;object-position:bottom center;
+  background:linear-gradient(180deg,#fffaf0,#f0e6d2);border-radius:4px;padding-bottom:1px}
+.mgRevChip .w{flex:1 1 auto;min-width:0}
+.mgRevChip b{display:block;font-weight:900;font-size:8.5px;color:var(--navy);line-height:1.3}
+.mgRevChip b em{font-style:normal;font-weight:800;font-size:7.5px;color:var(--ink3);margin-left:4px}
+.mgRevChip span{display:block;font-weight:600;font-size:9.5px;line-height:1.38;color:#2c3648;word-break:keep-all}
+/* v102 — 첫 튜토리얼: 안내 카드·전신이 홈 중앙 카드를 덮는 면적을 줄이고 여백을 준다 */
+#mgrTut{background:rgba(250,248,244,.90)}
+#mgrTut .mtCard{left:12px;top:7px;width:min(238px,calc(100% - 122px));padding:7px 8px 6px}
+#mgrTut .mtCard::after{content:"";position:absolute;right:-7px;top:24px;width:12px;height:12px;
+  background:#fff;border-top:2px solid var(--navy);border-right:2px solid var(--navy);
+  transform:rotate(45deg);border-radius:0 2px 0 0}
+#mgrTut .mtWho{margin-bottom:4px}
+#mgrTut .mtList{gap:2px}
+#mgrTut .mtRow{padding:2px 6px}
+#mgrTut .mtRow b{line-height:1.3}
+#mgrTut .mtRow em{margin-top:1px;line-height:1.45}
+#mgrTut .mtTip{margin-top:4px;padding:2px 6px}
+#mgrTut .mtArt{height:74%}
+/* v102 — 훈련 결과: 최고 성장 줄이 패널 경계에서 잘리지 않게 숨통 */
+#train .trPanel{padding-bottom:12px!important}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v101</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v102</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8617,7 +8710,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v101</i></div>
+          <div class="tsKick">고교야구 감독기<i>v102</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -8883,6 +8976,8 @@ html,body{
       </div>
       <div class="ovbody" id="ovBody"></div>
       <div class="rec ovSum" id="ovText"></div>
+      <!-- v102 — 경기 직후 담당 매니저 한 줄 리뷰(말풍선) -->
+      <div class="ovReview" id="ovReview"></div>
       <!-- v82b — 우리 팀 승리 결과서에만 보이는 [결과 공유하기] -->
       <div class="ovshare" id="ovShareWrap" hidden>
         <button class="ovShareBtn" id="btnOvShare" type="button" data-share="match">결과 공유하기</button>
@@ -19680,6 +19775,7 @@ function showOverlay() {
   ovTab = 'bat';
   renderOvBody();
   $('ovText').innerHTML = ovSummaryHtml();   /* v101 — 3칩 + 보조 2줄 */
+  if ($('ovReview')) $('ovReview').innerHTML = ovReviewHtml();   /* v102 — 매니저 한 줄 리뷰 */
   /* v10 — 버튼 라벨: 시즌 경기면 다음 경기/시즌 결과 */
   const d = SEASON.d;
   /* v24 — 시즌이 끝난 마지막 경기에는 우승/고별전 감성 일러스트를 얹는다 */
@@ -23753,6 +23849,12 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v102', d: '2026-12-17', t: '지역 신문 1면 헤드라인 · 매니저 한 줄 리뷰 · 튜토리얼/훈련 결과 여백', b: [
+    '홈에 지역 스포츠 신문 1면 카드가 생겼습니다. 개막 예고·창단 첫 승·연승·라이벌 더비·대회 진출과 우승 같은 순간에 맞춰 [서울 고교야구일보] 헤드라인이 매 경기 새로 찍히고, 카드를 누르면 그 경기 기록을 정리한 1면 기사가 열립니다.',
+    '경기 직후 담당 매니저가 그 경기 맥락(승리·접전·패배·MVP 활약·투수 혹사)에 맞는 한 줄 리뷰를 남깁니다. 결과서와 야구부 홈에 말풍선으로 짧게 보이며, 우리 투수 투구 수가 110구를 넘은 날에는 쉬게 해 달라는 한마디가 먼저 나옵니다.',
+    '첫 안내(야구부 첫걸음) 카드와 매니저 그림이 홈 중앙 카드를 덮던 면적을 줄이고, 카드에 말풍선 꼬리와 여백을 다듬었습니다.',
+    '훈련을 마치면 결과 패널이 맨 위(최고 성장·집중 육성 줄)부터 보이도록 스크롤을 올리고, 결과 아래가 버튼에 가리지 않게 하단 여백을 늘렸습니다.'
+  ] },
   { v: 'v101', d: '2026-12-17', t: '체력바 색 · 주루 팝 · 이닝 이어하기 · 결과서 3칩 · 코치 리롤', b: [
     '체력바가 다시 초록·노랑·빨강으로 차오릅니다. 트랙은 크림색, 채움은 체력 단계별 색으로 마운드 모달·라커룸·다이아몬드 카드 어디서나 같게 보입니다.',
     '주루할 때 SLIDE! 와 SAFE!/OUT! 가 한 곳에 겹쳐 읽히지 않던 것을 SLIDE! 는 베이스 아래쪽에 짧게, SAFE!/OUT! 는 위쪽에 뜨게 나눴습니다.',
@@ -24670,6 +24772,337 @@ function summer3Html() {
   </div>`;
 }
 
+/* ══ v102 — 지역 신문 1면 헤드라인 · 경기 직후 매니저 한 줄 리뷰 ══════════════
+   · 지역 스포츠 신문 1면(예: 서울 고교야구일보): 최근 경기와 시즌 흐름(개막 예고 ·
+     창단/시즌 첫 승 · 연승 · 라이벌 더비 · 대회 진출/우승 · 패배/무승부)에 맞춰
+     홈에 헤드라인 카드 1장을 띄우고, 탭하면 1면 기사 모달이 열린다.
+   · 경기 직후에는 담당 매니저가 그 경기 맥락(승리 · 접전 · 패배 · MVP · 투수 혹사)에
+     맞는 한 줄 리뷰를 남긴다. 결과서(#ovReview)와 홈(.mgRevChip)에 말풍선으로 보인다.
+   · 경제 상수 · 코치 가격 · 육성 확률 · 직접 타격 규칙 · 저장(c.v 38)은 건드리지 않는다. */
+function npRegion() {
+  const s = (hasClub() && CLUB.school != null) ? HS_BY_ID[CLUB.school] : null;
+  let r = (s && s.r) ? String(s.r) : '';
+  if (r) return r.replace(/\s*\d+조$/, '').trim() || r;
+  const c = (CLUB && CLUB.city) ? String(CLUB.city).trim() : '';
+  return c || '전국';
+}
+function npPaper() { return npRegion() + ' 고교야구일보'; }
+function npIssue(d) {
+  const gp = (d && d.gp) | 0;
+  return '제' + Math.max(1, (Math.max(1, seasonNo()) - 1) * SEASON_MAX_GAMES + gp + 1) + '호';
+}
+function npTourNameOf(res) {
+  const idx = res && res.item === 'tr3' ? 2 : (res && res.item === 'tr2' ? 1 : 0);
+  return TOUR_NAMES[idx] || '전국대회';
+}
+function npCompOf(res) {
+  if (!res) return '경기';
+  if (res.type === 'tour') return npTourNameOf(res) + ' ' + (res.r || '');
+  if (res.type === 'pr') return res.r === '평가전' ? '평가전' : '연습경기';
+  return (res.item === 'lg2' ? '후반기 주말리그' : '전반기 주말리그') + ' ' + (res.r || '') + '차전';
+}
+function resultStreakNow(d) {
+  const x = d || SEASON.d;
+  if (!x || !x.results) return 0;
+  let n = 0;
+  for (let i = x.results.length - 1; i >= 0; i--) {
+    const r = x.results[i];
+    if (r && r.w && !r.tie) n++; else break;
+  }
+  return n;
+}
+function newsPaperInfo() {
+  if (!hasClub() || !SEASON.d) return null;
+  const d = SEASON.d, t = TEAMS[MY] || {};
+  const myName = t.name || CLUB.name || '우리 학교';
+  const cal = seasonCalInfo(d);
+  const gp = d.gp | 0;
+  const results = d.results || [];
+  const last = results.length ? results[results.length - 1] : null;
+  const rec = (d.rec && d.rec[MY]) || t.rec || { w: 0, l: 0 };
+  const group = myGroupName(), rank = myRank();
+  const streak = resultStreakNow(d);
+  const next = (() => { try { return nextMatchup(); } catch (e) { return null; } })();
+  const nextOpp = next ? ((TEAMS[next.opp] || {}).name || next.opp) : '';
+  const nextLbl = next ? (next.label || '') : '';
+  const nextTxt = next ? `${nextLbl}${nextOpp ? ' · vs ' + nextOpp : ''}` : (d.phase === 'done' ? '시즌 종료 — 비시즌' : '');
+  const recTxt = `${rec.w}승 ${rec.l}패 · ${group} ${rank}위`;
+  const base = {
+    paper: npPaper(), region: npRegion(), date: `${seasonYear()}년 ${cal.text}`, issue: npIssue(d),
+    myName, group, rank, rec, streak, gp, nextTxt, recTxt
+  };
+  const freshRep = (CLUB.rep && CLUB.rep.season === seasonNo() && (CLUB.rep.gp | 0) === gp) ? CLUB.rep : null;
+
+  /* 개막 전(경기 없음) — 개막 예고 1면 */
+  if (!last || !gp) {
+    let sp = '';
+    try { const p = next ? pickStarter(MY) : null; sp = p && p.name ? p.name : ''; } catch (e) {}
+    const headline = nextOpp ? `${myName}, ${nextOpp}와 개막전` : `${myName}, 새 시즌 출발`;
+    const deck = `${group} 8개교 주말리그 개막 · 시즌 ${SEASON_MAX_GAMES}경기`;
+    const lead = sp ? `첫 경기 선발 ${sp} — 첫 승 사냥 나선다` : (next ? `다음 경기 ${nextOpp} · ${nextLbl}` : '새 시즌 첫 경기를 기다린다');
+    const paragraphs = [
+      `${seasonYear()}학년도 고교야구가 막을 올렸다. ${myName}는 ${group}에서 ${nextOpp ? nextOpp + '와 개막전' : '새 시즌 첫 경기'}을 앞두고 있다.`,
+      (sp ? `첫 경기 선발 마운드는 ${josaIGa(sp)} 맡는다. ` : '') + `${myName}는 전반기·후반기 주말리그에 이어 황금사자배·청룡대기·봉황대기 무대까지, 시즌 ${SEASON_MAX_GAMES}경기를 치른다.`,
+      `3학년에게는 마지막 여름이다. 첫 단추를 잘 끼워 상위권 도약의 발판을 만들 수 있을지 관심이 모인다.`
+    ];
+    return Object.assign(base, {
+      kind: 'preview', hot: false, tag: '개막 특집', headline, deck, lead,
+      sc: null, mvpTxt: nextOpp ? `개막전 상대 ${nextOpp}` : '', paragraphs, oppName: nextOpp
+    });
+  }
+
+  const rep = freshRep;
+  const mine = (rep && rep.myScore != null) ? { ms: rep.myScore | 0, os: rep.opScore | 0 } : (function () { const x = resMineScore(last) || { m: 0, o: 0 }; return { ms: x.m | 0, os: x.o | 0 }; })();
+  const win = rep ? (!!rep.win && !rep.draw) : (!!last.w && !last.tie);
+  const tie = rep ? !!rep.draw : (!!last.tie || mine.ms === mine.os);
+  const oppName = (rep && rep.oppName) || ((TEAMS[last.opp] || {}).name || last.opp || '상대');
+  const comp = npCompOf(last);
+  const mvp = (rep && rep.mvp && rep.mvp.name) ? rep.mvp : null;
+  const notes = (rep && rep.notes) ? rep.notes : null;
+  const isTour = last.type === 'tour';
+  const tourName = isTour ? npTourNameOf(last) : '';
+  const champ = !!(isTour && win && last.r === '결승');
+  const derby = !!(rep && rep.derby);
+  const margin = Math.abs(mine.ms - mine.os);
+  const firstWin = win && ((rec.w | 0) === 1);
+  const diffWord = margin >= 5 ? '대승' : margin === 1 ? '진땀승' : '승리';
+  const lossWord = margin >= 5 ? '완패' : margin <= 2 ? '석패' : '패배';
+
+  let kind = 'win', hot = false, tag = '경기', headline = '', deck = '';
+  if (win && champ) {
+    kind = 'champ'; hot = true; tag = '특종';
+    headline = `${myName}, ${tourName} 우승!`;
+    deck = `${oppName}와의 결승에서 ${mine.ms}:${mine.os} 승리 · 대회 정상에 올랐다`;
+  } else if (win && isTour) {
+    kind = 'tourAdv'; hot = true; tag = '대회';
+    const li = TOUR_LABEL.indexOf(last.r);
+    const nb = li >= 0 && li + 1 < TOUR_LABEL.length ? TOUR_LABEL[li + 1] : '';
+    headline = nb ? `${myName}, ${tourName} ${nb} 진출!` : `${myName}, ${tourName} 한 판 더!`;
+    deck = `${oppName}에 ${mine.ms}:${mine.os} 승리 · 다음 라운드를 기다린다`;
+  } else if (win && derby && streak >= 2) {
+    kind = 'derby'; hot = true; tag = '속보';
+    headline = `${myName}, 숙적 꺾고 ${streak}연승 행진!`;
+    deck = `${oppName}에 ${mine.ms}:${mine.os} 승리 · 라이벌 더비 승리`;
+  } else if (win && derby) {
+    kind = 'derby'; hot = true; tag = '속보';
+    headline = `${myName}, 숙적 ${oppName} 꺾었다!`;
+    deck = `${oppName}에 ${mine.ms}:${mine.os} 승리 · 라이벌 더비 승리`;
+  } else if (win && firstWin) {
+    kind = 'firstWin'; hot = true; tag = '속보';
+    headline = `${myName}, ${seasonNo() === 1 ? '창단 첫 승' : '시즌 첫 승'} 신고!`;
+    deck = `${oppName}에 ${mine.ms}:${mine.os} 승리 · 첫 단추를 꿰었다`;
+  } else if (win && streak >= 2) {
+    kind = 'streak'; hot = true; tag = '속보';
+    headline = `${myName}, ${streak}연승 행진!`;
+    deck = `${oppName}에 ${mine.ms}:${mine.os} 승리 · 상승세를 이어 갔다`;
+  } else if (win) {
+    kind = 'win';
+    headline = `${myName}, ${oppName}에 ${mine.ms}:${mine.os} ${diffWord}`;
+    deck = `${recTxt}`;
+  } else if (tie) {
+    kind = 'draw';
+    headline = `${myName}, ${oppName}와 ${mine.ms}:${mine.os} 무승부`;
+    deck = `끝까지 승부를 가리지 못했다 · ${recTxt}`;
+  } else if (isTour && last.r === '결승') {
+    kind = 'loss'; tag = '대회';
+    headline = `${myName}, ${tourName} 준우승`;
+    deck = `${oppName}와의 결승에서 ${mine.ms}:${mine.os} 패배 · 값진 여정이었다`;
+  } else if (isTour) {
+    kind = 'loss'; tag = '대회';
+    headline = `${myName}, ${tourName} ${last.r}에서 탈락`;
+    deck = `${oppName}에 ${mine.ms}:${mine.os} 패배 · 여정을 마쳤다`;
+  } else {
+    kind = 'loss';
+    headline = `${myName}, ${oppName}에 ${mine.ms}:${mine.os} ${lossWord}`;
+    deck = `${recTxt} · 다음 경기에서 설욕 노린다`;
+  }
+
+  /* 카드 1줄 기사 — MVP 활약이 있으면 앞세우고, 없으면 경기 기록으로 */
+  let lead = '';
+  if (mvp) lead = `오늘의 MVP ${mvp.name} — ${mvp.text || ''}`;
+  else if (notes && notes.top) lead = `${notes.top.name} ${notes.top.h}안타 · 선발 ${notes.sp ? ipText(notes.sp.outs) + '이닝 ' + notes.sp.er + '자책점' : '마운드'}`;
+  else lead = deck;
+
+  /* 1면 기사 본문 */
+  const paragraphs = [];
+  const dateTxt = base.date;
+  let p1 = '';
+  if (win) {
+    p1 = `${myName}가 ${dateTxt} ${comp} ${oppName}전에서 ${mine.ms}:${mine.os}로 이겼다.`;
+    if (champ) p1 += ` ${tourName} 우승 트로피를 품에 안았다.`;
+    else if (isTour) p1 += ` ${tourName} ${last.r} 무대를 통과했다.`;
+    if (derby) p1 += ` 숙적을 꺾는 승리라 의미가 남다르다.`;
+    if (streak >= 2 && !isTour && !derby) p1 += ` 이 승리로 ${streak}연승을 달렸다.`;
+  } else if (tie) {
+    p1 = `${myName}가 ${dateTxt} ${comp} ${oppName}전에서 ${mine.ms}:${mine.os}로 비겼다. 끝까지 집중력을 잃지 않았지만 승부를 가리지 못했다.`;
+  } else {
+    p1 = `${myName}가 ${dateTxt} ${comp} ${oppName}전에서 ${mine.ms}:${mine.os}로 졌다.`;
+    if (isTour) p1 += ` ${tourName} 여정은 ${last.r}에서 멈췄다.`;
+  }
+  paragraphs.push(p1);
+  if (notes) {
+    const p2 = [];
+    if (notes.top) p2.push(`${myName} 타선은 ${notes.top.name}의 ${notes.top.h}안타를 앞세워 팀 안타 ${notes.myH}개를 뽑아냈다.`);
+    else if (notes.myH) p2.push(`${myName} 타선은 팀 안타 ${notes.myH}개에 그쳤다.`);
+    if (notes.sp) p2.push(`선발 ${josaNeun(notes.sp.name)} ${ipText(notes.sp.outs)}이닝 ${notes.sp.er}자책점${notes.sp.k ? ' ' + notes.sp.k + '탈삼진' : ''}을 기록했다.`);
+    if (notes.myE > 0) p2.push(`수비에서는 실책 ${notes.myE}개가 아쉬웠다.`);
+    if (p2.length) paragraphs.push(p2.join(' '));
+  }
+  if (mvp) paragraphs.push(`오늘의 MVP는 ${mvp.name}(${mvp.kind === 'pit' ? '투수' : '타자'}). ${mvp.text || ''}`.trim());
+  paragraphs.push(`${myName}는 이 경기 뒤 ${recTxt}를 기록했다.`);
+  if (next) paragraphs.push(`다음 경기는 ${nextLbl}${nextOpp ? ' ' + nextOpp + '전' : ''}이다. ${group} 순위 경쟁이 이어질수록 한 경기 한 경기가 더 무거워진다.`);
+  else if (d.phase === 'done') paragraphs.push(`시즌 일정을 모두 마쳤다. 비시즌 준비가 시작된다.`);
+
+  const sc = { ms: mine.ms, os: mine.os };
+  const mvpTxt = mvp ? `MVP ${mvp.name}` : '';
+  return Object.assign(base, {
+    kind, hot, tag, headline, deck, lead, oppName, sc, mvpTxt, paragraphs,
+    scoreTxt: `${myName} ${mine.ms} : ${mine.os} ${oppName}`,
+    mvpLine: mvp ? `${mvp.name} — ${mvp.text || ''}` : '', mvpName: mvp ? mvp.name : ''
+  });
+}
+function newsPaperHtml() {
+  const np = newsPaperInfo();
+  if (!np) return '';
+  const e = wcEsc;
+  const sc = np.sc ? `<span class="npSc"><b>${e(np.myName)}</b> <i>${np.sc.ms} : ${np.sc.os}</i> <em>${e(np.oppName)}</em></span>` : '';
+  const mv = np.mvpTxt ? `<span class="npMvp">${e(np.mvpTxt)}</span>` : '';
+  return `<button class="npCard${np.hot ? ' npHot' : ''}" data-act="news" aria-label="${e(np.paper)} 1면 기사 — ${e(np.headline)}">
+    <span class="npTop"><b class="npMast">${e(np.paper)}</b><i class="npTag">${e(np.tag || '고교야구 특집')}</i><span class="npDate">${e(np.date)} · ${e(np.issue)}</span></span>
+    <span class="npHead">${e(np.headline)}</span>
+    <span class="npLead">${e(np.lead || np.deck || '')}</span>
+    <span class="npFoot">${sc}${mv}<span class="npGo">기사 보기 ›</span></span>
+  </button>`;
+}
+function newsModalHtml(np) {
+  const e = wcEsc;
+  const paras = (np.paragraphs || []).filter(Boolean).map(t => `<p>${e(t)}</p>`).join('');
+  const box = [];
+  if (np.scoreTxt) box.push(`<i>스코어</i><b>${e(np.scoreTxt)}</b>`);
+  if (np.mvpLine) box.push(`<i>오늘의 MVP</i><b>${e(np.mvpLine)}</b>`);
+  if (np.recTxt) box.push(`<i>시즌 전적</i><b>${e(np.recTxt)}</b>`);
+  if (np.nextTxt) box.push(`<i>다음 경기</i><b>${e(np.nextTxt)}</b>`);
+  return `<div class="npArt">
+    <div class="npArtTop"><b>${e(np.paper)}</b><i>${e(np.tag || '고교야구 특집')}</i><span>${e(np.date)} · ${e(np.issue)}</span></div>
+    <div class="npArtRule"></div>
+    <h4 class="npArtHead">${e(np.headline)}</h4>
+    <p class="npArtDeck">${e(np.deck || '')}</p>
+    ${(np.scoreTxt || np.mvpTxt) ? `<div class="npArtMeta">${np.scoreTxt ? `<span>${e(np.scoreTxt)}</span>` : ''}${np.mvpTxt ? `<span class="lt">${e(np.mvpTxt)}</span>` : ''}</div>` : ''}
+    <div class="npArtBody">${paras}</div>
+    ${box.length ? `<div class="npArtBox">${box.join('')}</div>` : ''}
+    <div class="npArtFoot">${e(np.paper)} · 이 기사는 최근 경기 기록과 시즌 현황으로 자동 작성됩니다.</div>
+    <button class="npArtClose mkGo" data-npclose="1">신문 덮기</button>
+  </div>`;
+}
+function openNewsModal() {
+  const np = newsPaperInfo();
+  if (!np) return null;
+  openModal(np.paper, `${np.date} · ${np.issue}`, newsModalHtml(np));
+  return np;
+}
+
+/* ── 경기 직후 매니저 한 줄 리뷰 ─────────────────────────────────────── */
+function makeGameReview(rep) {
+  if (!rep) return '';
+  const win = !!rep.win && !rep.draw, draw = !!rep.draw;
+  const margin = Math.abs((rep.myScore | 0) - (rep.opScore | 0));
+  const mvpAll = rep.mvp && rep.mvp.name ? rep.mvp : null;
+  /* 우리 선수가 받은 MVP일 때만 칭찬 한 줄에 이름을 쓴다(패배 때 상대 MVP를 우리 선수처럼 부르지 않게) */
+  const mvp = (mvpAll && (mvpAll.ours != null ? mvpAll.ours : !!mvpAll.pid)) ? mvpAll : null;
+  const reason = String(rep.reason || '');
+  /* 투수 혹사 주의 — 이 경기 우리 투수 중 가장 많은 투구 수가 110구 이상 */
+  let heavy = null;
+  try {
+    const my = (typeof st !== 'undefined' && st && st.my) ? st.my : null;
+    const pb = (my && st.pbox && st.pbox[my]) ? st.pbox[my] : [];
+    pb.forEach(pl => {
+      const n = pl.pitches | 0;
+      if (n >= 110 && (!heavy || n > heavy.pitches)) heavy = { name: pl.name, pitches: n };
+    });
+  } catch (e) {}
+  if (heavy) {
+    rep.reviewKind = 'load';
+    if (win) return `이겼지만 ${josaIGa(heavy.name)} ${heavy.pitches}구나 던졌어요. 조금 무리라 다음 등판 전엔 꼭 쉬게 해 주세요.`;
+    if (draw) return `${josaIGa(heavy.name)} ${heavy.pitches}구나 던졌어요. 다음 등판 전엔 꼭 쉬게 해 주세요.`;
+    return `${josaIGa(heavy.name)} ${heavy.pitches}구나 던졌어요. 오늘은 마운드도 푹 쉬어야 해요.`;
+  }
+  if (win && reason.indexOf('끝내기') >= 0) {
+    rep.reviewKind = 'walkoff';
+    return `끝내기 승리! 마지막 타석까지 집중력이 그대로 이어졌어요.`;
+  }
+  if (win && (rep.opScore | 0) === 0) {
+    rep.reviewKind = 'shutout';
+    return `영봉승이에요, 감독님! 오늘 마운드가 문을 꽁꽁 걸어 잠갔어요.`;
+  }
+  if (win && rep.derby) {
+    rep.reviewKind = 'derby';
+    return `숙적을 꺾었어요! 선수들 사기가 하늘을 찌릅니다.`;
+  }
+  if (win && (rep.streak | 0) >= 3) {
+    rep.reviewKind = 'streak';
+    return `${rep.streak}연승 행진이에요! 지금 흐름이면 어디를 만나도 자신 있어요.`;
+  }
+  if (win && margin === 1) {
+    rep.reviewKind = 'close';
+    return mvp
+      ? `1점 차 승부, 손에 땀을 쥐었어요. 오늘은 ${josaIGa(mvp.name)} 끝내 줬습니다.`
+      : `1점 차 승부, 손에 땀을 쥐었어요. 끝까지 버텨낸 집중력이 좋았어요.`;
+  }
+  if (win && mvp) {
+    rep.reviewKind = 'mvp';
+    return mvp.kind === 'pit'
+      ? `${josaIGa(mvp.name)} 오늘 마운드에서 경기를 살렸어요. MVP는 당연히 이 친구 몫이에요.`
+      : `${josaIGa(mvp.name)} 오늘 방망이로 경기를 살렸어요. MVP는 당연히 이 친구 몫이에요.`;
+  }
+  if (win) {
+    rep.reviewKind = 'win';
+    return `타선이 고루 터지며 시원하게 이겼어요. 이 기세로 다음 경기도 가요.`;
+  }
+  if (draw) {
+    rep.reviewKind = 'draw';
+    return `무승부로 끝났어요. 끝까지 물러서지 않은 승부, 저는 충분히 값졌다고 봐요.`;
+  }
+  if (margin <= 2) {
+    rep.reviewKind = 'closeLoss';
+    return mvp
+      ? `${margin}점 차 아쉬운 패배… ${mvp.name}의 활약만은 끝까지 빛났어요.`
+      : `${margin}점 차 아쉬운 패배… 끝까지 물고 늘어진 집념은 값졌어요.`;
+  }
+  rep.reviewKind = 'loss';
+  return `오늘은 상대가 한 수 위였어요. 수비부터 다시 가다듬고 다음 경기에서 갚아요.`;
+}
+function repReviewData(rep) {
+  if (!rep) return null;
+  const d = myMgr();
+  let text = rep.review || '';
+  if (!text) {
+    if (rep.draw) text = '무승부로 끝났어요. 끝까지 물러서지 않은 승부, 저는 충분히 값졌다고 봐요.';
+    else if (rep.win) text = '이겼어요, 감독님! 오늘 경기 스코어북에 크게 적어 뒀어요.';
+    else text = '졌지만 끝까지 마운드를 지켰어요. 내일 훈련 일지에 그 장면 꼭 적어 둘게요.';
+  }
+  return { name: d.name, role: d.role, text: text, pose: (rep.win && !rep.draw) ? 2 : 3 };
+}
+function ovReviewHtml() {
+  if (!hasClub() || !CLUB.rep) return '';
+  const d = repReviewData(CLUB.rep);
+  if (!d || !d.text) return '';
+  return `<img src="${mgrPoseUrl(myMgr(), d.pose)}" alt="${wcEsc(d.name)}" loading="lazy" decoding="async">
+    <span class="w"><b>${wcEsc(d.name)}<em>한 줄 리뷰</em></b><span>“${wcEsc(d.text)}”</span></span>`;
+}
+function mgRevHtml() {
+  if (!hasClub() || !SEASON.d || !CLUB.rep) return '';
+  const d0 = SEASON.d;
+  if ((CLUB.rep.gp | 0) !== (d0.gp | 0) || CLUB.rep.season !== seasonNo()) return '';
+  /* 매니저 보고 바(아직 안 본 보고)가 떠 있을 때는 그 안에 한 줄 리뷰가 함께 보이므로 칩은 겹치지 않는다 */
+  if (!CLUB.rep.seen) return '';
+  const d = repReviewData(CLUB.rep);
+  if (!d || !d.text) return '';
+  const res = CLUB.rep.draw ? '무승부' : CLUB.rep.win ? '승리' : '패배';
+  return `<div class="mgRevChip" role="note" aria-label="${wcEsc(d.name)} 한 줄 리뷰">
+    <img src="${mgrPoseUrl(myMgr(), d.pose)}" alt="" loading="lazy" decoding="async">
+    <span class="w"><b>${wcEsc(d.name)}<em>한 줄 리뷰 · ${res} ${CLUB.rep.myScore}:${CLUB.rep.opScore}</em></b><span>“${wcEsc(d.text)}”</span></span></div>`;
+}
+
 /* 홈 — 히어로 · 카드 · 권역 순위 · 팀 전력 */
 /* v35 — 관리자 모드일 때 홈·시즌 탭에 스킵 버튼을 눈에 띄게 둔다 */
 function adminHubBar() {
@@ -24753,6 +25186,8 @@ function hubDash() {
           </div>
         </div>
       </section>
+      ${mgRevHtml()}
+      ${newsPaperHtml()}
       ${(mgrBriefHidden() || !mgrBriefData()) ? mgrHelloHtml() : ''}
       ${summer3Html()}
       ${mj85Bar()}
@@ -26492,6 +26927,7 @@ $('hub').addEventListener('click', e => {
   else if (a === 'draft') openDraft();
   else if (a === 'szstand') openStandings();
   else if (a === 'rep38open') mgrStageOpen(CLUB.mgr, { mode: 'talk', report: CLUB.rep });
+  else if (a === 'news') openNewsModal();
 });
 $('pick').addEventListener('click', e => {
   const asg = e.target.closest('[data-assign]');
@@ -26528,6 +26964,7 @@ $('mBody').addEventListener('click', e => {
   /* v38 — 매니저 보고: 이벤트 선택 · 닫기 · 바로 훈련 */
   const pev = e.target.closest('[data-repev]');
   if (pev) { reportEventApply(pev.dataset.repev === 'ok'); openGameReport(); sfx.ui(); return; }
+  if (e.target.closest('[data-npclose]')) { closeModal(); return; }
   if (e.target.closest('[data-repclose]')) { closeModal(); return; }
   if (e.target.closest('[data-reptrain]')) {
     closeModal();
@@ -33779,6 +34216,12 @@ function josaIGa(name) {
   return t + (((c - 0xAC00) % 28) ? '이' : '가');
 }
 /* v74 — 이름 뒤 '와/과' ('한서연와 이야기' → '한서연과 이야기') */
+function josaNeun(name) {
+  const t = String(name || '');
+  const c = t.charCodeAt(t.length - 1);
+  if (!(c >= 0xAC00 && c <= 0xD7A3)) return t + '은(는)';
+  return t + (((c - 0xAC00) % 28) ? '은' : '는');
+}
 function josaWaGwa(name) {
   const t = String(name || '');
   const c = t.charCodeAt(t.length - 1);
@@ -35441,7 +35884,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 101;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 102;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -36678,6 +37121,7 @@ function runTraining() {
   CLUB.mgrSay = { id: mgr.id, line: mline, sess: CLUB.train.sess };
   saveClub();
   renderTrainPanel(); trSubUpdate();
+  try { const tp0 = $('trPanel'); if (tp0) tp0.scrollTop = 0; } catch (e) {}   /* v102 — 결과(최고 성장 줄)가 맨 위부터 보이게 */
   sfx.cheer(.4, 1.4); crowdBurst(.35, 1.2);
   toast(gains.length || RES.awaken.length
     ? `훈련 완료 · ${gains.length}명 성장${RES.newPitch.length ? ` · 새 구종 ${RES.newPitch.length}` : ''}${RES.focusN ? ` · ★집중 ${RES.focusN}명` : ''}${RES.big ? ` (대성공 ${RES.big})` : ''}${RES.special.length ? ` · 특훈 ${RES.special.length}` : ''}${RES.awaken.length ? ` · 각성 ${RES.awaken.length}` : ''}${RES.alt ? ` · 대체 ${RES.alt}` : ''}${RES.capAwk ? ` · 상한 각성 +${RES.capAwk}` : ''} · 준비도 +${CLUB.ready} · ${mgr.name} “오늘도 수고했어요!”`
@@ -38200,11 +38644,21 @@ function buildGameReport() {
     my, opp: oppK,
     myName: (TEAMS[my] || {}).name || CLUB.name || '', oppName: (TEAMS[oppK] || {}).name || oppK,
     myScore: st.score[my] | 0, opScore: st.score[oppK] | 0, home: st.home === my,
-    mvp: mvp ? { name: mvp.name, kind: mvp.kind, text: mvp.text, pid: mvp.pid } : null,
+    mvp: mvp ? { name: mvp.name, kind: mvp.kind, text: mvp.text, pid: mvp.pid, ours: !!(mvp.pid) } : null,
     grow: (xp.play || []).slice(0, 4), bench: (xp.bench || []).slice(0, 4), bak: (xp.bak || []).map(x => x.name), awoken: xp.awoken | 0,
     notes: coachNotesFrom(),
     ev: rollReportEvent(), seen: 0
   });
+  /* v102 — 지역 신문 1면 재료(더비 · 대회 · 연승)와 경기 직후 매니저 한 줄 리뷰 */
+  rep.derby = !!(st.v26 && st.v26.rival && r.winner === my);
+  rep.tour = (st.season && st.season.type === 'tour') ? {
+    stage: st.season.stage | 0, block: st.season.block || '',
+    label: TOUR_LABEL[st.season.stage | 0] || '',
+    champ: !!(st.tourPrize && st.tourPrize.champ),
+    tour: (st.tourPrize && st.tourPrize.tour) || tourNameOf(SEASON.d && SEASON.d.tour ? SEASON.d.tour.idx : 0)
+  } : null;
+  try { rep.streak = resultStreakNow(SEASON.d); } catch (e) { rep.streak = 0; }
+  try { rep.review = makeGameReview(rep); } catch (e) { rep.review = ''; }
   CLUB.rep = rep;
   saveClub();
   return rep;
@@ -38765,7 +39219,7 @@ function repBarHtml() {
   return `<button class="repBar" data-act="rep38open" aria-label="매니저 보고 보기">
     <img src="${mgrPoseUrl(d, r.win && !r.draw ? 2 : 3)}" alt="${d.name}" loading="lazy" decoding="async">
     <span class="w"><b>매니저 보고${tag ? `<i>${tag}</i>` : ''}</b>
-      <span>${res} ${r.myScore}:${r.opScore} ${r.oppName}${r.mvp ? ' · MVP ' + r.mvp.name : ''}</span></span>
+      <span>${res} ${r.myScore}:${r.opScore} ${r.oppName}${r.mvp ? ' · MVP ' + r.mvp.name : ''}</span>${(() => { try { const rv = repReviewData(r); return rv && rv.text ? `<span class="rv">“${wcEsc(rv.text)}”</span>` : ''; } catch (e) { return ''; } })()}</span>
     <em>보기</em></button>`;
 }
 function repMgrLine(r) {
@@ -42578,7 +43032,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=101', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=102', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
