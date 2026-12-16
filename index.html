@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v97 고교야구</title>
+<title>꼬마베이스볼 · v98 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8319,7 +8319,7 @@ html,body{
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v97</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v98</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8570,7 +8570,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v97</i></div>
+          <div class="tsKick">고교야구 감독기<i>v98</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -23377,6 +23377,13 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v98', d: '2026-12-16', t: '경제 밸런스 — 이긴 주가 적자로 끝나지 않게, 지면 확실히 쪼들리게', b: [
+    '승리 수당이 오르고(기본 22→30만원) 승리 최소 흑자선이 +28만원으로 올랐습니다. 한 주 고정 운영비(약 28만원)를 이긴 주가 스스로 법니다.',
+    '패배 수당은 줄었습니다(8→3만원). 지는 경기는 운영비가 실제로 마이너스로 새고, 주간 고정비까지 겹쳐 한 주에 30만원 안팎이 나갑니다.',
+    '주간 고정 운영비가 내려갔습니다(장비·식비·버스). 시작 구단 기준 35만원 → 28만원 안팎이고, 시설·명성이 오르면 다시 올라갑니다.',
+    '경기당 유지비도 조금 내렸습니다(시작 구단 30.2 → 26.6만원). 관중 수입과의 차이가 줄어 패배가 확실히 손해입니다.',
+    '즉, 지면 쪼들리고, 이기면 조금씩 모여 시설·코치·전지훈련으로 넘어갈 수 있고, 투자하면 주간 고정비가 올라 다시 빠듯해집니다.'
+  ] },
   { v: 'v97', d: '2026-12-16', t: '마감 QA 5건 · 후반 승부처 직접 타격 · 경기 일시정지 정리', b: [
     '수비 작전 [땅볼 유도]는 1루 주자가 있고 2사 미만일 때만 쓸 수 있습니다. 조건이 꺼지면 기본 투구로 자동으로 돌아갑니다.',
     '이벤트·5회 클리닝 타임 팀 토크·모달·작전 메뉴가 떠 있는 동안에는 경기가 완전히 멈추고, 닫으면 하던 곳에서 이어집니다.',
@@ -25077,8 +25084,16 @@ const ECO2 = {
   /* v95 — 호진 님 지시 "경기끝나고 이벤트로 돈이 많이 들어와 그거 좀 줄여".
      이벤트 목돈을 절반 이하로 줄이는 대신 **경기(승리) 수입 자체**를 올려 경제의 본체를 경기로 되돌린다.
      승리 기본금 16→22 · 패배 5→8(패배 주는 소폭 적자로 남긴다) · 승리 최소 흑자 보장 6→18만원. */
-  winBonus: 22, lossBonus: 8, bonusFameCap: 0.12,
-  winMinNet: 18,                                   /* v95 — 6→18. 시설·코치를 키운 상위권도 이기면 최소 +18만원 */
+  /* v98 — 스킵 없는 실플레이 실측(경기고 · 22경기 · 390×844 실클릭)으로 드러난 두 구멍:
+     ① 이긴 주가 매번 -17만원이었다 — 승리 순수익 +18(최소 보장)인데 주간 고정비가 35라
+        이기고도 한 주마다 새서, 시설·코치 투자로 넘어갈 돈이 생기지 않았다.
+     ② 패배 경기 순수익이 +1~+2라 **지는 것이 사실상 공짜**였다(관중 수입 23 + 패배 수당 8 = 유지비 30).
+     → 승리 기본금 22→30 · 승리 최소 흑자 18→28(이긴 주는 그 주 고정비를 스스로 번다)
+       패배 기본금 8→3(지면 경기에서 바로 -4~-6, 주간 고정비까지 겹쳐 한 주 -30 안팎)
+     · 상위권은 시설·명성으로 관중 수입이 커지지만, 주간 고정비도 같이 올라(식비·버스·명문 유지비)
+       승리 순수익이 무한정 불어나지 않는다 — 이기는 팀만 조금씩 모으고, 투자하면 다시 빠듯해지는 리듬. */
+  winBonus: 30, lossBonus: 3, bonusFameCap: 0.12,
+  winMinNet: 28,                                   /* v98 — 18→28. 이기면 최소 +28만원(한 주 고정비 ≈ 28) */
   formLo: 0.82, formHi: 1.12, formMinN: 4         /* 시즌 승률 0% → ×0.82 · 100% → ×1.12 */
 };
 /* 시즌 승률 배율 — 표본 4경기 미만이면 1(시즌 초는 평년과 같다) */
@@ -25091,7 +25106,9 @@ function seasonFormMul() {
   const pct = clamp((rec.w | 0) / n, 0, 1);
   return Math.round((ECO2.formLo + (ECO2.formHi - ECO2.formLo) * pct) * 100) / 100;
 }
-function clubUpkeep() { return 15 + FACS.reduce((s, f) => s + facLv(f.k), 0) * 1.9; }   /* 만 원 · v83 15+★×2.4 → v87 15+★×1.9(30★ 87 → 72) */
+/* v98 — 15+★×1.9 → 13+★×1.7. 경기마다 나가던 몫을 줄이고 그만큼을 주간 고정비가 맡는다.
+   (시작 ★8: 30.2 → 26.6만원 · 관중 수입 23과 격차가 줄어 패배 경기가 확실히 마이너스가 된다) */
+function clubUpkeep() { return 13 + FACS.reduce((s, f) => s + facLv(f.k), 0) * 1.7; }   /* 만 원 */
 
 /* ══ v65 — 자금 압박 ① 주간 고정 운영비 ═══════════════════════════════════
    경기당 유지비(clubUpkeep)만으로는 성적이 좋은 시즌에 돈이 쌓이기만 했다. 실제 야구부처럼
@@ -25099,9 +25116,11 @@ function clubUpkeep() { return 15 + FACS.reduce((s, f) => s + facLv(f.k), 0) * 1
    금액은 선수단 수 · 시설 ★합 · 명성에 비례한다(명성이 오르면 유지비도 오른다).
    한 시즌 28주 — 학사력 달력(seasonCalInfo().wk)이 바뀔 때 한 번만 차감한다. */
 const ECO = {
-  wkGearPer: 0.8,          /* 선수 1인당 장비 소모(만원/주) · v83 0.6 → 0.8 */
-  wkMeal: 6, wkMealFarm: 1.8,   /* 합숙소 식비 기본 + 식당 ★당 · v83 5/1.6 → 6/1.8 */
-  wkBus: 3.0, wkBusFac: 0.5,    /* 원정 버스 기본 + 시설 ★합당 · v83 2.5/0.4 → 3.0/0.5 */
+  /* v98 — 주간 고정비 35 → 28 안팎. 경기 수입만으로도 이긴 주가 적자로 뒤집히지 않게 맞춘다.
+     (장비 20→15 · 식비 8→6.6 · 버스 7→5.9 = 시작 구단 35 → 28.6만원. 명성·시설이 오르면 다시 올라간다) */
+  wkGearPer: 0.6,          /* 선수 1인당 장비 소모(만원/주) · v83 0.6 → 0.8 → v98 0.6 */
+  wkMeal: 5, wkMealFarm: 1.6,   /* 합숙소 식비 기본 + 식당 ★당 · v83 5/1.6 → 6/1.8 → v98 5/1.6 */
+  wkBus: 2.5, wkBusFac: 0.42,   /* 원정 버스 기본 + 시설 ★합당 · v83 2.5/0.4 → 3.0/0.5 → v98 2.5/0.42 */
   coachWeek: { S: 10, A: 6, B: 4, C: 2 },
   /* v67 — 명성 배율 상한 1.8 → 1.35. 명성이 쌓여도 고정비가 수입을 앞질러 '지출 봉쇄'가 되지 않게. */
   /* v83 — 지출 명성 배율을 수입보다 크게: 명문이 될수록 유지비가 먼저 늘어 자금이 쌓이지 않는다.
@@ -34884,7 +34903,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 97;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 98;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -42024,7 +42043,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=97', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=98', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
