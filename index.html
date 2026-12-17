@@ -10197,7 +10197,7 @@ function startNewSeason() {
         CLUB.funds = R2(f0 + grant);
         CLUB.ledger = (CLUB.ledger || []).concat([{ t: '새 시즌 개막 지원금', v: grant, at: Date.now() }]).slice(-40);
         saveClub();
-        setTimeout(function () { try { toast(`새 시즌 개막 지원금 +${money(grant)} — 운영비 ${money(CLUB.funds)}로 시작합니다`); } catch (e) {} }, 520);
+        setTimeout(function () { try { toast(`새 시즌 개막 지원금 +${money(grant)} — 운영비 ${money(CLUB.funds)}으로 시작합니다`); } catch (e) {} }, 520);
       }
     } catch (e) {}
   }
