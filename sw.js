@@ -1,4 +1,8 @@
-/*! 꼬마베이스볼 v103 — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+/*! 꼬마베이스볼 v104 — 서비스워커(오프라인 캐시 · 네비게이션은 네트워크 우선)
+    v104 변경
+     · 타격 임팩트(히트스톱 · 화면 흔들림/줌 펀치 · 골드 플래시 · 충격파 링 · 콜 배너 탄성 · 끝내기 컷인)는
+       index.html 만 바뀌었다. 새 그림 1장 assets/vfx/crit_flash_gold.png(3.9KB · al-office CC0 · 표기 불필요)를
+       PRECACHE 에 넣고 캐시 이름을 v104 로 올린다. 새 소리는 없다.
     v103 변경
      · QA 버그 9건(매니저 보고 이벤트 시드 고정 · 승리투수 규칙 · 승부처/팀토크 잠금·토스트 · 선발 단일 출처 ·
        스윙 버튼 활성 동기화 · 박스스코어 자책 열 · 안타 없는 타점 · 신문 조사 · 튜토리얼/훈련/문구)과
@@ -112,12 +116,13 @@
     v72 변경
      · 매니저 동작 3종(`_full`·`_p2`·`_p3`)은 **무대를 열 때 그 매니저의 나머지 동작만** 미리 받는다
        (전 36장 2.9MB 를 install 에서 받지 않는다 — 첫 화면 부하는 v71 그대로). */
-var CACHE = 'dot-baseball-v103-20261217';
+var CACHE = 'dot-baseball-v104-20261217';
 var CACHE_OLD = /^dot-baseball-v/;
 var PRECACHE = ['./', './index.html', './manifest.json',
   /* v96 — 전광판 LED 폰트 · 경기 연출 스프라이트(모두 작다: 5KB + 40KB) */
   './assets/fonts/DSEG7Classic-Bold.woff2',
   './assets/vfx/dust_puff.png', './assets/vfx/hit_spark_gold.png', './assets/vfx/sparkle_gold.png',
+  './assets/vfx/crit_flash_gold.png',   /* v104 — 홈런 임팩트 8갈래 골드 별폭발(3.9KB) */
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',
   './assets/favicon.png', './assets/apple-touch-icon.png',
   './assets/hub/hero_stadium.webp', './assets/scenes/mgr_1.webp', './assets/managers/seoyeon_full.webp',
