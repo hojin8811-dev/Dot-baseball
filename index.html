@@ -2105,7 +2105,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .hofRow .yr{flex:0 0 auto;font-family:var(--num);font-size:10px;color:#c2a86e}
 .hofRow .ch{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;color:#eef4fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hofRow .me{flex:0 0 auto;font-size:8.5px;font-weight:900;color:#231502;background:linear-gradient(180deg,#ffe9b0,#d3a748);padding:1px 4px;border-radius:2px}
-.hofRow .me.cup{background:linear-gradient(180deg,#bfe4ff,#6fa8d8);color:#08202f}
 .hofRow .rc{flex:0 0 auto;font-family:var(--num);font-size:9px;color:#9fb6cf}
 .hofProw{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:3px;margin-top:5px;
   border:1px solid rgba(217,180,94,.22);background:linear-gradient(160deg,#16222f,#0a1119)}
@@ -25819,13 +25818,12 @@ function openHall() {
          내 학교가 휘문고가 된 것처럼 읽혔다). */
       const cn = ((TEAMS[x.champion] || {}).name) || x.champion || '';
       const cups = Array.isArray(x.cups) ? x.cups.filter(Boolean) : [];
-      /* v105 — 시즌 왕좌가 아니어도 우리가 든 우승기(예: 봉황대기)를 그 줄에 배지로 남긴다 */
-      const badge = x.mine ? '<span class="me">내 학교</span>'
-        : (cups.length ? `<span class="me cup">${cups[cups.length - 1]}</span>` : '');
+      /* v105 — 시즌 왕좌가 아니어도 우리가 든 우승기(예: 봉황대기)가 그 줄에 보이게 🏆 를 붙인다.
+         (배지를 하나 더 달면 360px에서 시즌 우승 학교 이름이 잘려서, '내 성적' 줄에만 표시) */
       return `<div class="hofRow"><span class="yr">${x.year}</span>
         <span class="ch">${x.mine ? '🏆 우승 · ' : '우승 '}${cn}</span>
-        ${badge}
-        <span class="rc">내 성적 ${(cups.length ? cups.join(' · ') + ' · ' : '')}${x.w}승 ${x.l}패 · ${x.rank}위</span></div>`;
+        ${x.mine ? '<span class="me">내 학교</span>' : ''}
+        <span class="rc">내 성적 ${(cups.length && !x.mine ? '🏆 ' + cups.join(' · ') + ' · ' : '')}${x.w}승 ${x.l}패 · ${x.rank}위</span></div>`;
     }).join('')
     : `<div class="hofEmpty">아직 완주한 시즌이 없습니다.<br>권역 주말리그 7경기와 전국 128강을 마치면 첫 기록이 이곳에 남습니다.</div>`;
   const prows = top.map(p => `<div class="hofProw"><img src="${faceUrl(faceOf(p))}" alt="">
