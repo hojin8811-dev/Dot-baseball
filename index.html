@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v105 고교야구</title>
+<title>꼬마베이스볼 · v106 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8764,7 +8764,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v105</i></div>
+          <div class="tsKick">고교야구 감독기<i>v106</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -9659,6 +9659,8 @@ function statApplyBox(bb, pb) {
   });
   /* v69 — 방금 쌓인 통산 기록으로 역대 기록실을 다시 잰다 */
   try { hofSweep(); } catch (e) {}
+  /* v106 — 후배가 선배의 한 시즌 기록을 넘었는지 */
+  try { srecWatch(); } catch (e) {}
   return { bat: nb, pit: np };
 }
 /* 빠른 시뮬 — 실제 중계가 없으니 팀 득점·실점에서 합리적인 박스스코어를 만들어 같은 길로 누적 */
@@ -10160,7 +10162,20 @@ function startNewSeason() {
     /* v50 — 졸업·진급이 이미 끝났는데 예약 신입생이 남아 있으면(오프시즌 지명 등) 새 시즌에 합류.
        v57 — 정원(총원 25 · 타자 15 · 투수 10)을 넘기면 무리해 넣지 않고 예약을 남긴다. */
     /* v68 — 중학부는 시즌마다 새 유망주 풀(연계교 3곳은 구단 시드로 고정) */
+    try { mj85SeasonClose(); } catch (e) {}   /* v106 — 지난 시즌 천재 등장 여부를 센다 */
     CLUB.mj = null;
+    /* v106 — 연속 2시즌 미등장이면 이번 시즌은 확정 등장: 시즌 시작과 함께 중학부 풀에 올린다 */
+    try {
+      if (mj85Forced()) {
+        const gp0 = mj85MakeGenius();
+        if (gp0) {
+          CLUB.mjGenius.forced = 1;
+          CLUB.bigNews = (CLUB.bigNews || []).concat([{ k: 'genius', t: `${gp0.mid}에 또 한 명의 천재 — ${gp0.name}`, yr: seasonYear(), at: Date.now() }]).slice(-5);
+          toast(`천재 중학생 ${gp0.name}(${gp0.mid} 중3 · OVR ${gp0.ovr}) 등장 — 2시즌 만에 확정 등장, 비시즌 진학 오퍼로 데려올 수 있습니다`);
+          try { sfx.cheer(.6, 1.8); } catch (e) {}
+        }
+      }
+    } catch (e) {}
     if ((CLUB.incoming || []).length || (CLUB.incomingAdmit || []).length || (CLUB.incomingMid || []).length) {
       const jn = joinReservedNow();
       if (jn.length) { CLUB.lineup = []; autoLineup(); fixLineup(); assignClubArts(CLUB); trimRoster(); }
@@ -10911,6 +10926,11 @@ function derbyWinBonus(opp, armed, whyText) {
   if (!CLUB.derby || typeof CLUB.derby !== 'object') CLUB.derby = { n: 0, last: '' };
   if (CLUB.derby.last === key) return null;
   CLUB.derby.last = key; CLUB.derby.n = (CLUB.derby.n | 0) + 1;
+  /* v106 — 라이벌전 **통산 승수**. v105까지 더비 승리는 CLUB.derby.n(지급 횟수)에만 남고
+     CLUB.rv.meet(권역 고정 라이벌 2교의 맞대결 전적)는 실경기에서만 쌓여서,
+     [빠른 시뮬]로 시즌을 넘기거나 토너먼트 같은 지역 대진에서 이기면
+     명예의전당 장기 과제 '라이벌전 통산 10승'이 0에 머물렀다. 이제 모든 더비 승리가 여기 쌓인다. */
+  CLUB.derby.w = (CLUB.derby.w | 0) + 1;
   CLUB.funds = R2((CLUB.funds || 0) + DERBY.fund);
   const fameDerby = fameGain(DERBY.fame);
   CLUB.bat.concat(CLUB.pit).forEach(function (p) { p.cond = clamp(R2((p.cond == null ? 100 : p.cond) + DERBY.cond), 10, 100); });
@@ -11426,6 +11446,10 @@ function seasonQuickMy() {
     const whyQ = v26RivalryWhy(opp);
     if (whyQ) derbyWinBonus(opp, true, whyQ);
   }
+  /* v106 — 패배·무승부까지 포함해 라이벌 맞대결 전적을 남긴다 */
+  try { rv78QuickRec(opp, myRuns, oppRuns, m.type); } catch (e) {}
+  /* v106 — 빠른 시뮬도 30경기 이후 천재 중학생 판정을 지난다(보고 이벤트가 없어 4년 연속 0명이던 원인) */
+  try { mj85QuickTick(); } catch (e) {}
   let pzQ = null;
   if (m.type === 'reg') {
     if (!tie) {
@@ -11537,6 +11561,65 @@ function quickSumOpen(r) {
      ${rot}
      <button class="mkGo" data-sen="ok" style="margin-top:8px">확인</button>`);
   $('modal').classList.add('mk');
+  return true;
+}
+/* ══ v106 — 연습경기 일괄 시뮬 ═══════════════════════════════════════════════
+   시즌 50경기 중 연습경기는 19경기(춘계 8 · 하계 11). 한 경기씩 [빠른 시뮬] + 결과 카드를
+   19번 누르는 반복 노동을 줄이려고, 지금 연습경기 블록의 **남은 경기를 한 번에** 순간 시뮬한다.
+   경기 수·성장·체력·운영비·주간 고정비는 한 경기씩 돌린 것과 똑같이 지나가고(같은 seasonQuickMy),
+   결과만 한 장으로 모아 보여 준다. 공식전(리그·대회)은 일괄 대상이 아니다. */
+function seasonBulkPractice() {
+  if (!hasClub() || !SEASON.d || SEASON.d.phase === 'done') return null;
+  const m0 = nextMatchup();
+  if (!m0 || !m0.practice) return null;
+  const blk = seasonBlock(SEASON.d) || { name: '연습경기', short: '연습' };
+  const out = { block: blk.name, short: blk.short, n: 0, w: 0, l: 0, d: 0,
+    funds0: R2(CLUB.funds || 0), funds1: 0, fame0: (CLUB.fame | 0), fame1: 0,
+    games: [], grow: {}, awoken: 0 };
+  for (let guard = 0; guard < 24; guard++) {
+    const m = nextMatchup();
+    if (!m || !m.practice) break;
+    if (SEASON.d.phase === 'done') break;
+    const r = seasonQuickMy();
+    if (!r) break;
+    out.n++;
+    if (r.tie) out.d++; else if (r.win) out.w++; else out.l++;
+    out.games.push({ opp: (TEAMS[r.opp] || {}).abbr || (TEAMS[r.opp] || {}).name || r.opp,
+      key: r.opp, ms: r.ms, os: r.os, win: !!r.win, tie: !!r.tie });
+    ((r.xp && r.xp.play) || []).forEach(g => {
+      if (!g || !g.name) return;
+      const e = out.grow[g.name] || (out.grow[g.name] = { n: 0, d: 0 });
+      e.n++; e.d += (g.delta | 0);
+    });
+    out.awoken += ((r.xp && r.xp.awoken) | 0);
+  }
+  if (!out.n) return null;
+  out.funds1 = R2(CLUB.funds || 0);
+  out.fame1 = (CLUB.fame | 0);
+  try { saveClub(); } catch (e) {}
+  return out;
+}
+function bulkSumOpen(r) {
+  if (!r || !hasClub()) { try { renderHub(); } catch (e) {} return null; }
+  const df = R2(r.funds1 - r.funds0), dFame = (r.fame1 | 0) - (r.fame0 | 0);
+  const list = r.games.slice(0, 8).map(g =>
+    `<div class="r"><b>${g.opp}</b><em>${g.ms}:${g.os} ${g.tie ? '무' : (g.win ? '승' : '패')}</em></div>`).join('');
+  const more = r.games.length > 8 ? `<div class="r"><b>외 ${r.games.length - 8}경기</b><em>합계 ${r.w}승 ${r.l}패 ${r.d}무</em></div>` : '';
+  const grown = Object.keys(r.grow).map(n => ({ n: n, d: r.grow[n].d, c: r.grow[n].n }))
+    .sort((a, b) => b.d - a.d).slice(0, 3);
+  const growTxt = grown.length ? grown.map(g => `${g.n} +${g.d}`).join(' · ') : '이번 구간 성장 없음';
+  openModal('연습경기 일괄 시뮬', `${r.block} · ${r.n}경기 한 번에`,
+    `<div class="qsCard ${r.w > r.l ? 'win' : r.w < r.l ? 'loss' : 'even'}">
+       <div class="qsRes" style="font-size:15px">${r.w}승 ${r.l}패${r.d ? ' ' + r.d + '무' : ''}</div>
+       <div class="qsScore" style="font-size:10px"><span>${r.block}</span><b>${r.n}</b><i>경기</i></div>
+     </div>
+     <div class="ob79Box">${list}${more}</div>
+     <div class="qsRow"><span>운영비</span><b>${df >= 0 ? '+' : '−'}${money(Math.abs(df))} <em>${money(r.funds0)} → ${money(r.funds1)}</em></b></div>
+     <div class="qsRow"><span>명성</span><b>+${dFame} <em>누적 ${r.fame1}</em></b></div>
+     <div class="qsRow"><span>주요 성장</span><b>${growTxt}</b></div>
+     <div class="mNote" style="text-align:center;margin-top:6px">한 경기씩 [빠른 시뮬]한 것과 같은 성장·체력·운영비가 반영됐습니다.</div>
+     <button class="mkGo" data-sen="ok" style="margin-top:8px">확인</button>`);
+  try { $('modal').classList.add('mk'); } catch (e) {}
   return true;
 }
 function startSeasonGame() {
@@ -15049,18 +15132,21 @@ function paintCardSide(cardId, tagId, mine, team) {
     : '0 2px 0 #d9d2c2';
 }
 function renderLine() {
-  const cols = Math.min(12, Math.max(9, st.inning));
-  const grid = 'grid-template-columns:26px repeat(' + (cols + 3) + ',1fr)';
+  /* v106 — 첫 이닝(st.inn0)부터 그린다. OB 드림팀 단기전은 7회부터라 7·8·9 세 칸만 보인다. */
+  const first = clamp(((st.inn0 | 0) || 1), 1, 9);
+  const cols = first === 1 ? Math.min(12, Math.max(9, st.inning))
+    : Math.min(12, Math.max(first + 2, st.inning));
+  const grid = 'grid-template-columns:26px repeat(' + (cols - first + 4) + ',1fr)';
   let html = '<div class="lsRow hd" style="' + grid + '"><span></span>';
-  for (let i = 1; i <= cols; i++) html += '<span>' + i + '</span>';
+  for (let i = first; i <= cols; i++) html += '<span>' + i + '</span>';
   html += '<span>R</span><span>H</span><span>E</span></div>';
   [st.away, st.home].forEach(k => {
     const t = teamOf(k);
     html += '<div class="lsRow tm" style="' + grid + '"><span class="ab' + (k === st.my ? ' me' : '') + '">' + t.abbr + '</span>';
     const arr = st.line[k] || [];
-    for (let i = 0; i < cols; i++) {
-      const v = arr[i];
-      const cur = (i === st.inning - 1);
+    for (let i = first; i <= cols; i++) {
+      const v = arr[i - 1];
+      const cur = (i === st.inning);
       html += '<span class="v' + (v == null ? ' dim' : '') + (cur && v != null ? ' cur' : '') + '">' + (v == null ? '·' : v) + '</span>';
     }
     html += '<span class="v tot">' + (st.score[k] || 0) + '</span>';
@@ -21681,6 +21767,7 @@ function setupMatch(mine, rival, startAuto, venue) {
   st.my = mine; st.home = mine; st.away = rival;
   st.ob79 = null;   /* v79 — 스페셜 매치 플래그는 경기 세팅마다 초기화 */
   st.inning = 1; st.half = 'top'; st.outs = 0; st.ball = 0; st.strike = 0;
+  st.inn0 = 1;   /* v106 — 첫 이닝 번호(정규 9이닝 = 1 · OB 드림팀 단기전 = 7) */
   /* v61 — 팀 토크·컷 상태는 경기마다 새로 시작한다 */
   st.talk = null; st.talkDone = false; st.dbg61 = null; st.dbg61b = null;
   try { talkChipPaint(); } catch (e) {}   /* v75 — 새 경기 = 팀 토크 배지 0(1~5회에 뜨지 않는다) */
@@ -21834,7 +21921,8 @@ function derbyPaint() {
   }
   /* v42 — 라이벌전 보상이 걸려 있음을 배지로 보여 준다 */
   const ib = el.querySelector('i');
-  if (ib) ib.textContent = on ? '승리 +50만' : 'DERBY';
+  /* v106 — v83에서 보너스가 50→30→15만원으로 줄었는데 배지는 '+50만'이 그대로였다 */
+  if (ib) ib.textContent = on ? `승리 +${DERBY.fund}만` : 'DERBY';
   return { on, text: tx ? tx.textContent : '' };
 }
 function v26RivalryCheck(rival) {
@@ -24294,6 +24382,16 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v106', d: '2026-12-18', t: '5년차 장기 루프 5대 개선 · 선배 기록 깨기 · 감독 명성 단계', b: [
+    '라이벌전 통산 승수를 제대로 셉니다. v105까지는 권역 고정 라이벌 2개교의 맞대결만, 그것도 실경기에서만 쌓여 "통산 10승"이 0에 머물렀습니다. 이제 [빠른 시뮬]·스킵·토너먼트 같은 지역 대진까지 모든 더비 승리가 명예의전당 장기 과제에 쌓이고, 더비 배지의 옛 표기(+50만)도 실제 보상(+15만)으로 맞췄습니다.',
+    '천재 중학생이 2시즌 연속 나오지 않으면 다음 시즌에는 반드시 나옵니다. v105까지는 빠른 시뮬로 시즌을 넘기면 소식이 아예 뜨지 않아 4년 연속 0명이 나왔습니다. 이제 스킵으로 넘긴 시즌도 30경기 뒤 같은 판정을 지나고, 연속 2시즌 미등장이면 새 시즌 시작과 함께 확정 등장합니다.',
+    'OB 드림팀 대결이 7회부터 3이닝 단기전으로 짧아지고, 승리 보상이 운영비 45만원 · 명성 +4 · 특훈권 +1로 올랐습니다(주 1회 · 시즌 5회는 그대로).',
+    '학교 장기 과제가 5분야 13목표에서 19목표로 촘촘해졌습니다 — 통산 20·50·100·150승, 프로 배출 1·3·5·10명, 우승 1·2·3회, 명성 30~220, 라이벌전 2·5·10승.',
+    '연습경기 반복 노동을 줄였습니다. 시즌 화면의 [춘계/하계 연습 일괄 시뮬] 한 번이면 남은 연습경기가 한 경기씩 [빠른 시뮬]한 것과 똑같이 진행되고, 결과만 한 장으로 모아 보여 줍니다.',
+    '선배의 기록을 깨는 두 번째 세대 서사가 열렸습니다. 시즌이 끝나면 그해 한 시즌 최고 기록(홈런·안타·다승·탈삼진·타율)이 명예의전당 "선배 기록"에 남고, 다음 시즌 후배가 그 기록을 넘으면 축하 알림과 명성 +3이 따라옵니다.',
+    '감독 명성 단계가 생겼습니다 — 무명 신임 → 지역 유망 → 지역 명문 → 전국 강호 → 고교야구 전설. 홈 상단과 감독실에 칭호·진행도가 보이고, 단계가 오를수록 스카우트 풀의 원석 적중률(+3%p)·초기 OVR·잠재가 열립니다.',
+    '훈련·전지훈련·코치 지출을 정상 수행한 1~4시즌 실측: 훈련을 하면 3학년이 80.7까지(1학년 69.8) 크고, 훈련을 전혀 하지 않으면 68.3에 머뭅니다. 신입생 초기 OVR과 성장 배율은 v105 값 그대로 둡니다.'
+  ] },
   { v: 'v105', d: '2026-12-17', t: '다회차 후반 밸런스(자금·졸업 전력·명성) · 4대 버그 · 빠른 시뮬 결과 카드', b: [
     '자금 진동을 잡았습니다. 대회 원정 체류비를 120/140/180만 → 60/70/90만원으로 낮추고, 대회 우승 상금을 220/260/320만원(준우승·4강 비례)으로 다시 짰습니다. 새 시즌을 열 때 통장이 150만원에 못 미치면 개막 지원금 100~150만원이 들어와 스카우트·첫 훈련이 막히지 않습니다.',
     '졸업 뒤 전력이 뚝 떨어지던 것을 고쳤습니다. 신입생 초기 OVR을 57~65(스카우트 풀 57~66)로 올리고 파견비를 30만원으로 낮췄으며, 빠른 시뮬로 넘긴 경기도 실경기와 같은 경기 경험 성장을 받습니다(성장 배율 .70 → .80).',
@@ -25698,6 +25796,7 @@ function hubDash() {
       ${newsPaperHtml()}
       ${(mgrBriefHidden() || !mgrBriefData()) ? mgrHelloHtml() : ''}
       ${summer3Html()}
+      ${mgrTierBarHtml()}
       ${mj85Bar()}
       <div class="homeActs">
         <button class="haBtn play2" data-act="homeplay"><b>${actIc('ball')}플레이 볼</b><span>${playSub}</span></button>
@@ -25801,6 +25900,110 @@ function hofRecHtml() {
     ${rows}</div>`;
 }
 
+/* ══ v106 — ⑥ 선배의 한 시즌 기록 깨기 ═══════════════════════════════════════
+   역대 기록실(v69)이 **통산** 1위라면, 여기는 **한 시즌** 최고 기록이다.
+   · 시즌이 끝날 때(seasonOffseason) 그 시즌 성적의 최고를 CLUB.hof.srec 에 굳힌다(졸업생 포함).
+   · 다음 시즌, 1·2학년 후배가 시즌 중에 그 기록을 넘으면 한 번 축하 알림 + 명성 +3
+     (CLUB.srecB[분야] = 시즌 번호로 한 시즌 1회 제한) + 명예의전당 '최근 경신 소식'.
+   · 옛 세이브는 남은 시즌 기록 자료가 없어 이번 시즌이 끝날 때 처음 쌓인다(없는 기록을 지어내지 않는다). */
+const SREC_CATS = [
+  { k: 'hr', lb: '시즌 최다 홈런', unit: '홈런', of: p => p.hr | 0 },
+  { k: 'h',  lb: '시즌 최다 안타', unit: '안타', of: p => p.h | 0 },
+  { k: 'w',  lb: '시즌 최다승',   unit: '승',   of: p => p.w | 0 },
+  { k: 'k',  lb: '시즌 최다 탈삼진', unit: '탈삼진', of: p => p.k | 0 },
+  { k: 'avg', lb: '시즌 최고 타율', unit: '', avg: true, minAb: 40,
+    of: p => { const ab = p.ab | 0; return ab >= 40 ? (p.h | 0) / ab : 0; } }
+];
+function srecState() {
+  const H = hofState();
+  if (!H.srec || typeof H.srec !== 'object') H.srec = {};
+  return H.srec;
+}
+function srecBeaten() {
+  if (!CLUB) return {};
+  if (!CLUB.srecB || typeof CLUB.srecB !== 'object') CLUB.srecB = {};
+  return CLUB.srecB;
+}
+function srecValTxt(cat, v) { return cat.avg ? fmtAvg(v) : String(v | 0); }
+/* 시즌 종료 — 이번 시즌 성적을 '한 시즌 최고' 후보로 굳힌다(3학년 졸업 직전에 부른다) */
+function srecClose() {
+  if (!hasClub()) return null;
+  const S = srecState();
+  const roster = CLUB.bat.concat(CLUB.pit).filter(Boolean);
+  roster.forEach(p => {
+    SREC_CATS.forEach(cat => {
+      const v = cat.of(p);
+      if (!(v > 0)) return;
+      const cur = S[cat.k];
+      if (!cur || v > (Number(cur.v) || 0) + 1e-9) {
+        S[cat.k] = { n: p.name, v: v, yr: seasonYear(), season: seasonNo(), g: gradeTxt(p),
+          pos: posName(p), pit: !!p.role, art: p.art };
+      }
+    });
+  });
+  try { saveClub(); } catch (e) {}
+  return S;
+}
+/* 경기 뒤 — 후배가 시즌 중에 선배 기록을 넘었는지 본다(한 분야·한 시즌 1회) */
+function srecWatch() {
+  if (!hasClub()) return null;
+  const S = srecState(), B = srecBeaten();
+  const sn = seasonNo();
+  const roster = CLUB.bat.concat(CLUB.pit).filter(Boolean);
+  const hits = [];
+  SREC_CATS.forEach(cat => {
+    const cur = S[cat.k];
+    if (!cur || !(Number(cur.v) > 0)) return;
+    if ((cur.season | 0) === sn) return;      /* 이번 시즌에 세워진 기록은 도전 대상이 아니다 */
+    if ((B[cat.k] | 0) === sn) return;        /* 이번 시즌 이미 경신 알림 */
+    let best = null;
+    roster.forEach(p => {
+      const v = cat.of(p);
+      if (!(v > (Number(cur.v) || 0) + 1e-9)) return;
+      if (!best || v > best.v) best = { p: p, v: v };
+    });
+    if (!best) return;
+    B[cat.k] = sn;
+    const fame = fameGain(3);
+    const txt = `${best.p.name}(${gradeTxt(best.p)}) ${cat.lb} ${srecValTxt(cat, best.v)} — ${cur.n} 선배 ${srecValTxt(cat, cur.v)}${cur.yr ? '(' + cur.yr + ')' : ''} 경신`;
+    CLUB.recNews = (CLUB.recNews || []).concat([{ t: txt, yr: seasonYear(), at: Date.now() }]).slice(-6);
+    hits.push({ k: cat.k, txt: txt, fame: fame, name: best.p.name });
+  });
+  if (!hits.length) return null;
+  try { saveClub(); } catch (e) {}
+  const head = hits.slice(0, 2).map(h => h.txt).join(' · ');
+  try { toast(`선배 기록 경신! ${head}${hits.length > 2 ? ` 외 ${hits.length - 2}건` : ''} · 명성 +${hits.reduce((s, h) => s + (h.fame | 0), 0)}`); } catch (e) {}
+  try { sfx.cheer(.8, 2.0); } catch (e) {}
+  return hits;
+}
+function srecBoardHtml() {
+  if (!hasClub()) return '';
+  const S = srecState();
+  const roster = CLUB.bat.concat(CLUB.pit).filter(Boolean);
+  const rows = SREC_CATS.map(cat => {
+    const cur = S[cat.k];
+    if (!cur) {
+      return `<div class="rcRow off"><span class="lb">${cat.lb}</span>
+        <span class="who"><b>기록 없음</b><i>이번 시즌이 끝나면 한 시즌 최고 기록이 선배 기록으로 남습니다${cat.avg ? ` (타율은 시즌 ${cat.minAb}타수부터)` : ''}</i></span>
+        <b class="v">—</b></div>`;
+    }
+    let live = null;
+    roster.forEach(p => { const v = cat.of(p); if (v > 0 && (!live || v > live.v)) live = { n: p.name, v: v }; });
+    const bar = Number(cur.v) || 0;
+    const ch = live && live.v > bar + 1e-9;
+    const sub = live ? `지금 ${live.n} ${srecValTxt(cat, live.v)}${ch ? ' · 경신!' : ''}` : '';
+    return `<div class="rcRow"><span class="lb">${cat.lb}</span>
+      <span class="who"><b>${cur.n}</b><i>${cur.pos || ''}${cur.pos ? ' · ' : ''}${cur.g || ''}${cur.yr ? ' · ' + cur.yr : ''}</i>
+        ${sub ? `<i style="color:${ch ? '#ffcf6a' : '#8fa1b8'}">${sub}</i>` : ''}</span>
+      <b class="v">${srecValTxt(cat, cur.v)} <i>${cat.unit || ''}</i></b></div>`;
+  }).join('');
+  const news = (CLUB.recNews || []).slice(-3).reverse()
+    .map(n => `<div style="padding:2px 9px;font:700 8.5px var(--sans);color:#d8c9a6">· ${n.yr} · ${n.t}</div>`).join('');
+  return `<div class="rcBoard" id="srecBoard">
+    <div class="rcHead"><b>선배 기록 · 한 시즌 최고</b><span>넘으면 축하 알림 · 명성 +3</span></div>
+    ${rows}${news}</div>`;
+}
+
 /* 명예의전당 */
 function openHall() {
   try { hofSweep(); } catch (e) {}
@@ -25852,6 +26055,8 @@ function openHall() {
     ${cupShelfHtml()}
     <div class="vhSecT" style="margin:12px 0 2px">학교 장기 과제<em>한 시즌 너머의 목표</em></div>
     ${q85BoardHtml()}
+    <div class="vhSecT" style="margin:11px 0 2px">선배 기록<em>한 시즌 최고 — 후배가 넘는다</em></div>
+    ${srecBoardHtml()}
     <div class="vhSecT" style="margin:11px 0 2px">역대 기록실<em>우리 학교 통산 1위</em></div>
     ${hofRecHtml()}
     <div class="vhSecT" style="margin:11px 0 2px">역대 시즌</div>${rows}
@@ -26002,7 +26207,8 @@ function hubSeason() {
     : practice
       ? `<div class="scAdmin">
           <button class="go" data-act="szplay">직접 지휘 (9이닝)</button>
-          <button class="go alt" data-act="szsim">빠른 시뮬</button></div>`
+          <button class="go alt" data-act="szsim">빠른 시뮬</button></div>
+        <div class="scAdmin"><button class="go alt" data-act="szbulk">${blk.short} 일괄 시뮬 — 남은 연습경기 한 번에</button></div>`
       : `<button class="go" data-act="szplay">플레이 볼</button>`;
   const admBtns = (ADMIN_MODE && !seasonDone) ? `<div class="scAdmin">
       <button class="go alt adm" data-act="adm1">${actIc('bolt', 'sm2')}1경기 스킵</button>
@@ -26381,6 +26587,7 @@ function hubOffice() {
       <em>야구부 ${all.length}명 · 평균 OVR ${avgOvr} · 컨디션 ${condAvg()}</em>
     </div>
     ${scouted.length ? `<div class="ofChips" style="margin:0 0 5px">${scouted.map(s => `<span class="chip" style="pointer-events:none">${s.club} · ${s.name}</span>`).join('')}</div>` : ''}
+    ${mgrTierCardHtml()}
     <div class="ofSec"><b>코치진</b><i>감독 · 투수코치 · 타격코치 — 보직별 초빙/교체</i></div>
     ${officeCoachCards()}
     <div class="ofSec"><b>매니저</b><i>훈련·컨디션 담당</i></div>
@@ -26529,6 +26736,76 @@ function fameIncMul() {
   const f = CLUB ? Math.max(0, Number(CLUB.fame) || 0) : 0;
   return Math.round((1 + Math.min(ECO.fameIncMax, f / ECO.fameDiv)) * 100) / 100;
 }
+/* ══ v106 — ⑦ 감독 명성 단계 ═════════════════════════════════════════════════
+   명성 구간마다 감독 칭호가 붙고(홈 상단 바 · 감독실 카드), 단계가 오를수록
+   스카우트 풀이 실질적으로 열린다 — 원석(잠재 85+) 적중률 +3%p · 초기 OVR · 잠재 상승.
+   명성은 시즌 획득 상한 110(v105)이라 4~5시즌에 걸쳐 한 단계씩 오른다. */
+/* 문턱은 시즌 명성 상한 110과 4시즌 실측(411~447)으로 잡았다 — 4시즌에 3~4단계,
+   5~6시즌에 전설. (초안 60/140/240/340은 4시즌 만에 전설에 닿아 사다리가 짧았다) */
+const MGTIER = [
+  { f: 0,   n: '무명 신임',     d: '첫 시즌을 맡은 신임 감독', s: 0 },
+  { f: 80,  n: '지역 유망',     d: '권역에서 이름이 오르는 감독', s: 1 },
+  { f: 180, n: '지역 명문',     d: '권역을 대표하는 명문교 감독', s: 2 },
+  { f: 300, n: '전국 강호',     d: '전국 대회 단골 4강 감독', s: 3 },
+  { f: 420, n: '고교야구 전설', d: '이름만으로 유망주가 모이는 감독', s: 4 }
+];
+function mgrTierIdx(fame) {
+  const f = Number(fame != null ? fame : (CLUB ? CLUB.fame : 0)) || 0;
+  let i = 0;
+  for (let k = 0; k < MGTIER.length; k++) if (f >= MGTIER[k].f) i = k;
+  return i;
+}
+function mgrTierOf(fame) {
+  const i = mgrTierIdx(fame);
+  const t = MGTIER[i];
+  return { i: i, f: t.f, n: t.n, d: t.d, s: t.s, next: MGTIER[i + 1] || null };
+}
+function mgrTierScout() { return mgrTierOf().s; }
+function mgrTierScoutTxt(s) {
+  if (!s) return '기본 풀 (원석 10%)';
+  return `원석 +${3 * s}%p${s >= 2 ? ` · 초기 OVR +${s - 1} · 잠재 +${2 * s}` : ''}`;
+}
+/* 감독 칭호 — 홈 상단 한 줄(FM 스타일) */
+function mgrTierBarHtml() {
+  if (!hasClub()) return '';
+  const T = mgrTierOf(), nx = T.next;
+  const f = Math.round(Number(CLUB.fame) || 0);
+  const pct = nx ? clamp(Math.round((f - T.f) / Math.max(1, nx.f - T.f) * 100), 0, 100) : 100;
+  const sub = nx ? `다음 단계 ${nx.n}까지 ${Math.max(0, nx.f - f)}`
+    : '최고 단계 — 스카우트 풀이 전부 열렸습니다';
+  return `<button data-act="officetab" aria-label="감독 명성 단계 — ${T.n}"
+    style="display:flex;align-items:center;gap:7px;width:100%;margin:2px 0 5px;padding:6px 9px;border-radius:8px;
+    border:1px solid #e2d6bd;background:linear-gradient(180deg,#fffdf7,#f6efe0);text-align:left;font-family:var(--sans);cursor:pointer">
+    <span style="flex:0 0 auto;font:900 8.5px var(--sans);color:#8a6423;letter-spacing:.04em">감독 명성<br>${T.i + 1}단계</span>
+    <span style="flex:1 1 auto;min-width:0">
+      <b style="display:block;font:900 12px var(--sans);color:#1a2b4c;letter-spacing:-.01em">${T.n}</b>
+      <i style="display:block;height:4px;margin:3px 0 2px;border-radius:2px;background:#e6dcc6;overflow:hidden">
+        <u style="display:block;height:100%;width:${pct}%;background:linear-gradient(90deg,#c9a55f,#ffcf6a)"></u></i>
+      <em style="display:block;font:700 8px var(--sans);font-style:normal;color:#8a7a5c">${sub} · 스카우트 ${mgrTierScoutTxt(T.s)}</em>
+    </span>
+    <span style="flex:0 0 auto;font:900 11px var(--num);color:#1a2b4c">${f}</span>
+  </button>`;
+}
+/* 감독실 — 단계 카드(칭호 · 진행 · 해금 목록) */
+function mgrTierCardHtml() {
+  if (!hasClub()) return '';
+  const T = mgrTierOf(), nx = T.next;
+  const f = Math.round(Number(CLUB.fame) || 0);
+  const pct = nx ? clamp(Math.round((f - T.f) / Math.max(1, nx.f - T.f) * 100), 0, 100) : 100;
+  const rows = MGTIER.map((t, i) => `<div class="rcRow${i === T.i ? '' : ' done'}">
+      <span class="lb">${i + 1}단계</span>
+      <span class="who"><b>${t.n}${i === T.i ? ' · 지금' : ''}</b><i>명성 ${t.f}+ · ${t.d} · 스카우트 ${mgrTierScoutTxt(t.s)}</i></span>
+      <b class="v">${i <= T.i ? '해금' : '잠김'}</b></div>`).join('');
+  return `<div class="rcBoard" id="mgtBoard" style="margin:0 0 6px">
+    <div class="rcHead"><b>감독 명성 · ${T.n}</b><span>명성 ${f}${nx ? ` · 다음까지 ${Math.max(0, nx.f - f)}` : ' · 최고 단계'}</span></div>
+    <div style="padding:6px 9px 8px">
+      <div style="height:5px;border-radius:3px;background:#e6dcc6;overflow:hidden">
+        <u style="display:block;height:100%;width:${pct}%;background:linear-gradient(90deg,#c9a55f,#ffcf6a)"></u></div>
+      <div style="margin-top:4px;font:700 8.5px var(--sans);color:#8a7a5c">명성은 경기 승리·대회·장기 과제로 오릅니다(시즌 상한 110). 단계가 오르면 스카우트 유망주 풀의 원석 적중률·초기 OVR·잠재가 함께 열립니다.</div>
+    </div>
+    ${rows}</div>`;
+}
+
 function facSum() { return FACS.reduce((s, f) => s + facLv(f.k), 0); }
 function coachWeekPay() {
   let s = 0;
@@ -26986,6 +27263,8 @@ function seasonOffseason() {
   const grads = CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 3).sort((a, b) => b.ovr - a.ovr);
   /* v69 — 졸업생이 로스터에서 빠지기 전에 통산 기록을 확정한다(역대 기록실) */
   try { hofSweep(); } catch (e) {}
+  /* v106 — 같은 시점에 '한 시즌 최고 기록'도 굳힌다(선배 기록 보드) */
+  try { srecClose(); } catch (e) {}
   const pros = v18ProDraft(grads);
   const gradRec = grads.map(p => ({ name: p.name, pos: finalPosName(p), ovr: p.ovr, pot: p.pot, pro: !!p.proRound,
     round: p.proRound || '', team: p.proTeam || '', grade: 3 }));
@@ -27413,6 +27692,7 @@ $('hub').addEventListener('click', e => {
     else if (sel.rival && hasClub()) openMound('free');
   }
   else if (a === 'goLocker') { HUB.tab = 'locker'; HUB.sub = 3; renderHub(); sfx.ui(); }
+  else if (a === 'officetab') { showHub('office'); sfx.ui(); }
   else if (a === 'train') openTrain();
   else if (a === 'missions') openMissions();
   else if (a === 'misclaim') { misClaim(d.mis); }
@@ -27439,6 +27719,14 @@ $('hub').addEventListener('click', e => {
     /* v105 — 토스트 한 줄 → 스코어·MVP·운영비 손익·주요 성장 요약 카드(닫기 1탭) */
     renderHub();
     if (r) quickSumOpen(r);
+  }
+  else if (a === 'szbulk') {
+    /* v106 — 연습경기 블록 남은 경기를 한 번에(한 경기씩 돌린 것과 같은 결과) */
+    if (!SEASON.d) return;
+    if (!tapOnce('szbulk', 900)) return;
+    const r = seasonBulkPractice();
+    renderHub();
+    if (r) bulkSumOpen(r);
   }
   else if (a === 'adminoff') { adminSet(false); renderHub(); }
   else if (a === 'adm1') {
@@ -27674,7 +27962,9 @@ function genDraftPool(lvIn) {
   const c = CLUB; if (!c) return [];
   const r = makeRng((hashStr(c.name + '|' + c.created + '|' + ((SEASON.d && SEASON.d.created) || 0)) * 13 + 2027) % 2147483647);
   const lv = lvIn || facLv('scout');
-  const elite = .10 + .10 * (lv - 1);
+  /* v106 — 감독 명성 단계가 오르면 같은 시설에서도 더 좋은 유망주가 모인다 */
+  const ts = (typeof mgrTierScout === 'function') ? mgrTierScout() : 0;
+  const elite = Math.min(.55, .10 + .10 * (lv - 1) + .03 * ts);
   const set = poolNameSet();
   const plan = [];
   const batPlan = ['C', 'C', '1B', '1B', '2B', '2B', '2B', '3B', '3B', '3B', 'SS', 'SS', 'SS',
@@ -27689,8 +27979,8 @@ function genDraftPool(lvIn) {
     const isElite = u < elite;
     /* v55 — 스카우트 1학년 풀 34~48 → 48~58
        v105 — 57~66(원석은 62 이상 보장). 일반 신입생(57~65)보다 조금 좋은 풀로 유지 */
-    let ovr = 57 + R2(r() * 9);
-    const pot = isElite ? 85 + R2(r() * 10) : 62 + R2(r() * 22);
+    let ovr = 57 + R2(r() * 9) + (ts >= 2 ? ts - 1 : 0);
+    const pot = clamp((isElite ? 85 + R2(r() * 10) : 62 + R2(r() * 22)) + ts * 2, ovr, 95);
     if (pot >= 90 && ovr < 62) ovr = 62;
     const taken = o.role ? takenPit : takenBat;
     const p = poolPlayer(r, set, { pos: o.pos || 'DH', role: o.role, base: ovr, ovr, pot: Math.max(pot, ovr), grade: 1, taken });
@@ -28812,6 +29102,7 @@ function draftIntro(d) {
     ${itemState().scout > 0 ? `<div class="mNote"><b>스카우트 파견권 ${itemState().scout}장</b> — 이번 파견은 파견비 없이 무료입니다.</div>` : ''}
     <div class="mNote">파견비 <b>${money(scoutFee())}</b>가 시작할 때 한 번 나갑니다(중학교 스카우트망 ★${lv} 고정가 — 명성과 무관). 시즌 중 언제든 다시 시작할 수 있습니다.</div>
     <div class="mNote">스카우트를 시작하면 이번 풀이 고정됩니다. 좋은 원석을 원하면 시작 전에 스카우트 시설을 강화하세요.</div>
+    <div class="mNote">감독 명성 <b>${mgrTierOf().n}</b>(${mgrTierOf().i + 1}단계) — 풀 보정 <b>${mgrTierScoutTxt(mgrTierScout())}</b></div>
     <div class="mNote">우리 학교 스타일(${(schoolStyles(CLUB.school || 0).map(k => V26_STYLES[k].n).join(' · ') || '균형')}) 성향의 유망주가 조금 더 자주 보입니다.</div>
     <button class="mkGo" data-drstart="1" style="margin-top:4px">스카우트 시작</button>`);
   $('modal').classList.add('mk');
@@ -30134,6 +30425,7 @@ function cleanTalkCtx() {
 }
 function cleanTalkCheck() {
   if (!st.started || st.over || SIM) return false;
+  if (st.ob79) return false;   /* v106 — OB 드림팀 단기전(7회 시작)에는 '5회 클리닝 타임' 컷을 띄우지 않는다 */
   if (st.talkDone || st.talk) return false;
   if (st.inning < 6 || st.half !== 'top') return false;
   st.talkDone = true;
@@ -31145,6 +31437,29 @@ function rv78AfterGame() {
   return { key: key, meet: m, ace: ace.ast, cleanup: cl.ast };
 }
 
+/* v106 — 빠른 시뮬([빠른 시뮬]·관리자 스킵·일괄)도 라이벌 맞대결 전적을 남긴다.
+   v105까지 rv78AfterGame 은 실경기(finishGame)에서만 불려서 스킵으로 넘긴 라이벌전은
+   CLUB.rv.meet 에 아무 기록도 남지 않았다(간판 선수 개인 기록은 박스가 없어 못 쌓는다). */
+function rv78QuickRec(oppK, myRuns, opRuns, type) {
+  if (!hasClub() || !oppK) return null;
+  const rv = rv78Find(oppK);
+  if (!rv) return null;
+  const r = rv78State();
+  if (!r) return null;
+  const key = String(rv.id);
+  const m = r.meet[key] || (r.meet[key] = { n: 0, w: 0, l: 0, d: 0, streak: 0, last: null });
+  const my = myRuns | 0, op = opRuns | 0;
+  const win = my > op, lose = my < op;
+  m.n = (m.n | 0) + 1;
+  if (win) m.w = (m.w | 0) + 1; else if (lose) m.l = (m.l | 0) + 1; else m.d = (m.d | 0) + 1;
+  m.streak = win ? Math.max(1, (m.streak | 0) > 0 ? (m.streak | 0) + 1 : 1)
+    : lose ? Math.min(-1, (m.streak | 0) < 0 ? (m.streak | 0) - 1 : -1) : 0;
+  m.last = { ms: my, os: op, win: win, lose: lose, draw: !win && !lose, season: seasonNo(), at: Date.now(),
+    type: type || 'quick', quick: 1 };
+  r.seed = (r.seed | 0) + 1;
+  try { saveClub(); } catch (e) {}
+  return m;
+}
 /* ── ③ 연투 피로 · 백업 실전 성장 보너스 ───────────────────────────────────
    지난 경기에서 30구 이상 던진 투수가 휴식 없이 또 오르거나(rest>0), 체력이 55 미만이면
    마운드 시트·교체 화면에 `연투 피로`·`체력 저하` 배지가 붙고 구위·제구·구속이 소폭 떨어진다.
@@ -31281,10 +31596,13 @@ window.__V77 = {
      순수익(6~20만원)을 통째로 덮는 파밍 돈줄이었다. 지시대로 +20만·+2, 주 1회·시즌 5회
      (시즌 최대 100만원)로 낮춰 **정규 리그가 경제의 본체**가 되게 한다.
    ══════════════════════════════════════════════════════════════════════════ */
+/* v106 — OB 드림팀 대결: 9이닝 풀경기(3~4분)에 10만원이라 외면받던 것을
+   7회부터 3이닝(7·8·9회) 단기전으로 줄이고 보상을 45만원 · 명성 +4 · 특훈권 +1로 올린다.
+   (주 1회 · 시즌 5회 상한은 그대로 — 시즌 최대 225만원어치) */
 const OB79 = {
-  keyMe: 'ob79me', keyFoe: 'ob79foe', ver: 1,
+  keyMe: 'ob79me', keyFoe: 'ob79foe', ver: 1, inn0: 7,
   slots: ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'RF'],
-  fund: 10, fame: 2, perWeek: 1, perSeason: 5
+  fund: 45, fame: 4, train: 1, perWeek: 1, perSeason: 5
 };
 const OB79_BAT_LB = ['컨택', '파워', '선구', '주력', '수비', '멘탈'];
 const OB79_PIT_LB = ['구위', '제구', '변화', '멘탈', '구속', '체력'];
@@ -31787,7 +32105,7 @@ function v79Open() {
   const left = ob79WeekLeft();
   openModal('OB 드림팀 · 비동기 대결',
     `드림팀 ${mine.players.length}명 · 전적 ${o.w | 0}승 ${o.l | 0}패 ${o.d | 0}무`,
-    `<div class="mNote">명예의전당에 남은 프로 배출 선배를 모아 9이닝 스페셜 매치를 치릅니다.
+    `<div class="mNote">명예의전당에 남은 프로 배출 선배를 모아 <b>7회부터 3이닝</b> 스페셜 매치를 치릅니다.
       정규 시즌 일정·주차·선수 체력·통산 기록에는 영향이 없습니다.</div>
     <div class="ob79Wrap">
       <div class="ob79Sec">내 OB 드림팀<em>OB ${mine.pros}명 · 현역 ${mine.curs}명 · 기본 ${mine.fills}명</em></div>
@@ -31798,7 +32116,7 @@ function v79Open() {
       </div>
       <div class="ob79Sec">명문고 OB 프리셋<em>5팀 · 바로 대결</em></div>
       <div class="ob79Pres">${pres}</div>
-      <div class="ob79Rec">승리 보상 운영비 +${money(OB79.fund)} · 명성 +${OB79.fame} (${ob79CapText()})</div>
+      <div class="ob79Rec">승리 보상 운영비 +${money(OB79.fund)} · 명성 +${OB79.fame}${OB79.train ? ' · 특훈권 +' + OB79.train : ''} (${ob79CapText()})</div>
     </div>`);
 }
 function v79CodeModal() {
@@ -31830,7 +32148,7 @@ function v79FoeModal(team, note) {
       <span class="w"><b>${team.name}</b><span>${team.tag || 'OB 드림팀'} · ${team.mgr || '감독 미상'} · ${team.players.length}명</span>
         <span>맞대결 ${rec.n | 0}경기 ${rec.w | 0}승 ${rec.l | 0}패 ${rec.d | 0}무</span></span></div>
     <div class="ob79List">${rows}</div>
-    <div class="ob79Rec">9이닝 비동기 대결 · 승리 시 운영비 +${money(OB79.fund)} · 명성 +${OB79.fame} (${ob79CapText()})</div>
+    <div class="ob79Rec">7회~9회 3이닝 비동기 대결 · 승리 시 운영비 +${money(OB79.fund)} · 명성 +${OB79.fame}${OB79.train ? ' · 특훈권 +' + OB79.train : ''} (${ob79CapText()})</div>
     </div>
     <div class="ob79Btns"><button data-ob79="back">돌아가기</button><button class="main" data-ob79="go">대결 시작</button></div>`);
 }
@@ -31874,6 +32192,11 @@ function v79Begin(foe, opt) {
   st.started = false; st.over = false;
   liveSnapClear();   /* v101 — OB 드림팀 대결은 이어하기 스냅샷 대상이 아니다 */
   setupMatch(OB79.keyMe, OB79.keyFoe, true, 'stadium');
+  /* v106 — 7회부터 3이닝 단기전. 9회까지 비기면 10회부터 승부치기 연장(엔진 규칙 그대로). */
+  st.inn0 = OB79.inn0; st.inning = OB79.inn0; st.half = 'top'; st.outs = 0; st.ball = 0; st.strike = 0;
+  try { renderLine(); updateHud(); } catch (e) {}
+  try { say('7회초 · ' + ((TEAMS[OB79.keyFoe] || {}).name || 'OB 드림팀') + ' 공격',
+    '7회부터 3이닝 승부입니다. 선배들이 후배들 앞에서 짧고 진하게 한 판 보여 줍니다.', 3); } catch (e) {}
   st.ob79 = {
     mine: OB79.keyMe, foe: OB79.keyFoe, foeKey: foe.key || 'code', foeName: foe.name,
     foeData: { name: foe.name, abbr: foe.abbr, mgr: foe.mgr || '', logo: foe.logo || LOGOS[0],
@@ -31948,7 +32271,13 @@ function v79Finish(reason) {
       o.rn = (o.rn | 0) + 1;
       CLUB.funds = R2((CLUB.funds || 0) + OB79.fund);
       const fameOb = fameGain(OB79.fame);
-      rw = { fund: OB79.fund, fame: fameOb, n: o.rw.n, left: wl - 1, sleft: sl - 1 };
+      let trOb = 0;
+      if (OB79.train) {
+        if (!CLUB.train || typeof CLUB.train.left !== 'number') CLUB.train = { left: 0, week: -1, round: -1, sess: 0 };
+        CLUB.train.left = (CLUB.train.left | 0) + OB79.train;
+        trOb = OB79.train;
+      }
+      rw = { fund: OB79.fund, fame: fameOb, train: trOb, n: o.rw.n, left: wl - 1, sleft: sl - 1 };
     } else rw = { capped: true, left: Math.max(0, wl), sleft: Math.max(0, sl), why: sl <= 0 ? 'season' : 'week' };
   }
   o.last = { win: myWin, draw: draw, my: myR, foe: foeR, foeName: M.foeName || '', reason: reason || '',
@@ -31993,7 +32322,7 @@ function v79ResultModal(myR, foeR, myWin, draw, rw, reason) {
     ? (rw.capped ? (rw.why === 'season'
         ? `이번 시즌 승리 보상 ${OB79.perSeason}회를 모두 받았습니다 — 다음 시즌에 다시 받을 수 있습니다.`
         : `이번 주 승리 보상 ${OB79.perWeek}회를 모두 받았습니다 — 다음 주에 다시 받을 수 있습니다.`)
-      : `운영비 +${money(rw.fund)} · 명성 +${rw.fame} (이번 주 ${rw.left}/${OB79.perWeek}회 · 시즌 ${rw.sleft}/${OB79.perSeason}회 남음)`)
+      : `운영비 +${money(rw.fund)} · 명성 +${rw.fame}${rw.train ? ` · 특훈권 +${rw.train}` : ''} (이번 주 ${rw.left}/${OB79.perWeek}회 · 시즌 ${rw.sleft}/${OB79.perSeason}회 남음)`)
     : (draw ? '무승부 — 보상은 없습니다.' : '패배 — 승리 보상은 없습니다.');
   openModal('OB 드림팀 대결', `${myName} vs ${foeName}`,
     `<div class="ob79Wrap">
@@ -36463,7 +36792,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 105;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 106;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -39263,7 +39592,7 @@ function buildGameReport() {
      ② '천재 중학생' 입학 예고 — 시즌 후반(30경기 이후) 한 번, 중학부 연계 풀에
         초기 OVR 58~62 · 잠재 92~95(성장 기대 ★5)의 특급 유망주가 '천재' 배지로 등장한다.
         기존 절차(비시즌 진학 오퍼 → 교류전)를 밟으면 다음 시즌 1학년으로 합류한다.
-     ③ 학교 장기 과제 보드 — 통산 승수·프로 배출·전국대회 우승·명성·라이벌전 5분야 13목표.
+     ③ 학교 장기 과제 보드 — 통산 승수·프로 배출·전국대회 우승·명성·라이벌전 5분야 19목표(v106).
         옛 세이브의 누적 값(명예의전당·CLUB.pros·CLUB.fame·CLUB.rv)을 그대로 읽어
         이미 이룬 목표는 처음 열 때 한꺼번에 인정하고 보상을 지급한다.
    · 세이브 c.v 38 유지. 새 필드는 CLUB.obn / CLUB.mjGenius / CLUB.q85 (없으면 기본값).
@@ -39404,7 +39733,7 @@ function obn85Make() {
 }
 
 /* ── ② '천재 중학생' 입학 예고 ──────────────────────────────────────────── */
-const MJG85 = { gpMin: 30, ovrLo: 58, ovrHi: 62, potLo: 92, potHi: 95 };
+const MJG85 = { gpMin: 30, forceGp: 4, ovrLo: 58, ovrHi: 62, potLo: 92, potHi: 95 };
 function mj85Pool() {
   const mj = CLUB && CLUB.mj;
   return (mj && Array.isArray(mj.pool)) ? mj.pool : [];
@@ -39414,12 +39743,55 @@ function mj85Genius() {
   for (let i = 0; i < pool.length; i++) if (pool[i] && pool[i].geniusMid) return pool[i];
   return null;
 }
+/* ══ v106 — 천재 중학생 천장 ═════════════════════════════════════════════════
+   v85의 천재는 ⑴ 시즌 후반(30경기) 이후 매니저 보고(buildGameReport)의 첫 굴림에서만 나왔고
+   ⑵ [빠른 시뮬]·스킵으로 시즌을 넘기면 보고 자체가 없어 한 번도 나오지 않았다.
+   실측: 빠른 시뮬로 4시즌을 넘긴 세이브는 천재 0명(4년 연속).
+   → ① 시즌마다 '천재가 나왔는지'를 세는 카운터(CLUB.mjgTrack)를 두고
+     ② 연속 2시즌 미등장이면 **다음 시즌은 확정 등장**(시즌 시작과 함께 중학부 풀에 올린다)
+     ③ 빠른 시뮬 경로도 30경기 이후 같은 판정을 지나게 한다(mj85QuickTick).
+   세이브 c.v 38 유지 — 새 필드 CLUB.mjgTrack 하나(없으면 기본값). */
+function mj85Track() {
+  if (!CLUB) return { last: 0, miss: 0 };
+  if (!CLUB.mjgTrack || typeof CLUB.mjgTrack !== 'object') CLUB.mjgTrack = { last: 0, miss: 0 };
+  const t = CLUB.mjgTrack;
+  if (typeof t.last !== 'number') t.last = 0;
+  if (typeof t.miss !== 'number') t.miss = 0;
+  return t;
+}
+/* 새 시즌을 열 때 한 번 — 지난 시즌에 천재가 나왔는지 세어 연속 미등장 횟수를 굴린다 */
+function mj85SeasonClose() {
+  if (!hasClub()) return null;
+  const t = mj85Track();
+  const prev = seasonNo() - 1;
+  if (prev <= 0) return t;
+  if ((t.last | 0) >= prev) return t;
+  const g = CLUB.mjGenius || {};
+  const seen = (g.season | 0) === prev;
+  t.miss = seen ? 0 : (t.miss | 0) + 1;
+  if (seen) t.ever = (t.ever | 0) + 1;
+  t.last = prev;
+  try { saveClub(); } catch (e) {}
+  return t;
+}
+function mj85Forced() { return (mj85Track().miss | 0) >= 2; }
 function mj85Due() {
   if (!hasClub() || !SEASON.d) return false;
   if (mj85Genius()) return false;
-  if ((SEASON.d.gp | 0) < MJG85.gpMin) return false;
+  const forced = mj85Forced();
+  if ((SEASON.d.gp | 0) < (forced ? MJG85.forceGp : MJG85.gpMin)) return false;
   if (CLUB.mjGenius && (CLUB.mjGenius.season | 0) === seasonNo()) return false;
   return true;
+}
+/* 빠른 시뮬([빠른 시뮬]·관리자 스킵)도 보고 이벤트 없이 같은 판정을 지난다 */
+function mj85QuickTick() {
+  if (!hasClub() || !SEASON.d) return null;
+  if (!mj85Due()) return null;
+  const p = (function () { try { return mj85Genius() || mj85MakeGenius(); } catch (e) { return null; } })();
+  if (!p) return null;
+  try { toast(`소문의 천재 중학생 — ${p.mid} ${p.name} · OVR ${p.ovr} · 비시즌 진학 오퍼로 데려올 수 있습니다`); } catch (e) {}
+  try { sfx.cheer(.5, 1.4); } catch (e) {}
+  return p;
 }
 function mj85MakeGenius() {
   let mj = null;
@@ -39504,25 +39876,34 @@ function openGeniusInfo() {
 }
 
 /* ── ③ 학교 장기 과제 보드 ──────────────────────────────────────────────── */
+/* v106 — v85의 5분야 13목표는 1년차 명성 목표만 빨리 끝나고 2~5년차가 비었다.
+   통산 승수 20·50·100·150 · 프로 배출 1·3·5·10 · 우승 1·2·3 · 명성 30~220 · 라이벌전 2·5·10 으로
+   **19목표**를 촘촘히 깔아 매 시즌 2~4개씩 새로 달성된다(목표 id를 고정해 옛 세이브의 달성 기록과 섞이지 않게 한다). */
 const Q85 = [
   { k: 'win', lb: '통산 승수', unit: '승', now: c => c.wins, steps: [
-    { need: 50, lb: '50승', rw: { fame: 5, fund: 150 } },
-    { need: 100, lb: '100승', rw: { fame: 8, fund: 300, train: 1 } },
-    { need: 200, lb: '200승', rw: { fame: 15, fund: 600, train: 2 } }] },
+    { id: 'w20', need: 20, lb: '20승', rw: { fame: 3, fund: 80 } },
+    { id: 'w50', need: 50, lb: '50승', rw: { fame: 5, fund: 150 } },
+    { id: 'w100', need: 100, lb: '100승', rw: { fame: 8, fund: 300, train: 1 } },
+    { id: 'w150', need: 150, lb: '150승', rw: { fame: 12, fund: 450, train: 1 } }] },
   { k: 'pro', lb: '프로 배출', unit: '명', now: c => c.pro, steps: [
-    { need: 5, lb: '5명', rw: { fame: 6, fund: 200 } },
-    { need: 10, lb: '10명', rw: { fame: 10, fund: 400, train: 1 } },
-    { need: 20, lb: '20명', rw: { fame: 20, fund: 800 } }] },
+    { id: 'p1', need: 1, lb: '1명', rw: { fame: 3, fund: 80 } },
+    { id: 'p3', need: 3, lb: '3명', rw: { fame: 5, fund: 150 } },
+    { id: 'p5', need: 5, lb: '5명', rw: { fame: 8, fund: 250, train: 1 } },
+    { id: 'p10', need: 10, lb: '10명', rw: { fame: 12, fund: 400, train: 1 } }] },
   { k: 'cup', lb: '전국대회 우승', unit: '회', now: c => c.champ, steps: [
-    { need: 1, lb: '첫 우승', rw: { fame: 10, fund: 500 } },
-    { need: 3, lb: '3회 우승', rw: { fame: 15, fund: 700 } },
-    { need: 2, lb: '2연패', now: c => c.streak, rw: { fame: 12, train: 2 } }] },
+    { id: 'c1', need: 1, lb: '첫 우승', rw: { fame: 8, fund: 400 } },
+    { id: 'c2', need: 2, lb: '2회 우승', rw: { fame: 12, fund: 300, train: 1 } },
+    { id: 'c3', need: 3, lb: '3회 우승', rw: { fame: 15, fund: 500, train: 2 } }] },
   { k: 'fame', lb: '명성', unit: '', now: c => c.fame, steps: [
-    { need: 50, lb: '명성 50', rw: { fame: 5, fund: 200 } },
-    { need: 100, lb: '명성 100', rw: { fame: 8, fund: 400 } },
-    { need: 200, lb: '명성 200', rw: { fame: 15, train: 2 } }] },
+    { id: 'f30', need: 30, lb: '명성 30', rw: { fund: 80 } },
+    { id: 'f60', need: 60, lb: '명성 60', rw: { fund: 120, train: 1 } },
+    { id: 'f100', need: 100, lb: '명성 100', rw: { fund: 180 } },
+    { id: 'f150', need: 150, lb: '명성 150', rw: { fund: 220, train: 1 } },
+    { id: 'f220', need: 220, lb: '명성 220', rw: { fund: 300, train: 1 } }] },
   { k: 'rv', lb: '라이벌전', unit: '승', now: c => c.rv, steps: [
-    { need: 10, lb: '통산 10승', rw: { fame: 8, fund: 250 } }] }
+    { id: 'r2', need: 2, lb: '2승', rw: { fame: 3, fund: 60 } },
+    { id: 'r5', need: 5, lb: '5승', rw: { fame: 5, fund: 120 } },
+    { id: 'r10', need: 10, lb: '통산 10승', rw: { fame: 8, fund: 250, train: 1 } }] }
 ];
 const Q85_TOTAL = Q85.reduce((s, g) => s + g.steps.length, 0);
 function q85State() {
@@ -39555,6 +39936,10 @@ function q85Count() {
   let rvW = 0;
   const meet = (CLUB && CLUB.rv && CLUB.rv.meet) || {};
   Object.keys(meet).forEach(k => { rvW += (meet[k] && meet[k].w) | 0; });
+  /* v106 — v105까지는 여기서 CLUB.rv.meet(권역 고정 라이벌 2교)만 세어
+     실제 더비 승리가 0으로 보였다. 모든 더비 승리(CLUB.derby.w)와 함께 큰 값을 쓴다. */
+  const dw = (CLUB && CLUB.derby && (CLUB.derby.w | 0)) || 0;
+  if (dw > rvW) rvW = dw;
   return { wins: wins, pro: ((CLUB && CLUB.pros) || []).length, champ: champ, streak: best,
     fame: (CLUB && CLUB.fame) | 0, rv: rvW };
 }
@@ -39585,7 +39970,7 @@ function q85Tick(quiet) {
   const got = [];
   Q85.forEach(grp => {
     grp.steps.forEach((st, i) => {
-      const key = grp.k + i;
+      const key = st.id || (grp.k + i);
       if (Q.done[key]) return;
       const now = (st.now ? st.now(c) : grp.now(c)) | 0;
       if (now < st.need) return;
@@ -39613,7 +39998,7 @@ function q85BoardHtml() {
     const cur = grp.now(c) | 0;
     let next = null;
     const tiers = grp.steps.map((st, i) => {
-      const key = grp.k + i;
+      const key = st.id || (grp.k + i);
       const now = (st.now ? st.now(c) : cur) | 0;
       const done = !!Q.done[key];
       const o = { st: st, now: now, done: done };
@@ -43634,7 +44019,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=105', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=106', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
