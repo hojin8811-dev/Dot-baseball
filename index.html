@@ -11602,9 +11602,13 @@ function seasonBulkPractice() {
 function bulkSumOpen(r) {
   if (!r || !hasClub()) { try { renderHub(); } catch (e) {} return null; }
   const df = R2(r.funds1 - r.funds0), dFame = (r.fame1 | 0) - (r.fame0 | 0);
-  const list = r.games.slice(0, 8).map(g =>
-    `<div class="r"><b>${g.opp}</b><em>${g.ms}:${g.os} ${g.tie ? '무' : (g.win ? '승' : '패')}</em></div>`).join('');
-  const more = r.games.length > 8 ? `<div class="r"><b>외 ${r.games.length - 8}경기</b><em>합계 ${r.w}승 ${r.l}패 ${r.d}무</em></div>` : '';
+  /* v106b — 결과 줄은 **흰 카드 위 잉크색**으로 그린다(.ob79Box 는 어두운 모달용이라 대비 1.2:1로 읽히지 않았다) */
+  const cells = (b, e, col) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 7px;border-radius:4px;background:#fff;border:1px solid #ece3cf">
+      <b style="font:800 10px var(--sans);color:#1a2b4c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b}</b>
+      <em style="font:900 10px var(--num);font-style:normal;color:${col};white-space:nowrap">${e}</em></div>`;
+  const list = r.games.slice(0, 8).map(g => cells(g.opp, `${g.ms}:${g.os} ${g.tie ? '무' : (g.win ? '승' : '패')}`,
+    g.tie ? '#8a7a5c' : (g.win ? '#1f7a4d' : '#b4453b'))).join('');
+  const more = r.games.length > 8 ? cells(`외 ${r.games.length - 8}경기`, `합계 ${r.w}승 ${r.l}패 ${r.d}무`, '#1a2b4c') : '';
   const grown = Object.keys(r.grow).map(n => ({ n: n, d: r.grow[n].d, c: r.grow[n].n }))
     .sort((a, b) => b.d - a.d).slice(0, 3);
   const growTxt = grown.length ? grown.map(g => `${g.n} +${g.d}`).join(' · ') : '이번 구간 성장 없음';
@@ -11613,7 +11617,7 @@ function bulkSumOpen(r) {
        <div class="qsRes" style="font-size:15px">${r.w}승 ${r.l}패${r.d ? ' ' + r.d + '무' : ''}</div>
        <div class="qsScore" style="font-size:10px"><span>${r.block}</span><b>${r.n}</b><i>경기</i></div>
      </div>
-     <div class="ob79Box">${list}${more}</div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:7px 0 3px">${list}${more}</div>
      <div class="qsRow"><span>운영비</span><b>${df >= 0 ? '+' : '−'}${money(Math.abs(df))} <em>${money(r.funds0)} → ${money(r.funds1)}</em></b></div>
      <div class="qsRow"><span>명성</span><b>+${dFame} <em>누적 ${r.fame1}</em></b></div>
      <div class="qsRow"><span>주요 성장</span><b>${growTxt}</b></div>
