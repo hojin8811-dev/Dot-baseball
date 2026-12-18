@@ -11799,10 +11799,13 @@ function bulkSumOpen(r) {
   /* v108 — 자동 로테이션 안내(학년·포지션) + 일괄 시뮬 뒤 탈진·약체 교체를 한 탭에 정비하는 버튼 */
   const rotLine = (r.rot || []).length
     ? `<div class="qsRow"><span style="flex:0 0 78px">자동 로테이션</span><b>${r.rot.slice(0, 2).map(x => `${x.outTag || x.out} → ${x.inTag || x.in}`).join(' · ')}${r.rot.length > 2 ? ` 외 ${r.rot.length - 2}명` : ''}</b></div>` : '';
-  const needFix = !!(r.changed || r.tired > 0);
+  const weaker = r.ovr1 < r.ovr0 - 0.05;
+  const needFix = !!(weaker || r.tired > 0 || (r.rot || []).length);
   const md = (typeof moodInfo === 'function') ? moodInfo() : null;
   const canRest = !!(md && md.canRest);
-  const fix = needFix ? `<div class="mNote" style="text-align:left;margin-top:6px;color:#7a3f16;font-weight:800">주전 체력 저하 ${r.tired}명 · 라인업 OVR ${r.ovr0} → ${r.ovr1}${r.changed ? ' (자동 로테이션으로 벤치 교체)' : ''}<br>다음 공식전 전에 한 번에 정비하세요.</div>
+  const fixLead = weaker ? `자동 로테이션으로 주전이 벤치 선수로 바뀌었어요 · 라인업 OVR ${r.ovr0} → ${r.ovr1}`
+    : (r.tired > 0 ? `주전 체력 저하 ${r.tired}명 · 라인업 OVR ${r.ovr0} → ${r.ovr1}` : `자동 로테이션 뒤 라인업 OVR ${r.ovr0} → ${r.ovr1}`);
+  const fix = needFix ? `<div class="mNote" style="text-align:left;margin-top:6px;color:#7a3f16;font-weight:800">${fixLead}<br>다음 공식전 전에 한 번에 정비하세요.</div>
      <div style="display:flex;gap:6px;margin-top:6px">
        <button class="mkGo" data-bulkfix="rest" style="flex:1;margin-top:0" ${canRest ? '' : 'disabled'}>팀 휴식 +30</button>
        <button class="mkGo alt" data-bulkfix="lineup" style="flex:1;margin-top:0">추천 라인업 복구</button>
