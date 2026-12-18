@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v107 고교야구</title>
+<title>꼬마베이스볼 · v108 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8514,7 +8514,7 @@ html,body{
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v107</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v108</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8765,7 +8765,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v107</i></div>
+          <div class="tsKick">고교야구 감독기<i>v108</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -9773,10 +9773,40 @@ buildLeague();
       · 상한: +16 (선수 OVR 최고 92)
    시즌 시작 때 값(SEASON.d.rivalScale)을 정해 두고, 부팅 때 그 값을 다시 적용한다.
    applyRivalScale 은 '이미 적용한 값'과의 차이(delta)만 반영하므로 재부팅·반복 호출에도 누적되지 않는다. */
-const RIVALS107 = { perSeason: 2.4, perCup: 1.0, cap: 16, maxOvr: 92 };
+/* v108 — 상한 +16 → +12.5. v107 실플레이 시즌 6~7에서 상한(+16 · 상대 평균 78.6)에 닿은 우리 팀(74~78)이
+   4승 10패·3승 11패로 추락하고 자금 0원에 갇혔다. 이제 상한을 낮추고, 우리 팀 전력이 낮은 시즌에는
+   상대 평균이 '우리 전력 - linkEdge(5)' 보다 강해지지 않게 우리 팀 전력에 맞춰 상한을 더 낮춘다. */
+const RIVALS107 = { perSeason: 2.4, perCup: 1.0, cap: 12.5, maxOvr: 92, baseOpp: 62.9, linkEdge: 5.0 };
 const RIVAL_SCALE = { applied: 0 };
 function rivalScaleTarget(completedSeasons, cups) {
   return Math.round(Math.min(RIVALS107.cap, Math.max(0, completedSeasons) * RIVALS107.perSeason + Math.max(0, cups) * RIVALS107.perCup) * 10) / 10;
+}
+/* v108 — 우리 팀 전력(라인업 78% + 최고 선발 22%) — teamPowerOf 와 같은 식
+   baseOpp 62.9 = v107 실플레이 시즌1(스케일 0) 상대 평균 전력 실측값.
+   상대 평균 전력 ≈ baseOpp + rivalScale 이므로, rivalScale ≤ 우리 전력 − baseOpp − linkEdge(5.0)로 묶으면
+   우리 팀이 상대보다 약 5 이상 우세한 자리에서 시즌을 시작한다. */
+function myPower108() {
+  try {
+    if (typeof hasClub === 'function' && hasClub()) {
+      const ls = (CLUB.lineup || []).map(e => findP1(e.pid)).filter(Boolean).slice(0, 9);
+      if (ls.length) {
+        const bat = ls.reduce((s, p) => s + (Number(p.ovr) || 0), 0) / ls.length;
+        const sp = CLUB.pit.filter(p => p.role === '선발').sort((a, b) => (b.ovr | 0) - (a.ovr | 0))[0];
+        return bat * .78 + ((sp && Number(sp.ovr)) || bat) * .22;
+      }
+    }
+    return teamPowerOf(MY);
+  } catch (e) { return 0; }
+}
+function rivalScaleClamp108(target) {
+  let t = Math.max(0, Number(target) || 0);
+  if (t > RIVALS107.cap) t = RIVALS107.cap;
+  try {
+    const mp = myPower108();
+    const lim = mp - RIVALS107.baseOpp - RIVALS107.linkEdge;
+    if (mp > 0 && isFinite(lim) && lim < t) t = Math.max(0, lim);
+  } catch (e) {}
+  return Math.round(t * 10) / 10;
 }
 function applyRivalScale(target) {
   target = Math.max(0, Number(target) || 0);
@@ -9789,7 +9819,10 @@ function applyRivalScale(target) {
       if (!p || !isFinite(p.ovr)) return;
       retune(p, clamp(Math.round(p.ovr + delta), 40, RIVALS107.maxOvr));
     }));
-    t.str = clamp((Number(t.str) || .55) + delta / 34, .30, .95);
+    /* v108 — v107은 OVR +Δ 와 별개로 t.str 까지 Δ/34 올려, 빠른 시뮬에서 상대가 Δ 만큼이 아니라
+       두 배로 강해졌다(Δ=12.5 → 경기당 +3점). 실경기 엔진은 OVR 만 쓰므로 빠른 시뮬만 어긋났다.
+       OVR 보정과 같은 결(Δ/90)로 낮춰 빠른 시뮬도 실경기와 비슷한 전력 차로 평가되게 맞춘다. */
+    t.str = clamp((Number(t.str) || .55) + delta / 90, .30, .95);
   });
   RIVAL_SCALE.applied = target;
   return target;
@@ -10160,9 +10193,11 @@ function seasonNew(myKey) {
     rec[k] = { w: 0, l: 0 }; form[k] = []; rot[k] = 0; pick[k] = null;
     rotList[k] = seasonArms(k).map(p => p.name);
   });
-  /* v107 — 새 시즌 상대 학교 전력 스케일: 지난 시즌 수 × 2.4 + 우리 우승기 × 1.0 (상한 +16) */
+  /* v107 — 새 시즌 상대 학교 전력 스케일: 지난 시즌 수 × 2.4 + 우리 우승기 × 1.0
+     v108 — 상한 +12.5 · 우리 팀 전력 연동 상한(rivalScaleClamp108) */
   let rsc = 0;
   try { rsc = rivalScaleTarget(hofList().length, totalCupsWon()); } catch (e) { rsc = 0; }
+  try { rsc = rivalScaleClamp108(rsc); } catch (e) {}
   SEASON.d = { v: SEASON_VER, my: myKey, school: (CLUB ? CLUB.school : 0), round: 0, bx: 0, bg: 0, gp: 0,
     sched: buildSched(), rec, form, rot, pick, rotList, rest: {}, results: [],
     phase: 'reg', tour: null, tourIdx: 0, tourHist: [], champion: null, off: null, scout: null,
@@ -10969,6 +11004,12 @@ function tourAdvance() {
       if (fin.w === MY) {
         d.myCups = (d.myCups || []).concat([{ idx: T.idx, name: T.name, at: Date.now(), season: seasonNo() }]).slice(-8);
         d.champion = MY;
+        /* v108 — 봉황대기 우승에도 황금사자배·청룡대기와 같은 명문 보너스(다음 시즌 지원금 150 · 명성 4 · 신입생 원석 1명) */
+        if (CLUB) {
+          CLUB.boon = { tour: T.name, idx: T.idx, season: seasonNo(), fund: BOON.fund, fame: BOON.fame,
+            fresh: 1, at: Date.now(), used: 0, freshUsed: 0 };
+          CLUB.boonLog = (CLUB.boonLog || []).concat([{ tour: T.name, season: seasonNo(), fund: BOON.fund, fame: BOON.fame, at: Date.now() }]).slice(-8);
+        }
         saveClub();
       }
       seasonSave(); return;
@@ -11405,6 +11446,8 @@ function seasonRecordGame() {
     seasonCheckAdvance(d);
   } else {
     const m = (d.tour.rounds[g.stage] || []).find(x => (x.a === MY || x.b === MY) && !x.w);
+    /* v108 — 이미 승자가 정해진(이미 기록한) 대회 경기는 다시 반영하지 않는다 */
+    if (!m) { seasonSave(); return null; }
     if (m) {
       m.sa = m.a === MY ? (my === home ? hm : aw) : (my === home ? aw : hm);
       m.sb = m.b === MY ? (my === home ? hm : aw) : (my === home ? aw : hm);
@@ -11418,6 +11461,16 @@ function seasonRecordGame() {
       /* v34 — 라운드 진입·우승 발전기금/명성 포상 (결과 오버레이에 카드로 보여 준다) */
       st.tourPrize = grantTourPrize(d, g.stage, myWin);
     }
+    /* v108 — 대회(토너먼트) 경기에도 정규·연습경기와 같은 투수 휴식·선발 로테이션을 남긴다.
+       v107까지 tour 분기에는 이 갱신이 없어 한 선발이 대회 내내(7경기) 연투하며 체력 15%까지 떨어졌다. */
+    [away, home].forEach(k => {
+      (st.pbox[k] || []).forEach((pl, i) => {
+        d.rest[pl.name] = Math.max(d.rest[pl.name] || 0, i === 0 ? 3 : 2);
+      });
+      d.rot[k] = (d.rot[k] + 1) % Math.max(1, (d.rotList[k] || []).length);
+      d.pick[k] = null;
+    });
+    try { syncMyStarter(); } catch (e) {}   /* 오늘 선발을 휴식이 아닌 다음 선발로 맞춘다 */
     d.results.push({ r: TOUR_LABEL[g.stage], opp, w: myWin, tie, sa: aw, sh: hm, type: 'tour', item: g.block,
       ms: (my === home ? hm : aw), os: (my === home ? aw : hm) });
     d.gp = (d.gp | 0) + 1;
@@ -11438,6 +11491,13 @@ function seasonRecordGame() {
    **체력 40 미만** 주전을 **체력 60 이상** 벤치 야수로 바꾼다(같은 포지션 우선 · 체력·OVR 순).
    교체는 시즌 탭과 결과 토스트에 남는다. */
 const ROT87 = { min: 40, bench: 60 };
+/* v108 — 동명이인 혼란('최우찬 → 최우찬')을 없애려고 학년·포지션을 함께 적는다 */
+function rot87Name(p) {
+  if (!p) return '';
+  let pos = p.role || p.pos || '';
+  try { const pl = posLabel(p); if (pl) pos = pl; } catch (e) {}
+  return `${p.name}(${gradeNum(p)}학년·${pos})`;
+}
 function autoRotateLineup() {
   if (!hasClub() || !Array.isArray(CLUB.lineup) || !CLUB.lineup.length) return [];
   const cnd = p => (p && p.cond != null ? Number(p.cond) : 100);
@@ -11454,14 +11514,15 @@ function autoRotateLineup() {
     if (!cand) return;
     inL[String(cand.pid)] = 1; delete inL[String(p.pid)];
     e.pid = cand.pid;
-    out.push({ out: p.name, in: cand.name, cond: Math.round(cnd(p)), inCond: Math.round(cnd(cand)), slot: i + 1 });
+    out.push({ out: p.name, in: cand.name, outTag: rot87Name(p), inTag: rot87Name(cand),
+      cond: Math.round(cnd(p)), inCond: Math.round(cnd(cand)), slot: i + 1 });
   });
   if (out.length) {
     fixLineup();
     CLUB.rot87 = { season: seasonNo(), at: Date.now(), moves: out };
     saveClub();
     try {
-      toast(`자동 로테이션 — ${out.slice(0, 3).map(m => `${m.out}(${m.cond}) → ${m.in}(${m.inCond})`).join(' · ')}${out.length > 3 ? ` 외 ${out.length - 3}명` : ''}`);
+      toast(`자동 로테이션 — ${out.slice(0, 3).map(m => `${m.outTag} 체력${m.cond} → ${m.inTag} 체력${m.inCond}`).join(' · ')}${out.length > 3 ? ` 외 ${out.length - 3}명` : ''}`);
     } catch (e) {}
   }
   return out;
@@ -11635,7 +11696,7 @@ function quickSumOpen(r) {
   /* ③ 주요 성장 — 이 경기로 오른 선수 상위 3명 */
   const grown = ((r.xp && r.xp.play) || []).slice().sort((a, b) => (b.delta | 0) - (a.delta | 0)).slice(0, 3);
   const growTxt = grown.length ? grown.map(g => `${g.name} ${g.label} +${g.delta}`).join(' · ') : '이번 경기 성장 없음';
-  const rot = (r.rot || []).length ? `<div class="qsRow"><span>자동 로테이션</span><b>${r.rot.slice(0, 2).map(x => `${x.out} → ${x.in}`).join(' · ')}</b></div>` : '';
+  const rot = (r.rot || []).length ? `<div class="qsRow"><span>자동 로테이션</span><b>${r.rot.slice(0, 2).map(x => `${x.outTag || x.out} → ${x.inTag || x.in}`).join(' · ')}</b></div>` : '';
   openModal('빠른 시뮬 결과', `${kind} · ${oppNm}전`,
     `<div class="qsCard ${cls}">
        <div class="qsScore"><span>${myNm}</span><b>${r.ms}</b><i>:</i><b>${r.os}</b><span>${oppNm}</span></div>
@@ -11656,14 +11717,44 @@ function quickSumOpen(r) {
    19번 누르는 반복 노동을 줄이려고, 지금 연습경기 블록의 **남은 경기를 한 번에** 순간 시뮬한다.
    경기 수·성장·체력·운영비·주간 고정비는 한 경기씩 돌린 것과 똑같이 지나가고(같은 seasonQuickMy),
    결과만 한 장으로 모아 보여 준다. 공식전(리그·대회)은 일괄 대상이 아니다. */
+/* v108 — 일괄 시뮬 전 라인업 스냅샷(복구용) · 현재 라인업 계측 */
+let BULK108 = { lineup: null, ovr0: 0, season: 0, n: 0 };
+function bulkLineup108() {
+  const ps = (CLUB.lineup || []).map(e => e && e.pid ? findP1(e.pid) : null).filter(Boolean);
+  const ovr = ps.length ? Math.round(ps.reduce((s, p) => s + (Number(p.ovr) || 0), 0) / ps.length * 10) / 10 : 0;
+  const tired = ps.filter(p => (p.cond == null ? 100 : Number(p.cond)) < 40).length;
+  return { lineup: (CLUB.lineup || []).map(e => ({ pid: e.pid, pos: e.pos })), ovr: ovr, tired: tired,
+    pids: (CLUB.lineup || []).map(e => String(e.pid)).join(',') };
+}
+/* v108 — 일괄 시뮬로 자동 로테이션된 라인업을 시뮬 전 주전 라인업으로 되돌린다 */
+function bulkLineupRestore() {
+  if (!hasClub() || !BULK108 || !Array.isArray(BULK108.lineup) || !BULK108.lineup.length) return null;
+  const before = bulkLineup108();
+  const keep = BULK108.lineup.filter(e => e && e.pid && CLUB.bat.some(p => String(p.pid) === String(e.pid)));
+  if (keep.length < 9) return null;
+  const pk = keep.slice(0, 9);
+  const kps = pk.map(e => findP1(e.pid)).filter(Boolean);
+  const keepOvr = kps.length ? Math.round(kps.reduce((s, p) => s + (Number(p.ovr) || 0), 0) / kps.length * 10) / 10 : 0;
+  /* 시뮬 전 라인업이 지금보다 강할 때만 되돌린다(이미 더 강한 라인업이면 그대로 둔다) */
+  if (before.pids === pk.map(e => String(e.pid)).join(',') || !(keepOvr > before.ovr + 0.05)) {
+    return { n: 0, ovr0: before.ovr, ovr1: before.ovr, keepOvr: keepOvr, cond: Math.round(condAvg()), same: true };
+  }
+  CLUB.lineup = pk.map(e => ({ pid: e.pid, pos: e.pos }));
+  try { fixLineup(); } catch (e) {}
+  CLUB.rot87 = null;
+  saveClub(); applyClub();
+  const after = bulkLineup108();
+  return { n: after.lineup.length, ovr0: before.ovr, ovr1: after.ovr, cond: Math.round(condAvg()), same: false };
+}
 function seasonBulkPractice() {
   if (!hasClub() || !SEASON.d || SEASON.d.phase === 'done') return null;
   const m0 = nextMatchup();
   if (!m0 || !m0.practice) return null;
   const blk = seasonBlock(SEASON.d) || { name: '연습경기', short: '연습' };
+  const lv0 = bulkLineup108();
   const out = { block: blk.name, short: blk.short, n: 0, w: 0, l: 0, d: 0,
     funds0: R2(CLUB.funds || 0), funds1: 0, fame0: (CLUB.fame | 0), fame1: 0,
-    games: [], grow: {}, awoken: 0 };
+    games: [], grow: {}, awoken: 0, rot: [], ovr0: lv0.ovr, ovr1: lv0.ovr, tired: 0, changed: false };
   for (let guard = 0; guard < 24; guard++) {
     const m = nextMatchup();
     if (!m || !m.practice) break;
@@ -11672,6 +11763,7 @@ function seasonBulkPractice() {
     if (!r) break;
     out.n++;
     if (r.tie) out.d++; else if (r.win) out.w++; else out.l++;
+    (r.rot || []).forEach(x => { if (x && (x.out || x.outTag)) out.rot.push(x); });
     out.games.push({ opp: (TEAMS[r.opp] || {}).abbr || (TEAMS[r.opp] || {}).name || r.opp,
       key: r.opp, ms: r.ms, os: r.os, win: !!r.win, tie: !!r.tie });
     ((r.xp && r.xp.play) || []).forEach(g => {
@@ -11684,6 +11776,10 @@ function seasonBulkPractice() {
   if (!out.n) return null;
   out.funds1 = R2(CLUB.funds || 0);
   out.fame1 = (CLUB.fame | 0);
+  const lv1 = bulkLineup108();
+  out.ovr1 = lv1.ovr; out.tired = lv1.tired;
+  out.changed = lv0.pids !== lv1.pids;
+  BULK108 = { lineup: lv0.lineup, ovr0: lv0.ovr, season: seasonNo(), n: lv0.lineup.length };
   try { saveClub(); } catch (e) {}
   return out;
 }
@@ -11700,6 +11796,17 @@ function bulkSumOpen(r) {
   const grown = Object.keys(r.grow).map(n => ({ n: n, d: r.grow[n].d, c: r.grow[n].n }))
     .sort((a, b) => b.d - a.d).slice(0, 3);
   const growTxt = grown.length ? grown.map(g => `${g.n} +${g.d}`).join(' · ') : '이번 구간 성장 없음';
+  /* v108 — 자동 로테이션 안내(학년·포지션) + 일괄 시뮬 뒤 탈진·약체 교체를 한 탭에 정비하는 버튼 */
+  const rotLine = (r.rot || []).length
+    ? `<div class="qsRow"><span style="flex:0 0 78px">자동 로테이션</span><b>${r.rot.slice(0, 2).map(x => `${x.outTag || x.out} → ${x.inTag || x.in}`).join(' · ')}${r.rot.length > 2 ? ` 외 ${r.rot.length - 2}명` : ''}</b></div>` : '';
+  const needFix = !!(r.changed || r.tired > 0);
+  const md = (typeof moodInfo === 'function') ? moodInfo() : null;
+  const canRest = !!(md && md.canRest);
+  const fix = needFix ? `<div class="mNote" style="text-align:left;margin-top:6px;color:#7a3f16;font-weight:800">주전 체력 저하 ${r.tired}명 · 라인업 OVR ${r.ovr0} → ${r.ovr1}${r.changed ? ' (자동 로테이션으로 벤치 교체)' : ''}<br>다음 공식전 전에 한 번에 정비하세요.</div>
+     <div style="display:flex;gap:6px;margin-top:6px">
+       <button class="mkGo" data-bulkfix="rest" style="flex:1;margin-top:0" ${canRest ? '' : 'disabled'}>팀 휴식 +30</button>
+       <button class="mkGo alt" data-bulkfix="lineup" style="flex:1;margin-top:0">추천 라인업 복구</button>
+     </div>${canRest ? '' : '<div class="mNote" style="text-align:center;margin-top:4px">이번 주 훈련을 다 써서 팀 휴식은 다음 주에 쓸 수 있습니다.</div>'}` : '';
   openModal('연습경기 일괄 시뮬', `${r.block} · ${r.n}경기 한 번에`,
     `<div class="qsCard ${r.w > r.l ? 'win' : r.w < r.l ? 'loss' : 'even'}">
        <div class="qsRes" style="font-size:15px">${r.w}승 ${r.l}패${r.d ? ' ' + r.d + '무' : ''}</div>
@@ -11709,7 +11816,9 @@ function bulkSumOpen(r) {
      <div class="qsRow"><span>운영비</span><b>${df >= 0 ? '+' : '−'}${money(Math.abs(df))} <em>${money(r.funds0)} → ${money(r.funds1)}</em></b></div>
      <div class="qsRow"><span>명성</span><b>+${dFame} <em>누적 ${r.fame1}</em></b></div>
      <div class="qsRow"><span>주요 성장</span><b>${growTxt}</b></div>
+     ${rotLine}
      <div class="mNote" style="text-align:center;margin-top:6px">한 경기씩 [빠른 시뮬]한 것과 같은 성장·체력·운영비가 반영됐습니다.</div>
+     ${fix}
      <button class="mkGo" data-sen="ok" style="margin-top:8px">확인</button>`);
   try { $('modal').classList.add('mk'); } catch (e) {}
   return true;
@@ -11763,6 +11872,14 @@ function v96Celebrate() {
 }
 function showTrophy() {
   const d = SEASON.d;
+  /* v108 — 세레머니에 들어가기 전에 시즌 우승 확정·저장을 끝내고 이어하기 스냅샷을 지운다.
+     v107까지는 세레머니 화면에서 새로고침→이어하기를 누르면 남아 있던 경기 스냅샷이 되살아나
+     이미 기록한 대회 경기를 다시 치르며 대진이 4강으로 되돌아가는 일이 있었다. */
+  try {
+    if (d && d.phase !== 'done') seasonFinalize(d);
+    if (d && d.phase === 'done') { try { seasonSave(); } catch (e) {} try { saveClub(); } catch (e) {} }
+  } catch (e) {}
+  try { liveSnapClear(); } catch (e) {}
   $('overlay').classList.add('hidden');
   $('hub').classList.add('hidden');
   const ch = d && d.champion ? TEAMS[d.champion] : null;
@@ -21742,6 +21859,7 @@ function liveSnapClubKey() { return ((CLUB && CLUB.school) | 0) + '|' + (((CLUB 
 function liveSnapSave() {
   try {
     if (!hasClub() || !st.started || st.over || st.ob79 || st.asi107) return false;
+    if (SEASON.d && SEASON.d.phase === 'done') return false;   /* v108 — 시즌 종료(우승 세레머니 등) 뒤에는 스냅샷을 남기지 않는다 */
     if (st.my !== MY || !st.away || !TEAMS[st.away] || !st.pit || !st.pit[st.my] || !st.pit[st.away] || !st.roster) return false;
     if (!st.roster[st.my] || !st.roster[st.away]) return false;
     const s = {
@@ -21781,8 +21899,50 @@ function liveSnapRead() {
     if (!s.roster || !s.pit || !s.pit[s.my] || !s.pit[s.away] || !s.roster[s.my] || !s.roster[s.away]) return null;
     if (!(s.inning >= 1 && s.inning <= MAX_INN)) return null;
     if (s.half !== 'top' && s.half !== 'bottom') return null;
+    /* v108 — 이미 끝난 시즌·이미 기록된 경기의 낡은 스냅샷은 이어하지 않는다(대진 되돌림 방지) */
+    if (liveSnapStale108(o)) return null;
     return o;
   } catch (e) { return null; }
+}
+/* v108 — 이어하기 스냅샷이 지금 진행할 경기와 같은지(낡지 않았는지) 판정 */
+function liveSnapStale108(o) {
+  try {
+    const s = o && o.st, d = SEASON.d;
+    if (!s || !d) return false;
+    if (d.phase === 'done') return true;
+    if (o.season != null && (o.season | 0) !== seasonNo()) return true;
+    const ts = s.season;
+    if (!ts) return false;
+    const b = (typeof seasonBlock === 'function') ? seasonBlock(d) : null;
+    if (ts.type === 'tour') {
+      const T = d.tour;
+      if (!T || T.done) return true;
+      if (ts.block && b && b.id !== ts.block) return true;
+      if ((T.r | 0) !== (ts.stage | 0)) return true;
+      const rd = T.rounds && T.rounds[ts.stage | 0];
+      const m = rd ? rd.find(x => x && (x.a === MY || x.b === MY)) : null;
+      if (!m || m.w) return true;
+      if (ts.opp && m.a !== ts.opp && m.b !== ts.opp) return true;
+      return false;
+    }
+    if (ts.type === 'reg') {
+      if (d.phase !== 'reg' || !b || b.kind !== 'league') return true;
+      if (ts.block && b.id !== ts.block) return true;
+      if ((d.round | 0) !== (ts.round | 0)) return true;
+      return false;
+    }
+    if (ts.type === 'pr') {
+      if (!b) return true;
+      if (ts.block && b.id !== ts.block) return true;
+      if (b.kind === 'practice') { if ((d.bg | 0) !== (ts.round | 0)) return true; }
+      else if (b.kind === 'tour') {
+        const cnt = ((d.results || []).filter(r => r && r.type === 'pr' && r.item === b.id)).length;
+        if (cnt !== (ts.round | 0)) return true;
+      } else return true;
+      return false;
+    }
+    return false;
+  } catch (e) { return false; }
 }
 function liveSnapInfo() {
   const o = hasClub() ? liveSnapRead() : null;
@@ -24497,6 +24657,13 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v108', d: '2026-12-18', t: '전국대회 투수 로테이션 · 일괄 시뮬 원탭 정비 · 우승 세레머니 저장 · 후반 스케일 완화', b: [
+    '전국대회(황금사자배·청룡대기·봉황대기) 경기에도 투수 휴식과 선발 로테이션이 기록됩니다. 한 선발이 대회 7경기를 연투하며 체력이 15%까지 떨어지던 문제를 고쳤습니다.',
+    '연습경기 일괄 시뮬 결과 창에서 [팀 휴식 +30]·[추천 라인업 복구]를 한 번에 누를 수 있습니다. 자동 로테이션 안내에는 학년·포지션이 함께 표시됩니다.',
+    '봉황대기 우승 세레머니에 들어갈 때 시즌 우승 확정과 저장을 먼저 끝내고 이어하기 기록을 정리합니다. 세레머니 화면에서 새로고침해도 이미 이긴 대회 대진이 되돌아가지 않습니다.',
+    '후반 상대 전력 스케일 상한을 +16 → +12.5로 낮추고, 우리 팀 전력이 낮은 시즌에는 상대 평균 전력이 우리 전력보다 5 이상 강해지지 않게 묶습니다. 시즌 6 이후 4승 10패 추락·자금 0원 고착을 완화했습니다.',
+    '봉황대기 우승에도 황금사자배·청룡대기와 같은 명문 보너스(다음 시즌 지원금 150만원 · 명성 +4 · 신입생 원석 1명)가 주어집니다.'
+  ] },
   { v: 'v107', d: '2026-12-18', t: '돈·천재 중학생 밸런스 하향 · 상대 전력 스케일 · 버그 6건 · 시설 ★6 · 아시아 고교 초청전', b: [
     '돈 밸런스를 낮췄습니다. 경기 승리 수당 30→25만원(승리 최소 흑자 28→22만원) · 패배 수당 3→2만원 · 전국대회 상금(황금 160 · 청룡 190 · 봉황 230만원, 라운드 포상 비례 하향) · 우승 명문 보너스 200→150만원 · 주간 미션 자금 보상 7~15→5~11만원.',
     '후반 자금 싱크가 생겼습니다. 감독 명성 5단계(420) 이후 쌓이는 명성이 "학교 위상"(명성 420 초과분 ÷ 10)이 되어 시설 ★6 최종 확장(700만원 · 위상 10) · 스카우트 풀 추가 보정(위상 20마다) · 아시아 고교 초청전 참가비(250만원)로 쓰입니다.',
@@ -26317,7 +26484,7 @@ function hubSeason() {
     const m2 = CLUB && CLUB.rot87;
     if (!m2 || !(m2.moves || []).length || (m2.season | 0) !== seasonNo()) return '';
     const ms = m2.moves;
-    return `<div class="mNote" style="font-size:8.5px;color:#9fb6d0">자동 로테이션 — ${ms.slice(0, 3).map(x => `${x.out}(${x.cond}) → ${x.in}(${x.inCond})`).join(' · ')}${ms.length > 3 ? ` 외 ${ms.length - 3}명` : ''}</div>`;
+    return `<div class="mNote" style="font-size:8.5px;color:#9fb6d0">자동 로테이션 — ${ms.slice(0, 3).map(x => `${x.outTag || x.out} → ${x.inTag || x.in} (체력 ${x.cond}→${x.inCond})`).join(' · ')}${ms.length > 3 ? ` 외 ${ms.length - 3}명` : ''}</div>`;
   })();
   const recent = d.results.length
     ? '<div class="rchips"><span style="font-size:8px;color:#8d7c60;font-weight:800">최근</span>' +
@@ -27988,6 +28155,32 @@ $('mBody').addEventListener('click', e => {
   if (ob) {
     try { sfxUnlock(); sfx.ui(); } catch (err) {}
     try { ob78Choose(ob.dataset.ob); } catch (err) {}
+    return;
+  }
+  /* v108 — 연습경기 일괄 시뮬 결과의 원탭 정비: [팀 휴식] · [추천 라인업 복구] */
+  const bfx = e.target.closest('[data-bulkfix]');
+  if (bfx) {
+    try { sfxUnlock(); sfx.ui(); } catch (er) {}
+    const kind = bfx.dataset.bulkfix;
+    if (kind === 'rest') {
+      if (!tapOnce('bulkrest', 800)) return;
+      closeModal();
+      const rr = teamRest();                              /* +30 · 주간 훈련 1회 · 웹툰 컷 */
+      const lr = bulkLineupRestore();                     /* 자동 로테이션으로 바뀐 주전 라인업도 함께 복구 */
+      if (rr && rr.ok) {
+        toast(`팀 휴식 · 전 선수 컨디션 +30 (평균 ${rr.before} → ${rr.after})` +
+          (lr && lr.n ? ` · 주전 라인업 복구 OVR ${lr.ovr0} → ${lr.ovr1}` : '') + ` · 이번 주 훈련 ${rr.left}회 남음`);
+      }
+      renderHub();
+      return;
+    }
+    if (kind === 'lineup') {
+      const lr = bulkLineupRestore();
+      closeModal(); renderHub();
+      if (lr && lr.n) toast(`추천 라인업 복구 — 주전 ${lr.n}명 · 라인업 OVR ${lr.ovr0} → ${lr.ovr1} · 체력 ${lr.cond} — 팀 휴식으로 회복하세요`);
+      else if (lr && lr.same) toast(`지금 라인업이 더 강해요 (OVR ${lr.ovr0}) — 그대로 둡니다`);
+      return;
+    }
     return;
   }
   const sn = e.target.closest('[data-sen]');
@@ -29836,8 +30029,11 @@ function titleContinue() {
   try { sfxUnlock(); sfx.ui(); } catch (e) {}
   hideTitle();
   if (!hasClub()) { openIntro('create'); return true; }   /* 세이브가 사라졌다면 창단 동선으로 */
-  /* v101 — 경기 중 이탈·새로고침으로 남은 이닝 시작 스냅샷이 있으면 그 이닝부터 이어서 진행 */
-  if (liveSnapRead() && liveSnapResume()) return true;
+  /* v101 — 경기 중 이탈·새로고침으로 남은 이닝 시작 스냅샷이 있으면 그 이닝부터 이어서 진행
+     v108 — 이미 끝난 경기·시즌의 낡은 스냅샷이면 이어하지 않고 지운다 */
+  const lv0 = liveSnapRead();
+  if (lv0 && liveSnapResume()) return true;
+  try { if (!lv0 && localStorage.getItem(LIVE_KEY)) liveSnapClear(); } catch (e) {}
   showHub('dash');
   try { warmHubArt(true); } catch (e) {}
   return true;
@@ -37226,7 +37422,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 107;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 108;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -44476,6 +44672,9 @@ if (SEASON.d) {
   try {
     let rsc = SEASON.d.rivalScale;
     if (rsc == null) { rsc = rivalScaleTarget(seasonNo() - 1, totalCupsWon()); SEASON.d.rivalScale = rsc; seasonSave(); }
+    /* v108 — v107 세이브의 상한(+16)도 새 상한(+12.5 · 전력 연동)으로 한 번 낮춘다 */
+    const rc = rivalScaleClamp108(rsc);
+    if (rc !== rsc) { rsc = rc; SEASON.d.rivalScale = rsc; seasonSave(); }
     applyRivalScale(rsc);
   } catch (e) {}
 }
@@ -44503,7 +44702,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=107', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=108', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
