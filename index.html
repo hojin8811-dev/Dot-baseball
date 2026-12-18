@@ -15129,7 +15129,7 @@ function toast(t) {
       hb.classList.remove('on'); hb.classList.add('hidden');
     }
   }
-  else el.style.top = '88px';   /* v107 — 허브 토스트는 머리글 아래에 띄워 본문(선발 로테이션 칩·카드)을 덮지 않는다 */
+  else el.style.top = '100px';   /* v107 — 허브 토스트는 머리글 아래에 띄워 본문(선발 로테이션 칩·카드)을 덮지 않는다 */
   el.classList.add('show');
   /* v99 — 경기 중 토스트는 **볼배합 바(#mixBar = 사인·노림 버튼)를 절대 덮지 않는다**.
      겹치면 바 바로 위로 올리고, 그래도 화면 밖이면 바 아래 여백으로 내린다. */
@@ -26959,7 +26959,7 @@ function mgrTierCardHtml() {
     ${rows}
     <div class="rcRow${schoolPrestige() >= PRESTIGE107.fac ? '' : ' done'}" style="border-top:1px solid rgba(217,180,94,.28)">
       <span class="lb">학교 위상</span>
-      <span class="who"><b>위상 ${schoolPrestige()} · ${prestigeNextTxt()}</b><i>명성 ${PRESTIGE107.base} 초과분 ÷ ${PRESTIGE107.per} · 시설 ★6(700만원 · 위상 ${PRESTIGE107.fac}) · 스카우트 ${mgrTierScoutTxt(mgrTierScout() + prestigeScoutBonus())} · 아시아 고교 초청전(위상 ${PRESTIGE107.inv} 또는 5년차)</i></span>
+      <span class="who"><b>위상 ${schoolPrestige()} · ${prestigeNextTxt()}</b><i>명성 ${PRESTIGE107.base} 초과분 ÷ ${PRESTIGE107.per} · ★6 — 위상 ${PRESTIGE107.fac} · 초청전 — 위상 ${PRESTIGE107.inv} 또는 5년차 · 스카우트 ${mgrTierScoutTxt(mgrTierScout() + prestigeScoutBonus())}</i></span>
       <b class="v">${schoolPrestige()}</b></div>
     </div>`;
 }
@@ -32641,7 +32641,7 @@ const ASI107 = {
     { id: 'kansai', name: '간사이 고교 선발', abbr: '간사이', mgr: '모리', tag: '일본 · 간사이 선발',
       color: '#1f5a8a', color2: '#e8f1f8', logo: 'logos/logo_02', seed: 10702, base: 72,
       batBias: [0, 2, 3, 3, 2, 0], pitBias: 1, pitStat: [1, 4, 3, 2, 1, 3], ace: 'grounder' },
-    { id: 'taipei', name: '타이베이 고교 선발', abbr: '타이베이', mgr: '천', tag: '대만 · 타이베이 선발',
+    { id: 'taipei', name: '타이베이 고교 선발', abbr: '타이', mgr: '천', tag: '대만 · 타이베이 선발',
       color: '#1f7a5e', color2: '#e8f5ef', logo: 'logos/logo_12', seed: 10703, base: 71,
       batBias: [2, 1, 2, 2, 2, 0], pitBias: 0, pitStat: [2, 2, 2, 3, 0, 2], ace: 'surgeon' }
   ]
