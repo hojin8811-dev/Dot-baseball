@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v112 고교야구</title>
+<title>꼬마베이스볼 · v113 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8532,7 +8532,7 @@ html,body{
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v112</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v113</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8783,7 +8783,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v112</i></div>
+          <div class="tsKick">고교야구 감독기<i>v113</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -13993,6 +13993,16 @@ const sfx = {
     audPlay('victory', { gain: .9 });                               /* v96 — 실제 승리 팡파르 */
     if (!audPlay('cheer', { gain: 1 })) sfx.cheer(1, 3.2);
     for (let i = 0; i < 4; i++) sNoise(.12, 2800, .7, .12, 'bandpass', 900, .9 + i * .22);
+  },
+  /* v113 — 플레이볼: 파일 없이 합성한 심판 휘슬(짧게 두 번) + 낮은 관중 술렁임.
+     첫 터치 전·음소거·컨텍스트 정지 상태에서는 만들지 않는다. 볼륨은 기존 VOL.sfx 마스터를 탄다. */
+  playball() {
+    sfxCall('playball');
+    if (!SFX.ok || SFX.muted || !SFX.ctx || SFX.ctx.state !== 'running') return;
+    sTone(2350, .11, 'square', .045, 2480, 0);
+    sTone(2350, .16, 'square', .05, 2520, .16);
+    sNoise(.55, 760, .55, .055, 'bandpass', 430, .05);
+    sNoise(.4, 1500, 1.1, .025, 'bandpass', null, .12);
   },
   horn() { sfxCall('horn'); if (audPlay('whistle', { gain: .82 })) return; sfx.score(); },        /* 기존 호출부 호환 — 짧은 팡파르 */
   /* v69 — 클러치 심장박동 '두근 · 두근' (마스터 버스 경유 · 폰 스피커에서 낮게 울린다) */
@@ -21887,6 +21897,7 @@ function startGame(mine, rival, venue) {
   $('select').classList.add('hidden');
   $('hub').classList.add('hidden');
   setupMatch(MY, rival, true, venue);
+  try { sfx.playball(); } catch (e) {}   /* v113 — 경기 시작 휘슬(합성) */
   closeModal(); closeMenu();
   navPush('game');
   updateHud();
@@ -24768,6 +24779,10 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v113', d: '2026-12-21', t: '플레이볼 휘슬이 울려요', b: [
+    '경기가 시작될 때 심판 휘슬과 관중 술렁임이 짧게 울립니다. 소리 파일 없이 합성한 효과음이라 로딩은 그대로예요.',
+    '타격·헛스윙·포구·환호·버튼음은 기존 효과음 볼륨과 음소거 설정을 그대로 따릅니다.'
+  ] },
   { v: 'v112', d: '2026-12-21', t: '첫 화면이 가벼워졌어요', b: [
     '타이틀 화면에서는 꼭 필요한 그림만 먼저 받고, 선수 얼굴·구장 배경·배경음은 화면 뒤에서 천천히 받습니다. 느린 회선에서도 첫 화면이 먼저 뜹니다.',
     '홈 하단 바로가기 줄이 탭바에 반쯤 가려지던 여백을 정리했습니다.'
