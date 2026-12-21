@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v109 고교야구</title>
+<title>꼬마베이스볼 · v110 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -6854,6 +6854,18 @@ table.stand tr.me td.pct{color:#a35f18!important}
 .fcYes{flex:1 1 auto;height:38px;border-radius:9px;background:var(--navy);color:#fff;border:0;
   border-bottom:3px solid #0e1a30;font:900 13px var(--sans);box-shadow:0 3px 0 #d9d2c2}
 .fcYes:disabled{background:#ece7db;color:#8a97a9;border:1px solid #ddd6c6;box-shadow:none}
+/* v110 — 시설 갈래 선택 */
+.fac .brLine{font:800 8.5px var(--sans);color:#8fd6a0;min-height:11px}
+.fac .brBtn{height:24px;margin-top:4px;width:100%;border-radius:7px;border:1px solid #3d5a43;background:#16241b;color:#bfe6c8;font:900 10px var(--sans)}
+.fac .brBtn:disabled{opacity:.45}
+.brGrid{display:flex;flex-direction:column;gap:6px}
+.brCard{text-align:left;border:1px solid var(--line2);background:#fff;border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:3px}
+.brCard.sel{border-color:#2b7a33;background:#f2faf4;box-shadow:inset 0 0 0 1px #2b7a33}
+.brCard b{font:900 12.5px var(--sans);color:var(--ink)}
+.brCard .gain{font:800 10.5px/1.45 var(--sans);color:#1d6b34}
+.brCard .loss{font:800 10.5px/1.45 var(--sans);color:#a8341f}
+.brCard .meta{font:800 9px var(--sans);color:var(--mute2)}
+.brCard:disabled{opacity:.5}
 
 /* 훈련장 — 추천 배치 바를 흰 카드로, 실행 버튼은 패널 하단에 고정 */
 .trBulk button{background:#fff!important;color:var(--ink)!important;border:1px solid #cfd6e2!important;
@@ -8514,7 +8526,7 @@ html,body{
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v109</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v110</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8765,7 +8777,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v109</i></div>
+          <div class="tsKick">고교야구 감독기<i>v110</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -18667,7 +18679,7 @@ function planPlay(pt) {
      "홈런 연출인데 기록 0"). 이 한 줄로 연출과 기록이 같은 사건이 된다. */
   if (type === 'homer') { willCatch = false; error = false; }
   /* v52 — 실책률은 담당 야수의 **수비력에 반비례**(전력분석실 감소는 그대로 곱) */
-  const errP = errChance52(respDef) * (fk === st.my ? 1 - facLv('mgr') * .05 : 1);
+  const errP = errChance52(respDef) * (fk === st.my ? (1 - facLv('mgr') * .05) * facMod('mgr','errMul') : 1);   /* v110 */
   if (willCatch && Math.random() < errP) { willCatch = false; error = true; }
 
   /* v10 — 병살타 · 희생플라이 */
@@ -18890,7 +18902,7 @@ function resolvePitch(plan, glovePt) {
     const staminaStat = pit.p.stats[5][1];
     /* v23 — 확실한 선발은 체력 소모가 적다 */
     const aceCut = hasT(pit.p, 'ace') ? .82 : 1;
-    const cost = .0044 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (fk === st.my ? (1 - facLv('med') * .03) : 1);
+    const cost = .0044 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (fk === st.my ? (1 - facLv('med') * .03) * facMod('med','pitStamina') : 1);
     const before = pit.stam;
     pit.stam = clamp(pit.stam - cost, 0, 1);
     if (fk === st.my && before > .35 && pit.stam <= .35 && !pit.warned) {
@@ -20035,7 +20047,7 @@ function doSteal(key, quiet) {
   const p = curPitcher();
   /* v52 — 주자 **주력**이 높을수록, 포수 **수비(어깨)** 가 낮을수록 성공률이 뚜렷하게 올라간다 */
   const chance = stealChance52(runner.spd || 70, def52(catcher), {
-    mgr: bk === st.my ? facLv('mgr') * .02 : 0,
+    mgr: bk === st.my ? facLv('mgr') * .02 + facMod('mgr','stealAdd',0) : 0,   /* v110 */
     pctrl: p.stats[1][1],
     bonus: (hasT(runner, 'pinchRun') ? .12 : 0) + (hasT(runner, 'fiveTool') ? .05 : 0)
       - (hasT(catcher, 'defC') ? .06 : 0)
@@ -22562,6 +22574,57 @@ const FAC_KEYS = FACS.map(f => f.k);
 const UP_COST = [0, 90, 160, 260, 380, 700];
 const FAC_MAX = 6;
 const START_FAC = { stad: 2, mgr: 1, train: 2, scout: 1, med: 1, farm: 1 };
+/* v110 — 시설 갈래 선택형 전환. ★레벨 효과는 그대로 두고, ★2부터 시설마다 갈래 3개 중 하나를 골라
+   팀 색깔을 정한다. 모든 갈래는 이득과 대가를 함께 가진다. 옛 세이브는 facBranch 미선택 = 중립(체감 변화 0).
+   도입 70만원 · 변경 100만원(다음 시즌부터) · 유지비 주 1만원(데이터 갈래 2만원).
+   경제 근거: 시작 자금 500, 무지출 3시즌 자금 472→838, 시설 강화 90~700 — 갈래 도입은 강화 1회보다 싸게,
+   유지비는 주간 고정비(약 28만)의 시설당 약 3.5%로 체감되되 파산 요인은 아니게. */
+const FAC_BRANCH_COST = 70, FAC_BRANCH_CHANGE = 100, FAC_BRANCH_MIN_LV = 2;
+const FAC_BRANCHES = {
+  train: [
+    { id:'bat', name:'타격 특화', gain:'야수 훈련 성장 확률 ×1.12', loss:'투수 훈련 성장 확률 ×0.92', mods:{ batTrain:1.12, pitTrain:.92 } },
+    { id:'pit', name:'투수 특화', gain:'투수 훈련 성장 확률 ×1.12', loss:'야수 훈련 성장 확률 ×0.92', mods:{ pitTrain:1.12, batTrain:.92 } },
+    { id:'cond', name:'체력·기본기', gain:'훈련 피로 −20%', loss:'전원 훈련 성장 확률 ×0.96', mods:{ trainFatigue:.80, batTrain:.96, pitTrain:.96 } }
+  ],
+  stad: [
+    { id:'sponsor', name:'후원 확대', gain:'경기 후원 수입 ×1.15', loss:'경기 명성 획득 ×0.85', mods:{ gate:1.15, fame:.85 } },
+    { id:'fan', name:'팬 친화', gain:'경기 명성 획득 ×1.30', loss:'경기 후원 수입 ×0.90', mods:{ fame:1.30, gate:.90 } },
+    { id:'local', name:'지역 밀착', gain:'후원 수입 ×1.05 · 명성 ×1.10', loss:'유지비 주 2만원', mods:{ gate:1.05, fame:1.10 }, upkeep:2 }
+  ],
+  farm: [
+    { id:'rest', name:'회복 중심', gain:'벤치 휴식 회복 +3', loss:'훈련 피로 +10%', mods:{ restAdd:3, trainFatigue:1.10 } },
+    { id:'camp', name:'합숙 강화', gain:'전원 훈련 성장 확률 ×1.05', loss:'벤치 휴식 회복 −2', mods:{ batTrain:1.05, pitTrain:1.05, restAdd:-2 } },
+    { id:'meal', name:'영양·식단', gain:'훈련 피로 −15% · 경기 컨디션 소모 −5%', loss:'주간 식비 ×1.30', mods:{ trainFatigue:.85, condDrain:.95, mealCost:1.30 } }
+  ],
+  scout: [
+    { id:'gem', name:'원석 발굴', gain:'신입생·스카우트 잠재력 +3', loss:'스카우트 파견비 ×1.25', mods:{ potAdd:3, scoutFee:1.25 } },
+    { id:'data', name:'데이터 스카우트', gain:'성장 기대 별 판정 +4점(정보 정확도↑) · 파견비 ×0.80', loss:'잠재력 −2 · 유지비 주 2만원', mods:{ scoutScore:4, scoutFee:.80, potAdd:-2 }, upkeep:2 },
+    { id:'local', name:'지역망', gain:'스카우트 파견비 ×0.65', loss:'신입생·스카우트 잠재력 −3', mods:{ scoutFee:.65, potAdd:-3 } }
+  ],
+  med: [
+    { id:'rehab', name:'재활 중심', gain:'투수 체력 소모 ×0.92 · 벤치 휴식 회복 +2', loss:'훈련 피로 +8%', mods:{ pitStamina:.92, restAdd:2, trainFatigue:1.08 } },
+    { id:'prevent', name:'예방·관리', gain:'경기 컨디션 소모 −8%', loss:'투수 체력 소모 ×1.05', mods:{ condDrain:.92, pitStamina:1.05 } },
+    { id:'push', name:'강행 관리', gain:'투수 체력 소모 ×0.88', loss:'벤치 휴식 회복 −3', mods:{ pitStamina:.88, restAdd:-3 } }
+  ],
+  mgr: [
+    { id:'tactic', name:'작전 특화', gain:'도루 성공 보정 +3%p', loss:'실책 확률 ×1.15', mods:{ stealAdd:.03, errMul:1.15 } },
+    { id:'defense', name:'수비 특화', gain:'실책 확률 ×0.80', loss:'도루 성공 보정 −2%p', mods:{ errMul:.80, stealAdd:-.02 } },
+    { id:'data', name:'데이터 분석', gain:'실책 ×0.90 · 도루 보정 +1.5%p', loss:'유지비 주 2만원', mods:{ errMul:.90, stealAdd:.015 }, upkeep:2 }
+  ]
+};
+function facBranchOf(k) {
+  const b = CLUB && CLUB.facBranch && CLUB.facBranch[k];
+  if (!b || !b.id) return null;
+  return (FAC_BRANCHES[k] || []).find(x => x.id === b.id) || null;
+}
+function facMod(k, field, def) {
+  const br = facBranchOf(k);
+  const v = br && br.mods ? br.mods[field] : null;
+  return v == null ? (def == null ? 1 : def) : v;
+}
+function facBranchUpkeep() {
+  return FAC_KEYS.reduce((sum, k) => { const br = facBranchOf(k); return sum + (br ? (br.upkeep || 1) : 0); }, 0);
+}
 const START_FUNDS = 500;   /* v54 — 시작 자금 500만원(돈줄 압박 · 기존 세이브의 funds 는 그대로) */
 
 let CLUB = null, pidSeq = 0;
@@ -22955,7 +23018,7 @@ function scoutScoreOf(p) {
   const ovr = Number(p.ovr) || 40;
   const pot = Math.max(Number(p.pot) || ovr, ovr);
   const hid = p.hiddenPot == null ? 8 : Number(p.hiddenPot);
-  return pot + (hid - 8) * .5;
+  return pot + (hid - 8) * .5 + facMod('scout','scoutScore',0);   /* v110 — 데이터 스카우트 정보 정확도 */
 }
 function scoutStars(p) {
   if (!p) return 1;
@@ -24026,7 +24089,7 @@ function adminSkipHalf(fldK, inn, already) {
       const cur = st.pit[fldK];
       if (!cur || !cur.p) break;
       cur.pitches = (cur.pitches | 0) + 1;
-      const cost = .0044 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (mine ? (1 - facLv('med') * .03) : 1);
+      const cost = .0044 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (mine ? (1 - facLv('med') * .03) * facMod('med','pitStamina') : 1);
       cur.stam = clamp(cur.stam - cost, 0, 1);
       try { pbPitch(fldK); } catch (e) {}
       res.pitches++;
@@ -24405,7 +24468,7 @@ function hlPitchUsed(fk) {
   pit.bf = (pit.bf || 0) + 1;
   const staminaStat = pit.p.stats[5][1];
   const aceCut = hasT(pit.p, 'ace') ? .82 : 1;
-  const cost = .0044 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (fk === st.my ? (1 - facLv('med') * .03) : 1);
+  const cost = .0044 * aceCut * (1 + Math.max(0, (86 - staminaStat)) / 210) * (fk === st.my ? (1 - facLv('med') * .03) * facMod('med','pitStamina') : 1);
   pit.stam = clamp(pit.stam - cost, 0, 1);
 }
 /* 득점 반영(addScore의 조용한 판) — 이닝 스코어 스트립·타점·득점까지 실제와 같다 */
@@ -24684,6 +24747,10 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v110', d: '2026-12-21', t: '시설 갈래 선택 — 팀 색깔을 정하세요', b: [
+    '시설 ★2부터 시설마다 갈래 3개 중 하나를 고를 수 있습니다. 타격 특화냐 투수 특화냐, 후원 확대냐 팬 친화냐 — 모든 갈래는 이득과 대가를 함께 가집니다.',
+    '도입 70만원, 변경은 다음 시즌부터 100만원, 유지비는 주 1만원(데이터 갈래 2만원)입니다. 기존 ★레벨과 효과는 그대로이고, 갈래를 고르지 않으면 지금까지와 똑같이 동작합니다.'
+  ] },
   { v: 'v109', d: '2026-12-21', t: '세이브 백업·복구 · 자동 진행 팀토크 자동 선택', b: [
     '저장할 때마다 직전 정상 기록을 백업으로 남깁니다. 기록이 손상되면 원본을 보존한 채 백업에서 복구하고 알려 드립니다. 백업이 없을 때도 원본은 지우지 않습니다.',
     '자동 진행 중 5회 팀토크·이벤트 선택이 떠도 무기한 멈추지 않습니다. 잠깐 보여준 뒤 추천 선택을 자동으로 적용하고 경기를 이어갑니다.'
@@ -26792,6 +26859,8 @@ function hubOps() {
       <div class="fmb"><b>${f.name}</b>${starsHtml(lv)}</div>
       <div class="eff">${f.eff(lv)}</div>
       <div class="now">${f.now(lv)}</div>
+      <div class="brLine">${(() => { const br = facBranchOf(f.k); return br ? '갈래 · ' + br.name + ' · 유지비 주 ' + (br.upkeep || 1) + '만원' : (lv >= FAC_BRANCH_MIN_LV ? '갈래 미선택 — 팀 색깔을 정하세요' : '★' + FAC_BRANCH_MIN_LV + '부터 갈래 선택'); })()}</div>
+      <button class="brBtn" data-fbranch="${f.k}" ${lv < FAC_BRANCH_MIN_LV ? 'disabled' : ''}>${facBranchOf(f.k) ? '갈래 바꾸기' : '갈래 선택하기'}</button>
       <button class="up" data-up="${f.k}" ${(max || !can) ? 'disabled' : ''}>${max ? '최대 ★6' : lock6 ? `위상 ${PRESTIGE107.fac} 필요` : can ? `강화 ${money(cost)}` : `부족 ${money(R2(cost - (CLUB.funds || 0)))}`}</button>
     </div>`;
   }).join('');
@@ -26968,6 +27037,50 @@ function upgradeFac(k) {
   toast(`${FAC_NAME[k]} ★${lv + 1} 강화 · -${money(cost)}`);
   try { sfx.upgradeNow(); } catch (e) { sfx.ui(); }   /* v96 — 강화 성공음(실제 upgrade_success.ogg) */
   try { sfrSparkle(4); } catch (e) {}                 /* v96 — 강화 순간 반짝임 */
+}
+
+/* v110 — 시설 갈래 선택 시트: 3장 비교 카드(이득/대가/유지비) */
+function facBranchSheet(k) {
+  const lv = facLv(k), f = FACS.find(x => x.k === k) || { name: FAC_NAME[k] || k };
+  if (lv < FAC_BRANCH_MIN_LV) { toast(`${f.name} ★${FAC_BRANCH_MIN_LV}부터 갈래를 고를 수 있습니다 — 지금 ★${lv}`); return false; }
+  const cur = CLUB.facBranch && CLUB.facBranch[k];
+  const curBr = facBranchOf(k);
+  const canChange = !curBr || (cur.season | 0) < seasonNo();
+  const cost = curBr ? FAC_BRANCH_CHANGE : FAC_BRANCH_COST;
+  const cards = (FAC_BRANCHES[k] || []).map(br => {
+    const sel = curBr && curBr.id === br.id;
+    const dis = sel || !canChange || (CLUB.funds || 0) < cost;
+    return `<button class="brCard${sel ? ' sel' : ''}" data-fbchoice="${k}:${br.id}" ${dis ? 'disabled' : ''}>
+      <b>${br.name}${sel ? ' · 현재 갈래' : ''}</b>
+      <span class="gain">이득 — ${br.gain}</span>
+      <span class="loss">대가 — ${br.loss}</span>
+      <span class="meta">유지비 주 ${br.upkeep || 1}만원${sel ? '' : ' · ' + (curBr ? '변경' : '도입') + ' ' + money(cost)}</span>
+    </button>`;
+  }).join('');
+  const note = curBr && !canChange
+    ? `<div class="fcWarn">갈래는 시즌 중 바꿀 수 없습니다 — 다음 시즌에 ${money(FAC_BRANCH_CHANGE)}으로 변경할 수 있어요.</div>`
+    : `<div class="fcWarn">한 번 고른 갈래는 이번 시즌 내내 유지됩니다. 변경은 다음 시즌부터 ${money(FAC_BRANCH_CHANGE)}.</div>`;
+  openModal('시설 갈래', `${f.name} ★${lv} · ${curBr ? curBr.name : '갈래 미선택'}`, `<div class="brGrid">${cards}</div>${note}`);
+  return true;
+}
+function facBranchChoose(k, id) {
+  const lv = facLv(k);
+  if (lv < FAC_BRANCH_MIN_LV) return toast(`★${FAC_BRANCH_MIN_LV}부터 갈래를 고를 수 있습니다`);
+  const br = (FAC_BRANCHES[k] || []).find(x => x.id === id);
+  if (!br) return;
+  if (!CLUB.facBranch || typeof CLUB.facBranch !== 'object') CLUB.facBranch = {};
+  const cur = CLUB.facBranch[k];
+  if (cur && cur.id === id) return toast('이미 선택한 갈래입니다');
+  if (cur && (cur.season | 0) >= seasonNo()) return toast('갈래는 시즌 중 바꿀 수 없습니다 — 다음 시즌에 변경하세요');
+  const cost = cur ? FAC_BRANCH_CHANGE : FAC_BRANCH_COST;
+  if ((CLUB.funds || 0) < cost) return toast(`운영비가 부족합니다 — ${money(cost)} 필요`);
+  CLUB.funds = R2((CLUB.funds || 0) - cost);
+  CLUB.facBranch[k] = { id: id, season: seasonNo() };
+  CLUB.ledger = (CLUB.ledger || []).concat([{ t: FAC_NAME[k] + ' 갈래 ' + br.name, v: -cost, wk: opsWeekIdx(), season: seasonNo(), at: Date.now() }]).slice(-40);
+  saveClub(); closeModal(); renderHub();
+  toast(`${FAC_NAME[k]} 갈래 · ${br.name} (${cur ? '변경' : '도입'} -${money(cost)} · 유지비 주 ${br.upkeep || 1}만원)`);
+  try { sfx.upgradeNow(); } catch (e) { try { sfx.ui(); } catch (e2) {} }
+  return true;
 }
 
 /* 경기 후 — 동문 후원금 · 시설 성장 */
@@ -27172,11 +27285,12 @@ function weekOpsInfo() {
   if (!hasClub()) return { total: 0, gear: 0, meal: 0, bus: 0, coach: 0, fame: 0, mul: 1 };
   const mul = fameMul(), n = clubTotal(), fs = facSum();
   const gear = Math.round(n * ECO.wkGearPer);
-  const meal = Math.round((ECO.wkMeal + facLv('farm') * ECO.wkMealFarm) * mul);
+  const meal = Math.round((ECO.wkMeal + facLv('farm') * ECO.wkMealFarm) * mul * facMod('farm','mealCost'));   /* v110 */
+  const branch = facBranchUpkeep();   /* v110 — 갈래 유지비 */
   const bus = Math.round((ECO.wkBus + fs * ECO.wkBusFac) * mul);
   const coach = coachWeekPay();
   const fame = Math.floor((CLUB.fame || 0) / 200);   /* v67 — 명문 유지비: 명성 120당 → 200당 1만원/주 */
-  return { total: gear + meal + bus + coach + fame, gear: gear, meal: meal, bus: bus, coach: coach, fame: fame,
+  return { total: gear + meal + bus + coach + fame + branch, gear: gear, meal: meal, bus: bus, coach: coach, fame: fame, branch: branch,
     mul: Math.round(mul * 100) / 100 };
 }
 const WKOPS = { busy: false, last: null };
@@ -27207,7 +27321,7 @@ function weekOpsTick() {
     try {
       toast('주간 운영비 -' + money(info.total) + ' · ' + calWeekText(wk) +
         ' (장비 ' + info.gear + ' · 식비 ' + info.meal + ' · 버스 ' + info.bus +
-        ' · 코치 ' + info.coach + ' · 명문 ' + info.fame + ')');
+        ' · 코치 ' + info.coach + ' · 명문 ' + info.fame + (info.branch ? ' · 갈래 ' + info.branch : '') + ')');
     } catch (e) {}
     return info;
   } finally { WKOPS.busy = false; }
@@ -27218,7 +27332,7 @@ function wkOpsHtml() {
   const chip = (lb, v) => `<span>${lb} <b>${v}</b></span>`;
   return `<div class="wkOps" id="wkOps">
     <div class="wkOpsH"><b>주간 고정 운영비</b><span>주 1회 자동 차감</span><em>-${money(w.total)}</em></div>
-    <div class="wkOpsB">${chip('장비', w.gear)}${chip('식비', w.meal)}${chip('원정 버스', w.bus)}${chip('코치 주급', w.coach)}${chip('명문 유지', w.fame)}</div>
+    <div class="wkOpsB">${chip('장비', w.gear)}${chip('식비', w.meal)}${chip('원정 버스', w.bus)}${chip('코치 주급', w.coach)}${chip('명문 유지', w.fame)}${w.branch ? chip('시설 갈래', w.branch) : ''}</div>
     <div class="wkOpsN">선수단 ${clubTotal()}명 · 시설 ★${facSum()} · 명성 ${CLUB.fame || 0} 기준${w.mul > 1.01 ? ` · 명성 배율 ×${w.mul}` : ''}. 명성이 오르거나 코치를 선임하면 매주 나가는 돈이 함께 늘어납니다.${last ? ` <b>최근 정산 -${money(last.total)}</b>` : ''}</div>
   </div>`;
 }
@@ -27361,7 +27475,7 @@ function incomePreview(won) {
   const im = fameIncMul(), fm = seasonFormMul();
   /* v89 — 스페셜 매니저(경기 수입 +5%)가 관중·후원 두 줄 모두에 곱해진다. */
   const mm = mgrIncomeMul();
-  const gate = R2((ECO2.gateBase + ECO2.gateStar * facLv('stad')) * ECO2.gateMul * im * fm * mm);
+  const gate = R2((ECO2.gateBase + ECO2.gateStar * facLv('stad')) * ECO2.gateMul * im * fm * mm * facMod('stad','gate'));   /* v110 */
   const bm = 1 + Math.min(ECO2.bonusFameCap, (CLUB.fame || 0) / 1800);
   let bonus = R2((won ? ECO2.winBonus : ECO2.lossBonus) * bm * mm);
   const upkeep = clubUpkeep();
@@ -27386,7 +27500,7 @@ function clubIncome(won) {
   const net = pv.net, boost = pv.boost || 0;
   /* v90 — 시즌1 6승 8패에 명성 267 → B급 코치 싹쓸이. 경기 명성 5/2 → 3/1, ★가산 ÷2 → ÷3
      v105 — 경기 3/1 → 2/1 (한 시즌 50경기 ≈ 75, 시즌 상한 110 안에서 대회·이벤트 몫을 남긴다) */
-  const fame = fameGain((won ? 2 : 1) + Math.floor(facLv('stad') / 3));
+  const fame = fameGain(Math.round(((won ? 2 : 1) + Math.floor(facLv('stad') / 3)) * facMod('stad','fame')));   /* v110 */
   CLUB.funds = Math.max(0, R2((CLUB.funds || 0) + net));       /* 적자라도 마이너스로 내려가지 않는다 */
   return { gate, bonus, upkeep, net, total: net, fame, mul: im, form: fm, boost: boost };
 }
@@ -27486,7 +27600,7 @@ function newFreshman(pos, role) {
   /* v76 — 성장 곡선 상향: 잠재(성장 한계)를 ovr+12 ~ ovr+30 으로 넓힌다.
      v67까지(ovr+10~+26)는 3년을 키워도 72~75에서 pot 에 막혀 주전 77~82에 닿지 못했다.
      일반 신입생은 fillFreshmen 에서 pot 90 상한을 그대로 받고, 스카우트·중학부 예약생은 이 값을 지킨다. */
-  p.pot = clamp(p.ovr + 11 + R2(Math.random() * (facLv('scout') * 4 + 18)), p.ovr, 94);
+  p.pot = clamp(p.ovr + 11 + R2(Math.random() * (facLv('scout') * 4 + 18)) + facMod('scout','potAdd',0), p.ovr, 94);   /* v110 */
   decorateP(p);
   capGradeStats(p);          /* v39 — 신입생도 학년 상한(1학년 82) 안에서 시작 */
   seasonStatReset(p); careerOf(p);   /* v50 — 신입생도 시즌·통산 0에서 */
@@ -27940,7 +28054,7 @@ $('hub').addEventListener('click', e => {
     misClaimAll();
     return;
   }
-  const el = e.target.closest('[data-pin],[data-fcyes],[data-fcno],[data-tab],[data-lsub],[data-f],[data-g],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-act],[data-szarm],[data-mgr],[data-mgrlook],[data-coach],[data-ofg],[data-ofgr],[data-dia],[data-swap],[data-lnsel],[data-cmp],[data-dv],[data-pv],[data-prole],[data-rot],[data-mstart],[data-mmid],[data-mclose],[data-mgo],[data-mcancel]');
+  const el = e.target.closest('[data-pin],[data-fcyes],[data-fcno],[data-tab],[data-lsub],[data-f],[data-g],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-fbranch],[data-fbchoice],[data-act],[data-szarm],[data-mgr],[data-mgrlook],[data-coach],[data-ofg],[data-ofgr],[data-dia],[data-swap],[data-lnsel],[data-cmp],[data-dv],[data-pv],[data-prole],[data-rot],[data-mstart],[data-mmid],[data-mclose],[data-mgo],[data-mcancel]');
   if (!el) return;
   const d = el.dataset;
   /* v50 — 라커룸 다이아몬드 야수 / 투수진 뷰 · 학년 필터 · 투수진 보직/로테이션 */
@@ -28003,6 +28117,8 @@ $('hub').addEventListener('click', e => {
     else { renderHub(); toast('선발 · ' + d.szarm); }
     return;
   }
+  if (d.fbranch) { if (!tapOnce('fbr:' + d.fbranch, 650)) return; facBranchSheet(d.fbranch); return; }
+  if (d.fbchoice) { const parts = String(d.fbchoice).split(':'); if (!tapOnce('fbc:' + d.fbchoice, 900)) return; facBranchChoose(parts[0], parts[1]); return; }
   if (d.up) { if (!tapOnce('fac:' + d.up, 650)) return; facConfirm(d.up); return; }
   if (d.fcyes) { const k = d.fcyes; if (!tapOnce('facyes:' + k, 900)) return; closeModal(); upgradeFac(k); return; }
   if (d.fcno) { closeModal(); return; }
@@ -29494,7 +29610,7 @@ function draftIntro(d) {
 /* v67 — 파견비에서 명성 배율 제거(고정가 40~80만원). 명문이 될수록 스카우트가 멀어지던 역설을 없앤다. */
 /* v105 — 파견비 40+★×8(48~) → 26+★×4(★1 = 30만원). 개막 자금이 파견비보다 얇아
    육성 루프가 막히던 것을 푼다. */
-function scoutFee() { return 26 + facLv('scout') * 4; }
+function scoutFee() { return Math.round((26 + facLv('scout') * 4) * facMod('scout','scoutFee')); }   /* v110 */
 function startDraft() {
   const d = draftState();
   if (d.started) return draftBoard(d);
@@ -38548,7 +38664,7 @@ function runTraining() {
       if (chance > c0) RES.passN = (RES.passN || 0) + 1;
     }
     RES.passMul = dpMul;
-    chance = clamp(chance, .12, .88) * GROW90;   /* v90 — 훈련 성장 −22% */
+    chance = clamp(chance, .12, .88) * GROW90 * facMod('train', p.role ? 'pitTrain' : 'batTrain') * facMod('farm', p.role ? 'pitTrain' : 'batTrain');   /* v110 — 시설 갈래 */   /* v90 — 훈련 성장 −22% */
     /* 이번 훈련에서 이 선수가 받는 몫 — 특훈 > 대성공 > 평범 성장.
        상승치는 고정값이 아니라 **랜덤 범위(1 ~ cap)** 에서 굴린다. 코치가 좋을수록 상한이 올라간다. */
     let got = 0, kind = '', forcedIdx = -1;
@@ -38654,7 +38770,7 @@ function runTraining() {
     const farmSave = .03 * facLv('farm'), coachSave = .05 * w;
     /* v55 — **감독조는 훈련 피로가 절반** — 지친 주전을 쉬게 하면서 수비·멘탈을 다듬는 선택지 */
     const defSave = gk === 'def' ? .5 : 1;
-    p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (5 + Math.random() * 4) * defSave * (1 - mmod.condSave) * (1 - farmSave) * (1 - coachSave)), 15, 100);
+    p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (5 + Math.random() * 4) * defSave * (1 - mmod.condSave) * (1 - farmSave) * (1 - coachSave) * facMod('train','trainFatigue') * facMod('farm','trainFatigue') * facMod('med','trainFatigue')), 15, 100);   /* v110 */
   });
   /* 개성 각성 — 고른 선수 한 명에게 각성 포인트를 몰아 준다 */
   if (awkPid != null) {
@@ -38842,13 +38958,14 @@ const COND49 = { batBase: 11, batRand: 4, pitPer: .65, pitMin: 12, pitMax: 60,
 function condDrainMul() {
   let save = .04 * facLv('farm');
   try { const m = myMgr(), mm = mgrMods(m.id); if (mm && mm.condSave) save += Math.min(.15, mm.condSave * .3); } catch (e) {}
-  return clamp(1 - save, .60, 1);
+  return clamp((1 - save) * facMod('farm','condDrain') * facMod('med','condDrain'), .55, 1);   /* v110 */
 }
 /* 컨디션 회복 가산(미출장·벤치) — 시설·매니저 보정 */
 function condRestBonus() {
   let b = Math.min(2, facLv('farm'));
   b += Math.min(2, facLv('med'));      /* v83 — 의무실 ★당 +1(최대 +2) */
   try { const m = myMgr(), mm = mgrMods(m.id); if (mm && mm.heal) b += Math.min(2, mm.heal / 2); } catch (e) {}
+  b += facMod('farm','restAdd',0) + facMod('med','restAdd',0);   /* v110 */
   return b;
 }
 /* 이번 경기 내 팀 출장 기록 — 타석 수 · 투구 수 */
