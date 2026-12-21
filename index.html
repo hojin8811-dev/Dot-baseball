@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v110 고교야구</title>
+<title>꼬마베이스볼 · v111 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8920,6 +8920,7 @@ html,body{
     </div>
     <div class="ciBar">
       <button class="ghost" id="mtPrev">이전</button>
+      <button class="ghost" id="mtPlay" hidden>바로 경기로</button>
       <div class="ciDots" id="mtDots"></div>
       <button class="main" id="mtNext">다음</button>
     </div>
@@ -23820,8 +23821,8 @@ function renderWz2() {
   $('cwBody').innerHTML = `<div class="prog"><i id="wzProg"></i></div><div id="wzStages" style="display:flex;flex-direction:column;gap:7px"></div>`;
   renderStages();
   $('cwFoot').innerHTML = `<button class="ghost2" data-act="back">← 학교 선택</button>
-    <span class="hint">야수 <b>15</b> + 투수 <b>10</b> = <b>25</b>명</span>
-    <button class="go" id="wzMake" data-act="make" disabled>창단 완료</button>`;
+    <button class="go" id="wzMake" data-act="make" disabled>창단 완료</button>
+    <button class="go" id="wzMakePlay" data-act="makeplay" disabled>창단하고 바로 경기로</button>`;
   updateWzProg();
 }
 function mcCard(p) {
@@ -23838,6 +23839,11 @@ function stageHtml(title, note, state, buttons, cards, wrapCls) {
 function renderStages() {
   const d = wz.d;
   let h = '';
+  /* v111 — 뽑기 한 화면 통합: 야수+투수 25명을 한 번에 뽑는 버튼을 맨 위에 둔다.
+     개별 뽑기·재추첨은 그대로라 원하는 쪽만 다시 뽑을 수 있다. */
+  if (!d.bat16 && !d.pit8) {
+    h += `<button class="bt" data-act="dall" style="width:100%;padding:12px;font-size:14px">⚾ 25명 한 번에 뽑기 (야수 15 + 투수 10)</button>`;
+  }
   h += stageHtml('① 야수 15명', '8포지션 + 지명 · 주전 9 + 백업/육성 6', d.bat16 ? '15명 완료' : '대기',
     `<button class="bt" data-act="d16" ${d.bat16 ? 'disabled' : ''}>뽑기</button>
      <button class="bt" data-act="r16" ${(!d.bat16 || d.rr.bat16 >= 1) ? 'disabled' : ''}>재추첨 ${1 - d.rr.bat16}회</button>`,
@@ -23860,6 +23866,8 @@ function updateWzProg() {
   if (bar) bar.style.width = Math.round(n / 25 * 100) + '%';
   const mk = $('wzMake');
   if (mk) mk.disabled = n < 25;
+  const mp = $('wzMakePlay');
+  if (mp) mp.disabled = n < 25;
   const step = $('cwStep');
   if (step) step.textContent = 'STEP 2 / 2 · ' + n + ' / 25명';
 }
@@ -24747,6 +24755,10 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v111', d: '2026-12-21', t: '창단부터 첫 경기까지 짧아졌어요', b: [
+    '신입생 뽑기에 [25명 한 번에 뽑기]가 생겼고, 뽑은 뒤 [창단하고 바로 경기로]를 누르면 허브를 거치지 않고 첫 경기로 직행합니다.',
+    '첫 안내 카드는 한 번에 4장이 아니라 허브에 돌아올 때마다 한 장씩 나눠서 보여줍니다. 카드에서 바로 경기로 나갈 수도 있어요.'
+  ] },
   { v: 'v110', d: '2026-12-21', t: '시설 갈래 선택 — 팀 색깔을 정하세요', b: [
     '시설 ★2부터 시설마다 갈래 3개 중 하나를 고를 수 있습니다. 타격 특화냐 투수 특화냐, 후원 확대냐 팬 친화냐 — 모든 갈래는 이득과 대가를 함께 가집니다.',
     '도입 70만원, 변경은 다음 시즌부터 100만원, 유지비는 주 1만원(데이터 갈래 2만원)입니다. 기존 ★레벨과 효과는 그대로이고, 갈래를 고르지 않으면 지금까지와 똑같이 동작합니다.'
@@ -28020,11 +28032,12 @@ $('create').addEventListener('click', e => {
     wz.step = 2; renderWz2(); return;
   }
   if (act === 'back') { wz.step = 1; renderWz1(); return; }
+  if (act === 'dall') { d.bat16 = drawStage16(wz.school, null); d.pit8 = drawPit8(wz.school, d.bat16); renderStages(); return; }
   if (act === 'd16') { d.bat16 = drawStage16(wz.school, d.pit8); renderStages(); return; }
   if (act === 'r16') { if (d.bat16 && d.rr.bat16 < 1) { d.rr.bat16++; d.bat16 = drawStage16(wz.school, d.pit8); renderStages(); } return; }
   if (act === 'dp') { d.pit8 = drawPit8(wz.school, d.bat16); renderStages(); return; }
   if (act === 'rp') { if (d.pit8 && d.rr.pit8 < 1) { d.rr.pit8++; d.pit8 = drawPit8(wz.school, d.bat16); renderStages(); } return; }
-  if (act === 'make') {
+  if (act === 'make' || act === 'makeplay') {
     if (wzCount() < 25) return toast('선수 25명을 모두 뽑아야 합니다');
     buildClub();
     closeCreate();
@@ -28033,6 +28046,14 @@ $('create').addEventListener('click', e => {
     HUB.tab = 'dash'; HUB.sub = 3; HUB.filter = 'all'; HUB.sort = 'ovr';
     seasonNew(MY);
     showHub('dash');
+    if (act === 'makeplay') {
+      /* v111 — 바로 경기로 출구: 허브·튜토리얼을 거치지 않고 첫 경기 마운드 시트로 직행.
+         튜토리얼 카드는 경기 후 허브 복귀 때 한 장씩 분산 표시된다. */
+      if (MTUT.open) { MTUT.open = false; $('mgrTut').classList.add('hidden'); }
+      toast('창단 완료 — 첫 경기로 갑니다');
+      if (SEASON.d && nextMatchup()) openMound('season');
+      return;
+    }
     toast('창단 완료 — 주말리그 7경기를 시작하세요');
     return;
   }
@@ -40109,7 +40130,10 @@ function renderMgrTut() {
   $('mtTip').textContent = c.tip;
   $('mtDots').innerHTML = MGR_TUT_CUTS.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
   $('mtPrev').disabled = i === 0;
-  $('mtNext').textContent = i === MGR_TUT_CUTS.length - 1 ? '시작하기' : '다음';
+  /* v111 — 자동 표시는 한 장씩 분산: [확인]으로 닫으면 다음 카드는 다음 허브 복귀 때 뜬다 */
+  $('mtNext').textContent = MTUT.auto ? '확인' : (i === MGR_TUT_CUTS.length - 1 ? '시작하기' : '다음');
+  const mpb = $('mtPlay');
+  if (mpb) mpb.hidden = !MTUT.auto;
   const art = $('mtArt');
   const artUrl = mgrFullUrl(md);
   if (art && art.getAttribute('src') !== artUrl) { art.src = artUrl; art.alt = md.name; }
@@ -40118,7 +40142,9 @@ function renderMgrTut() {
   return { i, kicker: c.k, title: c.t, text: c.p, tip: c.tip, mgr: md.name, art: artUrl.split('/').pop() };
 }
 function openMgrTut(auto) {
-  MTUT.i = 0; MTUT.open = true; MTUT.auto = !!auto;
+  /* v111 — 자동 표시는 저장된 단계(CLUB.tut.mgrStep)부터 한 장만. 수동 다시 보기는 처음부터 전체 */
+  MTUT.i = auto && hasClub() && CLUB.tut ? clamp(CLUB.tut.mgrStep | 0, 0, MGR_TUT_CUTS.length - 1) : 0;
+  MTUT.open = true; MTUT.auto = !!auto;
   $('mgrTut').classList.remove('hidden');
   renderMgrTut();
   navPush('mgrTut');
@@ -40126,6 +40152,18 @@ function openMgrTut(auto) {
   return true;
 }
 function mgrTutGo(d) {
+  /* v111 — 자동 분산 카드: [확인]이면 단계만 저장하고 닫는다(마지막 장이면 완료 처리) */
+  if (d > 0 && MTUT.auto) {
+    if (MTUT.i >= MGR_TUT_CUTS.length - 1) { closeMgrTut(false); return MTUT.i; }
+    if (hasClub()) {
+      CLUB.tut = Object.assign({}, CLUB.tut || {}, { mgrStep: MTUT.i + 1 });
+      saveClub();
+    }
+    MTUT.open = false; MTUT.auto = false;
+    $('mgrTut').classList.add('hidden');
+    try { NAV.stack = NAV.stack.filter(x => x !== 'mgrTut'); } catch (e) {}
+    return MTUT.i;
+  }
   if (d > 0 && MTUT.i >= MGR_TUT_CUTS.length - 1) { closeMgrTut(false); return MTUT.i; }
   MTUT.i = clamp(MTUT.i + d, 0, MGR_TUT_CUTS.length - 1);
   renderMgrTut();
@@ -41128,6 +41166,18 @@ function maybeAutoReport() {
 }
 
 $('mtSkip').addEventListener('click', () => closeMgrTut(true));
+/* v111 — 튜토리얼 카드에서 바로 경기로: 단계는 저장해 두고 첫 경기 마운드 시트로 직행 */
+$('mtPlay').addEventListener('click', () => {
+  if (hasClub()) {
+    CLUB.tut = Object.assign({}, CLUB.tut || {}, { mgrStep: Math.min(MTUT.i + 1, MGR_TUT_CUTS.length - 1) });
+    saveClub();
+  }
+  MTUT.open = false; MTUT.auto = false;
+  $('mgrTut').classList.add('hidden');
+  try { NAV.stack = NAV.stack.filter(x => x !== 'mgrTut'); } catch (e) {}
+  if (SEASON.d && SEASON.d.phase !== 'done' && nextMatchup()) openMound('season');
+  else showHub('dash');
+});
 $('mtPrev').addEventListener('click', () => mgrTutGo(-1));
 $('mtNext').addEventListener('click', () => mgrTutGo(1));
 (function mgrTutSwipe() {
