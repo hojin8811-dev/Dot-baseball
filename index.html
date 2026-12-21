@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v108 고교야구</title>
+<title>꼬마베이스볼 · v109 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8514,7 +8514,7 @@ html,body{
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v108</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v109</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8765,7 +8765,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v108</i></div>
+          <div class="tsKick">고교야구 감독기<i>v109</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -10351,14 +10351,47 @@ function seasonMigrate30(d) {
   d.updated = Date.now();
   return d;
 }
+/* v109 — 세이브 백업/복구 (Dot-soccer v230 IAP 패턴 이식)
+   · 저장할 때마다 직전 정상본을 .bak 으로 회전한다.
+   · 본본이 깨지면 원본을 .corrupt 에 보존하고 .bak 으로 복구한다.
+   · .bak 도 없으면 .corrupt 보존 + 알림 — 확인 없이 원본이 사라지지 않는다. */
+function saveParse109(raw, validate) {
+  if (!raw) return null;
+  try { const d = JSON.parse(raw); return (d && validate(d)) ? d : null; } catch (e) { return null; }
+}
+function saveRecover109(key, validate, label) {
+  let raw = null;
+  try { raw = localStorage.getItem(key); } catch (e) {}
+  if (!raw) return null;
+  const main = saveParse109(raw, validate);
+  if (main) return main;
+  /* 본본 손상 — 원본 보존 후 백업 복구 시도 */
+  try { localStorage.setItem(key + '.corrupt', raw); } catch (_) {}
+  let bak = null;
+  try { bak = localStorage.getItem(key + '.bak'); } catch (e) {}
+  const restored = saveParse109(bak, validate);
+  if (restored) {
+    try { localStorage.setItem(key, bak); } catch (_) {}
+    window.__KBB_SAVE_RECOVERED = (window.__KBB_SAVE_RECOVERED || 0) + 1;
+    setTimeout(() => { try { toast(label + ' 기록이 손상돼 백업에서 복구했어요'); } catch (e) {} }, 600);
+    return restored;
+  }
+  window.__KBB_SAVE_CORRUPT = (window.__KBB_SAVE_CORRUPT || 0) + 1;
+  setTimeout(() => { try { toast(label + ' 기록이 손상됐어요 — 원본은 보존해 뒀습니다'); } catch (e) {} }, 600);
+  return null;
+}
+function saveRotate109(key, rawNew) {
+  try {
+    const prev = localStorage.getItem(key);
+    if (prev && prev !== rawNew && saveParse109(prev, () => true)) localStorage.setItem(key + '.bak', prev);
+  } catch (_) {}
+}
 function seasonLoad() {
   try {
-    const raw = localStorage.getItem(SEASON_KEY);
-    if (!raw) return null;
-    const d = JSON.parse(raw);
-    if (!d || !Array.isArray(d.sched) || !d.rec || !d.rotList) return null;
-    /* v38b — [B-16] 하한을 v1까지 넓히고, 모르는 상위 버전만 버린다 */
-    if (d.v == null || !isFinite(Number(d.v)) || Number(d.v) < 1 || Number(d.v) > SEASON_VER) return null;
+    /* v109 — 손상 시 .corrupt 보존 + .bak 복구 (구조 검증만 복구 판정, 구단 불일치는 아래에서 별도) */
+    const d = saveRecover109(SEASON_KEY, x => Array.isArray(x.sched) && !!x.rec && !!x.rotList
+      && x.v != null && isFinite(Number(x.v)) && Number(x.v) >= 1 && Number(x.v) <= SEASON_VER, '시즌');
+    if (!d) return null;
     if (d.my !== MY) return null;
     if ((d.school || 0) !== ((CLUB && CLUB.school) || 0)) return null;
     if (d.v < SEASON_VER) seasonMigrate30(d);
@@ -10373,16 +10406,14 @@ function seasonLoad() {
       if (!d.rotList[k] || !d.rotList[k].length) d.rotList[k] = seasonArms(k).map(p => p.name);
     });
     return d;
-  } catch (e) {
-    /* v38b — [B-18] 깨진 시즌 JSON 백업 */
-    try { const raw = localStorage.getItem(SEASON_KEY); if (raw) localStorage.setItem(SEASON_KEY + '.bak', raw); } catch (_) {}
-    return null;
-  }
+  } catch (e) { return null; }
 }
 function seasonSave() {
   const d = SEASON.d; if (!d) return false;
   d.updated = Date.now();
-  try { localStorage.setItem(SEASON_KEY, JSON.stringify(d)); return true; }
+  const rawS = JSON.stringify(d);
+  saveRotate109(SEASON_KEY, rawS);   /* v109 — 직전 정상본 회전 */
+  try { localStorage.setItem(SEASON_KEY, rawS); return true; }
   catch (e) { if (saveQuota(e)) saveWarn('시즌 저장'); return false; }
 }
 function seasonClear() {
@@ -23201,18 +23232,10 @@ function migrateClub(c) {
   return c;
 }
 function loadClub() {
-  try {
-    const raw = localStorage.getItem(CLUB_KEY);
-    if (!raw) return null;
-    const c = JSON.parse(raw);
-    if (!c || !c.lineup) return null;
-    if (!Array.isArray(c.bat) && !c.r1) return null;
-    return migrateClub(c);
-  } catch (e) {
-    /* v38b — [B-18] 깨진 JSON 은 원본을 .bak 으로 남겨 둔다(다음 로드도 계속 null 이 되는 일 방지) */
-    try { const raw = localStorage.getItem(CLUB_KEY); if (raw) localStorage.setItem(CLUB_KEY + '.bak', raw); } catch (_) {}
-    return null;
-  }
+  /* v109 — 손상 시 .corrupt 보존 + .bak 복구 + 토스트. 백업도 없으면 원본만 보존하고 null */
+  const c = saveRecover109(CLUB_KEY, x => !!x.lineup && (Array.isArray(x.bat) || !!x.r1), '야구부');
+  if (!c) return null;
+  try { return migrateClub(c); } catch (e) { return null; }
 }
 /* v38b — [B-17] 용량 초과를 조용히 삼키지 않는다. **다른 게임(dot-soccer-v3-save) 키는 절대 지우지 않는다.** */
 function saveWarn(what) {
@@ -23233,6 +23256,7 @@ function saveQuota(e) {
 function saveClub() {
   if (!CLUB) return false;
   let raw; try { raw = JSON.stringify(CLUB); } catch (e) { return false; }
+  saveRotate109(CLUB_KEY, raw);   /* v109 — 직전 정상본 회전 */
   try { localStorage.setItem(CLUB_KEY, raw); return true; }
   catch (e) { if (saveQuota(e)) saveWarn('야구부 저장'); else saveNote(e); return false; }
 }
@@ -24660,6 +24684,10 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v109', d: '2026-12-21', t: '세이브 백업·복구 · 자동 진행 팀토크 자동 선택', b: [
+    '저장할 때마다 직전 정상 기록을 백업으로 남깁니다. 기록이 손상되면 원본을 보존한 채 백업에서 복구하고 알려 드립니다. 백업이 없을 때도 원본은 지우지 않습니다.',
+    '자동 진행 중 5회 팀토크·이벤트 선택이 떠도 무기한 멈추지 않습니다. 잠깐 보여준 뒤 추천 선택을 자동으로 적용하고 경기를 이어갑니다.'
+  ] },
   { v: 'v108', d: '2026-12-18', t: '전국대회 투수 로테이션 · 일괄 시뮬 원탭 정비 · 우승 세레머니 저장 · 후반 스케일 완화', b: [
     '전국대회(황금사자배·청룡대기·봉황대기) 경기에도 투수 휴식과 선발 로테이션이 기록됩니다. 한 선발이 대회 7경기를 연투하며 체력이 15%까지 떨어지던 문제를 고쳤습니다.',
     '연습경기 일괄 시뮬 결과 창에서 [팀 휴식 +30]·[추천 라인업 복구]를 한 번에 누를 수 있습니다. 자동 로테이션 안내에는 학년·포지션이 함께 표시됩니다.',
@@ -30423,6 +30451,15 @@ function wcutOpen(def, o) {
   $('wcut').classList.remove('hidden');
   wcutPaint();
   navPush('wcut');
+  /* v109 — 자동 진행 중 컷(팀토크·이벤트)이 무기한 정지하지 않게: 잠깐 보여준 뒤 추천 선택 자동 적용 */
+  if (inGame97 && WCUT.savedAuto) {
+    const cutId109 = WCUT.id;
+    setTimeout(() => {
+      if (WCUT.open && WCUT.id === cutId109 && WCUT.savedAuto) {
+        try { v61AutoResolve(); toast('자동 진행 — 추천 선택을 적용했어요'); } catch (e) {}
+      }
+    }, 1100);
+  }
   try { sfxUnlock(); sfx.ui(); } catch (e) {}
   WCUT.n++;
   return { id: WCUT.id, mode: WCUT.mode, beats: (def.beats || []).length, opts: (def.opts || []).length };
@@ -44705,7 +44742,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=108', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=109', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
