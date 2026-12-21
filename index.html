@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v111 고교야구</title>
+<title>꼬마베이스볼 · v112 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8520,13 +8520,19 @@ html,body{
 #mgrTut .mtArt{height:58%;right:-4px}
 /* v102 — 훈련 결과: 최고 성장 줄이 패널 경계에서 잘리지 않게 숨통 */
 #train .trPanel{padding-bottom:12px!important}
+
+/* v112 — 홈 하단 바로가기 줄이 탭바에 반쯤 가려지던 것: sticky 위치를 탭바 위 8px로
+   띄우고, 흐름 여백(homeEnd 70px)을 줄여 끝까지 스크롤해도 빈 공간이 남지 않게 한다 */
+#hub .hubBody{padding-bottom:14px;scroll-padding-bottom:14px}
+#hub .hubBody .homeLinks{bottom:8px;margin-bottom:0}
+#hub .hubBody .homeEnd{height:14px}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v110</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v112</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8544,7 +8550,7 @@ html,body{
     <section id="board">
       <div class="sb-row">
         <div class="team away" id="teamAway">
-          <img class="lg" id="awayLogo" src="assets/logos/logo_02.png" alt=""><span class="tname" id="awayName">부산 해일</span>
+          <img loading="lazy" decoding="async" class="lg" id="awayLogo" src="assets/logos/logo_02.png" alt=""><span class="tname" id="awayName">부산 해일</span>
           <span class="mineMark" id="awayMine" style="display:none">내</span>
           <span class="score" id="scoreAway">0</span>
         </div>
@@ -8556,7 +8562,7 @@ html,body{
         <div class="team home" id="teamHome">
           <span class="score" id="scoreHome">0</span>
           <span class="mineMark" id="homeMine" style="display:none">내</span>
-          <span class="tname" id="homeName">서울 백랑</span><img class="lg" id="homeLogo" src="assets/logos/logo_01.png" alt="">
+          <span class="tname" id="homeName">서울 백랑</span><img loading="lazy" decoding="async" class="lg" id="homeLogo" src="assets/logos/logo_01.png" alt="">
         </div>
       </div>
       <div class="sb-sub">
@@ -8618,8 +8624,8 @@ html,body{
       <div class="bl o" id="blO"><i>O</i><span class="dots"><em></em><em></em></span><b>0</b></div>
     </div>
     <div id="pitBadge" hidden><span>구속</span><b id="pbKmh">0</b><span>km/h</span></div>
-    <div class="corner" id="cornerL"><img id="cornerLImg" alt="" src="assets/logos/logo_02.png"><span>AWAY</span></div>
-    <div class="corner" id="cornerR"><img id="cornerRImg" alt="" src="assets/logos/logo_01.png"><span>HOME</span></div>
+    <div class="corner" id="cornerL"><img loading="lazy" decoding="async" id="cornerLImg" alt="" src="assets/logos/logo_02.png"><span>AWAY</span></div>
+    <div class="corner" id="cornerR"><img loading="lazy" decoding="async" id="cornerRImg" alt="" src="assets/logos/logo_01.png"><span>HOME</span></div>
     <!-- v92 — 볼배합 수싸움: 경기 흐름을 가리지 않는 작은 아이콘 버튼 3개(수비=사인 · 공격=노림) -->
     <div id="mixBar" aria-label="볼배합"></div>
     <!-- v94 — 볼배합 선택 배지: 결과 팝과 겹치지 않게 버튼 바로 위에 띄운다 -->
@@ -8627,18 +8633,18 @@ html,body{
     <button id="skipBtn" hidden><b>▶▶</b> 스킵하기</button>
     <!-- v25 — 학교 응원전 치어리더 컷신(비차단·약 2초·터치 통과) -->
     <div id="cheerCut" class="hidden" aria-hidden="true">
-      <img id="cheerCutImg" src="assets/scenes/cheer_girl.webp" alt="">
+      <img loading="lazy" decoding="async" id="cheerCutImg" src="assets/scenes/cheer_girl.webp" alt="">
       <div class="tx"><b id="cheerCutT">짝짝짝!</b><span id="cheerCutS"></span></div>
     </div>
     <div id="live"><i></i>LIVE</div>
     <!-- v61 — 매니저 돌발 제보(비차단) -->
-    <div id="mgrRep" class="hidden" aria-hidden="true"><img src="assets/scenes/mgr_1.webp" alt="">
+    <div id="mgrRep" class="hidden" aria-hidden="true"><img loading="lazy" decoding="async" src="assets/scenes/mgr_1.webp" alt="">
       <div class="tx"><b>한서연 <em>제보</em></b><span></span></div></div>
     <div id="talkChip"></div>
     <div id="idLegend"><span class="dt m"></span>내 팀<span class="sp"></span><span class="dt r"></span>상대</div>
     <div id="camTag">CAM</div>
     <div id="venueTag"><i></i><span id="venueTxt">전국대회 스타디움</span></div>
-    <div id="venueFlash"><img id="venueFlashImg" src="assets/scenes/school_ground.webp" alt=""><div class="vf"><b id="venueFlashT">학교 흙운동장</b><span id="venueFlashS">SCHOOL GROUND</span></div></div>
+    <div id="venueFlash"><img loading="lazy" decoding="async" id="venueFlashImg" src="assets/scenes/school_ground.webp" alt=""><div class="vf"><b id="venueFlashT">학교 흙운동장</b><span id="venueFlashS">SCHOOL GROUND</span></div></div>
     <div id="zoneMini">
       <div class="zTop"><span class="zType" id="zType">직구</span><span class="zKmh" id="zKmh">0km</span></div>
       <canvas id="zCv" width="156" height="104"></canvas>
@@ -8691,7 +8697,7 @@ html,body{
     <!-- v61 — 홈런·끝내기·삼진 도파민 컷인 -->
     <div id="bigCut" class="hidden" aria-hidden="true">
       <div class="bcIn">
-        <div class="bcImg"><img id="bcImg" src="assets/scenes/walkoff_climax.webp" alt=""></div>
+        <div class="bcImg"><img loading="lazy" decoding="async" id="bcImg" src="assets/scenes/walkoff_climax.webp" alt=""></div>
         <div class="bcTx">
           <b id="bcT"><i>HOME RUN</i>홈런!</b>
           <span id="bcS"></span>
@@ -8702,10 +8708,10 @@ html,body{
     </div>
     <!-- v77 — 승부처 '투수 vs 타자' 사선 VS 컷인 (1.4초) -->
     <div id="vsCut" class="hidden" aria-hidden="true">
-      <div class="vcL" id="vcL"><img id="vcPitImg" alt="">
+      <div class="vcL" id="vcL"><img loading="lazy" decoding="async" id="vcPitImg" alt="">
         <div class="vcNm"><i>투수</i><b id="vcPitNm">—</b><span id="vcPitSt">—</span></div>
       </div>
-      <div class="vcR" id="vcR"><img id="vcBatImg" alt="">
+      <div class="vcR" id="vcR"><img loading="lazy" decoding="async" id="vcBatImg" alt="">
         <div class="vcNm"><i>타자</i><b id="vcBatNm">—</b><span id="vcBatSt">—</span></div>
       </div>
       <div class="vcSplit"></div>
@@ -8772,12 +8778,12 @@ html,body{
        · 저장된 구단이 있으면 [이어하기](구단명·시즌·주차) + [새 야구부 창단]
        · 저장된 구단이 없으면 [새 야구부 창단] 하나 → 오프닝 4컷 → 학교 선택 -->
   <div id="titleScreen" aria-label="타이틀 화면">
-    <img class="tsBg" src="assets/scenes/school_ground.webp" alt="" aria-hidden="true">
+    <img fetchpriority="high" decoding="async" class="tsBg" src="assets/scenes/school_ground.webp" alt="" aria-hidden="true">
     <div class="tsShade" aria-hidden="true"></div>
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v110</i></div>
+          <div class="tsKick">고교야구 감독기<i>v112</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -8811,7 +8817,7 @@ html,body{
 
   <div id="hub" class="screen hidden">
     <header class="hubHead">
-      <img class="hlg" id="hubLogo" src="assets/logos/logo_01.png" alt="">
+      <img loading="lazy" decoding="async" class="hlg" id="hubLogo" src="assets/logos/logo_01.png" alt="">
       <div class="id">
         <div class="nm" id="hubName"><span>내 학교</span><i id="hubSeason">시즌1</i></div>
         <div class="sub" id="hubSub">—</div>
@@ -8825,11 +8831,11 @@ html,body{
     </header>
     <div class="hubBody" id="hubBody"></div>
     <nav class="hubTabs" id="hubTabs">
-      <button data-tab="dash"><img src="assets/hub/tab_home.webp" alt=""><b>홈</b><i>야구부 홈</i></button>
-      <button data-tab="locker"><img src="assets/hub/tab_locker.webp" alt=""><b>라커룸</b><i>팀관리</i></button>
-      <button data-tab="office"><img src="assets/hub/tab_office.webp" alt=""><b>감독실</b><i>코치·학생</i></button>
-      <button data-tab="season"><img src="assets/hub/tab_season.webp" alt=""><b>시즌</b><i>리그·128강</i></button>
-      <button data-tab="ops"><img src="assets/hub/tab_ops.webp" alt=""><b>운영</b><i>시설·자금</i></button>
+      <button data-tab="dash"><img loading="lazy" decoding="async" src="assets/hub/tab_home.webp" alt=""><b>홈</b><i>야구부 홈</i></button>
+      <button data-tab="locker"><img loading="lazy" decoding="async" src="assets/hub/tab_locker.webp" alt=""><b>라커룸</b><i>팀관리</i></button>
+      <button data-tab="office"><img loading="lazy" decoding="async" src="assets/hub/tab_office.webp" alt=""><b>감독실</b><i>코치·학생</i></button>
+      <button data-tab="season"><img loading="lazy" decoding="async" src="assets/hub/tab_season.webp" alt=""><b>시즌</b><i>리그·128강</i></button>
+      <button data-tab="ops"><img loading="lazy" decoding="async" src="assets/hub/tab_ops.webp" alt=""><b>운영</b><i>시설·자금</i></button>
     </nav>
   </div>
 
@@ -8847,7 +8853,7 @@ html,body{
   <div id="trophy" class="hidden">
     <div class="confetti" id="confetti"></div>
     <div class="trBox">
-      <img class="trArt" src="assets/scenes/event_2_championship.webp" alt="">
+      <img loading="lazy" decoding="async" class="trArt" src="assets/scenes/event_2_championship.webp" alt="">
       <svg class="cup" viewBox="0 0 100 110" aria-hidden="true">
         <defs>
           <linearGradient id="goldG" x1="0" y1="0" x2="1" y2="1">
@@ -8870,13 +8876,13 @@ html,body{
     </div>
   </div>
 
-  <div id="fxbanner"><div class="fb"><img id="fxbannerImg" src="assets/scenes/event_3_awakening.webp" alt=""><div class="tx"><b id="fxbannerT"></b><span id="fxbannerS"></span></div></div></div>
+  <div id="fxbanner"><div class="fb"><img loading="lazy" decoding="async" id="fxbannerImg" src="assets/scenes/event_3_awakening.webp" alt=""><div class="tx"><b id="fxbannerT"></b><span id="fxbannerS"></span></div></div></div>
 
   <div id="toast"></div>
 
   <div id="intro" class="hidden" aria-label="오프닝">
     <div class="ciStage">
-      <img id="introImg" src="assets/scenes/intro_1.webp" alt="">
+      <img loading="lazy" decoding="async" id="introImg" src="assets/scenes/intro_1.webp" alt="">
       <div class="ciHead"><b>꼬마베이스볼 · 오프닝</b><span class="step" id="introStep">1 / 4</span></div>
       <div class="ciCap"><h3 id="introT">첫 만남</h3><p id="introP"></p><div class="ciDots" id="introDots"></div></div>
     </div>
@@ -8889,7 +8895,7 @@ html,body{
 
   <div id="cine" class="hidden" aria-label="드래프트 TV 컷신">
     <div class="ciStage">
-      <img id="cineImg" src="assets/scenes/draft_tv_family.webp" alt="">
+      <img loading="lazy" decoding="async" id="cineImg" src="assets/scenes/draft_tv_family.webp" alt="">
       <div class="ciHead"><b id="cineTop">프로야구 신인 드래프트 · TV 중계</b><span class="step" id="cineStep">1 / 2</span></div>
       <div class="ciCap"><h3 id="cineT">TV 앞에 모인 가족</h3><p id="cineP"></p><div class="dtvWrap" id="cineList" style="max-height:118px;overflow:auto;text-align:left;margin-top:6px"></div><div class="ciDots" id="cineDots"></div></div>
     </div>
@@ -8907,7 +8913,7 @@ html,body{
     <div class="mtTop"><b>야구부 첫걸음</b><span id="mtStep">1 / 4</span>
       <button class="mtSkip" id="mtSkip">건너뛰기</button></div>
     <div class="mtStage" id="mtStage">
-      <img class="mtArt" id="mtArt" src="assets/managers/junho_full.webp" alt="강준호">
+      <img loading="lazy" decoding="async" class="mtArt" id="mtArt" src="assets/managers/junho_full.webp" alt="강준호">
       <svg class="mtGuide" id="mtGuide" viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true">
         <path id="mtGuidePath" d="" fill="none" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="4 5" stroke-linecap="round"/>
         <circle id="mtGuideDot" r="3.2" cx="-9" cy="-9" fill="#ffd166"/>
@@ -8933,7 +8939,7 @@ html,body{
       <button class="msX" id="msX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="msBody" id="msBody">
       <div class="msGlow" aria-hidden="true"></div>
-      <img class="msArt" id="msArt" src="assets/managers/seoyeon_full.webp" alt="한서연">
+      <img loading="lazy" decoding="async" class="msArt" id="msArt" src="assets/managers/seoyeon_full.webp" alt="한서연">
       <div class="msBub">
         <b id="msBubN">한서연<em id="msBubR">기록·훈련 매니저</em></b>
         <p id="msBubT">—</p>
@@ -8949,7 +8955,7 @@ html,body{
 
   <!-- v40 — 일상 웹툰 컷신(홈 휴식·회식): 그림 한 장 + 매니저 한 줄 + 효과 칩, 1탭 닫기 -->
   <div id="webtoon" class="hidden" aria-label="일상 웹툰 컷신">
-    <img class="wtArt" id="wtArt" decoding="async" src="assets/scenes/scene_rest.webp" alt="">
+    <img loading="lazy" decoding="async" class="wtArt" id="wtArt" decoding="async" src="assets/scenes/scene_rest.webp" alt="">
     <div class="wtVeil"></div>
     <div class="wtTop">
       <span class="wtKick" id="wtKick">일상</span>
@@ -8958,7 +8964,7 @@ html,body{
     </div>
     <div class="wtSp" id="wtSp"></div>
     <div class="wtCard">
-      <div class="wtWho"><img id="wtWho" src="assets/scenes/mgr_1.webp" alt=""><b id="wtWhoN">한서연</b><em id="wtWhoR">기록·훈련 매니저</em></div>
+      <div class="wtWho"><img loading="lazy" decoding="async" id="wtWho" src="assets/scenes/mgr_1.webp" alt=""><b id="wtWhoN">한서연</b><em id="wtWhoR">기록·훈련 매니저</em></div>
       <p class="wtLine" id="wtLine">—</p>
       <div class="wtChips" id="wtChips"></div>
       <div class="wtFoot"><button id="wtOk">확인</button></div>
@@ -8968,7 +8974,7 @@ html,body{
   <!-- v61 — 웹툰 이벤트 컷(라커룸 청춘 · 5회 클리닝 타임 팀 토크) -->
   <div id="wcut" class="hidden" aria-label="웹툰 이벤트 컷">
     <div class="wcStage" id="wcStage">
-      <img id="wcImg" src="assets/scenes/wc_dugout_talk.webp" alt="">
+      <img loading="lazy" decoding="async" id="wcImg" src="assets/scenes/wc_dugout_talk.webp" alt="">
       <div class="wcVeil"></div>
       <div class="wcTop">
         <span class="wcKick" id="wcKick">라커룸 · 청춘</span>
@@ -8990,7 +8996,7 @@ html,body{
   <!-- v61 — 홈런·끝내기·삼진 도파민 컷인 -->
   <div id="bigCut" class="hidden" aria-hidden="true">
     <div class="bcIn">
-      <div class="bcImg"><img id="bcImg" src="assets/scenes/walkoff_climax.webp" alt=""></div>
+      <div class="bcImg"><img loading="lazy" decoding="async" id="bcImg" src="assets/scenes/walkoff_climax.webp" alt=""></div>
       <div class="bcTx">
         <b id="bcT"><i>HOME RUN</i>홈런!</b>
         <span id="bcS"></span>
@@ -12941,9 +12947,13 @@ function applyVenueGeom(key) {
 }
 /* 캔버스 y 환산 — v27 좌표(2루 .430 · 홈 .898)를 지금 구장의 2루·홈 기준으로 옮긴다 */
 function fieldPY(y) { return GEO.b2.y + (y - .430) * ((GEO.plate.y - GEO.b2.y) / .468); }
-function loadFieldArt(done) {
-  let left = Object.keys(FIELD_ART).length;
-  Object.keys(FIELD_ART).forEach(k => {
+function loadFieldArt(done, keys) {
+  /* v112 — 부팅에는 지금 구장 1장만 받고, 나머지 구장은 그 구장으로 바뀔 때 받는다 */
+  const list = (keys && keys.length ? keys : Object.keys(FIELD_ART))
+    .filter(k => FIELD_ART[k] && !(FIELD_IMG[k] && FIELD_IMG[k].ok));
+  let left = list.length;
+  if (!left) { if (done) done(); return; }
+  list.forEach(k => {
     const im = new Image();
     FIELD_IMG[k] = { el: im, ok: false };
     im.onload = () => { FIELD_IMG[k].ok = true; if (!--left && done) done(); if (k === FIELD_VENUE.mode) buildBg(); };
@@ -12956,6 +12966,7 @@ function setVenue(mode, splash) {
   const A = fieldArt();
   FIELD_VENUE.label = A.label; FIELD_VENUE.sub = A.sub;
   applyVenueGeom(FIELD_VENUE.mode);
+  if (!(FIELD_IMG[FIELD_VENUE.mode] && FIELD_IMG[FIELD_VENUE.mode].ok)) loadFieldArt(() => { buildBg(); }, [FIELD_VENUE.mode]);
   const tag = $('venueTag'), txt = $('venueTxt');
   if (tag) { tag.classList.add('on'); tag.classList.toggle('stad', FIELD_VENUE.mode !== 'school'); tag.classList.toggle('sun', FIELD_VENUE.mode === 'sunset'); }
   if (txt) txt.textContent = FIELD_VENUE.label;
@@ -14701,7 +14712,7 @@ function bgmEl(mode) {
       a = document.createElement('audio');
       a.id = m === 'game' ? 'bgmMatch' : m === 'clutch' ? 'bgmClutch' : 'bgmLobby';
       a.src = src;
-      a.loop = true; a.preload = 'auto'; a.volume = 0;
+      a.loop = true; a.preload = 'none'; a.volume = 0;   /* v112 — 재생할 때 받는다 */
       a.setAttribute('playsinline', '');
       a.setAttribute('aria-hidden', 'true');
       a.dataset.bgm = m;
@@ -14745,10 +14756,11 @@ function bgmMode() {
 }
 function bgmPlay(mode) {
   const m = mode === 'game' ? 'game' : mode === 'clutch' ? 'clutch' : 'hub';
-  const a = bgmEl(m);
   BGM.mode = m; BGM.want = m;
-  if (!a) return false;
+  /* v112 — 첫 터치 전에는 <audio>를 만들지도 않는다(만드는 순간 preload로 곡 전체를 받던 것) */
   if (!BGM.on || SFX.muted || !BGM_MP3.unlocked) { BGM.playing = false; return false; }
+  const a = bgmEl(m);
+  if (!a) return false;
   BGM_MP3.active = m;
   if (a.paused) {
     try {
@@ -22073,8 +22085,9 @@ function setupMatch(mine, rival, startAuto, venue) {
   syncFieldSize();
   /* v38b — 우리 학교 경기면 라인업 검증 후 진입 */
   if (mine === MY && hasClub()) repairLineup();
-  /* v20 — 경기장 치비 스프라이트를 경기 진입 때 반드시 선로드(훈련장을 안 열었어도) */
-  chibiLoad();
+  /* v20 — 경기장 치비 스프라이트를 경기 진입 때 반드시 선로드(훈련장을 안 열었어도)
+     v112 — 부팅 미리보기(startAuto=false)에서는 받지 않는다. 실제 경기 진입 때 받는다 */
+  if (startAuto) chibiLoad();
   fieldChibiReset();
   /* v25 — 새 경기에는 응원 보너스·컷신을 초기화 */
   CHEER.buff = null; CHEER_BUFF_USED = 0;
@@ -22109,7 +22122,7 @@ function setupMatch(mine, rival, startAuto, venue) {
   /* v77 — 경기마다 VS 컷인·수비 컷인 횟수를 새로 센다 + 새 컷인 그림을 미리 받아 둔다(첫 발동에 빈 칸이 없게) */
   try { vsCutReset(); } catch (e) {}
   try { clearTimeout(BANNER_AFTER.t); } catch (e) {}   /* v77 — 지난 경기의 지연 배너가 새 경기에 뜨지 않게 */
-  try { ['cut_dive', 'cut_dp'].forEach(n => { const im = new Image(); im.src = 'assets/scenes/' + n + '.webp'; }); } catch (e) {}
+  if (startAuto) try { ['cut_dive', 'cut_dp'].forEach(n => { const im = new Image(); im.src = 'assets/scenes/' + n + '.webp'; }); } catch (e) {}   /* v112 — 부팅 미리보기에서는 받지 않는다 */
   try { DEFCUT.dive = 0; DEFCUT.dp = 0; DEFCUT.log.length = 0; } catch (e) {}
   st.sp51 = (TEAMS[mine] && TEAMS[mine].rotation[0]) ? TEAMS[mine].rotation[0].name : '';   /* v51 — 오늘 선발(보직 기록용) */
   [mine, rival].forEach(k => {
@@ -24755,6 +24768,10 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v112', d: '2026-12-21', t: '첫 화면이 가벼워졌어요', b: [
+    '타이틀 화면에서는 꼭 필요한 그림만 먼저 받고, 선수 얼굴·구장 배경·배경음은 화면 뒤에서 천천히 받습니다. 느린 회선에서도 첫 화면이 먼저 뜹니다.',
+    '홈 하단 바로가기 줄이 탭바에 반쯤 가려지던 여백을 정리했습니다.'
+  ] },
   { v: 'v111', d: '2026-12-21', t: '창단부터 첫 경기까지 짧아졌어요', b: [
     '신입생 뽑기에 [25명 한 번에 뽑기]가 생겼고, 뽑은 뒤 [창단하고 바로 경기로]를 누르면 허브를 거치지 않고 첫 경기로 직행합니다.',
     '첫 안내 카드는 한 번에 4장이 아니라 허브에 돌아올 때마다 한 장씩 나눠서 보여줍니다. 카드에서 바로 경기로 나갈 수도 있어요.'
@@ -44889,8 +44906,25 @@ setupMatch(hasClub() ? MY : (AI_KEYS[0] || TEAM_KEYS[0]), hasClub() ? (AI_KEYS[0
 renderTeamGrid();
 updateHud();
 sfxMute(false);
-loadSprites(() => { updateHud(); });
-loadFieldArt(() => { buildBg(); });
+/* v112 — 첫 화면(타이틀) 뒤로 미루는 선로딩: 얼굴 칩 455장·치비·나머지 구장은
+   타이틀이 뜬 뒤 유휴 시간이나 첫 터치 때 받는다. 경기에 바로 들어가면
+   setupMatch(startAuto)가 치비를, setVenue가 그 구장 그림을 즉시 받는다.
+   얼굴 칩이 늦으면 토큰은 실루엣으로 먼저 그려졌다가 도착하는 대로 채워진다. */
+let bootArt112Done = false;
+function bootArt112() {
+  if (bootArt112Done) return;
+  bootArt112Done = true;
+  loadSprites(() => { updateHud(); });
+  try { chibiLoad(); } catch (e) {}
+  loadFieldArt(() => { buildBg(); });
+}
+loadFieldArt(() => { buildBg(); }, [FIELD_VENUE.mode]);
+/* 타이틀 그림이 먼저 도착하도록 최소 3.5초는 비켜 둔다(첫 터치면 바로 시작) */
+setTimeout(() => {
+  if (window.requestIdleCallback) requestIdleCallback(bootArt112, { timeout: 2000 });
+  else bootArt112();
+}, 3500);
+window.addEventListener('pointerdown', bootArt112, { once: true });
 $('select').classList.add('hidden');
 /* v81 — 부팅은 **타이틀 화면**부터. 홈·창단 화면은 [이어하기]/[새 야구부 창단]을 누를 때 연다.
    (예전: 여기서 바로 showHub/openCreate 를 열고 0.52초 뒤 maybeAutoIntro 가 덮어 화면이 번쩍였다) */
@@ -44909,7 +44943,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=109', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=112', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
