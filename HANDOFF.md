@@ -1,3 +1,7 @@
+> 기준 **v113 · 2026-12-21 · 라이브 `?v=113`** — 바뀐 파일: `index.html`(플레이볼 휘슬 합성 `sfx.playball` — 파일 없이 심판 휘슬 2회+관중 술렁임, `startGame`에서 호출, 첫 터치 전·음소거·컨텍스트 정지 시 미생성, 기존 `VOL.sfx` 마스터·음소거 연동 · NOTICES·버전) · `sw.js`(캐시 `dot-baseball-v113-20261221`) · `manifest.json`(아이콘 쿼리 v113) · `tools/check_v113.py` · `HANDOFF.md`.
+> 작업지시: 야구 효과음부터 — 기존 v68c/v96 효과음(타격·헛스윙·포구·환호·버튼 등, 녹음 우선+합성 폴백, BGM·효과음 개별 볼륨)이 이미 있어, 비어 있던 경기 시작 플레이볼 휘슬만 합성으로 추가.
+> 검증: 390×844 `tools/check_v113.py` 13/13 PASS — 첫 터치 전 AudioContext 미생성, 녹음 버퍼 제거 시 bat/whiff/mitt/cheer/ui/playball 합성 노드 생성, 음소거 시 노드 0·마스터 0, 볼륨 40% 마스터 반영, 창단→경기 시작 playball 호출, pageerror 0. 저장 스키마 `c.v 38` 유지, 새 그림·소리 파일 없음.
+>
 > 기준 **v112 · 2026-12-21 · 라이브 `?v=112`** — 바뀐 파일: `index.html`(로딩·여백 정리 — 정적 숨은 화면 그림 `loading=lazy`, 얼굴 칩 455장·치비·나머지 구장 배경 선로딩을 타이틀 뒤 유휴(최소 3.5초)/첫 터치로 지연 `bootArt112`, 부팅 구장은 현재 구장 1장만 `loadFieldArt(keys)`, BGM은 첫 터치 전 `<audio>` 미생성·`preload=none`, 부팅 미리보기 `setupMatch(startAuto=false)`에서 치비·컷인 선로딩 생략, 허브 바로가기 줄 sticky `bottom:8px`+`homeEnd` 70→14px, 타이틀/브랜드 버전 표기 v110 잔존 수정, NOTICES) · `sw.js`(캐시 `dot-baseball-v112-20261221`) · `manifest.json`(아이콘 쿼리 v112) · `tools/check_v112.py` · `HANDOFF.md`.
 > 작업지시: 감사 로드맵 ⑤ — M2 로딩·캐시, M1 허브 여백. 실측 전후(390×844 콜드, 로컬): 첫 화면 구간 요청 524건·8.25MB(load+3s, 얼굴 칩 455·치비 39·씬 16·BGM 포함) → 14건·3.44MB(load 시점, 얼굴 칩·치비·BGM 0건). 남은 3.44MB 중 2.90MB는 index.html 단일 파일 자체. 허브 바로가기 줄 하단 776→764(탭바 786, top/bottom 스크롤 모두 안 가림).
 > 명성 확인만: 시즌 획득 상한 110(`FAME105`)·감독 단계 문턱 0/80/180/300/420 유지, 조정 없음. 감사 실측 시즌 +85~97은 상한 안이라 단계 소진은 4~5시즌 설계대로.
