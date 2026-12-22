@@ -12,7 +12,7 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v113 고교야구</title>
+<title>꼬마베이스볼 · v114 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8532,7 +8532,7 @@ html,body{
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v113</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v114</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8783,7 +8783,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v113</i></div>
+          <div class="tsKick">고교야구 감독기<i>v114</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -15924,8 +15924,9 @@ function clutchDelegate(quiet) {
 /* 직접 타격 — 감독 모드 자동 중계를 잠시 멈추고 스윙 입력을 받는다 */
 function clutchStart() {
   const C = st.clutch; if (!C) return null;
+  const fromAsk = !!C.ask;   /* v114 — 배너(clutchCheck)가 저장한 자동 상태를 덮어쓰지 않는다 */
   C.ask = false; C.t = 0; C.on = true; C.pitchNo = 0; C.done = '';
-  C.saveRate = st.rate; C.saveAuto = !!st.auto;
+  C.saveRate = st.rate; if (!fromAsk) C.saveAuto = !!st.auto;
   clutchAskHide();
   try { releaseGame('clutch'); } catch (e) {}
   st.rate = 1; st.auto = true; st.paused = false; st.stage = 'idle';
@@ -15989,6 +15990,7 @@ function clutchEnd(reason) {
 function clutchAbort() {   /* 경기 종료·이닝 종료·관리자 스킵 등 — 조용히 정리 */
   const C = st.clutch;
   if (!C) return;
+  if (C.on || C.ask) st.auto = C.saveAuto !== false;   /* v114 — C.on/C.ask 판정은 아래 C.on=false 전에 한다 */
   if (C.on) { C.on = false; st.rate = C.saveRate || 1; }
   try { BGM.force = null; bgmSync(); } catch (e) {}    /* v96 — 승부처가 중간에 끊겨도 경기 곡으로 */
   C.ask = false; st.manual = null;
@@ -19220,11 +19222,12 @@ function v92HuntPop(plan, out, runs) {
   const to = Math.min(4, bm ? bm.to : 1);
   const word = out ? '아웃' : to >= 4 ? '홈런!' : to === 3 ? '3루타!' : to === 2 ? '2루타!' : '안타!';
   const huntKo = V92_NAME[v.hunt] || '노림';
-  const line = '[' + huntKo + ' 적중 → ' + word + ']';
+  const mine = battingKey() === st.my;   /* v114 — 우리 노림만 '노림수 적중!', 상대(AI) 노림은 따로 적는다 */
+  const line = '[' + huntKo + (mine ? ' 적중 → ' : ' 상대 벤치 노림 적중 → ') + word + ']';
   V92.pops++;
   V92.lastPop = { kind: 'hunt', hunt: v.hunt, pitch: plan.pt && plan.pt.key, result: word, out: !!out };
   const bp = basePoint(to);
-  m42Pop('노림수 적중!', bp.x, bp.y - 30, 'rgba(255,226,150,.99)');
+  m42Pop(mine ? (out ? '잡혔다' : '노림수 적중!') : (out ? '상대 노림 잡혔다' : '상대 벤치 노림 적중'), bp.x, bp.y - 30, 'rgba(255,226,150,.99)');
   say(line + (out ? ' ' + (plan.respName || '야수') + '가 잡아냅니다.' : ' 타구가 뚫렸습니다!'), anPick('hit'), 1.8);
   v92Log(line, 'hunt');
   return { line: line, to: to, out: !!out };
@@ -26665,7 +26668,7 @@ function hubSeason() {
       if (d.phase === 'done') return '';
       if (inTour) return d.tour && d.tour.idx === TOUR8.idx
         ? `<div class="tourAlert"><b>봉황대기 8강</b><span>가을의 8개교 단판 토너먼트 — ${d.tour && !d.tour.done ? (TOUR_LABEL[d.tour.r] || '') + ' 한 경기' : '탈락'}로 갈리고, 남은 두 자리는 친선 평가전으로 채웁니다.</span></div>`
-        : `<div class="tourAlert"><b>단판 승부</b><span>지면 즉시 탈락 — ${d.tour ? (TOUR_LABEL[d.tour.r] || '') + ' ' : ''}한 경기로 여름이 끝납니다. 다음 경기는 없습니다.</span></div>`;
+        : `<div class="tourAlert"><b>단판 승부</b><span>${d.tour && d.tour.myOut ? '대회 탈락 — 여름이 끝났습니다.' : `지면 즉시 탈락 — ${d.tour ? (TOUR_LABEL[d.tour.r] || '') + ' ' : ''}한 경기로 여름이 끝납니다. 다음 경기는 없습니다.`}</span></div>`;
       if (up) return `<div class="tourAlert"><b>단판 승부</b><span>${up.name} 일정 — 전국대회는 단판 토너먼트, 지면 즉시 탈락입니다.</span></div>`;
       return (d.tourHist && d.tourHist.length) ? `<div class="tourAlert"><b>단판 승부</b><span>전국대회는 모두 단판 토너먼트입니다 · 지난 대회 ${d.tourHist.length}회 도전</span></div>` : '';
     })()}
@@ -26731,8 +26734,10 @@ function openSeasonResult() {
   const pending = !d.off;
   const plan = seasonEndPlan() || { freshCount: 0, gradCount: 0, drafted: [] };
   const off = d.off || (() => {
-    const grads = CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 3).sort((a, b) => b.ovr - a.ovr)
-      .map(p => ({ name: p.name, pos: finalPosName(p), ovr: p.ovr, pro: false }));
+    const gp = CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 3).sort((a, b) => b.ovr - a.ovr);
+    /* v114 — 프로 지명자와 진로 문구를 같은 판정(draftPreviewOf)으로 맞춘다 */
+    let pv = []; try { pv = draftPreviewOf(gp) || []; } catch (e) { pv = []; }
+    const grads = gp.map(p => { const m = pv.find(x => x.name === p.name); return { name: p.name, pos: finalPosName(p), ovr: p.ovr, pro: !!m, team: m ? m.team : undefined, round: m ? m.round : undefined }; });
     return { grads: grads, fresh: [], mid: [], midLost: [] };
   })();
   /* v89 — 비시즌이면 입학 예정 인원을 실제 전환과 같은 식으로 미리 보여 준다(0명 오표기 금지) */
@@ -27633,8 +27638,16 @@ function gameXpGrowth(seen) {
 const COMP_BAT = { C: 2, '1B': 2, '2B': 2, '3B': 1, SS: 2, LF: 2, CF: 2, RF: 2 };
 const COMP_PIT = { '선발': 3, '중간': 2, '마무리': 1, '육성': 4 };
 function newFreshman(pos, role) {
+  /* v114 — 현재 로스터의 이름·등번호는 피해서 뽑는다(동명이인·등번호 중복 방지) */
   const nums = new Set();
-  const base = role ? mkPitcher(role, .46, nums) : mkBatter(pos, .48, nums);
+  const takenN = new Set(), takenNum = new Set();
+  ((CLUB && CLUB.bat) || []).concat((CLUB && CLUB.pit) || []).forEach(x => { takenN.add(x.name); if (x.num != null) { takenNum.add(x.num); nums.add(x.num); } });
+  let base = null;
+  for (let k = 0; k < 30; k++) {
+    nums.clear(); takenNum.forEach(n => nums.add(n));
+    base = role ? mkPitcher(role, .46, nums) : mkBatter(pos, .48, nums);
+    if (!takenN.has(base.name)) break;
+  }
   const p = tagP(base);
   const g = 1;
   /* v55 — 신입생 초기 OVR 39~50 → 51~62
@@ -45427,7 +45440,7 @@ function v66OpTap(k) {
   const listNow = mineBat ? V66_OP_ATK : V66_OP_DEF;
   if (!listNow.some(o => o.k === k)) return;
   if (mineBat) {
-    if (k === 'hitrun' && !v66HitrunReady()) return toast('히트앤런 — 2사 이전, 1·2루 주자가 있을 때 쓸 수 있습니다');
+    if (k === 'hitrun' && !v66HitrunReady()) return toast('히트앤런 — 2사 이전, 1루 또는 2루 주자가 있을 때 쓸 수 있습니다');
     /* v95 — 번트는 주자가 없거나 2사면 지시해도 엔진이 무시했다(눌리는데 결과는 평범한 스윙) */
     if (k === 'bunt' && !v95BuntReady()) return toast('번트 — ' + v95BuntWhy());
     v66OpDefault();
