@@ -19222,11 +19222,11 @@ function v92HuntPop(plan, out, runs) {
   const word = out ? '아웃' : to >= 4 ? '홈런!' : to === 3 ? '3루타!' : to === 2 ? '2루타!' : '안타!';
   const huntKo = V92_NAME[v.hunt] || '노림';
   const mine = battingKey() === st.my;   /* v114 — 우리 노림만 '노림수 적중!', 상대(AI) 노림은 따로 적는다 */
-  const line = '[' + huntKo + (mine ? ' 적중 → ' : ' 상대 벤치 노림 적중 → ') + word + ']';
+  const line = '[' + (mine ? '우리 타자' : '상대 타자') + ' · ' + huntKo + ' · ' + word + ']';
   V92.pops++;
   V92.lastPop = { kind: 'hunt', hunt: v.hunt, pitch: plan.pt && plan.pt.key, result: word, out: !!out };
   const bp = basePoint(to);
-  m42Pop(mine ? (out ? '잡혔다' : '노림수 적중!') : (out ? '상대 노림 잡혔다' : '상대 벤치 노림 적중'), bp.x, bp.y - 30, 'rgba(255,226,150,.99)');
+  m42Pop(mine ? (out ? '우리 타자 아웃' : '우리 타자 노림 적중') : (out ? '상대 타자 아웃' : '상대 타자 노림 적중'), bp.x, bp.y - 30, 'rgba(255,226,150,.99)');
   say(line + (out ? ' ' + (plan.respName || '야수') + '가 잡아냅니다.' : ' 타구가 뚫렸습니다!'), anPick('hit'), 1.8);
   v92Log(line, 'hunt');
   return { line: line, to: to, out: !!out };
@@ -20134,8 +20134,7 @@ function applyShift() {
   if (!P.f2B) return;
   const fk = fieldingKey();
   const mode = st.shift[fk] || 'normal';
-  let b = null; try { b = curBatter(); } catch (e) {}
-  const pullSign = b && b.hand === '좌' ? 1 : -1;
+  const pullSign = batterHandEff() === '좌' ? 1 : -1;
   let sgn;
   if (mode === 'pull') sgn = pullSign;
   else if (mode === 'oppo') sgn = -pullSign;
@@ -26549,12 +26548,11 @@ function gradRows() {
      pending 쪽은 {name,pos,ovr}만 만들어 pro 가 비어 있었다. 이제 draftPreviewOf 의 지명 결과
      (pro·team·round)와 pot 을 같은 이름으로 붙여 넘긴다 — 졸업 예정 목록과 드래프트 예고가 일치한다. */
   const plan = pending ? (seasonEndPlan() || null) : null;
-  const dr = {};
-  ((plan && plan.drafted) || []).forEach(x => { if (x && x.name) dr[x.name] = x; });
+  const drafted = (plan && plan.drafted) || [];
   const g = pending
     ? CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 3).sort((a, b) => b.ovr - a.ovr)
       .map(p => {
-        const pr = dr[p.name] || null;
+        const pr = drafted.find(x => x && ((p.pid && x.pid === p.pid) || x.player === p)) || null;
         return { name: p.name, pos: finalPosName(p), ovr: p.ovr, pot: p.pot,
           pro: pr ? 1 : 0, team: pr ? pr.team : '', round: pr ? pr.round : '' };
       })
@@ -26660,14 +26658,14 @@ function hubSeason() {
     ${seasonCalStrip(d)}
     ${d.phase === 'done' ? stoveCardHtml() + asi107CardHtml() : ''}
     ${tourBannerHtml(d.tour ? d.tour.idx : (SEASON_BLOCKS.filter(b => b.kind === 'tour' && SEASON_BLOCKS.indexOf(b) >= seasonBlkIdx(d))[0] || { tidx: 0 }).tidx,
-      d.tour ? (TOUR_LABEL[d.tour.r] + (d.tour.done ? ' 종료' : ' 진행')) : ((SEASON_BLOCKS.filter(b => b.kind === 'tour' && SEASON_BLOCKS.indexOf(b) >= seasonBlkIdx(d))[0] || { short: '출정 준비' }).short + ' 예정'))}
+      d.tour ? (d.tour.myOut ? '대회 탈락' : (TOUR_LABEL[d.tour.r] + (d.tour.done ? ' 종료' : ' 진행'))) : ((SEASON_BLOCKS.filter(b => b.kind === 'tour' && SEASON_BLOCKS.indexOf(b) >= seasonBlkIdx(d))[0] || { short: '출정 준비' }).short + ' 예정'))}
     ${(() => {
       const inTour = d.phase === 'tour' || (m && m.type === 'tour');
       const up = SEASON_BLOCKS.filter(b => b.kind === 'tour' && SEASON_BLOCKS.indexOf(b) >= seasonBlkIdx(d))[0] || null;
       if (d.phase === 'done') return '';
       if (inTour) return d.tour && d.tour.idx === TOUR8.idx
         ? `<div class="tourAlert"><b>봉황대기 8강</b><span>가을의 8개교 단판 토너먼트 — ${d.tour && !d.tour.done ? (TOUR_LABEL[d.tour.r] || '') + ' 한 경기' : '탈락'}로 갈리고, 남은 두 자리는 친선 평가전으로 채웁니다.</span></div>`
-        : `<div class="tourAlert"><b>단판 승부</b><span>${d.tour && d.tour.myOut ? '대회 탈락 — 여름이 끝났습니다.' : `지면 즉시 탈락 — ${d.tour ? (TOUR_LABEL[d.tour.r] || '') + ' ' : ''}한 경기로 여름이 끝납니다. 다음 경기는 없습니다.`}</span></div>`;
+        : `<div class="tourAlert"><b>단판 승부</b><span>${d.tour && d.tour.myOut ? '대회 탈락 — 이번 대회 일정을 마쳤습니다.' : `지면 즉시 탈락 — ${d.tour ? (TOUR_LABEL[d.tour.r] || '') + ' ' : ''}한 경기로 여름이 끝납니다. 다음 경기는 없습니다.`}</span></div>`;
       if (up) return `<div class="tourAlert"><b>단판 승부</b><span>${up.name} 일정 — 전국대회는 단판 토너먼트, 지면 즉시 탈락입니다.</span></div>`;
       return (d.tourHist && d.tourHist.length) ? `<div class="tourAlert"><b>단판 승부</b><span>전국대회는 모두 단판 토너먼트입니다 · 지난 대회 ${d.tourHist.length}회 도전</span></div>` : '';
     })()}
@@ -26736,7 +26734,7 @@ function openSeasonResult() {
     const gp = CLUB.bat.concat(CLUB.pit).filter(p => gradeNum(p) === 3).sort((a, b) => b.ovr - a.ovr);
     /* v114 — 프로 지명자와 진로 문구를 같은 판정(draftPreviewOf)으로 맞춘다 */
     let pv = []; try { pv = draftPreviewOf(gp) || []; } catch (e) { pv = []; }
-    const grads = gp.map(p => { const m = pv.find(x => x.name === p.name); return { name: p.name, pos: finalPosName(p), ovr: p.ovr, pro: !!m, team: m ? m.team : undefined, round: m ? m.round : undefined }; });
+    const grads = gp.map(p => { const m = pv.find(x => x && ((p.pid && x.pid === p.pid) || x.player === p)) || null; return { name: p.name, pos: finalPosName(p), ovr: p.ovr, pro: !!m, team: m ? m.team : undefined, round: m ? m.round : undefined }; });
     return { grads: grads, fresh: [], mid: [], midLost: [] };
   })();
   /* v89 — 비시즌이면 입학 예정 인원을 실제 전환과 같은 식으로 미리 보여 준다(0명 오표기 금지) */
@@ -27639,13 +27637,20 @@ const COMP_PIT = { '선발': 3, '중간': 2, '마무리': 1, '육성': 4 };
 function newFreshman(pos, role) {
   /* v114 — 현재 로스터의 이름·등번호는 피해서 뽑는다(동명이인·등번호 중복 방지) */
   const nums = new Set();
-  const takenN = new Set(), takenNum = new Set();
-  ((CLUB && CLUB.bat) || []).concat((CLUB && CLUB.pit) || []).forEach(x => { takenN.add(x.name); if (x.num != null) { takenNum.add(x.num); nums.add(x.num); } });
+  const takenN = poolNameSet(), takenNum = new Set();
+  ((CLUB && CLUB.bat) || []).concat((CLUB && CLUB.pit) || []).forEach(x => { if (x.num != null) { takenNum.add(x.num); nums.add(x.num); } });
   let base = null;
   for (let k = 0; k < 30; k++) {
     nums.clear(); takenNum.forEach(n => nums.add(n));
     base = role ? mkPitcher(role, .46, nums) : mkBatter(pos, .48, nums);
     if (!takenN.has(base.name)) break;
+  }
+  if (base && takenN.has(base.name)) {
+    const stem = String(base.name || '신입생');
+    for (let i = 1; i <= takenN.size + 1; i++) {
+      const name = stem + ' ' + i;
+      if (!takenN.has(name)) { base.name = name; break; }
+    }
   }
   const p = tagP(base);
   const g = 1;
@@ -28441,7 +28446,11 @@ function poolNameSet() {
     const t = TEAMS[k]; if (!t || !t.lineup) return;
     t.lineup.concat(t.bench, t.rotation, t.bullpen).forEach(p => s.add(p.name));
   });
-  if (CLUB) CLUB.bat.concat(CLUB.pit).forEach(p => s.add(p.name));
+  if (CLUB) {
+    CLUB.bat.concat(CLUB.pit).forEach(p => { if (p && p.name) s.add(p.name); });
+    ['incoming', 'incomingMid', 'incomingAdmit'].forEach(k =>
+      (CLUB[k] || []).forEach(p => { if (p && p.name) s.add(p.name); }));
+  }
   return s;
 }
 function poolName(r, set) {
@@ -28449,7 +28458,9 @@ function poolName(r, set) {
     const n = SUR[(r() * SUR.length) | 0] + GIV[(r() * GIV.length) | 0];
     if (!set.has(n)) { set.add(n); return n; }
   }
-  let n = '선수' + (set.size + 1); set.add(n); return n;
+  let i = 1;
+  while (set.has('선수' + i)) i++;
+  const n = '선수' + i; set.add(n); return n;
 }
 /* 풀 선수 한 명 — 목표 OVR로 능력치를 맞춘다(포지션·구종 프로필 유지) */
 function poolPlayer(r, set, o) {
@@ -30567,7 +30578,9 @@ const WCUT = { open: false, mode: 'event', id: '', def: null, beat: 0, ask: fals
   result: '', play: '', gameHold: false, savedAuto: true, from: '', n: 0 };
 
 function wcutBubblesHtml(def, upto) {
-  const bs = (def.beats || []).slice(0, upto + 1);
+  const bs = WCUT.mode === 'talk'
+    ? (def.beats || []).slice(upto, upto + 1)
+    : (def.beats || []).slice(0, upto + 1);
   return bs.map(b => {
     if (b.nar) return `<div class="bub nar"><span>${wcEsc(b.nar)}</span></div>`;
     const side = b.you ? ' you' : '';
@@ -39264,7 +39277,7 @@ function draftPreviewOf(grads) {
     if (!round && fit && i < 4 && p.ovr >= 77) round = '육성선수';
     if (!round) return;
     const tm = fit || PRO_TEAMS[(hashStr(p.name) + i) % PRO_TEAMS.length];
-    out.push({ name: p.name, team: tm[0], round: round });
+    out.push({ pid: p.pid || null, player: p, name: p.name, team: tm[0], round: round });
   });
   return out;
 }
