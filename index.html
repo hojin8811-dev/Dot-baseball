@@ -13773,7 +13773,7 @@ const AUD_BASE = 'assets/audio/';
 const AUD_FILE = {
   bat_hit: 'sfx/bat_hit', bat_crack: 'sfx/bat_crack', bat_hard: 'sfx/bat_crack_hard',
   swing: 'sfx/bat_swing', glove: 'sfx/glove_catch', catch2: 'sfx/ball_catch',
-  cheer: 'sfx/crowd_cheer', applause: 'sfx/applause', whistle: 'sfx/whistle',
+  applause: 'sfx/applause', whistle: 'sfx/whistle',
   victory: 'sfx/victory', defeat: 'sfx/defeat',
   click: 'sfx/ui_click', confirm: 'sfx/ui_confirm', cancel: 'sfx/ui_cancel',
   coin: 'sfx/coin_burst', buy: 'sfx/purchase',
@@ -13950,8 +13950,7 @@ const sfx = {
   cheer(level, dur) {
     sfxCall('cheer');
     const l = clamp(level, .1, 1), d = dur || 1.6;
-    if (audPlay('cheer', { gain: .26 + l * .58, rate: .95 + l * .07 })) return;   /* v96 — 실제 관중 환호 */
-
+    /* 관중 함성 녹음(crowd_cheer) 제거 — 항상 합성음 */
     sNoise(d, 780, .5, .10 + l * .22, 'bandpass', 430);
     sNoise(d * .8, 1600, 1.3, .05 + l * .08, 'bandpass');
     sNoise(d * .5, 300, .8, .05 + l * .10, 'lowpass', null, .05);
@@ -13966,11 +13965,10 @@ const sfx = {
   /* 득점 — 짧은 브라스 팡파르 + 관중 환호 */
   score() {
     sfxCall('score');
-    /* v96 — 실제 관중 환호(녹음) + 짧은 브라스 팡파르(합성). 환호가 없으면 예전 합성 함성이 대신한다. */
-    const cr = audPlay('cheer', { gain: .52 });
+    /* 짧은 브라스 팡파르(합성) + 합성 관중 함성 — 녹음 관중 함성(crowd_cheer) 제거 */
     [[392, 0], [523, .12], [659, .24], [784, .36]].forEach(([f, d], i) =>
       sBrass(f, i === 3 ? .42 : .18, i === 3 ? .30 : .24, d));
-    if (!cr) { sNoise(.9, 780, .55, .16, 'bandpass', 420, .05); sNoise(.7, 1600, 1.3, .07, 'bandpass', null, .08); }
+    sNoise(.9, 780, .55, .16, 'bandpass', 420, .05); sNoise(.7, 1600, 1.3, .07, 'bandpass', null, .08);
   },
   /* 홈런 — 길고 화려한 팡파르 + 환호 + 불꽃 */
   homer() {
@@ -13979,7 +13977,7 @@ const sfx = {
       sBrass(f, i === 4 ? .70 : .20, i === 4 ? .34 : .26, d));
     sTone(131, .5, 'sawtooth', .10, 98, .03);
     audPlay('applause', { gain: .46, delay: .16 });                  /* v96 — 박수 갈채 */
-    if (!audPlay('cheer', { gain: .95 })) sfx.cheer(1, 2.6);        /* v96 — 실제 함성 */
+    sfx.cheer(1, 2.6);                                             /* 합성 관중 함성(녹음 제거) */
     for (let i = 0; i < 3; i++) sNoise(.10, 2600, .6, .14, 'bandpass', 900, .55 + i * .18);
     sNoise(.5, 240, .7, .18, 'lowpass', null, .02);
   },
@@ -13990,7 +13988,7 @@ const sfx = {
       sBrass(f, i >= 5 ? .85 : .22, i >= 5 ? .32 : .25, d));
     audPlay('applause', { gain: .78, delay: .1 });                  /* v96 — 우승 박수 */
     audPlay('victory', { gain: .9 });                               /* v96 — 실제 승리 팡파르 */
-    if (!audPlay('cheer', { gain: 1 })) sfx.cheer(1, 3.2);
+    sfx.cheer(1, 3.2);                                             /* 합성 관중 함성(녹음 제거) */
     for (let i = 0; i < 4; i++) sNoise(.12, 2800, .7, .12, 'bandpass', 900, .9 + i * .22);
   },
   /* v113 — 플레이볼: 파일 없이 합성한 심판 휘슬(짧게 두 번) + 낮은 관중 술렁임.
