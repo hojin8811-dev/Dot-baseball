@@ -16079,6 +16079,18 @@ function clutchQual(dt, inZ) {
   if (a <= MAN_GOOD) return inZ ? 'good' : (dt < 0 ? 'early' : 'late');
   return dt < 0 ? 'early' : 'late';
 }
+/* v115 — 타구 방향(스프레이). 값 -1(화면 왼쪽) ~ +1(오른쪽). 당겨치기 성향 = 파워·구질·타이밍, 컨택이 높을수록 덜 흔들린다. */
+function spray115(pullSign, power, contact, pt, timing) {
+  const k = (pt && pt.key) || 'fast';
+  const pitchPull = ({ fast: -.10, twoseam: -.04, cutter: 0, slider: .06, curve: .14, change: .18, fork: .12 })[k] || 0;
+  const timePull = timing === 'early' ? .38 : timing === 'late' ? -.48 : 0;
+  const mu = .12 + ((Number(power) || 70) - 70) * .004 + pitchPull + timePull;
+  const sd = clamp(.50 - ((Number(contact) || 70) - 70) * .002, .40, .60);
+  const g = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+  let v = mu + g * sd;
+  if (v > 1 || v < -1) v = Math.random() * 2 - 1;
+  return v * pullSign;
+}
 /* 타이밍 × 구종 → 타구 */
 function clutchPlan(q, pt, M) {
   let b = null;
@@ -16086,7 +16098,8 @@ function clutchPlan(q, pt, M) {
   const power = b ? b.stats[1][1] : 70, contact = b ? b.stats[0][1] : 70;
   const effHand = batterHandEff();
   const pullSign = effHand === '우' ? -1 : 1;
-  const hitSign = Math.random() < .68 ? pullSign : -pullSign;
+  const spray = spray115(pullSign, power, contact, pt, q);
+  const hitSign = spray < 0 ? -1 : 1;
   const pf = MAN_POWER[pt.key] || 1;
   const pw = clamp((power - 52) / 42, 0, 1);
   const ct = clamp((contact - 52) / 42, 0, 1);
@@ -16115,7 +16128,7 @@ function clutchPlan(q, pt, M) {
   else if (type === 'fly') { dist = Math.round(rand(70, 118)); ev = Math.round(96 + power * .22 + rand(-6, 7)); }
   else if (type === 'liner') { dist = Math.round(rand(55, 100)); ev = Math.round(120 + power * .18 + rand(-6, 8)); }
   else { dist = Math.round(rand(10, 44)); ev = Math.round(80 + power * .16 + rand(-6, 8)); }
-  return { kind: 'hit', type: type, willCatch: willCatch, error: false, hitSign: hitSign, pt: pt, dist: dist, ev: ev,
+  return { kind: 'hit', type: type, willCatch: willCatch, error: false, hitSign: hitSign, spray: spray, pt: pt, dist: dist, ev: ev,
     manual: q, risp: !!(st.bases[1] || st.bases[2]), late: st.inning >= 8 };
 }
 /* 투구가 끝날 때 — 타이밍 판정 후 기존 타격 엔진으로 넘긴다 */
@@ -18381,8 +18394,13 @@ function stride52(p) {
   return clamp(1 + (spd52(p) - 70) * D52.strideW, D52.strideMin, D52.strideMax);
 }
 /* 타구 방향·높이로 담당 야수를 정한다 — 내야는 화면 왼쪽(유격·3루)/오른쪽(2루·1루), 외야는 좌·중·우 */
-function respSlot52(type, zone, hitSign) {
+function respSlot52(type, zone, hitSign, spray) {
   const left = hitSign < 0;
+  if (spray != null) {
+    const a = Math.abs(spray);
+    if (zone === 'homer' || zone === 'out') return a < .30 ? 'fCF' : (left ? 'fLF' : 'fRF');
+    if (type === 'ground') return a < .48 ? (left ? 'fSS' : 'f2B') : (left ? 'f3B' : 'f1B');
+  }
   if (zone === 'homer' || zone === 'out') {
     if (type === 'fly') return Math.random() < .62 ? (left ? 'fLF' : 'fRF') : 'fCF';
     return Math.random() < .50 ? (left ? 'fLF' : 'fRF') : 'fCF';
@@ -18671,13 +18689,19 @@ function planPlay(pt) {
   if (type !== 'homer' && MK.g > 0 && Math.random() < MK.g) type = 'ground';
   /* v66 — 땅볼 유도 지시: 낮게 찍어 누르는 승부 */
   if (opDef === 'ground' && type !== 'homer' && Math.random() < .40) type = 'ground';
+  /* v115 — 파워 타자는 띄우고, 떨어지는 공은 땅으로 (zone 계산 전에 적용) */
+  { const bP = curBatter(); const pw115 = bP && bP.stats ? bP.stats[1][1] : 70;
+    if (type === 'ground' && Math.random() < (pw115 - 70) / 200) type = 'fly';
+    else if (type === 'fly' && pt && (pt.key === 'fork' || pt.key === 'twoseam') && Math.random() < .22) type = 'ground'; }
   /* v35 — 타구가 향하는 곳(내야/외야). 뜬공·홈런은 항상 외야, 라인드라이브는 55%가 외야로 뻗는다. */
   const zone = type === 'homer' ? 'homer' : type === 'fly' ? 'out'
     : type === 'liner' ? (Math.random() < .55 ? 'out' : 'in') : 'in';
   traitFire(MK.fire);
 
   const pullSign = effHand === '우' ? -1 : 1;         // 우타의 당겨치는 방향 = 3루 쪽(화면 왼쪽) · v27 타석 손 기준
-  const hitSign = Math.random() < .70 ? pullSign : -pullSign;
+  const bNow = curBatter();
+  const spray = spray115(pullSign, bNow && bNow.stats ? bNow.stats[1][1] : 70, contact, pt, null);
+  const hitSign = spray < 0 ? -1 : 1;
   const shift = st.shift[fk] || 'normal';
   let shiftAdj = 0;
   if (shift === 'pull' && hitSign === pullSign) shiftAdj = .13;
@@ -18686,7 +18710,7 @@ function planPlay(pt) {
 
   const baseCatch = type === 'ground' ? TUNE.catchGround : type === 'liner' ? TUNE.catchLiner : TUNE.catchFly;
   /* v52 — 타구 담당 야수를 정해 그 선수의 **수비력·주력**으로 포구 범위를 만든다 */
-  const respSlot = respSlot52(type, zone, hitSign);
+  const respSlot = respSlot52(type, zone, hitSign, spray);
   const respP = slotPlayer(respSlot);
   const respDef = def52(respP), respSpd = spd52(respP);
   const kind52 = zone === 'out' || zone === 'homer' ? 'out' : 'in';
@@ -18731,7 +18755,7 @@ function planPlay(pt) {
     if (Math.random() < pInf) { willCatch = false; infSingle = true; }
   }
 
-  return { kind: 'hit', type, zone, willCatch, error, infSingle, hitSign, pt, doublePlay, sacFly, dist, ev,
+  return { kind: 'hit', type, zone, willCatch, error, infSingle, hitSign, spray, pt, doublePlay, sacFly, dist, ev,
     respSlot: respSlot, respName: (respP && respP.name) || '', respDef: Math.round(respDef), respSpd: Math.round(respSpd), v92: V92P };
 }
 
@@ -19004,6 +19028,8 @@ function resolvePitch(plan, glovePt) {
    · 다이빙(ff_1)은 옆으로 달려가 잡는 호수비만 — 평범한 땅볼·제자리 포구는 서서 잡는다(ff_0). */
 function hitAim(plan) {
   const s = plan.hitSign || 1;
+  const sp = plan.spray != null ? plan.spray : s * rand(.25, .85);
+  const X = (k, j) => W * clamp(.5 + sp * k + rand(-j, j), .12, .88);
   const hY = (a, b) => H * lerp(fieldPY(a), fieldPY(b), Math.random());   /* v28 — 구장별 세로 환산 */
   const ofD = SLOTS.fCF.y;                       /* 외야수 깊이(캔버스 비율) */
   const fenceD = (fieldArt().hout || .30);       /* 펜스(그림 경계) 캔버스 비율 */
@@ -19015,29 +19041,28 @@ function hitAim(plan) {
     apex = rand(10, 18); dur = .42;
   } else if (plan.type === 'ground') {
     target = plan.willCatch
-      ? { x: W * (.5 + s * rand(.10, .22)), y: hY(.615, .695) }
-      : { x: W * (.5 + s * rand(.16, .28)), y: hY(.545, .625) };
+      ? { x: X(.26, .025), y: hY(.615, .695) }
+      : { x: X(.32, .025), y: hY(.545, .625) };
     apex = rand(20, 34); dur = .55;
   } else if (plan.type === 'liner') {
     /* v35 — 좌·중·우로 퍼진다(당겨치기 쏠림만 조금 남긴다) */
-    const gx = (bias, wide) => W * clamp(.5 + s * rand(0, bias) + rand(-wide, wide), .14, .86);
     target = !outZone
       ? (plan.willCatch
-        ? { x: W * (.5 + s * rand(.09, .20)), y: hY(.55, .62) }
-        : { x: W * (.5 + s * rand(.16, .28)), y: hY(.52, .60) })
+        ? { x: X(.27, .02), y: hY(.55, .62) }
+        : { x: X(.32, .025), y: hY(.52, .60) })
       : (plan.willCatch
-        ? { x: gx(.05, .26), y: oy(ofD - .012, ofD + .022) }
-        : { x: gx(.08, .30), y: oy(ofD - .060, ofD + .005) });
+        ? { x: X(.36, .03), y: oy(ofD - .012, ofD + .022) }
+        : { x: X(.38, .03), y: oy(ofD - .060, ofD + .005) });
     apex = rand(48, 70); dur = .78;
   } else if (plan.type === 'fly') {
     /* v35 — 좌중우로 고르게 퍼진다(당겨치기 쏠림을 줄인다) */
     target = plan.willCatch
-      ? { x: W * clamp(.5 + s * rand(.01, .06) + rand(-.30, .30), .14, .86), y: oy(ofD - .035, ofD + .015) }
-      : { x: W * clamp(.5 + s * rand(.02, .09) + rand(-.32, .32), .14, .86), y: oy(ofD - .075, ofD - .005) };
+      ? { x: X(.34, .035), y: oy(ofD - .035, ofD + .015) }
+      : { x: X(.37, .035), y: oy(ofD - .075, ofD - .005) };
     apex = rand(84, 118); dur = 1.25;
   } else {
     /* 홈런 — 펜스를 넘어간다 */
-    target = { x: W * (.5 + s * rand(.08, .30)), y: oy(fenceD * .52, fenceD * .95) };
+    target = { x: X(.34, .03), y: oy(fenceD * .52, fenceD * .95) };
     apex = rand(130, 175); dur = 1.5;
   }
   plan.field = plan.type === 'homer' ? 'homer' : outZone ? 'out' : 'in';
