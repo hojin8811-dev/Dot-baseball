@@ -18393,6 +18393,15 @@ function pbChance52(cdef, pt) {
 function stride52(p) {
   return clamp(1 + (spd52(p) - 70) * D52.strideW, D52.strideMin, D52.strideMax);
 }
+/* v115 — 송구: 저장값을 늘리지 않고 수비력 + 선수 고유 편차(±8, 포수 +3)로 계산한다(기존 세이브 호환). 훈련으로 수비가 오르면 함께 오른다. */
+function armBase115(p) {
+  if (!p || !p.stats || !p.stats[4]) return 65;
+  const key = String(p.name || '') + '#' + String(p.num || '');
+  let h = 7;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 100003;
+  return clamp(Math.round(Number(p.stats[4][1]) + (h % 17) - 8 + (p.pos === 'C' ? 3 : 0)), 30, 99);
+}
+function arm52(p) { return armBase115(p) + cond52Of(p); }
 /* 타구 방향·높이로 담당 야수를 정한다 — 내야는 화면 왼쪽(유격·3루)/오른쪽(2루·1루), 외야는 좌·중·우 */
 function respSlot52(type, zone, hitSign, spray) {
   const left = hitSign < 0;
@@ -18712,7 +18721,7 @@ function planPlay(pt) {
   /* v52 — 타구 담당 야수를 정해 그 선수의 **수비력·주력**으로 포구 범위를 만든다 */
   const respSlot = respSlot52(type, zone, hitSign, spray);
   const respP = slotPlayer(respSlot);
-  const respDef = def52(respP), respSpd = spd52(respP);
+  const respDef = def52(respP), respSpd = spd52(respP), respArm = arm52(respP);
   const kind52 = zone === 'out' || zone === 'homer' ? 'out' : 'in';
   /* v103 — 구위가 낮으면 타구가 더 잘 빠진다(포구 확률↓ → 피안타↑) */
   const stuffGapC = clamp((P_.stuff - contact) * TUNE.stuffCatch, -TUNE.stuffCapCatch, TUNE.stuffCapCatch);
@@ -18755,7 +18764,7 @@ function planPlay(pt) {
     if (Math.random() < pInf) { willCatch = false; infSingle = true; }
   }
 
-  return { kind: 'hit', type, zone, willCatch, error, infSingle, hitSign, spray, pt, doublePlay, sacFly, dist, ev,
+  return { kind: 'hit', type, zone, willCatch, error, infSingle, hitSign, spray, respArm, pt, doublePlay, sacFly, dist, ev,
     respSlot: respSlot, respName: (respP && respP.name) || '', respDef: Math.round(respDef), respSpd: Math.round(respSpd), v92: V92P };
 }
 
@@ -19670,12 +19679,13 @@ function advanceBases(adv, batterAdv, bk, batterObj, advRate, ctx) {
     let extra = baseAdv + ((o.spd || 70) - 65) * D52.extraAdv;
     if (outHit && st.outs === 2) extra += TUNE.twoOutAdv;
     if (outHit && from === 1 && adv === 1) extra += (C.hitSign > 0 ? TUNE.dir3B : -TUNE.dir3B * .70);
+    if (outHit && C.arm != null) extra -= (C.arm - 70) * .003;   /* v115 — 외야 송구·릴레이가 강하면 추가 진루 감소 */
     extra = clamp(extra, .06, .94);
     let to = from + adv + (Math.random() < extra ? 1 : 0);
     /* v80 — 홈 보살: 홈으로 들어오는 주자를 외야수 수비력 vs 주력으로 태그 아웃.
        3아웃이 되는 경우(2사)는 이닝 종료·득점 취소 규칙이 얽혀 v80에서는 제외한다. */
     if (to >= 4 && outHit && !homeOut && st.outs < 2 && C.def != null) {
-      const hp = v80HomeThrowP(C.def, o.spd, from);
+      const hp = v80HomeThrowP(C.arm != null ? C.arm : C.def, o.spd, from);
       if (Math.random() < hp) {
         homeOut = { name: o.name, spd: o.spd, from: from, p: Math.round(hp * 1000) / 10, def: C.def };
         st.cnt.v80homeThrow = (st.cnt.v80homeThrow | 0) + 1;
@@ -19742,7 +19752,7 @@ function computeRuns(plan) {
      깊은 뜬공 안타(dist≥98)=2루타 / 그 밖의 안타=단타 */
   /* v80 — 주루 판단에 쓰는 문맥(아웃카운트 · 타구 방향 · 담당 야수 수비력) */
   const ctx80 = { zone: plan.zone, homer: plan.type === 'homer', willCatch: !!plan.willCatch,
-    hitSign: plan.hitSign, def: plan.respDef == null ? 70 : plan.respDef, type: plan.type, error: !!plan.error };
+    hitSign: plan.hitSign, arm: plan.respArm, def: plan.respDef == null ? 70 : plan.respDef, type: plan.type, error: !!plan.error };
   if (plan.type === 'homer') return advanceBases(4, 4, bk, batterObj);
   if (plan.bunt) return advanceBases(1, 0, bk, batterObj);
   if (plan.buntSingle || plan.error) return advanceBases(1, 1, bk, batterObj);
@@ -20094,7 +20104,7 @@ function doSteal(key, quiet) {
   const catcher = slotPlayer('cat');
   const p = curPitcher();
   /* v52 — 주자 **주력**이 높을수록, 포수 **수비(어깨)** 가 낮을수록 성공률이 뚜렷하게 올라간다 */
-  const chance = stealChance52(runner.spd || 70, def52(catcher), {
+  const chance = stealChance52(runner.spd || 70, arm52(catcher), {
     mgr: bk === st.my ? facLv('mgr') * .02 + facMod('mgr','stealAdd',0) : 0,   /* v110 */
     pctrl: p.stats[1][1],
     bonus: (hasT(runner, 'pinchRun') ? .12 : 0) + (hasT(runner, 'fiveTool') ? .05 : 0)
@@ -23876,7 +23886,7 @@ function renderWz2() {
 function mcCard(p) {
   const isP = !!p.role;
   return `<div class="mc"><div class="r1"><span class="pos${isP ? ' p' : ''}${(isP && (p.role || '').length > 2) ? ' wide' : ''}">${posName(p)}</span>
-    <span class="ovr">${gradeHtml(p.ovr, 'sm')}${p.ovr}</span></div><span class="nm">${p.name}</span><span class="num">#${p.num} · ${gradeTxt(p)}</span></div>`;
+    <span class="ovr">${gradeHtml(p.ovr, 'sm')}${p.ovr}</span></div><span class="nm">${p.name}</span><span class="num">#${p.num} · ${gradeTxt(p)}${isP ? '' : ' · 송구 ' + armBase115(p)}</span></div>`;
 }
 function stageHtml(title, note, state, buttons, cards, wrapCls) {
   let h = `<div class="stg"><div class="stgH"><b>${title}</b><i>${note}</i>
@@ -25293,7 +25303,7 @@ function diaCard(p, pos, label, no, x, y) {
     ${p ? `<span class="diaInfo" data-det="${p.pid}" role="button" aria-label="상세">ⓘ</span>` : ''}
     <img src="${p ? faceUrl(faceOf(p)) : IMG_BASE + 'players/f_01.webp'}" alt="">
     <span class="diaNm">${nm}</span>
-    <span class="diaOv">${p ? gradeHtml(ovr, 'sm') + ovr + ' · <b class="diaGr">' + gradeTxt(p) + '</b>' : '—'}</span>
+    <span class="diaOv">${p ? gradeHtml(ovr, 'sm') + ovr + ' · <b class="diaGr">' + gradeTxt(p) + '</b>' + (p.role ? '' : ' · 송' + armBase115(p)) : '—'}</span>
     ${p ? condBarRow(p, { xs: true }) : ''}
   </button>`;
 }
@@ -27936,7 +27946,7 @@ function openDetail(pid, pObj, list) {
   const tg = mine ? statusOf(p) : ['', ''];
   const port = IMG_BASE + portraitOf(p, isP) + '.png';
   warmPortrait(p, isP);
-  const bars = p.stats.map(s => `<div class="pdb"><span>${s[0]}</span><span class="bar"><i style="width:${s[1]}%"></i></span><b>${s[1]}</b></div>`).join('');
+  const bars = p.stats.map(s => `<div class="pdb"><span>${s[0]}</span><span class="bar"><i style="width:${s[1]}%"></i></span><b>${s[1]}</b></div>`).join('') + (p.role ? '' : `<div class="pdb"><span>송구</span><span class="bar"><i style="width:${armBase115(p)}%"></i></span><b>${armBase115(p)}</b></div>`);
   /* v53 — 투수 보유 구종 · 구종별 등급(구위 연동) */
   const pitchBlock = isP ? pitchMixHtml(p) : '';
   /* v50 — 이번 시즌 성적(매 시즌 0에서) + 통산 성적(1·2·3학년 커리어) */
@@ -45416,7 +45426,7 @@ function v95StealPct() {
     const runner = st.bases[from - 1];
     if (!runner) return 0;
     const catcher = slotPlayer('cat'), p = curPitcher();
-    const chance = stealChance52(runner.spd || 70, def52(catcher), {
+    const chance = stealChance52(runner.spd || 70, arm52(catcher), {
       mgr: facLv('mgr') * .02, pctrl: p.stats[1][1],
       bonus: (hasT(runner, 'pinchRun') ? .12 : 0) + (hasT(runner, 'fiveTool') ? .05 : 0) - (hasT(catcher, 'defC') ? .06 : 0)
     });
