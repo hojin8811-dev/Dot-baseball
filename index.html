@@ -25223,7 +25223,7 @@ function hubLineup() {
       <img src="${faceUrl(faceOf(p || nm))}" alt="">
       <div class="w">
         <div class="l1"><b>${nm}</b>${on ? '<span class="lnHint">바꿀 타자를 누르세요</span>' : ''}</div>
-        <div class="l2">${p ? `${gradeTxt(p)} · #${p.num} · ${p.bt} · <span class="lnTr">${traitShort(p)}</span>` : ''}</div>
+        <div class="l2">${p ? `${gradeTxt(p)} · #${p.num} · ${p.bt} · 송${armBase115(p)} · <span class="lnTr">${traitShort(p)}</span>` : ''}</div>
         ${p ? `<div class="cbLine">${condBarRow(p)}</div>` : ''}
       </div>
       <div class="ov"><div class="r1">${gradeHtml(p ? p.ovr : 0)}<b>${p ? p.ovr : 0}</b></div></div>
@@ -26987,7 +26987,7 @@ function hubOps() {
    · 상단: 감독·투수코치·타격코치 3인 + 보유 효과 칩(훈련 성장/각성/컨디션/준비도) + 초빙·교체버튼(openCoachCenter)
    · 중간: 매니저 카드(교체 모달)
    · 하단: 부원 전원(투수·타자) 명단 — 학년·포지션·OVR·컨디션·훈련조 배지, 누르면 openDetail(학생 상세) */
-const OF_GROUP_CHIPS = [['all', '전체'], ['def', '감독조'], ['pit', '투수조'], ['bat', '타격조']];
+const OF_GROUP_CHIPS = [['all', '전체'], ['b1', '장타·체력'], ['b2', '타격·멘탈'], ['b3', '주루·수비'], ['p1', '구속·멘탈'], ['p2', '구위·체력'], ['p3', '제구·변화']];
 function officeCoachCards() {
   return `<div class="ofCoaches">` + COACHES.map(c => {
     const hired = coachHired(c.k);
@@ -27024,7 +27024,7 @@ function officeCoachCards() {
 }
 function officeStudentRow(p) {
   const gk = p.group || defaultGroup(p);
-  const G = TRAIN_GROUPS[gk] || TRAIN_GROUPS.bat;
+  const G = TRAIN_GROUPS[gk] || TRAIN_GROUPS[defaultGroup(p)];
   const cond = Math.round(p.cond == null ? 100 : p.cond);
   const cc = cond <= 40 ? ' low' : cond < 70 ? ' mid' : cond >= 85 ? ' hi' : '';
   const ct = cond >= 85 ? '<em>최상</em>' : cond <= 40 ? '<em>지침</em>' : '';
@@ -27062,7 +27062,7 @@ function hubOffice() {
     </div>
     ${scouted.length ? `<div class="ofChips" style="margin:0 0 5px">${scouted.map(s => `<span class="chip" style="pointer-events:none">${s.club} · ${s.name}</span>`).join('')}</div>` : ''}
     ${mgrTierCardHtml()}
-    <div class="ofSec"><b>코치진</b><i>감독 · 투수코치 · 타격코치 — 보직별 초빙/교체</i></div>
+    <div class="ofSec"><b>코치진</b><i>감독 · 투수코치 · 타격코치 — 전 조 훈련 가산점(3명 평균)</i></div>
     ${officeCoachCards()}
     <div class="ofSec"><b>매니저</b><i>훈련·컨디션 담당</i></div>
     ${mgrCardHtml()}
@@ -28033,7 +28033,7 @@ function openDetail(pid, pObj, list) {
     <div class="pdBars">${bars}</div>
     ${pitchBlock}
     <div class="pdTrs">${trHtml}</div>
-    <div class="pdTrain"><b>훈련조</b><div class="pdSlots grp">${['def', 'pit', 'bat'].map(g => `<button class="${(p.group || defaultGroup(p)) === g ? 'on' : ''}" data-pd="group:${g}">${TRAIN_GROUPS[g].name}</button>`).join('')}</div>
+    <div class="pdTrain"><b>훈련조</b><div class="pdSlots grp">${Object.keys(TRAIN_GROUPS).filter(g => groupFits(p, g)).map(g => `<button class="${(p.group || defaultGroup(p)) === g ? 'on' : ''}" data-pd="group:${g}">${TRAIN_GROUPS[g].name}</button>`).join('')}</div>
       <span class="pdCond">컨디션 <b>${Math.round(p.cond == null ? 100 : p.cond)}</b> · 훈련 성장 <b>${p.trainG || 0}</b>회${mine ? `<span class="pdCb">${condBar(p)}</span>` : ''}</span></div>
     ${focusHtml}
     <div class="pdNote"><b>코치의 관찰</b><span>“${coachNote(p)}”</span></div>
@@ -34812,7 +34812,7 @@ window.__G = {
   v55: {
     get ver() { return 'v55'; },
     get cond() { return Object.assign({}, COND49); },
-    get groups() { return { def: GRP_STATS.def, note: TRAIN_GROUPS.def.note || TRAIN_GROUPS.def.field }; },
+    get groups() { return { def: GRP_STATS.b3, note: TRAIN_GROUPS.b3.field }; },
     get autoPen() { return { sp: AUTO_PEN_SP, rp: AUTO_PEN_RP }; },
     pen(k) {
       const key = k || st.my;
@@ -35570,9 +35570,8 @@ function coachSigText(h) {
 /* 개인별 훈련 가산점 — 소수 누적(p.sigX)으로 정수 포인트를 넘기면 한 칸 더 성장 (반환: 추가 성장량) */
 function sigTrainGrow(p, statName, got) {
   if (!p || !p.stats || !(got > 0)) return 0;
-  const gk = p.group || defaultGroup(p);
-  const sig = coachSigForGroup(gk);
-  if (!sig || sig.stat !== statName) return 0;
+  const sig = ['def', 'pit', 'bat'].map(coachSigForGroup).find(s => s && s.stat === statName);
+  if (!sig) return 0;
   const acc = (Number(p.sigX) || 0) + got * sig.pct / 100;
   const extra = Math.floor(acc + 1e-9);
   p.sigX = Math.round((acc - extra) * 100) / 100;
@@ -36257,17 +36256,29 @@ const COACH_STYLE = {
         { n: '선구안 스승', fav: [2], txt: '선구 +18%' }]
 };
 const TRAIN_GROUPS = {
-  def: { name: '감독조', field: '내야 · 수비/주력/멘탈 · 피로 절반 · 각성↑', color: '#e8c46a',
-    note: '피로 절반 · 각성↑ · 수비·체력·멘탈' },
-  pit: { name: '투수조', field: '불펜 마운드', color: '#7fc4f0' },
-  bat: { name: '타격조', field: '타격 케이지', color: '#f0a06a' }
+  /* v115 — 훈련 6조: 야수 3 · 투수 3. loop 는 훈련장 동작(타격·펑고·불펜). 감독·코치는 전 조 가산점. */
+  b1: { name: '장타·체력조', short: '장타·체력', type: 'bat', loop: 'bat', field: '타격 케이지 · 장타 · 피로 절반', color: '#f0a06a' },
+  b2: { name: '타격·멘탈조', short: '타격·멘탈', type: 'bat', loop: 'bat', field: '타격 케이지 · 컨택/선구/멘탈', color: '#ffd166' },
+  b3: { name: '주루·수비조', short: '주루·수비', type: 'bat', loop: 'def', field: '내야 펑고 · 주력/수비 · 각성↑', color: '#e8c46a' },
+  p1: { name: '구속·멘탈조', short: '구속·멘탈', type: 'pit', loop: 'pit', field: '불펜 · 구속/멘탈', color: '#7fc4f0' },
+  p2: { name: '구위·체력조', short: '구위·체력', type: 'pit', loop: 'pit', field: '불펜 · 구위/체력 · 피로 절반', color: '#9ad8b0' },
+  p3: { name: '제구·변화조', short: '제구·변화', type: 'pit', loop: 'pit', field: '불펜 · 제구/변화', color: '#c3a6f0' }
 };
 const GRP_STATS = {
-  /* v55 — 감독조를 보낼 이유 만들기: 야수 수비/주력/멘탈 · 투수 **체력(5)·멘탈(3)·구속(4)** */
-  def: { bat: [4, 3, 5], pit: [5, 3, 4] },
-  pit: { pit: [0, 1, 2, 5], bat: [5, 3] },
-  bat: { bat: [0, 1, 2], pit: [5, 3] }
+  b1: { bat: [1] }, b2: { bat: [0, 2, 5] }, b3: { bat: [3, 4] },
+  p1: { pit: [4, 3] }, p2: { pit: [0, 5] }, p3: { pit: [1, 2] }
 };
+/* 옛 3조 이름을 쓰는 이벤트(grpBump)용 */
+const GRP_ALIAS = { def: ['b3'], bat: ['b1', 'b2'], pit: ['p1', 'p2', 'p3'] };
+const GRP_ALIAS_NAME = { def: '주루·수비조', bat: '타격조', pit: '투수조' };
+function groupFits(p, gk) { const g = TRAIN_GROUPS[gk]; return !!(g && p && g.type === (p.role ? 'pit' : 'bat')); }
+/* 감독·코치 가산점: 세 지도자의 평균을 모든 조에 똑같이 적용(총량은 종전과 같은 수준) */
+function passivePerk() {
+  const a = ['def', 'pit', 'bat'].map(coachPerk);
+  const avg = k => a.reduce((s, x) => s + (x[k] || 0), 0) / 3;
+  return { train: avg('train'), awk: avg('awk'), heal: Math.max.apply(null, a.map(x => x.heal || 0)) };
+}
+function passiveWeight() { return ['def', 'pit', 'bat'].reduce((s, g) => s + trainWeight(g), 0) / 3; }
 /* v24 — 프로 구단명 개명(호진 님 지정) */
 const PRO_TEAMS = [
   ['서울 베어스', '#1b3f8c'], ['서울 트윈스', '#b0203a'], ['인천 랜더스', '#a8202c'], ['수원 위즈', '#6b2f8f'],
@@ -36280,9 +36291,9 @@ function v18CoachName(seed) {
   return SUR[h % SUR.length] + GIV[(h * 7 + (h % 13)) % GIV.length];
 }
 function defaultGroup(p) {
-  if (!p) return 'bat';
-  if (p.role) return 'pit';
-  return normPos3(p.pos) === 'OF' ? 'bat' : 'def';
+  if (!p) return 'b2';
+  const n = hashStr('grp115|' + (p.pid || p.name || '')) >>> 0;
+  return p.role ? 'p' + (1 + n % 3) : 'b' + (1 + n % 3);
 }
 function ensureV18(c) {
   if (!c) return c;
@@ -36327,8 +36338,8 @@ function ensureV18(c) {
       bat: { name: v18CoachName(h + 13), st: (h >> 4) % 3 }
     };
   }
-  if (c.bat) c.bat.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
-  if (c.pit) c.pit.forEach(p => { if (!TRAIN_GROUPS[p.group]) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
+  if (c.bat) c.bat.forEach(p => { if (!TRAIN_GROUPS[p.group] || TRAIN_GROUPS[p.group].type !== 'bat') p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
+  if (c.pit) c.pit.forEach(p => { if (!groupFits(p, p.group)) p.group = defaultGroup(p); if (typeof p.cond !== 'number') p.cond = 100; if (typeof p.trainG !== 'number') p.trainG = 0; });
   /* v37 — 투수 보직을 선발 3 · 중계 2 · 마무리 1 + 육성으로 정리(선수는 줄지 않는다) */
   if (Array.isArray(c.pit) && c.pit.length) {
     const rank = { '선발': 0, '중간': 1, '마무리': 2 };
@@ -36374,9 +36385,10 @@ function ensureV18(c) {
   return c;
 }
 function groupMembers() {
-  const g = { def: [], pit: [], bat: [] };
+  const g = {};
+  Object.keys(TRAIN_GROUPS).forEach(k => { g[k] = []; });
   if (!hasClub()) return g;
-  CLUB.bat.concat(CLUB.pit).forEach(p => { (g[p.group] || g.bat).push(p); });
+  CLUB.bat.concat(CLUB.pit).forEach(p => { g[groupFits(p, p.group) ? p.group : defaultGroup(p)].push(p); });
   return g;
 }
 /* ══ v41 — 에이스 집중 육성 ═════════════════════════════════════
@@ -36563,29 +36575,23 @@ function toggleTrainFocus(pid, quiet) {
 }
 /* 조 일괄 배치 — 25명을 하나씩 누르지 않아도 되게 */
 const BULK_DEF = {
-  auto: { label: '추천 배치', hint: '포지션대로 정리' },
-  pit: { label: '투수 전원 투수조로', hint: '투수 10명 → 투수조' },
-  bat: { label: '야수 전원 타격조로', hint: '야수 15명 → 타격조' },
-  def: { label: '내야 전원 감독조로', hint: '포수·내야수 → 감독조' }
+  auto: { label: '추천 배치', hint: '선수를 6조에 고르게 배치' }
 };
 function bulkTrainAssign(kind, quiet) {
   if (!hasClub()) return null;
   const all = CLUB.bat.concat(CLUB.pit);
   let n = 0;
   all.forEach(p => {
-    let to = null;
-    if (kind === 'pit') to = p.role ? 'pit' : null;
-    else if (kind === 'bat') to = p.role ? null : 'bat';
-    else if (kind === 'def') to = (!p.role && normPos3(p.pos) !== 'OF') ? 'def' : null;
-    else if (kind === 'auto') to = defaultGroup(p);
+    const to = kind === 'auto' ? defaultGroup(p) : (groupFits(p, kind) ? kind : null);
     if (to && p.group !== to) { p.group = to; n++; }
   });
   if (n) saveClub();
   TRN.bulkHit = (TRN.bulkHit || 0) + 1; TRN.bulkLast = { kind, moved: n };
   trBuild(); renderTrainPanel();
-  const m = groupMembers();
-  if (!quiet) toast(`${(BULK_DEF[kind] || BULK_DEF.auto).hint} — ${n}명 이동`);
-  return { kind, moved: n, groups: { def: m.def.length, pit: m.pit.length, bat: m.bat.length } };
+  const m = groupMembers(), groups = {};
+  Object.keys(m).forEach(k => { groups[k] = m[k].length; });
+  if (!quiet) toast(`${TRAIN_GROUPS[kind] ? TRAIN_GROUPS[kind].name : BULK_DEF.auto.hint} — ${n}명 이동`);
+  return { kind, moved: n, groups };
 }
 /* v94 — 선임 전 **기본 코치**도 글자 배지(감독/투코/타코) 대신 프로필 사진을 쓴다.
    assets/coaches/def_m.webp(감독) · def_p.webp(투수 코치) · def_b.webp(타격 코치) — 192×192 webp q85,
@@ -36605,9 +36611,8 @@ function coachInfo(gk) {
   return { key, person, style: style, base: COACHES.find(x => x.k === key) };
 }
 function coachStripHtml() {
-  const mem = groupMembers();
   return `<div class="coachRow">` + COACHES.map(c => {
-    const info = coachInfo(c.group), n = (mem[c.group] || []).length;
+    const info = coachInfo(c.group);
     const hired = coachHired(c.k);
     /* v93 — 배정된 코치의 프로필 사진. v94 — 선임 전 기본 코치도 기본 프로필 사진 */
     const ph = (hired && hired.id)
@@ -36617,7 +36622,7 @@ function coachStripHtml() {
       <span class="cTop"><span class="cAv" style="--cc:${c.color}">${c.short}${hired ? ' <b style="font-size:8px;color:#ffd166">' + hired.tier + '</b>' : ''}</span>${ph}</span>
       <b>${c.name} ${info.person.name}</b>
       <i>${hired ? hired.tag : info.style.n}</i>
-      <em>${TRAIN_GROUPS[c.group].name} ${n}명 · 초빙</em>
+      <em>전 조 훈련 가산점 · 초빙</em>
       <span class="cEf">${hired ? hired.ef : info.style.txt}</span>
     </button>`;
   }).join('') + `</div>`;
@@ -37644,7 +37649,8 @@ function condAllIf(max, d) {
 function grpBump(gk, labels, n) {
   let k = 0;
   if (!hasClub()) return 0;
-  CLUB.bat.concat(CLUB.pit).filter(p => (p.group || defaultGroup(p)) === gk).forEach(p => {
+  const keys = GRP_ALIAS[gk] || [gk];
+  CLUB.bat.concat(CLUB.pit).filter(p => keys.indexOf(p.group || defaultGroup(p)) >= 0).forEach(p => {
     labels.forEach(lb => { if (bumpStat(p, lb, n)) k++; });
   });
   return k;
@@ -37857,7 +37863,7 @@ function openTrain() {
   if (st.started && !st.over) { toast('경기 중에는 훈련장에 갈 수 없습니다'); return false; }
   $('train').classList.remove('hidden');
   navPush('train');
-  TRN.open = true; TRN.t = 0; TRN.last = 0; TRN.gains = []; TRN.pops = []; TRN.sel = null;
+  TRN.open = true; TRN.t = 0; TRN.last = 0; TRN.gains = []; TRN.pops = []; TRN.sel = 'b1';
   trBgLoad();
   trResize(); trBuild(); renderTrainPanel(); trSubUpdate();
   /* 패널이 자리를 잡은 뒤 캔버스 크기를 다시 잰다(세로가 찌그러지지 않게) */
@@ -37884,20 +37890,22 @@ function trBuild() {
     /* v41 — ⭐집중 육성 선수는 조에서 **맨 앞자리**(화면에 서는 자리)로 — 별을 눈으로 확인한다 */
     const list = (mem[gk] || []).slice().sort((a, b) => (isFocusPid(b.pid) ? 1 : 0) - (isFocusPid(a.pid) ? 1 : 0)
       || gradeNum(b) - gradeNum(a) || b.ovr - a.ovr);
-    const slots = TR_SLOTS[gk] || TR_SLOTS.def, n = list.length;
+    const loop = TRAIN_GROUPS[gk].loop, slots = TR_SLOTS[loop] || TR_SLOTS.def, n = list.length;
+    const shown = gk === (TRN.sel || 'b1');   /* v115 — 고른 조만 훈련장에 선다 */
     if (!n) return;
     /* 각 조 상위 3~4명만 훈련 자리에 세운다. 나머지는 같은 자리에 대기하며 하단 목록에서 고른다. */
     list.forEach((p, i) => {
       const sl = slots[i % slots.length], lane = (i / slots.length) | 0;
       const h = hashStr('tr19|' + p.pid);
-      TRN.ents.push({ p, gk, loop: gk, x: sl.x, y: sl.y, hx: sl.x, hy: sl.y,
+      TRN.ents.push({ p, gk, loop, x: sl.x, y: sl.y, hx: sl.x, hy: sl.y,
         ph: ((h >> 3) % 1000) / 1000, sc: sl.sc * (lane ? .96 : 1), face: sl.face,
-        slot: i % slots.length, lane, vis: lane === 0 });
+        slot: i % slots.length, lane, vis: shown && lane === 0 });
     });
   });
   TRN.N = TRN.ents.length;
   TRN.visN = TRN.ents.filter(e => e.vis).length;
-  TRN.catchOn = !!(mem.pit && mem.pit.length);
+  const sg = TRAIN_GROUPS[TRN.sel || 'b1'];
+  TRN.catchOn = !!(sg && sg.loop === 'pit' && (mem[TRN.sel] || []).length);
 }
 /* 지금 이 선수가 몇 번째 포즈(프레임)인지 — 시간에서 바로 계산한다(누적 오차 없음) */
 function trPhaseOf(e) {
@@ -38386,7 +38394,9 @@ function trDraw() {
   }
   /* 조 이름표 */
   Object.keys(TZ).forEach(k => {
-    const z = TZ[k];
+    const sg = TRAIN_GROUPS[TRN.sel || 'b1'];
+    if (sg && sg.loop !== k) return;
+    const z = sg ? Object.assign({}, TZ[k], { lab: sg.name, color: sg.color }) : TZ[k];
     const lx = trPX(z.lx, P), ly = trPY(z.ly, P);
     if (ly < -20 || ly > H + 4) return;
     const fs = Math.max(7.4, 8.2 * s);
@@ -38430,7 +38440,7 @@ function trDraw() {
   });
   /* 날아가는 공 · 굴러가는 공 */
   TRN.ents.forEach(e => { if (e.vis) trBall(e, trPhaseOf(e)); });
-  if (P && TRN.ents.some(e => e.vis && e.gk === 'def')) trGroundBall(P);
+  if (P && TRN.ents.some(e => e.vis && e.loop === 'def')) trGroundBall(P);
   /* 성장 팝업 */
   TRN.pops.forEach(p => {
     if (p.t < 0) return;
@@ -38523,24 +38533,23 @@ function renderTrainPanel() {
     }).join('')}</div>
     ${foc.length ? `<div class="tfStats">${foc.map(p => `<div class="tfSRow"><b>${p.name}</b>${focusStatList(p).map(nm =>
       `<button class="${nm === focusStatName(p) ? 'on' : ''}" data-trfst="${p.pid}:${nm}">${nm}</button>`).join('')}</div>`).join('')}</div>` : ''}</div>`;
-  const cols = COACHES.map(c => {
-    const info = coachInfo(c.group);
-    const list = (mem[c.group] || []).slice().sort((a, b) => (isFocusPid(b.pid) ? 1 : 0) - (isFocusPid(a.pid) ? 1 : 0)
-      || gradeNum(b) - gradeNum(a) || b.ovr - a.ovr);
-    const bulk = c.group === 'pit' ? '투수 전원' : c.group === 'bat' ? '야수 전원' : '내야 전원';
-    return `<div class="trCol" data-trg="${c.group}">
-      <div class="trColH"><div class="tcTop"><b><span class="cnF">${c.name}</span><span class="cnS">${c.short}</span> ${info.person.name}</b>
-        <button class="trColB" data-trb="${c.group}" title="${bulk} 몰아 배치">${bulk}</button></div><i>${info.style.n}</i>
-        <span>${TRAIN_GROUPS[c.group].name} ${list.length}명 · ${info.style.txt}${c.group === 'def' ? '<br><b class="trHint" style="color:#ffe9a8">피로 절반 · 각성↑<br>수비·체력·멘탈</b>' : ''}</span></div>
+  const sel = TRAIN_GROUPS[TRN.sel] ? TRN.sel : 'b1', G = TRAIN_GROUPS[sel];
+  const tabs = Object.keys(TRAIN_GROUPS).map(k => `<button data-trg="${k}" style="padding:6px 2px;border-radius:6px;font-weight:800;font-size:11px;border:2px solid ${k === sel ? '#1d2b4a' : '#e2dccf'};background:${k === sel ? '#1d2b4a' : '#fff'};color:${k === sel ? '#fff' : '#1d2b4a'}">${TRAIN_GROUPS[k].short}<br><small>${(mem[k] || []).length}명</small></button>`).join('');
+  const list = (mem[sel] || []).slice().sort((a, b) => (isFocusPid(b.pid) ? 1 : 0) - (isFocusPid(a.pid) ? 1 : 0)
+    || gradeNum(b) - gradeNum(a) || b.ovr - a.ovr);
+  const bulk = G.type === 'pit' ? '투수 전원' : '야수 전원';
+  const cols = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0">${tabs}</div>
+    <div class="trCol">
+      <div class="trColH"><div class="tcTop"><b>${G.name}</b><button class="trColB" data-trb="${sel}">${bulk} 이 조로</button></div>
+        <span>${G.field} · 감독·코치 가산점 적용</span></div>
       ${list.map(p => `<button class="trP${isFocusPid(p.pid) ? ' foc' : ''}" data-trp="${p.pid}">
         <span class="trStar${isFocusPid(p.pid) ? ' on' : ''}" data-trf="${p.pid}" title="집중 육성">★</span>
         <img src="${faceUrl(faceOf(p))}" alt=""><b>${p.name}</b><span>${gradeNum(p)}</span>
-        <i class="${(p.cond || 100) < 45 ? 'low' : (p.cond || 100) < 70 ? 'mid' : ''}">${p.cond == null ? 100 : p.cond}</i></button>`).join('')}    </div>`;
-  }).join('');
+        <i class="${(p.cond || 100) < 45 ? 'low' : (p.cond || 100) < 70 ? 'mid' : ''}">${p.cond == null ? 100 : p.cond}</i></button>`).join('')}</div>`;
   const left = CLUB.train.left;
   el.innerHTML = `${trResultHtml()}${mgrTrainHtml()}${focusCard}
-    <div class="trBulk"><button data-trb="auto">${actIc('bolt', 'sm2')}추천 배치 — 포지션대로 25명 정리</button></div>
-    <div class="trCols">${cols}</div>
+    <div class="trBulk"><button data-trb="auto">${actIc('bolt', 'sm2')}추천 배치 — 25명을 6조에 고르게</button></div>
+    <div>${cols}</div>
     <div class="trGo">
       <button class="trRun" data-trainrun ${left > 0 ? '' : 'disabled'}>${left > 0 ? '훈련 실행' : '이번 주 훈련 마침'} <em>${left > 0 ? '남은 ' + left + '회' : '남은 0회'}</em></button>
       <div class="trMeta">경기 전 이번 주 1회 · 선수 칩을 누르면 다음 조로 · ★는 집중 육성 · 준비도 ${Math.min(3, CLUB.ready)}${CLUB.gear > 0 ? ' · 용품 지원 ' + CLUB.gear + '회' : ''}</div>
@@ -38557,10 +38566,10 @@ function roJosa(word) {
 function assignTrainGroup(pid, gk, quiet) {
   const p = findAny(pid);
   if (!p) return null;
-  const order = ['def', 'pit', 'bat'];
+  const order = Object.keys(TRAIN_GROUPS).filter(k => groupFits(p, k));
   const from = p.group || defaultGroup(p);
-  const to = gk || order[(order.indexOf(from) + 1) % 3];
-  if (!TRAIN_GROUPS[to]) return null;
+  const to = gk || order[(order.indexOf(from) + 1) % order.length];
+  if (!groupFits(p, to)) return null;
   p.group = to;
   saveClub();
   trBuild(); renderTrainPanel();
@@ -38631,16 +38640,9 @@ function trPitchHtml() {
 }
 /* v33 — 이번 훈련에 붙은 코치 가중치(조별 등급·가중치·상승 상한) */
 function trCoachChips() {
-  const R = TRN_RESULT;
-  if (!R.coach) return '';
-  const LBL = { mgr: '감독', pit: '투코', bat: '타코' };
-  return `<div class="trResC">` + ['mgr', 'pit', 'bat'].map(k => {
-    const c = R.coach[k];
-    if (!c) return '';
-    const on = c.bonus > 0;
-    const cap = (R.caps && R.caps[c.gk] != null) ? R.caps[c.gk] : trainCap(c.weight, 0);
-    return `<span class="${on ? 'on' : ''}"><i>${LBL[k]}</i>${on ? `${c.tier} · 가중치 +${c.bonus}` : '기본'}${on ? `<em>최대 +${cap + 1}</em>` : ''}</span>`;
-  }).join('') + `</div>`;
+  if (!TRN_RESULT.coach) return '';
+  const w = passiveWeight();
+  return `<div class="trResC"><span class="${w > 0 ? 'on' : ''}"><i>감독·코치 가산점</i>전 조 공통 · 가중치 +${w.toFixed(2)}</span></div>`;
 }
 function trResultHtml() {
   const R = TRN_RESULT;
@@ -38745,13 +38747,12 @@ function runTraining() {
     }
   };
   roster.forEach(p => {
-    const gk = p.group || defaultGroup(p);
-    const info = coachInfo(gk);
+    const gk = groupFits(p, p.group) ? p.group : defaultGroup(p);
     const pool = (GRP_STATS[gk] || GRP_STATS.bat)[p.role ? 'pit' : 'bat'] || [5];
-    const fav = (info.style.fav || []).filter(i => pool.indexOf(i) >= 0);
-    const perk = coachPerk(gk);   /* v28 — 영입한 코치의 특기 */
+    const fav = [].concat(...['def', 'pit', 'bat'].map(k => coachInfo(k).style.fav || [])).filter(i => pool.indexOf(i) >= 0);
+    const perk = passivePerk();   /* v28 — 영입한 코치의 특기 */
     /* v33 — 조 코치 가중치: 등급(S/A/B)·훈련 특기가 성장 확률과 상승치 상한을 함께 올린다 */
-    const w = trainWeight(gk), wBonus = (gear ? 1 : 0) + (lucky ? 1 : 0) + (facLv('train') >= 4 ? 1 : 0);
+    const w = passiveWeight(), wBonus = (gear ? 1 : 0) + (lucky ? 1 : 0) + (facLv('train') >= 4 ? 1 : 0);
     const capNow = trainCap(w, wBonus);
     /* v33 — 코치 **전문 분야**가 이 조 훈련 풀에 걸리면(예: 투코 '제구 장인' → 제구) 확률도 더 오른다 */
     const specInPool = fav.length > 0;
@@ -38803,10 +38804,10 @@ function runTraining() {
       if (forcedIdx < 0 && fav.length && Math.random() < .42) idx = fav[(Math.random() * fav.length) | 0];
       if (forcedIdx < 0 && Math.random() < .06) idx = (Math.random() * 6) | 0;
       /* v37 — 코치 전용 보너스: 투코=구위/제구/변화 · 타코=컨택/파워/선구 · 감독=팀 전체 멘탈 */
-      const ckey = COACH_OF[gk] || 'mgr';
+      const ckey = p.role ? 'pit' : 'bat';
       const focus = COACH_FOCUS[ckey];
       if (focus && coachHired(ckey) && Math.random() < focus.bias) {
-        const fi = focus.stats.map(n => p.stats.findIndex(s => s[0] === n)).filter(i => i >= 0);
+        const fi = focus.stats.map(n => p.stats.findIndex(s => s[0] === n)).filter(i => i >= 0 && pool.indexOf(i) >= 0);
         if (fi.length) idx = fi[(Math.random() * fi.length) | 0];
       }
       if (coachHired('mgr') && Math.random() < .10) {
@@ -38839,10 +38840,9 @@ function runTraining() {
         } catch (e) {}
         p.trainG = (p.trainG || 0) + got;
         /* v23 — 훈련을 쌓으면 잠재가 개화한다. 제 조(코치)에 맞게 훈련하면 더 빨리 큰다 */
-        const fitG = p.role ? 'pit' : (normPos3(p.pos) !== 'OF' ? 'def' : 'bat');
-        awakenAdd(p, 'train', got * (gk === fitG ? 1.4 : 1) * (1 + (perk.awk || 0)));
+        awakenAdd(p, 'train', got * 1.4 * (1 + (perk.awk || 0)));
         /* v55 — 감독조 보너스: 감독조에서 성장하면 개성 각성 포인트를 더 준다 */
-        if (gk === 'def') awakenAdd(p, 'train', 1.8);
+        if (gk === 'b3') awakenAdd(p, 'train', 1.8);
         gains.push({ pid: p.pid, name: p.name, label: p.stats[idx][0], group: gk, grade: gradeNum(p), delta: got, kind: kind, alt: altFrom, art: p.art, pit: !!p.role, cap: capNow, w: Math.round(w * 100) / 100, focus: isFocus });
         popOne(p, gk, idx, got, kind);
         RES.caps[gk] = capNow;
@@ -38866,7 +38866,7 @@ function runTraining() {
        · 새 구종 습득(v54 — 실전 7종 ~3.5% · 희귀 9종 ~0.6%, 구위·코치·개성 보너스)
        · 보유 구종 숙련도 상승 → 구위 연동 등급(S/A/B/C/D)이 함께 오른다 */
     if (p.role) {
-      const pp = trainPitchProg(p, { pit: gk === 'pit', w: w, lucky: lucky });
+      const pp = trainPitchProg(p, { pit: !!p.role, w: w, lucky: lucky });
       /* v54 — 구종 습득·상승은 **gains 에 넣지 않는다**. gains 는 능력치 성장 목록이고,
          구종은 위 구종 카드(newPitch/pitchUp)에서만 보여 준다(같은 줄이 두 번 나오던 원인). */
       if (pp && pp.learn) {
@@ -38880,7 +38880,7 @@ function runTraining() {
     /* v33 — 합숙소·식당(시설) · 코치 등급(지도)이 훈련 피로를 함께 줄인다 */
     const farmSave = .03 * facLv('farm'), coachSave = .05 * w;
     /* v55 — **감독조는 훈련 피로가 절반** — 지친 주전을 쉬게 하면서 수비·멘탈을 다듬는 선택지 */
-    const defSave = gk === 'def' ? .5 : 1;
+    const defSave = (gk === 'b1' || gk === 'p2') ? .5 : 1;
     p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (5 + Math.random() * 4) * defSave * (1 - mmod.condSave) * (1 - farmSave) * (1 - coachSave) * facMod('train','trainFatigue') * facMod('farm','trainFatigue') * facMod('med','trainFatigue')), 15, 100);   /* v110 */
   });
   /* 개성 각성 — 고른 선수 한 명에게 각성 포인트를 몰아 준다 */
@@ -39360,7 +39360,7 @@ function v18SeniorEvent(force) {
     const k = grpBump(gk, labels, 1);
     title = '모교 방문 1일 특훈';
     desc = `“하루만 시간 내서 후배들 가르쳐 주러 왔습니다. 내가 해 봤으니 이렇게 하면 됩니다.”`;
-    eff = `${TRAIN_GROUPS[gk].name} ${k}명 집중 지도 — ${labels.join('·')} 상승`;
+    eff = `${GRP_ALIAS_NAME[gk]} ${k}명 집중 지도 — ${labels.join('·')} 상승`;
   }
   CLUB.sen.n = n + 1;
   CLUB.sen.last = v18GamesPlayed();
@@ -39405,7 +39405,7 @@ const SCHOOL_EVENTS = [
   { id: 'rain', title: '비 오는 날', when: '우천 · 훈련 취소', who: '실내 체육관', icon: '우천',
     desc: '“감독님, 오늘은 비가 와서 운동장을 못 씁니다.” 선수들이 체육관 문 앞에 모였습니다.',
     opts: [
-      { label: '실내 수비 훈련', hint: '감독조 수비 +1', fn: () => { const k = grpBump('def', ['수비'], 1); return `체육관에서 펑고를 돌렸습니다. 감독조 수비 +1 (${k}명)`; } },
+      { label: '실내 수비 훈련', hint: '주루·수비조 수비 +1', fn: () => { const k = grpBump('def', ['수비'], 1); return `체육관에서 펑고를 돌렸습니다. 주루·수비조 수비 +1 (${k}명)`; } },
       { label: '단체로 영화 보기', hint: '전 선수 멘탈 +1 · 컨디션 +5', fn: () => { CLUB.bat.concat(CLUB.pit).forEach(p => bumpStat(p, '멘탈', 1)); condAll(5); return '비 오는 날의 작은 휴식. 멘탈 +1 · 컨디션 +5'; } }
     ] },
   { id: 'alumni', title: '동문회 격려 방문', when: '주말 · 동문회 날', who: '운동장', icon: '동문',
@@ -39418,7 +39418,7 @@ const SCHOOL_EVENTS = [
     desc: '“창고에서 작년 글러브가 나왔어요!” 부실 청소 중에 잊고 있던 장비가 쏟아졌습니다.',
     opts: [
       { label: '다 같이 대청소', hint: '운영비 +30만원 · 컨디션 -5', fn: () => { CLUB.funds = R2(CLUB.funds + 30); condAll(-5); return '쓸 만한 장비를 팔아 운영비 60만원을 만들었습니다. 컨디션 -5'; } },
-      { label: '수비 훈련으로 대체', hint: '감독조 수비 +1', fn: () => { grpBump('def', ['수비'], 1); return '부실은 나중에. 수비 훈련을 돌렸습니다. 감독조 수비 +1'; } }
+      { label: '수비 훈련으로 대체', hint: '주루·수비조 수비 +1', fn: () => { grpBump('def', ['수비'], 1); return '부실은 나중에. 수비 훈련을 돌렸습니다. 주루·수비조 수비 +1'; } }
     ] },
   { id: 'welcome', title: '전학생 환영회', when: '2학기 초', who: '교실', icon: '환영',
     desc: '“이번에 전학 온 친구가 야구부에 들어오고 싶대요!” 낯선 얼굴이 운동장에 섰습니다.',
@@ -39487,7 +39487,7 @@ const SCHOOL_EVENTS = [
   { id: 'winter_training', title: '동계훈련 · 실내연습장', when: '겨울 · 오프시즌', who: '실내연습장', icon: '동계훈련', art: 'winter_training',
     desc: '창박에는 눈보라, 안쪽에는 방망이 소리와 입김만 가득합니다. “겨울에 만든 기본기가 여름에 이긴다.”',
     opts: [
-      { label: '기본기 반복 훈련', hint: '감독조 수비 +1 · 투수조 제구 +1 · 컨디션 -8',
+      { label: '기본기 반복 훈련', hint: '주루·수비조 수비 +1 · 투수조 제구 +1 · 컨디션 -8',
         fn: () => { const a = grpBump('def', ['수비'], 1), b = grpBump('pit', ['제구'], 1); condAll(-8);
           return `눈보라 속 실내훈련. 수비 +1(${a}명) · 제구 +1(${b}명) · 컨디션 -8`; } },
       { label: '체력 훈련 위주', hint: '전 선수 멘탈 +1 · 컨디션 +4',
@@ -39717,7 +39717,7 @@ document.getElementById('train').addEventListener('click', e => {
   if (d.trg) {
     const mem = groupMembers();
     const first = (mem[d.trg] || [])[0];
-    if (first) { TRN.sel = d.trg; toast(`${TRAIN_GROUPS[d.trg].name} · ${TRAIN_GROUPS[d.trg].field}`); }
+    TRN.sel = d.trg; TRN.pops = []; trBuild(); renderTrainPanel(); toast(`${TRAIN_GROUPS[d.trg].name} · ${TRAIN_GROUPS[d.trg].field}${first ? '' : ' · 배치된 선수 없음'}`);
     return;
   }
 });
