@@ -21042,7 +21042,7 @@ function openMound(mode) {
   const order = { '선발': 0, '중간': 1, '마무리': 2, '육성': 3 };
   const list = CLUB.pit.slice().sort((a, b) => (order[a.role] || 0) - (order[b.role] || 0) || b.ovr - a.ovr);
   const h = `<div class="mndScroll"><div class="mNote">오늘 선발과 중계·마무리를 1탭으로 정하고 바로 시작합니다.</div>
-    <div class="mndHint">육성 투수도 <b>[중계]</b>·<b>[마무리]</b>로 불펜에 오를 수 있어요.</div>
+    ${hof115Btn()}<div class="mndHint">육성 투수도 <b>[중계]</b>·<b>[마무리]</b>로 불펜에 오를 수 있어요.</div>
     ${moundWarn58()}
     <div class="mndSum" id="mndSum">${moundSummary()}</div>
     <div class="mndList">${list.map(moundRowHtml).join('')}</div></div>
@@ -27878,6 +27878,7 @@ function seasonOffseason() {
   /* v106 — 같은 시점에 '한 시즌 최고 기록'도 굳힌다(선배 기록 보드) */
   try { srecClose(); } catch (e) {}
   const pros = v18ProDraft(grads);
+  try { hof115Grads(grads); } catch (e) {}
   const gradRec = grads.map(p => ({ name: p.name, pos: finalPosName(p), ovr: p.ovr, pot: p.pot, pro: !!p.proRound,
     round: p.proRound || '', team: p.proTeam || '', grade: 3 }));
   CLUB.bat = CLUB.bat.filter(p => gradeNum(p) !== 3);
@@ -37157,6 +37158,99 @@ function drinkUse(pid) {
    · 해금은 실제 상태에 연결된다 — shopApply(it, on)가 CLUB.mgrSp / CLUB.pass.* 를 켜고 끈다.
      출시 뒤 결제가 붙으면 결제 성공 콜백에서 shopApply(id, true)만 부르면 된다.
    ══════════════════════════════════════════════════════════════════════ */
+/* ══ v115 — 선수 명예의 전당(15명) · 리셋권
+   빈 칸 등록은 무료, 찬 칸을 바꾸면 리셋권 1장. 첫 등록 때 3장 지급.
+   Google Play SKU 설계: docs/hof_reset_sku.md (소모성 hof_reset_ticket_3 · 1,900원). 실결제는 아직 연결하지 않았다. */
+const HOF115_SLOTS = [['SP1', '선발 1'], ['SP2', '선발 2'], ['SP3', '선발 3'], ['RP1', '중계 1'], ['RP2', '중계 2'], ['CL', '마무리'],
+  ['C', '포수'], ['1B', '1루'], ['2B', '2루'], ['3B', '3루'], ['SS', '유격'], ['LF', '좌익'], ['CF', '중견'], ['RF', '우익'], ['DH', '지명타자']];
+const HOF115_PIT = ['선발', '중계', '마무리'];
+let HOF115_ARM = '';
+function hof115() {
+  if (!CLUB.hof115) {
+    CLUB.hof115 = { slots: {}, pending: [], tickets: 0, firstDone: false };
+    /* 옛 세이브: 남아 있는 졸업생 기록을 등록 대기로 옮긴다 */
+    (CLUB.grads || []).slice(-30).forEach(g => {
+      const key = Object.keys(FINAL_POS_KO).find(k => FINAL_POS_KO[k] === g.pos) || g.pos;
+      CLUB.hof115.pending.push({ name: g.name, key: key, pos: g.pos, ovr: g.ovr, year: '' });
+    });
+  }
+  return CLUB.hof115;
+}
+function hof115Unlocked() {
+  if (!hasClub()) return false;
+  const h = hof115();
+  return h.pending.length > 0 || Object.keys(h.slots).length > 0 || (CLUB.grads || []).length > 0;
+}
+function hof115Grads(grads) {
+  if (!hasClub() || !grads || !grads.length) return;
+  const h = hof115();
+  grads.forEach(p => h.pending.push({ name: p.name, key: finalPosOf(p), pos: finalPosName(p), ovr: p.ovr, year: seasonYear() }));
+  h.pending = h.pending.slice(-30);
+  let tries = 0;
+  const wait = () => {
+    if (++tries > 120) return;
+    if ($('modal').classList.contains('show')) return void setTimeout(wait, 1000);
+    hof115Open();
+  };
+  setTimeout(wait, 1500);
+}
+function hof115Fits(rec, slot) {
+  if (HOF115_PIT.indexOf(rec.key) >= 0) return /^(SP|RP|CL)/.test(slot);
+  return slot === 'DH' || slot === rec.key;
+}
+function hof115Put(i, slot) {
+  const h = hof115(), rec = h.pending[i];
+  if (!rec || !HOF115_SLOTS.some(s => s[0] === slot) || !hof115Fits(rec, slot)) return false;
+  if (h.slots[slot]) {
+    if (!(h.tickets > 0)) { toast('이미 찬 칸이에요 — 바꾸려면 리셋권 1장이 필요해요'); return false; }
+    const arm = i + ':' + slot;
+    if (HOF115_ARM !== arm) { HOF115_ARM = arm; toast(`${h.slots[slot].name} 선수를 내리고 바꿔요 — 한 번 더 누르면 리셋권 1장 사용`); return false; }
+    h.tickets--;
+  }
+  HOF115_ARM = '';
+  h.slots[slot] = rec;
+  h.pending.splice(i, 1);
+  if (!h.firstDone) { h.firstDone = true; h.tickets += 3; toast('첫 등록 기념 — 명예의 전당 리셋권 3장 지급'); }
+  saveClub();
+  return true;
+}
+function hof115Skip(i) {
+  const h = hof115();
+  if (!h.pending[i]) return false;
+  h.pending.splice(i, 1); HOF115_ARM = ''; saveClub();
+  return true;
+}
+function hof115Btn() {
+  if (!hof115Unlocked()) return '';
+  const h = hof115();
+  return `<button class="mini" data-hof="open">🏛 선수 명예의 전당 ${Object.keys(h.slots).length}/15${h.pending.length ? ' · 등록 대기 ' + h.pending.length + '명' : ''}</button>`;
+}
+function hof115Open() {
+  if (!hasClub()) return false;
+  const h = hof115();
+  const grid = HOF115_SLOTS.map(([k, lb]) => {
+    const r = h.slots[k];
+    return `<div style="border:2px solid ${r ? '#d4a93a' : '#cfc6b0'};border-radius:8px;padding:4px;text-align:center;background:${r ? '#fff6d6' : '#fff'};color:#1d2b4a"><small>${lb}</small><br><b style="font-size:12px">${r ? r.name : '—'}</b><br><small>${r ? r.pos + ' · ' + r.ovr : '빈 칸'}</small></div>`;
+  }).join('');
+  const wait = h.pending.map((r, i) => `<div class="lbSum"><div class="t">${r.name} · ${r.pos} · ${r.ovr}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px">${HOF115_SLOTS.filter(s => hof115Fits(r, s[0])).map(s => `<button class="mini" style="width:auto;margin:0;padding:6px 8px" data-hof="put:${i}:${s[0]}">${s[1]}${h.slots[s[0]] ? ' 교체' : ''}</button>`).join('')}<button class="mini" style="width:auto;margin:0;padding:6px 8px" data-hof="skip:${i}">건너뛰기</button></div></div>`).join('');
+  openModal('선수 명예의 전당', `${Object.keys(h.slots).length}/15 · 리셋권 ${h.tickets}장`,
+    `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${grid}</div>
+    <div class="mNote">빈 칸 등록은 무료예요. 찬 칸을 바꾸면 리셋권 1장을 써요. 건너뛴 졸업생은 다시 등록할 수 없어요.</div>
+    ${wait || '<div class="mNote">등록을 기다리는 졸업생이 없어요.</div>'}`);
+  return true;
+}
+function hof115Click(e) {
+  const t = e.target.closest('[data-hof]');
+  if (!t) return false;
+  const [act, i, slot] = t.dataset.hof.split(':');
+  if (act === 'open') { hof115Open(); return true; }
+  const y = $('mBody').scrollTop;
+  if (act === 'put') hof115Put(Number(i), slot);
+  else if (act === 'skip') hof115Skip(Number(i));
+  hof115Open(); $('mBody').scrollTop = y;
+  return true;
+}
 const SHOP_CATALOG = [
   { id: 'fund', name: '운영비 긴급 지원', ic: 'coin', kind: 'repeat', link: 'CLUB.funds · 즉시 충전',
     desc: '현금이 바닥났을 때 바로 충전합니다. 테스트 구매로 반복 사용할 수 있습니다.',
@@ -37198,6 +37292,10 @@ const SHOP_CATALOG = [
     desc: '내 학교 하나뿐인 저장 슬롯을 2~5번까지 엽니다. 다른 고교를 함께 키울 수 있습니다.',
     prices: [{ label: '2~5번', won: 1900 }],
     perks: ['내 학교 + 다른 학교 4개 = 5세이브', '슬롯별 시즌·선수단 완전 분리', '상점에서 슬롯 미리보기'] },
+  { id: 'hof_reset', name: '명예의 전당 리셋권 3장', ic: 'crown', kind: 'repeat', link: 'CLUB.hof115.tickets · SKU hof_reset_ticket_3',
+    desc: '선수 명예의 전당에서 이미 찬 칸을 다른 졸업생으로 바꿀 때 씁니다.',
+    prices: [{ label: '3장', won: 1900, hofTicket: 3 }],
+    perks: ['칸 1개 교체에 1장', '첫 등록 때 3장 무료 지급', '소모성 상품 · 반복 구매 가능'] },
   { id: 'roster', name: '야구부 정원 +1 확장', ic: 'plus', kind: 'stack', max: 3, link: 'CLUB.pass.rosterBonus · 최대 28명',
     desc: '야구부 정원을 1명 늘립니다(최대 3회 → 정원 28명). 늘어난 자리는 타자·투수 공용 슬롯이라 원하는 쪽에 쓸 수 있습니다.',
     prices: [{ label: '+1명', won: 1900 }],
@@ -37262,6 +37360,10 @@ function shopApply(it, on, price) {
   if (!hasClub() || !it) return null;
   if (!CLUB.pass || typeof CLUB.pass !== 'object') CLUB.pass = {};
   const st = shopState();
+  if (it.id === 'hof_reset') {
+    if (on && price) hof115().tickets += price.hofTicket | 0;
+    return { tickets: hof115().tickets };
+  }
   /* v89 — 10명 번들: 이미 보유한 매니저가 있어도 미보유 전체를 한 번에 연다. */
   if (it.id === 'sp_mgr_all') {
     if (!on) { CLUB.mgrSp = []; st.owned[it.id] = 0; st.bought[it.id] = 0; return { mgrSp: 0 }; }
@@ -37372,6 +37474,14 @@ function shopBuy(id, pi) {
     renderHub(); openShop();
     if ($('mBody')) $('mBody').scrollTop = s1;
     return { ok: true, id: id, n: res.mgrSp, max: SP_MGR.length, res: res };
+  }
+  if (it.id === 'hof_reset') {
+    const res = shopApply(it, true, price);
+    st.bought[id] = shopBought(id) + 1;
+    saveClub();
+    toast(`리셋권 3장 테스트 지급 — 보유 ${res.tickets}장`);
+    openShop();
+    return { ok: true, id: id, n: st.bought[id], res: res };
   }
   if (it.kind === 'bundle' || it.kind === 'once') {
     /* v89 — 번들·입문 팩은 **한 번만** 산다. 두 번째 클릭은 결제 없이 안내만. */
@@ -37517,6 +37627,7 @@ function openShop() {
   return { n: n, total: SHOP_CATALOG.length, cap: ROSTER_CAP };
 }
 $('mBody').addEventListener('click', e => {
+  if (hof115Click(e)) return;
   const m = e.target.closest('[data-act="misclaim"],[data-act="misall"]');
   if (m) {
     if (m.dataset.act === 'misclaim') { misClaim(m.dataset.mis); openMissions(); }
