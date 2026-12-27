@@ -37208,8 +37208,10 @@ function hof115Put(i, slot) {
     h.tickets--;
   }
   HOF115_ARM = '';
+  const old = h.slots[slot];
   h.slots[slot] = rec;
   h.pending.splice(i, 1);
+  if (old) h.pending.push(old);   /* 내려간 선수는 지우지 않고 대기로 돌린다 */
   if (!h.firstDone) { h.firstDone = true; h.tickets += 3; toast('첫 등록 기념 — 명예의 전당 리셋권 3장 지급'); }
   saveClub();
   return true;
