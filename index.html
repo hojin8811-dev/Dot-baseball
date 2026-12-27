@@ -37863,7 +37863,8 @@ const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
   bat:   { idle: 'bat_0', swing: 'bat_1', watch: 'bat_2' },
   def:   { step: 'field_0', catch: 'field_1', toss: 'field_1' },
-  coach: { shout: 'coach_0', wipe: 'coach_1', rest: 'coach_0' }
+  coach: { shout: 'coach_0', wipe: 'coach_1', rest: 'coach_0' },
+  run:   { a: 'rr_1', b: 'rr_2' }   /* v115 — 주루 대시 */
 };
 /* 390 폭 기준 치비 키(px) — 시안 비율 */
 const TR_H = { player: 44, coach: 48 };
@@ -37885,7 +37886,8 @@ const TR_LOOP = {
   pit:   { dur: 2.0, keys: [['ready', .52], ['wind', .24], ['pitch', .24]] },
   bat:   { dur: 2.2, keys: [['idle', .54], ['swing', .20], ['watch', .26]] },
   def:   { dur: 1.6, keys: [['step', .48], ['catch', .28], ['toss', .24]] },
-  coach: { dur: 3.0, keys: [['shout', .42], ['wipe', .34], ['rest', .24]] }
+  coach: { dur: 3.0, keys: [['shout', .42], ['wipe', .34], ['rest', .24]] },
+  run:   { dur: 3.2, keys: [['a', .5], ['b', .5]] }   /* v115 — 왕복 대시 한 바퀴 */
 };
 function trRoundRect(g, x, y, w, h, r) {
   const rr = Math.min(r, h / 2, w / 2);
@@ -38059,7 +38061,7 @@ function trBuild() {
     list.forEach((p, i) => {
       const sl = slots[i % slots.length], lane = (i / slots.length) | 0;
       const h = hashStr('tr19|' + p.pid);
-      TRN.ents.push({ p, gk, loop, x: sl.x, y: sl.y, hx: sl.x, hy: sl.y,
+      TRN.ents.push({ p, gk, loop: gk === 'b3' && i % slots.length < 2 ? 'run' : loop, x: sl.x, y: sl.y, hx: sl.x, hy: sl.y,
         ph: ((h >> 3) % 1000) / 1000, sc: sl.sc * (lane ? .96 : 1), face: sl.face,
         slot: i % slots.length, lane, vis: shown && lane === 0 });
     });
@@ -38085,10 +38087,15 @@ function trPhaseOf(e) {
 function trChibi(e, isCoach) {
   const g = TRN.ctx, s = TRN.s, P = TRN.proj;
   if (!g || !P) return;
+  const ph = trPhaseOf(e);
+  if (e.loop === 'run') {   /* v115 — 주루·수비조: 앞의 두 명은 베이스 사이를 왕복 대시 */
+    const half = ph.u < .5, t = trSs((ph.u % .5) / .5, .06, .9);
+    e.x = half ? .665 + .28 * t : .945 - .28 * t;
+    e.face = half ? 1 : -1;
+  }
   const x = trPX(e.x, P), y = trPY(e.y, P);
   if (!isFinite(x) || !isFinite(y)) return;
-  const ph = trPhaseOf(e);
-  const fr = e.spr || ((CH_FRAME[e.loop] || {})[ph.key]) || (isCoach ? 'coach_0' : 'field_0');
+  const fr = e.loop === 'run' ? (Math.floor(TRN.t * 9 + e.ph * 4) % 2 ? 'rr_1' : 'rr_2') : e.spr || ((CH_FRAME[e.loop] || {})[ph.key]) || (isCoach ? 'coach_0' : 'field_0');
   const im = CHIBI.img[fr], bx = CHIBI.box[fr];
   const hgt = (isCoach ? TR_H.coach : TR_H.player) * (e.sc || 1) * s;
   const k = bx ? hgt / bx.h : 1;
