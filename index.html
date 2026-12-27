@@ -12850,7 +12850,9 @@ function batFaceDir() { return -batSide(); }
    **타자 스프라이트와 포수 스프라이트가 1픽셀도 겹치지 않는다**(검수 `__G.v33.batCatOverlap`). */
 const BAT_SLOT_DX = .095;
 const CAT_SLOT_DY = .074;
-function batSlotX() { return GEO.plate.x - batSide() * BAT_SLOT_DX; }
+/* v115 — 구장 그림마다 타자석 위치가 달라 그림의 흰 타자석 중앙에 선다 */
+const BOX115 = { school: .079, local: .113, sunset: .052, stadium: .056 };
+function batSlotX() { return GEO.plate.x - batSide() * (BOX115[FIELD_VENUE.mode] || BAT_SLOT_DX); }
 const FIELDER_SLOTS = ['f1B', 'f2B', 'fSS', 'f3B', 'fLF', 'fCF', 'fRF'];
 const SLOT_POS = { cat: 'C', f1B: '1B', f2B: '2B', fSS: 'SS', f3B: '3B', fLF: 'LF', fCF: 'CF', fRF: 'RF' };
 
@@ -17668,7 +17670,7 @@ function drawBatter() {
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
-  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
+  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: CHIBI.ready.bs_5 ? (chibiBatFrame(sw) === 'bs_3' ? -side : side) : face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
   if (!ok && CHIBI.fail[chibiBatFrame(sw)]) {
     const pv0 = batPivot(dx, breathe);
     const angF = face === -1 ? Math.PI - ang : ang;
@@ -17805,7 +17807,7 @@ function pitchCorner(key, lean) {
   return { x: c.x * k, y: c.y * k };
 }
 /* v25 — 포수 미트 위치(스프라이트 실측). 발밑 기준 비율 x · y (스프라이트 높이 1 기준) */
-const CAT_MITT = { cs_0: [-.31, -.31], cs_1: [-.37, -.45], cs_2: [-.31, -.38], cs_3: [-.28, -.45], cs_4: [-.26, -.50], cs_5: [-.26, -.45], fc_0: [-.214, -.347], fc_1: [-.277, -.523], fc_2: [-.214, -.463], fc_3: [-.248, -.539] };
+const CAT_MITT = { cs_0: [-.35, -.35], cs_1: [-.42, -.51], cs_2: [-.35, -.43], cs_3: [-.32, -.51], cs_4: [-.29, -.57], cs_5: [-.29, -.51], fc_0: [-.214, -.347], fc_1: [-.277, -.523], fc_2: [-.214, -.463], fc_3: [-.248, -.539] };
 function catMittPt() {
   const fr = chibiCatFrame();
   const feetY = SLOTS.cat.y * H;
@@ -38044,7 +38046,7 @@ function sheet115Load() {
         cuts.push([c, chibiImgBox(c)]);
       }
       const base = Math.max(...cuts.map(q => q[1].y1));   /* 점프 컷의 높이차를 살린다 */
-      CH_REF[pre] = refI < 0 ? Math.max(...cuts.map(q => q[1].h)) : cuts[refI][1].h * mul;
+      CH_REF[pre] = { cs_: 120, bs_: 124, is_: 150, os_: 112, rs_: 122 }[pre];   /* 머리 크기를 투수에 맞춘 기준 */
       cuts.forEach(([c, bx], i) => {
         bx.y1 = base; bx.cx = 72; bx.ax = 72;
         CHIBI.img[pre + i] = c; CHIBI.box[pre + i] = bx; CHIBI.ready[pre + i] = true;
@@ -38177,9 +38179,15 @@ function trChibi(e, isCoach) {
     const u = ph.u;
     fr = 'ps_' + (u < .30 ? 0 : u < .44 ? 1 : u < .54 ? 2 : u < .62 ? 3 : u < .72 ? 4 : u < .84 ? 5 : 6);
   }
+  if (!e.spr && !isCoach) {   /* v115 — 타격·수비·주루조도 6컷 동작 시트 */
+    const u = ph.u;
+    if (e.loop === 'bat' && CHIBI.ready.bs_5) fr = 'bs_' + (ph.key === 'idle' ? 0 : ph.key === 'swing' ? 1 + Math.min(3, Math.floor(ph.k * 4)) : 5);
+    else if (e.loop === 'def' && CHIBI.ready.is_5) fr = 'is_' + (ph.key === 'step' ? (ph.k < .5 ? 0 : 1) : ph.key === 'catch' ? (ph.k < .5 ? 2 : 3) : (ph.k < .5 ? 4 : 5));
+    else if (e.loop === 'run' && CHIBI.ready.rs_5) fr = 'rs_' + (Math.floor(TRN.t * 11 + e.ph * 4) % 4);
+  }
   const im = CHIBI.img[fr], bx = CHIBI.box[fr];
   const hgt = (isCoach ? TR_H.coach : TR_H.player) * (e.sc || 1) * s;
-  const k = bx ? hgt / (/^ps_/.test(fr) ? CH_REF['ps_'] : bx.h) : 1;
+  const k = bx ? hgt / (/^(ps|bs|is|rs)_/.test(fr) ? CH_REF[fr.slice(0, 3)] : bx.h) : 1;
   /* 1px 호흡 바운스 */
   const bob = (isCoach ? .7 : 1) * Math.sin(TRN.t * 2.2 + e.ph * 6.283) * .9 * s;
   const halfW = (bx ? bx.w : 120) * k * .5;
@@ -38359,13 +38367,13 @@ function chibiRefH(fr) {
 /* 경기장 원근 — 가까울수록 크다(외야 27px ~ 홈 52px) */
 function chibiFieldH(gy, mul) {
   const t = clamp((gy / H - .26) / .64, 0, 1);
-  return clamp(H * (.072 + .046 * t), 24, 60) * (mul == null ? 1 : mul);
+  return clamp(H * (.082 + .026 * t), 24, 60) * (mul == null ? 1 : mul);
 }
 /* v33 — 투수(fp_)는 야수(ff_)보다 머리·몸통이 좁게 그려진 원화라, 같은 hgt로 그리면
    마운드 투수가 바로 뒤 2루수·유격수보다 작아 보였다(머리 폭 54 vs 60~74px).
    몸 기준 높이를 133으로 맞춘 위에 그리기 배율을 한 단계 올려 머리·어깨 크기를 야수와 맞춘다.
    (서 있는 투수 vs 앉은 야수라 키는 자연스럽게 조금 크다 — '작아 보임'만 없앤다.) */
-let PIT_MUL = 1.26;
+let PIT_MUL = 1.10;
 function pitDrawH(gy) { return chibiFieldH(gy) * PIT_MUL; }
 /* v31 — 스프라이트의 눈 픽셀 검사. 얼굴(살색) 안쪽에 완전히 들어온 검은 덩어리 2개를 눈으로 보고,
    각 눈의 위/아래 3분할에서 흰자(밝은 픽셀)가 어디에 있는지 센다.
