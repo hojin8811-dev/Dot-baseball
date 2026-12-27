@@ -17314,7 +17314,7 @@ function drawFielders() {
     /* v24 — 다이빙캐치 → 헤저드 뒤 송구(ff_4)까지 이어서 보여 준다 */
     if (dv > .22) P[k].thr = st.clock;
     const fr = chibiFldFrame(k, run, cch, dv);
-    const face = dv > .05 ? ddir : (ballP && ballP.x < cx ? -1 : 1);
+    const face = dv > .05 ? ddir : (ballP ? (ballP.x < cx ? -1 : 1) : (cx > home.x + 2 ? -1 : 1));   /* v115 — 공이 없으면 홈 쪽을 본다 */
     /* v33 — 다이빙 순간(ff_1)에 글러브 쪽으로 한 걸음 더 내미는 런지 */
     const lunge = dv > .22 ? clamp((dv - .22) / .55, 0, 1) : 0;
     const lx0 = lunge ? face * 3.0 * lunge : 0;
@@ -17670,7 +17670,7 @@ function drawBatter() {
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
-  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: CHIBI.ready.bs_5 && chibiBatFrame(sw) === 'bs_3' ? side : face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
+  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: CHIBI.ready.bs_5 ? (chibiBatFrame(sw) === 'bs_3' ? -side : side) : face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
   if (!ok && CHIBI.fail[chibiBatFrame(sw)]) {
     const pv0 = batPivot(dx, breathe);
     const angF = face === -1 ? Math.PI - ang : ang;
