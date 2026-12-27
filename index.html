@@ -38000,6 +38000,7 @@ function ps115Load() {
     for (let i = 0; i < 7; i++) {
       const c = document.createElement('canvas'); c.width = 144; c.height = 144;
       c.getContext('2d').drawImage(im, i * 144, 0, 144, 144, 0, 0, 144, 144);
+      c.naturalWidth = 144; c.naturalHeight = 144;   /* 크기 재기 전에 있어야 높이가 나온다 */
       const bx = chibiImgBox(c);
       bx.cx = 72; bx.ax = 72;
       top = Math.max(top, bx.h);
