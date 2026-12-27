@@ -46366,7 +46366,7 @@ function v66SkipUi() {
     return { x: Math.random() * W0, y: top ? -10 : Math.random() * H0, r: L.r * (.6 + Math.random() * .6), vy: L.vy * (.7 + Math.random() * .6),
       ph: Math.random() * 6.283, c: L.col[(Math.random() * L.col.length) | 0] };
   }
-  function playing() { try { return !!(st.started && !st.over); } catch (e) { return false; } }
+  function playing() { try { const h = document.getElementById('hub'); return !!(st.started && !st.over && h && h.classList.contains('hidden')); } catch (e) { return false; } }
   function apply() {
     const s = now(), hide = playing();
     tl.style.display = br.style.display = hide ? 'none' : '';
