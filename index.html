@@ -38046,7 +38046,7 @@ function sheet115Load() {
         cuts.push([c, chibiImgBox(c)]);
       }
       const base = Math.max(...cuts.map(q => q[1].y1));   /* 점프 컷의 높이차를 살린다 */
-      CH_REF[pre] = { cs_: 120, bs_: 124, is_: 150, os_: 112, rs_: 122 }[pre];   /* 머리 크기를 투수에 맞춘 기준 */
+      CH_REF[pre] = { cs_: 120, bs_: 124, is_: 150, os_: 112, rs_: 134 }[pre]; CH_REF_FIX.rr_0 = 152;   /* 머리 크기를 투수에 맞춘 기준 */
       cuts.forEach(([c, bx], i) => {
         bx.y1 = base; bx.cx = 72; bx.ax = 72;
         CHIBI.img[pre + i] = c; CHIBI.box[pre + i] = bx; CHIBI.ready[pre + i] = true;
