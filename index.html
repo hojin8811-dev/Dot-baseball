@@ -10329,7 +10329,14 @@ function startNewSeason() {
   showHub('season');
   toast('새 시즌 · 권역 주말리그 1라운드 · 코치 시장이 열렸습니다');
   /* v75 — 비시즌에 모은 진학·지명 결과를 새 시즌 첫 화면에서 한 번 보여 준다(봄, 신입생 입학). */
-  try { if (offPrev && (offPrev.fresh || []).length) setTimeout(() => { try { showEntranceSummary(offPrev); } catch (e) {} }, 420); } catch (e) {}
+  /* v115 — 순서 고정: 졸업(명예의 전당 등록 창) → 봄 신입생 입학 */
+  try {
+    if (offPrev && (offPrev.fresh || []).length) setTimeout(() => {
+      const enter = () => { try { if ($('modal').classList.contains('show')) return void setTimeout(enter, 700); showEntranceSummary(offPrev); } catch (e) {} };
+      try { if ((offPrev.grads || []).length && hof115().pending.length) hof115Open(); } catch (e) {}
+      enter();
+    }, 420);
+  } catch (e) {}
   return true;
 }
 /* v75 — '봄, 신입생 입학' 요약 — 졸업·입학 명단 + 중학 시절부터 지켜본 유망주(mjEnrollHtml) */
@@ -10505,7 +10512,7 @@ function schedCard115(d) {
   }).join('');
   const rest = a ? seasonRestOf(a.name) : 0;
   const tip = !t ? '' : !a ? '' : `${t.gap ? t.b.name + '까지 ' + t.gap + '경기' : t.b.name + ' 진행 중'} · 에이스 ${a.name} 체력 ${Math.round(condPct(a))}%${rest > 0 ? ' · 휴식 ' + rest + '경기' : ' · 선발 가능'}${t.gap && t.gap <= 3 ? ' — 지금 던지면 첫 경기에 못 나올 수 있어요' : ''}`;
-  return `<div class="lbSum"><div class="t">올해 일정 · 리그 / 연습 / 대회</div>${rows}
+  return `<div class="lbSum"><div class="t">올해 일정 · 리그 / 연습 / 대회</div>${rows}${campBanner115()}<div style="font-size:10px;font-weight:700">☀ 하계 연습 = 여름방학 특별합숙 · ❄ 시즌 결산 뒤 = 겨울방학 마무리훈련</div>
     <div style="font-size:11px;font-weight:800;margin-top:4px">${tip}</div>
     <button class="mini" data-act="ace115">대회 앞 에이스 아끼기: ${CLUB.holdAce115 ? '켜짐' : '꺼짐'}</button></div>`;
 }
@@ -37187,8 +37194,9 @@ function hof115Grads(grads) {
   grads.forEach(p => h.pending.push({ name: p.name, key: finalPosOf(p), pos: finalPosName(p), ovr: p.ovr, year: seasonYear() }));
   h.pending = h.pending.slice(-30);
   let tries = 0;
+  const t0 = Date.now();
   const wait = () => {
-    if (++tries > 120) return;
+    if (++tries > 120 || HOF_SEEN115 >= t0) return;
     if ($('modal').classList.contains('show')) return void setTimeout(wait, 1000);
     hof115Open();
   };
@@ -37229,6 +37237,7 @@ function hof115Btn() {
 }
 function hof115Open() {
   if (!hasClub()) return false;
+  HOF_SEEN115 = Date.now();
   const h = hof115();
   const grid = HOF115_SLOTS.map(([k, lb]) => {
     const r = h.slots[k];
@@ -38729,6 +38738,7 @@ function trDraw() {
 function renderTrainPanel() {
   const el = $('trPanel');
   if (!el || !hasClub()) return;
+  campBar115(el);
   const mem = groupMembers();
   const foc = focusList();
   const focusCard = `<div class="trFocus">
@@ -38917,6 +38927,76 @@ function paceMul(p) {
 /* v90 — 성장 속도 상수. 시즌2 개막에 선발 1·2·3 이 전원 S(80~88)가 되고 야수진이 S/A 도배되던 것
    (호진 님 실플레이 제보)을 막는다. 일반 주전 B~A(65~78), 집중 육성·원석 에이스 1~2명만 S(80~85+). */
 const GROW90 = .80;   /* v105 — .70 → .80: 열심히 키우면 2~3시즌에 전력이 유지·상승하는 선 */
+/* ══ v115 — 방학 특별 훈련: 여름 「특별합숙훈련」(하계 연습 기간) · 겨울 「마무리훈련」(시즌 결산 뒤) ══ */
+var HOF_SEEN115 = 0;
+function camp115() {
+  const d = SEASON && SEASON.d;
+  if (!d || !hasClub()) return '';
+  if (d.phase === 'done') return 'winter';
+  return seasonBlock(d).id === 'pr2' ? 'summer' : '';
+}
+/* 성장 확률 배수 · 체력 소모 배수 */
+function campMul115(pool, p) {
+  const m = camp115();
+  if (m === 'summer') return CLUB.campHard115 ? 1.3 : 1.12;
+  if (m === 'winter') return pool.some(i => p.stats[i] && /체력|구위|수비|송구/.test(p.stats[i][0])) ? 1.3 : 1.1;
+  return 1;
+}
+function campTire115() { return camp115() === 'summer' ? (CLUB.campHard115 ? 1.7 : 1.15) : 1; }
+function campBanner115() {
+  const m = camp115();
+  if (!m) return '';
+  const S = m === 'summer';
+  return `<div style="border:2px solid ${S ? '#2e9e6b' : '#5d8fd0'};background:${S ? '#e9f8ef' : '#eaf3fd'};color:#1d2b4a;border-radius:8px;padding:6px 8px;margin:4px 0;font-size:11px;font-weight:700">
+    <b style="font-size:13px">${S ? '☀ 여름방학 · 특별합숙훈련' : '❄ 겨울방학 · 마무리훈련'}</b><br>${S
+      ? (CLUB.campHard115 ? '강훈련 — 성장 확률 ×1.3 · 체력 소모 ×1.7' : '기본 합숙 — 성장 확률 ×1.12 · 체력 소모 ×1.15')
+      : '체력·구위·수비·송구를 다루는 조 ×1.3 · 다른 조 ×1.1'}</div>`;
+}
+function campBar115(el) {
+  let box = document.getElementById('camp115');
+  if (!box) { box = document.createElement('div'); box.id = 'camp115'; el.parentNode.insertBefore(box, el); }
+  const m = camp115();
+  box.innerHTML = campBanner115() + (m === 'summer' ? `<div style="display:flex;gap:4px;margin-bottom:4px">
+    <button class="mini" data-camp="base">${CLUB.campHard115 ? '' : '✓ '}기본 합숙</button>
+    <button class="mini" data-camp="hard">${CLUB.campHard115 ? '✓ ' : ''}강훈련</button>
+    <button class="mini" data-camp="rest">휴식 (훈련 1회 · 체력 +20)</button></div>` : '');
+  box.onclick = e => {
+    const b = e.target.closest('[data-camp]');
+    if (!b) return;
+    const k = b.dataset.camp;
+    if (k === 'rest') {
+      if (!CLUB.train || CLUB.train.left <= 0) return void toast('남은 훈련 횟수가 없어요');
+      CLUB.train.left--;
+      CLUB.bat.concat(CLUB.pit).forEach(p => { p.cond = Math.min(100, Math.round(((p.cond == null ? 100 : p.cond) + 20) * 100) / 100); });
+      toast('합숙 휴식 — 전원 체력 +20');
+    } else CLUB.campHard115 = k === 'hard';
+    saveClub(); renderTrainPanel();
+  };
+}
+/* 방학에 처음 들어올 때 한 번: 토스트(겨울은 마무리훈련 2회 지급). 새 야구부는 봄 신입생 맞이 한 번 */
+function campTick115() {
+  if (!hasClub() || !SEASON.d || document.hidden) return;
+  const hub = $('hub'), md = $('modal');
+  if (!hub || hub.classList.contains('hidden') || md.classList.contains('show')) return;
+  const d = SEASON.d, m = camp115(), key = m + seasonNo();
+  if (m && CLUB.camp115 !== key) {
+    CLUB.camp115 = key;
+    if (m === 'winter') CLUB.train.left = (CLUB.train.left | 0) + 2;
+    saveClub();
+    toast(m === 'summer' ? '☀ 여름방학! 특별합숙훈련이 열렸어요' : '❄ 겨울방학! 마무리훈련 2회가 열렸어요');
+    try { sfx.cheer(.5, 1.2); } catch (e) {}
+    return;
+  }
+  if (!CLUB.spring115) {
+    CLUB.spring115 = 1; saveClub();
+    if (seasonNo() === 1 && !(d.gp | 0)) {
+      openModal(`${seasonYear()} 봄, 신입생 맞이`, '벚꽃과 함께 첫 시즌 시작',
+        `${sceneBanner('event_5_entrance', '봄, 신입생 맞이', '새 야구부의 첫 봄')}<div class="mNote">벚꽃이 핀 운동장에 야구부원들이 모였어요. 라인업과 선발을 확인하고 첫 주말리그를 준비해 주세요.</div>`);
+    }
+  }
+}
+setInterval(() => { try { campTick115(); } catch (e) {} }, 900);
+
 function runTraining() {
   if (!hasClub()) return null;
   if (!CLUB.train || CLUB.train.left <= 0) { toast('이번 주 훈련을 모두 마쳤습니다'); return null; }
@@ -38984,7 +39064,8 @@ function runTraining() {
       if (chance > c0) RES.passN = (RES.passN || 0) + 1;
     }
     RES.passMul = dpMul;
-    chance = clamp(chance, .12, .88) * GROW90 * facMod('train', p.role ? 'pitTrain' : 'batTrain') * facMod('farm', p.role ? 'pitTrain' : 'batTrain');   /* v110 — 시설 갈래 */   /* v90 — 훈련 성장 −22% */
+    chance = clamp(chance, .12, .88) * GROW90 * facMod('train', p.role ? 'pitTrain' : 'batTrain') * facMod('farm', p.role ? 'pitTrain' : 'batTrain');
+    chance = Math.min(.95, chance * campMul115(pool, p));   /* v110 — 시설 갈래 */   /* v90 — 훈련 성장 −22% */
     /* 이번 훈련에서 이 선수가 받는 몫 — 특훈 > 대성공 > 평범 성장.
        상승치는 고정값이 아니라 **랜덤 범위(1 ~ cap)** 에서 굴린다. 코치가 좋을수록 상한이 올라간다. */
     let got = 0, kind = '', forcedIdx = -1;
@@ -39089,7 +39170,7 @@ function runTraining() {
     const farmSave = .03 * facLv('farm'), coachSave = .05 * w;
     /* v55 — **감독조는 훈련 피로가 절반** — 지친 주전을 쉬게 하면서 수비·멘탈을 다듬는 선택지 */
     const defSave = (gk === 'b1' || gk === 'p2') ? .5 : 1;
-    p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (5 + Math.random() * 4) * defSave * (1 - mmod.condSave) * (1 - farmSave) * (1 - coachSave) * facMod('train','trainFatigue') * facMod('farm','trainFatigue') * facMod('med','trainFatigue')), 15, 100);   /* v110 */
+    p.cond = clamp(R2((p.cond == null ? 100 : p.cond) - (5 + Math.random() * 4) * defSave * (1 - mmod.condSave) * (1 - farmSave) * (1 - coachSave) * facMod('train','trainFatigue') * facMod('farm','trainFatigue') * facMod('med','trainFatigue') * campTire115()), 15, 100);   /* v110 */
   });
   /* 개성 각성 — 고른 선수 한 명에게 각성 포인트를 몰아 준다 */
   if (awkPid != null) {
