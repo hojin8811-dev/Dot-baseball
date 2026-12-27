@@ -38959,7 +38959,7 @@ function campBar115(el) {
   box.innerHTML = campBanner115() + (m === 'summer' ? `<div style="display:flex;gap:4px;margin-bottom:4px">
     <button class="mini" data-camp="base">${CLUB.campHard115 ? '' : '✓ '}기본 합숙</button>
     <button class="mini" data-camp="hard">${CLUB.campHard115 ? '✓ ' : ''}강훈련</button>
-    <button class="mini" data-camp="rest">휴식 (훈련 1회 · 체력 +20)</button></div>` : '');
+    <button class="mini" data-camp="rest">휴식 · 체력+20</button></div>` : '');
   box.onclick = e => {
     const b = e.target.closest('[data-camp]');
     if (!b) return;
@@ -46325,10 +46325,10 @@ function v66SkipUi() {
 <style>
 #s115fx,.s115c{position:fixed;pointer-events:none;z-index:9000}
 #s115fx{left:0;top:0;width:100vw;height:100vh}
-.s115c{width:72px;height:72px;opacity:.34}
+.s115c{width:44px;height:44px;opacity:.34}
 .s115c.tl{left:0;top:0}
 .s115c.br{right:0;bottom:0;transform:rotate(180deg)}
-@media (orientation:landscape) and (max-height:500px){.s115c{width:52px;height:52px}}
+@media (orientation:landscape) and (max-height:500px){.s115c{width:36px;height:36px}}
 </style>
 <script>
 (function () {
