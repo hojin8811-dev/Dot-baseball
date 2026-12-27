@@ -37971,6 +37971,7 @@ function chibiImgBox(im) {
 function chibiLoad() {
   if (CHIBI.loading) return;
   CHIBI.loading = true;
+  ps115Load();
   CHIBI_FILES.forEach(n => {
     const im = new Image();
     im.decoding = 'async';
@@ -37985,6 +37986,30 @@ function chibiLoad() {
     /* v27 — 정면 투구 스프라이트 교체가 CDN 캐시에 묻히지 않게 버전 쿼리를 붙인다 */
     im.src = CHIBI.dir + n + '.webp?v=' + (typeof ASSET_V !== 'undefined' ? ASSET_V : 27);
   });
+}
+/* v115 — 투수 동작 시트(144×144 × 7컷). 컷을 잘라 ps_0~ps_6 으로 올려 공용 캐시·팀 색 입히기를 그대로 쓴다.
+   시트가 없으면 예전 fp_ 5컷으로 그린다. */
+let PS115_ON = false;
+function ps115Load() {
+  if (PS115_ON) return;
+  PS115_ON = true;
+  const im = new Image();
+  im.decoding = 'async';
+  im.onload = () => {
+    let top = 0;
+    for (let i = 0; i < 7; i++) {
+      const c = document.createElement('canvas'); c.width = 144; c.height = 144;
+      c.getContext('2d').drawImage(im, i * 144, 0, 144, 144, 0, 0, 144, 144);
+      const bx = chibiImgBox(c);
+      bx.cx = 72; bx.ax = 72;
+      top = Math.max(top, bx.h);
+      c.naturalWidth = 144; c.naturalHeight = 144; c.complete = true;
+      CHIBI.img['ps_' + i] = c; CHIBI.box['ps_' + i] = bx;
+    }
+    CH_REF['ps_'] = top;
+    for (let i = 0; i < 7; i++) CHIBI.ready['ps_' + i] = true;
+  };
+  im.src = CHIBI.dir + 'pitch_sheet.webp?v=' + ASSET_V;
 }
 function trBgLoad() {
   chibiLoad();
@@ -38095,10 +38120,14 @@ function trChibi(e, isCoach) {
   }
   const x = trPX(e.x, P), y = trPY(e.y, P);
   if (!isFinite(x) || !isFinite(y)) return;
-  const fr = e.loop === 'run' ? (Math.floor(TRN.t * 9 + e.ph * 4) % 2 ? 'rr_1' : 'rr_2') : e.spr || ((CH_FRAME[e.loop] || {})[ph.key]) || (isCoach ? 'coach_0' : 'field_0');
+  let fr = e.loop === 'run' ? (Math.floor(TRN.t * 9 + e.ph * 4) % 2 ? 'rr_1' : 'rr_2') : e.spr || ((CH_FRAME[e.loop] || {})[ph.key]) || (isCoach ? 'coach_0' : 'field_0');
+  if (e.loop === 'pit' && !e.spr && CHIBI.ready.ps_6) {   /* v115 — 불펜 7컷 연속 투구 */
+    const u = ph.u;
+    fr = 'ps_' + (u < .30 ? 0 : u < .44 ? 1 : u < .54 ? 2 : u < .62 ? 3 : u < .72 ? 4 : u < .84 ? 5 : 6);
+  }
   const im = CHIBI.img[fr], bx = CHIBI.box[fr];
   const hgt = (isCoach ? TR_H.coach : TR_H.player) * (e.sc || 1) * s;
-  const k = bx ? hgt / bx.h : 1;
+  const k = bx ? hgt / (/^ps_/.test(fr) ? CH_REF['ps_'] : bx.h) : 1;
   /* 1px 호흡 바운스 */
   const bob = (isCoach ? .7 : 1) * Math.sin(TRN.t * 2.2 + e.ph * 6.283) * .9 * s;
   const halfW = (bx ? bx.w : 120) * k * .5;
@@ -38401,6 +38430,11 @@ function drawFieldChibi(fr, key, x, y, o) {
    야수 ff_0 수비대기 → ff_1 다이빙캐치(v33 재제작) → ff_2/ff_3 달리기 → ff_4 송구 (v30 주자도 ff_2/ff_3) */
 function chibiPitFrame(PS) {
   const b = (PS && PS.b) || 'set', k = clamp((PS && PS.k) || 0, 0, 1);
+  if (CHIBI.ready.ps_6) {   /* v115 — 7컷 연속 동작 */
+    if (b === 'windup') return k < .50 ? 'ps_1' : 'ps_2';
+    if (b === 'release') return k < .18 ? 'ps_2' : k < .42 ? 'ps_3' : k < .66 ? 'ps_4' : k < .86 ? 'ps_5' : 'ps_6';
+    return 'ps_0';
+  }
   if (b === 'windup') return k < .46 ? 'fp_1' : 'fp_2';
   if (b === 'release') return k < .26 ? 'fp_2' : k < .70 ? 'fp_3' : 'fp_4';
   return 'fp_0';
@@ -38452,7 +38486,7 @@ function chibiRunFrameLegacy(seed) {
   return (((st.clock * 8.6 + (seed || 0)) | 0) & 1) ? 'field_1' : 'field_0';
 }
 function v20FrameOf(fr, tag) {
-  if (/^fp_/.test(fr)) return chibiPitFrameLegacy(A.pit);
+  if (/^(fp_|ps_)/.test(fr)) return chibiPitFrameLegacy(A.pit);
   if (/^(fb_|bat_up_)/.test(fr)) return chibiBatFrameLegacy(A.swing);
   if (/^fc_/.test(fr)) return 'catch_0';
   if (/^ff_/.test(fr)) return (/^ff_[23]$/.test(fr)) ? chibiRunFrameLegacy(0) : 'field_0';
