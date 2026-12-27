@@ -17564,9 +17564,13 @@ function batContactPt() {
   const p = tokenPos('bat');
   const gy = p.y + p.r * .92;
   const hgt = chibiFieldH(gy);
+  const f = batFaceDir();
+  if (CHIBI.ready.bs_5 && BS115_TIP) {
+    const k2 = hgt / chibiRefH('bs_3');
+    return { x: p.x + f * (BS115_TIP.x - 72) * k2, y: gy - (BS115_TIP.base - BS115_TIP.y) * k2 };
+  }
   const k = hgt / (chibiRefH('bat_up_1') || 130);
   const y1 = 138;
-  const f = batFaceDir();
   return { x: p.x + f * (BAT_TIP.x - BAT_AX) * k, y: gy - (y1 - BAT_TIP.y) * k };
 }
 function drawBat(pv, ang) {
@@ -17664,7 +17668,7 @@ function drawBatter() {
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
-  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: face, tag: 'bat', ax: BAT_AX });
+  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
   if (!ok && CHIBI.fail[chibiBatFrame(sw)]) {
     const pv0 = batPivot(dx, breathe);
     const angF = face === -1 ? Math.PI - ang : ang;
@@ -17801,7 +17805,7 @@ function pitchCorner(key, lean) {
   return { x: c.x * k, y: c.y * k };
 }
 /* v25 — 포수 미트 위치(스프라이트 실측). 발밑 기준 비율 x · y (스프라이트 높이 1 기준) */
-const CAT_MITT = { fc_0: [-.214, -.347], fc_1: [-.277, -.523], fc_2: [-.214, -.463], fc_3: [-.248, -.539] };
+const CAT_MITT = { cs_0: [-.31, -.31], cs_1: [-.37, -.45], cs_2: [-.31, -.38], cs_3: [-.28, -.45], cs_4: [-.26, -.50], cs_5: [-.26, -.45], fc_0: [-.214, -.347], fc_1: [-.277, -.523], fc_2: [-.214, -.463], fc_3: [-.248, -.539] };
 function catMittPt() {
   const fr = chibiCatFrame();
   const feetY = SLOTS.cat.y * H;
@@ -17901,7 +17905,7 @@ function drawRunnerMark(x, topY) {
 }
 /* v30 — 주자 프레임: 대기 rr_0(맨손 앞·반측면 리드) · 달리기 ff_2/ff_3(얼굴·눈이 보이는 주루 자세).
    등번호만 보이던 rr_1/rr_2 뒷모습은 주루에 쓰지 않는다. */
-function chibiRunnerRunFrame(seed) { return (((st.clock * 9.4 + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2'; }
+function chibiRunnerRunFrame(seed) { if (CHIBI.ready.rs_5) return 'rs_' + (Math.abs(Math.floor(st.clock * 11 + (seed || 0))) % 4); return (((st.clock * 9.4 + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2'; }
 /* v41 — 주력 태그가 실제로 그려진 자리(검수용 · 야수 스프라이트와 겹치는지 확인) */
 const RUN_TAG = { list: [] };
 /* v56 — 주자 몸이 캔버스 끝에서 잘리지 않게 안으로 민 자리(검수용) */
@@ -17949,7 +17953,8 @@ function drawRunnerToken(key, name, x, feet, o) {
   const hgt = chibiFieldH(feet);
   const moving = !!oo.moving;
   /* v66 — 슬라이딩은 달리기 프레임(ff_3)을 눕혀 쓴다 */
-  const fr = oo.slide ? 'ff_3'
+  const feet115 = CHIBI.ready.rs_5 && oo.slide > .22;   /* v115 — 발부터 미끄러지는 전용 컷 */
+  const fr = feet115 ? 'rs_5' : oo.slide ? chibiRunnerRunFrame(0)
            : moving ? chibiRunnerRunFrame((name || '').length * 1.3 + (oo.seed || 0))
                     : (CHIBI.ready.rr_0 ? 'rr_0' : 'ff_0');
   /* 대기 = 살짝 숨쉬기만 · 달리기 = 발구름 높이 */
@@ -17965,7 +17970,7 @@ function drawRunnerToken(key, name, x, feet, o) {
   const xd = (W - 6 - halfW * 2 > 0) ? clamp(x, 3 + halfW, W - 3 - halfW) : x;
   if (Math.abs(xd - x) > .4) RUN_TOK.n++;
   const ok = drawFieldChibi(fr, key, xd, feet, { h: hgt, face: oo.face || 1, bob, alpha: oo.alpha, tag: 'run', ax: runAx,
-    tilt: oo.tilt || 0, sy: oo.sy == null ? 1 : oo.sy });
+    tilt: feet115 ? 0 : (oo.tilt || 0), sy: feet115 || oo.sy == null ? 1 : oo.sy });
   if (ok) {
     if (oo.alpha == null || oo.alpha > .35) drawRunnerMark(xd, feet - hgt - 2.5);
   } else if (CHIBI.fail[fr]) {
@@ -38002,6 +38007,7 @@ let PS115_ON = false;
 function ps115Load() {
   if (PS115_ON) return;
   PS115_ON = true;
+  sheet115Load();
   const im = new Image();
   im.decoding = 'async';
   im.onload = () => {
@@ -38020,6 +38026,42 @@ function ps115Load() {
     for (let i = 0; i < 7; i++) CHIBI.ready['ps_' + i] = true;
   };
   im.src = CHIBI.dir + 'pitch_sheet.webp?v=' + ASSET_V;
+}
+/* v115 — 포수·타자·내야·외야·주자 6컷 동작 시트(144×144 × 6). cs_ bs_ is_ os_ rs_ 로 공용 캐시에 올린다. 못 읽으면 예전 프레임 그대로. */
+const SHEET115 = { cs_: ['catch_sheet', 4, 1], bs_: ['bat_sheet', -1, 1], is_: ['infield_sheet', 0, 1.06], os_: ['outfield_sheet', 0, 1.08], rs_: ['run_sheet', 0, 1.08] };
+let BS115_TIP = null, CS115_T = null;
+function sheet115Load() {
+  Object.keys(SHEET115).forEach(pre => {
+    const [file, refI, mul] = SHEET115[pre];
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => {
+      const cuts = [];
+      for (let i = 0; i < 6; i++) {
+        const c = document.createElement('canvas'); c.width = 144; c.height = 144;
+        c.getContext('2d').drawImage(im, i * 144, 0, 144, 144, 0, 0, 144, 144);
+        c.naturalWidth = 144; c.naturalHeight = 144; c.complete = true;
+        cuts.push([c, chibiImgBox(c)]);
+      }
+      const base = Math.max(...cuts.map(q => q[1].y1));   /* 점프 컷의 높이차를 살린다 */
+      CH_REF[pre] = refI < 0 ? Math.max(...cuts.map(q => q[1].h)) : cuts[refI][1].h * mul;
+      cuts.forEach(([c, bx], i) => {
+        bx.y1 = base; bx.cx = 72; bx.ax = 72;
+        CHIBI.img[pre + i] = c; CHIBI.box[pre + i] = bx; CHIBI.ready[pre + i] = true;
+      });
+      if (pre === 'bs_') {
+        try {
+          const g = cuts[3][0].getContext('2d').getImageData(0, 0, 144, 144).data;
+          for (let x = 0; x < 144 && !BS115_TIP; x++) {
+            let sum = 0, n = 0;
+            for (let y = 0; y < 144; y++) if (g[(y * 144 + x) * 4 + 3] > 60) { sum += y; n++; }
+            if (n) BS115_TIP = { x: x + 3, y: sum / n, base };
+          }
+        } catch (e) {}
+      }
+    };
+    im.src = CHIBI.dir + file + '.webp?v=' + ASSET_V;
+  });
 }
 function trBgLoad() {
   chibiLoad();
@@ -38454,6 +38496,7 @@ function chibiPitFrame(PS) {
   return 'fp_0';
 }
 function chibiBatFrame(sw) {
+  if (CHIBI.ready.bs_5) return sw < 0 ? 'bs_0' : sw < .30 ? 'bs_1' : sw < .70 ? 'bs_2' : sw < 1.0 ? 'bs_3' : sw < 1.3 ? 'bs_4' : 'bs_5';
   /* v32 — 투수를 바라보는 3/4 반측면 3컷. bat_up_0 대기(배트 어깨 뒤) → bat_up_1 스윙(배트가
      홈 위를 지나가는 접점 프레임) → bat_up_2 팔로우스루. 접점(sw .70~.96)이 항상 bat_up_1에 떨어진다. */
   if (sw < 0) return 'bat_up_0';
@@ -38471,6 +38514,14 @@ function chibiFldFrame(seed, run, cch, dive) {
      평범한 땅볼·제자리 포구까지 누워 버렸다. 이제 수비수가 옆으로 달려가 잡는 dive 플래그일 때만.
      (ff_1은 v35에서 ff_0/2/3과 같은 머리·몸 크기로 다시 맞췄다 — chibiRefH 주석 참고) */
   if (dive > .22) return 'ff_1';
+  if (CHIBI.ready.is_5 && CHIBI.ready.os_5) {
+    const of = /LF|CF|RF/i.test(String(seed)), p = of ? 'os_' : 'is_';
+    const since = P[seed] && P[seed].thr ? st.clock - P[seed].thr : 9;
+    if (since < .62) return p + (since < .26 ? 4 : 5);
+    if (cch > .22) return of ? 'os_3' : (cch > .6 ? 'is_3' : 'is_2');
+    if (run > .04) { const odd = ((st.clock * 8.6 * ((P[seed] && P[seed].stride) || 1)) | 0) & 1; return of ? (odd ? 'os_2' : 'os_1') : (odd ? 'is_1' : 'is_0'); }
+    return p + 0;
+  }
   if (P[seed] && P[seed].thr && st.clock - P[seed].thr < .62) return 'ff_4';
   /* v35 — 서서/몸을 숙여 잡는 일반 포구(땅볼·뜬공·제자리 포구) */
   if (cch > .22) return 'ff_0';
@@ -38480,6 +38531,16 @@ function chibiFldFrame(seed, run, cch, dive) {
 function chibiCatFrame() {
   const stage = VIEW.on ? VIEW.stage : st.stage;
   const cap = VIEW.on ? VIEW.cat : (A.cat && A.cat.catch ? A.cat.catch : 0);
+  if (CHIBI.ready.cs_5) {
+    if (stage === 'steal') {
+      if (CS115_T == null || st.clock < CS115_T) CS115_T = st.clock;
+      const k = st.clock - CS115_T;
+      return k < .18 ? 'cs_3' : k < .42 ? 'cs_4' : 'cs_5';
+    }
+    CS115_T = null;
+    if (cap > .12) return 'cs_2';
+    return (stage === 'windup' || stage === 'release' || stage === 'pitch' || stage === 'flight' || stage === 'contact') ? 'cs_1' : 'cs_0';
+  }
   if (stage === 'steal') return 'fc_3';
   if (cap > .12) return 'fc_2';
   if (stage === 'windup' || stage === 'release' || stage === 'pitch' || stage === 'flight' || stage === 'contact') return 'fc_1';
@@ -38502,7 +38563,9 @@ function chibiRunFrameLegacy(seed) {
 function v20FrameOf(fr, tag) {
   if (/^(fp_|ps_)/.test(fr)) return chibiPitFrameLegacy(A.pit);
   if (/^(fb_|bat_up_)/.test(fr)) return chibiBatFrameLegacy(A.swing);
-  if (/^fc_/.test(fr)) return 'catch_0';
+  if (/^bs_/.test(fr)) return chibiBatFrameLegacy(A.swing);
+  if (/^(fc_|cs_)/.test(fr)) return 'catch_0';
+  if (/^(is_|os_|rs_)/.test(fr)) return 'field_0';
   if (/^ff_/.test(fr)) return (/^ff_[23]$/.test(fr)) ? chibiRunFrameLegacy(0) : 'field_0';
   return fr;
 }
