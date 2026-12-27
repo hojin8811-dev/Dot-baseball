@@ -38237,7 +38237,11 @@ function chibiFieldTex(fr, key) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true });
   g.drawImage(im, 0, 0);
-  const img = g.getImageData(0, 0, w, h), d = img.data;
+  /* v115 — 원본을 못 읽는 주소(교차 출처)에서는 팀 색 입히기만 건너뛴다. 여기서 던지면 경기장 전체가 안 그려진다. */
+  let img;
+  try { img = g.getImageData(0, 0, w, h); }
+  catch (e) { CHIBI_FIELD.tex[id] = c; CHIBI_FIELD.ready = true; return c; }
+  const d = img.data;
   const P = fieldPalette(key);
   let blue = 0, total = 0;
   for (let i = 0; i < d.length; i += 4) {
