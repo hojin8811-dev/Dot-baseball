@@ -10524,11 +10524,12 @@ function pickStarter(k) {
   let forced = d.pick[k];
   let order = list;
   if (k === MY && hasClub()) {
-    const cs = findP1(CLUB.starter);
-    if (cs && cs.role === '선발' && list.indexOf(cs.name) >= 0 && !(d.rest[cs.name] > 0)) forced = cs.name;
+    /* v115 — 고정 지정 없음: 선발 3명 자동 로테이션(오늘만 바꾸기는 d.pick) */
     /* 사용자가 라커룸에서 바꾼 선발 로테이션 순서(CLUB.rot)를 그대로 따른다 */
     try {
-      const cr = pitRotOf().map(pid => (findP1(pid) || {}).name).filter(nm => nm && list.indexOf(nm) >= 0);
+      const sp3 = CLUB.pit.filter(p => p.role === '선발' && list.indexOf(p.name) >= 0).sort((a, b) => String(a.pid).localeCompare(String(b.pid)));
+      const n0 = sp3.length ? (d.results || []).length % sp3.length : 0;
+      const cr = sp3.slice(n0).concat(sp3.slice(0, n0)).map(p => p.name);
       if (cr.length) order = cr.concat(list.filter(nm => cr.indexOf(nm) < 0));
     } catch (e) {}
   }
@@ -12874,7 +12875,7 @@ function camFocus(fx, fy, z, blend) {
   const b = blend == null ? .70 : blend;
   CAM.tx = W * .5 + (fx - W * .5) * b;
   CAM.ty = H * .5 + (fy - H * .5) * b;
-  CAM.tz = clamp(z, 1, 1.34);
+  CAM.tz = 1;   /* v115 — 외야·펜스까지 항상 한 화면(줌 없음) */
 }
 function camReset(delay) { CAM.tx = W * .5; CAM.ty = H * .5; CAM.tz = 1; CAM.hold = delay || 0; CAM.holdT = 0; CAM.label = ''; }
 function camClamp() {
@@ -20912,6 +20913,7 @@ function penEnsure() {
   if (!CLUB) return { mid: [], close: '' };
   if (!CLUB.pen || typeof CLUB.pen !== 'object') CLUB.pen = { mid: [], close: '' };
   if (!Array.isArray(CLUB.pen.mid)) CLUB.pen.mid = [];
+  (CLUB.pit || []).forEach(p => { if (p.role === '육성') p.role = '중간'; });   /* v115 — 육성 분류 폐지 */
   if (typeof CLUB.pen.close !== 'string') CLUB.pen.close = '';
   /* v100 — 휴식 중인 투수는 불펜 순서(중계·마무리)에서도 뺀다 */
   CLUB.pen.mid = CLUB.pen.mid.filter(id => { const p = findP1(id); return p && p.pid !== CLUB.starter && !(seasonRestOf(p.name) > 0); });
@@ -22604,8 +22606,8 @@ function applyRosterCaps() {
 }
 /* v50 — 새 시즌 1학년 구성: **신입생 5명**(스카우트 예약 포함) + **교내 입부 2~3명** */
 const FRESH_TOTAL = 5, ADMIT_SEATS = 3, ADMIT_MAX = 3;
-const PIT_SLOTS = { '선발': 3, '중간': 2, '마무리': 1 };          /* 주력 6인 — 선발 3 · 중계 2 · 마무리 1 */
-const PIT_ROLES = ['선발', '중간', '마무리', '육성'];
+const PIT_SLOTS = { '선발': 3, '중간': 7, '마무리': 1 };          /* 주력 6인 — 선발 3 · 중계 2 · 마무리 1 */
+const PIT_ROLES = ['선발', '중간', '마무리'];
 const PIT_ROLE_LABEL = { '선발': '선발', '중간': '중계', '마무리': '마무리', '육성': '육성' };
 /* v83b — 입부 카드·보고에서는 '중계'만으로는 무슨 보직인지 모르겠다 → 온전한 이름 */
 const PIT_ROLE_FULL = { '선발': '선발 투수', '중간': '중간 계투', '마무리': '마무리 투수', '육성': '육성 투수' };
@@ -22618,7 +22620,7 @@ function pitRoleCounts() {
   o.total = CLUB ? CLUB.pit.length : 0;
   return o;
 }
-function pitSlotOf(p) { return p && p.role ? (PIT_SLOTS[p.role] != null ? p.role : '육성') : null; }
+function pitSlotOf(p) { return p && p.role ? (PIT_SLOTS[p.role] != null ? p.role : '중간') : null; }
 function rosterRoomArr() { return hasClub() ? { bat: CLUB.bat.length, pit: CLUB.pit.length, total: clubTotal() } : { bat: 0, pit: 0, total: 0 }; }
 /* v65 — 확장 슬롯은 공용이라 '그룹 여유'와 '총원 여유' 중 작은 쪽만 자리다. */
 function roomFor(isPit) {
@@ -23525,8 +23527,12 @@ function applyClub() {
   /* v51 — 경기 전 마운드에서 정한 **중계 1·2순위 · 마무리**를 불펜 맨 앞에 세운다 */
   const pen0 = (c.pen && Array.isArray(c.pen.mid)) ? c.pen : { mid: [], close: '' };
   const pidx = p => { const i = pen0.mid.indexOf(p.pid); if (i >= 0) return i; return pen0.close === p.pid ? 2 : 9; };
+  const relIds = c.pit.filter(p => p.role === '중간').map(p => p.pid).sort();
+  const relN = ((SEASON.d && SEASON.d.results) || []).length;
+  const relTurn = p => { const i = relIds.indexOf(p.pid); return i < 0 ? 0 : (i + relIds.length - (relN * 2) % relIds.length) % relIds.length; };
+  const tired = p => (seasonRestOf(p.name) > 0 ? 2 : condPct(p) < 60 ? 1 : 0);   /* v115 — 중계 자동 로테이션: 휴식·체력 먼저, 그다음 순번 */
   const bullpen = c.pit.filter(p => starter && p.pid !== starter.pid)
-    .sort((a, b) => pidx(a) - pidx(b) || armRank(a) - armRank(b) || b.ovr - a.ovr)
+    .sort((a, b) => tired(a) - tired(b) || pidx(a) - pidx(b) || armRank(a) - armRank(b) || relTurn(a) - relTurn(b) || b.ovr - a.ovr)
     .map(p => Object.assign({}, p));
   TEAMS[MY] = {
     key: MY, school: c.school, city: (HS_BY_ID[c.school] || {}).r || '전국', nick: c.name,
@@ -25500,7 +25506,7 @@ function pitRoleSet(pid, role) {
     const cur = CLUB.pit.filter(q => q.role === role && q.pid !== pid);
     if (cur.length >= cap) {
       demoted = cur.slice().sort((a, b) => a.ovr - b.ovr)[0];
-      demoted.role = '육성';
+      demoted.role = (p.role === '선발' || p.role === '마무리') ? p.role : '중간';
       CLUB.rot = (CLUB.rot || []).filter(x => x !== demoted.pid);
       if (demoted.pid === CLUB.starter) CLUB.starter = '';
     }
@@ -25675,10 +25681,10 @@ function recoLineup() {
     const ar = a.role === '마무리' ? 1.5 : 0, br = b.role === '마무리' ? 1.5 : 0;
     return (recoBase(b) + br) - (recoBase(a) + ar);
   });
-  const slots = [['선발', 3], ['중간', 2], ['마무리', 1]];
+  const slots = [['선발', 3], ['마무리', 1], ['중간', 7]];
   let k = 0;
   slots.forEach(([role, n]) => { for (let i = 0; i < n && k < pit.length; i++, k++) pit[k].role = role; });
-  while (k < pit.length) pit[k++].role = '육성';
+  while (k < pit.length) pit[k++].role = '중간';
   const sp = pit.filter(p => p.role === '선발').sort((a, b) => condPct(b) - condPct(a))
     .sort((a, b) => (seasonRestOf(a.name) > 0 ? 1 : 0) - (seasonRestOf(b.name) > 0 ? 1 : 0))[0]
     || pit.filter(p => p.role === '선발')[0] || pit[0];
@@ -27767,12 +27773,13 @@ function newFreshman(pos, role) {
 /* v50 — 졸업·입학 뒤 보직 균형: 선발 3 · 중간 2 · 마무리 1(넘치면 가장 약한 선수가 육성, 비면 육성에서 승격) */
 function balanceArms() {
   if (!CLUB) return;
-  ['선발', '중간', '마무리'].forEach(r => {
+  CLUB.pit.forEach(p => { if (p.role === '육성') p.role = '중간'; });
+  ['선발', '마무리', '중간'].forEach(r => {
     const arr = CLUB.pit.filter(p => p.role === r).sort((a, b) => b.ovr - a.ovr);
-    while (arr.length > PIT_SLOTS[r]) { const out = arr.pop(); if (out) out.role = '육성'; }
+    while (arr.length > PIT_SLOTS[r]) { const out = arr.pop(); if (out) out.role = '중간'; }
     let g = 0;
     while (arr.length < PIT_SLOTS[r] && g++ < 4) {
-      const cand = CLUB.pit.filter(p => p.role === '육성').sort((a, b) => b.ovr - a.ovr)[0];
+      const cand = CLUB.pit.filter(p => p.role === '중간' && r !== '중간').sort((a, b) => b.ovr - a.ovr)[0];
       if (!cand) break;
       cand.role = r; arr.push(cand);
     }
@@ -31263,8 +31270,8 @@ function vhBriefHtml() {
     <img src="${mgrPoseUrl(myMgr(), 3)}" alt="${d.who}" loading="lazy" decoding="async">
     <span class="t">
       <b>${d.who}<em>매니저 브리핑</em></b>
-      <i>${d.story || d.key}</i>
-      <span>${d.tip}</span>
+      <i>${d.story || d.key || '오늘 경기 준비를 확인해 주세요.'}</i>
+      <span>${d.tip || ''}</span>
     </span>
     <span class="vhBriefBtns">
       <button class="go2" data-act="mgrbrief">자세히</button>
@@ -38134,7 +38141,7 @@ function trBuild() {
     const list = (mem[gk] || []).slice().sort((a, b) => (isFocusPid(b.pid) ? 1 : 0) - (isFocusPid(a.pid) ? 1 : 0)
       || gradeNum(b) - gradeNum(a) || b.ovr - a.ovr);
     const loop = TRAIN_GROUPS[gk].loop, slots = TR_SLOTS[loop] || TR_SLOTS.def, n = list.length;
-    const shown = gk === (TRN.sel || 'b1');   /* v115 — 고른 조만 훈련장에 선다 */
+    const shown = false;   /* v115 — 자리 배정은 trStations115 */
     if (!n) return;
     /* 각 조 상위 3~4명만 훈련 자리에 세운다. 나머지는 같은 자리에 대기하며 하단 목록에서 고른다. */
     list.forEach((p, i) => {
@@ -38146,11 +38153,34 @@ function trBuild() {
     });
   });
   TRN.N = TRN.ents.length;
+  TRN.rotK = -1; trStations115();
   TRN.visN = TRN.ents.filter(e => e.vis).length;
-  const sg = TRAIN_GROUPS[TRN.sel || 'b1'];
-  TRN.catchOn = !!(sg && sg.loop === 'pit' && (mem[TRN.sel] || []).length);
+  TRN.catchOn = TRN.ents.some(e => e.vis && e.gk[0] === 'p');
 }
 /* 지금 이 선수가 몇 번째 포즈(프레임)인지 — 시간에서 바로 계산한다(누적 오차 없음) */
+/* 케이지·수비·불펜 3곳이 동시에 돌고, 10초마다 조가 자리를 옮긴다(걸어서 이동) */
+function trStations115() {
+  const k = Math.floor((TRN.t || 0) / 10);
+  if (k !== TRN.rotK) {
+    const first = TRN.rotK < 0; TRN.rotK = k;
+    const bats = ['b1', 'b2', 'b3'], pits = ['p1', 'p2', 'p3'];
+    TRN.stn = { bat: bats[k % 3], def: bats[(k + 2) % 3], pit: pits[k % 3] };
+    TRN.ents.forEach(e => {
+      const at = Object.keys(TRN.stn).find(s => TRN.stn[s] === e.gk);
+      if (!at || e.lane !== 0) { e.vis = false; return; }
+      const slots = TR_SLOTS[at] || TR_SLOTS.def, sl = slots[e.slot % slots.length];
+      e.fx = first ? sl.x : e.vis ? e.x : .5; e.fy = first ? sl.y : e.vis ? e.y : .76;
+      e.vis = true; e.tx = sl.x; e.ty = sl.y; e.tsc = sl.sc; e.tface = sl.face;
+      e.tloop = at === 'def' && e.slot < 2 ? 'run' : at; e.go = first ? -9 : TRN.t;
+    });
+  }
+  TRN.ents.forEach(e => {
+    if (!e.vis) return;
+    const u = clamp((TRN.t - e.go) / 2.2, 0, 1);
+    e.x = e.hx = e.fx + (e.tx - e.fx) * u; e.y = e.hy = e.fy + (e.ty - e.fy) * u; e.sc = e.tsc;
+    e.loop = u < 1 ? 'run' : e.tloop; e.face = u < 1 ? (e.tx < e.fx ? -1 : 1) : e.tface;
+  });
+}
 function trPhaseOf(e) {
   const L = TR_LOOP[e.loop] || TR_LOOP.bat;
   const u = ((TRN.t / L.dur) + e.ph) % 1;
@@ -38367,7 +38397,7 @@ function chibiRefH(fr) {
 /* 경기장 원근 — 가까울수록 크다(외야 27px ~ 홈 52px) */
 function chibiFieldH(gy, mul) {
   const t = clamp((gy / H - .26) / .64, 0, 1);
-  return clamp(H * (.082 + .026 * t), 24, 60) * (mul == null ? 1 : mul);
+  return clamp(H * (.068 + .022 * t), 22, 50) * (mul == null ? 1 : mul);
 }
 /* v33 — 투수(fp_)는 야수(ff_)보다 머리·몸통이 좁게 그려진 원화라, 같은 hgt로 그리면
    마운드 투수가 바로 뒤 2루수·유격수보다 작아 보였다(머리 폭 54 vs 60~74px).
@@ -38669,6 +38699,7 @@ function trLoop(ts) {
 function trDraw() {
   const g = TRN.ctx;
   if (!g || !TRN.W) return;
+  trStations115();
   const W = TRN.W, H = TRN.H, s = TRN.s, P = TRN.proj;
   g.setTransform(TRN.DPR, 0, 0, TRN.DPR, 0, 0);
   if (P) {
@@ -38682,8 +38713,7 @@ function trDraw() {
   }
   /* 조 이름표 */
   Object.keys(TZ).forEach(k => {
-    const sg = TRAIN_GROUPS[TRN.sel || 'b1'];
-    if (sg && sg.loop !== k) return;
+    const sg = TRAIN_GROUPS[(TRN.stn || {})[k]];
     const z = sg ? Object.assign({}, TZ[k], { lab: sg.name, color: sg.color }) : TZ[k];
     const lx = trPX(z.lx, P), ly = trPY(z.ly, P);
     if (ly < -20 || ly > H + 4) return;
@@ -38931,7 +38961,7 @@ function trPitchHtml() {
 function trCoachChips() {
   if (!TRN_RESULT.coach) return '';
   const w = passiveWeight();
-  return `<div class="trResC"><span class="${w > 0 ? 'on' : ''}"><i>감독·코치 가산점</i>전 조 공통 · 가중치 +${w.toFixed(2)}</span></div>`;
+  return `<div class="trResC"><span class="${w > 0 ? 'on' : ''}"><i>가산점</i>감독·코치 +${w.toFixed(2)}${w > 0 ? '' : '(계약 코치 없음)'} / 학교 특성(${schoolStyles(CLUB.school).map(k => V26_STYLES[k].n).join('·') || '없음'}) +${schoolStyles(CLUB.school).length ? '0.05' : '0.00'}</span></div>`;
 }
 function trResultHtml() {
   const R = TRN_RESULT;
@@ -39007,6 +39037,10 @@ function camp115() {
   return seasonBlock(d).id === 'pr2' ? 'summer' : '';
 }
 /* 성장 확률 배수 · 체력 소모 배수 */
+const SCHOOL_TR115 = { slugger: [[1], []], smallball: [[0, 3], []], surgeon: [[], [1, 2]], fireball: [[], [4, 0]], fiveTool: [[3, 4], []], defense: [[4], []], grounder: [[], [1, 2]], clutch: [[5], [3]] };
+function schoolTrain115(pool, p) {
+  return schoolStyles(CLUB.school).some(k => pool.some(i => SCHOOL_TR115[k][p.role ? 1 : 0].indexOf(i) >= 0)) ? .05 : 0;
+}
 function campMul115(pool, p) {
   const m = camp115();
   if (m === 'summer') return CLUB.campHard115 ? 1.3 : 1.12;
@@ -39117,7 +39151,7 @@ function runTraining() {
     const specInPool = fav.length > 0;
     /* v76 — 기본 성장 확률 0.34 · 실내 연습장 +5.5%/★(상한 .88) · 1·2학년 성장 보너스(+4/+2%p).
        v67(0.26 · +3.5%/★)은 3년을 키워도 72~75에서 멈추는 병목이었다. */
-    let chance = .34 + facLv('train') * .055 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + w * .05 + (specInPool ? .02 + w * .03 : 0) + luckyBonus;
+    let chance = .34 + facLv('train') * .055 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + w * .05 + (specInPool ? .02 + w * .03 : 0) + luckyBonus + schoolTrain115(pool, p);
     /* v76 — 키우는 학년 보너스: 1학년 +4%p · 2학년 +2%p (3학년은 졸업반 −3%p) */
     const grNow = gradeNum(p);
     if (grNow === 1) chance += .04;
@@ -46479,4 +46513,11 @@ function v66SkipUi() {
 })();
 </script>
 </body>
-</html>
+</html><style>
+.trRun:disabled{background:#dfe4ee!important;color:#1d2b4a!important;opacity:1!important;text-shadow:none!important}
+.trRun:disabled em{color:#3a4a6a!important;opacity:1!important}
+.vhBrief{background:linear-gradient(180deg,#fffdf6,#fbf1dc)!important}
+.vhBrief .t b{color:#1d2b4a!important}.vhBrief .t i{color:#2a2118!important}.vhBrief .t span{color:#5a4a30!important}
+.hubBody{overflow-y:auto!important;padding-bottom:calc(32px + env(safe-area-inset-bottom))!important}
+</style>
+
