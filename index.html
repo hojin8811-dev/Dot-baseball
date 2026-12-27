@@ -46240,5 +46240,91 @@ function v66SkipUi() {
 })();
 
 </script>
+<!-- v115 사계절 연출: 파티클 + 좌상·우하 모서리 장식. 전부 pointer-events:none -->
+<style>
+#s115fx,.s115c{position:fixed;pointer-events:none;z-index:9000}
+#s115fx{left:0;top:0;width:100vw;height:100vh}
+.s115c{width:72px;height:72px;opacity:.34}
+.s115c.tl{left:0;top:0}
+.s115c.br{right:0;bottom:0;transform:rotate(180deg)}
+@media (orientation:landscape) and (max-height:500px){.s115c{width:52px;height:52px}}
+</style>
+<script>
+(function () {
+  const BY_BLOCK = { lg1: 'spring', pr1: 'spring', tr1: 'spring', lg2: 'summer', pr2: 'summer', tr2: 'summer', tr3: 'autumn' };
+  function now() {
+    if (window.__SEASON115) return window.__SEASON115;   /* 검수용 강제 지정 */
+    try {
+      const d = SEASON && SEASON.d;
+      if (!d) return 'spring';
+      if (d.phase === 'done') return 'winter';
+      return BY_BLOCK[seasonBlock(d).id] || 'spring';
+    } catch (e) { return 'spring'; }
+  }
+  window.season115 = now;
+  const LOOK = {
+    spring: { n: 20, col: ['#f7b6cb', '#f48fb1', '#fbd0de'], vy: 28, sway: 22, r: 5 },
+    summer: { n: 12, col: ['#4fbf9a', '#7ed0b2', '#ffe08a'], vy: 16, sway: 30, r: 4.5 },
+    autumn: { n: 18, col: ['#d9622b', '#e8a321', '#b8452f'], vy: 36, sway: 26, r: 6 },
+    winter: { n: 30, col: ['#ffffff', '#e6f2ff', '#cfe4fb'], vy: 30, sway: 14, r: 3 }
+  };
+  const flower = (x, y, s, c) => [0, 72, 144, 216, 288].map(a => '<ellipse cx="' + x + '" cy="' + (y - s) + '" rx="' + (s * .62) + '" ry="' + s + '" fill="' + c + '" transform="rotate(' + a + ' ' + x + ' ' + y + ')"/>').join('') + '<circle cx="' + x + '" cy="' + y + '" r="' + (s * .4) + '" fill="#f6c94c"/>';
+  const leaf = (x, y, s, rot, c) => '<path d="M0 0Q' + s * .6 + ' ' + -s * .7 + ' ' + s * 1.6 + ' 0Q' + s * .6 + ' ' + s * .7 + ' 0 0Z" fill="' + c + '" transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')"/>';
+  const maple = (x, y, s, c) => '<path d="M0-10L2.5-4 8-6 6-1 10 2 4 3 5 8 0 5-5 8-4 3-10 2-6-1-8-6-2.5-4Z" fill="' + c + '" transform="translate(' + x + ' ' + y + ') scale(' + s + ')"/>';
+  const flake = (x, y, s) => [0, 60, 120].map(a => '<path d="M' + (x - s) + ' ' + y + 'H' + (x + s) + '" stroke="#7fb2e8" stroke-width="1.6" stroke-linecap="round" transform="rotate(' + a + ' ' + x + ' ' + y + ')"/>').join('');
+  const CORNER = {
+    spring: '<path d="M0 8Q30 12 52 34" stroke="#8a5a44" stroke-width="2.4" fill="none"/>' + flower(14, 16, 7, '#f48fb1') + flower(34, 20, 5.5, '#f7b6cb') + flower(50, 36, 6, '#f48fb1') + flower(12, 40, 4.5, '#fbd0de'),
+    summer: leaf(2, 4, 22, 28, '#2e9e6b') + leaf(4, 2, 18, 62, '#4fbf9a') + leaf(6, 6, 15, 4, '#57b77a') + '<path d="M2 52q8-9 16 0t16 0t16 0" stroke="#2f9fd0" stroke-width="3" fill="none"/><path d="M2 61q8-9 16 0t16 0" stroke="#7cc9e8" stroke-width="2.4" fill="none"/>',
+    autumn: '<path d="M3 68Q10 36 36 10M8 70Q22 42 56 24" stroke="#c99a45" stroke-width="1.8" fill="none"/>' + leaf(34, 12, 7, -40, '#d8b062') + leaf(54, 25, 7, -18, '#d8b062') + maple(16, 16, 1.3, '#d9622b') + maple(36, 34, .9, '#e8a321') + maple(12, 40, .7, '#b8452f'),
+    winter: '<path d="M0 0H64Q48 6 40 5Q32 14 22 11Q16 24 8 24Q6 42 0 56Z" fill="#cfe4fb"/>' + flake(20, 20, 9) + flake(44, 24, 6) + flake(18, 46, 5)
+  };
+  let cv, g, tl, br, cur = '', P = [], last = 0, raf = 0, W0 = 0, H0 = 0;
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size() { W0 = innerWidth; H0 = innerHeight; cv.width = W0; cv.height = H0; }
+  function spawn(L, top) {
+    return { x: Math.random() * W0, y: top ? -10 : Math.random() * H0, r: L.r * (.6 + Math.random() * .6), vy: L.vy * (.7 + Math.random() * .6),
+      ph: Math.random() * 6.283, c: L.col[(Math.random() * L.col.length) | 0] };
+  }
+  function playing() { try { return !!(st.started && !st.over); } catch (e) { return false; } }
+  function apply() {
+    const s = now(), hide = playing();
+    tl.style.display = br.style.display = hide ? 'none' : '';
+    if (s === cur) return;
+    cur = s; document.documentElement.dataset.season115 = s;
+    tl.innerHTML = br.innerHTML = CORNER[s];
+    P = []; for (let i = 0; i < LOOK[s].n; i++) P.push(spawn(LOOK[s], false));
+  }
+  function draw(t) {
+    raf = requestAnimationFrame(draw);
+    const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+    g.clearRect(0, 0, W0, H0);
+    if (!cur) return;
+    const L = LOOK[cur], n = playing() ? Math.ceil(P.length / 3) : P.length;
+    g.globalAlpha = .7;
+    for (let i = 0; i < n; i++) {
+      const p = P[i];
+      p.y += p.vy * dt; p.ph += dt * 1.6; p.x += Math.sin(p.ph) * L.sway * dt;
+      if (p.y > H0 + 10) Object.assign(p, spawn(L, true));
+      g.fillStyle = p.c; g.beginPath();
+      if (cur === 'winter') g.arc(p.x, p.y, p.r, 0, 6.283);
+      else g.ellipse(p.x, p.y, p.r, p.r * (.35 + .3 * Math.abs(Math.sin(p.ph))), p.ph, 0, 6.283);
+      g.fill();
+    }
+  }
+  function run() { if (!raf && !calm && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(draw); } }
+  function stop() { cancelAnimationFrame(raf); raf = 0; }
+  function init() {
+    cv = document.createElement('canvas'); cv.id = 's115fx'; g = cv.getContext('2d');
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = k => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 72 72'); s.setAttribute('class', 's115c ' + k); return s; };
+    tl = mk('tl'); br = mk('br');
+    document.body.append(cv, tl, br);
+    size(); addEventListener('resize', size);
+    document.addEventListener('visibilitychange', () => { document.hidden ? stop() : run(); });
+    apply(); run(); setInterval(() => { if (!document.hidden) apply(); }, 700);
+  }
+  init();
+})();
+</script>
 </body>
 </html>
