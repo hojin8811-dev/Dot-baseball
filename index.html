@@ -38166,7 +38166,7 @@ function chibiLoad() {
     };
     im.onerror = () => { CHIBI.img[n] = null; CHIBI.fail[n] = 1; };
     /* v27 — 정면 투구 스프라이트 교체가 CDN 캐시에 묻히지 않게 버전 쿼리를 붙인다 */
-    im.src = BAT_READY[n] || (CHIBI.dir + n + '.webp?v=' + (typeof ASSET_V !== 'undefined' ? ASSET_V : 27);
+    im.src = BAT_READY[n] || (CHIBI.dir + n + '.webp?v=' + (typeof ASSET_V !== 'undefined' ? ASSET_V : 27));
   });
 }
 /* v115 — 투수 동작 시트(144×144 × 7컷). 컷을 잘라 ps_0~ps_6 으로 올려 공용 캐시·팀 색 입히기를 그대로 쓴다.
