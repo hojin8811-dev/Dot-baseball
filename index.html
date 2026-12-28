@@ -31555,6 +31555,8 @@ function bigCut(kind, d) {
   d = d || {};
   const el = $('bigCut');
   if (!el) return null;
+  if (window.BIGFX && BIGFX.on && el.classList.contains('show')) return null;
+  try { if (window.BIGFX && BIGFX.timer) { clearTimeout(BIGFX.timer); BIGFX.timer = null; } } catch (e) {}
   const K = BIG_KIND[kind] || BIG_KIND.homer;
   const noArt = !!d.noart;   /* v62 — 삼진도 전용 컷인 그림(cut_strikeout)을 쓴다 */
   el.classList.toggle('noart', noArt);
@@ -31565,9 +31567,8 @@ function bigCut(kind, d) {
   $('bcT').innerHTML = '<i>' + K.kick + '</i>' + K.title;
   $('bcS').textContent = d.sub || '';
   $('bcU').textContent = d.tag || K.tag;
-  el.classList.remove('hidden');
-  void el.offsetWidth;
-  el.classList.add('show');
+  const _showCut = () => { el.classList.remove('hidden'); void el.offsetWidth; el.classList.add('show'); };
+  if (noArt) _showCut(); else { const _im2 = $('bcImg'); let _shown = false; const _go = () => { if (_shown) return; _shown = true; _showCut(); }; setTimeout(_go, 400); if (_im2 && _im2.decode) _im2.decode().then(_go, _go); else if (_im2) _im2.onload = _go; }
   /* 같은 순간 캔버스 콜배너(HOME RUN!)·응원 컷신·매니저 제보가 겹치지 않게 비켜 준다 */
   try {
     const mr = $('mgrRep');
