@@ -38693,7 +38693,7 @@ function chibiPitFrame(PS) {
   return 'fp_0';
 }
 function chibiBatFrame(sw) {
-  if (CHIBI.ready.bs_7) return sw < 0 ? 'bs_0' : sw < .18 ? 'bs_1' : sw < .36 ? 'bs_2' : sw < .55 ? 'bs_3' : sw < .75 ? 'bs_4' : sw < 1.0 ? 'bs_5' : sw < 1.25 ? 'bs_6' : 'bs_7';   /* v115b — 8컷, 접점 bs_5 */
+  if (CHIBI.ready.bs_7) return sw < 0 ? 'bat_ready_0' : sw < .18 ? 'bs_1' : sw < .36 ? 'bs_2' : sw < .55 ? 'bs_3' : sw < .75 ? 'bs_4' : sw < 1.0 ? 'bs_5' : sw < 1.25 ? 'bs_6' : 'bs_7';   /* v115b — 8컷, 접점 bs_5 */
   /* v32 — 투수를 바라보는 3/4 반측면 3컷. bat_up_0 대기(배트 어깨 뒤) → bat_up_1 스윙(배트가
      홈 위를 지나가는 접점 프레임) → bat_up_2 팔로우스루. 접점(sw .70~.96)이 항상 bat_up_1에 떨어진다. */
   if (sw < 0) return 'bat_ready_0';
