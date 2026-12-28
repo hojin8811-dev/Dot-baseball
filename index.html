@@ -31555,7 +31555,7 @@ function bigCut(kind, d) {
   d = d || {};
   const el = $('bigCut');
   if (!el) return null;
-  if (window.BIGFX && BIGFX.on && el.classList.contains('show')) return null;
+  if (window.BIGFX && BIGFX.on && el.classList.contains('show')) { try { el.classList.remove('show'); } catch (e) {} }
   try { if (window.BIGFX && BIGFX.timer) { clearTimeout(BIGFX.timer); BIGFX.timer = null; } } catch (e) {}
   const K = BIG_KIND[kind] || BIG_KIND.homer;
   const noArt = !!d.noart;   /* v62 — 삼진도 전용 컷인 그림(cut_strikeout)을 쓴다 */
