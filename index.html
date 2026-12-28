@@ -19083,6 +19083,7 @@ function throwPitch(key) {
 }
 
 function resolvePitch(plan, glovePt) {
+  if (window.__devPlan) { plan = window.__devPlan; window.__devPlan = null; }
   A.ball.on = false;
   if (plan.kind !== 'hit') A.cat.catch = 1;
   const contactPt = batContactPt();
@@ -46677,7 +46678,7 @@ function v66SkipUi() {
 
 
 <script>
-/* ?dev=match — 검수 전용 진입 (평소 경로 불변) */
+/* ?dev=match — 검수 전용 (평소 경로 불변) */
 (function () {
   if (!/[?&]dev=match/.test(location.search)) return;
   var errs = [];
@@ -46699,16 +46700,19 @@ function v66SkipUi() {
       setTimeout(function () { window.__V77.sit({ inning: 5, half: 'bottom', outs: 1, freeze: true }); }, 300);
     } catch (e) { errs.push('G:' + e.message); cnt(); }
   }
+  var PLANS = {
+    liner_dive: { type: 'liner', dist: 73, ev: 146, dive: true, diveLat: 60, willCatch: true, forceDive: true },
+    ground: { type: 'ground', dist: 55, ev: 120, dive: false, willCatch: true, forceDive: false },
+    fly: { type: 'fly', dist: 100, ev: 150, dive: false, willCatch: true, forceDive: false },
+    homer: { type: 'homer', dist: 126, ev: 152, dive: false, willCatch: false, forceDive: false }
+  };
   window.__dev = {
     errs: errs,
-    hit: function (type, o) {
-      o = o || {};
-      var plan = { kind: 'hit', type: type || 'liner', willCatch: !!o.catch, zone: type === 'homer' ? 'homer' : 'out', hitSign: 1, dist: type === 'homer' ? 126 : 88, ev: type === 'homer' ? 152 : 146, forceDive: !!o.dive, pt: PITCHES.fast };
-      st.auto = false; st.paused = false; st.strike = 0; st.ball = 0;
-      if (st.stage !== 'idle') { st.stage = 'idle'; st.seq = []; st.step = null; }
-      A.swing = -1; A.ball.on = false; A.fielders = {};
-      var cp = tokenPos('bat');
-      startHit(plan, { x: cp.x, y: cp.y + cp.r * .9 });
+    realHit: function (kind) {
+      var p = PLANS[kind] || PLANS.ground;
+      var plan = { kind: 'hit', type: p.type, willCatch: p.willCatch, zone: p.type === 'homer' ? 'homer' : 'out', hitSign: 1, dist: p.dist, ev: p.ev, dive: p.dive, diveLat: p.diveLat || 0, forceDive: p.forceDive, pt: PITCHES.fast };
+      window.__devPlan = plan;
+      try { __G.auto(true); __G.pitch('fast'); } catch (e) { errs.push('P:' + e.message); cnt(); }
     },
     pb: function () { try { pbAdvance52('pb'); } catch (e) { errs.push('PB:' + e.message); cnt(); } },
     bat: function (s) { FORCE_HAND = (s === 'L') ? '좌' : '우'; },
