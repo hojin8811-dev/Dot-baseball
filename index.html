@@ -46701,6 +46701,7 @@ function v66SkipUi() {
   function run() {
     try {
       ['select', 'hub'].forEach(function (id) { var e = document.getElementById(id); if (e) e.classList.add('hidden'); });
+      if (typeof setupMatch !== 'function') { if ((window.__devTry = (window.__devTry || 0) + 1) < 50) setTimeout(run, 200); return; }
       setupMatch(TEAM_KEYS[0], TEAM_KEYS[1], true);
       try { navPush('game'); } catch (e) {}
       updateHud();
