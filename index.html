@@ -17643,7 +17643,7 @@ function batContactPt() {
   const p = tokenPos('bat');
   const gy = p.y + p.r * .92;
   const hgt = chibiFieldH(gy);
-  const f = CHIBI.ready.bs_5 ? batSide() : batFaceDir();   /* 새 타자 원화는 우타자 기준 */
+  const f = batFaceDir();   /* 새 타자 원화는 우타자 기준 */
   if (CHIBI.ready.bs_5 && BS115_TIP) {
     const k2 = hgt / chibiRefH('bs_5');
     return { x: p.x + f * (BS115_TIP.x - 72) * k2, y: gy - (BS115_TIP.base - BS115_TIP.y) * k2 };
