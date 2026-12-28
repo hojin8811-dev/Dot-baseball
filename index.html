@@ -46674,3 +46674,48 @@ function v66SkipUi() {
 .hubBody{overflow-y:auto!important;padding-bottom:calc(32px + env(safe-area-inset-bottom))!important}
 </style>
 
+
+<script>
+/* ?dev=match — 검수 전용 진입 */
+(function () {
+  if (!/[?&]dev=match/.test(location.search)) return;
+  var errs = [];
+  var box = document.createElement('div');
+  box.id = 'devErr';
+  box.style.cssText = 'position:fixed;left:2px;bottom:2px;z-index:99999;background:#000c;color:#ff8;font:700 10px monospace;padding:1px 4px;border-radius:3px;pointer-events:none';
+  function cnt() { box.textContent = 'ERR ' + errs.length; }
+  window.addEventListener('error', function (e) { errs.push('E:' + (e && e.message)); cnt(); });
+  window.addEventListener('unhandledrejection', function (e) { errs.push('R:' + (e && e.reason)); cnt(); });
+  var ce = console.error;
+  console.error = function () { errs.push('C:' + Array.prototype.slice.call(arguments).join(' ').slice(0, 80)); cnt(); return ce.apply(this, arguments); };
+  if (document.body) document.body.appendChild(box); else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(box); cnt(); });
+  function run() {
+    try {
+      var mine = (typeof hasClub === 'function' && hasClub()) ? MY : TEAM_KEYS[0];
+      var rival = (AI_KEYS[0] && AI_KEYS[0] !== mine) ? AI_KEYS[0] : TEAM_KEYS[1];
+      window.__G.start(mine, rival);
+      setTimeout(function () {
+        try {
+          var r = function () { try { return JSON.parse(JSON.stringify(curBatter())); } catch (e) { return { name: '주자' }; } };
+          window.__V77.sit({ inning: 5, half: 'bottom', outs: 1, freeze: true, bases: [r(), r(), r()] });
+        } catch (e) { errs.push('S:' + e.message); cnt(); }
+      }, 300);
+    } catch (e) { errs.push('G:' + e.message); cnt(); }
+  }
+  window.__dev = {
+    errs: errs,
+    hit: function (type, o) {
+      o = o || {};
+      var plan = { kind: 'hit', type: type || 'liner', willCatch: !!o.catch, zone: type === 'homer' ? 'homer' : 'out', hitSign: 1, dist: type === 'homer' ? 126 : 88, ev: type === 'homer' ? 152 : 146, forceDive: !!o.dive, pt: PITCHES.fast };
+      st.auto = false; st.paused = false; st.strike = 0; st.ball = 0;
+      if (st.stage !== 'idle') { st.stage = 'idle'; st.seq = []; st.step = null; }
+      A.swing = -1; A.ball.on = false; A.fielders = {};
+      var cp = tokenPos('bat');
+      startHit(plan, { x: cp.x, y: cp.y + cp.r * .9 });
+    },
+    cut: function (kind, sub) { return window.__V77.cut(kind, sub); },
+    start: run
+  };
+  setTimeout(run, 800);
+})();
+</script>
