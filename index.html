@@ -19223,7 +19223,7 @@ function hitAim(plan) {
   plan.field = plan.type === 'homer' ? 'homer' : outZone ? 'out' : 'in';
   /* v35 — 잡히는 외야 타구는 '가장 가까운 야수'가 아니라 **좌·중·우 구역 담당**(x 40%·60% 경계)이 잡는다.
      (가까운 순으로 고르면 중견수가 좌우 끝까지 다 잡아 버려 좌익수·우익수 장면이 사라진다) */
-  let chaseKey = (plan.type === 'homer' || plan.buntSingle) ? null : nearestFielder(target);
+  let chaseKey = plan.buntSingle ? null : nearestFielder(target);
   if (plan.willCatch && plan.field === 'out') chaseKey = target.x < W * .40 ? 'fLF' : target.x > W * .60 ? 'fRF' : 'fCF';
   const fielderKey = plan.willCatch ? chaseKey : null;
   const lat = fielderKey ? Math.abs(target.x - (SLOTS[fielderKey].x * W + (P[fielderKey].ox || 0))) : 0;
@@ -19315,7 +19315,7 @@ function startHit(plan, contactPt) {
     /* v52 — 쫓아가는 야수의 **주력**으로 발걸음 빈도를 맞춘다(도착 시간은 v51 규칙 그대로) */
     P[chaseKey].stride = stride52(slotPlayer(chaseKey));
     A.fielders[chaseKey] = { tx: target.x, ty: target.y, sx: SLOTS[chaseKey].x * W + (P[chaseKey].ox || 0),
-      sy: SLOTS[chaseKey].y * H + (P[chaseKey].oy || 0), t: 0, dur: Math.max(.7, dur, Math.hypot(target.x - (SLOTS[chaseKey].x * W + (P[chaseKey].ox || 0)), target.y - (SLOTS[chaseKey].y * H + (P[chaseKey].oy || 0))) / 260), wc: !!plan.willCatch, caught: false, stride: P[chaseKey].stride };
+      sy: SLOTS[chaseKey].y * H + (P[chaseKey].oy || 0), t: 0, dur: Math.max(.7, dur, Math.hypot(target.x - (SLOTS[chaseKey].x * W + (P[chaseKey].ox || 0)), target.y - (SLOTS[chaseKey].y * H + (P[chaseKey].oy || 0))) / 260), wc: !!plan.willCatch || plan.type === 'homer', caught: false, stride: P[chaseKey].stride };
   }
   try { v115Support(plan, target, dur, chaseKey); } catch (e) {}
   /* v51 — 잡히는 타구는 **공이 떨어지는 지점에서 외야수가 기다리는 자세로 잡는다**.
@@ -21932,7 +21932,7 @@ function update(dt, seqDt) {
       } else p.run = Math.max(0, p.run - dt * 2.2);
     }
     if (p.step > 0) p.step = Math.max(0, p.step - dt * 4.2);   /* v92 — 송구 전 스텝 */
-    if (p.catch > 0) p.catch = Math.max(0, p.catch - dt * (p.holdCatch ? 1.1 : 1.8));
+    if (p.catch > 0) p.catch = Math.max(0, p.catch - dt * (p.holdCatch ? .9 : 1.8));
     if (p.dive > 0) p.dive = Math.max(0, p.dive - dt * 1.8);
     const fx = s.x * W + p.ox, fy = s.y * H + p.oy;
     if (p.run > .30) {
