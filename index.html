@@ -17747,7 +17747,7 @@ function drawBatter() {
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
-  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: CHIBI.ready.bs_5 ? side : face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
+  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: CHIBI.ready.bs_5 ? (sw < 0 ? -side : side) : face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
   if (!ok && CHIBI.fail[chibiBatFrame(sw)]) {
     const pv0 = batPivot(dx, breathe);
     const angF = face === -1 ? Math.PI - ang : ang;
@@ -19315,7 +19315,7 @@ function startHit(plan, contactPt) {
     /* v52 — 쫓아가는 야수의 **주력**으로 발걸음 빈도를 맞춘다(도착 시간은 v51 규칙 그대로) */
     P[chaseKey].stride = stride52(slotPlayer(chaseKey));
     A.fielders[chaseKey] = { tx: target.x, ty: target.y, sx: SLOTS[chaseKey].x * W + (P[chaseKey].ox || 0),
-      sy: SLOTS[chaseKey].y * H + (P[chaseKey].oy || 0), t: 0, dur: Math.max(.12, dur), stride: P[chaseKey].stride };
+      sy: SLOTS[chaseKey].y * H + (P[chaseKey].oy || 0), t: 0, dur: Math.max(.7, dur, Math.hypot(target.x - (SLOTS[chaseKey].x * W + (P[chaseKey].ox || 0)), target.y - (SLOTS[chaseKey].y * H + (P[chaseKey].oy || 0))) / 260), wc: !!plan.willCatch, caught: false, stride: P[chaseKey].stride };
   }
   try { v115Support(plan, target, dur, chaseKey); } catch (e) {}
   /* v51 — 잡히는 타구는 **공이 떨어지는 지점에서 외야수가 기다리는 자세로 잡는다**.
@@ -21906,6 +21906,7 @@ function update(dt, seqDt) {
       p.run = 0; f.hold = (f.hold || 0) + dt;
       if (f.hold > (f.holdMax || .8)) A.fielders[k] = null;
     } else p.run = 1;
+    if (f.dur && f.t >= f.dur && f.wc && !f.caught) { f.caught = true; p.catch = 1; p.holdCatch = true; }
   }
   FIELDER_SLOTS.forEach(k => {
     const s = SLOTS[k], p = P[k];
@@ -21931,7 +21932,7 @@ function update(dt, seqDt) {
       } else p.run = Math.max(0, p.run - dt * 2.2);
     }
     if (p.step > 0) p.step = Math.max(0, p.step - dt * 4.2);   /* v92 — 송구 전 스텝 */
-    if (p.catch > 0) p.catch = Math.max(0, p.catch - dt * 1.8);
+    if (p.catch > 0) p.catch = Math.max(0, p.catch - dt * (p.holdCatch ? 1.1 : 1.8));
     if (p.dive > 0) p.dive = Math.max(0, p.dive - dt * 1.8);
     const fx = s.x * W + p.ox, fy = s.y * H + p.oy;
     if (p.run > .30) {
@@ -38693,7 +38694,7 @@ function chibiPitFrame(PS) {
   return 'fp_0';
 }
 function chibiBatFrame(sw) {
-  if (CHIBI.ready.bs_7) return sw < 0 ? 'bat_ready_0' : sw < .18 ? 'bs_1' : sw < .36 ? 'bs_2' : sw < .55 ? 'bs_3' : sw < .75 ? 'bs_4' : sw < 1.0 ? 'bs_5' : sw < 1.25 ? 'bs_6' : 'bs_7';   /* v115b — 8컷, 접점 bs_5 */
+  if (CHIBI.ready.bs_7) return sw < 0 ? 'bs_1' : sw < .18 ? 'bs_1' : sw < .36 ? 'bs_2' : sw < .55 ? 'bs_3' : sw < .75 ? 'bs_4' : sw < 1.0 ? 'bs_5' : sw < 1.25 ? 'bs_6' : 'bs_7';   /* v115b — 8컷, 접점 bs_5 */
   /* v32 — 투수를 바라보는 3/4 반측면 3컷. bat_up_0 대기(배트 어깨 뒤) → bat_up_1 스윙(배트가
      홈 위를 지나가는 접점 프레임) → bat_up_2 팔로우스루. 접점(sw .70~.96)이 항상 bat_up_1에 떨어진다. */
   if (sw < 0) return 'bat_ready_0';
