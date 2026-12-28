@@ -16106,7 +16106,7 @@ function clutchEnd(reason) {
   st.auto = C.saveAuto !== false;
   try { BGM.force = null; bgmSync(); } catch (e) {}    /* v96 — 경기 곡으로 복귀 */
   try { document.documentElement.classList.remove('clutchOn'); } catch (e) {}
-  const ui = $('clutchUI'); if (ui) ui.classList.add('hidden');
+  const ui = $('clutchUI'); if (ui && !window.__devHold) ui.classList.add('hidden');
   const zm = $('zoneMini'); if (zm) { zm.classList.remove('dim'); zm.style.display = ZONE.off ? 'none' : ''; }
   try { talkChipPaint(); } catch (e) {}   /* v89 — 숨겼던 팀 토크 칩을 원래 상태로 */
   try { updateClutch(); } catch (e) {}    /* v89 — CLUTCH 배지·칩 위치를 다시 맞춘다 */
@@ -16128,7 +16128,7 @@ function clutchAbort() {   /* 경기 종료·이닝 종료·관리자 스킵 등
   try { clutchFb('', 0); } catch (e) {}
   try { document.documentElement.classList.remove('clutchOn'); } catch (e) {}
   try { talkChipPaint(); } catch (e) {}
-  const ui = $('clutchUI'); if (ui) ui.classList.add('hidden');
+  const ui = $('clutchUI'); if (ui && !window.__devHold) ui.classList.add('hidden');
   const ask = $('clutchAsk'); if (ask) ask.classList.add('hidden');
   const zm = $('zoneMini'); if (zm) { zm.classList.remove('dim'); zm.style.display = ZONE.off ? 'none' : ''; }
 }
@@ -22422,7 +22422,7 @@ function setupMatch(mine, rival, startAuto, venue) {
   st.hsLive = 0;
   clutchInit();
   { const a = $('clutchAsk'); if (a) a.classList.add('hidden');
-    const b = $('clutchUI'); if (b) b.classList.add('hidden');
+    const b = $('clutchUI'); if (b && !window.__devHold) b.classList.add('hidden');
     const c = $('zoneMini'); if (c) { c.classList.remove('dim'); c.style.display = ZONE.off ? 'none' : ''; } }
   st.v26Def = 0; st.v26 = { rival: false, cut: '' };
   boxInit();
@@ -46721,7 +46721,7 @@ function v66SkipUi() {
     pb: function () { try { pbAdvance52('pb'); } catch (e) { errs.push('PB:' + e.message); cnt(); } },
     bat: function (s) { FORCE_HAND = (s === 'L') ? '좌' : '우'; },
     cut: function (kind, sub) { return window.__V77.cut(kind, sub); },
-    strip: function (h) { try { st.auto = false; window.__devHold = true; if (h) FORCE_HAND = (h === '좌') ? '좌' : '우'; clutchStart(); } catch (e) { errs.push('S:' + e.message); cnt(); } },
+    strip: function (h) { try { st.auto = false; window.__devHold = true; if (h) FORCE_HAND = (h === '좌') ? '좌' : '우'; if (st.clutch) st.clutch.ask = true; clutchAskPaint(); $('caGo').click(); } catch (e) { errs.push('S:' + e.message); cnt(); } },
     start: run
   };
   setTimeout(run, 800);
