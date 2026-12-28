@@ -2910,8 +2910,9 @@ body.adminOn #venueTag{right:96px}
 #clutchUI{position:absolute;left:0;right:0;bottom:0;z-index:8;padding:4px 7px 6px;pointer-events:none;
   background:linear-gradient(180deg,rgba(4,8,14,0),rgba(4,8,14,.72) 34%,rgba(3,6,11,.93))}
 #clutchUI.hidden{display:none}
-#clutchUI{top:auto;bottom:6px;max-height:52px;overflow:visible;padding:2px 7px 3px;background:rgba(3,6,11,.9)}
+#clutchUI{top:auto;bottom:10px;max-height:52px;overflow:visible;padding:2px 7px 3px;background:rgba(3,6,11,.9)}
 #clutchUI #cuSwing{height:32px;min-height:32px;margin:0}
+#clutchUI #cuSwing{color:#fff!important;background:rgba(0,0,0,.75)!important;opacity:1!important;text-shadow:0 1px 2px #000}
 #clutchUI .cuTop{font-size:8.5px;line-height:1}
 #clutchUI .cuTop span{display:none}
 #clutchUI .cuGauge{height:6px}
@@ -19307,7 +19308,7 @@ function startHit(plan, contactPt) {
   else crowdBurst(plan.willCatch ? .3 : .6, 1.6);
 
   const aim = hitAim(plan);
-  const target = aim.target, apex = aim.apex, dur = aim.dur;
+  const target = (aim.target && isFinite(aim.target.x) && isFinite(aim.target.y)) ? aim.target : { x: W * .5, y: H * .62 }, apex = aim.apex, dur = aim.dur;
   const chaseKey = aim.chaseKey, fielderKey = aim.fielderKey;
   const start = { x: contactPt.x, y: contactPt.y };
   if (chaseKey) {
@@ -21886,7 +21887,7 @@ function update(dt, seqDt) {
     if (A.swing > 1.4) A.swing = -1;
   }
   for (const k in A.fielders) {
-    const f = A.fielders[k]; if (!f) continue;
+    const f = A.fielders[k]; if (!f) continue; if (!isFinite(f.tx) || !isFinite(f.ty)) { A.fielders[k] = null; continue; }
     const s = SLOTS[k], p = P[k];
     /* v51 — 달려갈 때는 **타구가 떨어지는 시간(f.dur)과 같은 호흡**으로 도착한다.
        예전엔 지수 감쇠라 짧은 라인드라이브에서 야수가 몇 px 못 미친 채로 아웃이 났다. */
