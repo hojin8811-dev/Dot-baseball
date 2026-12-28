@@ -25509,7 +25509,7 @@ function diaCard(p, pos, label, no, x, y) {
     ${p ? `<span class="diaInfo" data-det="${p.pid}" role="button" aria-label="상세">ⓘ</span>` : ''}
     <img src="${p ? faceUrl(faceOf(p)) : IMG_BASE + 'players/f_01.webp'}" alt="">
     <span class="diaNm">${nm}</span>
-    <span class="diaOv">${p ? gradeHtml(ovr, 'sm') + ovr + ' · <b class="diaGr">' + gradeTxt(p) + '</b>' + (p.role ? '' : ' · 송' + armBase115(p)) : '—'}</span>
+    <span class="diaOv">${p ? gradeHtml(ovr, 'sm') + ovr + ' · <b class="diaGr">' + gradeTxt(p) + '</b>' : '—'}</span>
     ${p ? condBarRow(p, { xs: true }) : ''}
   </button>`;
 }
