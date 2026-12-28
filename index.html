@@ -8525,6 +8525,12 @@ html,body{
 #hub .hubBody{padding-bottom:14px;scroll-padding-bottom:14px}
 #hub .hubBody .homeLinks{bottom:8px;margin-bottom:0}
 #hub .hubBody .homeEnd{height:14px}
+/* v115b — 구장 그림 띠를 상자 위에 따로 두고, 바로가기 줄은 카드를 덮지 않게 흐름에 둔다 */
+#hub .homeOne>.vhHero,#hub .homeOne.hasMood>.vhHero,#hub .homeOne.hasMis>.vhHero{flex:0 0 auto;height:auto;min-height:0}
+#hub .homeOne>.vhHero>.vhHeroIn{flex:0 0 auto;min-height:0}
+#hub .vhArt{flex:0 0 118px;height:118px;border-radius:5px;border:1px solid rgba(255,220,150,.45);background:url(assets/hub/hero_stadium.webp) center 55%/cover no-repeat}
+#hub .hubBody .homeLinks{position:static;margin:0}
+#hub .hubBody .homeEnd{height:14px}
 </style>
 </head>
 <body>
@@ -10524,11 +10530,12 @@ function pickStarter(k) {
   let forced = d.pick[k];
   let order = list;
   if (k === MY && hasClub()) {
-    const cs = findP1(CLUB.starter);
-    if (cs && cs.role === '선발' && list.indexOf(cs.name) >= 0 && !(d.rest[cs.name] > 0)) forced = cs.name;
+    /* v115 — 고정 지정 없음: 선발 3명 자동 로테이션(오늘만 바꾸기는 d.pick) */
     /* 사용자가 라커룸에서 바꾼 선발 로테이션 순서(CLUB.rot)를 그대로 따른다 */
     try {
-      const cr = pitRotOf().map(pid => (findP1(pid) || {}).name).filter(nm => nm && list.indexOf(nm) >= 0);
+      const sp3 = CLUB.pit.filter(p => p.role === '선발' && list.indexOf(p.name) >= 0).sort((a, b) => String(a.pid).localeCompare(String(b.pid)));
+      const n0 = sp3.length ? (d.results || []).length % sp3.length : 0;
+      const cr = sp3.slice(n0).concat(sp3.slice(0, n0)).map(p => p.name);
       if (cr.length) order = cr.concat(list.filter(nm => cr.indexOf(nm) < 0));
     } catch (e) {}
   }
@@ -12874,7 +12881,7 @@ function camFocus(fx, fy, z, blend) {
   const b = blend == null ? .70 : blend;
   CAM.tx = W * .5 + (fx - W * .5) * b;
   CAM.ty = H * .5 + (fy - H * .5) * b;
-  CAM.tz = clamp(z, 1, 1.34);
+  CAM.tz = 1;   /* v115 — 외야·펜스까지 항상 한 화면(줌 없음) */
 }
 function camReset(delay) { CAM.tx = W * .5; CAM.ty = H * .5; CAM.tz = 1; CAM.hold = delay || 0; CAM.holdT = 0; CAM.label = ''; }
 function camClamp() {
@@ -17566,9 +17573,9 @@ function batContactPt() {
   const p = tokenPos('bat');
   const gy = p.y + p.r * .92;
   const hgt = chibiFieldH(gy);
-  const f = CHIBI.ready.bs_5 && BS115_TIP ? batSide() : batFaceDir();
+  const f = CHIBI.ready.bs_5 ? batSide() : batFaceDir();   /* 새 타자 원화는 우타자 기준 */
   if (CHIBI.ready.bs_5 && BS115_TIP) {
-    const k2 = hgt / chibiRefH('bs_3');
+    const k2 = hgt / chibiRefH('bs_5');
     return { x: p.x + f * (BS115_TIP.x - 72) * k2, y: gy - (BS115_TIP.base - BS115_TIP.y) * k2 };
   }
   const k = hgt / (chibiRefH('bat_up_1') || 130);
@@ -17670,7 +17677,7 @@ function drawBatter() {
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
-  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: CHIBI.ready.bs_5 ? (chibiBatFrame(sw) === 'bs_3' ? -side : side) : face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
+  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: CHIBI.ready.bs_5 ? side : face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
   if (!ok && CHIBI.fail[chibiBatFrame(sw)]) {
     const pv0 = batPivot(dx, breathe);
     const angF = face === -1 ? Math.PI - ang : ang;
@@ -17807,7 +17814,7 @@ function pitchCorner(key, lean) {
   return { x: c.x * k, y: c.y * k };
 }
 /* v25 — 포수 미트 위치(스프라이트 실측). 발밑 기준 비율 x · y (스프라이트 높이 1 기준) */
-const CAT_MITT = { cs_0: [-.35, -.35], cs_1: [-.42, -.51], cs_2: [-.35, -.43], cs_3: [-.32, -.51], cs_4: [-.29, -.57], cs_5: [-.29, -.51], fc_0: [-.214, -.347], fc_1: [-.277, -.523], fc_2: [-.214, -.463], fc_3: [-.248, -.539] };
+const CAT_MITT = { cs_0: [-.35, -.35], cs_1: [-.42, -.51], cs_2: [-.35, -.43], cs_3: [-.32, -.51], cs_4: [-.29, -.57], cs_5: [-.29, -.51], cs_6: [-.29, -.51], cs_7: [-.29, -.51], fc_0: [-.214, -.347], fc_1: [-.277, -.523], fc_2: [-.214, -.463], fc_3: [-.248, -.539] };
 function catMittPt() {
   const fr = chibiCatFrame();
   const feetY = SLOTS.cat.y * H;
@@ -17907,7 +17914,7 @@ function drawRunnerMark(x, topY) {
 }
 /* v30 — 주자 프레임: 대기 rr_0(맨손 앞·반측면 리드) · 달리기 ff_2/ff_3(얼굴·눈이 보이는 주루 자세).
    등번호만 보이던 rr_1/rr_2 뒷모습은 주루에 쓰지 않는다. */
-function chibiRunnerRunFrame(seed) { if (CHIBI.ready.rs_5) return 'rs_' + (Math.abs(Math.floor(st.clock * 11 + (seed || 0))) % 4); return (((st.clock * 9.4 + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2'; }
+function chibiRunnerRunFrame(seed) { if (CHIBI.ready.rn_5) return 'rn_' + (Math.abs(Math.floor(st.clock * 16 + (seed || 0))) % 8); if (CHIBI.ready.rs_5) return 'rs_' + (Math.abs(Math.floor(st.clock * 11 + (seed || 0))) % 4); return (((st.clock * 9.4 + (seed || 0)) | 0) & 1) ? 'ff_3' : 'ff_2'; }
 /* v41 — 주력 태그가 실제로 그려진 자리(검수용 · 야수 스프라이트와 겹치는지 확인) */
 const RUN_TAG = { list: [] };
 /* v56 — 주자 몸이 캔버스 끝에서 잘리지 않게 안으로 민 자리(검수용) */
@@ -20912,6 +20919,7 @@ function penEnsure() {
   if (!CLUB) return { mid: [], close: '' };
   if (!CLUB.pen || typeof CLUB.pen !== 'object') CLUB.pen = { mid: [], close: '' };
   if (!Array.isArray(CLUB.pen.mid)) CLUB.pen.mid = [];
+  (CLUB.pit || []).forEach(p => { if (p.role === '육성') p.role = '중간'; });   /* v115 — 육성 분류 폐지 */
   if (typeof CLUB.pen.close !== 'string') CLUB.pen.close = '';
   /* v100 — 휴식 중인 투수는 불펜 순서(중계·마무리)에서도 뺀다 */
   CLUB.pen.mid = CLUB.pen.mid.filter(id => { const p = findP1(id); return p && p.pid !== CLUB.starter && !(seasonRestOf(p.name) > 0); });
@@ -22604,8 +22612,8 @@ function applyRosterCaps() {
 }
 /* v50 — 새 시즌 1학년 구성: **신입생 5명**(스카우트 예약 포함) + **교내 입부 2~3명** */
 const FRESH_TOTAL = 5, ADMIT_SEATS = 3, ADMIT_MAX = 3;
-const PIT_SLOTS = { '선발': 3, '중간': 2, '마무리': 1 };          /* 주력 6인 — 선발 3 · 중계 2 · 마무리 1 */
-const PIT_ROLES = ['선발', '중간', '마무리', '육성'];
+const PIT_SLOTS = { '선발': 3, '중간': 7, '마무리': 1 };          /* 주력 6인 — 선발 3 · 중계 2 · 마무리 1 */
+const PIT_ROLES = ['선발', '중간', '마무리'];
 const PIT_ROLE_LABEL = { '선발': '선발', '중간': '중계', '마무리': '마무리', '육성': '육성' };
 /* v83b — 입부 카드·보고에서는 '중계'만으로는 무슨 보직인지 모르겠다 → 온전한 이름 */
 const PIT_ROLE_FULL = { '선발': '선발 투수', '중간': '중간 계투', '마무리': '마무리 투수', '육성': '육성 투수' };
@@ -22618,7 +22626,7 @@ function pitRoleCounts() {
   o.total = CLUB ? CLUB.pit.length : 0;
   return o;
 }
-function pitSlotOf(p) { return p && p.role ? (PIT_SLOTS[p.role] != null ? p.role : '육성') : null; }
+function pitSlotOf(p) { return p && p.role ? (PIT_SLOTS[p.role] != null ? p.role : '중간') : null; }
 function rosterRoomArr() { return hasClub() ? { bat: CLUB.bat.length, pit: CLUB.pit.length, total: clubTotal() } : { bat: 0, pit: 0, total: 0 }; }
 /* v65 — 확장 슬롯은 공용이라 '그룹 여유'와 '총원 여유' 중 작은 쪽만 자리다. */
 function roomFor(isPit) {
@@ -23525,8 +23533,12 @@ function applyClub() {
   /* v51 — 경기 전 마운드에서 정한 **중계 1·2순위 · 마무리**를 불펜 맨 앞에 세운다 */
   const pen0 = (c.pen && Array.isArray(c.pen.mid)) ? c.pen : { mid: [], close: '' };
   const pidx = p => { const i = pen0.mid.indexOf(p.pid); if (i >= 0) return i; return pen0.close === p.pid ? 2 : 9; };
+  const relIds = c.pit.filter(p => p.role === '중간').map(p => p.pid).sort();
+  const relN = ((SEASON.d && SEASON.d.results) || []).length;
+  const relTurn = p => { const i = relIds.indexOf(p.pid); return i < 0 ? 0 : (i + relIds.length - (relN * 2) % relIds.length) % relIds.length; };
+  const tired = p => (seasonRestOf(p.name) > 0 ? 2 : condPct(p) < 60 ? 1 : 0);   /* v115 — 중계 자동 로테이션: 휴식·체력 먼저, 그다음 순번 */
   const bullpen = c.pit.filter(p => starter && p.pid !== starter.pid)
-    .sort((a, b) => pidx(a) - pidx(b) || armRank(a) - armRank(b) || b.ovr - a.ovr)
+    .sort((a, b) => tired(a) - tired(b) || pidx(a) - pidx(b) || armRank(a) - armRank(b) || relTurn(a) - relTurn(b) || b.ovr - a.ovr)
     .map(p => Object.assign({}, p));
   TEAMS[MY] = {
     key: MY, school: c.school, city: (HS_BY_ID[c.school] || {}).r || '전국', nick: c.name,
@@ -25500,7 +25512,7 @@ function pitRoleSet(pid, role) {
     const cur = CLUB.pit.filter(q => q.role === role && q.pid !== pid);
     if (cur.length >= cap) {
       demoted = cur.slice().sort((a, b) => a.ovr - b.ovr)[0];
-      demoted.role = '육성';
+      demoted.role = (p.role === '선발' || p.role === '마무리') ? p.role : '중간';
       CLUB.rot = (CLUB.rot || []).filter(x => x !== demoted.pid);
       if (demoted.pid === CLUB.starter) CLUB.starter = '';
     }
@@ -25675,10 +25687,10 @@ function recoLineup() {
     const ar = a.role === '마무리' ? 1.5 : 0, br = b.role === '마무리' ? 1.5 : 0;
     return (recoBase(b) + br) - (recoBase(a) + ar);
   });
-  const slots = [['선발', 3], ['중간', 2], ['마무리', 1]];
+  const slots = [['선발', 3], ['마무리', 1], ['중간', 7]];
   let k = 0;
   slots.forEach(([role, n]) => { for (let i = 0; i < n && k < pit.length; i++, k++) pit[k].role = role; });
-  while (k < pit.length) pit[k++].role = '육성';
+  while (k < pit.length) pit[k++].role = '중간';
   const sp = pit.filter(p => p.role === '선발').sort((a, b) => condPct(b) - condPct(a))
     .sort((a, b) => (seasonRestOf(a.name) > 0 ? 1 : 0) - (seasonRestOf(b.name) > 0 ? 1 : 0))[0]
     || pit.filter(p => p.role === '선발')[0] || pit[0];
@@ -26309,6 +26321,7 @@ function hubDash() {
         <div class="vhHeroIn">
           <div class="vhHeroT"><img class="ciIc lg" src="assets/icons/baseball_gear.webp" alt="">진행 현황</div>
           <div class="vhHeroS"><b>${t.name || CLUB.name}</b><span>${seasonYear()} 시즌${no} · ${myGroupName()} ${rank}위 · ${rec.w}승 ${rec.l}패</span></div>
+          <div class="vhArt" aria-hidden="true"></div>
           ${nmRow}
           ${(() => { try { return m ? powerLineHtml(m.opp, 'powerLn vhPw') : ''; } catch (e) { return ''; } })()}
           ${vhBriefHtml()}
@@ -27767,12 +27780,13 @@ function newFreshman(pos, role) {
 /* v50 — 졸업·입학 뒤 보직 균형: 선발 3 · 중간 2 · 마무리 1(넘치면 가장 약한 선수가 육성, 비면 육성에서 승격) */
 function balanceArms() {
   if (!CLUB) return;
-  ['선발', '중간', '마무리'].forEach(r => {
+  CLUB.pit.forEach(p => { if (p.role === '육성') p.role = '중간'; });
+  ['선발', '마무리', '중간'].forEach(r => {
     const arr = CLUB.pit.filter(p => p.role === r).sort((a, b) => b.ovr - a.ovr);
-    while (arr.length > PIT_SLOTS[r]) { const out = arr.pop(); if (out) out.role = '육성'; }
+    while (arr.length > PIT_SLOTS[r]) { const out = arr.pop(); if (out) out.role = '중간'; }
     let g = 0;
     while (arr.length < PIT_SLOTS[r] && g++ < 4) {
-      const cand = CLUB.pit.filter(p => p.role === '육성').sort((a, b) => b.ovr - a.ovr)[0];
+      const cand = CLUB.pit.filter(p => p.role === '중간' && r !== '중간').sort((a, b) => b.ovr - a.ovr)[0];
       if (!cand) break;
       cand.role = r; arr.push(cand);
     }
@@ -31263,8 +31277,8 @@ function vhBriefHtml() {
     <img src="${mgrPoseUrl(myMgr(), 3)}" alt="${d.who}" loading="lazy" decoding="async">
     <span class="t">
       <b>${d.who}<em>매니저 브리핑</em></b>
-      <i>${d.story || d.key}</i>
-      <span>${d.tip}</span>
+      <i>${d.story || d.key || '오늘 경기 준비를 확인해 주세요.'}</i>
+      <span>${d.tip || ''}</span>
     </span>
     <span class="vhBriefBtns">
       <button class="go2" data-act="mgrbrief">자세히</button>
@@ -37873,7 +37887,7 @@ const CHIBI_BAT32 = ['bat_up_0', 'bat_up_1', 'bat_up_2'];
 const CHIBI_FILES = CHIBI_LEGACY.concat(CHIBI_FIELD19).concat(CHIBI_RUN25).concat(CHIBI_CHEER).concat(CHIBI_BAT32);
 const CHIBI = { dir: 'assets/chibi/', img: {}, box: {}, ready: {}, fail: {}, n: 0,
   need: CHIBI_FILES.length, loading: false };
-const ASSET_V = 108;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
+const ASSET_V = 109;   /* v27 — 치비 스프라이트 캐시 버스터(에셋을 바꿀 때 같이 올린다 · v57) */
 /* 조별 클래식 루프의 포즈 → 스프라이트 */
 const CH_FRAME = {
   pit:   { ready: 'pitch_0', wind: 'pitch_1', pitch: 'pitch_2' },
@@ -38014,7 +38028,7 @@ function ps115Load() {
   im.decoding = 'async';
   im.onload = () => {
     let top = 0;
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 12; i++) {
       const c = document.createElement('canvas'); c.width = 144; c.height = 144;
       c.getContext('2d').drawImage(im, i * 144, 0, 144, 144, 0, 0, 144, 144);
       c.naturalWidth = 144; c.naturalHeight = 144;   /* 크기 재기 전에 있어야 높이가 나온다 */
@@ -38025,12 +38039,12 @@ function ps115Load() {
       CHIBI.img['ps_' + i] = c; CHIBI.box['ps_' + i] = bx;
     }
     CH_REF['ps_'] = top;
-    for (let i = 0; i < 7; i++) CHIBI.ready['ps_' + i] = true;
+    for (let i = 0; i < 12; i++) CHIBI.ready['ps_' + i] = true;
   };
-  im.src = CHIBI.dir + 'pitch_sheet.webp?v=' + ASSET_V;
+  im.src = CHIBI.dir + 'pitch12_sheet.webp?v=' + ASSET_V;
 }
 /* v115 — 포수·타자·내야·외야·주자 6컷 동작 시트(144×144 × 6). cs_ bs_ is_ os_ rs_ 로 공용 캐시에 올린다. 못 읽으면 예전 프레임 그대로. */
-const SHEET115 = { cs_: ['catch_sheet', 4, 1], bs_: ['bat_sheet', -1, 1], is_: ['infield_sheet', 0, 1.06], os_: ['outfield_sheet', 0, 1.08], rs_: ['run_sheet', 0, 1.08] };
+const SHEET115 = { cs_: ['catch8_sheet', 4, 1], bs_: ['bat8_sheet', -1, 1], is_: ['infield8_sheet', 0, 1.06], os_: ['outfield8_sheet', 0, 1.08], rs_: ['run_sheet', 0, 1.08], fr_: ['run8_field', 0, 1.08], rn_: ['run8_runner', 0, 1.08] };
 let BS115_TIP = null, CS115_T = null;
 function sheet115Load() {
   Object.keys(SHEET115).forEach(pre => {
@@ -38039,21 +38053,21 @@ function sheet115Load() {
     im.decoding = 'async';
     im.onload = () => {
       const cuts = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < Math.floor(im.naturalWidth / 144); i++) {
         const c = document.createElement('canvas'); c.width = 144; c.height = 144;
         c.getContext('2d').drawImage(im, i * 144, 0, 144, 144, 0, 0, 144, 144);
         c.naturalWidth = 144; c.naturalHeight = 144; c.complete = true;
         cuts.push([c, chibiImgBox(c)]);
       }
       const base = Math.max(...cuts.map(q => q[1].y1));   /* 점프 컷의 높이차를 살린다 */
-      CH_REF[pre] = { cs_: 120, bs_: 124, is_: 150, os_: 112, rs_: 134 }[pre]; CH_REF_FIX.rr_0 = 152;   /* 머리 크기를 투수에 맞춘 기준 */
+      CH_REF[pre] = { cs_: 120, bs_: 124, is_: 150, os_: 112, rs_: 134, fr_: 134, rn_: 134, th_: 134 }[pre]; CH_REF_FIX.rr_0 = 152;   /* 머리 크기를 투수에 맞춘 기준 */
       cuts.forEach(([c, bx], i) => {
         bx.y1 = base; bx.cx = 72; bx.ax = 72;
         CHIBI.img[pre + i] = c; CHIBI.box[pre + i] = bx; CHIBI.ready[pre + i] = true;
       });
       if (pre === 'bs_') {
         try {
-          const g = cuts[3][0].getContext('2d').getImageData(0, 0, 144, 144).data;
+          const g = cuts[5][0].getContext('2d').getImageData(0, 0, 144, 144).data;
           for (let x = 0; x < 144 && !BS115_TIP; x++) {
             let sum = 0, n = 0;
             for (let y = 0; y < 144; y++) if (g[(y * 144 + x) * 4 + 3] > 60) { sum += y; n++; }
@@ -38134,7 +38148,7 @@ function trBuild() {
     const list = (mem[gk] || []).slice().sort((a, b) => (isFocusPid(b.pid) ? 1 : 0) - (isFocusPid(a.pid) ? 1 : 0)
       || gradeNum(b) - gradeNum(a) || b.ovr - a.ovr);
     const loop = TRAIN_GROUPS[gk].loop, slots = TR_SLOTS[loop] || TR_SLOTS.def, n = list.length;
-    const shown = gk === (TRN.sel || 'b1');   /* v115 — 고른 조만 훈련장에 선다 */
+    const shown = false;   /* v115 — 자리 배정은 trStations115 */
     if (!n) return;
     /* 각 조 상위 3~4명만 훈련 자리에 세운다. 나머지는 같은 자리에 대기하며 하단 목록에서 고른다. */
     list.forEach((p, i) => {
@@ -38146,11 +38160,34 @@ function trBuild() {
     });
   });
   TRN.N = TRN.ents.length;
+  TRN.rotK = -1; trStations115();
   TRN.visN = TRN.ents.filter(e => e.vis).length;
-  const sg = TRAIN_GROUPS[TRN.sel || 'b1'];
-  TRN.catchOn = !!(sg && sg.loop === 'pit' && (mem[TRN.sel] || []).length);
+  TRN.catchOn = TRN.ents.some(e => e.vis && e.gk[0] === 'p');
 }
 /* 지금 이 선수가 몇 번째 포즈(프레임)인지 — 시간에서 바로 계산한다(누적 오차 없음) */
+/* 케이지·수비·불펜 3곳이 동시에 돌고, 10초마다 조가 자리를 옮긴다(걸어서 이동) */
+function trStations115() {
+  const k = Math.floor((TRN.t || 0) / 10);
+  if (k !== TRN.rotK) {
+    const first = TRN.rotK < 0; TRN.rotK = k;
+    const bats = ['b1', 'b2', 'b3'], pits = ['p1', 'p2', 'p3'];
+    TRN.stn = { bat: bats[k % 3], def: bats[(k + 2) % 3], pit: pits[k % 3] };
+    TRN.ents.forEach(e => {
+      const at = Object.keys(TRN.stn).find(s => TRN.stn[s] === e.gk);
+      if (!at || e.lane !== 0) { e.vis = false; return; }
+      const slots = TR_SLOTS[at] || TR_SLOTS.def, sl = slots[e.slot % slots.length];
+      e.fx = first ? sl.x : e.vis ? e.x : .5; e.fy = first ? sl.y : e.vis ? e.y : .76;
+      e.vis = true; e.tx = sl.x; e.ty = sl.y; e.tsc = sl.sc; e.tface = sl.face;
+      e.tloop = at === 'def' && e.slot < 2 ? 'run' : at; e.go = first ? -9 : TRN.t;
+    });
+  }
+  TRN.ents.forEach(e => {
+    if (!e.vis) return;
+    const u = clamp((TRN.t - e.go) / 2.2, 0, 1);
+    e.x = e.hx = e.fx + (e.tx - e.fx) * u; e.y = e.hy = e.fy + (e.ty - e.fy) * u; e.sc = e.tsc;
+    e.loop = u < 1 ? 'run' : e.tloop; e.face = u < 1 ? (e.tx < e.fx ? -1 : 1) : e.tface;
+  });
+}
 function trPhaseOf(e) {
   const L = TR_LOOP[e.loop] || TR_LOOP.bat;
   const u = ((TRN.t / L.dur) + e.ph) % 1;
@@ -38177,17 +38214,17 @@ function trChibi(e, isCoach) {
   let fr = e.loop === 'run' ? (Math.floor(TRN.t * 9 + e.ph * 4) % 2 ? 'rr_1' : 'rr_2') : e.spr || ((CH_FRAME[e.loop] || {})[ph.key]) || (isCoach ? 'coach_0' : 'field_0');
   if (e.loop === 'pit' && !e.spr && CHIBI.ready.ps_6) {   /* v115 — 불펜 7컷 연속 투구 */
     const u = ph.u;
-    fr = 'ps_' + (u < .30 ? 0 : u < .44 ? 1 : u < .54 ? 2 : u < .62 ? 3 : u < .72 ? 4 : u < .84 ? 5 : 6);
+    fr = 'ps_' + (u < .24 ? 0 : Math.min(11, 1 + Math.floor((u - .24) / .069)));
   }
   if (!e.spr && !isCoach) {   /* v115 — 타격·수비·주루조도 6컷 동작 시트 */
     const u = ph.u;
-    if (e.loop === 'bat' && CHIBI.ready.bs_5) fr = 'bs_' + (ph.key === 'idle' ? 0 : ph.key === 'swing' ? 1 + Math.min(3, Math.floor(ph.k * 4)) : 5);
-    else if (e.loop === 'def' && CHIBI.ready.is_5) fr = 'is_' + (ph.key === 'step' ? (ph.k < .5 ? 0 : 1) : ph.key === 'catch' ? (ph.k < .5 ? 2 : 3) : (ph.k < .5 ? 4 : 5));
-    else if (e.loop === 'run' && CHIBI.ready.rs_5) fr = 'rs_' + (Math.floor(TRN.t * 11 + e.ph * 4) % 4);
+    if (e.loop === 'bat' && CHIBI.ready.bs_7) fr = 'bs_' + (ph.key === 'idle' ? 0 : ph.key === 'swing' ? 1 + Math.min(5, Math.floor(ph.k * 6)) : 7);
+    else if (e.loop === 'def' && CHIBI.ready.is_7) fr = 'is_' + (ph.key === 'step' ? (ph.k < .5 ? 1 : 2) : ph.key === 'catch' ? (ph.k < .5 ? 3 : 4) : 5 + Math.min(2, Math.floor(ph.k * 3)));
+    else if (e.loop === 'run' && CHIBI.ready.rn_7) fr = 'rn_' + (Math.floor(TRN.t * 14 + e.ph * 8) % 8);
   }
   const im = CHIBI.img[fr], bx = CHIBI.box[fr];
   const hgt = (isCoach ? TR_H.coach : TR_H.player) * (e.sc || 1) * s;
-  const k = bx ? hgt / (/^(ps|bs|is|rs)_/.test(fr) ? CH_REF[fr.slice(0, 3)] : bx.h) : 1;
+  const k = bx ? hgt / (/^(ps|bs|is|rs|rn)_/.test(fr) ? CH_REF[fr.slice(0, 3)] : bx.h) : 1;
   /* 1px 호흡 바운스 */
   const bob = (isCoach ? .7 : 1) * Math.sin(TRN.t * 2.2 + e.ph * 6.283) * .9 * s;
   const halfW = (bx ? bx.w : 120) * k * .5;
@@ -38367,7 +38404,7 @@ function chibiRefH(fr) {
 /* 경기장 원근 — 가까울수록 크다(외야 27px ~ 홈 52px) */
 function chibiFieldH(gy, mul) {
   const t = clamp((gy / H - .26) / .64, 0, 1);
-  return clamp(H * (.082 + .026 * t), 24, 60) * (mul == null ? 1 : mul);
+  return clamp(H * (.068 + .022 * t), 22, 50) * (mul == null ? 1 : mul);
 }
 /* v33 — 투수(fp_)는 야수(ff_)보다 머리·몸통이 좁게 그려진 원화라, 같은 hgt로 그리면
    마운드 투수가 바로 뒤 2루수·유격수보다 작아 보였다(머리 폭 54 vs 60~74px).
@@ -38494,9 +38531,9 @@ function drawFieldChibi(fr, key, x, y, o) {
    야수 ff_0 수비대기 → ff_1 다이빙캐치(v33 재제작) → ff_2/ff_3 달리기 → ff_4 송구 (v30 주자도 ff_2/ff_3) */
 function chibiPitFrame(PS) {
   const b = (PS && PS.b) || 'set', k = clamp((PS && PS.k) || 0, 0, 1);
-  if (CHIBI.ready.ps_6) {   /* v115 — 7컷 연속 동작 */
-    if (b === 'windup') return k < .50 ? 'ps_1' : 'ps_2';
-    if (b === 'release') return k < .18 ? 'ps_2' : k < .42 ? 'ps_3' : k < .66 ? 'ps_4' : k < .86 ? 'ps_5' : 'ps_6';
+  if (CHIBI.ready.ps_11) {   /* v115b — 12컷 연속 동작 */
+    if (b === 'windup') return 'ps_' + (1 + Math.min(3, Math.floor(k * 4)));
+    if (b === 'release') return 'ps_' + (5 + Math.min(5, Math.floor(k * 6)));
     return 'ps_0';
   }
   if (b === 'windup') return k < .46 ? 'fp_1' : 'fp_2';
@@ -38504,7 +38541,7 @@ function chibiPitFrame(PS) {
   return 'fp_0';
 }
 function chibiBatFrame(sw) {
-  if (CHIBI.ready.bs_5) return sw < 0 ? 'bs_0' : sw < .30 ? 'bs_1' : sw < .70 ? 'bs_2' : sw < 1.0 ? 'bs_3' : sw < 1.3 ? 'bs_4' : 'bs_5';
+  if (CHIBI.ready.bs_7) return sw < 0 ? 'bs_0' : sw < .18 ? 'bs_1' : sw < .36 ? 'bs_2' : sw < .55 ? 'bs_3' : sw < .75 ? 'bs_4' : sw < 1.0 ? 'bs_5' : sw < 1.25 ? 'bs_6' : 'bs_7';   /* v115b — 8컷, 접점 bs_5 */
   /* v32 — 투수를 바라보는 3/4 반측면 3컷. bat_up_0 대기(배트 어깨 뒤) → bat_up_1 스윙(배트가
      홈 위를 지나가는 접점 프레임) → bat_up_2 팔로우스루. 접점(sw .70~.96)이 항상 bat_up_1에 떨어진다. */
   if (sw < 0) return 'bat_up_0';
@@ -38525,9 +38562,12 @@ function chibiFldFrame(seed, run, cch, dive) {
   if (CHIBI.ready.is_5 && CHIBI.ready.os_5) {
     const of = /LF|CF|RF/i.test(String(seed)), p = of ? 'os_' : 'is_';
     const since = P[seed] && P[seed].thr ? st.clock - P[seed].thr : 9;
-    if (since < .62) return p + (since < .26 ? 4 : 5);
-    if (cch > .22) return of ? 'os_3' : (cch > .6 ? 'is_3' : 'is_2');
-    if (run > .04) { const odd = ((st.clock * 8.6 * ((P[seed] && P[seed].stride) || 1)) | 0) & 1; return of ? (odd ? 'os_2' : 'os_1') : (odd ? 'is_1' : 'is_0'); }
+    if (since < .62) return p + (of ? (since < .28 ? 6 : 7) : 4 + Math.min(3, Math.floor(since / .155)));   /* v115 — 송구 4컷 */
+    
+    
+    if (cch > .22) return p + (cch > .6 ? (of ? 4 : 3) : (of ? 5 : 4));
+    if (run > .04 && CHIBI.ready.fr_5) return 'fr_' + (Math.floor(st.clock * 16 * ((P[seed] && P[seed].stride) || 1)) % 8);   /* v115 — 6컷 달리기 */
+    if (run > .04) { const odd = ((st.clock * 8.6 * ((P[seed] && P[seed].stride) || 1)) | 0) & 1; return of ? (odd ? 'os_2' : 'os_1') : (odd ? 'is_2' : 'is_1'); }
     return p + 0;
   }
   if (P[seed] && P[seed].thr && st.clock - P[seed].thr < .62) return 'ff_4';
@@ -38543,7 +38583,7 @@ function chibiCatFrame() {
     if (stage === 'steal') {
       if (CS115_T == null || st.clock < CS115_T) CS115_T = st.clock;
       const k = st.clock - CS115_T;
-      return k < .18 ? 'cs_3' : k < .42 ? 'cs_4' : 'cs_5';
+      return k < .10 ? 'cs_3' : k < .20 ? 'cs_4' : k < .32 ? 'cs_5' : k < .44 ? 'cs_6' : 'cs_7';
     }
     CS115_T = null;
     if (cap > .12) return 'cs_2';
@@ -38669,6 +38709,7 @@ function trLoop(ts) {
 function trDraw() {
   const g = TRN.ctx;
   if (!g || !TRN.W) return;
+  trStations115();
   const W = TRN.W, H = TRN.H, s = TRN.s, P = TRN.proj;
   g.setTransform(TRN.DPR, 0, 0, TRN.DPR, 0, 0);
   if (P) {
@@ -38682,8 +38723,7 @@ function trDraw() {
   }
   /* 조 이름표 */
   Object.keys(TZ).forEach(k => {
-    const sg = TRAIN_GROUPS[TRN.sel || 'b1'];
-    if (sg && sg.loop !== k) return;
+    const sg = TRAIN_GROUPS[(TRN.stn || {})[k]];
     const z = sg ? Object.assign({}, TZ[k], { lab: sg.name, color: sg.color }) : TZ[k];
     const lx = trPX(z.lx, P), ly = trPY(z.ly, P);
     if (ly < -20 || ly > H + 4) return;
@@ -38931,7 +38971,7 @@ function trPitchHtml() {
 function trCoachChips() {
   if (!TRN_RESULT.coach) return '';
   const w = passiveWeight();
-  return `<div class="trResC"><span class="${w > 0 ? 'on' : ''}"><i>감독·코치 가산점</i>전 조 공통 · 가중치 +${w.toFixed(2)}</span></div>`;
+  return `<div class="trResC"><span class="${w > 0 ? 'on' : ''}"><i>가산점</i>감독·코치 +${w.toFixed(2)}${w > 0 ? '' : '(계약 코치 없음)'} / 학교 특성(${schoolStyles(CLUB.school).map(k => V26_STYLES[k].n).join('·') || '없음'}) +${schoolStyles(CLUB.school).length ? '0.05' : '0.00'}</span></div>`;
 }
 function trResultHtml() {
   const R = TRN_RESULT;
@@ -39007,6 +39047,10 @@ function camp115() {
   return seasonBlock(d).id === 'pr2' ? 'summer' : '';
 }
 /* 성장 확률 배수 · 체력 소모 배수 */
+const SCHOOL_TR115 = { slugger: [[1], []], smallball: [[0, 3], []], surgeon: [[], [1, 2]], fireball: [[], [4, 0]], fiveTool: [[3, 4], []], defense: [[4], []], grounder: [[], [1, 2]], clutch: [[5], [3]] };
+function schoolTrain115(pool, p) {
+  return schoolStyles(CLUB.school).some(k => pool.some(i => SCHOOL_TR115[k][p.role ? 1 : 0].indexOf(i) >= 0)) ? .05 : 0;
+}
 function campMul115(pool, p) {
   const m = camp115();
   if (m === 'summer') return CLUB.campHard115 ? 1.3 : 1.12;
@@ -39117,7 +39161,7 @@ function runTraining() {
     const specInPool = fav.length > 0;
     /* v76 — 기본 성장 확률 0.34 · 실내 연습장 +5.5%/★(상한 .88) · 1·2학년 성장 보너스(+4/+2%p).
        v67(0.26 · +3.5%/★)은 3년을 키워도 72~75에서 멈추는 병목이었다. */
-    let chance = .34 + facLv('train') * .055 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + w * .05 + (specInPool ? .02 + w * .03 : 0) + luckyBonus;
+    let chance = .34 + facLv('train') * .055 + ((p.cond == null ? 100 : p.cond) - 60) * .0016 + (gear ? .12 : 0) + mmod.trainBonus + (perk.train || 0) + w * .05 + (specInPool ? .02 + w * .03 : 0) + luckyBonus + schoolTrain115(pool, p);
     /* v76 — 키우는 학년 보너스: 1학년 +4%p · 2학년 +2%p (3학년은 졸업반 −3%p) */
     const grNow = gradeNum(p);
     if (grNow === 1) chance += .04;
@@ -46479,4 +46523,11 @@ function v66SkipUi() {
 })();
 </script>
 </body>
-</html>
+</html><style>
+.trRun:disabled{background:#dfe4ee!important;color:#1d2b4a!important;opacity:1!important;text-shadow:none!important}
+.trRun:disabled em{color:#3a4a6a!important;opacity:1!important}
+.vhBrief{background:linear-gradient(180deg,#fffdf6,#fbf1dc)!important}
+.vhBrief .t b{color:#1d2b4a!important}.vhBrief .t i{color:#2a2118!important}.vhBrief .t span{color:#5a4a30!important}
+.hubBody{overflow-y:auto!important;padding-bottom:calc(32px + env(safe-area-inset-bottom))!important}
+</style>
+
