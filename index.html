@@ -46721,6 +46721,7 @@ function v66SkipUi() {
     pb: function () { try { pbAdvance52('pb'); } catch (e) { errs.push('PB:' + e.message); cnt(); } },
     bat: function (s) { FORCE_HAND = (s === 'L') ? '좌' : '우'; },
     cut: function (kind, sub) { return window.__V77.cut(kind, sub); },
+    strip: function (h) { try { st.auto = false; window.__devHold = true; if (h) FORCE_HAND = (h === '좌') ? '좌' : '우'; clutchStart(); } catch (e) { errs.push('S:' + e.message); cnt(); } },
     start: run
   };
   setTimeout(run, 800);
