@@ -8530,7 +8530,38 @@ html,body{
 #hub .homeOne>.vhHero>.vhHeroIn{flex:0 0 auto;min-height:0}
 #hub .vhArt{flex:0 0 118px;height:118px;border-radius:5px;border:1px solid rgba(255,220,150,.45);background:url(assets/hub/hero_stadium.webp) center 55%/cover no-repeat}
 #hub .hubBody .homeLinks{position:static;margin:0}
+#bb115{position:fixed;left:50%;top:26%;z-index:60;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;
+  display:none;align-items:baseline;gap:8px;padding:8px 22px 9px;border-radius:8px;border:2px solid #f4d58a;
+  background:linear-gradient(180deg,#2a8a4a,#14502b);color:#fff8e2;box-shadow:0 6px 22px rgba(0,0,0,.55);text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#bb115 b{font:900 30px/1 var(--sans);letter-spacing:.04em}
+#bb115 i{font:900 18px/1 var(--num,var(--sans));font-style:normal;color:#ffe7a0;letter-spacing:.1em}
+#bb115.show{display:flex;animation:bb115in 1.4s ease-out forwards}
+@keyframes bb115in{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+/* v115.2 — 사인 패널(#mixBar)이 1루 주자 이름표를 반쯤 가리던 것: 아래로 내리고 8% 줄인다 */
+#mixBar{bottom:40px;transform:scale(.9);transform-origin:right bottom}
+#mixBadge{bottom:80px}
 #hub .hubBody .homeEnd{height:28px}
+/* v115.2 — 홈 오른쪽 잘림: 그리드/플렉스 자식이 글자 폭만큼 커지지 않게(min-width:0) 하고 넘치는 글자는 말줄임 */
+#hub,#hub .hubBody{max-width:100%;overflow-x:hidden}
+#hub .hubBody *,#hub .hubBody *::before,#hub .hubBody *::after{box-sizing:border-box}
+#hub .hubBody>*,#hub .hubBody .homeOne,#hub .hubBody .homeOne>*{max-width:100%;min-width:0}
+#hub .vhHero,#hub .vhHeroIn{min-width:0;max-width:100%;overflow-x:hidden}
+#hub .vhStats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#hub .vhStat{min-width:0;overflow:hidden}
+#hub .vhStat b,#hub .vhStat span,#hub .vhStat i,#hub .vhStat em{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hub .vhStat b.st2{display:flex;justify-content:center;align-items:baseline;gap:2px;min-width:0}
+#hub .vhNext{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);min-width:0;max-width:calc(100% + 20px);overflow:hidden}
+#hub .vhNext .tm{min-width:0;overflow:hidden}
+#hub .vhNext .tm>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hub .vhNext .k{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hub .powerLn{min-width:0;max-width:100%;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+#hub .powerLn span,#hub .powerLn b,#hub .powerLn em{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#hub .powerLn i{flex:0 0 auto}
+#hub .vhHero .vhBrief{min-width:0;max-width:100%;box-sizing:border-box}
+#hub .vhHero .vhBrief>.t{flex:1 1 0;min-width:0;overflow:hidden}
+#hub .vhHero .vhBrief .t b,#hub .vhHero .vhBrief .t i,#hub .vhHero .vhBrief .t span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#hub .vhHero .vhBrief .vhBriefBtns{flex:0 0 auto}
+#hub .vhHero .vhBrief>img{flex:0 0 auto}
 /* v115.1 — 진행 현황: 바깥 카드 배경은 구장 그림 없이 은은한 단색, 썸네일은 학교 정문 */
 #hub .vhHero,#hub .homeOne>.vhHero{background:linear-gradient(180deg,#f7f1e3 0%,#ece3cd 100%)!important}
 #hub .vhHero::after{display:none!important}
@@ -8565,7 +8596,6 @@ html,body{
         <button class="tbtn ic mute" id="btnMute" aria-label="소리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3.5L12 5.5v13L7.5 15H4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
         <button class="tbtn ic bgm" id="btnBgm" aria-label="배경음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V6.2l9-2V15"/><circle cx="6.6" cy="17.4" r="2.4" fill="currentColor" stroke="none"/><circle cx="15.6" cy="15.4" r="2.4" fill="currentColor" stroke="none"/></svg></button>
         <button class="tbtn ic snd" id="btnSnd" aria-label="소리 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="2" fill="currentColor" stroke="none"/></svg></button>
-        <button class="tbtn rate" data-rate="0.5">×0.5</button>
         <button class="tbtn rate" data-rate="1">×1</button>
         <button class="tbtn rate on" data-rate="2">×2</button>
         <button class="tbtn rate" data-rate="4">×4</button>
@@ -16928,7 +16958,7 @@ function updateSeq(dt) {
   const s = st.step; if (!s) return;
   /* v38b — [B-08] x0.5~x4 배속이 진행 중인 투구·주루·결과 시퀀스에도 실제로 걸린다 */
   /* v42 — 타구 임팩트 히트스톱: 시퀀스 시간만 잠깐 늘어나고 이펙트·카메라는 그대로 흐른다 */
-  const base = (st.rate > 0 && isFinite(st.rate)) ? st.rate : 1;
+  const base = (st.rate >= 1 && isFinite(st.rate)) ? st.rate : 1; /* v115.2 — ×0.5 배속 폐지 */
   const rate = base * (M42.stop > .001 ? .12 : 1);
   s.t += dt * rate; st.stageT += dt * rate;
   const p = clamp(s.t / s.dur, 0, 1);
@@ -19976,7 +20006,8 @@ function walk(intentional) {
   const pit0 = st.pit[fieldingKey()];
   if (intentional && pit0) { pit0.pitches += 4; pbPitch(fieldingKey(), 4); pit0.stam = clamp(pit0.stam - .035, 0, 1); }
   setZoneRes(intentional ? '고의사구' : '볼넷', 'ball');
-  say(intentional ? `고의사구 — ${b.name}을(를) 1루로 보냅니다.` : `볼넷! ${b.name} 1루로 걸어 나갑니다.`,
+  try { bbBanner115(intentional); } catch (e) {}
+  say(intentional ? `고의사구 — ${b.name}을(를) 1루로 보냅니다.` : `볼넷(BB)! ${b.name} 1루로 걸어 나갑니다.`,
     intentional ? '정면 승부 대신 다음 타자를 택했습니다.' : '볼넷도 훌륭한 출루입니다.', 2);
   st.ball = 0; st.strike = 0;
   const nb = st.bases.slice();
@@ -21536,6 +21567,17 @@ function aiDefense() {
 /* v53 — 투수는 **자신이 보유한 구종(p.pitchMix)** 중에서만 고른다.
    · 카운트·피로·구종 등급(구위 연동)으로 가중치를 매긴다 — 등급이 높은 구종을 더 신뢰한다
    · 2스트라이크엔 변화구·결정구, 볼넷 3개엔 포심 승부, 지친 투수는 포심·체인지업 위주 */
+/* v115.2 — 볼넷(BB) 배너: 4볼이 된 순간 필드 위쪽에 1.3초 크게 띄운다 */
+function bbBanner115(intentional) {
+  const host = document.getElementById('field') || document.getElementById('game') || document.body;
+  let el = document.getElementById('bb115');
+  if (!el) { el = document.createElement('div'); el.id = 'bb115'; el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+  el.className = '';
+  el.innerHTML = '<b>' + (intentional ? '고의사구' : '볼넷!') + '</b><i>' + (intentional ? 'IBB' : 'BB') + '</i>';
+  void el.offsetWidth;
+  el.className = 'show';
+  clearTimeout(el._t); el._t = setTimeout(function () { el.className = ''; }, 1400);
+}
 function aiPickPitch() {
   const pit = st.pit[fieldingKey()];
   const p = pit && pit.p;
