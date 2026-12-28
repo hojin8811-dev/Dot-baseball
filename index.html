@@ -8589,7 +8589,7 @@ html,body{
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v115.1</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v115.3</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8839,7 +8839,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v115.1</i></div>
+          <div class="tsKick">고교야구 감독기<i>v115.3</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -19207,6 +19207,42 @@ function hitAim(plan) {
   plan.dive = !!fielderKey && (plan.forceDive != null ? !!plan.forceDive : (lat > 16 && Math.random() < diveP));
   return { target, apex, dur, chaseKey, fielderKey, lat, dive: plan.dive };
 }
+/* v115.2 — 타구 순간 '가만히 서 있는 야수'를 없앤다.
+   · 외야 타구: 인접 외야수가 백업으로 낙구 쪽 45% 지점까지 달려간다
+   · 내야 땅볼·라인드라이브: 1루수가 1루 베이스로, 2루수/유격수 중 먼 쪽이 2루 베이스로 커버
+   · 홈런: 가장 가까운 외야수가 펜스 쪽으로 72% 달려가다 멈춰 공을 올려다본다
+   담당 야수의 추격은 건드리지 않고, 비어 있는 야수에게만 bk 표시를 달아 준다. */
+const V115SUP = { last: null };
+function v115Support(plan, target, dur, chaseKey) {
+  const OF = ['fLF', 'fCF', 'fRF'], IF = ['f1B', 'f2B', 'fSS', 'f3B'];
+  const mkGo = (k, tx, ty, d, hold) => {
+    if (!SLOTS[k] || !P[k] || A.fielders[k]) return;
+    P[k].stride = stride52(slotPlayer(k));
+    A.fielders[k] = { tx: tx, ty: ty, sx: SLOTS[k].x * W + (P[k].ox || 0), sy: SLOTS[k].y * H + (P[k].oy || 0),
+      t: 0, dur: Math.max(.3, d), stride: P[k].stride, bk: true, holdMax: hold };
+  };
+  const toward = (k, f) => ({ x: SLOTS[k].x * W + (target.x - SLOTS[k].x * W) * f, y: SLOTS[k].y * H + (target.y - SLOTS[k].y * H) * f });
+  V115SUP.last = { type: plan.type, chase: chaseKey || null, ks: [] };
+  if (plan.type === 'homer') {
+    let best = null, bd = 1e9;
+    OF.forEach(k => { const d = Math.abs(SLOTS[k].x * W - target.x); if (d < bd) { bd = d; best = k; } });
+    if (best) { const q = toward(best, .72); mkGo(best, q.x, q.y, dur * .85, 1.6); V115SUP.last.ks.push(best); }
+    return;
+  }
+  if (!chaseKey) return;
+  if (OF.indexOf(chaseKey) >= 0) {
+    const adj = chaseKey === 'fCF' ? (target.x < W * .5 ? 'fLF' : 'fRF') : 'fCF';
+    const q = toward(adj, .45); mkGo(adj, q.x, q.y, dur, .7); V115SUP.last.ks.push(adj);
+    return;
+  }
+  if (IF.indexOf(chaseKey) >= 0 && (plan.type === 'ground' || plan.type === 'liner')) {
+    if (chaseKey !== 'f1B') {
+      const b1 = basePoint(1); mkGo('f1B', b1.x - 5, b1.y + 3, Math.min(dur + .2, 1.0), .9); V115SUP.last.ks.push('f1B');
+      const b2 = basePoint(2), far = Math.abs(SLOTS.f2B.x * W - target.x) > Math.abs(SLOTS.fSS.x * W - target.x) ? 'f2B' : 'fSS';
+      if (chaseKey !== far) { mkGo(far, b2.x + (far === 'f2B' ? 9 : -9), b2.y + 4, Math.min(dur + .2, 1.0), .9); V115SUP.last.ks.push(far); }
+    }
+  }
+}
 function startHit(plan, contactPt) {
   st.lastPlan = plan;
   A.swing = Math.max(A.swing, .58);
@@ -19254,6 +19290,7 @@ function startHit(plan, contactPt) {
     A.fielders[chaseKey] = { tx: target.x, ty: target.y, sx: SLOTS[chaseKey].x * W + (P[chaseKey].ox || 0),
       sy: SLOTS[chaseKey].y * H + (P[chaseKey].oy || 0), t: 0, dur: Math.max(.12, dur), stride: P[chaseKey].stride };
   }
+  try { v115Support(plan, target, dur, chaseKey); } catch (e) {}
   /* v51 — 잡히는 타구는 **공이 떨어지는 지점에서 외야수가 기다리는 자세로 잡는다**.
      글러브 높이를 미리 고정 좌표(슬롯 y)로 잡아 두던 것을 낙구 지점(target) 기준으로 바꿔,
      공·야수의 도착 지점과 시점이 한 곳에서 맞는다. */
@@ -21836,7 +21873,11 @@ function update(dt, seqDt) {
       p.ox += (f.tx - curX) * clamp(dt * 3.2, 0, 1);
       p.oy += (f.ty - curY) * clamp(dt * 3.2, 0, 1);
     }
-    p.run = 1;
+    /* v115.2 — 백업·커버·홈런 지켜보기(bk) 야수: 도착하면 멈춰 서서 공을 보고, 잠시 뒤 자리로 돌아간다 */
+    if (f.bk && f.dur && f.t >= f.dur) {
+      p.run = 0; f.hold = (f.hold || 0) + dt;
+      if (f.hold > (f.holdMax || .8)) A.fielders[k] = null;
+    } else p.run = 1;
   }
   FIELDER_SLOTS.forEach(k => {
     const s = SLOTS[k], p = P[k];
