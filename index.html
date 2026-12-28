@@ -8522,7 +8522,7 @@ html,body{
 
 /* v112 — 홈 하단 바로가기 줄이 탭바에 반쯤 가려지던 것: sticky 위치를 탭바 위 8px로
    띄우고, 흐름 여백(homeEnd 70px)을 줄여 끝까지 스크롤해도 빈 공간이 남지 않게 한다 */
-#hub .hubBody{padding-bottom:14px;scroll-padding-bottom:14px}
+#hub .hubBody{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 #hub .hubBody .homeLinks{bottom:8px;margin-bottom:0}
 #hub .hubBody .homeEnd{height:14px}
 /* v115b — 구장 그림 띠를 상자 위에 따로 두고, 바로가기 줄은 카드를 덮지 않게 흐름에 둔다 */
@@ -8530,14 +8530,35 @@ html,body{
 #hub .homeOne>.vhHero>.vhHeroIn{flex:0 0 auto;min-height:0}
 #hub .vhArt{flex:0 0 118px;height:118px;border-radius:5px;border:1px solid rgba(255,220,150,.45);background:url(assets/hub/hero_stadium.webp) center 55%/cover no-repeat}
 #hub .hubBody .homeLinks{position:static;margin:0}
-#hub .hubBody .homeEnd{height:14px}
+#hub .hubBody .homeEnd{height:28px}
+/* v115.1 — 진행 현황: 바깥 카드 배경은 구장 그림 없이 은은한 단색, 썸네일은 학교 정문 */
+#hub .vhHero,#hub .homeOne>.vhHero{background:linear-gradient(180deg,#f7f1e3 0%,#ece3cd 100%)!important}
+#hub .vhHero::after{display:none!important}
+#hub .vhArt{position:relative;overflow:hidden;flex:0 0 150px;height:150px;border-radius:6px;border:1px solid rgba(26,43,76,.35);
+  background:#dfe7d8 url(assets/gate/gate_default.webp) center 58%/cover no-repeat}
+#hub .vhArt::before{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light}
+#hub .vhArt[data-season="summer"]::before{background:rgba(40,190,80,.34)}
+#hub .vhArt[data-season="autumn"]::before{background:rgba(235,110,20,.46)}
+#hub .vhArt[data-season="winter"]::before{background:rgba(200,225,255,.55)}
+#hub .vhArt[data-season="winter"]::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle,#fff 0 1.6px,transparent 2.2px) 0 0/34px 34px,radial-gradient(circle,#fff 0 1.2px,transparent 1.8px) 17px 11px/23px 23px;
+  opacity:.8;animation:vhSnow 9s linear infinite}
+@keyframes vhSnow{to{background-position:0 120px,17px 131px}}
+@media (prefers-reduced-motion:reduce){#hub .vhArt[data-season="winter"]::after{animation:none}}
+#hub .vhGate{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);max-width:92%;overflow:hidden;text-overflow:ellipsis;
+  padding:4px 14px;border-radius:4px;border:1px solid #d8b36a;background:linear-gradient(180deg,#1d2f55,#101c36);
+  color:#f6e3b0;font:900 13px/1.2 var(--sans);letter-spacing:.12em;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+/* v115.1 — 낮은 화면에서도 매니저 브리핑 본문 한 줄은 보이게(이전엔 max-height:760px 에서 본문이 통째로 숨겨져 빈 말풍선) */
+@media (max-height:760px){
+  #hub .vhHero .vhBrief .t i{display:-webkit-box!important}
+}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v114b</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v115.1</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8788,7 +8809,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v114b</i></div>
+          <div class="tsKick">고교야구 감독기<i>v115.1</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -8830,7 +8851,7 @@ html,body{
       <button class="hubMail" id="hubMail" data-act="mail" aria-label="우편함 · 공지"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 6.4h17.6v11.2H3.2z"/><path d="M3.8 7l8.2 5.9L20.2 7"/></svg><i id="hubMailN" hidden>0</i></button>
       <button class="hubSnd" id="hubSnd" aria-label="소리 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="2" fill="currentColor" stroke="none"/></svg></button>
       <div class="moneyBox">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M9.1 8.2l2.9 7.6 2.9-7.6M8.6 11.2h6.8M8.6 13.4h6.8"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M7.4 8.2l1.9 7.6 2.7-6.1 2.7 6.1 1.9-7.6M7 11h10M7 13.2h10"/></svg>
         <span><i>야구부 운영비</i><b id="hubFunds">500만원</b></span>
       </div>
     </header>
@@ -26321,7 +26342,7 @@ function hubDash() {
         <div class="vhHeroIn">
           <div class="vhHeroT"><img class="ciIc lg" src="assets/icons/baseball_gear.webp" alt="">진행 현황</div>
           <div class="vhHeroS"><b>${t.name || CLUB.name}</b><span>${seasonYear()} 시즌${no} · ${myGroupName()} ${rank}위 · ${rec.w}승 ${rec.l}패</span></div>
-          <div class="vhArt" aria-hidden="true"></div>
+          ${vhGateHtml(t, cal, gone)}
           ${nmRow}
           ${(() => { try { return m ? powerLineHtml(m.opp, 'powerLn vhPw') : ''; } catch (e) { return ''; } })()}
           ${vhBriefHtml()}
@@ -31268,6 +31289,23 @@ function mgrBriefData() {
     low: low.map(p => ({ name: p.name, cond: p.cond == null ? 100 : p.cond })),
     starter: sp ? { name: sp.name, rest: spRest, cond: spCond } : null,
     oppBat: bat ? { name: bat.name, ovr: bat.ovr | 0 } : null, oppArm: arm ? { name: arm.name, ovr: arm.ovr | 0, kmh: Math.round(arm.kmh || 0) } : null };
+}
+/* v115.1 — 진행 현황 썸네일: 야구장 대신 '내 학교 정문'. 학교명은 글자 없는 그림 위에 코드로 얹는다. 계절은 게임 날짜에서 구한다. */
+function vhSeasonOf(cal, gone) {
+  if (gone) return 'winter';
+  const m = /(\d+)월/.exec((cal && cal.text) || '');
+  const n = m ? +m[1] : 3;
+  return n >= 3 && n <= 5 ? 'spring' : n <= 8 ? 'summer' : n <= 11 ? 'autumn' : 'winter';
+}
+function vhGateName(nm) {
+  const x = String(nm || '').trim().replace(/[<>&"]/g, '');
+  return /고$/.test(x) ? x.replace(/고$/, '고등학교') : x;
+}
+function vhGateHtml(t, cal, gone) {
+  let season = 'spring', nm = '';
+  try { season = vhSeasonOf(cal, gone); nm = vhGateName((t && t.name) || (CLUB && CLUB.name) || ''); } catch (e) {}
+  return '<div class="vhArt" data-season="' + season + '" data-hs="' + ((t && t.school) || '') + '" aria-hidden="true">' +
+    (nm ? '<span class="vhGate">' + nm + '</span>' : '') + '</div>';
 }
 function vhBriefHtml() {
   const d = mgrBriefData();
