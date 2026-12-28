@@ -46688,7 +46688,7 @@ function v66SkipUi() {
 /* ?dev=match — 검수 전용 (평소 경로 불변) */
 (function () {
   if (!/[?&]dev=match/.test(location.search)) return;
-  var errs = [];
+  var errs = []; window.__errs = errs;
   var box = document.createElement('div');
   box.id = 'devErr';
   box.style.cssText = 'position:fixed;left:2px;bottom:2px;z-index:99999;background:#000c;color:#ff8;font:700 10px monospace;padding:1px 4px;border-radius:3px;pointer-events:none';
