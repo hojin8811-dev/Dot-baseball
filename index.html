@@ -8589,7 +8589,7 @@ html,body{
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v115.3</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v115.4</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8839,7 +8839,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v115.3</i></div>
+          <div class="tsKick">고교야구 감독기<i>v115.4</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -18537,6 +18537,13 @@ function respSlot52(type, zone, hitSign, spray) {
   return left ? 'fSS' : 'f2B';   /* 내야 라인드라이브는 키스톤 쪽 */
 }
 
+function handPitchLine(key) {
+  const r = batterHandEff() === '우';
+  if (key === 'slider') return r ? '오른쪽 타자에겐 바깥으로 달아나는 각도입니다.' : '왼쪽 타자에겐 몸쪽을 파고드는 각도입니다.';
+  if (key === 'screw') return r ? '오른손 타자 몸쪽으로 파고드는 궤적입니다.' : '왼손 타자에겐 바깥으로 빠지는 궤적입니다.';
+  return (PITCH_AN[key] || PITCH_AN.fast)[0][1];
+}
+
 const PITCH_AN = {
   fast: [['포심, 정면 승부를 겁니다.', '힘으로 누르려는 선택이네요.']],
   slider: [['슬라이더, 바깥쪽을 노립니다.', '왼쪽 타자에겐 위협적인 각도입니다.']],
@@ -18941,7 +18948,7 @@ function throwPitch(key) {
   A.bat.a = A.bat.b = 'idle'; A.bat.k = 0; A.bat.rot = 0;
   A.swing = -1; A.ring = null; A.particles.length = 0;
 
-  say(`${curPitcher().name}, ${pt.label} ${st.speed.toFixed(0)}km/h!`, (PITCH_AN[pt.key] || PITCH_AN.fast)[0][1], 1.4);
+  say(`${curPitcher().name}, ${pt.label} ${st.speed.toFixed(0)}km/h!`, handPitchLine(pt.key), 1.4);
   camFocus(W * .5, H * .80, 1.07, .55);
 
   const steps = [];
