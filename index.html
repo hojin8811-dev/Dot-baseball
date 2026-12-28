@@ -8579,6 +8579,13 @@ html,body{
 #hub .vhGate{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);max-width:92%;overflow:hidden;text-overflow:ellipsis;
   padding:4px 14px;border-radius:4px;border:1px solid #d8b36a;background:linear-gradient(180deg,#1d2f55,#101c36);
   color:#f6e3b0;font:900 13px/1.2 var(--sans);letter-spacing:.12em;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+/* v115.4 (d) 직접 타구 패널 슬림화 */
+#clutchUI{padding:2px 6px 3px !important;background:linear-gradient(180deg,rgba(4,8,14,0),rgba(4,8,14,.55) 60%,rgba(3,6,11,.55)) !important}
+#clutchUI .cuGauge{height:8px !important;margin:2px 1px 3px !important}
+#clutchUI .cuSwing{height:30px !important;font-size:13px !important;font-weight:900 !important;line-height:1 !important}
+#clutchUI .cuFb{font-size:20px !important;font-weight:900 !important;line-height:1.1 !important;margin:0 auto 3px !important}
+#clutchUI .cuFb.big{font-size:24px !important}
+#clutchUI .cuFb.prep{font-size:16px !important}
 /* v115.1 — 낮은 화면에서도 매니저 브리핑 본문 한 줄은 보이게(이전엔 max-height:760px 에서 본문이 통째로 숨겨져 빈 말풍선) */
 @media (max-height:760px){
   #hub .vhHero .vhBrief .t i{display:-webkit-box!important}
@@ -9467,6 +9474,12 @@ function genName() {
     if (!usedNames.has(n)) { usedNames.add(n); return n; }
   }
   let n = '선수' + (usedNames.size + 1); usedNames.add(n); return n;
+}
+function liveAvg(p, teamKey) {
+  const bb = (st.bbox && st.bbox[teamKey] && st.bbox[teamKey][p.name]) || { ab: 0, h: 0 };
+  const ab = (p.ab | 0) + (bb.ab | 0);
+  const h = (p.h | 0) + (bb.h | 0);
+  return ab ? fmtAvg(h / ab) : '.000';
 }
 const fmtAvg = v => (v >= 1 ? '1.000' : v.toFixed(3).slice(1));
 const pctStr = v => (v >= 1 ? '1.000' : v.toFixed(3).slice(1));
@@ -15599,7 +15612,7 @@ function updateHud() {
 
   /* 타자 카드 */
   const order = ((st.batIdx[bk] || 0) % 9) + 1;
-  $('bName2').textContent = b.name; $('bAvg2').textContent = b.avg;
+  $('bName2').textContent = b.name; $('bAvg2').textContent = liveAvg(b, battingKey());
   $('bNum2').textContent = b.num; $('bPos').textContent = b.isPH ? 'PH' : b.pos;
   $('bPos').className = 'pos' + (b.pos === 'DH' || b.isPH ? ' dh' : '');
   $('bOrder').textContent = order + '번 타자';
@@ -19963,14 +19976,15 @@ function addScore(bk, n, plan, scorers, batterNm) {
     }
     (scorers || []).forEach(nm => { const r = bBox(bk, nm); if (r) r.r++; });
   }
-  popScore(bk);
-  ceremony(n >= 2 ? n + '득점!' : '득점!', teamOf(bk).name, 1.5, '#9fd6ff');
+  const _pbDefer = !!(plan && (plan.type === 'pb' || plan.type === 'wp'));
+  const _popNow = () => { if (!(st.started && !st.over)) return; popScore(bk); ceremony(n >= 2 ? n + '득점!' : '득점!', teamOf(bk).name, 1.5, '#9fd6ff'); };
+  if (_pbDefer) setTimeout(_popNow, 600); else { popScore(bk); ceremony(n >= 2 ? n + '득점!' : '득점!', teamOf(bk).name, 1.5, '#9fd6ff'); }
   say(`${teamOf(bk).name} ${n}점 추가!`, anPick('score'), 2.2);
   /* v68c — 득점 = 짧은 브라스 팡파르 + 환호. 홈런 팡파르는 타격 순간(startHit)에 이미 울렸다. */
   if (plan && plan.type === 'homer') sfx.cheer(1, 2.4);
   else sfx.score();
   crowdBurst(.95, 2.8);
-  v18Cheer(bk, plan && plan.type === 'homer' ? '홈런!' : '득점!');
+  if (_pbDefer) setTimeout(() => { if (st.started && !st.over) v18Cheer(bk, plan && plan.type === 'homer' ? '홈런!' : '득점!'); }, 600); else v18Cheer(bk, plan && plan.type === 'homer' ? '홈런!' : '득점!');
   /* v25 — 우리 학교 응원전 치어리더 컷신(득점·홈런) */
   if (bk === st.my) cheerBurst(plan && plan.type === 'homer' ? 'homer' : 'score', bk);
   updateHud();
@@ -21210,7 +21224,7 @@ function benchRow(p, idx) {
   return `<div class="prow2" data-idx="${idx}">
     <img class="th" src="${faceUrl(faceOf(p))}" alt="">
     <span class="who"><span class="nm">${p.name}<span class="num2">#${p.num}</span>${gradeHtml(p.ovr, 'sm')}</span>
-      <span class="meta">대타 · 타율 <b>${p.avg}</b> · ${p.hr}홈런 ${p.rbi}타점 · 집중력 <b>${focusPctText(focusOf(p))}</b></span>${condBarRow(p)}</span>
+      <span class="meta">대타 · 타율 <b>${liveAvg(p, battingKey())}</b> · ${p.hr}홈런 ${p.rbi}타점 · 집중력 <b>${focusPctText(focusOf(p))}</b></span>${condBarRow(p)}</span>
     <span class="st"><span>컨택<b>${s[0][1]}</b></span><span>파워<b>${s[1][1]}</b></span><span>선구<b>${s[2][1]}</b></span>
       <span>주력<b>${s[3][1]}</b></span><span>수비<b>${s[4][1]}</b></span><span>멘탈<b>${s[5][1]}</b></span></span>
     <span class="go">대타</span></div>`;
@@ -21222,7 +21236,7 @@ function openBench() {
   const bench = rosterOf(st.my).bench;
   if (!bench.length) return toast('벤치에 남은 대타가 없습니다');
   const b = curBatter();
-  const html = `<div class="mNote">현재 타석: ${b.name} (${b.avg} · ${b.ovr}) · 교체할 타자를 누르면 바로 타석에 들어섭니다.</div>` +
+  const html = `<div class="mNote">현재 타석: ${b.name} (${liveAvg(b, battingKey())} · ${b.ovr}) · 교체할 타자를 누르면 바로 타석에 들어섭니다.</div>` +
     bench.map((p, i) => benchRow(p, i)).join('');
   openModal('벤치 · 대타', teamOf(st.my).name + ' · 벤치 ' + bench.length + '명', html);
 }
@@ -31547,7 +31561,7 @@ function bigCut(kind, d) {
   el.classList.toggle('knock', kind === 'k');
   el.classList.toggle('def', kind === 'dive' || kind === 'dp');
   el.classList.toggle('walk', kind === 'walkoff');   /* v104 — 끝내기 골드/네이비 스킨 */
-  if (!noArt) $('bcImg').src = 'assets/scenes/' + (d.img || K.img) + '.webp';
+  if (!noArt) { const _im = $('bcImg'); _im.removeAttribute('src'); _im.src = 'assets/scenes/' + (d.img || K.img) + '.webp'; }
   $('bcT').innerHTML = '<i>' + K.kick + '</i>' + K.title;
   $('bcS').textContent = d.sub || '';
   $('bcU').textContent = d.tag || K.tag;
@@ -31700,7 +31714,7 @@ function vsCutShow(mode) {
   VSC.on = true; VSC.n++; VSC.at = Date.now(); VSC.why = '';
   VSC.last = { mode: mode, tag: vsCutModeTag(mode), inning: st.inning, half: st.half, outs: st.outs,
     bases: [!!st.bases[0], !!st.bases[1], !!st.bases[2]],
-    pitcher: pit.name, kmh: pit.kmh, batter: bat.name, avg: bat.avg,
+    pitcher: pit.name, kmh: pit.kmh, batter: bat.name, avg: liveAvg(bat, battingKey()),
     sit: ($('vcSit') || {}).textContent || '', line: ($('vcLine') || {}).textContent || '',
     story: ($('vcStory') || {}).textContent || '' };
   VSC.log.push(Object.assign({ at: Math.round(performance.now()) }, VSC.last));
