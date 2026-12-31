@@ -40293,7 +40293,7 @@ function v18HudSenior() {
   {
     const p = curPitcher(fk), ace = aceOf115(fk);
     const el = $('pAce');
-    if (el) el.hidden = !(p && ace && p === ace);
+    if (el) el.hidden = !(p && ace && p.name === ace.name && p.num === ace.num);
   }
   if (bk === st.my && !st.ob79 && !st.asi107) {
     const b = curBatter();
