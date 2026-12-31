@@ -17621,7 +17621,7 @@ function batContactPt() {
   const p = tokenPos('bat');
   const gy = p.y + p.r * .92;
   const hgt = chibiFieldH(gy);
-  const f = CHIBI.ready.bs_5 ? batSide() : batFaceDir();   /* 새 타자 원화는 우타자 기준 */
+  const f = batFaceDir();   /* 새 타자 원화는 우타자 기준 */
   if (CHIBI.ready.bs_5 && BS115_TIP) {
     const k2 = hgt / chibiRefH('bs_5');
     return { x: p.x + f * (BS115_TIP.x - 72) * k2, y: gy - (BS115_TIP.base - BS115_TIP.y) * k2 };
@@ -17725,7 +17725,7 @@ function drawBatter() {
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
-  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: CHIBI.ready.bs_5 ? side : face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
+  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
   if (!ok && CHIBI.fail[chibiBatFrame(sw)]) {
     const pv0 = batPivot(dx, breathe);
     const angF = face === -1 ? Math.PI - ang : ang;
