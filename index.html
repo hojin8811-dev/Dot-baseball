@@ -23017,6 +23017,7 @@ const TRAITS = {
   under: { n: '언더핸드', s: '언더', k: 'form', c: '#9fd6a0', d: '구속은 낮지만 우타자 상대 땅볼·변화구 궤적이 살아난다' },
   sidearm: { n: '사이드암', s: '사이드', k: 'form', c: '#c8b0f0', d: '우타자 상대 제구·변화가 좋다' },
   overhand: { n: '오버핸드', s: '오버', k: 'form', c: '#f0c46a', d: '직구 구속과 체력이 좋다' },
+  threequarter: { n: '쓰리쿼터', s: '쓰리쿼터', k: 'form', c: '#7fd1c9', d: '오버와 사이드의 균형 잡힌 투구폼' },
   /* 투수 — 보직·스타일 */
   ace: { n: '확실한 선발', s: '선발', k: 'pit', c: '#7fc4f0', d: '체력 소모가 적고 후반에도 구위가 유지된다' },
   lefty: { n: '원포인트 불펜', s: '원포인트', k: 'pit', c: '#f0c46a', d: '등판 첫 타자에게 구위가 폭증하고, 길게 던지면 급격히 떨어진다' },
@@ -23041,7 +23042,7 @@ const TRAITS = {
   smallball: { n: '작전 장인', s: '작전', k: 'bat', c: '#d8c08f', d: '번트·진루타가 성공한다' }
 };
 const TRAIT_KEYS = Object.keys(TRAITS);
-const PIT_FORMS = ['southpaw', 'overhand', 'sidearm', 'under'];
+const PIT_FORMS = ['southpaw', 'overhand', 'threequarter', 'sidearm', 'under'];
 
 /* 성장 기질 — 키우는 방식에 따라 각성 속도가 다르다 */
 const TRAIT_TAGS = {
@@ -23098,15 +23099,17 @@ function v26BiasPick(arr, h, sh) {
   for (let i = 0; i < arr.length; i++) { x -= w[i]; if (x < 0) return arr[i]; }
   return arr[arr.length - 1];
 }
+/* v116 — 투구폼 공용 배정(우완·좌완 공통): h%100 0~59 오버 · 60~79 쓰리쿼터 · 80~89 사이드 · 90~99 언더 */
+function pitFormOf(h) { const r = (h >>> 0) % 100; return r < 60 ? 'overhand' : r < 80 ? 'threequarter' : r < 90 ? 'sidearm' : 'under'; }
 function v23PickTraits(p) {
   const h = (hashStr(String(p.name) + '|v23|' + (p.pid || '') + (p.role ? 'P' : 'B')) >>> 0);
   const pick = (arr, sh) => v26BiasPick(arr, h, sh);
   if (p.role) {
-    const form = p.hand === '좌' ? 'southpaw' : (h % 100) < 62 ? 'overhand' : (h % 100) < 84 ? 'sidearm' : 'under';
+    const form = pitFormOf(h);
     const pool = p.role === '선발' ? ['ace', 'fireball', 'surgeon', 'grounder', 'strikeout', 'ace']
       : p.role === '마무리' ? ['closer', 'fireball', 'strikeout', 'surgeon']
       : ['lefty', 'setup', 'fireball', 'surgeon', 'strikeout', 'grounder'];
-    return [form, pick(pool, 3)];
+    return p.hand === '좌' ? [form, pick(pool, 3), 'southpaw'] : [form, pick(pool, 3)];
   }
   let pool;
   const g3 = normPos3(p.pos);
@@ -23133,6 +23136,7 @@ const V23_SHAPE = {
   smallball: { bat: { 0: 5, 1: -8, 2: 8, 3: 8, 4: 6 } },
   southpaw: { pit: { 0: 2, 1: 6, 2: 6, 3: 2, 4: -4 } },
   under: { pit: { 0: -4, 1: 4, 2: 12, 3: 2, 4: -15, 5: 2 } },
+  threequarter: { pit: { 0: 1, 1: 4, 2: 2, 4: 1, 5: 3 } },
   sidearm: { pit: { 0: 0, 1: 8, 2: 8, 4: -6 } },
   overhand: { pit: { 0: 2, 2: -4, 4: 8, 5: 6 } },
   ace: { pit: { 0: 2, 1: 4, 3: 4, 5: 16 } },
@@ -32601,7 +32605,7 @@ function v79Engine(rec) {
     if (role !== '선발' && traits.indexOf('ace') >= 0) {
       const i = traits.indexOf('ace'); traits.splice(i, 1);
     }
-    if (!traits.length) traits.push(rec.hand === '좌' ? 'southpaw' : (hashStr(rec.name) % 2 ? 'overhand' : 'sidearm'));
+    if (!traits.length) { traits.push(pitFormOf(hashStr(rec.name))); if (rec.hand === '좌') traits.push('southpaw'); }
     p = { name: rec.name, num: 1 + (hashStr(rec.name + '|n') % 98), role: role,
       hand: rec.hand || '우', stats: stats, traits: traits };
   } else {
