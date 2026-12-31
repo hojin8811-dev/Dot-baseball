@@ -28126,7 +28126,7 @@ function openDetail(pid, pObj, list) {
   const cl = careerLine(p);
   const season = isP
     ? `방어율 <b>${p.era}</b> · <b>${p.w | 0}승 ${p.l | 0}패</b> · <b>${p.k | 0}삼진</b> · <b>${ipText(Number(p.outs) || 0)}</b>이닝 · ${p.kmh}km/h`
-    : `타율 <b>${p.avg}</b> · <b>${p.ab | 0}타수 ${p.h | 0}안타</b> · <b>${p.hr | 0}홈런</b> · <b>${p.rbi | 0}타점</b> · <b>${p.sb | 0}도루</b>`;
+    : `타율 <b>${liveAvg(p, battingKey())}</b> · <b>${p.ab | 0}타수 ${p.h | 0}안타</b> · <b>${p.hr | 0}홈런</b> · <b>${p.rbi | 0}타점</b> · <b>${p.sb | 0}도루</b>`;
   const carLine = isP
     ? `방어율 <b>${cl.era}</b> · <b>${cl.w}승 ${cl.l}패</b> · <b>${cl.k}삼진</b> · <b>${ipText(Number(cl.outs) || 0)}</b>이닝`
     : `타율 <b>${cl.avg}</b> · <b>${cl.ab}타수 ${cl.h}안타</b> · <b>${cl.hr}홈런</b> · <b>${cl.rbi}타점</b> · <b>${cl.sb | 0}도루</b>`;
@@ -31617,7 +31617,21 @@ function vscPitcher() {
       url: (typeof IMG_BASE !== 'undefined' ? IMG_BASE : 'assets/') + portraitOf(p, true) + '.png' };
   } catch (e) { return null; }
 }
+function liveAvg(p, teamKey) {
+  const bb = (st.bbox && st.bbox[teamKey] && st.bbox[teamKey][p.name]) || { ab: 0, h: 0 };
+  const ab = (p.ab | 0) + (bb.ab | 0);
+  const h = (p.h | 0) + (bb.h | 0);
+  return ab ? fmtAvg(h / ab) : '.000';
+}
+/* 화면 타율: 이번 경기 누적 타수가 있으면 liveAvg, 없으면 기존 추정 로직 */
 function vscBatter() {
+  const r = vscBatterOrig();
+  const bk = battingKey(), b = curBatter() || {};
+  const bb = (st.bbox[bk] || {})[b.name];
+  if (r && bb && bb.ab >= 1) { r.avg = liveAvg(b, bk); r.avgSrc = '타율'; }
+  return r;
+}
+function vscBatterOrig() {
   try {
     const b = curBatter() || {};
     let avg = b.avg, src = '타율';
