@@ -36537,6 +36537,8 @@ function ensureV18(c) {
   if (!Array.isArray(c.rv.list)) c.rv.list = [];
   if (!c.rv.meet || typeof c.rv.meet !== 'object') c.rv.meet = {};
   if (typeof c.rv.seed !== 'number') c.rv.seed = 0;
+  /* v116 — 한서연·윤채린은 스페셜 풀로 옮겼다. 이미 선택해 쓰던 매니저는 보유 목록에 한 번만 넣어 계속 쓰게 한다(중복 방지). */
+  if (c.mgr === 'seoyeon' || c.mgr === 'chaerin') { if (!Array.isArray(c.mgrSp)) c.mgrSp = []; if (c.mgrSp.indexOf(c.mgr) < 0) c.mgrSp.push(c.mgr); }
   /* v25 — 야구부 여자 매니저. 기존 세이브에는 기본 매니저(한서연)를 배정 */
   /* v38b — 스페셜 매니저(SP_MGR)도 유효한 매니저 id 로 인정한다.
      v89 — 기본값이 배서하로 바뀌었지만, 매니저 id 가 아예 없던 아주 옛 세이브는 종전과 같이 한서연으로 채운다. */
@@ -37527,7 +37529,7 @@ function shopSpIds() {
   const cur = (hasClub() && Array.isArray(CLUB.mgrSp)) ? CLUB.mgrSp : [];
   return cur.filter(id => SP_MGR.some(m => m.id === id));
 }
-function shopSpNext() { const cur = shopSpIds(); return SP_MGR.find(m => cur.indexOf(m.id) < 0) || null; }
+function shopSpNext() { const cur = shopSpIds(); return SP_MGR.find(m => !m.prep && cur.indexOf(m.id) < 0) || null; }
 function shopBought(id) { return shopState().bought[id] | 0; }
 function shopCount() { return SHOP_CATALOG.filter(x => shopOwned(x.id) || shopBought(x.id) > 0).length; }
 function wonTxt(v) { return (v | 0).toLocaleString('ko-KR') + '원'; }
@@ -40355,26 +40357,6 @@ const MANAGERS = [
       '“비 온다고 해서 체육관 기록표도 미리 만들어 뒀어요!”',
       '“감독님, 오늘 준비도 만점입니다. 이대로만 가요!”'
     ] },
-  { id: 'seoyeon', name: '한서연', role: '기록·훈련 매니저', short: '기록·훈련', art: 'mgr_1',
-    effect: '훈련 성장 확률 +8% · 준비도 +1',
-    intro: '“훈련 일지, 제가 다 정리해 뒀어요. 감독님은 선수들만 봐 주세요!”',
-    lines: [
-      '“오늘 스톱워치 기록이 지난주보다 0.2초 빨라졌어요. 다들 신났어요!”',
-      '“타격조 스윙 횟수 세다가 손가락이 아파요… 그래도 재밌어요!”',
-      '“선배들 훈련 일지에 ‘오늘 최고’라고 적어 뒀어요. 봐 주실래요?”',
-      '“비 안 오길 바랐는데… 체육관 기록도 제가 다 챙길게요!”',
-      '“감독님, 오늘 준비도 만점이에요. 이대로만 가요!”'
-    ] },
-  { id: 'chaerin', name: '윤채린', role: '케어·컨디션 매니저', short: '케어·컨디션', art: 'mgr_2',
-    effect: '훈련 후 컨디션 소모 절반 · 전 선수 회복 +3',
-    intro: '“물 챙겨 드세요. 다치지 않는 게 제일 중요한 거 알죠?”',
-    lines: [
-      '“수건 새로 빨았어요. 땀 닦고 물 한 모금씩 마셔요.”',
-      '“어제 다리 뭉친 선수, 제가 스트레칭 봐 줬어요. 오늘 괜찮대요.”',
-      '“컨디션 떨어진 선수는 제가 따로 표시해 뒀어요. 무리시키지 마세요!”',
-      '“도시락에 달걀 삶아 왔어요. 남는 사람 손 들어요!”',
-      '“다들 웃는 얼굴로 운동장 나오는 게 제일 좋아요.”'
-    ] }
 ];
 function mgrDef(id) {
   const k = id && typeof id === 'object' ? id.id : id;
@@ -40447,6 +40429,7 @@ function setManager(id) {
   return sp.id;
 }
 function mgrArtUrl(d) {
+  if (d && d.sp && d.img) return 'assets/managers/' + d.img;
   if (d && d.sp) return 'assets/managers/' + d.sp + '.webp';
   /* v89 — 남자 매니저(배서하)는 장면 일러스트가 따로 없어 투명 전신을 그대로 쓴다 */
   if (d && d.id === 'junho') return 'assets/managers/junho_full.webp';
@@ -40924,7 +40907,15 @@ const SP_MGR = [
       '“기록은 지워져도 그날의 함성은 남아요. 감독님, 한 번 더 만들어요.”',
       '“마지막 여름을 준비하는 선배들 옆에 제가 서 있을게요.”',
       '“이 팀 유니폼은 제가 제일 잘 어울린다는 말, 들어 보셨어요?”'
-    ] }
+    ] },
+  { id: 'seoyeon', sp: 'seoyeon', img: 'seoyeon_full.webp', name: '한서연', tag: '기록·훈련 매니저', color: '#9fd0e8', show: 1, prep: 1,
+    bonus: '훈련 성장 확률 +8% · 준비도 +1', unlock: '스페셜 풀 · 준비중', mod: { trainBonus: .08, readyBonus: 1 },
+    intro: '“훈련 일지, 제가 다 정리해 뒀어요. 감독님은 선수들만 봐 주세요!”',
+    lines: ['“오늘 스톱워치 기록이 지난주보다 0.2초 빨라졌어요. 다들 신났어요!”', '“타격조 스윙 횟수 세다가 손가락이 아파요… 그래도 재밌어요!”', '“선배들 훈련 일지에 ‘오늘 최고’라고 적어 뒀어요. 봐 주실래요?”', '“비 안 오길 바랐는데… 체육관 기록도 제가 다 챙길게요!”', '“감독님, 오늘 준비도 만점이에요. 이대로만 가요!”'] },
+  { id: 'chaerin', sp: 'chaerin', img: 'chaerin_full.webp', name: '윤채린', tag: '케어·컨디션 매니저', color: '#7fd1c9', show: 1, prep: 1,
+    bonus: '훈련 후 컨디션 소모 절반 · 전 선수 회복 +3', unlock: '스페셜 풀 · 준비중', mod: {},
+    intro: '“물 챙겨 드세요. 다치지 않는 게 제일 중요한 거 알죠?”',
+    lines: ['“수건 새로 빨았어요. 땀 닦고 물 한 모금씩 마셔요.”', '“어제 다리 뭉친 선수, 제가 스트레칭 봐 줬어요. 오늘 괜찮대요.”', '“컨디션 떨어진 선수는 제가 따로 표시해 뒀어요. 무리시키지 마세요!”', '“도시락에 달걀 삶아 왔어요. 남는 사람 손 들어요!”', '“다들 웃는 얼굴로 운동장 나오는 게 제일 좋아요.”'] }
 ];
 function spUnlocked(id) {
   /* v38b — 관리자 모드에서는 스페셜 매니저 10명 전원 해금(선택·교체 가능) */
