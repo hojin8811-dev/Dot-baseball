@@ -23651,7 +23651,7 @@ function applyClub() {
 
 /* ── 창단 뽑기 (야수 15 · 투수 10 = 25명) ─────────────── */
 /* v37 — 타자 15명: 8포지션 1명씩 + 지명 1명(주전 9) + 백업/육성 6명 */
-const DRAW_GRADES = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3];
+const DRAW_GRADES = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3];
 const DRAW_BAT_PLAN = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'C', '1B', '2B', 'SS', 'LF', 'CF', 'RF'];   /* v50 — DH 포지션 폐지(지명은 라인업 슬롯으로만) */
 /* v38 — 창단 로스터 학년별 등급 분포
    · 학년(1·2·3)마다 A급(OVR 80~85) 2명 확정 · S급(OVR 90~93) 1명은 50% 확률
@@ -23843,7 +23843,7 @@ function drawStage16(school, sibling) {
 /* v37 — 투수 10명: 선발 3 · 중계 2 · 마무리 1(주력 6) + 육성/대기 4 */
 function drawPit10(school, sibling) {
   const nums = new Set(), out = [];
-  const grades = [1, 1, 1, 2, 2, 2, 2, 3, 3, 3];
+  const grades = [2, 2, 2, 2, 2, 3, 3, 3, 3, 3];
   /* v38b — 학년마다 주력 투수가 최소 1명(3학년도 선발 1명) */
   const plan = ['선발', '중간', '마무리', '선발', '중간', '육성', '육성', '선발', '육성', '육성'];
   withTraitBias(school != null ? school : wz.school, () => {
@@ -24041,7 +24041,7 @@ function renderWz1() {
     <button class="go" data-act="next" ${s ? '' : 'disabled'}>다음 · 선수 뽑기</button>`;
 }
 function renderWz2() {
-  $('cwTitle').textContent = '신입생 선수 뽑기';
+  $('cwTitle').textContent = '창단 멤버 뽑기';
   $('cwStep').textContent = 'STEP 2 / 2';
   /* v64 — MINOR-3: .scBody 의 위/아래 auto 마진이 390×844에서 91px씩 빈 여백을 만들었다 */
   $('cwBody').classList.add('wz2');
