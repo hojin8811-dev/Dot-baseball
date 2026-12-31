@@ -17444,12 +17444,13 @@ function drawPitcher() {
   /* v27 — 투수: 정면에서 세트 fp_0 → 다리들기 fp_1 → 스트라이드 fp_2 → 릴리즈 fp_3 → 팔로스루 fp_4 (좌완은 좌우반전) */
   const face = pitFace();
   const hgt = pitDrawH(gy);
-  const fr = chibiPitFrame(PS);
+  const f12 = pm12Frame(PS);
+  const fr = f12 || chibiPitFrame(PS);
   /* v42 — 투구 모션 탄성: 와인드업에서 살짝 움츠려(scaleY↓ scaleX↑) 디디고,
      릴리즈에서 팔 쪽으로 늘어나며 기운다. 스프라이트 프레임은 그대로 두고 보간만 얹는다. */
   let sqx = 1, sqy = 1, tilt = 0;
   const stg42 = VIEW.on ? VIEW.stage : st.stage;
-  if (!VIEW.on) {
+  if (!VIEW.on && !f12) {
     if (stg42 === 'windup') {
       const k42 = easeOut(clamp(PS.k, 0, 1));
       sqy = 1 - .075 * k42; sqx = 1 + .055 * k42; tilt = -.055 * k42 * face;
@@ -17482,7 +17483,7 @@ function drawPitcher() {
   const hx = bp.x, hy = bp.y;
   const ballHidden = VIEW.on ? (VIEW.ball == null) : !A.ball.on;
   /* v27 — 새 정면 스프라이트는 손에 공이 그려져 있다(공 위치 실측). 중복으로 그리지 않는다. */
-  const sprBall = CHIBI.ready[fr] && !!PIT_BALL[fr];
+  const sprBall = !!f12 || (CHIBI.ready[fr] && !!PIT_BALL[fr]);
   if (ballHidden && !sprBall) {
     const br = Math.max(2.4, hgt * .075);
     ctx.save();
@@ -17493,7 +17494,7 @@ function drawPitcher() {
     ctx.beginPath(); ctx.arc(hx, hy, br * .62, -.9, .5); ctx.stroke();
     ctx.restore();
   }
-  if (!VIEW.on && st.stage === 'release' && A.pit.k > .3) {
+  if (!f12 && !VIEW.on && st.stage === 'release' && A.pit.k > .3) {
     ctx.save();
     ctx.globalAlpha = clamp((A.ball.on ? .7 : .4) * (1 - Math.abs(.6 - A.pit.k)), 0, .8);
     ctx.strokeStyle = 'rgba(255,244,206,.9)'; ctx.lineWidth = 1.2;
@@ -17725,7 +17726,7 @@ function drawBatter() {
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
-  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
+  const useB = sw >= 0 && !!CHIBI.ready.mb_11; const bfr = useB ? 'mb_' + Math.min(11, Math.floor(clamp(sw / 1.25, 0, .999) * 12)) : chibiBatFrame(sw); const ok = drawFieldChibi(bfr, key, cx + dx, gy + breathe, { h: hgt, face: useB ? -face : face, tag: 'bat', ax: useB ? undefined : (CHIBI.ready.bs_5 ? 72 : BAT_AX) });
   if (!ok && CHIBI.fail[chibiBatFrame(sw)]) {
     const pv0 = batPivot(dx, breathe);
     const angF = face === -1 ? Math.PI - ang : ang;
@@ -17905,7 +17906,7 @@ function drawCatcher() {
   const cap = VIEW.on ? VIEW.cat : (A.cat.catch || 0);
   /* v24 — 포수는 홈플레이트 뒤에서 투수를 마주 보는 뒷모습 fc_0~3 */
   const hgt = chibiFieldH(gy) * .94;
-  const catFr = chibiCatFrame();
+  const useC = cap > .02 && !!CHIBI.ready.mc_7; const catFr = useC ? 'mc_' + Math.min(7, Math.floor(clamp(cap, 0, .999) * 8)) : chibiCatFrame();
   const ok = drawFieldChibi(catFr, key, cx, gy + bob * .3, { h: hgt, face: 1, tag: 'cat' });
   /* v44 — 그림이 아직 로드 중이면 동그란 사진 토큰을 잠깐 그리지 않는다(첫 렌더 레이스).
      로드에 실패했을 때만 예비 토큰으로 대신한다. */
@@ -18004,14 +18005,14 @@ function drawRunnerTag(cx, topY, spd, side) {
   RUN_TAG.list.push({ x: Math.round(bx), y: Math.round(by), w: Math.round(w), h: Math.round(h), side: sd, text: txt,
     cx: Math.round(cx), topY: Math.round(topY), dx: Math.round(fit.dx * 10) / 10, dy: Math.round(fit.dy * 10) / 10 });
 }
-function drawRunnerToken(key, name, x, feet, o) {
+const RUN_LAST = {}; function drawRunnerToken(key, name, x, feet, o) {
   const oo = o || {};
   /* v29 — 주자도 야수·타자와 같은 스케일(hgt). 예전엔 ×.88에 프레임 기준까지 어긋나 작게 보였다 */
   const hgt = chibiFieldH(feet);
   const moving = !!oo.moving;
   /* v66 — 슬라이딩은 달리기 프레임(ff_3)을 눕혀 쓴다 */
   const feet115 = CHIBI.ready.rs_5 && oo.slide > .22;   /* v115 — 발부터 미끄러지는 전용 컷 */
-  const fr = feet115 ? 'rs_5' : oo.slide ? chibiRunnerRunFrame(0)
+  const rdl = RUN_LAST[key]; RUN_LAST[key] = { x: x, y: feet }; const rdy = rdl ? feet - rdl.y : 0, rdx = rdl ? x - rdl.x : 0; const dGo = moving && !oo.slide && !feet115 && Math.abs(rdy) > .3 ? (rdy < 0 ? (CHIBI.ready.ru_5 ? 'ru_' : null) : (CHIBI.ready.rd_5 ? 'rd_' : null)) : null; const dIdx = (Math.floor(st.clock * 10 + (+oo.seed || 0)) % 6 + 6) % 6; const fr = feet115 ? 'rs_5' : dGo ? dGo + dIdx : oo.slide && CHIBI.ready.sl_3 ? 'sl_' + Math.min(3, Math.floor(clamp(oo.slide, 0, .999) * 4)) : oo.slide ? chibiRunnerRunFrame(0)
            : moving ? chibiRunnerRunFrame((name || '').length * 1.3 + (oo.seed || 0))
                     : (CHIBI.ready.rr_0 ? 'rr_0' : 'ff_0');
   /* 대기 = 살짝 숨쉬기만 · 달리기 = 발구름 높이 */
@@ -18026,7 +18027,7 @@ function drawRunnerToken(key, name, x, feet, o) {
   const halfW = rbx && rbx.h ? (rbx.w * (hgt / rbx.h)) / 2 : hgt * .34;
   const xd = (W - 6 - halfW * 2 > 0) ? clamp(x, 3 + halfW, W - 3 - halfW) : x;
   if (Math.abs(xd - x) > .4) RUN_TOK.n++;
-  const ok = drawFieldChibi(fr, key, xd, feet, { h: hgt, face: oo.face || 1, bob, alpha: oo.alpha, tag: 'run', ax: runAx,
+  const ok = drawFieldChibi(fr, key, xd, feet, { h: hgt, face: dGo && (dGo === 'rd_' ? rdx > 0 : rdx < 0) ? -(oo.face || 1) : (oo.face || 1), bob, alpha: oo.alpha, tag: 'run', ax: runAx,
     tilt: feet115 ? 0 : (oo.tilt || 0), sy: feet115 || oo.sy == null ? 1 : oo.sy });
   if (ok) {
     if (oo.alpha == null || oo.alpha > .35) drawRunnerMark(xd, feet - hgt - 2.5);
@@ -19202,6 +19203,7 @@ function hitAim(plan) {
     : (lat > 24 ? .50 : .12);
   plan.diveLat = Math.round(lat);
   plan.dive = !!fielderKey && (plan.forceDive != null ? !!plan.forceDive : (lat > 16 && Math.random() < diveP));
+  plan.jump = !!fielderKey && !plan.dive && plan.type === 'liner' && lat > 8;
   return { target, apex, dur, chaseKey, fielderKey, lat, dive: plan.dive };
 }
 /* v115.2 — 타구 순간 '가만히 서 있는 야수'를 없앤다.
@@ -19292,7 +19294,7 @@ function startHit(plan, contactPt) {
      글러브 높이를 미리 고정 좌표(슬롯 y)로 잡아 두던 것을 낙구 지점(target) 기준으로 바꿔,
      공·야수의 도착 지점과 시점이 한 곳에서 맞는다. */
   const fh = fielderKey ? chibiFieldH(target.y) : 0;
-  const catchPt = fielderKey ? { x: target.x, y: target.y - fh * .52 } : null;
+  const catchPt = fielderKey ? { x: target.x, y: target.y - fh * (plan.jump ? .85 : .52) } : null;
   const hops = plan.bunt || plan.buntSingle ? 2 : plan.type === 'ground' ? (plan.willCatch ? 2 : 3)
              : plan.type === 'liner' ? (plan.willCatch ? 1 : 2) : plan.type === 'fly' ? 1 : 0;
 
@@ -19428,7 +19430,7 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
   if (out) {
     A.ball.on = false;
     if (P[fielderKey]) {
-      P[fielderKey].catch = 1;
+      P[fielderKey].catch = 1; P[fielderKey].jumpAt = plan.jump ? st.clock : null;
       /* v35 — 다이빙 포구는 마지막 한 걸음만 몸을 날린다(글러브가 타구 자리에 닿는다) */
       P[fielderKey].dive = plan.dive ? 1 : 0;
       if (plan.dive) {
@@ -19439,7 +19441,7 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
         px0.oy = target.y - SLOTS[fielderKey].y * H;
       }
     }
-    const cp = fielderKey ? { x: target.x, y: target.y - chibiFieldH(target.y) * .52 } : target;
+    const cp = fielderKey ? { x: target.x, y: target.y - chibiFieldH(target.y) * (plan.jump ? .85 : .52) } : target;
     burst(cp.x, cp.y, 8, 'rgba(255,250,220,.9)', 60, .35);
     impactRing(cp.x, cp.y, .8);
     /* v42 — 글러브 포구 스파크 */
@@ -23017,6 +23019,7 @@ const TRAITS = {
   under: { n: '언더핸드', s: '언더', k: 'form', c: '#9fd6a0', d: '구속은 낮지만 우타자 상대 땅볼·변화구 궤적이 살아난다' },
   sidearm: { n: '사이드암', s: '사이드', k: 'form', c: '#c8b0f0', d: '우타자 상대 제구·변화가 좋다' },
   overhand: { n: '오버핸드', s: '오버', k: 'form', c: '#f0c46a', d: '직구 구속과 체력이 좋다' },
+  threequarter: { n: '쓰리쿼터', s: '쓰리쿼터', k: 'form', c: '#7fd1c9', d: '오버와 사이드의 균형 잡힌 투구폼' },
   /* 투수 — 보직·스타일 */
   ace: { n: '확실한 선발', s: '선발', k: 'pit', c: '#7fc4f0', d: '체력 소모가 적고 후반에도 구위가 유지된다' },
   lefty: { n: '원포인트 불펜', s: '원포인트', k: 'pit', c: '#f0c46a', d: '등판 첫 타자에게 구위가 폭증하고, 길게 던지면 급격히 떨어진다' },
@@ -23041,7 +23044,7 @@ const TRAITS = {
   smallball: { n: '작전 장인', s: '작전', k: 'bat', c: '#d8c08f', d: '번트·진루타가 성공한다' }
 };
 const TRAIT_KEYS = Object.keys(TRAITS);
-const PIT_FORMS = ['southpaw', 'overhand', 'sidearm', 'under'];
+const PIT_FORMS = ['southpaw', 'overhand', 'threequarter', 'sidearm', 'under'];
 
 /* 성장 기질 — 키우는 방식에 따라 각성 속도가 다르다 */
 const TRAIT_TAGS = {
@@ -23098,15 +23101,17 @@ function v26BiasPick(arr, h, sh) {
   for (let i = 0; i < arr.length; i++) { x -= w[i]; if (x < 0) return arr[i]; }
   return arr[arr.length - 1];
 }
+/* v116 — 투구폼 공용 배정(우완·좌완 공통): h%100 0~59 오버 · 60~79 쓰리쿼터 · 80~89 사이드 · 90~99 언더 */
+function pitFormOf(h) { const r = (h >>> 0) % 100; return r < 60 ? 'overhand' : r < 80 ? 'threequarter' : r < 90 ? 'sidearm' : 'under'; }
 function v23PickTraits(p) {
   const h = (hashStr(String(p.name) + '|v23|' + (p.pid || '') + (p.role ? 'P' : 'B')) >>> 0);
   const pick = (arr, sh) => v26BiasPick(arr, h, sh);
   if (p.role) {
-    const form = p.hand === '좌' ? 'southpaw' : (h % 100) < 62 ? 'overhand' : (h % 100) < 84 ? 'sidearm' : 'under';
+    const form = pitFormOf(h);
     const pool = p.role === '선발' ? ['ace', 'fireball', 'surgeon', 'grounder', 'strikeout', 'ace']
       : p.role === '마무리' ? ['closer', 'fireball', 'strikeout', 'surgeon']
       : ['lefty', 'setup', 'fireball', 'surgeon', 'strikeout', 'grounder'];
-    return [form, pick(pool, 3)];
+    return p.hand === '좌' ? [form, pick(pool, 3), 'southpaw'] : [form, pick(pool, 3)];
   }
   let pool;
   const g3 = normPos3(p.pos);
@@ -23133,6 +23138,7 @@ const V23_SHAPE = {
   smallball: { bat: { 0: 5, 1: -8, 2: 8, 3: 8, 4: 6 } },
   southpaw: { pit: { 0: 2, 1: 6, 2: 6, 3: 2, 4: -4 } },
   under: { pit: { 0: -4, 1: 4, 2: 12, 3: 2, 4: -15, 5: 2 } },
+  threequarter: { pit: { 0: 1, 1: 4, 2: 2, 4: 1, 5: 3 } },
   sidearm: { pit: { 0: 0, 1: 8, 2: 8, 4: -6 } },
   overhand: { pit: { 0: 2, 2: -4, 4: 8, 5: 6 } },
   ace: { pit: { 0: 2, 1: 4, 3: 4, 5: 16 } },
@@ -32601,7 +32607,7 @@ function v79Engine(rec) {
     if (role !== '선발' && traits.indexOf('ace') >= 0) {
       const i = traits.indexOf('ace'); traits.splice(i, 1);
     }
-    if (!traits.length) traits.push(rec.hand === '좌' ? 'southpaw' : (hashStr(rec.name) % 2 ? 'overhand' : 'sidearm'));
+    if (!traits.length) { traits.push(pitFormOf(hashStr(rec.name))); if (rec.hand === '좌') traits.push('southpaw'); }
     p = { name: rec.name, num: 1 + (hashStr(rec.name + '|n') % 98), role: role,
       hand: rec.hand || '우', stats: stats, traits: traits };
   } else {
@@ -38167,10 +38173,56 @@ function chibiLoad() {
 /* v115 — 투수 동작 시트(144×144 × 7컷). 컷을 잘라 ps_0~ps_6 으로 올려 공용 캐시·팀 색 입히기를 그대로 쓴다.
    시트가 없으면 예전 fp_ 5컷으로 그린다. */
 let PS115_ON = false;
+/* v116 — 12프레임 투구 시트(256×256, 기준점 128,240, 우완 기준·좌완은 face:-1 반전). 못 읽으면 기존 프레임. */
+const PM12 = { overhand: ['mo_', 'overhand', 8], threequarter: ['mt_', 'threequarter', 8], sidearm: ['ms_', 'sidearm', 7], under: ['mu_', 'underhand', 7] };
+function motSheetLoad(file, pre, n) { const im = new Image(); im.decoding = "async"; im.onload = () => { for (let i = 0; i < n; i++) { const c = document.createElement("canvas"); c.width = 256; c.height = 256; c.getContext("2d").drawImage(im, i * 256, 0, 256, 256, 0, 0, 256, 256); c.naturalWidth = 256; c.naturalHeight = 256; let bx = chibiImgBox(c); if (!bx || !(bx.w > 0) || !isFinite(bx.w) || !isFinite(bx.h)) bx = { x0: 0, y0: 0, x1: 255, y1: 255, cx: 128, w: 256, h: 256, ax: 128 }; bx.cx = 128; bx.ax = 128; c.complete = true; CHIBI.img[pre + i] = c; CHIBI.box[pre + i] = bx; } CH_REF[pre] = CHIBI.box[pre + 0].h; for (let i = 0; i < n; i++) CHIBI.ready[pre + i] = true; }; im.onerror = () => {}; im.src = "assets/motion/" + file + "?v=" + ASSET_V; } function pm12Load() {
+  Object.keys(PM12).forEach(k => {
+    const pre = PM12[k][0], im = new Image();
+    im.decoding = 'async';
+    im.onload = () => {
+      for (let i = 0; i < 12; i++) {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        c.getContext('2d').drawImage(im, i * 256, 0, 256, 256, 0, 0, 256, 256);
+        c.naturalWidth = 256; c.naturalHeight = 256;
+        const bx = chibiImgBox(c);
+        bx.cx = 128; bx.ax = 128;
+        c.complete = true;
+        CHIBI.img[pre + i] = c; CHIBI.box[pre + i] = bx;
+      }
+      CH_REF[pre] = CHIBI.box[pre + 0].h;
+      for (let i = 0; i < 12; i++) CHIBI.ready[pre + i] = true;
+    };
+    im.src = 'assets/motion/pitch_' + PM12[k][1] + '_12f.webp?v=' + ASSET_V;
+  });
+}
+/* 저장된 traits 는 바꾸지 않는다. 폼이 없는 옛 southpaw 저장은 표시용으로만 파생. */
+function pm12Form(p) {
+  let t = [];
+  try { t = traitOf(p) || []; } catch (e) {}
+  return Object.keys(PM12).find(k => t.indexOf(k) >= 0) || pitFormOf(hashStr((p && p.name) || ''));
+}
+function pm12Frame(PS) {
+  let p = null;
+  try { p = curPitcher(); } catch (e) {}
+  if (!p) return null;
+  const m = PM12[pm12Form(p)];
+  if (!m || !CHIBI.ready[m[0] + 11]) return null;
+  const R = m[2], b = (PS && PS.b) || 'set', k = clamp((PS && PS.k) || 0, 0, 1);
+  let i = 0;
+  if (b === 'windup') i = Math.min(R - 2, Math.floor(k * (R - 1)));
+  else if (b === 'release') {
+    i = Math.min(11, R - 1 + Math.floor(k * (13 - R)));
+    const flying = VIEW.on ? VIEW.ball != null : A.ball.on;
+    if (flying && i < R) i = R;   /* 공이 떠나면 손은 릴리스 프레임 이상 */
+  }
+  if (m[0] === 'ms_' && i === 10) i = 9;   /* 사이드암 f11 자세 튐 — 건너뜀 */
+  return m[0] + i;
+}
 function ps115Load() {
   if (PS115_ON) return;
   PS115_ON = true;
   sheet115Load();
+  pm12Load(); motSheetLoad("batter_swing_12f.webp", "mb_", 12); motSheetLoad("catcher_action_8f.webp", "mc_", 8); motSheetLoad("fielder_common_16f.webp", "fg_", 16); motSheetLoad("runner_slide_4f.webp", "sl_", 4); motSheetLoad("runner_up_diag_6f.webp", "ru_", 6); motSheetLoad("runner_down_diag_6f.webp", "rd_", 6);
   const im = new Image();
   im.decoding = 'async';
   im.onload = () => {
@@ -38492,9 +38544,11 @@ function chibiFieldTex(fr, key) {
     total++;
     const r = d[i], gg = d[i + 1], b = d[i + 2];
     /* 파란 계열(유니폼·모자)만. 살색·흰 핀스트라이프·검은 외곽선·갈색 장비는 그대로 */
-    if (b > 45 && b - r > 20 && b - gg > 16) {
-      const L = r * .299 + gg * .587 + b * .114;
-      const t = clamp((L - 26) / 86, 0, 1);
+    const pm = /^(m[otsubc]|fg|sl|ru|rd)_/.test(fr);   /* v116 시트는 회색(모자·언더셔츠·벨트·양말)에 팀 색 */
+    const L0 = r * .299 + gg * .587 + b * .114;
+    if (pm ? (Math.abs(r - gg) < 14 && b - gg > -10 && b - gg < 30 && L0 > 62 && L0 < 165) : (b > 45 && b - r > 20 && b - gg > 16)) {
+      const L = L0;
+      const t = pm ? clamp((L - 62) / 130, 0, 1) : clamp((L - 26) / 86, 0, 1);
       const c0 = t < .5 ? P.dark : P.base, c1 = t < .5 ? P.base : P.light;
       const k = t < .5 ? t * 2 : (t - .5) * 2;
       d[i] = c0[0] + (c1[0] - c0[0]) * k;
@@ -38705,6 +38759,15 @@ function chibiFldFrame(seed, run, cch, dive) {
   /* v35 — ff_1(다이빙)은 **진짜 호수비에서만**. v34까지는 포구 순간(cch>.22)마다 ff_1이 나와
      평범한 땅볼·제자리 포구까지 누워 버렸다. 이제 수비수가 옆으로 달려가 잡는 dive 플래그일 때만.
      (ff_1은 v35에서 ff_0/2/3과 같은 머리·몸 크기로 다시 맞췄다 — chibiRefH 주석 참고) */
+    if (CHIBI.ready.fg_15) {
+    const p = P[seed] || {}, st8 = p.stride || 1;
+    if (dive > .22) return dive > .7 ? 'fg_9' : dive > .45 ? 'fg_10' : 'fg_11';
+    if (p.jumpAt != null && st.clock - p.jumpAt >= 0 && st.clock - p.jumpAt < .55) return st.clock - p.jumpAt < .15 ? 'fg_12' : 'fg_13';
+    if (p.thr && st.clock - p.thr < .62) return st.clock - p.thr < .3 ? 'fg_14' : 'fg_15';
+    if (cch > .22) return cch > .7 ? 'fg_6' : cch > .45 ? 'fg_7' : 'fg_8';
+    if (run > .04) return 'fg_' + (2 + (Math.floor(st.clock * 10 * st8) % 4));
+    return 'fg_' + (Math.floor(st.clock * 1.6 + (String(seed).charCodeAt(1) || 0)) % 2);
+  }
   if (dive > .22) return 'ff_1';
   if (CHIBI.ready.is_5 && CHIBI.ready.os_5) {
     const of = /LF|CF|RF/i.test(String(seed)), p = of ? 'os_' : 'is_';
