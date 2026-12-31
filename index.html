@@ -40514,7 +40514,7 @@ function mgrGalPaint(d, sp) {
   let g = $('msGal');
   if (!g) { g = document.createElement('div'); g.id = 'msGal'; g.setAttribute('aria-label', '매니저 갤러리'); g.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding:6px 10px 2px;'; body.appendChild(g); }
   const haveExtra = (d.id === 'seoyeon' || d.id === 'chaerin');
-  const spFile = !!(d.sp && /^sp_0[1-5]$/.test(d.sp));
+  const spFile = !!(d.sp && /^sp_(0[1-9]|10)$/.test(d.sp));
   g.innerHTML = '';
   for (let n = 1; n <= 10; n++) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = 'p' + n;
