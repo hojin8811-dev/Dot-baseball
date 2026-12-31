@@ -17726,7 +17726,7 @@ function drawBatter() {
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
-  const ok = drawFieldChibi(chibiBatFrame(sw), key, cx + dx, gy + breathe, { h: hgt, face: face, tag: 'bat', ax: CHIBI.ready.bs_5 ? 72 : BAT_AX });
+  const useB = sw >= 0 && !!CHIBI.ready.mb_11; const bfr = useB ? 'mb_' + Math.min(11, Math.floor(clamp(sw / 1.25, 0, .999) * 12)) : chibiBatFrame(sw); const ok = drawFieldChibi(bfr, key, cx + dx, gy + breathe, { h: hgt, face: useB ? -face : face, tag: 'bat', ax: useB ? undefined : (CHIBI.ready.bs_5 ? 72 : BAT_AX) });
   if (!ok && CHIBI.fail[chibiBatFrame(sw)]) {
     const pv0 = batPivot(dx, breathe);
     const angF = face === -1 ? Math.PI - ang : ang;
@@ -17906,7 +17906,7 @@ function drawCatcher() {
   const cap = VIEW.on ? VIEW.cat : (A.cat.catch || 0);
   /* v24 — 포수는 홈플레이트 뒤에서 투수를 마주 보는 뒷모습 fc_0~3 */
   const hgt = chibiFieldH(gy) * .94;
-  const catFr = chibiCatFrame();
+  const useC = cap > .02 && !!CHIBI.ready.mc_7; const catFr = useC ? 'mc_' + Math.min(7, Math.floor(clamp(cap, 0, .999) * 8)) : chibiCatFrame();
   const ok = drawFieldChibi(catFr, key, cx, gy + bob * .3, { h: hgt, face: 1, tag: 'cat' });
   /* v44 — 그림이 아직 로드 중이면 동그란 사진 토큰을 잠깐 그리지 않는다(첫 렌더 레이스).
      로드에 실패했을 때만 예비 토큰으로 대신한다. */
@@ -38172,7 +38172,7 @@ function chibiLoad() {
 let PS115_ON = false;
 /* v116 — 12프레임 투구 시트(256×256, 기준점 128,240, 우완 기준·좌완은 face:-1 반전). 못 읽으면 기존 프레임. */
 const PM12 = { overhand: ['mo_', 'overhand', 8], threequarter: ['mt_', 'threequarter', 8], sidearm: ['ms_', 'sidearm', 7], under: ['mu_', 'underhand', 7] };
-function pm12Load() {
+function motSheetLoad(file, pre, n) { const im = new Image(); im.decoding = "async"; im.onload = () => { for (let i = 0; i < n; i++) { const c = document.createElement("canvas"); c.width = 256; c.height = 256; c.getContext("2d").drawImage(im, i * 256, 0, 256, 256, 0, 0, 256, 256); const bx = chibiImgBox(c); bx.cx = 128; bx.ax = 128; c.complete = true; CHIBI.img[pre + i] = c; CHIBI.box[pre + i] = bx; } CH_REF[pre] = CHIBI.box[pre + 0].h; for (let i = 0; i < n; i++) CHIBI.ready[pre + i] = true; }; im.onerror = () => {}; im.src = "assets/motion/" + file + "?v=" + ASSET_V; } function pm12Load() {
   Object.keys(PM12).forEach(k => {
     const pre = PM12[k][0], im = new Image();
     im.decoding = 'async';
@@ -38219,7 +38219,7 @@ function ps115Load() {
   if (PS115_ON) return;
   PS115_ON = true;
   sheet115Load();
-  pm12Load();
+  pm12Load(); motSheetLoad("batter_swing_12f.webp", "mb_", 12); motSheetLoad("catcher_action_8f.webp", "mc_", 8);
   const im = new Image();
   im.decoding = 'async';
   im.onload = () => {
@@ -38541,7 +38541,7 @@ function chibiFieldTex(fr, key) {
     total++;
     const r = d[i], gg = d[i + 1], b = d[i + 2];
     /* 파란 계열(유니폼·모자)만. 살색·흰 핀스트라이프·검은 외곽선·갈색 장비는 그대로 */
-    const pm = /^m[otsu]_/.test(fr);   /* v116 시트는 회색(모자·언더셔츠·벨트·양말)에 팀 색 */
+    const pm = /^m[otsubc]_/.test(fr);   /* v116 시트는 회색(모자·언더셔츠·벨트·양말)에 팀 색 */
     const L0 = r * .299 + gg * .587 + b * .114;
     if (pm ? (Math.abs(r - gg) < 14 && b - gg > -10 && b - gg < 30 && L0 > 62 && L0 < 165) : (b > 45 && b - r > 20 && b - gg > 16)) {
       const L = L0;
