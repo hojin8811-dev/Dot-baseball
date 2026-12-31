@@ -46954,7 +46954,7 @@ function v66SkipUi() {
     if (d.kbx) return close(d.kbx);
     if (d.fr8) return fr8Open();
     if (d.fr8go) return fr8Draw();
-    if (d.fr8ok) { close('kbFr8'); renderHub(); return; }
+    if (d.fr8ok) { close('kbFr8'); document.querySelectorAll('[data-act="homeplay"],[data-act="szplay"],.kbInst').forEach(x => { x.disabled = false; }); document.querySelectorAll('.kbNote,[data-fr8]').forEach(x => x.remove()); $('btnPlay').disabled = !sel.rival; showHub('dash'); return; }
     if (d.hof9) return hofOpen();
     if (d.slot) return detail(d.slot);
     if (d.pickslot) return pick(d.pickslot);
