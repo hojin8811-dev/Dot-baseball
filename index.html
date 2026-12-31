@@ -30851,8 +30851,8 @@ function wcutOpen(def, o) {
   $('wcut').classList.remove('hidden');
   wcutPaint();
   navPush('wcut');
-  /* v109 — 자동 진행 중 컷(팀토크·이벤트)이 무기한 정지하지 않게: 잠깐 보여준 뒤 추천 선택 자동 적용 */
-  if (inGame97 && WCUT.savedAuto) {
+  /* v109 — 자동 진행 중 컷(이벤트)이 무기한 정지하지 않게: 잠깐 보여준 뒤 추천 선택 자동 적용. v123 — 벤치 팀토크(talk)는 스킵하지 않고 팝업, 선택 후 자동 복귀 */
+  if (inGame97 && WCUT.savedAuto && WCUT.mode !== 'talk') {
     const cutId109 = WCUT.id;
     setTimeout(() => {
       if (WCUT.open && WCUT.id === cutId109 && WCUT.savedAuto) {
