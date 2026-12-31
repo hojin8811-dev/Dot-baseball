@@ -40502,6 +40502,30 @@ function mgrStageScript(d, mode, report, brief) {
     p: [2, 2, 3, 1][k % 4] }));
   return out;
 }
+/* v116 — 매니저 갤러리 p1~p10. p1~p3은 기존 자세(_full·_p2·_p3), p4~p10은 파일이 있는 매니저만 열린다.
+   스페셜 매니저는 보유(spUnlocked) 후에만 p4~p10을 연다. 파일이 없는 슬롯은 '준비중'으로 잠근다. */
+function mgrGalUrl(d, n) {
+  if (n === 1) return mgrFullUrl(d);
+  if (n === 2 || n === 3) return mgrPoseUrl(d, n);
+  return mgrArtBase(d) + '_p' + n + '.webp';
+}
+function mgrGalPaint(d, sp) {
+  const body = $('msBody'); if (!body || !d) return;
+  let g = $('msGal');
+  if (!g) { g = document.createElement('div'); g.id = 'msGal'; g.setAttribute('aria-label', '매니저 갤러리'); g.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding:6px 10px 2px;'; body.appendChild(g); }
+  const haveExtra = (d.id === 'seoyeon' || d.id === 'chaerin');
+  g.innerHTML = '';
+  for (let n = 1; n <= 10; n++) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'p' + n;
+    const basic = n <= 3;
+    const own = !sp || spUnlocked(sp.id);
+    const ok = basic ? true : (haveExtra && own);
+    b.style.cssText = 'flex:0 0 auto;min-width:44px;height:30px;border-radius:8px;border:1px solid #556;background:' + (ok ? '#1f2a3a' : '#222') + ';color:' + (ok ? '#fff' : '#777') + ';font-size:12px;';
+    if (!ok) { b.disabled = true; b.title = (basic || haveExtra) ? '해금 필요' : '준비중'; b.textContent = 'p' + n + ' 🔒'; }
+    else b.onclick = () => { const art = $('msArt'); if (art) art.src = mgrGalUrl(d, n); };
+    g.appendChild(b);
+  }
+}
 function mgrStageOpen(id, opt) {
   if (!hasClub()) return null;
   const d = mgrDef((id && id.id) || id || CLUB.mgr);
@@ -40531,6 +40555,7 @@ function mgrStagePaint() {
   const cur = !!(hasClub() && myMgr().id === d.id);
   const unlocked = !sp || spUnlocked(sp.id);
   const script = mgrStageScript(d, MGRST.mode, MGRST.report, MGRST.brief);
+  mgrGalPaint(d, sp);
   const i = MGRST.i % Math.max(1, script.length);
   const cur1 = script[i] || { t: '', u: '' };
   const art = $('msArt');
