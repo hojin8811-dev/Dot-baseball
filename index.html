@@ -40279,15 +40279,21 @@ function lineupScore(p) {
   const g = gradeNum(p);
   return (p.ovr || 0) + (g === 3 ? 3 : g === 2 ? 1.2 : 0);
 }
+/* v118 — 팀별 에이스 1명: 선발 로테이션 중 ovr이 가장 높은 투수(아군·상대 공통 함수) */
+function aceOf115(k) {
+  const t = teamOf(k);
+  let best = null;
+  for (const p of ((t && t.rotation) || [])) if (p && (!best || (p.ovr || 0) > (best.ovr || 0))) best = p;
+  return best;
+}
 function v18HudSenior() {
   if (!st.started || !CLUB) return;
   const bk = battingKey(), fk = fieldingKey();
-  if (fk === st.my) {
-    const p = curPitcher(fk);
-    if (p && gradeNum(p) === 3) {
-      const el = $('pAce');
-      if (el) el.hidden = false;
-    }
+  /* v118 — 에이스 배지: 팀(아군·상대)마다 선발 중 최고 ovr 1명만 */
+  {
+    const p = curPitcher(fk), ace = aceOf115(fk);
+    const el = $('pAce');
+    if (el) el.hidden = !(p && ace && p === ace);
   }
   if (bk === st.my && !st.ob79 && !st.asi107) {
     const b = curBatter();
