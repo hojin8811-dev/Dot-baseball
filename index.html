@@ -38996,15 +38996,15 @@ function trDraw() {
 function fr1Bar(el) {
   let box = document.getElementById('fr1Bar');
   if (!box) { box = document.createElement('div'); box.id = 'fr1Bar'; el.parentNode.insertBefore(box, el); }
-  const ok = hasClub() && CLUB.pick1 === 0 && (roomFor(false) > 0 || roomFor(true) > 0);
+  const ok = hasClub() && typeof CLUB.pick1 === 'number' && CLUB.pick1 < 4 && (roomFor(false) > 0 || roomFor(true) > 0);
   if (!ok) { box.innerHTML = ''; box.style.display = 'none'; return; }
   box.style.display = 'block';
   box.style.cssText = 'display:block;margin:6px 10px;';
-  box.innerHTML = '<button type="button" id="fr1Go" style="width:100%;min-height:44px;border-radius:10px;border:1px solid #c0a06c;background:linear-gradient(160deg,#3a2a13,#171006);color:#ffd166;font-weight:800;font-size:14px;">⭐ 1학년 신입생 뽑기 (한 번만)</button>';
+  box.innerHTML = '<button type="button" id="fr1Go" style="width:100%;min-height:44px;border-radius:10px;border:1px solid #c0a06c;background:linear-gradient(160deg,#3a2a13,#171006);color:#ffd166;font-weight:800;font-size:14px;">⭐ 1학년 신입생 뽑기 (최대 4명)</button>';
   const go = document.getElementById('fr1Go'); if (go) go.onclick = openFr1Pick;
 }
 function openFr1Pick() {
-  if (!hasClub() || CLUB.pick1 !== 0) return;
+  if (!hasClub() || typeof CLUB.pick1 !== 'number' || CLUB.pick1 >= 4) return;
   const cands = [];
   const cnt = { C: 0, IF: 0, OF: 0 };
   CLUB.bat.forEach(p => { const g = normPos3(p.pos); cnt[g] = (cnt[g] || 0) + 1; });
@@ -39024,23 +39024,24 @@ function openFr1Pick() {
   }).join('');
   m.innerHTML = '<div style="width:min(420px,100%);max-height:86vh;overflow:auto;background:#0d0a06;border:1px solid #c0a06c;border-radius:14px;padding:14px;">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><b style="color:#ffd166;font-size:16px;">1학년 신입생 뽑기</b><button type="button" id="fr1X" style="min-width:44px;min-height:44px;background:none;border:0;color:#fff;font-size:20px;">✕</button></div>' +
-    '<p style="color:#bfae86;font-size:12px;margin:0 0 8px;">한 명만 고를 수 있습니다. 나머지는 돌아갑니다.</p>' + rows + '</div>';
+    '<p style="color:#bfae86;font-size:12px;margin:0 0 8px;">정원(야수 15 · 투수 10)이 찰 때까지 최대 4명을 고를 수 있습니다.</p>' + rows + '</div>';
   document.body.appendChild(m);
   const cancel = () => { const x = document.getElementById('fr1Modal'); if (x) x.remove(); };
   document.getElementById('fr1X').onclick = cancel;
   m.querySelectorAll('[data-fr1]').forEach(btn => btn.onclick = () => {
     const p = cands[+btn.dataset.fr1];
-    if (!p || CLUB.pick1 !== 0) return cancel();
+    if (!p || typeof CLUB.pick1 !== 'number' || CLUB.pick1 >= 4) return cancel();
     const isPit = !!p.role;
     if (roomFor(isPit) <= 0 || clubTotal() >= ROSTER_CAP) { toast('정원이 가득 차서 영입할 수 없습니다'); return; }
     (isPit ? CLUB.pit : CLUB.bat).push(p);
-    CLUB.pick1 = 1;
+    CLUB.pick1 = (CLUB.pick1 | 0) + 1;
     renumberClub(CLUB);
     CLUB.lineup = []; autoLineup(); fixLineup(); assignClubArts(CLUB);
     saveClub();
     cancel();
     renderTrainPanel();
     toast('1학년 신입생 ' + p.name + ' 영입 완료');
+    if (CLUB.pick1 < 4 && (roomFor(false) > 0 || roomFor(true) > 0)) setTimeout(openFr1Pick, 0);
   });
 }
 function renderTrainPanel() {
