@@ -8683,7 +8683,7 @@ html,body{
     <div id="mixBar" aria-label="볼배합"></div>
     <!-- v94 — 볼배합 선택 배지: 결과 팝과 겹치지 않게 버튼 바로 위에 띄운다 -->
     <div id="mixBadge" aria-live="polite"></div>
-    <button id="skipBtn" hidden><b>▶▶</b> 스킵하기</button>
+    <button id="skipBtn" hidden>건너뛰기 ▶</button>
     <!-- v25 — 학교 응원전 치어리더 컷신(비차단·약 2초·터치 통과) -->
     <div id="cheerCut" class="hidden" aria-hidden="true">
       <img loading="lazy" decoding="async" id="cheerCutImg" src="assets/scenes/cheer_girl.webp" alt="">
@@ -17460,7 +17460,16 @@ function drawPitcher() {
     }
     M42.last.pitScale = { sy: Math.round(sqy * 1000) / 1000, sx: Math.round(sqx * 1000) / 1000, tilt: Math.round(tilt * 1000) / 1000, stage: stg42 };
   }
+  /* v137 — 투수 시인성: 발밑 흰 링 + 외곽 빛 */
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(cx, gy, hgt * .36, hgt * .12, 0, 0, 6.283);
+  ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.fill();
+  ctx.lineWidth = 3.4; ctx.strokeStyle = '#10203f'; ctx.stroke();
+  ctx.lineWidth = 1.8; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+  ctx.restore();
+  ctx.save(); ctx.shadowColor = 'rgba(255,255,255,.95)'; ctx.shadowBlur = 6;
   const ok = drawFieldChibi(fr, key, cx, gy + bob * .3, { h: hgt, face: face, tag: 'pit', sx: sqx, sy: sqy, tilt: tilt });
+  ctx.restore();
   if (!ok && CHIBI.fail[fr]) {
     const PA = PPOSE[PS.a] || PPOSE.set, PB = PPOSE[PS.b] || PA;
     const k = clamp(PS.k, 0, 1);
@@ -21156,7 +21165,7 @@ function openMound(mode) {
     ${moundWarn58()}
     <div class="mndSum" id="mndSum">${moundSummary()}</div>
     <div class="mndList">${list.map(moundRowHtml).join('')}</div></div>
-    <div class="mndFoot"><button class="mndGo" data-mgo="1">이대로 경기 시작</button><button class="mndCancel" data-mcancel="1">취소</button></div>`;
+    <div class="mndFoot"><button class="mndGo" data-mgo="1">이대로 경기 시작</button>${MOUND.mode === 'season' && window.kbInstBtn ? kbInstBtn() : ''}<button class="mndCancel" data-mcancel="1">취소</button></div>`;
   openModal('오늘의 마운드', `${teamOf(MY).name} · 투수 ${CLUB.pit.length}명 · 체력 보고 선발·불펜 지정`, h);
   /* v73b — [버그2] 목록(.mndScroll)만 스크롤하고 버튼 바(.mndFoot)는 그 아래에 고정 — 마지막 카드가 가리지 않는다 */
   $('mBody').classList.add('mndBody');
@@ -22033,7 +22042,7 @@ function updateSelBadges() {
     br.innerHTML = `${teamBadge(sel.rival, 'blg')}상대 <b>${t.name}</b>`;
   } else br.innerHTML = `상대 <b>—</b>`;
   bm.classList.add('act'); br.classList.remove('act');
-  $('btnPlay').disabled = !sel.rival;
+  $('btnPlay').disabled = !sel.rival || !!(window.kbLocked && kbLocked());
   const strip = $('vsStrip');
   const side = (k, right) => {
     const t = teamOf(k);
@@ -23662,8 +23671,8 @@ function applyClub() {
 
 /* ── 창단 뽑기 (야수 15 · 투수 10 = 25명) ─────────────── */
 /* v37 — 타자 15명: 8포지션 1명씩 + 지명 1명(주전 9) + 백업/육성 6명 */
-const DRAW_GRADES = [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3];
-const DRAW_BAT_PLAN = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'C', '2B', 'SS', 'CF', '1B'];   /* v50 — DH 포지션 폐지(지명은 라인업 슬롯으로만) */
+const DRAW_GRADES = [2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3];
+const DRAW_BAT_PLAN = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'C', '2B', 'SS'];   /* v50 — DH 포지션 폐지(지명은 라인업 슬롯으로만) */
 /* v38 — 창단 로스터 학년별 등급 분포
    · 학년(1·2·3)마다 A급(OVR 80~85) 2명 확정 · S급(OVR 90~93) 1명은 50% 확률
    · 나머지는 B/C/D로 자연 분포 — 3학년은 즉시전력(B↑) · 1학년은 성장 여지(C·D + 높은 잠재력) */
@@ -23854,9 +23863,9 @@ function drawStage16(school, sibling) {
 /* v37 — 투수 10명: 선발 3 · 중계 2 · 마무리 1(주력 6) + 육성/대기 4 */
 function drawPit10(school, sibling) {
   const nums = new Set(), out = [];
-  const grades = [2, 2, 2, 2, 3, 3, 3, 3];
+  const grades = [2, 3, 3, 2, 3, 3];
   /* v38b — 학년마다 주력 투수가 최소 1명(3학년도 선발 1명) */
-  const plan = ['선발', '중간', '마무리', '선발', '중간', '선발', '육성', '육성'];
+  const plan = ['선발', '중간', '마무리', '선발', '중간', '선발'];
   withTraitBias(school != null ? school : wz.school, () => {
     plan.forEach((role, i) => out.push(freshPlayer(tagP(mkPitcher(role, .48, nums)), grades[i])));
   });
@@ -24079,13 +24088,13 @@ function renderStages() {
   /* v111 — 뽑기 한 화면 통합: 야수+투수 25명을 한 번에 뽑는 버튼을 맨 위에 둔다.
      개별 뽑기·재추첨은 그대로라 원하는 쪽만 다시 뽑을 수 있다. */
   if (!d.bat16 && !d.pit8) {
-    h += `<button class="bt" data-act="dall" style="width:100%;padding:12px;font-size:14px">⚾ 21명 한 번에 뽑기 (야수 13 + 투수 8)</button>`;
+    h += `<button class="bt" data-act="dall" style="width:100%;padding:12px;font-size:14px">⚾ 17명 한 번에 뽑기 (야수 11 + 투수 6)</button>`;
   }
-  h += stageHtml('① 야수 13명', '8포지션 · 주전 9 + 백업/육성 4', d.bat16 ? '13명 완료' : '대기',
+  h += stageHtml('① 야수 11명', '8포지션 · 주전 9 + 백업/육성 2', d.bat16 ? '11명 완료' : '대기',
     `<button class="bt" data-act="d16" ${d.bat16 ? 'disabled' : ''}>뽑기</button>
      <button class="bt" data-act="r16" ${(!d.bat16 || d.rr.bat16 >= 1) ? 'disabled' : ''}>재추첨 ${1 - d.rr.bat16}회</button>`,
     d.bat16 ? d.bat16.map(mcCard).join('') : '');
-  h += stageHtml('② 투수 8명', '선발 3 · 중계 2 · 마무리 1 + 육성 2', d.pit8 ? '8명 완료' : '대기',
+  h += stageHtml('② 투수 6명', '선발 3 · 중계 2 · 마무리 1', d.pit8 ? '6명 완료' : '대기',
     `<button class="bt" data-act="dp" ${d.pit8 ? 'disabled' : ''}>뽑기</button>
      <button class="bt" data-act="rp" ${(!d.pit8 || d.rr.pit8 >= 1) ? 'disabled' : ''}>재추첨 ${1 - d.rr.pit8}회</button>`,
     d.pit8 ? d.pit8.map(mcCard).join('') : '', 'p5');
@@ -24095,18 +24104,18 @@ function renderStages() {
 function wzCount() {
   const d = wz.d;
   if (!d) return 0;
-  return (d.bat16 ? 13 : 0) + (d.pit8 ? 8 : 0);
+  return (d.bat16 ? 11 : 0) + (d.pit8 ? 6 : 0);
 }
 function updateWzProg() {
   const n = wzCount();
   const bar = $('wzProg');
-  if (bar) bar.style.width = Math.round(n / 21 * 100) + '%';
+  if (bar) bar.style.width = Math.round(n / 17 * 100) + '%';
   const mk = $('wzMake');
-  if (mk) mk.disabled = n < 21;
+  if (mk) mk.disabled = n < 17;
   const mp = $('wzMakePlay');
-  if (mp) mp.disabled = n < 21;
+  if (mp) mp.disabled = n < 17;
   const step = $('cwStep');
-  if (step) step.textContent = 'STEP 2 / 2 · ' + n + ' / 21명';
+  if (step) step.textContent = 'STEP 2 / 2 · ' + n + ' / 17명';
 }
 function buildClub() {
   const d = wz.d;
@@ -24119,7 +24128,7 @@ function buildClub() {
     city: s ? s.r : '전국', nick: s ? s.n : wz.name.trim(), abbr: wz.abbr.toUpperCase() || 'HS',
     color: wz.color, color2: wz.color2, logo: wz.logo, mascot: s ? s.m : '',
     bat: d.bat16, pit: d.pit8,
-    lineup: [], starter: '', rec: { w: 0, l: 0 }, form: [], created: Date.now(), pick1: 0,
+    lineup: [], starter: '', rec: { w: 0, l: 0 }, form: [], created: Date.now(), pick1: 4, fr8: 0,
     funds: START_FUNDS, fame: 12, cur2: 1, fac: Object.assign({}, START_FAC),
     fa: null, faTaken: [], ai: {}, deals: [], lastCuts: [], keep: [], dr: null, grads: [],
     shop: { owned: {} }, pass: {}, coachMk: 0,
@@ -26446,9 +26455,10 @@ function hubDash() {
       ${mgrTierBarHtml()}
       ${mj85Bar()}
       <div class="homeActs">
-        <button class="haBtn play2" data-act="homeplay"><b>${actIc('ball')}플레이 볼</b><span>${playSub}</span></button>
+        <button class="haBtn play2" data-act="homeplay" ${window.kbLocked && kbLocked() ? 'disabled' : ''}><b>${actIc('ball')}플레이 볼</b><span>${playSub}</span></button>
         <button class="haBtn train2" data-act="train"><b>${actIc('dumb')}훈련하기</b><span>잔여 ${tleft}회 · 준비도 ${Math.min(3, CLUB.ready)}</span></button>
       </div>
+      ${window.kbHomeExtra ? kbHomeExtra() : ''}
       ${tiredBar58()}
       ${moodBarHtml()}
       ${misBarHtml()}
@@ -26854,9 +26864,9 @@ function hubSeason() {
     : practice
       ? `<div class="scAdmin">
           <button class="go" data-act="szplay">직접 지휘 (9이닝)</button>
-          <button class="go alt" data-act="szsim">빠른 시뮬</button></div>
+          <button class="go alt" data-act="szsim">빠른 시뮬</button></div>${window.kbInstBtn ? kbInstBtn() : ''}
         <div class="scAdmin"><button class="go alt" data-act="szbulk">${blk.short} 일괄 시뮬 — 남은 연습경기 한 번에</button></div>`
-      : `<button class="go" data-act="szplay">플레이 볼</button>`;
+      : `<button class="go" data-act="szplay" ${window.kbLocked && kbLocked() ? 'disabled' : ''}>플레이 볼</button>${window.kbInstBtn ? kbInstBtn() : ''}`;
   const admBtns = (ADMIN_MODE && !seasonDone) ? `<div class="scAdmin">
       <button class="go alt adm" data-act="adm1">${actIc('bolt', 'sm2')}1경기 스킵</button>
       <button class="go alt adm" data-act="admblk">${actIc('skip', 'sm2')}${blk.short} 끝까지 스킵</button>
@@ -28027,7 +28037,7 @@ function seasonOffseason() {
   const pros = v18ProDraft(grads);
   try { hof115Grads(grads); } catch (e) {}
   const gradRec = grads.map(p => ({ name: p.name, pos: finalPosName(p), ovr: p.ovr, pot: p.pot, pro: !!p.proRound,
-    round: p.proRound || '', team: p.proTeam || '', grade: 3 }));
+    round: p.proRound || '', team: p.proTeam || '', grade: 3, season: seasonYear() }));
   CLUB.bat = CLUB.bat.filter(p => gradeNum(p) !== 3);
   CLUB.pit = CLUB.pit.filter(p => gradeNum(p) !== 3);
   CLUB.bat.concat(CLUB.pit).forEach(p => { if (gradeNum(p) === 2) p.grade = 3; else if (gradeNum(p) === 1) p.grade = 2; });
@@ -28316,7 +28326,7 @@ $('create').addEventListener('click', e => {
   if (act === 'dp') { d.pit8 = drawPit8(wz.school, d.bat16); renderStages(); return; }
   if (act === 'rp') { if (d.pit8 && d.rr.pit8 < 1) { d.rr.pit8++; d.pit8 = drawPit8(wz.school, d.bat16); renderStages(); } return; }
   if (act === 'make' || act === 'makeplay') {
-    if (wzCount() < 21) return toast('선수 21명을 모두 뽑아야 합니다');
+    if (wzCount() < 17) return toast('선수 17명을 모두 뽑아야 합니다');
     buildClub();
     closeCreate();
     setupMatch(MY, AI_KEYS[0] || TEAM_KEYS[0], false);
@@ -46643,7 +46653,7 @@ function v66Advance() {
   sfxUnlock();
   v66ManNote();
   if (st.paused || document.querySelector('#modal.show')) return;
-  if (st.step) { if (skipGateOk()) v66SkipStep(); return; }
+  if (st.step) { v66SkipStep(); return; }
   /* v67 — 결과 콜 배너가 떠 있으면 탭 한 번으로 닫고 바로 다음 투구로 */
   v66BannerClear();
   if (st.stage !== 'idle') return;
@@ -46735,7 +46745,7 @@ function v66SkipUi() {
   const bt = $('boothTap');
   if (bt) bt.addEventListener('click', function (e) { e.preventDefault(); v66Advance(); });
   const sb = $('skipBtn');
-  if (sb) sb.addEventListener('click', function (e) { e.preventDefault(); if (skipGateOk()) v66SkipStep(); });
+  if (sb) sb.addEventListener('click', function (e) { e.preventDefault(); v66SkipStep(); });
 })();
 
 </script>
@@ -46823,6 +46833,163 @@ function v66SkipUi() {
     apply(); run(); setInterval(() => { if (!document.hidden) apply(); }, 700);
   }
   init();
+})();
+</script>
+<script>
+/* v137 — 1학년 8명 뽑기 · 즉시 스킵 · 명예의 전당 다이아몬드 */
+(function () {
+  const MSG = '1학년 신입생 8명 뽑기를 먼저 완료하세요';
+  const locked = () => !!(hasClub() && CLUB.fr8 === 0);
+  window.kbLocked = locked;
+  const css = document.createElement('style');
+  css.textContent = '.kbInst{width:100%;min-height:44px;margin:4px 0;border-radius:10px;border:2px solid #7a4a00;background:linear-gradient(160deg,#ffd24a,#ff9f1c);color:#1d1300;font-weight:900;font-size:14px;cursor:pointer}'
+    + '.kbHof{width:100%;min-height:44px;margin:4px 0;border-radius:10px;border:2px solid #c0a06c;background:linear-gradient(160deg,#3a2a13,#171006);color:#ffd166;font-weight:900;font-size:14px;cursor:pointer}'
+    + '.kbInst:disabled,.haBtn:disabled,.go:disabled,#btnPlay:disabled{opacity:.45;filter:grayscale(1);cursor:not-allowed}'
+    + '#kbInstLive{position:absolute;right:6px;top:30px;z-index:8;width:auto;min-height:30px;margin:0;padding:0 8px;font-size:11px}'
+    + '.kbNote{margin:4px 0;font-size:12px;font-weight:800;color:#b3261e;text-align:center}'
+    + '.kbOv{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:10px}'
+    + '.kbBox{width:min(420px,100%);max-height:92vh;overflow:auto;background:#0d0a06;border:1px solid #c0a06c;border-radius:14px;padding:12px;color:#fff;font-size:13px}'
+    + '.kbBox h3{margin:0 0 8px;color:#ffd166;font-size:16px}.kbBox .kbRow{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid #3a3322;border-radius:8px;margin-bottom:5px;background:#120e08;color:#fff;width:100%;text-align:left}'
+    + '.kbDia{position:relative;height:440px;border-radius:12px;background:#1f5a32;overflow:hidden}'
+    + '.kbDia:before{content:"";position:absolute;left:50%;top:52%;width:170px;height:170px;transform:translate(-50%,-50%) rotate(45deg);background:#a9773f;border:3px solid #f3e3c0}'
+    + '.kbSlot{position:absolute;width:74px;min-height:66px;transform:translate(-50%,-50%);border-radius:8px;border:2px dashed #cfd8cf;background:rgba(10,18,12,.82);color:#cfd8cf;font-size:10px;line-height:1.3;padding:3px;text-align:center;cursor:pointer}'
+    + '.kbSlot.on{border:2px solid #ffd166;background:#22190a;color:#fff}.kbSlot b{display:block;font-size:12px}.kbSil{font-size:20px;opacity:.45;filter:brightness(0) invert(1)}';
+  document.head.appendChild(css);
+
+  function todayRec() {
+    const d = new Date();
+    const t = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    let r = {};
+    try { r = JSON.parse(localStorage.getItem(SKIP_DAILY_KEY) || '{}') || {}; } catch (e) { r = {}; }
+    if (r.d !== t) r = { d: t, n: 0 };
+    return r;
+  }
+  const label = () => directorPassActive() ? '⚡ 무제한 스킵' : '⚡ 즉시 스킵 (오늘 ' + Math.max(0, 3 - (todayRec().n | 0)) + '/3)';
+  function useSkip() {
+    if (directorPassActive()) return true;
+    const r = todayRec();
+    if ((r.n | 0) >= 3) { toast('오늘 무료 스킵 완료 · 감독 패스로 무제한'); return false; }
+    r.n = (r.n | 0) + 1;
+    try { localStorage.setItem(SKIP_DAILY_KEY, JSON.stringify(r)); } catch (e) {}
+    return true;
+  }
+  window.kbInstBtn = () => '<button type="button" class="kbInst" data-inst="1"' + (locked() ? ' disabled' : '') + '>' + label() + '</button>';
+
+  const SLOTS9 = [['중견', 50, 9], ['좌익', 16, 17], ['우익', 84, 17], ['유격', 31, 34], ['2루', 69, 34], ['선발', 50, 48], ['3루', 14, 55], ['1루', 86, 55], ['중계', 20, 76], ['마무리', 80, 76], ['포수', 50, 88]];
+  const slotOf = g => { const s = String(g.pos || ''); if (s.indexOf('마무리') >= 0) return '마무리'; if (s.indexOf('중') === 0 && s !== '중견') return '중계'; return s; };
+  function hofData() {
+    if (!hasClub()) return {};
+    const best = CLUB.diaBest || (CLUB.diaBest = {});
+    (CLUB.grads || []).forEach(g => { const k = slotOf(g); if (!best[k] || g.ovr > best[k].ovr) best[k] = Object.assign({}, g); });
+    return Object.assign({}, best, CLUB.dia9 || {});
+  }
+  const hofCount = () => { const d = hofData(); return SLOTS9.filter(s => d[s[0]]).length; };
+  window.kbHomeExtra = () => (locked() ? '<div class="kbNote">' + MSG + '</div><button type="button" class="kbHof" data-fr8="1">⭐ 1학년 신입생 뽑기 (8명)</button>' : '')
+    + window.kbInstBtn()
+    + '<button type="button" class="kbHof" data-hof9="1">🏆 명예의 전당 ' + hofCount() + ' / 11 완성</button>';
+
+  function overlay(id, html) {
+    let m = document.getElementById(id);
+    if (!m) { m = document.createElement('div'); m.id = id; m.className = 'kbOv'; document.body.appendChild(m); }
+    m.innerHTML = '<div class="kbBox">' + html + '</div>';
+    return m;
+  }
+  const close = id => { const m = document.getElementById(id); if (m) m.remove(); };
+
+  function fr8Open() {
+    if (!locked()) return;
+    overlay('kbFr8', '<h3>1학년 신입생 뽑기 (8명)</h3><p>창단 멤버 17명에 신입생 8명(야수 4 · 투수 4)이 들어와 25명이 됩니다.</p>'
+      + '<button type="button" class="kbInst" data-fr8go="1">⭐ 8명 뽑기</button><button type="button" class="kbRow" data-kbx="kbFr8">나중에 (뽑기 전에는 경기를 시작할 수 없습니다)</button>');
+  }
+  function fr8Draw() {
+    if (!locked()) return;
+    const cnt = {};
+    CLUB.bat.forEach(p => { const g = normPos3(p.pos); cnt[g] = (cnt[g] || 0) + 1; });
+    const order = ['C', 'IF', 'OF'].sort((a, b) => (cnt[a] || 0) - (cnt[b] || 0));
+    const got = [];
+    [order[0], order[1], order[2], order[1]].forEach(pos => { const p = newFreshman(pos, null); p.grade = 1; CLUB.bat.push(p); got.push(p); });
+    ['중간', '선발', '육성', '육성'].forEach(role => { const p = newFreshman(null, role); p.grade = 1; CLUB.pit.push(p); got.push(p); });
+    CLUB.fr8 = 1;
+    renumberClub(CLUB);
+    CLUB.lineup = []; autoLineup(); fixLineup(); assignClubArts(CLUB);
+    saveClub(); applyClub();
+    overlay('kbFr8', '<h3>신입생 8명 입부 완료 · 총 ' + (CLUB.bat.length + CLUB.pit.length) + '명</h3>'
+      + got.map(p => '<div class="kbRow"><b>' + wcEsc(p.name) + '</b><span>' + posName(p) + ' · 1학년 · OVR ' + p.ovr + '</span></div>').join('')
+      + '<button type="button" class="kbInst" data-fr8ok="1">확인</button>');
+  }
+
+  function card(k, x, y, g) {
+    return '<button type="button" class="kbSlot' + (g ? ' on' : '') + '" data-slot="' + k + '" style="left:' + x + '%;top:' + y + '%">' + k
+      + (g ? '<b>' + wcEsc(g.name) + '</b>' + ovrGrade(g.ovr) + '급 · ' + (g.season || '—') + '<br>' + wcEsc(g.pro ? g.team : '미지명')
+        : '<div class="kbSil">👤</div>도전!') + '</button>';
+  }
+  function hofOpen() {
+    if (!hasClub()) return;
+    const d = hofData();
+    overlay('kbHof', '<h3>🏆 명예의 전당 ' + hofCount() + ' / 11 완성</h3><div class="kbDia">' + SLOTS9.map(s => card(s[0], s[1], s[2], d[s[0]])).join('')
+      + '</div><button type="button" class="kbRow" data-kbx="kbHof">닫기</button>');
+  }
+  const line = g => wcEsc(g.name) + ' · ' + wcEsc(g.pos) + ' · OVR ' + g.ovr;
+  function detail(k) {
+    const g = hofData()[k];
+    if (!g) return pick(k);
+    overlay('kbDet', '<h3>' + k + ' · ' + wcEsc(g.name) + '</h3>'
+      + [['등급', ovrGrade(g.ovr) + ' (OVR ' + g.ovr + ')'], ['잠재력', g.pot || '—'], ['졸업 시즌', g.season || '—'], ['프로', g.pro ? wcEsc(g.team) + (g.round ? ' · ' + wcEsc(g.round) : '') : '미지명']]
+        .map(r => '<div class="kbRow"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('')
+      + '<button type="button" class="kbInst" data-pickslot="' + k + '">선수 교체</button><button type="button" class="kbRow" data-kbx="kbDet">닫기</button>');
+  }
+  function pick(k) {
+    const list = (CLUB.grads || []).map((g, i) => ({ g, i })).sort((a, b) => (slotOf(b.g) === k) - (slotOf(a.g) === k) || b.g.ovr - a.g.ovr);
+    overlay('kbDet', '<h3>' + k + ' 슬롯 등록</h3>' + (list.length
+      ? list.map(o => '<button type="button" class="kbRow" data-reg="' + o.i + '" data-rk="' + k + '">' + line(o.g) + '</button>').join('')
+      : '<p>아직 졸업생이 없습니다. 시즌을 마치고 졸업생이 나오면 등록할 수 있습니다.</p>')
+      + '<button type="button" class="kbRow" data-kbx="kbDet">닫기</button>');
+  }
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest && e.target.closest('[data-inst],[data-fr8],[data-fr8go],[data-fr8ok],[data-hof9],[data-slot],[data-pickslot],[data-reg][data-rk],[data-kbx]');
+    if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    const d = el.dataset;
+    if (d.kbx) return close(d.kbx);
+    if (d.fr8) return fr8Open();
+    if (d.fr8go) return fr8Draw();
+    if (d.fr8ok) { close('kbFr8'); renderHub(); return; }
+    if (d.hof9) return hofOpen();
+    if (d.slot) return detail(d.slot);
+    if (d.pickslot) return pick(d.pickslot);
+    if (d.rk) { (CLUB.dia9 || (CLUB.dia9 = {}))[d.rk] = Object.assign({}, CLUB.grads[+d.reg]); saveClub(); close('kbDet'); hofOpen(); return; }
+    if (d.inst) {
+      if (locked()) { toast(MSG); return fr8Open(); }
+      if (st.started && !st.over) { if (useSkip()) adminSkipGame(); return; }
+      if (!SEASON.d || !nextMatchup()) return toast('스킵할 경기가 없습니다');
+      if (!useSkip()) return;
+      if ($('modal').classList.contains('show')) closeModal();
+      const r = seasonQuickMy();
+      renderHub();
+      if (r) quickSumOpen(r);
+    }
+  }, true);
+
+  const guard = (orig, fail) => function () { if (locked()) { toast(MSG); fr8Open(); return fail; } return orig.apply(this, arguments); };
+  openMound = guard(openMound, false);
+  startGame = guard(startGame, false);
+  seasonQuickMy = guard(seasonQuickMy, null);
+  seasonBulkPractice = guard(seasonBulkPractice, null);
+  const hub0 = showHub;
+  showHub = function () { const r = hub0.apply(this, arguments); if (locked()) setTimeout(fr8Open, 60); return r; };
+
+  const host = $('skipBtn') && $('skipBtn').parentNode;
+  if (host) {
+    const b = document.createElement('button');
+    b.id = 'kbInstLive'; b.type = 'button'; b.className = 'kbInst'; b.dataset.inst = '1'; b.hidden = true;
+    host.appendChild(b);
+    setInterval(() => {
+      const live = !!(st.started && !st.over);
+      b.hidden = !live;
+      if (live && b.textContent !== label()) b.textContent = label();
+    }, 500);
+  }
 })();
 </script>
 </body>
