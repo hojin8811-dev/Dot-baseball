@@ -8961,12 +8961,12 @@ html,body{
   </div>
 
   <!-- v38b — 첫 매니저 안내: 오른쪽 투명 전신 · 왼쪽 다크 안내 카드(지금 여기 · 점선 가이드)
-       v89 — 기본 매니저가 남자(강준호)로 바뀌어, 그림은 renderMgrTut()이 현재 매니저로 채운다. -->
+       v89 — 기본 매니저가 남자(배서하)로 바뀌어, 그림은 renderMgrTut()이 현재 매니저로 채운다. -->
   <div id="mgrTut" class="hidden" aria-label="야구부 첫 안내">
     <div class="mtTop"><b>야구부 첫걸음</b><span id="mtStep">1 / 4</span>
       <button class="mtSkip" id="mtSkip">건너뛰기</button></div>
     <div class="mtStage" id="mtStage">
-      <img loading="lazy" decoding="async" class="mtArt" id="mtArt" src="assets/managers/junho_full.webp" alt="강준호">
+      <img loading="lazy" decoding="async" class="mtArt" id="mtArt" src="assets/managers/junho_full.webp" alt="배서하">
       <svg class="mtGuide" id="mtGuide" viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true">
         <path id="mtGuidePath" d="" fill="none" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="4 5" stroke-linecap="round"/>
         <circle id="mtGuideDot" r="3.2" cx="-9" cy="-9" fill="#ffd166"/>
@@ -24108,7 +24108,7 @@ function buildClub() {
   try { localStorage.removeItem(MGR_TUT_KEY); } catch (e) {}   /* v100 — 새 야구부는 첫 안내를 다시 본다 */
   CLUB = {
     v: 38, school: wz.school, name: wz.name.trim() || (s ? s.n : '고교야구부'), tut: { mgr: 0 },
-    /* v89 — 처음 시작은 남자 매니저(강준호) */
+    /* v89 — 처음 시작은 남자 매니저(배서하) */
     mgr: MGR_DEFAULT,
     city: s ? s.r : '전국', nick: s ? s.n : wz.name.trim(), abbr: wz.abbr.toUpperCase() || 'HS',
     color: wz.color, color2: wz.color2, logo: wz.logo, mascot: s ? s.m : '',
@@ -25079,7 +25079,7 @@ const NOTICES = [
     '휴식 중인 투수는 오늘의 마운드에서 [중계]·[마무리]가 잠깁니다. 투수 카드의 체력도 투구 수에 따라 실제로 줄어듭니다.',
     '승부처 직접 타격은 공이 날아오는 투구 구간에만 [지금 스윙!]이 열립니다. 타석 준비·와인드업 입력은 헛스윙이 되지 않습니다.',
     '계투 합작 무실점은 "팀 무실점 승리!"로, 한 투수가 9이닝을 끝낸 경우에만 "완봉승!"으로 적습니다. 첫 안내(튜토리얼)는 완료하거나 건너뛰면 이어하기 때 다시 뜨지 않습니다.',
-    '창단 직후 첫 안내의 남은 단계 줄도 흰 카드 위에서 읽히게 고쳤고, 기본 매니저 강준호의 웹툰(팀 휴식·회식) 초상과 대사가 정상으로 나옵니다. 승부처 직접 타격 중에는 노림 바가 타이밍 게이지를 가리지 않습니다.'
+    '창단 직후 첫 안내의 남은 단계 줄도 흰 카드 위에서 읽히게 고쳤고, 기본 매니저 배서하의 웹툰(팀 휴식·회식) 초상과 대사가 정상으로 나옵니다. 승부처 직접 타격 중에는 노림 바가 타이밍 게이지를 가리지 않습니다.'
   ] },
   { v: 'v99', d: '2026-12-16', t: '숫자 신뢰 5종 — 홈런·타수·승리투수·토스트·구속', b: [
     '홈런 타구가 수비수에게 잡히던 문제를 고쳤습니다. 홈런 사운드와 궤적이 나왔는데 기록은 잡힌 아웃이라 홈런 0으로 남던 것을, 이제 담장을 넘으면 반드시 홈런·안타·타점·타수로 함께 기록합니다.',
@@ -25144,7 +25144,7 @@ const NOTICES = [
     '감독실·라커룸 코치 카드에도 지금 담당 코치의 얼굴이 표시됩니다(선임 전에는 기본 아바타).'
   ] },
   { v: 'v89', d: '2026-12-14', t: '축구 동기화 · 감독 50명 · 경제 구멍 보완', b: [
-    '처음 시작 매니저가 남자 매니저(강준호)로 바뀌었습니다. 한서연·윤채린은 그대로 감독실에서 교체할 수 있습니다.',
+    '처음 시작 매니저가 남자 매니저(배서하)로 바뀌었습니다. 한서연·윤채린은 그대로 감독실에서 교체할 수 있습니다.',
     '감독 50명 · 투수 코치 20명 · 타격 코치 20명 — 등급(S/A/B/C)·성향·몸값을 나란히 보고 선임하세요.',
     '스페셜 매니저 단품 2,200원 · 10명 번들 19,900원, 첫 구매 입문 팩 900원(계정당 1회)이 열렸습니다.',
     '스페셜 매니저는 모두 경기 수입 +5% + 고유 특기 두 줄로 표시됩니다.',
@@ -36539,7 +36539,7 @@ function ensureV18(c) {
   if (typeof c.rv.seed !== 'number') c.rv.seed = 0;
   /* v25 — 야구부 여자 매니저. 기존 세이브에는 기본 매니저(한서연)를 배정 */
   /* v38b — 스페셜 매니저(SP_MGR)도 유효한 매니저 id 로 인정한다.
-     v89 — 기본값이 강준호로 바뀌었지만, 매니저 id 가 아예 없던 아주 옛 세이브는 종전과 같이 한서연으로 채운다. */
+     v89 — 기본값이 배서하로 바뀌었지만, 매니저 id 가 아예 없던 아주 옛 세이브는 종전과 같이 한서연으로 채운다. */
   if (!c.mgr || !(MANAGERS.some(m => m.id === c.mgr) || (typeof SP_MGR !== 'undefined' && SP_MGR.some(m => m.id === c.mgr)))) c.mgr = 'seoyeon';
   /* v89 — 우편함: 옛 세이브에는 v89 안내 우편 1통을 넣어 준다(보상 없음) */
   if (!Array.isArray(c.mail)) { c.mail = []; try { c.mail.push(mailV89Item()); } catch (e) {} }
@@ -37836,7 +37836,7 @@ const CUT = { open: false, key: '', data: null, n: 0 };
 const CUT_LINES = {
   rest: { seoyeon: '다 같이 바닥에 누워요. 오늘은 쉬는 것도 훈련이에요 — 일지에 ‘충전 완료’라고 적어 둘게요!',
           chaerin: '담요 여기 있어요. 발끝까지 덮고 10분만 눈 붙여요. 다 끝나면 제가 깨워 드릴게요.',
-          /* v100 — 기본 매니저 강준호 대사 누락(빈칸 "") 보완 */
+          /* v100 — 기본 매니저 배서하 대사 누락(빈칸 "") 보완 */
           junho: '다들 잠깐 누워 계세요. 스톱워치 끄고 10분 뒤에 제가 깨워 드릴게요!' },
   feast: { seoyeon: '삼겹살 3인분씩 나왔어요! 오늘은 사양 말고 먹어요, 내일부터 다시 달려요!',
            chaerin: '고기 먹고 비타민도 챙겨요. 다들 얼굴에 살이 붙어야 제가 안심하죠.',
@@ -37848,7 +37848,7 @@ const CUT_LINES = {
 function cutMgrLine(key) {
   const m = hasClub() ? myMgr() : (MANAGERS[0] || { id: 'seoyeon' });
   const set = CUT_LINES[key] || {};
-  /* v100 — 대사가 없는 매니저(강준호·스페셜 등)도 빈칸(“”)이 되지 않게 인사말로 채운다 */
+  /* v100 — 대사가 없는 매니저(배서하·스페셜 등)도 빈칸(“”)이 되지 않게 인사말로 채운다 */
   const line = set[m.id] || set.all || (m.intro ? String(m.intro).replace(/^[“"']+|[”"']+$/g, '') : '') || '오늘도 함께 힘내요, 감독님!';
   return { line: line, who: m.name || '매니저', role: m.role || '', art: m.art || 'mgr_1' };
 }
@@ -40339,13 +40339,13 @@ const V18_SAID = { key: '' };
    · SCHOOL_EVENTS에 풋풋한 동급생 이벤트 4종 추가(youth_*.webp)
    ══════════════════════════════════════════════════════════ */
 /* v89 — **처음 시작은 남자 매니저**(호진 님 지시 "처음 시작은 남자 매니저로").
-   강준호가 첫 번째 기본 매니저(무료)이고, 창단하면 그와 함께 시작한다.
+   배서하가 첫 번째 기본 매니저(무료)이고, 창단하면 그와 함께 시작한다.
    한서연·윤채린은 그대로 기본 매니저로 남아 감독실에서 언제든 교체할 수 있다(옛 세이브 100% 호환). */
 const MGR_DEFAULT = 'junho';
 /* v89 — 스페셜 매니저 공통 1줄(축구 Dot-soccer v175 스페셜 비서와 동일하게 경기 수입 +5%) */
 const MGR_SP_BASE = '경기 수입 +5%';
 const MANAGERS = [
-  { id: 'junho', name: '강준호', role: '기록·훈련 매니저', short: '기록·훈련', art: 'mgr_m',
+  { id: 'junho', name: '배서하', role: '기록·훈련 매니저', short: '기록·훈련', art: 'mgr_m',
     effect: '훈련 성장 확률 +8% · 준비도 +1',
     intro: '“감독님, 오늘 훈련 일지 다 써 놨어요. 스톱워치도 챙겼습니다!”',
     lines: [
@@ -40448,7 +40448,7 @@ function setManager(id) {
 }
 function mgrArtUrl(d) {
   if (d && d.sp) return 'assets/managers/' + d.sp + '.webp';
-  /* v89 — 남자 매니저(강준호)는 장면 일러스트가 따로 없어 투명 전신을 그대로 쓴다 */
+  /* v89 — 남자 매니저(배서하)는 장면 일러스트가 따로 없어 투명 전신을 그대로 쓴다 */
   if (d && d.id === 'junho') return 'assets/managers/junho_full.webp';
   return 'assets/scenes/' + ((d && d.art) || 'mgr_1') + '.webp';
 }
@@ -40764,7 +40764,7 @@ let MTUT_GUIDE = null;
 function renderMgrTut() {
   const i = clamp(MTUT.i, 0, MGR_TUT_CUTS.length - 1);
   const c = MGR_TUT_CUTS[i];
-  /* v89 — 안내는 **함께 시작하는 기본 매니저**(창단 직후 = 강준호)가 진행한다.
+  /* v89 — 안내는 **함께 시작하는 기본 매니저**(창단 직후 = 배서하)가 진행한다.
      옛 세이브에서 다시 볼 때는 그 구단의 현재 매니저가 진행한다. */
   const md = (hasClub() ? myMgr() : mgrDef(MGR_DEFAULT)) || mgrDef(MGR_DEFAULT);
   $('mtName').textContent = md.name;
