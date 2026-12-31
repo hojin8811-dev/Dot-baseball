@@ -18012,7 +18012,7 @@ const RUN_LAST = {}; function drawRunnerToken(key, name, x, feet, o) {
   const moving = !!oo.moving;
   /* v66 — 슬라이딩은 달리기 프레임(ff_3)을 눕혀 쓴다 */
   const feet115 = CHIBI.ready.rs_5 && oo.slide > .22;   /* v115 — 발부터 미끄러지는 전용 컷 */
-  const rdl = RUN_LAST[key]; RUN_LAST[key] = { x: x, y: feet }; const rdy = rdl ? feet - rdl.y : 0, rdx = rdl ? x - rdl.x : 0; const dGo = moving && !oo.slide && !feet115 && Math.abs(rdy) > .3 ? (rdy < 0 ? (CHIBI.ready.ru_5 ? 'ru_' : null) : (CHIBI.ready.rd_5 ? 'rd_' : null)) : null; const dIdx = (Math.floor(st.clock * 10 + (oo.seed || 0)) % 6 + 6) % 6; const fr = feet115 ? 'rs_5' : dGo ? dGo + dIdx : oo.slide && CHIBI.ready.sl_3 ? 'sl_' + Math.min(3, Math.floor(clamp(oo.slide, 0, .999) * 4)) : oo.slide ? chibiRunnerRunFrame(0)
+  const rdl = RUN_LAST[key]; RUN_LAST[key] = { x: x, y: feet }; const rdy = rdl ? feet - rdl.y : 0, rdx = rdl ? x - rdl.x : 0; const dGo = moving && !oo.slide && !feet115 && Math.abs(rdy) > .3 ? (rdy < 0 ? (CHIBI.ready.ru_5 ? 'ru_' : null) : (CHIBI.ready.rd_5 ? 'rd_' : null)) : null; const dIdx = (Math.floor(st.clock * 10 + (+oo.seed || 0)) % 6 + 6) % 6; const fr = feet115 ? 'rs_5' : dGo ? dGo + dIdx : oo.slide && CHIBI.ready.sl_3 ? 'sl_' + Math.min(3, Math.floor(clamp(oo.slide, 0, .999) * 4)) : oo.slide ? chibiRunnerRunFrame(0)
            : moving ? chibiRunnerRunFrame((name || '').length * 1.3 + (oo.seed || 0))
                     : (CHIBI.ready.rr_0 ? 'rr_0' : 'ff_0');
   /* 대기 = 살짝 숨쉬기만 · 달리기 = 발구름 높이 */
@@ -18027,7 +18027,7 @@ const RUN_LAST = {}; function drawRunnerToken(key, name, x, feet, o) {
   const halfW = rbx && rbx.h ? (rbx.w * (hgt / rbx.h)) / 2 : hgt * .34;
   const xd = (W - 6 - halfW * 2 > 0) ? clamp(x, 3 + halfW, W - 3 - halfW) : x;
   if (Math.abs(xd - x) > .4) RUN_TOK.n++;
-  const ok = drawFieldChibi(fr, key, xd, feet, { h: hgt, face: dGo && rdx < 0 ? -(oo.face || 1) : (oo.face || 1), bob, alpha: oo.alpha, tag: 'run', ax: runAx,
+  const ok = drawFieldChibi(fr, key, xd, feet, { h: hgt, face: dGo && (dGo === 'rd_' ? rdx > 0 : rdx < 0) ? -(oo.face || 1) : (oo.face || 1), bob, alpha: oo.alpha, tag: 'run', ax: runAx,
     tilt: feet115 ? 0 : (oo.tilt || 0), sy: feet115 || oo.sy == null ? 1 : oo.sy });
   if (ok) {
     if (oo.alpha == null || oo.alpha > .35) drawRunnerMark(xd, feet - hgt - 2.5);
@@ -19203,6 +19203,7 @@ function hitAim(plan) {
     : (lat > 24 ? .50 : .12);
   plan.diveLat = Math.round(lat);
   plan.dive = !!fielderKey && (plan.forceDive != null ? !!plan.forceDive : (lat > 16 && Math.random() < diveP));
+  plan.jump = !!fielderKey && !plan.dive && plan.type === 'liner' && lat > 8;
   return { target, apex, dur, chaseKey, fielderKey, lat, dive: plan.dive };
 }
 /* v115.2 — 타구 순간 '가만히 서 있는 야수'를 없앤다.
@@ -19293,7 +19294,7 @@ function startHit(plan, contactPt) {
      글러브 높이를 미리 고정 좌표(슬롯 y)로 잡아 두던 것을 낙구 지점(target) 기준으로 바꿔,
      공·야수의 도착 지점과 시점이 한 곳에서 맞는다. */
   const fh = fielderKey ? chibiFieldH(target.y) : 0;
-  const catchPt = fielderKey ? { x: target.x, y: target.y - fh * .52 } : null;
+  const catchPt = fielderKey ? { x: target.x, y: target.y - fh * (plan.jump ? .85 : .52) } : null;
   const hops = plan.bunt || plan.buntSingle ? 2 : plan.type === 'ground' ? (plan.willCatch ? 2 : 3)
              : plan.type === 'liner' ? (plan.willCatch ? 1 : 2) : plan.type === 'fly' ? 1 : 0;
 
@@ -19429,7 +19430,7 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
   if (out) {
     A.ball.on = false;
     if (P[fielderKey]) {
-      P[fielderKey].catch = 1;
+      P[fielderKey].catch = 1; P[fielderKey].jumpAt = plan.jump ? st.clock : null;
       /* v35 — 다이빙 포구는 마지막 한 걸음만 몸을 날린다(글러브가 타구 자리에 닿는다) */
       P[fielderKey].dive = plan.dive ? 1 : 0;
       if (plan.dive) {
@@ -19440,7 +19441,7 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
         px0.oy = target.y - SLOTS[fielderKey].y * H;
       }
     }
-    const cp = fielderKey ? { x: target.x, y: target.y - chibiFieldH(target.y) * .52 } : target;
+    const cp = fielderKey ? { x: target.x, y: target.y - chibiFieldH(target.y) * (plan.jump ? .85 : .52) } : target;
     burst(cp.x, cp.y, 8, 'rgba(255,250,220,.9)', 60, .35);
     impactRing(cp.x, cp.y, .8);
     /* v42 — 글러브 포구 스파크 */
@@ -38756,8 +38757,17 @@ function chibiFldFrame(seed, run, cch, dive) {
   /* v35 — ff_1(다이빙)은 **진짜 호수비에서만**. v34까지는 포구 순간(cch>.22)마다 ff_1이 나와
      평범한 땅볼·제자리 포구까지 누워 버렸다. 이제 수비수가 옆으로 달려가 잡는 dive 플래그일 때만.
      (ff_1은 v35에서 ff_0/2/3과 같은 머리·몸 크기로 다시 맞췄다 — chibiRefH 주석 참고) */
+    if (CHIBI.ready.fg_15) {
+    const p = P[seed] || {}, st8 = p.stride || 1;
+    if (dive > .22) return dive > .7 ? 'fg_9' : dive > .45 ? 'fg_10' : 'fg_11';
+    if (p.jumpAt != null && st.clock - p.jumpAt >= 0 && st.clock - p.jumpAt < .55) return st.clock - p.jumpAt < .15 ? 'fg_12' : 'fg_13';
+    if (p.thr && st.clock - p.thr < .62) return st.clock - p.thr < .3 ? 'fg_14' : 'fg_15';
+    if (cch > .22) return cch > .7 ? 'fg_6' : cch > .45 ? 'fg_7' : 'fg_8';
+    if (run > .04) return 'fg_' + (2 + (Math.floor(st.clock * 10 * st8) % 4));
+    return 'fg_' + (Math.floor(st.clock * 1.6 + (String(seed).charCodeAt(1) || 0)) % 2);
+  }
   if (dive > .22) return 'ff_1';
-  if (CHIBI.ready.fg_15) return "fg_" + (Math.abs(Math.floor(st.clock * 12 + (seed || 0))) % 16); if (CHIBI.ready.is_5 && CHIBI.ready.os_5) {
+  if (CHIBI.ready.is_5 && CHIBI.ready.os_5) {
     const of = /LF|CF|RF/i.test(String(seed)), p = of ? 'os_' : 'is_';
     const since = P[seed] && P[seed].thr ? st.clock - P[seed].thr : 9;
     if (since < .62) return p + (of ? (since < .28 ? 6 : 7) : 4 + Math.min(3, Math.floor(since / .155)));   /* v115 — 송구 4컷 */
