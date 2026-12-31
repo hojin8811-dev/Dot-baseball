@@ -17462,10 +17462,10 @@ function drawPitcher() {
   }
   /* v137 — 투수 시인성: 발밑 흰 링 + 외곽 빛 */
   ctx.save();
-  ctx.beginPath(); ctx.ellipse(cx, gy, hgt * .36, hgt * .12, 0, 0, 6.283);
-  ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.fill();
-  ctx.lineWidth = 3.4; ctx.strokeStyle = '#10203f'; ctx.stroke();
-  ctx.lineWidth = 1.8; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx, gy, hgt * .66, hgt * .23, 0, 0, 6.283);
+  ctx.fillStyle = 'rgba(255,225,40,.50)'; ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = '#10203f'; ctx.stroke();
+  ctx.lineWidth = 2.8; ctx.strokeStyle = '#ffe11a'; ctx.stroke();
   ctx.restore();
   ctx.save(); ctx.shadowColor = 'rgba(255,255,255,.95)'; ctx.shadowBlur = 6;
   const ok = drawFieldChibi(fr, key, cx, gy + bob * .3, { h: hgt, face: face, tag: 'pit', sx: sqx, sy: sqy, tilt: tilt });
