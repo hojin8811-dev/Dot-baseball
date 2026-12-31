@@ -2435,6 +2435,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .ofRow{display:flex;align-items:center;gap:6px;width:100%;padding:4px 6px;cursor:pointer;text-align:left;font-family:var(--sans);
   border:1px solid rgba(255,220,150,.14);border-radius:3px;background:linear-gradient(180deg,#151f2b,#182029);color:#e8eef6}
 .ofRow:active{transform:translateY(1px)}
+.ofRow{border-left:4px solid var(--tc,#888)}
+.ofNm{display:flex;align-items:center;gap:5px;min-width:0}
+.ofPos{flex:0 0 auto;padding:1px 5px;border-radius:8px;font-size:8.5px;font-weight:900;font-style:normal;color:#fff;background:var(--tc,#888)}
+.ofTy{display:flex;gap:4px;margin-bottom:5px}
+.ofTy .chip{min-height:44px;padding:0 12px;font-size:12px}
 .ofRow img{flex:0 0 auto;width:26px;height:26px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(217,180,94,.45)}
 .ofRow .w{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:0}
 .ofRow .w b{font-size:11.5px;font-weight:900;color:#fff4d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -27192,16 +27197,25 @@ function officeCoachCards() {
     </div>`;
   }).join('') + `</div>`;
 }
+function pitFormLabel(p) {
+  const tr = Array.isArray(p.traits) ? p.traits : [];
+  const f = tr.find(t => t === 'overhand' || t === 'sidearm' || t === 'under' || t === 'threequarter');
+  return { overhand: '오버핸드', sidearm: '사이드암', under: '언더핸드', threequarter: '쓰리쿼터' }[f] || '';
+}
 function officeStudentRow(p) {
   const gk = p.group || defaultGroup(p);
   const G = TRAIN_GROUPS[gk] || TRAIN_GROUPS[defaultGroup(p)];
   const cond = Math.round(p.cond == null ? 100 : p.cond);
   const cc = cond <= 40 ? ' low' : cond < 70 ? ' mid' : cond >= 85 ? ' hi' : '';
   const ct = cond >= 85 ? '<em>최상</em>' : cond <= 40 ? '<em>지침</em>' : '';
-  return `<button class="ofRow" data-det="${p.pid}">
+  const isPit = !!p.role;
+  const tc = isPit ? '#2f6fed' : '#e0702b';
+  const fl = isPit ? pitFormLabel(p) : '';
+  const hand = p.hand === '좌' ? '좌완' : '우완';
+  return `<button class="ofRow" data-det="${p.pid}" style="--tc:${tc}">
     <img src="${faceUrl(faceOf(p))}" alt="">
-    <span class="w"><b>${p.name}</b><i>${gradeTxt(p)} · ${posName(p)} · ${p.bt}${p.interest ? ` · ${p.interest} 관심` : ''}</i>${condBar(p, { xs: true })}</span>
-    <span class="ofBadge" style="--gc:${G.color}">${G.name}</span>
+    <span class="w"><span class="ofNm"><b>${p.name}</b><em class="ofPos">${isPit ? '투수' : posName(p)}</em></span><i>${isPit ? [gradeTxt(p), fl, hand].filter(Boolean).join(' · ') : gradeTxt(p) + ' · ' + p.bt}${p.interest ? ` · ${p.interest} 관심` : ''}</i>${condBar(p, { xs: true })}</span>
+    <span class="ofBadge" style="--gc:${isPit ? '#a9d2ff' : '#ffc39c'}">${G.name}</span>
     <span class="ofOv">${gradeHtml(p.ovr, 'sm')}<b>${p.ovr}</b></span>
     <span class="ofCond${cc}"><i>컨디션</i>${cond}${ct}</span>
   </button>`;
@@ -27210,8 +27224,11 @@ function hubOffice() {
   const all = rosterPlayers('all', 'ovr');
   const g = HUB.ofGroup || 'all';
   const gd = HUB.ofGrade || 'all';
-  const pool = g === 'all' ? all : all.filter(p => (p.group || defaultGroup(p)) === g);
-  const list = gd === 'all' ? pool : pool.filter(p => gradeNum(p) === Number(gd));
+  const ty = HUB.ofType || 'all';
+  const typed = ty === 'all' ? all : all.filter(p => ty === 'pit' ? !!p.role : !p.role);
+  const pool = g === 'all' ? typed : typed.filter(p => (p.group || defaultGroup(p)) === g);
+  const list0 = gd === 'all' ? pool : pool.filter(p => gradeNum(p) === Number(gd));
+  const list = list0.slice().sort((a, b) => (ty === 'all' ? (!!b.role - !!a.role) : 0));
   const gCount = v => v === 'all' ? pool.length : pool.filter(p => gradeNum(p) === Number(v)).length;
   const avgOvr = R2(all.reduce((s, p) => s + p.ovr, 0) / Math.max(1, all.length));
   const mem = groupMembers();
@@ -27237,6 +27254,7 @@ function hubOffice() {
     <div class="ofSec"><b>매니저</b><i>훈련·컨디션 담당</i></div>
     ${mgrCardHtml()}
     <div class="ofSec"><b>우리 야구부 학생 ${all.length}명</b><i>카드를 누르면 학생 상세 · 훈련조·컨디션·개성${list.length !== all.length ? ` · 지금 ${list.length}명 보는 중` : ''}</i></div>
+    <div class="ofTy">${[['all', '전체', all.length], ['pit', '투수', all.filter(p => !!p.role).length], ['bat', '야수', all.filter(p => !p.role).length]].map(([v, l, n]) => `<button class="chip${ty === v ? ' sel' : ''}" data-ofty="${v}">${l} ${n}</button>`).join('')}</div>
     <div class="ofChips" style="margin-bottom:5px">${OF_GROUP_CHIPS.map(([v, l]) =>
       `<button class="chip${g === v ? ' sel' : ''}" data-ofg="${v}">${l}${v === 'all' ? ' ' + all.length : ' ' + (mem[v] || []).length}</button>`).join('')}</div>
     <div class="ofChips ofGrade" style="margin-bottom:5px">${GRADE_CHIPS.map(([v, l]) =>
@@ -28329,7 +28347,7 @@ $('hub').addEventListener('click', e => {
     misClaimAll();
     return;
   }
-  const el = e.target.closest('[data-pin],[data-fcyes],[data-fcno],[data-tab],[data-lsub],[data-f],[data-g],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-fbranch],[data-fbchoice],[data-act],[data-szarm],[data-mgr],[data-mgrlook],[data-coach],[data-ofg],[data-ofgr],[data-dia],[data-swap],[data-lnsel],[data-cmp],[data-dv],[data-pv],[data-prole],[data-rot],[data-mstart],[data-mmid],[data-mclose],[data-mgo],[data-mcancel]');
+  const el = e.target.closest('[data-pin],[data-fcyes],[data-fcno],[data-tab],[data-lsub],[data-f],[data-g],[data-sort],[data-det],[data-pick],[data-mv],[data-starter],[data-rival],[data-up],[data-fbranch],[data-fbchoice],[data-act],[data-szarm],[data-mgr],[data-mgrlook],[data-coach],[data-ofg],[data-ofgr],[data-ofty],[data-dia],[data-swap],[data-lnsel],[data-cmp],[data-dv],[data-pv],[data-prole],[data-rot],[data-mstart],[data-mmid],[data-mclose],[data-mgo],[data-mcancel]');
   if (!el) return;
   const d = el.dataset;
   /* v50 — 라커룸 다이아몬드 야수 / 투수진 뷰 · 학년 필터 · 투수진 보직/로테이션 */
@@ -28344,6 +28362,7 @@ $('hub').addEventListener('click', e => {
   if (d.rot) { const sp = String(d.rot).split(':'); pitRotMove(sp[0], Number(sp[1])); return; }
   if (d.g) { HUB.grade = d.g; renderHub(); sfx.ui(); return; }
   if (d.ofgr) { HUB.ofGrade = d.ofgr; renderHub(); sfx.ui(); return; }
+  if (d.ofty) { HUB.ofType = d.ofty; renderHub(); sfx.ui(); return; }
   if (d.coach) { openCoachCenter(d.coach); sfx.ui(); return; }
   if (d.ofg) { HUB.ofGroup = d.ofg; renderHub(); sfx.ui(); return; }
   if (d.mgrlook) { mgrStageOpen(d.mgrlook, { mode: 'pick' }); return; }
