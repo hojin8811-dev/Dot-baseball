@@ -35977,7 +35977,7 @@ function openCoachCenter(role) {
     const rows = list.map(x => {
       const on = (CLUB.coach[c.k] || {}).id === x.id;
       /* v44 — 특기 문구를 ' · '로 끊어 칩으로 그린다(각성 +10% 처럼 숫자만 다음 줄로 떨어지던 문제) */
-      const eff = String(x.ef || '').split(' · ').filter(Boolean).map(s2 => `<span>${s2}</span>`).join('');
+      const eff = String(x.ef || '').split(' · ').filter(Boolean).map(s2 => `<span>${s2}</span>`).join('') + (x.tier && x.tier !== '기본' && coachBaseTrain(x.tier) > 0 ? '<span>기본 대비 훈련 +' + (coachBaseTrain(x.tier) * 100).toFixed(1).replace('.0', '') + '%</span>' : '');
       const sig = x.sig ? `<span class="ccSig"><span>${x.sig} 훈련 +${x.sigPct}%</span></span>` : '';
       const blocked = !on && !!lock;
       /* v87 — 이미 이번 시즌 계약이 살아 있으면(선임·재계약 완료) 재계약 버튼은 비활성 */
