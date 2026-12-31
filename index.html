@@ -1,15 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- v90b — GA4 표준 스니펫 교체(GTM 로더 → gtag.js 스니펫 + gtag('config') 1회) -->
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-CCP05WMMWC"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-CCP05WMMWC');
-</script>
+<!-- P0 2026-12-31 — GA4 제거(분석 태그 없음). privacy.html「분석 도구 미사용」은 그대로 둔다. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>꼬마베이스볼 · v114b 고교야구</title>
@@ -16954,7 +16946,10 @@ function nextStep() {
   if (s.onStart) s.onStart();
   if (s.dur === 0 && s.onEnd) { s.onEnd(); nextStep(); }
 }
+/* P0 — ×4 는 감독 패스 혜택. 저장값·자동·단축키·관리 훅 등 어떤 경로로 들어와도 패스가 없으면 ×2 로 되돌린다. */
+function capRateNoPass() { if ((Number(st.rate) || 0) >= 4 && !directorPassState().active) st.rate = 2; }
 function updateSeq(dt) {
+  capRateNoPass();
   const s = st.step; if (!s) return;
   /* v38b — [B-08] x0.5~x4 배속이 진행 중인 투구·주루·결과 시퀀스에도 실제로 걸린다 */
   /* v42 — 타구 임팩트 히트스톱: 시퀀스 시간만 잠깐 늘어나고 이펙트·카메라는 그대로 흐른다 */
@@ -22501,6 +22496,7 @@ document.querySelectorAll('#modeRow [data-hl]').forEach(b => {
 document.querySelectorAll('[data-rate]').forEach(b => {
   b.addEventListener('click', () => {
     if (WCUT.open && WCUT.gameHold) { toast('컷이 끝난 뒤에 바꿀 수 있습니다'); return; }
+    if (Number(b.dataset.rate) >= 4 && !directorPassState().active) { toast('×4 배속은 감독 패스(3,900원) 혜택입니다'); return; }
     st.rate = Number(b.dataset.rate);
     st.paused = false;
     syncButtons();
@@ -37413,9 +37409,9 @@ const SHOP_CATALOG = [
   /* v86 — 《꼬마일레븐 FC》와 같은 「감독 패스 30일」 기간제 하나로 통합(편의 + 광고 제거) */
   { id: 'director_pass', name: '감독 패스 30일', ic: 'bolt', kind: 'repeat',
     link: 'CLUB.pass.directorUntil · 30일',
-    desc: '30일 동안 경기 4배속·광고 제거·훈련 효율 +5%를 함께 씁니다. 기간 중에 다시 사면 남은 기간 뒤에 30일이 더 붙습니다.',
+    desc: '30일 동안 경기 4배속·훈련 효율 +5%를 함께 씁니다. 기간 중에 다시 사면 남은 기간 뒤에 30일이 더 붙습니다.',
     prices: [{ label: '30일', won: 3900 }],
-    perks: ['경기 4배속 · 라인업 프리셋 3칸', '광고 제거 — 3경기마다 5초 광고 없음', '시즌 중 훈련 효율 +5%'] },
+    perks: ['경기 4배속 · 라인업 프리셋 3칸', /* P0 — 광고 미연결: 「광고 제거」 혜택 문구 삭제(광고 붙일 때 복원) */ '시즌 중 훈련 효율 +5%'] },
   { id: 'sp_mgr', name: '스페셜 매니저 영입', ic: 'crown', kind: 'perm',
     link: 'CLUB.mgrSp · 감독실 교체',
     desc: '감독실에 잠금 진열된 스페셜 매니저 10명을 한 명씩 영입합니다. 살 때마다 다음 단계 매니저가 열립니다.',
