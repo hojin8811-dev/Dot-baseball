@@ -24113,7 +24113,7 @@ function buildClub() {
     city: s ? s.r : '전국', nick: s ? s.n : wz.name.trim(), abbr: wz.abbr.toUpperCase() || 'HS',
     color: wz.color, color2: wz.color2, logo: wz.logo, mascot: s ? s.m : '',
     bat: d.bat16, pit: d.pit8,
-    lineup: [], starter: '', rec: { w: 0, l: 0 }, form: [], created: Date.now(),
+    lineup: [], starter: '', rec: { w: 0, l: 0 }, form: [], created: Date.now(), pick1: 0,
     funds: START_FUNDS, fame: 12, cur2: 1, fac: Object.assign({}, START_FAC),
     fa: null, faTaken: [], ai: {}, deals: [], lastCuts: [], keep: [], dr: null, grads: [],
     shop: { owned: {} }, pass: {}, coachMk: 0,
@@ -38991,10 +38991,63 @@ function trDraw() {
   g.textAlign = 'left'; g.textBaseline = 'middle';
   g.fillText('훈련 중 · 6개 조', 23 * s, 15.8 * s);
 }
+/* v129 — 1학년 신입생 뽑기: 새로 창단한 게임(CLUB.pick1 === 0)에서 한 번만. 후보 5명(야수 3·투수 2)을 newFreshman 으로 만들어
+   감독이 한 명 고른다. 정원(roomFor)을 넘지 않으면 추가되고, 뽑은 뒤에는 pick1 = 1 로 닫힌다. 뽑지 않아도 창단 로스터로 경기 가능. */
+function fr1Bar(el) {
+  let box = document.getElementById('fr1Bar');
+  if (!box) { box = document.createElement('div'); box.id = 'fr1Bar'; el.parentNode.insertBefore(box, el); }
+  const ok = hasClub() && CLUB.pick1 === 0 && (roomFor(false) > 0 || roomFor(true) > 0);
+  if (!ok) { box.innerHTML = ''; box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.style.cssText = 'display:block;margin:6px 10px;';
+  box.innerHTML = '<button type="button" id="fr1Go" style="width:100%;min-height:44px;border-radius:10px;border:1px solid #c0a06c;background:linear-gradient(160deg,#3a2a13,#171006);color:#ffd166;font-weight:800;font-size:14px;">⭐ 1학년 신입생 뽑기 (한 번만)</button>';
+  const go = document.getElementById('fr1Go'); if (go) go.onclick = openFr1Pick;
+}
+function openFr1Pick() {
+  if (!hasClub() || CLUB.pick1 !== 0) return;
+  const cands = [];
+  const cnt = { C: 0, IF: 0, OF: 0 };
+  CLUB.bat.forEach(p => { const g = normPos3(p.pos); cnt[g] = (cnt[g] || 0) + 1; });
+  const order = ['C', 'IF', 'OF'].sort((a, b) => (cnt[a] || 0) - (cnt[b] || 0));
+  for (let i = 0; i < 3; i++) { const p = newFreshman(order[i % 3], null); cands.push(p); }
+  for (const role of ['중간', '선발']) { const p = newFreshman(null, role); cands.push(p); }
+  let m = document.getElementById('fr1Modal');
+  if (m) m.remove();
+  m = document.createElement('div'); m.id = 'fr1Modal';
+  m.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px;';
+  const rows = cands.map((p, i) => {
+    const isPit = !!p.role;
+    const room = roomFor(isPit) > 0 && clubTotal() < ROSTER_CAP;
+    return '<div style="display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #3a3322;border-radius:10px;background:#120e08;margin-bottom:6px;">' +
+      '<div style="flex:1;min-width:0;"><b style="color:#fff;font-size:15px;">' + wcEsc(p.name) + '</b><div style="color:#bfae86;font-size:12px;">' + (isPit ? pitRoleLabel(p.role) : posName(p)) + ' · 1학년 · OVR ' + p.ovr + '</div></div>' +
+      '<button type="button" data-fr1="' + i + '" ' + (room ? '' : 'disabled') + ' style="min-width:72px;min-height:44px;border-radius:8px;border:1px solid #c0a06c;background:' + (room ? '#3a2a13' : '#222') + ';color:' + (room ? '#ffd166' : '#777') + ';font-weight:800;">' + (room ? '영입' : '정원 가득') + '</button></div>';
+  }).join('');
+  m.innerHTML = '<div style="width:min(420px,100%);max-height:86vh;overflow:auto;background:#0d0a06;border:1px solid #c0a06c;border-radius:14px;padding:14px;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><b style="color:#ffd166;font-size:16px;">1학년 신입생 뽑기</b><button type="button" id="fr1X" style="min-width:44px;min-height:44px;background:none;border:0;color:#fff;font-size:20px;">✕</button></div>' +
+    '<p style="color:#bfae86;font-size:12px;margin:0 0 8px;">한 명만 고를 수 있습니다. 나머지는 돌아갑니다.</p>' + rows + '</div>';
+  document.body.appendChild(m);
+  const cancel = () => { const x = document.getElementById('fr1Modal'); if (x) x.remove(); };
+  document.getElementById('fr1X').onclick = cancel;
+  m.querySelectorAll('[data-fr1]').forEach(btn => btn.onclick = () => {
+    const p = cands[+btn.dataset.fr1];
+    if (!p || CLUB.pick1 !== 0) return cancel();
+    const isPit = !!p.role;
+    if (roomFor(isPit) <= 0 || clubTotal() >= ROSTER_CAP) { toast('정원이 가득 차서 영입할 수 없습니다'); return; }
+    (isPit ? CLUB.pit : CLUB.bat).push(p);
+    CLUB.pick1 = 1;
+    renumberClub(CLUB);
+    CLUB.lineup = []; autoLineup(); fixLineup(); assignClubArts(CLUB);
+    saveClub();
+    cancel();
+    renderTrainPanel();
+    toast('1학년 신입생 ' + p.name + ' 영입 완료');
+  });
+}
 function renderTrainPanel() {
   const el = $('trPanel');
   if (!el || !hasClub()) return;
   campBar115(el);
+  fr1Bar(el);
   const mem = groupMembers();
   const foc = focusList();
   const focusCard = `<div class="trFocus">
