@@ -10285,6 +10285,26 @@ function seasonNew(myKey) {
 /* v47 — 새 시즌 시작은 한 곳에서. 결과 모달(대회 결과 · 졸업식)에서 누르든 시즌 탭에서 누르든
    같은 초기화가 되어야 한다. v46까지 모달 쪽은 훈련 횟수·준비도·이벤트/선배 기록을 초기화하지 않아
    시즌2가 **훈련 0회 · 동급생 이벤트 40경기 잠금**으로 시작됐다. */
+/* v146 — 감독 패스: 비시즌 자동 진행. 스카우트(파견비·파견권) → 남은 라운드 자동 지명 → 새 시즌 */
+function offAutoAsk() {
+  if (!stoveOpen() || !directorPassState().active) return;
+  const d = draftState();
+  const cost = d.started ? '스카우트는 이미 파견했습니다.' : itemState().scout > 0 ? '스카우트 파견권 1장을 씁니다.' : (CLUB.funds || 0) >= scoutFee() ? `스카우트 파견비 <b>${money(scoutFee())}</b>을 씁니다.` : '파견비가 부족해 스카우트는 건너뜁니다.';
+  openModal('비시즌 자동 진행', '감독 패스', `<div class="mNote">${cost}<br>남은 지명은 성장 가능성 순으로 자동 선택하고 새 시즌을 시작합니다.<br>확정되지 않은 중학부 오퍼는 입학하지 않습니다.</div><div class="mFoot"><button class="mkGo" data-act="offauto">자동 진행</button></div>`);
+}
+function offAutoRun() {
+  if (!stoveOpen() || !directorPassState().active) return;
+  let d = draftState();
+  if (!d.started && (itemState().scout > 0 || (CLUB.funds || 0) >= scoutFee())) { startDraft(); d = draftState(); }
+  for (let i = 0; i < 3 && d.started && !d.done; i++) {
+    const left = d.pool.filter(p => d.taken.indexOf(p.did) < 0).sort((a, b) => (b.pot - a.pot) || (b.ovr - a.ovr));
+    if (!left.length) break;
+    const r = d.round;
+    draftPick(left[0].did);
+    if (d.round === r) draftSkip();
+  }
+  startNewSeason();
+}
 function startNewSeason() {
   let offPrev = null;   /* v75 — 비시즌 결산 결과(졸업·입학 명단) — 새 시즌 첫 화면에서 한 번 보여 준다 */
   /* v75 — 비시즌 마무리: [새 시즌 시작]을 누를 때 **그때까지 모은 중학부 진학 확정(관심 50+)과
@@ -25266,7 +25286,7 @@ const NOTICES = [
     '스페셜 매니저는 모두 경기 수입 +5% + 고유 특기 두 줄로 표시됩니다.',
     'OB 드림팀 승리 보상이 운영비 +20만원 · 명성 +2 (주 1회 · 시즌 5회)로, 주간 미션 보상이 개당 5~12만원으로 조정됐습니다.'
   ] },
-  { v: 'v88', d: '2026-12-14', t: 'GA4 · 초반 텍스트 다이어트', b: [
+  { v: 'v88', d: '2026-12-14', t: '초반 텍스트 다이어트', b: [
     '첫 매니저 안내 4단계 본문이 절반으로 짧아졌습니다(335자 → 165자).',
     '경기장 상단 정보 카드와 주자 다이아몬드·LIVE 배지의 겹침을 정리했습니다.',
     '오프닝 4컷 · 학교 설명 · 창단 안내를 톡으로 바로 넘길 수 있습니다.'
@@ -25278,7 +25298,7 @@ const NOTICES = [
   ] },
   { v: 'v86', d: '2026-12-14', t: '관리자 상점 가격표 정리', b: [
     '스페셜 매니저 단품 하나 · 동문회 후원 팩 운영비 +400만원.',
-    '「감독 패스 30일」 3,900원(경기 4배속 · 광고 제거 · 훈련 효율 +5%).'
+    '「감독 패스 30일」 3,900원(무제한 즉시 스킵 · 비시즌 자동 진행 · 훈련 효율 +5%).'
   ] },
   { v: 'v85', d: '2026-12-14', t: '장기 리텐션 3종', b: [
     'OB 프로 활약 소식통 · 명예의전당 카드 한 줄.',
@@ -28630,6 +28650,7 @@ $('hub').addEventListener('click', e => {
   }
   else if (a === 'szresult') openSeasonResult();
   else if (a === 'newseason') startNewSeason();
+  else if (a === 'offautoask') offAutoAsk();
   else if (a === 'select') showSelect();
   else if (a === 'standings') openStandings();
   else if (a === 'newclub') newClubTap();
@@ -29850,6 +29871,7 @@ function stoveCardHtml() {
     <div class="btns">
       <button data-act="draft">신입생 스카우트</button>
       <button data-act="mjschool">중학부 연계</button>
+      ${directorPassState().active ? '<button data-act="offautoask">⚡ 비시즌 자동 진행</button>' : ''}
       ${pend ? '<button data-act="mjevent">교류전 진행</button>' : ''}
     </div>
   </div>`;
@@ -30213,6 +30235,8 @@ $('modal').addEventListener('click', e => {
   }
   if (d.admback) { const p0 = (window.__ADMIT || [])[0]; closeModal(); if (p0) { window.__ADMIT = [p0]; openAdmit(); } return; }
   if (d.act === 'newseason') { startNewSeason(); return; }
+  if (d.act === 'offautoask') { offAutoAsk(); return; }
+  if (d.act === 'offauto') { offAutoRun(); return; }
   if (d.act) return;
   if (d.mk) { MK.tab = d.mk; MK.pos = 'all'; MK.team = 'all'; MK.q = ''; MK.sort = 'ovr'; openMarket(d.mk); return; }
   if (d.mkp || d.mks) {
@@ -37544,9 +37568,9 @@ const SHOP_CATALOG = [
   /* v86 — 《꼬마일레븐 FC》와 같은 「감독 패스 30일」 기간제 하나로 통합(편의 + 광고 제거) */
   { id: 'director_pass', name: '감독 패스 30일', ic: 'bolt', kind: 'repeat',
     link: 'CLUB.pass.directorUntil · 30일',
-    desc: '30일 동안 무제한 즉시 스킵과 훈련 효율 +5%를 함께 씁니다. 기간 중에 다시 사면 남은 기간 뒤에 30일이 더 붙습니다.',
+    desc: '30일 동안 무제한 즉시 스킵, 비시즌 자동 진행, 훈련 효율 +5%를 함께 씁니다. 기간 중에 다시 사면 남은 기간 뒤에 30일이 더 붙습니다.',
     prices: [{ label: '30일', won: 3900 }],
-    perks: ['무제한 즉시 스킵 (무료는 하루 3경기)', '라인업 프리셋 3칸', '시즌 중 훈련 효율 +5%'] },
+    perks: ['무제한 즉시 스킵 (무료는 하루 3경기)', '비시즌 자동 진행', '라인업 프리셋 3칸', '시즌 중 훈련 효율 +5%'] },
   { id: 'sp_mgr', name: '스페셜 매니저 영입', ic: 'crown', kind: 'perm',
     link: 'CLUB.mgrSp · 감독실 교체',
     desc: '감독실에 잠금 진열된 스페셜 매니저 10명을 한 명씩 영입합니다. 살 때마다 다음 단계 매니저가 열립니다.',
