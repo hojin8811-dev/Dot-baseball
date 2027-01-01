@@ -28957,7 +28957,8 @@ function genDraftPool(lvIn) {
     .forEach(role => plan.push({ role }));
   const takenBat = [], takenPit = [];
   /* v26 — 우리 학교 스타일 성향을 그대로 이어받은 유망주가 모인다 */
-  return withTraitBias(c.school || 0, () => plan.map((o, i) => {
+  /* v147 — 후보 풀의 ★5도 최대 1명(기존 부원에 ★5가 4명 이상이면 0명) */
+  return capFiveStars(withTraitBias(c.school || 0, () => plan.map((o, i) => {
     const u = r();
     const isElite = u < elite;
     /* v55 — 스카우트 1학년 풀 34~48 → 48~58
@@ -28971,7 +28972,20 @@ function genDraftPool(lvIn) {
     p.did = 'dr' + (i + 1);
     p.elite = isElite;
     return p;
-  }));
+  })));
+}
+function capFiveStars(list) {
+  const had = CLUB.bat.concat(CLUB.pit).filter(p => scoutStars(p) >= 5).length;
+  const allow = had >= 4 ? 0 : 1;
+  list.filter(p => scoutStars(p) >= 5)
+    .sort((a, b) => scoutScoreOf(b) - scoutScoreOf(a))
+    .slice(allow)
+    .forEach(p => {
+      const over = scoutScoreOf(p) - (SCOUT_STAR_CUT[3] - 1);
+      p.pot = clamp(Math.floor((Number(p.pot) || p.ovr) - over), p.ovr, 94);
+      if (scoutStars(p) >= 5) p.hiddenPot = 8;
+    });
+  return list;
 }
 /* v23 — 잠재 숫자 대신 스카우트 별(★1~5). 스카우트 ★가 낮으면 흐리게 보인다. */
 function potText(p) { return starStr(p); }
