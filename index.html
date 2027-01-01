@@ -40854,8 +40854,7 @@ function renderMgrTut() {
   $('mtTip').textContent = c.tip;
   $('mtDots').innerHTML = MGR_TUT_CUTS.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
   $('mtPrev').disabled = i === 0;
-  /* v111 — 자동 표시는 한 장씩 분산: [확인]으로 닫으면 다음 카드는 다음 허브 복귀 때 뜬다 */
-  $('mtNext').textContent = MTUT.auto ? '확인' : (i === MGR_TUT_CUTS.length - 1 ? '시작하기' : '다음');
+  $('mtNext').textContent = i === MGR_TUT_CUTS.length - 1 ? '완료' : '다음';
   const art = $('mtArt');
   const artUrl = mgrFullUrl(md);
   if (art && art.getAttribute('src') !== artUrl) { art.src = artUrl; art.alt = md.name; }
@@ -40874,17 +40873,10 @@ function openMgrTut(auto) {
   return true;
 }
 function mgrTutGo(d) {
-  /* v111 — 자동 분산 카드: [확인]이면 단계만 저장하고 닫는다(마지막 장이면 완료 처리) */
-  if (d > 0 && MTUT.auto) {
-    if (MTUT.i >= MGR_TUT_CUTS.length - 1) { closeMgrTut(false); return MTUT.i; }
-    if (hasClub()) {
-      CLUB.tut = Object.assign({}, CLUB.tut || {}, { mgrStep: MTUT.i + 1 });
-      saveClub();
-    }
-    MTUT.open = false; MTUT.auto = false;
-    $('mgrTut').classList.add('hidden');
-    try { NAV.stack = NAV.stack.filter(x => x !== 'mgrTut'); } catch (e) {}
-    return MTUT.i;
+  /* v141 — [다음]/화면 터치는 닫지 않고 다음 단계로. 자동 표시는 본 단계만 저장 · 4단계 [완료]에서만 종료 */
+  if (d > 0 && MTUT.auto && MTUT.i < MGR_TUT_CUTS.length - 1 && hasClub()) {
+    CLUB.tut = Object.assign({}, CLUB.tut || {}, { mgrStep: MTUT.i + 1 });
+    saveClub();
   }
   if (d > 0 && MTUT.i >= MGR_TUT_CUTS.length - 1) { closeMgrTut(false); return MTUT.i; }
   MTUT.i = clamp(MTUT.i + d, 0, MGR_TUT_CUTS.length - 1);
@@ -41899,6 +41891,11 @@ $('mtSkip').addEventListener('click', () => closeMgrTut(true));
 /* v140 — 튜토리얼은 [다음]/[확인]/[이전]/[건너뛰기] 버튼으로만 이동·닫힘 */
 $('mtPrev').addEventListener('click', () => mgrTutGo(-1));
 $('mtNext').addEventListener('click', () => mgrTutGo(1));
+/* v141 — 1~3단계는 화면 아무 곳이나 터치해도 다음 단계(버튼은 제 동작) · 4단계는 [완료]/[건너뛰기]만 */
+$('mgrTut').addEventListener('click', e => {
+  if (!MTUT.open || e.target.closest('button:not([data-mtcut])') || MTUT.i >= MGR_TUT_CUTS.length - 1) return;
+  mgrTutGo(1);
+});
 window.addEventListener('resize', () => {
   if (!MTUT.open) return;
   setTimeout(() => { try { MTUT_GUIDE = mtutGuide(); } catch (e) {} }, 70);
@@ -46769,7 +46766,12 @@ function v66SkipUi() {
     + '.mndFoot .mndRow2 .kbInst{flex:1.6;height:44px;min-height:44px;margin:0;white-space:nowrap}'
     + '.mndFoot .mndRow2 .mndCancel{flex:1;height:44px;min-height:44px;white-space:nowrap}'
     + '#kbInstLive.kbInst{position:absolute;left:6px;right:auto;top:27px;z-index:8;width:auto;height:29px;min-height:0;margin:0;padding:0 10px;border-radius:999px;border-width:1px;font-size:11px;white-space:nowrap}'
-    + '#skipBtn#skipBtn{top:60px}#venueTag#venueTag{top:84px}';
+    + '#skipBtn#skipBtn{top:60px}#venueTag#venueTag{top:84px}'
+    /* v141 — 홈 진행 현황: 가로 flex 라서 안쪽이 글자 폭(약 68%)만 차지하던 것 → 세로로 꽉 채움 */
+    + '#hub#hub .vhHero{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%;box-sizing:border-box}'
+    + '#hub#hub .vhHero>.vhHeroIn{width:100%!important;max-width:100%!important;box-sizing:border-box;align-self:stretch!important}'
+    + '#hub#hub .vhHero>.vhHeroIn>*{width:100%!important;max-width:100%!important;box-sizing:border-box;align-self:stretch!important}'
+    + '#hub#hub .vhHero>.vhInfoBtn{position:absolute;left:auto;right:6px;top:4px;z-index:5;width:auto}';
   document.head.appendChild(css);
 
   function todayRec() {
@@ -46791,7 +46793,7 @@ function v66SkipUi() {
   }
   const left = () => Math.max(0, 3 - (todayRec().n | 0));
   const liveLabel = () => directorPassActive() ? '⚡ 무제한 스킵' : '⚡ 즉시 스킵 (' + left() + '/3)';
-  window.kbInstBtn = kind => '<button type="button" class="kbInst" data-inst="1"' + (locked() ? ' disabled' : '') + '>' + (kind === 'mound' && !directorPassActive() ? '⚡ 즉시 스킵 (남은 ' + left() + '/3)' : label()) + '</button>';
+  window.kbInstBtn = kind => '<button type="button" class="kbInst" data-inst="1"' + (locked() ? ' disabled' : '') + '>' + (kind === 'mound' && !directorPassActive() ? '<span style="filter:brightness(.3)">⚡</span> 즉시 스킵 (남은 ' + left() + '/3)' : label()) + '</button>';
 
   const SLOTS9 = [['중견', 50, 9], ['좌익', 16, 17], ['우익', 84, 17], ['유격', 31, 34], ['2루', 69, 34], ['선발', 50, 48], ['3루', 14, 55], ['1루', 86, 55], ['중계', 20, 76], ['마무리', 80, 76], ['포수', 50, 88]];
   const slotOf = g => { const s = String(g.pos || ''); if (s.indexOf('마무리') >= 0) return '마무리'; if (s.indexOf('중') === 0 && s !== '중견') return '중계'; return s; };
