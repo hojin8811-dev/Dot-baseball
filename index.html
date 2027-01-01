@@ -17366,7 +17366,7 @@ function drawFielders() {
     const ballP = VIEW.on ? VIEW.ball : (A.ball.on ? A.ball : null);
     const hgt = chibiFieldH(gy);
     /* v24 — 다이빙캐치 → 헤저드 뒤 송구(ff_4)까지 이어서 보여 준다 */
-    if (dv > .22) P[k].thr = st.clock;
+    if (dv > .22 && !P[k].miss) P[k].thr = st.clock;
     const fr = chibiFldFrame(k, run, cch, dv);
     const face = dv > .05 ? ddir : (ballP ? (ballP.x < cx ? -1 : 1) : (cx > home.x + 2 ? -1 : 1));   /* v115 — 공이 없으면 홈 쪽을 본다 */
     /* v33 — 다이빙 순간(ff_1)에 글러브 쪽으로 한 걸음 더 내미는 런지 */
@@ -17713,6 +17713,33 @@ function drawBatArc(pv, cur, gh) {
   ctx.beginPath(); ctx.arc(tx, ty, r * .34, 0, 6.283); ctx.fill();
   ctx.restore();
 }
+/* v143 — 흰 아크 1회: 스프라이트(mb_5~8) 배트 끝 좌표를 그대로 따라간다. 256px 프레임 좌표 */
+const MB_TIP = [[56, 169], [150, 186], [221, 131], [215, 83], [198, 40]];
+function v143SwingArc(x, y, hgt, face, fr, sw) {
+  if (sw < .16 || sw > .38) return;
+  const bx = CHIBI.box[fr];
+  if (!bx) return;
+  const k = hgt / (chibiRefH(fr) || bx.h);
+  const head = clamp((sw - .16) / .14, .08, 1), fade = sw > .30 ? clamp((.38 - sw) / .08, 0, 1) : 1;
+  const pt = u => {
+    const n = MB_TIP.length - 1, i = Math.min(n - 1, Math.floor(u * n)), t = u * n - i;
+    const p0 = MB_TIP[Math.max(0, i - 1)], p1 = MB_TIP[i], p2 = MB_TIP[i + 1], p3 = MB_TIP[Math.min(n, i + 2)];
+    const c = j => .5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t * t * t);
+    return [c(0), c(1)];
+  };
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(face * k, k); ctx.translate(-(bx.ax == null ? bx.cx : bx.ax), -bx.y1);
+  ctx.lineCap = 'round';
+  const N = 20, tail = Math.max(0, head - .65);
+  for (let i = 0; i < N; i++) {
+    const a = pt(tail + (head - tail) * i / N), b = pt(tail + (head - tail) * (i + 1) / N), w = (i + 1) / N;
+    ctx.strokeStyle = 'rgba(255,255,250,' + (.9 * w * fade) + ')';
+    ctx.lineWidth = 2 + 11 * w;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  }
+  ctx.restore();
+  M42.last.swing = { sw: Math.round(sw * 100) / 100, ghosts: 1, ph: Math.round(head * 100) / 100 };
+}
 function drawBatter() {
   const key = battingKey();
   const p = tokenPos('bat');
@@ -17735,7 +17762,7 @@ function drawBatter() {
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
   /* v140 — 대기 자세도 100f 시트 mb_0 (미세 호흡) */
-  const useB = !!CHIBI.ready.mb_0 && (!(sw >= 0) || !!CHIBI.ready.mb_11); const bfr = useB ? 'mb_' + (sw >= 0 ? Math.min(11, Math.floor(clamp(sw / 1.25, 0, .999) * 12)) : 0) : chibiBatFrame(sw); const ok = drawFieldChibi(bfr, key, cx + dx, gy + breathe, { h: hgt, face: useB ? -face : face, tag: 'bat', ax: useB ? undefined : (CHIBI.ready.bs_5 ? 72 : BAT_AX) });
+  const useB = !!CHIBI.ready.mb_0 && (!(sw >= 0) || !!CHIBI.ready.mb_11); const bfr = useB ? 'mb_' + (sw >= 0 ? Math.min(11, Math.floor(clamp(sw / .48, 0, .999) * 12)) : 0) : chibiBatFrame(sw); const ok = drawFieldChibi(bfr, key, cx + dx, gy + breathe, { h: hgt, face: useB ? -face : face, tag: 'bat', ax: useB ? undefined : (CHIBI.ready.bs_5 ? 72 : BAT_AX) });
   if (!ok && CHIBI.fail[chibiBatFrame(sw)]) {
     const pv0 = batPivot(dx, breathe);
     const angF = face === -1 ? Math.PI - ang : ang;
@@ -17749,6 +17776,7 @@ function drawBatter() {
     ctx.strokeStyle = 'rgba(70,32,14,.55)'; ctx.lineWidth = .7; ctx.stroke();
     ctx.restore();
   }
+  if (useB) v143SwingArc(cx + dx, gy + breathe, hgt, -face, bfr, sw); else {
   drawBatArc({ x: cx + dx, y: gy + breathe - hgt * .52, r: hgt * .42 }, ang);
   /* v42 — 배트 스윙 호 잔상 2장 */
   if (sw >= 0 && sw <= 1.15) {
@@ -17756,6 +17784,7 @@ function drawBatter() {
     drawBatArc(pvA, ang, 1);
     drawBatArc(pvA, ang, 2);
     M42.last.swing = { sw: Math.round(sw * 100) / 100, ghosts: 3, ph: Math.round(clamp(sw / .52, 0, 1) * 100) / 100 };
+  }
   }
   if (!VIEW.on) drawNamePlate(cx + dx - side * 15, gy + 5, b.name, key);   /* v25 — 포수와 겹치지 않게 바깥쪽으로 */
   if (!VIEW.on && sw >= 0 && sw < .30 && Math.random() < .5) {
@@ -17915,7 +17944,7 @@ function drawCatcher() {
   const cap = VIEW.on ? VIEW.cat : (A.cat.catch || 0);
   /* v24 — 포수는 홈플레이트 뒤에서 투수를 마주 보는 뒷모습 fc_0~3 */
   const hgt = chibiFieldH(gy) * .94;
-  const useC = !!CHIBI.ready.mc_0 && (!(cap > .02) || !!CHIBI.ready.mc_7); const catFr = useC ? 'mc_' + (cap > .02 ? Math.min(7, Math.floor(clamp(cap, 0, .999) * 8)) : 0) : chibiCatFrame();
+  const useC = !!CHIBI.ready.mk_0 && !!CHIBI.ready.mk_7; const catFr = useC ? 'mk_'   /* v143 — catcher_back_8f.webp 가 들어오면 자동 전환 */  + (cap > .02 ? Math.min(7, Math.floor(clamp(cap, 0, .999) * 8)) : 0) : chibiCatFrame();
   const ok = drawFieldChibi(catFr, key, cx, gy + bob * .3, { h: hgt, face: 1, tag: 'cat' });
   /* v44 — 그림이 아직 로드 중이면 동그란 사진 토큰을 잠깐 그리지 않는다(첫 렌더 레이스).
      로드에 실패했을 때만 예비 토큰으로 대신한다. */
@@ -19056,9 +19085,9 @@ function throwPitch(key) {
       A.ball.trail.push({ x: A.ball.x, y: A.ball.y, a: .85, t: Math.round(p * 100) / 100 });
       const tn = (PITCH_VIS[pt.key] || PITCH_VIS.fast).n;
       while (A.ball.trail.length > tn) A.ball.trail.shift();
-      if (plan.kind !== 'take' && p > .46 && !A.bat.swingStarted && !man) {
+      if (plan.kind !== 'take' && (CHIBI.ready.mb_11 ? (1 - p) * pitchDur <= .22 * .26 : p > .46) && !A.bat.swingStarted && !man) {
         A.bat.swingStarted = true;
-        A.swing = 0;
+        A.swing = 0; A.swingDur = .26;
       }
     },
     onEnd() { if (!man) resolvePitch(plan, glovePt); }
@@ -19260,9 +19289,64 @@ function v115Support(plan, target, dur, chaseKey) {
     }
   }
 }
+/* v143 — 추격 시간 분리: 아웃은 낙구 전에 도착해 포구 대기, 안타는 1~2발 늦게 도착. 반응 지연 + 가속 곡선 */
+function v143Chase(f, plan, pl, dur, caught) {
+  const def = pl && pl.stats && pl.stats[4] ? Number(pl.stats[4][1]) || 60 : 60;
+  const q = clamp(((def + spd52(pl)) / 2 - 45) / 45, 0, 1);
+  f.delay = .14 - .06 * q;
+  if (caught && plan.dive) {   /* 다이빙 호수비: 조금 모자라게 달려가 마지막에 몸을 날린다 */
+    f.dur = Math.max(.2, dur); f.tx = lerp(f.sx, f.tx, .80); f.ty = lerp(f.sy, f.ty, .80); f.curve = 'in';
+  } else if (caught) {
+    f.dur = Math.max(.2, dur * (.78 - .08 * q)); f.curve = 'in';
+    f.wait = plan.type === 'ground' || plan.bunt ? 'fg_6' : plan.type === 'liner' ? 'fg_7' : 'fg_8';
+  } else {
+    f.dur = Math.max(.2, dur * (1.35 - .17 * q)); f.curve = 'late'; f.land = dur;
+  }
+  f.delay = Math.min(f.delay, f.dur * .4);
+}
+/* v143 — 안타: 공이 야수 앞에 떨어져 한 번 더 튕기며 빠지고, 야수가 끝까지 쫓아가 줍는다(어려운 타구는 다이빙 미스) */
+function v143Pickup(plan, target, key, runs) {
+  const p = P[key], s = SLOTS[key];
+  if (!p || !s) return null;
+  const now = () => ({ x: s.x * W + (p.ox || 0), y: s.y * H + (p.oy || 0) });
+  const h = chibiFieldH(target.y), f0 = now();
+  let vx = target.x - f0.x, vy = target.y - f0.y, d = Math.hypot(vx, vy);
+  if (d < 2) { vx = target.x < W * .5 ? -1 : 1; vy = -.4; d = Math.hypot(vx, vy); }
+  const end = { x: clamp(target.x + vx / d * h * .75, W * .07, W * .93), y: clamp(target.y + vy / d * h * .40, H * .18, H * .74) };
+  const miss = (plan.type === 'liner' || plan.type === 'ground') && Math.random() < .55;
+  const dur = miss ? 1.0 : .52;
+  return { end: end, step: {
+    name: 'pickup', dur: dur,
+    onStart() {
+      if (!runs.spawned) {
+        runs.moves.filter(m => m.from !== 0).forEach((m, i) => spawnRunner(battingKey(), m.from, m.to, i * .12, m.name, !m.out, m.spd));
+        runs.spawned = true;
+      }
+      const c = now();
+      p.miss = miss;
+      if (miss) { p.dive = 1; p.diveDir = (target.x - c.x) < -1 ? -1 : 1; p.run = 0; V143.miss++; }
+      A.fielders[key] = { tx: end.x, ty: end.y, sx: c.x, sy: c.y, t: 0, dur: dur * .92, delay: miss ? .50 : 0, curve: 'in', stride: p.stride || 1 };
+      A.ball.on = true; A.ball.big = 0; A.ball.sc = .76; A.ball.x = target.x; A.ball.y = target.y; A.ball.trail.length = 0; A.ball.groundY = target.y;
+      V143.pickup++;
+    },
+    onUpdate(q) {
+      const k = easeOut(clamp(q / .72, 0, 1));
+      A.ball.x = lerp(target.x, end.x, k);
+      A.ball.groundY = lerp(target.y, end.y, k);
+      A.ball.z = Math.abs(Math.sin(k * Math.PI * 2)) * h * .42 * (1 - k);
+      A.ball.y = A.ball.groundY - A.ball.z;
+    },
+    onEnd() {
+      A.ball.on = false; A.fielders[key] = null;
+      p.dive = 0; p.miss = false; p.ox = end.x - s.x * W; p.oy = end.y - s.y * H;
+      p.catch = .6; p.thr = st.clock;
+    }
+  } };
+}
+const V143 = { pickup: 0, miss: 0 };
 function startHit(plan, contactPt) {
   st.lastPlan = plan;
-  A.swing = Math.max(A.swing, .58);
+  A.swing = CHIBI.ready.mb_11 ? .22 : Math.max(A.swing, .58);   /* v143 — 임팩트 = mb_5 */
   /* v77 — 정타 티어: 홈런 · 2루타/3루타(장타) · 그 외
      · 타자의 최종 진루(computeRuns)로 가른다 — 나중에 3루타가 생겨도 같은 식으로 잡힌다. */
   const runs = computeRuns(plan);
@@ -19306,6 +19390,7 @@ function startHit(plan, contactPt) {
     P[chaseKey].stride = stride52(slotPlayer(chaseKey));
     A.fielders[chaseKey] = { tx: target.x, ty: target.y, sx: SLOTS[chaseKey].x * W + (P[chaseKey].ox || 0),
       sy: SLOTS[chaseKey].y * H + (P[chaseKey].oy || 0), t: 0, dur: Math.max(.12, dur), stride: P[chaseKey].stride };
+    v143Chase(A.fielders[chaseKey], plan, slotPlayer(chaseKey), dur, !!fielderKey);
   }
   try { v115Support(plan, target, dur, chaseKey); } catch (e) {}
   /* v51 — 잡히는 타구는 **공이 떨어지는 지점에서 외야수가 기다리는 자세로 잡는다**.
@@ -19444,8 +19529,10 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
   const hr99 = plan.type === 'homer' && !out;
   if (hr99) st.cnt.hr++;
   const fk = fieldingKey(), bk = battingKey();
-  if (chaseKey) A.fielders[chaseKey] = null;
+  if (chaseKey) { A.fielders[chaseKey] = null; if (P[chaseKey]) P[chaseKey].wait = null; }
+  FIELDER_SLOTS.forEach(k => { if (P[k]) P[k].air = false; });
   if (out) {
+    if (P[fielderKey]) P[fielderKey].air = plan.type !== 'ground' && !plan.bunt;
     A.ball.on = false;
     if (P[fielderKey]) {
       P[fielderKey].catch = 1; P[fielderKey].jumpAt = plan.jump ? st.clock : null;
@@ -19715,8 +19802,9 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
      · 포구된 타구(아웃)에는 달지 않는다. 외야로 빠진 안타·라인드라이브만.
      · 주자는 송구 스텝에서 함께 출발해, 공이 내야로 들어오는 동안 베이스를 돈다. */
   let relayStep = null;
+  const pick143 = (!out && chaseKey && plan.type !== 'homer' && !plan.error && !plan.bunt && !plan.buntSingle && !plan.infSingle) ? v143Pickup(plan, target, chaseKey, runs) : null;
   if (!out && plan.zone === 'out' && plan.type !== 'homer' && !plan.error) {
-    const bx = { x: target.x, y: target.y - 6 };
+    const bx = pick143 ? { x: pick143.end.x, y: pick143.end.y - 6 } : { x: target.x, y: target.y - 6 };
     const cutKey = target.x < W * .5 ? 'fSS' : 'f2B';
     /* v91 — 컷오프맨이 **중간 지점으로 뛰어 나와** 받는다(제자리에서 받지 않는다).
        슬롯 위치와 타구 지점 사이 40% 지점까지 달려 나가 글러브를 내밀고, 받은 뒤 다시 꺾어 던진다. */
@@ -19775,6 +19863,7 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
     };
   }
   const steps = [
+    ...(pick143 ? [pick143.step] : []),
     ...(throwStep ? [throwStep] : []),
     ...(throwStep2 ? [throwStep2] : []),
     ...(relayStep ? [relayStep] : []),
@@ -21882,7 +21971,8 @@ function update(dt, seqDt) {
        예전엔 지수 감쇠라 짧은 라인드라이브에서 야수가 몇 px 못 미친 채로 아웃이 났다. */
     if (f.dur) {
       f.t = Math.min(f.dur, (f.t || 0) + dt);
-      const e = easeOut(clamp(f.t / f.dur, 0, 1));
+      const dl = f.delay || 0, x = clamp((f.t - dl) / Math.max(.05, f.dur - dl), 0, 1);
+      const e = f.curve === 'in' ? 1 - (1 - x) * (1 - x) : f.curve === 'late' ? x * (1.3 - .3 * x) : easeOut(x);
       p.ox = lerp(f.sx, f.tx, e) - s.x * W;
       p.oy = lerp(f.sy, f.ty, e) - s.y * H;
     } else {
@@ -21894,7 +21984,8 @@ function update(dt, seqDt) {
     if (f.bk && f.dur && f.t >= f.dur) {
       p.run = 0; f.hold = (f.hold || 0) + dt;
       if (f.hold > (f.holdMax || .8)) A.fielders[k] = null;
-    } else p.run = 1;
+    } else if (f.wait && f.t >= f.dur) { p.run = 0; p.wait = f.wait; }
+    else { p.run = f.delay && f.t < f.delay ? 0 : 1; p.wait = null; }
   }
   FIELDER_SLOTS.forEach(k => {
     const s = SLOTS[k], p = P[k];
@@ -38229,7 +38320,7 @@ function ps115Load() {
   if (PS115_ON) return;
   PS115_ON = true;
   sheet115Load();
-  pm12Load(); motSheetLoad("batter_swing_12f.webp", "mb_", 12); motSheetLoad("catcher_action_8f.webp", "mc_", 8); motSheetLoad("fielder_common_16f.webp", "fg_", 16); motSheetLoad("runner_slide_4f.webp", "sl_", 4); motSheetLoad("runner_up_diag_6f.webp", "ru_", 6); motSheetLoad("runner_down_diag_6f.webp", "rd_", 6);
+  pm12Load(); motSheetLoad("batter_swing_12f.webp", "mb_", 12); motSheetLoad("catcher_back_8f.webp", "mk_", 8); motSheetLoad("fielder_common_16f.webp", "fg_", 16); motSheetLoad("runner_slide_4f.webp", "sl_", 4); motSheetLoad("runner_up_diag_6f.webp", "ru_", 6); motSheetLoad("runner_down_diag_6f.webp", "rd_", 6);
   const im = new Image();
   im.decoding = 'async';
   im.onload = () => {
@@ -38771,8 +38862,9 @@ function chibiFldFrame(seed, run, cch, dive) {
     if (dive > .22) return dive > .7 ? 'fg_9' : dive > .45 ? 'fg_10' : 'fg_11';
     if (p.jumpAt != null && st.clock - p.jumpAt >= 0 && st.clock - p.jumpAt < .55) return st.clock - p.jumpAt < .15 ? 'fg_12' : 'fg_13';
     if (p.thr && st.clock - p.thr < .62) return st.clock - p.thr < .3 ? 'fg_14' : 'fg_15';
-    if (cch > .22) return cch > .7 ? 'fg_6' : cch > .45 ? 'fg_7' : 'fg_8';
+    if (cch > .22) return p.air ? 'fg_8' : cch > .7 ? 'fg_6' : cch > .45 ? 'fg_7' : 'fg_8';
     if (run > .04) return 'fg_' + (2 + (Math.floor(st.clock * 10 * st8) % 4));
+    if (p.wait) return p.wait;
     return 'fg_' + (Math.floor(st.clock * 1.6 + (String(seed).charCodeAt(1) || 0)) % 2);
   }
   if (dive > .22) return 'ff_1';
@@ -38796,7 +38888,7 @@ function chibiFldFrame(seed, run, cch, dive) {
 function chibiCatFrame() {
   const stage = VIEW.on ? VIEW.stage : st.stage;
   const cap = VIEW.on ? VIEW.cat : (A.cat && A.cat.catch ? A.cat.catch : 0);
-  if (CHIBI.ready.cs_5) {
+  if (!CHIBI.ready.fc_0 && CHIBI.ready.cs_5) {   /* v143 — 뒷모습 fc_0~3 우선 */
     if (stage === 'steal') {
       if (CS115_T == null || st.clock < CS115_T) CS115_T = st.clock;
       const k = st.clock - CS115_T;
