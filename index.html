@@ -17901,7 +17901,7 @@ function pitchCorner(key, lean) {
   return { x: c.x * k, y: c.y * k };
 }
 /* v25 — 포수 미트 위치(스프라이트 실측). 발밑 기준 비율 x · y (스프라이트 높이 1 기준) */
-const CAT_MITT = { cs_0: [-.35, -.35], cs_1: [-.42, -.51], cs_2: [-.35, -.43], cs_3: [-.32, -.51], cs_4: [-.29, -.57], cs_5: [-.29, -.51], cs_6: [-.29, -.51], cs_7: [-.29, -.51], fc_0: [-.214, -.347], fc_1: [-.277, -.523], fc_2: [-.214, -.463], fc_3: [-.248, -.539] };
+const CAT_MITT = { cs_0: [-.35, -.35], cs_1: [-.42, -.51], cs_2: [-.35, -.43], cs_3: [-.32, -.51], cs_4: [-.29, -.57], cs_5: [-.29, -.51], cs_6: [-.29, -.51], cs_7: [-.29, -.51], fc_0: [-.214, -.347], fc_1: [-.277, -.523], fc_2: [-.214, -.463], fc_3: [-.248, -.539], mc_0: [-.27, -.63], mc_1: [-.38, -.70], mc_2: [-.30, -.67], mc_3: [-.23, -.63], mc_4: [0, -.22], mc_5: [-.24, -.62], mc_6: [-.27, -.60], mc_7: [-.08, -.58] };
 function catMittPt() {
   const fr = chibiCatFrame();
   const feetY = SLOTS.cat.y * H;
@@ -17920,9 +17920,9 @@ function catCatchPt() {
   const feetY = SLOTS.cat.y * H;
   const zx = (st.zone && isFinite(st.zone.zx)) ? clamp(st.zone.zx, -1.6, 1.6) : 0;
   const zy = (st.zone && isFinite(st.zone.zy)) ? clamp(st.zone.zy, -1.6, 1.6) : 0;
-  if (CHIBI.ready.fc_2) {
+  if (CHIBI.ready.mc_2 || CHIBI.ready.fc_2) {
     const hgt = chibiFieldH(feetY) * .94;
-    const m = CAT_MITT.fc_2;
+    const m = CHIBI.ready.mc_2 ? CAT_MITT.mc_2 : CAT_MITT.fc_2;
     const c = pitchCorner();
     return { x: SLOTS.cat.x * W + hgt * m[0] + zx * hgt * .085 + c.x,
              y: feetY + hgt * m[1] + zy * hgt * .075 + c.y };
@@ -17944,7 +17944,7 @@ function drawCatcher() {
   const cap = VIEW.on ? VIEW.cat : (A.cat.catch || 0);
   /* v24 — 포수는 홈플레이트 뒤에서 투수를 마주 보는 뒷모습 fc_0~3 */
   const hgt = chibiFieldH(gy) * .94;
-  const useC = !!CHIBI.ready.mk_0 && !!CHIBI.ready.mk_7; const catFr = useC ? 'mk_'   /* v143 — catcher_back_8f.webp 가 들어오면 자동 전환 */  + (cap > .02 ? Math.min(7, Math.floor(clamp(cap, 0, .999) * 8)) : 0) : chibiCatFrame();
+  const catFr = chibiCatFrame();   /* v144 — 뒷모습 mc_0~7 */
   const ok = drawFieldChibi(catFr, key, cx, gy + bob * .3, { h: hgt, face: 1, tag: 'cat' });
   /* v44 — 그림이 아직 로드 중이면 동그란 사진 토큰을 잠깐 그리지 않는다(첫 렌더 레이스).
      로드에 실패했을 때만 예비 토큰으로 대신한다. */
@@ -38320,7 +38320,7 @@ function ps115Load() {
   if (PS115_ON) return;
   PS115_ON = true;
   sheet115Load();
-  pm12Load(); motSheetLoad("batter_swing_12f.webp", "mb_", 12); motSheetLoad("catcher_back_8f.webp", "mk_", 8); motSheetLoad("fielder_common_16f.webp", "fg_", 16); motSheetLoad("runner_slide_4f.webp", "sl_", 4); motSheetLoad("runner_up_diag_6f.webp", "ru_", 6); motSheetLoad("runner_down_diag_6f.webp", "rd_", 6);
+  pm12Load(); motSheetLoad("batter_swing_12f.webp", "mb_", 12); motSheetLoad("catcher_back_8f.webp", "mc_", 8); motSheetLoad("fielder_common_16f.webp", "fg_", 16); motSheetLoad("runner_slide_4f.webp", "sl_", 4); motSheetLoad("runner_up_diag_6f.webp", "ru_", 6); motSheetLoad("runner_down_diag_6f.webp", "rd_", 6);
   const im = new Image();
   im.decoding = 'async';
   im.onload = () => {
@@ -38888,7 +38888,18 @@ function chibiFldFrame(seed, run, cch, dive) {
 function chibiCatFrame() {
   const stage = VIEW.on ? VIEW.stage : st.stage;
   const cap = VIEW.on ? VIEW.cat : (A.cat && A.cat.catch ? A.cat.catch : 0);
-  if (!CHIBI.ready.fc_0 && CHIBI.ready.cs_5) {   /* v143 — 뒷모습 fc_0~3 우선 */
+  /* v144 — 뒷모습 8컷: mc_0 사인 대기 · mc_1 미트 세팅 · mc_2~3 포구 · mc_4 블로킹 · mc_5~7 2루 송구 */
+  if (CHIBI.ready.mc_7) {
+    if (stage === 'steal') {
+      if (CS115_T == null || st.clock < CS115_T) CS115_T = st.clock;
+      const k = st.clock - CS115_T;
+      return k < .16 ? 'mc_5' : k < .32 ? 'mc_6' : 'mc_7';
+    }
+    CS115_T = null;
+    if (cap > .02) return (st.zone && st.zone.zy > 1.05) ? 'mc_4' : cap > .6 ? 'mc_2' : 'mc_3';
+    return (stage === 'windup' || stage === 'release' || stage === 'pitch' || stage === 'flight' || stage === 'contact') ? 'mc_1' : 'mc_0';
+  }
+  if (CHIBI.ready.cs_5) {
     if (stage === 'steal') {
       if (CS115_T == null || st.clock < CS115_T) CS115_T = st.clock;
       const k = st.clock - CS115_T;
@@ -38921,7 +38932,7 @@ function v20FrameOf(fr, tag) {
   if (/^(fp_|ps_)/.test(fr)) return chibiPitFrameLegacy(A.pit);
   if (/^(fb_|bat_up_)/.test(fr)) return chibiBatFrameLegacy(A.swing);
   if (/^bs_/.test(fr)) return chibiBatFrameLegacy(A.swing);
-  if (/^(fc_|cs_)/.test(fr)) return 'catch_0';
+  if (/^(fc_|cs_|mc_)/.test(fr)) return 'catch_0';
   if (/^(is_|os_|rs_)/.test(fr)) return 'field_0';
   if (/^ff_/.test(fr)) return (/^ff_[23]$/.test(fr)) ? chibiRunFrameLegacy(0) : 'field_0';
   return fr;
