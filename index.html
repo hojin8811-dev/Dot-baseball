@@ -46827,9 +46827,8 @@ function v66SkipUi() {
   const FR_GRD = ['D', 'C', 'B', 'A', 'S'];
   const frPick = r => r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1));
   function frRoll(hasFive) {
-    const x = Math.random();
-    const t = x < .23 ? 1 : x < .58 ? 2 : x < .88 ? 3 : x < .98 ? 4 : 5;
-    return (t === 5 && hasFive) ? 4 : t;
+    const x = Math.random();   /* v142 — S급은 따로 1명 확정, 나머지 7명: ★1~2 60% · ★3 30% · ★4 10% */
+    return x < .24 ? 1 : x < .60 ? 2 : x < .90 ? 3 : 4;
   }
   function frTune(p, t) {
     let want = frPick(FR_OVR[t - 1]);
@@ -46844,6 +46843,171 @@ function v66SkipUi() {
     p.pot = clamp(frPick(FR_POT[t - 1]) - facMod('scout', 'scoutScore', 0), p.ovr, 94);
   }
   window.kbFrTest = { roll: frRoll, tune: frTune };
+  /* v142 — 신입생 스카우트 카드 공개 연출 (타자 4 · 투수 4 · S급 1명 확정) */
+  const FR_FORM = { overhand: '오버핸드', threequarter: '쓰리쿼터', sidearm: '사이드암', under: '언더핸드' };
+  const FR_PITPOS = { '선발': '선발', '중간': '중계', '마무리': '마무리' };
+  const frDesc = p => p.role ? '투수 · ' + (FR_FORM[pm12Form(p)] || '오버핸드') + ' · ' + (pitFace(p) === -1 ? '좌완' : '우완') + ' · ' + (FR_PITPOS[p.role] || p.role)
+    : '타자 · ' + posName(p);
+  const frStars = n => '★'.repeat(n);
+  const fvCss = document.createElement('style');
+  fvCss.textContent = '#kbFr8.kbShow{padding:0;background:#05060c;overflow:hidden;touch-action:manipulation}'
+    + '.kbStage{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;user-select:none;cursor:pointer}'
+    + '.kbTop{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:center;z-index:6;font:900 14px var(--sans)}'
+    + '.kbAll{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #c0a06c;background:#1b150a;color:#ffd166;font:900 13px var(--sans);cursor:pointer}'
+    + '.kbCard{--c:#b9c2cc;position:relative;z-index:2;width:min(290px,78vw);height:430px;max-height:66vh;border-radius:18px;border:4px solid var(--c);background:linear-gradient(170deg,#1b2233,#0a0d16);box-shadow:0 0 0 1px #000,0 10px 30px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 10px;box-sizing:border-box;overflow:hidden}'
+    + '.kbCard.t3{--c:#4aa3ff;box-shadow:0 0 22px rgba(74,163,255,.75)}.kbCard.t4{--c:#c58bff;box-shadow:0 0 30px rgba(197,139,255,.85),0 0 60px rgba(255,200,90,.35)}.kbCard.t5{--c:#ffd54a;box-shadow:0 0 40px #ffcc33,0 0 90px rgba(255,190,40,.7);background:radial-gradient(circle at 50% 45%,#6b4a0c,#1a1104 70%)}'
+    + '.kbCard.t5::before{content:"";position:absolute;inset:-40% -20%;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,225,130,.28) 0 7deg,transparent 7deg 20deg);animation:kbSpin 9s linear infinite}'
+    + '.kbCard>*{position:relative}.kbArt{width:100%;flex:1 1 0;min-height:0;display:flex;align-items:flex-end;justify-content:center}.kbArt canvas,.kbArt img{max-width:100%;max-height:100%;object-fit:contain}'
+    + '.kbCard.t5 .kbArt canvas{filter:drop-shadow(0 0 12px #ffd54a) drop-shadow(0 8px 6px rgba(0,0,0,.7))}'
+    + '.kbQ{font:900 120px/1 var(--num);color:var(--c);text-shadow:0 0 28px var(--c);margin:auto}'
+    + '.kbStars{font-size:22px;color:var(--c);letter-spacing:2px}.kbName{font:900 24px var(--sans)}.kbMeta{font:800 12px var(--sans);color:#d5def0;text-align:center}.kbOvr{font:900 18px var(--num);color:#fff}'
+    + '.kbOpen{animation:kbPop .28s ease-out}.kbTremble{animation:kbTr .11s linear infinite,kbZoom .85s ease-in forwards}.kbShake{animation:kbSh .5s linear}.kbShake2{animation:kbSh2 .9s linear}'
+    + '.kbBanner{position:relative;z-index:4;font:900 27px var(--sans);white-space:nowrap;color:#fff3b0;text-shadow:0 0 12px #ff9d00,0 3px 0 #7a4200;animation:kbBan .5s cubic-bezier(.2,1.8,.4,1)}'
+    + '.kbHint{font:700 12px var(--sans);color:#8f9ab0;z-index:2}.kbFlash{position:absolute;inset:0;z-index:5;pointer-events:none;animation:kbFl .45s ease-out forwards}.kbDark{position:absolute;inset:0;z-index:5;pointer-events:none;background:#000}'
+    + '.kbCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.kbDark~.kbCv{z-index:6}'
+    + '.kbSum h4{margin:8px 0 5px;color:#9fc3ff;font-size:13px}.kbSum .kbRow{align-items:center;justify-content:flex-start;padding:5px 7px;margin-bottom:4px}.kbSum .kbAv{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#26304a;flex:0 0 auto;border:2px solid #56607a}'
+    + '.kbSum .kbTx{flex:1;min-width:0}.kbSum .kbTx b{display:block}.kbSum .kbTx span{font-size:11px;color:#c5cde0}.kbSum .kbRt{text-align:right;font-size:11px;white-space:nowrap}.kbSum .kbRt b{display:block;font-size:13px}'
+    + '.kbSum .kbRow.s5{border:2px solid #ffd54a;background:linear-gradient(90deg,#4a3206,#1d1404);box-shadow:0 0 12px rgba(255,200,60,.6)}.kbSum .s5 .kbAv{border-color:#ffd54a}.kbSum .s5 .kbRt{color:#ffe27a}'
+    + '@keyframes kbSpin{to{transform:rotate(360deg)}}@keyframes kbPop{0%{transform:scale(.7) rotateY(80deg)}100%{transform:none}}'
+    + '@keyframes kbTr{0%,100%{translate:0 0;rotate:0deg}25%{translate:-4px 1px;rotate:-1.5deg}75%{translate:4px -1px;rotate:1.5deg}}@keyframes kbZoom{to{scale:1.13}}'
+    + '@keyframes kbSh{0%,100%{translate:0 0}20%{translate:-6px 3px}40%{translate:6px -3px}60%{translate:-4px -2px}80%{translate:4px 2px}}'
+    + '@keyframes kbSh2{0%,100%{translate:0 0}10%{translate:-16px 9px}20%{translate:15px -10px}30%{translate:-13px -8px}45%{translate:11px 8px}60%{translate:-8px 5px}75%{translate:6px -4px}90%{translate:-3px 2px}}'
+    + '@keyframes kbBan{0%{transform:scale(3);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes kbFl{from{opacity:.95}to{opacity:0}}';
+  document.head.appendChild(fvCss);
+
+  function frTone(freq, at, dur, type, vol) {
+    const c = SFX.ctx; if (!c || !SFX.bus || SFX.muted) return;
+    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(SFX.bus); o.start(t); o.stop(t + dur + .03);
+  }
+  function frSound(t) {
+    try {
+      sfxUnlock();
+      if (t <= 3) frTone(t === 3 ? 660 : 420, 0, .09, 'triangle', .22);
+      else if (t === 4) [784, 1047, 1319].forEach((f, i) => frTone(f, i * .09, .35, 'triangle', .22));
+      else {
+        [[523, 0, .16], [523, .15, .16], [523, .3, .16], [659, .45, .3], [784, .75, .2], [1047, .95, 1.1]].forEach(n => { frTone(n[0], n[1], n[2], 'sawtooth', .16); frTone(n[0] / 2, n[1], n[2], 'square', .08); });
+        [1319, 1568, 2093].forEach(f => frTone(f, .95, 1.1, 'triangle', .1));
+      }
+    } catch (e) {}
+  }
+
+  /* 선수 그림: 타자 = 스윙 시트 대기 컷, 투수 = 본인 투구폼 릴리스 컷(좌완 반전) · 팀 색 적용 */
+  function frArt(box, p, tries) {
+    if (!box.isConnected && tries) return;
+    const m = p.role ? PM12[pm12Form(p)] : null;
+    const fr = p.role ? (m ? m[0] + (m[2] - 1) : '') : 'mb_0';
+    const tex = CHIBI.ready[fr] ? chibiFieldTex(fr, st.my) : null, b = CHIBI.box[fr];
+    if (!tex || !b) {
+      if (!tries) { try { ps115Load(); } catch (e) {} box.innerHTML = portImg(p, !!p.role); }
+      if ((tries | 0) < 40) setTimeout(() => frArt(box, p, (tries | 0) + 1), 120);
+      return;
+    }
+    const x0 = b.x0 == null ? 0 : b.x0, y0 = b.y0 == null ? 0 : b.y0, w = Math.min(b.w, tex.width - x0), h = Math.min(b.h, tex.height - y0);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    if (p.role && pitFace(p) === -1) { g.translate(w, 0); g.scale(-1, 1); }
+    g.drawImage(tex, x0, y0, w, h, 0, 0, w, h);
+    c.style.height = '100%'; c.dataset.frame = fr;
+    box.innerHTML = ''; box.appendChild(c);
+  }
+
+  /* 파티클: 4성 = 스파크, 5성 = 번개 + 황금·무지개 컨페티 + 폭죽 */
+  function frBurst(cv, big) {
+    const W0 = cv.clientWidth, H0 = cv.clientHeight, g = cv.getContext('2d');
+    cv.width = W0; cv.height = H0;
+    const gold = ['#ffd54a', '#fff1a8', '#ffab00'], rain = ['#ff4d6d', '#ffa62b', '#ffe94a', '#4be08a', '#4ab8ff', '#b07cff'];
+    const ps = [];
+    const boom = (x, y, n, sp) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = sp * (.3 + Math.random()); ps.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (big ? 2 : 0), r: 2 + Math.random() * (big ? 5 : 2.5), c: (big && i % 2 ? rain : gold)[i % (big && i % 2 ? 6 : 3)], life: 1, rot: a }); } };
+    boom(W0 / 2, H0 * .47, big ? 170 : 45, big ? 9 : 6);
+    if (big) { setTimeout(() => boom(W0 * .22, H0 * .25, 70, 6), 350); setTimeout(() => boom(W0 * .8, H0 * .3, 70, 6), 650); }
+    const t0 = performance.now();
+    (function tick(now) {
+      if (!cv.isConnected) return;
+      const el = now - t0; g.clearRect(0, 0, W0, H0);
+      if (big && el < 420) for (let k = 0; k < 3; k++) {
+        let x = W0 * (.15 + k * .35), y = 0; g.beginPath(); g.moveTo(x, y);
+        while (y < H0 * .5) { y += 26 + Math.random() * 30; x += (Math.random() - .5) * 60; g.lineTo(x, y); }
+        g.strokeStyle = '#fff4b0'; g.lineWidth = 3; g.shadowColor = '#ffc400'; g.shadowBlur = 18; g.stroke(); g.shadowBlur = 0;
+      }
+      for (let i = ps.length - 1; i >= 0; i--) {
+        const q = ps[i]; q.x += q.vx; q.y += q.vy; q.vy += .16; q.vx *= .985; q.rot += .2; q.life -= big ? .0075 : .025;
+        if (q.life <= 0) { ps.splice(i, 1); continue; }
+        g.save(); g.globalAlpha = Math.min(1, q.life * 2); g.translate(q.x, q.y); g.rotate(q.rot); g.fillStyle = q.c; g.fillRect(-q.r, -q.r / 2, q.r * 2, q.r); g.restore();
+      }
+      if (ps.length || el < 900) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  function frSummary(list, total) {
+    const m = document.getElementById('kbFr8');
+    if (m) m.remove();
+    const row = p => {
+      const s = scoutStars(p), src = faceDataUrl(p, !!p.role, 76);
+      return '<div class="kbRow' + (s === 5 ? ' s5' : '') + '">' + (src ? '<img class="kbAv" alt="" src="' + src + '">' : portImg(p, !!p.role, ' class="kbAv"'))
+        + '<div class="kbTx"><b>' + wcEsc(p.name) + '</b><span>' + frDesc(p) + '</span></div><div class="kbRt">' + frStars(s) + '<b>' + ovrGrade(p.ovr) + '급 · OVR ' + p.ovr + '</b></div></div>';
+    };
+    overlay('kbFr8', '<div class="kbSum"><h3>신입생 8명 입부 완료 · 총 ' + total + '명</h3><h4>타자 4명</h4>' + list.filter(p => !p.role).map(row).join('')
+      + '<h4>투수 4명</h4>' + list.filter(p => p.role).map(row).join('') + '<button type="button" class="kbInst" data-fr8ok="1">확인</button></div>');
+  }
+
+  function frReveal(got, total) {
+    const five = got.find(p => scoutStars(p) === 5);
+    const order = got.filter(p => p !== five);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
+    if (five) order.splice(4 + Math.floor(Math.random() * 4), 0, five);
+    let m = document.getElementById('kbFr8');
+    if (m) m.remove();
+    m = document.createElement('div'); m.id = 'kbFr8'; m.className = 'kbOv kbShow'; document.body.appendChild(m);
+    let i = 0, opened = false, openedAt = 0, timer = 0;
+    const S = window.kbFrShow = { hold: !!window.KB_FR_HOLD, order: order.map(p => scoutStars(p)), index: 0, phase: 'back', next: () => step() };
+    const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(() => { if (m.isConnected) fn(); }, ms); };
+    const done = () => { clearTimeout(timer); frSummary(got, total); };
+    function back() {
+      const t = scoutStars(order[i]); opened = false; S.index = i; S.phase = 'back';
+      m.innerHTML = '<div class="kbStage"><div class="kbTop"><span>스카우트 ' + (i + 1) + ' / 8</span><button type="button" class="kbAll">전체 공개</button></div>'
+        + '<div class="kbCard t' + t + (t === 4 ? ' kbTremble' : '') + '"><div class="kbQ">?</div></div><div class="kbHint">터치하면 바로 공개</div>'
+        + (t === 5 ? '<div class="kbDark"></div><canvas class="kbCv"></canvas>' : '') + '</div>';
+      if (t === 5) { const c = m.querySelector('.kbCv'); c.width = c.clientWidth; c.height = c.clientHeight; const g = c.getContext('2d'); g.strokeStyle = '#ffd54a'; g.shadowColor = '#ffb000'; g.shadowBlur = 25; g.lineWidth = 6; g.beginPath(); g.arc(c.width / 2, c.height * .47, 110, 0, 6.283); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(c.width / 2, c.height * .47, 138, 0, 6.283); g.stroke(); }
+      later(open, t === 5 ? 400 : t === 4 ? 850 : 220);
+    }
+    function open() {
+      if (opened) return;
+      const p = order[i], t = scoutStars(p); opened = true; openedAt = performance.now(); S.phase = 'open';
+      const st0 = m.querySelector('.kbStage');
+      st0.querySelectorAll('.kbDark,.kbCv,.kbHint').forEach(x => x.remove());
+      const card = st0.querySelector('.kbCard'); card.className = 'kbCard t' + t + ' kbOpen';
+      card.innerHTML = '<div class="kbStars">' + frStars(t) + '</div><div class="kbArt"></div><div class="kbName">' + wcEsc(p.name) + '</div><div class="kbMeta">' + frDesc(p) + '</div><div class="kbOvr">' + ovrGrade(p.ovr) + '급 · OVR ' + p.ovr + '</div>';
+      frArt(card.querySelector('.kbArt'), p, 0);
+      if (t === 5) card.insertAdjacentHTML('beforebegin', '<div class="kbBanner">★ 5성 초특급 유망주 ★</div>');
+      st0.insertAdjacentHTML('beforeend', '<div class="kbHint">터치하면 ' + (i === 7 ? '결과 보기' : '다음 선수') + '</div>');
+      if (t >= 4) {
+        st0.insertAdjacentHTML('beforeend', '<div class="kbFlash" style="background:' + (t === 5 ? '#fff2b8' : 'radial-gradient(circle,#ffe6a0,#8a3ccf)') + '"></div><canvas class="kbCv"></canvas>');
+        st0.classList.add(t === 5 ? 'kbShake2' : 'kbShake');
+        frBurst(st0.querySelector('.kbCv'), t === 5);
+      }
+      frSound(t);
+      if (!S.hold) later(step, t === 5 ? 3500 : t === 4 ? 1500 : 900);
+    }
+    function step() {
+      if (!m.isConnected) return;
+      if (!opened) return open();
+      i++;
+      if (i >= order.length) return done();
+      back();
+    }
+    m.addEventListener('click', e => {
+      e.stopPropagation();
+      if (e.target.closest('.kbAll')) return done();
+      if (opened && performance.now() - openedAt < (scoutStars(order[i]) === 5 ? 900 : 150)) return;
+      if (!opened && scoutStars(order[i]) === 5) return;
+      step();
+    });
+    back();
+  }
+
   function fr8Draw() {
     if (!locked()) return;
     const cnt = {};
@@ -46851,16 +47015,14 @@ function v66SkipUi() {
     const order = ['C', 'IF', 'OF'].sort((a, b) => (cnt[a] || 0) - (cnt[b] || 0));
     const got = [];
     [order[0], order[1], order[2], order[1]].forEach(pos => { const p = newFreshman(pos, null); p.grade = 1; CLUB.bat.push(p); got.push(p); });
-    ['중간', '선발', '육성', '육성'].forEach(role => { const p = newFreshman(null, role); p.grade = 1; CLUB.pit.push(p); got.push(p); });
-    let five = false;
-    got.forEach(p => { const t = frRoll(five); if (t === 5) five = true; frTune(p, t); });
+    ['선발', '선발', '중간', '마무리'].forEach(role => { const p = newFreshman(null, role); p.grade = 1; CLUB.pit.push(p); got.push(p); });
+    const ace = Math.floor(Math.random() * got.length);
+    got.forEach((p, i) => frTune(p, i === ace ? 5 : frRoll()));
     CLUB.fr8 = 1;
     renumberClub(CLUB);
     CLUB.lineup = []; autoLineup(); fixLineup(); assignClubArts(CLUB);
     saveClub(); applyClub();
-    overlay('kbFr8', '<h3>신입생 8명 입부 완료 · 총 ' + (CLUB.bat.length + CLUB.pit.length) + '명</h3>'
-      + got.map(p => '<div class="kbRow"><b>' + wcEsc(p.name) + '</b><span>' + posName(p) + ' · ' + '★'.repeat(scoutStars(p)) + ' · ' + ovrGrade(p.ovr) + '급 · OVR ' + p.ovr + '</span></div>').join('')
-      + '<button type="button" class="kbInst" data-fr8ok="1">확인</button>');
+    frReveal(got, CLUB.bat.length + CLUB.pit.length);
   }
 
   function card(k, x, y, g) {
@@ -46898,7 +47060,7 @@ function v66SkipUi() {
     const d = el.dataset;
     if (d.kbx) return close(d.kbx);
     if (d.fr8) return fr8Open();
-    if (d.fr8go) return fr8Draw();
+    if (d.fr8go) { try { sfxUnlock(); ps115Load(); } catch (e2) {} return fr8Draw(); }
     if (d.fr8ok) { close('kbFr8'); document.querySelectorAll('[data-act="homeplay"],[data-act="szplay"],.kbInst').forEach(x => { x.disabled = false; }); document.querySelectorAll('.kbNote,[data-fr8]').forEach(x => x.remove()); $('btnPlay').disabled = !sel.rival; showHub('dash'); return; }
     if (d.hof9) return hofOpen();
     if (d.slot) return detail(d.slot);
