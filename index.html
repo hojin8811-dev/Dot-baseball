@@ -4,9 +4,9 @@
 <!-- P0 2026-12-31 — GA4 제거(분석 태그 없음). privacy.html「분석 도구 미사용」은 그대로 둔다. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v114b 고교야구</title>
+<title>꼬마베이스볼 · v146 고교야구</title>
 <meta name="theme-color" content="#f4f1ea">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=146">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <!-- v96 — 경기 전광판 LED 숫자 폰트(DSEG7 Classic Bold · SIL Open Font License 1.1)를 저장소에서 직접 받는다 -->
@@ -8580,13 +8580,14 @@ html,body{
 @media (max-height:760px){
   #hub .vhHero .vhBrief .t i{display:-webkit-box!important}
 }
+#mtSkip{min-height:36px!important}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v115.3</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v146</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8836,7 +8837,7 @@ html,body{
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v115.3</i></div>
+          <div class="tsKick">고교야구 감독기<i>v146</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -10288,22 +10289,23 @@ function seasonNew(myKey) {
 /* v146 — 감독 패스: 비시즌 자동 진행. 스카우트(파견비·파견권) → 남은 라운드 자동 지명 → 새 시즌 */
 function offAutoAsk() {
   if (!stoveOpen() || !directorPassState().active) return;
-  const d = draftState();
-  const cost = d.started ? '스카우트는 이미 파견했습니다.' : itemState().scout > 0 ? '스카우트 파견권 1장을 씁니다.' : (CLUB.funds || 0) >= scoutFee() ? `스카우트 파견비 <b>${money(scoutFee())}</b>을 씁니다.` : '파견비가 부족해 스카우트는 건너뜁니다.';
-  openModal('비시즌 자동 진행', '감독 패스', `<div class="mNote">${cost}<br>남은 지명은 성장 가능성 순으로 자동 선택하고 새 시즌을 시작합니다.<br>확정되지 않은 중학부 오퍼는 입학하지 않습니다.</div><div class="mFoot"><button class="mkGo" data-act="offauto">자동 진행</button></div>`);
+  openModal('비시즌 자동 진행', '감독 패스', `<div class="mNote">중학부 진학 오퍼와 교류전을 자동으로 처리합니다. 비용은 들지 않습니다.<br>신입생 지명 직전에서 멈춥니다. 지명과 [새 시즌 시작]은 직접 해 주세요.</div><div class="mFoot"><button class="mkGo" data-act="offauto">자동 진행</button></div>`);
 }
 function offAutoRun() {
   if (!stoveOpen() || !directorPassState().active) return;
-  let d = draftState();
-  if (!d.started && (itemState().scout > 0 || (CLUB.funds || 0) >= scoutFee())) { startDraft(); d = draftState(); }
-  for (let i = 0; i < 3 && d.started && !d.done; i++) {
-    const left = d.pool.filter(p => d.taken.indexOf(p.did) < 0).sort((a, b) => (b.pot - a.pot) || (b.ovr - a.ovr));
-    if (!left.length) break;
-    const r = d.round;
-    draftPick(left[0].did);
-    if (d.round === r) draftSkip();
+  const mj = mjState();
+  if (mj) {
+    const cand = (mj.pool || []).filter(p => p && !mjOfferOf(mj, p.did)).sort((a, b) => (b.pot - a.pot) || (b.ovr - a.ovr));
+    while (mjOffersLeft(mj) > 0 && cand.length) mjOffer(cand.shift().did);
+    (mj.offers || []).forEach(o => {
+      const p = (mj.pool || []).find(x => x && x.did === o.did);
+      if (p && !mjEvOf(mj, o.did)) mjEventPick(p, 'joint');
+    });
+    saveClub();
   }
-  startNewSeason();
+  closeModal(); renderHub();
+  if (!draftState().done) openDraft();
+  toast('중학부 연계를 마쳤습니다. 신입생 지명은 직접 해 주세요');
 }
 function startNewSeason() {
   let offPrev = null;   /* v75 — 비시즌 결산 결과(졸업·입학 명단) — 새 시즌 첫 화면에서 한 번 보여 준다 */
@@ -16171,7 +16173,7 @@ function clutchSwingNow(atP) {
   M.atT = (typeof performance !== 'undefined' ? performance.now() : Date.now());
   M.fx = A.ball.on !== false ? A.ball.x : null; M.fy = A.ball.y;
   A.bat.swingStarted = true;
-  A.swing = 0; A.swingDur = .22;
+  A.swing = 0; A.swingDur = .22; A.windDur = CHIBI.ready.mb_11 ? .5 : .22;
   try { clutchSwingBtnPaint(); } catch (e) {}   /* v103 — 스윙한 순간 버튼을 즉시 비활성 표시 */
   try { sfx.bat(.45, 'crack'); } catch (e) {}
   return true;
@@ -17777,8 +17779,8 @@ function drawBatter() {
     dx = 3.4 * Math.sin(ph * Math.PI) * side;   /* 스트라이드는 홈 쪽으로 */
   }
   const ang = batAngle();
-  if (!VIEW.on && ['contact', 'flight', 'run', 'result'].includes(stageNow) && !(sw >= 0 && sw < .48) &&   /* v145 — 임팩트·팔로스루 동안은 타자를 계속 그린다 */
-      A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
+  if (['contact', 'flight', 'run', 'result'].includes(stageNow) && !(sw >= 0 && sw < .48) &&   /* v145 — 임팩트·팔로스루 동안은 타자를 계속 그린다 */
+      (VIEW.on ? (VIEW.rn || []).some(x => x[5] === 0) : A.runners.some(x => x.from === 0 && x.t < x.dur + .1))) return;
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
   /* v140 — 대기 자세도 100f 시트 mb_0 (미세 호흡) */
@@ -18129,6 +18131,7 @@ function drawRunnersTokens() {
       });
     }
     (VIEW.rn || []).forEach(r => {
+      if (r[5] === 0 && VIEW.swing >= 0 && VIEW.swing < .48) return;
       drawRunnerToken(key, r[3], r[0], r[1] + 2, { face: r[4] < 0 ? -1 : 1, moving: true, hop: Math.abs(Math.sin(r[1] * .1)) * 2, alpha: r[2] });
     });
     return;
@@ -18398,7 +18401,7 @@ function makeFrame() {
       const q = runnerXY(r);
       const al = r.t > r.dur ? clamp(1 - (r.t - r.dur) / .35, 0, 1) : 1;
       return [Math.round(q.x), Math.round(q.y), Math.round(al * 100) / 100, r.name,
-        Math.round(Math.atan2(r.pts[r.pts.length - 1].y - q.y, r.pts[r.pts.length - 1].x - q.x) * 100) / 100];
+        Math.round(Math.atan2(r.pts[r.pts.length - 1].y - q.y, r.pts[r.pts.length - 1].x - q.x) * 100) / 100, r.from];
     }),
     bs: st.bases.map(b => b ? b.name : null),
     ct: Math.round(A.cat.catch * 100) / 100,
@@ -19106,9 +19109,9 @@ function throwPitch(key) {
       A.ball.trail.push({ x: A.ball.x, y: A.ball.y, a: .85, t: Math.round(p * 100) / 100 });
       const tn = (PITCH_VIS[pt.key] || PITCH_VIS.fast).n;
       while (A.ball.trail.length > tn) A.ball.trail.shift();
-      if (plan.kind !== 'take' && (CHIBI.ready.mb_11 ? (1 - p) * pitchDur <= .22 * .26 : p > .46) && !A.bat.swingStarted && !man) {
+      if (plan.kind !== 'take' && (CHIBI.ready.mb_11 ? (1 - p) * pitchDur <= .20 : p > .46) && !A.bat.swingStarted && !man) {
         A.bat.swingStarted = true;
-        A.swing = 0; A.swingDur = .26;
+        A.swing = 0; A.swingDur = .26; A.windDur = CHIBI.ready.mb_11 ? .91 : .26;   /* v146 — 0→임팩트(mb_5) 약 0.2초 */
       }
     },
     onEnd() { if (!man) resolvePitch(plan, glovePt); }
@@ -19334,7 +19337,9 @@ function v143Pickup(plan, target, key, runs) {
   let vx = target.x - f0.x, vy = target.y - f0.y, d = Math.hypot(vx, vy);
   if (d < 2) { vx = target.x < W * .5 ? -1 : 1; vy = -.4; d = Math.hypot(vx, vy); }
   const end = { x: clamp(target.x + vx / d * h * .75, W * .07, W * .93), y: clamp(target.y + vy / d * h * .40, H * .18, H * .74) };
-  const miss = (plan.type === 'liner' || plan.type === 'ground') && Math.random() < .55;
+  const fp = slotPlayer(key), fdef = fp && fp.stats && fp.stats[4] ? Number(fp.stats[4][1]) || 60 : 60;
+  const fq = clamp(((fdef + spd52(fp)) / 2 - 45) / 45, 0, 1);
+  const miss = (plan.type === 'liner' || plan.type === 'ground') && Math.random() < .35 - .20 * fq;   /* v146 — 수비·주력 연동 15~35% */
   const dur = miss ? 1.0 : .52;
   return { end: end, step: {
     name: 'pickup', dur: dur,
@@ -19551,7 +19556,7 @@ function arrival(plan, target, fielderKey, runs, chaseKey) {
   if (hr99) st.cnt.hr++;
   const fk = fieldingKey(), bk = battingKey();
   if (chaseKey) { A.fielders[chaseKey] = null; if (P[chaseKey]) P[chaseKey].wait = null; }
-  FIELDER_SLOTS.forEach(k => { if (P[k]) P[k].air = false; });
+  FIELDER_SLOTS.forEach(k => { if (P[k]) { P[k].air = false; P[k].miss = false; } });
   if (out) {
     if (P[fielderKey]) P[fielderKey].air = plan.type !== 'ground' && !plan.bunt;
     A.ball.on = false;
@@ -21982,7 +21987,7 @@ function update(dt, seqDt) {
     }
   }
   if (A.swing >= 0 && st.stage !== 'contact') {
-    A.swing += dt / A.swingDur;
+    A.swing += dt / (A.swing < .22 && A.windDur ? A.windDur : A.swingDur);
     if (A.swing > 1.4) A.swing = -1;
   }
   for (const k in A.fielders) {
@@ -24336,6 +24341,7 @@ function hubRanks() {
 /* ══ v30 — 관리자 모드 · 경기 스킵 ══════════════════════════════
    일반 유저 화면에는 스위치를 두지 않는다. 홈/헤더의 학교 엠블럼(또는 브랜드/버전 배지)을
    5번 연속 터치하면 토스트와 함께 ADMIN_MODE가 켜지고, 그때만 [관리자] 버튼이 보인다. */
+const SHOP_LIVE = false;   /* 일반 상점 공개 스위치 — 신고번호 수령 뒤 true */
 const ADMIN_KEY = 'kbb5_admin_v1';
 let ADMIN_MODE = (() => { try { return localStorage.getItem(ADMIN_KEY) === '1'; } catch (e) { return false; } })();
 const ADMIN_TAP = { n: 0, t: 0 };
@@ -25122,6 +25128,11 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v146', d: '2027-01-01', t: '스윙·수비·비시즌이 좋아졌어요', b: [
+    '휘두르는 동작이 더 또렷하게 보이고, 배트와 어긋나던 큰 흰 선을 없앴습니다. 신입생 카드 공개 연출과 새 타격·포수 동작도 들어왔습니다.',
+    '야수의 다이빙 실수는 수비·주력이 좋을수록 줄어듭니다.',
+    '감독 패스가 있으면 [비시즌 자동 진행]이 중학부 연계를 대신 처리하고 신입생 지명 직전에서 멈춥니다.'
+  ] },
   { v: 'v113', d: '2026-12-21', t: '플레이볼 휘슬이 울려요', b: [
     '경기가 시작될 때 심판 휘슬과 관중 술렁임이 짧게 울립니다. 소리 파일 없이 합성한 효과음이라 로딩은 그대로예요.',
     '타격·헛스윙·포구·환호·버튼음은 기존 효과음 볼륨과 음소거 설정을 그대로 따릅니다.'
@@ -37747,8 +37758,92 @@ function shopApply(it, on, price) {
   return null;
 }
 /* 테스트 구매 — 실제 결제 없이 상품 효과를 적용한다(가격은 표시용) */
+/* ══ v146 — Google Play Billing 뼈대 (Digital Goods API) · 스위치 SHOP_LIVE ══
+   SHOP_LIVE=false: 일반 이용자에게 상점 없음, 관리자 모드 테스트 지급만.
+   SHOP_LIVE=true : 관리자 무료 지급을 막고 모든 구매가 Play 결제를 지난다.
+   상품 ID = '<id>_<가격번호>' (Play Console 에 같은 ID 로 등록). */
+var PLAY_METHOD = 'https://play.google.com/billing';
+var BILL_KEY = 'kbb5_bill_v1';
+var BILL_BUSY = false;
+function billLoad() {
+  try { const o = JSON.parse(localStorage.getItem(BILL_KEY)); if (o && o.done && o.wait) return o; } catch (e) {}
+  return { done: {}, wait: {} };
+}
+function billSave(o) { try { localStorage.setItem(BILL_KEY, JSON.stringify(o)); } catch (e) {} }
+function billConsumable(it) { return ['once', 'bundle', 'perm'].indexOf(it.kind) < 0; }
+function billBlocked(it) {
+  if ((it.kind === 'once' || it.kind === 'bundle') && (shopBought(it.id) >= 1 || shopOwned(it.id))) return true;
+  if (it.kind === 'perm' && shopOwned(it.id)) return true;
+  if (it.id === 'sp_mgr' && shopSpIds().length >= SP_MGR.length) return true;
+  if (it.kind === 'stack' && shopBought(it.id) >= (it.max || 3)) return true;
+  return false;
+}
+async function billService() {
+  if (!window.getDigitalGoodsService || !window.PaymentRequest) return null;
+  try { return await window.getDigitalGoodsService(PLAY_METHOD); } catch (e) { return null; }
+}
+/* 지급 → (소모성) consume. 실패하면 wait 에 남겨 다음 실행·[구매 복원]에서 다시 시도. 같은 토큰은 두 번 지급하지 않는다. */
+async function billSettle(svc, sku, token) {
+  const m = /^(.*)_(\d+)$/.exec(sku || '');
+  const it = m && shopItem(m[1]);
+  if (!it || !token) return false;
+  const L = billLoad();
+  const cons = billConsumable(it);
+  if (!L.done[token] || (!cons && !shopOwned(it.id) && !shopBought(it.id))) {
+    const r = hasClub() ? shopGrant(it.id, Number(m[2]), true) : null;
+    if (!(r && (r.ok || r.why === 'done'))) { L.wait[token] = sku; billSave(L); return false; }
+    L.done[token] = Date.now(); billSave(L);
+  }
+  if (cons) {
+    try { await svc.consume(token); } catch (e) { L.wait[token] = sku; billSave(L); return false; }
+  }
+  delete L.wait[token]; billSave(L);
+  return true;
+}
+async function billBuy(id, pi) {
+  if (BILL_BUSY) return false;
+  const it = shopItem(id);
+  if (!it || !hasClub() || !it.prices[pi]) return false;
+  if (billBlocked(it)) { toast('이미 보유했거나 더 살 수 없는 상품입니다'); return false; }
+  BILL_BUSY = true;
+  try {
+    const svc = await billService();
+    if (!svc) { toast('Google Play 앱에서만 구매할 수 있습니다'); return false; }
+    const sku = id + '_' + pi;
+    const d = (await svc.getDetails([sku]))[0];
+    if (!d) { toast('상품 정보를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요'); return false; }
+    const req = new PaymentRequest([{ supportedMethods: PLAY_METHOD, data: { sku: sku } }],
+      { total: { label: d.title || it.name, amount: { currency: d.price.currency, value: d.price.value } } });
+    const res = await req.show();
+    const token = res.details && (res.details.purchaseToken || res.details.token);
+    if (token) { const L = billLoad(); L.wait[token] = sku; billSave(L); }
+    await res.complete(token ? 'success' : 'fail');
+    const ok = token ? await billSettle(svc, sku, token) : false;
+    toast(ok ? '구매가 완료되었습니다' : '구매를 마무리하지 못했습니다. [구매 복원]을 눌러 주세요');
+    return ok;
+  } catch (e) {
+    toast(e && e.name === 'AbortError' ? '구매를 취소했습니다' : '결제에 실패했습니다. 잠시 뒤 다시 시도해 주세요');
+    return false;
+  } finally { BILL_BUSY = false; }
+}
+async function billRestore(quiet) {
+  const svc = await billService();
+  if (!svc) { if (!quiet) toast('Google Play 앱에서만 복원할 수 있습니다'); return 0; }
+  let n = 0;
+  try {
+    const list = await svc.listPurchases();
+    for (const p of list) { if (await billSettle(svc, p.itemId, p.purchaseToken)) n++; }
+  } catch (e) { if (!quiet) toast('구매 내역을 불러오지 못했습니다'); return n; }
+  if (!quiet) toast(n ? n + '건을 복원했습니다' : '복원할 구매가 없습니다');
+  return n;
+}
+if (SHOP_LIVE) setTimeout(() => { if (hasClub()) billRestore(true); }, 2500);
 function shopBuy(id, pi) {
+  if (SHOP_LIVE) { billBuy(id, pi || 0); return { ok: false, why: 'pending' }; }
   if (!ADMIN_MODE) return { ok: false, why: 'admin' };
+  return shopGrant(id, pi, false);
+}
+function shopGrant(id, pi, live) {
   if (!hasClub()) return { ok: false, why: 'club' };
   const it = shopItem(id);
   if (!it) return { ok: false, why: 'item' };
@@ -37809,7 +37904,7 @@ function shopBuy(id, pi) {
     return { ok: true, id: id, res: res, n: 1 };
   }
   if (it.kind === 'perm') {
-    const on = !shopOwned(id);
+    const on = live ? true : !shopOwned(id);
     st.owned[id] = on ? 1 : 0;
     if (!on) st.bought[id] = 0;
     const res = shopApply(it, on, price);
@@ -37859,7 +37954,7 @@ function shopResetAll() {
 /* v40 검수 호환 — 영구 상품은 예전처럼 '해금/해제' 토글로 부를 수 있게 둔다 */
 function shopToggle(id) { return shopBuy(id, 0); }
 function shopBarHtml() {
-  if (!ADMIN_MODE || !hasClub()) return '';
+  if ((!ADMIN_MODE && !SHOP_LIVE) || !hasClub()) return '';
   const n = shopCount(), b = rosterBonus();
   return `<button class="shopBar" id="shopBar" data-act="shop" aria-label="관리자 상점">
     <img class="ciIc sm" src="assets/icons/coins_pile.webp" alt="">
@@ -37923,13 +38018,13 @@ function shopCardHtml(it) {
   </div>`;
 }
 function openShop() {
-  if (!ADMIN_MODE) { toast('관리자 모드에서만 열 수 있습니다 — 브랜드를 5번 눌러 켜세요'); return null; }
+  if (!ADMIN_MODE && !SHOP_LIVE) { toast('관리자 모드에서만 열 수 있습니다 — 브랜드를 5번 눌러 켜세요'); return null; }
   if (!hasClub()) return null;
   const n = shopCount();
   openModal('상점 · 관리자', `테스트 전용 · 운영비 ${money(CLUB.funds)} · 명성 ${CLUB.fame || 0}`,
     `<div class="shopTop"><b>수익성 상품 ${SHOP_CATALOG.length}종</b><span>가격·구성은 SHOP_CATALOG 표 하나로</span><em>${n}/${SHOP_CATALOG.length}</em></div>
     ${SHOP_CATALOG.map(shopCardHtml).join('')}
-    <div class="shopBtns"><button class="ghost" data-shopresetall="1">전체 초기화</button></div>
+    <div class="shopBtns"><button class="ghost" data-shoprestore="1">구매 복원</button>${SHOP_LIVE ? '' : '<button class="ghost" data-shopresetall="1">전체 초기화</button>'}</div>
     <div class="shopNote">일반 플레이어 화면에는 이 상점이 <b>전혀</b> 그려지지 않습니다(관리자 모드 전용). 해금은 스페셜 매니저·패스·정원 상한에 실제로 연결되어 있어, 출시 뒤 결제가 붙으면 같은 함수를 그대로 씁니다.</div>`);
   $('modal').classList.add('mk');
   return { n: n, total: SHOP_CATALOG.length, cap: ROSTER_CAP };
@@ -37951,7 +38046,8 @@ $('mBody').addEventListener('click', e => {
     shopBuy(id, Number(pi) || 0);
     return;
   }
-  if (d.shopresetall) { shopResetAll(); return; }
+  if (d.shoprestore) { billRestore(false).then(() => { if (hasClub()) { renderHub(); openShop(); } }); return; }
+  if (d.shopresetall) { if (!SHOP_LIVE) shopResetAll(); return; }
 });
 
 
@@ -45749,7 +45845,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=112', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=146', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
@@ -46623,7 +46719,7 @@ function v66BallPre() {
   ctx.restore();
 }
 function v66FxLayer() {
-  v66SwingRibbon();
+  /* v146 — 배트와 어긋나던 큰 아크 제거. 궤적은 v143SwingArc(MB_TIP) 하나만 */
   /* 달리는 주자·야수의 속도선 */
   ctx.save();
   ctx.lineCap = 'round';
@@ -46934,7 +47030,7 @@ function v66SkipUi() {
   const hofCount = () => { const d = hofData(); return SLOTS9.filter(s => d[s[0]]).length; };
   window.kbHomeExtra = () => (locked() ? '<div class="kbNote">' + MSG + '</div><button type="button" class="kbHof" data-fr8="1">⭐ 1학년 신입생 뽑기 (8명)</button>' : '')
     + window.kbInstBtn()
-    + '<button type="button" class="kbHof" data-hof9="1">🏆 명예의 전당 ' + hofCount() + ' / 11 완성</button>';
+    + '<button type="button" class="kbHof" data-hof9="1">🏟 레전드 다이아몬드 ' + hofCount() + ' / 11 완성</button>';
 
   function overlay(id, html) {
     let m = document.getElementById(id);
@@ -47161,7 +47257,7 @@ function v66SkipUi() {
   function hofOpen() {
     if (!hasClub()) return;
     const d = hofData();
-    overlay('kbHof', '<h3>🏆 명예의 전당 ' + hofCount() + ' / 11 완성</h3><div class="kbDia">' + SLOTS9.map(s => card(s[0], s[1], s[2], d[s[0]])).join('')
+    overlay('kbHof', '<h3>🏟 레전드 다이아몬드 ' + hofCount() + ' / 11 완성</h3><div class="kbDia">' + SLOTS9.map(s => card(s[0], s[1], s[2], d[s[0]])).join('')
       + '</div><button type="button" class="kbRow" data-kbx="kbHof">닫기</button>');
   }
   const line = g => wcEsc(g.name) + ' · ' + wcEsc(g.pos) + ' · OVR ' + g.ovr;
