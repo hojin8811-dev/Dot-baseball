@@ -143,9 +143,15 @@
     v72 변경
      · 매니저 동작 3종(`_full`·`_p2`·`_p3`)은 **무대를 열 때 그 매니저의 나머지 동작만** 미리 받는다
        (전 36장 2.9MB 를 install 에서 받지 않는다 — 첫 화면 부하는 v71 그대로). */
-var CACHE = 'dot-baseball-v145-20270101';
+var CACHE = 'dot-baseball-v150-20270101';
 var CACHE_OLD = /^dot-baseball-v/;
 var PRECACHE = ['./', './index.html', './manifest.json',
+  /* v150 — 홈 로비 에셋 · 꼬마 스튜디오 브랜드 마크 */
+  './assets/lobby/bg_lobby_stadium.webp', './assets/lobby/logo_kkoma_baseball.webp', './assets/lobby/mascot_ace_pitcher.webp',
+  './assets/lobby/icons/icon_mail.webp', './assets/lobby/icons/icon_hall.webp', './assets/lobby/icons/icon_recruit.webp', './assets/lobby/icons/icon_train.webp', './assets/lobby/icons/icon_pass.webp',
+  './assets/lobby/icons/icon_settings.webp', './assets/lobby/icons/icon_calendar.webp', './assets/lobby/icons/icon_news.webp', './assets/lobby/icons/icon_record.webp', './assets/lobby/icons/icon_rank.webp',
+  './assets/lobby/icons/icon_manage.webp', './assets/lobby/icons/icon_locker.webp', './assets/lobby/icons/icon_home.webp', './assets/lobby/icons/icon_coach.webp', './assets/lobby/icons/icon_season.webp',
+  './assets/brand/kkoma_mark_512.webp', './assets/brand/kkoma_mark_192.webp', './assets/brand/kkoma_mark_64.webp',
   /* v96 — 전광판 LED 폰트 · 경기 연출 스프라이트(모두 작다: 5KB + 40KB) */
   './assets/fonts/DSEG7Classic-Bold.woff2',
   './assets/vfx/dust_puff.png', './assets/vfx/hit_spark_gold.png', './assets/vfx/sparkle_gold.png',

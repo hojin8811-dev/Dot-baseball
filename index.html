@@ -4,8 +4,8 @@
 <!-- P0 2026-12-31 — GA4 제거(분석 태그 없음). privacy.html「분석 도구 미사용」은 그대로 둔다. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v114b 고교야구</title>
-<meta name="theme-color" content="#f4f1ea">
+<title>꼬마베이스볼 · v150 고교야구</title>
+<meta name="theme-color" content="#0f1f38">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
@@ -8580,6 +8580,99 @@ html,body{
 @media (max-height:760px){
   #hub .vhHero .vhBrief .t i{display:-webkit-box!important}
 }
+</style>
+<style id="theme-v150">
+/* THEME TOKENS — 시리즈 공용 테마 변수 (꼬마베이스볼 v150 · 꼬마일레븐 FC·삼국지 이식 시 이 블록만 교체) */
+:root{
+  --t-navy:#0f1f38; --t-navy2:#183052; --t-gold:#f5b942; --t-gold-lt:#ffe08a; --t-gold-dk:#a86a12;
+  --t-orange:#ff7a2f; --t-cyan:#3cc8ff; --t-text:#f4f7fb; --t-mute:#a9bbd3; --t-edge:#06101f;
+  --gold:#f5b942; --gold-lt:#ffe08a; --gold-dk:#a86a12;
+  --sans:"Noto Sans CJK KR","Apple SD Gothic Neo",system-ui,sans-serif;
+}
+/* END THEME TOKENS */
+
+/* ── 1. 공통 테마: 라커룸·감독실·시즌·운영·모달/팝업 (기능 셀렉터 변경 없음, 스타일만) ── */
+html,body{background:var(--t-navy)!important}
+#hub{background:linear-gradient(180deg,var(--t-navy2),var(--t-navy))!important;color:var(--t-text)!important;font-family:var(--sans)!important}
+#hub .hubBody{background:transparent!important;font-weight:700}
+#hub .hubBody b,#hub .hubBody strong{font-weight:900}
+.hubBody .big,.lkRow,.ofCard,.szCard,.opsSec,.opsGo,.vhHero,.vhNext,.vhStats,.mBox,.ovbox,.sBox,#sndPop>div,#menu>div{
+  background:linear-gradient(180deg,#24436f,#17304f)!important;
+  border:3px solid var(--t-edge)!important;border-radius:18px!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.16),0 5px 0 var(--t-edge)!important;color:var(--t-text)!important}
+.hubBody .big b,.ofCard b,.opsSec .t,.szTop .rk b{color:var(--t-gold-lt)!important;font-weight:900!important}
+.hubBody .big span,.ofCard span{color:var(--t-mute)!important;font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 입체 버튼 */
+.hubBody button.big,.hubBody .go,.hubBody .mini,.opsGo .big,.mkGo,.pdBtn,.ovbox button,.mFoot button,.mBody button,.sBox button,#menu button,#sndPop button,.lkTb,.ofBtn,.chip{
+  font-weight:900!important;border-radius:14px!important;border:3px solid var(--t-edge)!important;
+  background:linear-gradient(180deg,#ffd978,var(--t-gold) 55%,#d98f22)!important;color:#1a1205!important;
+  box-shadow:0 4px 0 var(--t-edge),inset 0 2px 0 rgba(255,255,255,.55)!important;text-shadow:none}
+.hubBody button:active,.mBody button:active,.ovbox button:active,.mFoot button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--t-edge)!important}
+.hubBody button[disabled],.mBody button[disabled],.ovbox button[disabled],.mFoot button[disabled]{background:#4b5b73!important;color:#c6d0de!important;box-shadow:0 4px 0 #1b2637!important}
+.hubBody .mini{background:linear-gradient(180deg,#3d6aa3,#22466f)!important;color:var(--t-text)!important}
+.chip{border-radius:999px!important}
+.chip.sel,.lkTb.on,.ofBtn.on{background:linear-gradient(180deg,#7fe4ff,var(--t-cyan) 60%,#1e8fc4)!important;color:#05243a!important}
+/* 게이지 바 */
+.hubBody .gauge,.hubBody .bar,.mkBar,.hubBody .bars i,#mBody .bar{border-radius:999px!important;border:2px solid var(--t-edge)!important;background:#0a1629!important;overflow:hidden}
+/* 타이틀·헤더 */
+.mHead h3,.mHead h2,#modal h2,#overlay h2,.ovbox h2{color:var(--t-gold)!important;font-weight:900!important;text-shadow:0 2px 0 var(--t-edge)}
+.mHead .sub,.mNote,.ovbox .fin{color:var(--t-mute)!important;font-size:12px;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#modal .mBox,#overlay .ovbox{background:linear-gradient(180deg,#1d3a63,var(--t-navy))!important}
+.hubTabs{background:linear-gradient(180deg,#132744,var(--t-edge))!important;border-top:3px solid var(--t-gold)!important;height:auto!important}
+.hubTabs button{color:var(--t-mute)!important;font-weight:800!important}
+.hubTabs button.on,.hubTabs button.on b{color:var(--t-gold)!important}
+/* 라커룸·감독실·시즌 탭 표 */
+.lkTabs,.lkFilter,.lkSort,.lkFoot{font-weight:800}
+.szRow{background:rgba(6,16,31,.45)!important;border-radius:12px!important}
+
+/* ── 2. 홈 풀스크린 로비 ── */
+#hub.lobbyOn .hubHead{display:none!important}
+#hub.lobbyOn .hubTabs{display:none!important}
+#hub .hubBody{position:relative;overflow:hidden;padding:0!important;flex:1 1 auto}
+.lobby{position:absolute;inset:0;background:#0b1a30 url(assets/lobby/bg_lobby_stadium.webp) center top/cover no-repeat;color:var(--t-text);font-family:var(--sans)}
+.lobby::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(15,31,56,.55),rgba(15,31,56,0) 30%,rgba(15,31,56,0) 60%,rgba(15,31,56,.75))}
+.lbHud{position:absolute;left:8px;right:8px;top:8px;z-index:3;display:flex;align-items:center;gap:6px;height:52px;padding:0 8px;border-radius:26px;background:linear-gradient(180deg,#2a4d7c,#15294a);border:3px solid var(--t-edge);box-shadow:0 4px 0 var(--t-edge)}
+.lbEmb{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid var(--t-gold);overflow:hidden;display:grid;place-items:center}
+.lbEmb img{width:100%;height:100%;object-fit:contain}
+.lbName{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lbName b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbName i{font-style:normal;align-self:flex-start;font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;background:var(--t-orange);color:#fff;border:2px solid var(--t-edge)}
+.lbPills{display:flex;flex-direction:column;gap:3px}
+.lbPill{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:100px;height:20px;padding:0 8px;border-radius:999px;background:linear-gradient(180deg,#ffe08a,var(--t-gold) 60%,#d98f22);color:#1a1205;border:2px solid var(--t-edge);font-size:10px;font-weight:800}
+.lbPill b{font-size:11px;font-weight:900}
+.lbCol{position:absolute;z-index:2;top:104px;display:flex;flex-direction:column;gap:8px}
+.lbCol.L{left:6px}.lbCol.R{right:6px}
+.lbIc{width:58px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border-radius:16px;background:linear-gradient(180deg,#2c5285,#1a3560);border:3px solid var(--t-edge);box-shadow:0 4px 0 var(--t-edge),inset 0 2px 0 rgba(255,255,255,.2);color:var(--t-text);font:800 10px/1 var(--sans);cursor:pointer}
+.lbIc img{width:30px;height:30px;object-fit:contain}
+.lbIc:active{transform:translateY(3px);box-shadow:0 1px 0 var(--t-edge)}
+.lbCenter{position:absolute;left:76px;right:76px;top:104px;bottom:250px;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.lbLogo{width:150px;height:auto;max-height:70px;object-fit:contain;filter:drop-shadow(0 3px 0 var(--t-edge))}
+.lbBoard{width:100%;padding:6px 8px;border-radius:12px;background:#050d1a;border:3px solid var(--t-gold);box-shadow:0 4px 0 var(--t-edge);text-align:center;color:#7ff0ff;font-weight:900}
+.lbBoard b{display:block;font-size:14px;color:var(--t-gold-lt)}
+.lbBoard span{display:block;font-size:11px;color:#7ff0ff}
+.lbMascot{margin-top:auto;width:100%;max-height:200px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.lbCta{position:absolute;z-index:3;left:50%;bottom:92px;transform:translateX(-50%);width:230px;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:46px;border:4px solid var(--t-edge);background:radial-gradient(circle at 35% 30%,#fff 0 6%,#f4f4f4 7%,#e9e2cf 40%,#d6c9a6 100%);color:#1a1205;box-shadow:0 7px 0 var(--t-edge),0 12px 20px rgba(0,0,0,.4);cursor:pointer;padding:0}
+.lbCta b{font-size:22px;font-weight:900;color:#c4262e;text-shadow:0 2px 0 #fff}
+.lbCta i{font-style:normal;font-size:11px;font-weight:800;color:#33240b;background:rgba(255,255,255,.7);border-radius:999px;padding:1px 10px;margin-top:2px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbCta:active{transform:translateX(-50%) translateY(4px);box-shadow:0 3px 0 var(--t-edge)}
+.lbWm{position:absolute;top:64px;right:8px;width:32px;height:32px;z-index:3;pointer-events:none;opacity:.92;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.lbWm img{width:32px;height:32px;display:block}
+.lbDock{position:absolute;left:0;right:0;bottom:0;height:76px;z-index:4;display:flex;align-items:flex-end;justify-content:space-around;padding:0 4px 6px;background:linear-gradient(180deg,#132744,var(--t-edge));border-top:3px solid var(--t-gold)}
+.lbDock button{flex:1 1 0;min-width:44px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;background:none;border:0;color:var(--t-mute);font:800 10.5px/1 var(--sans);cursor:pointer}
+.lbDock button img{width:28px;height:28px;object-fit:contain}
+.lbDock button.on{color:var(--t-gold)}
+.lbDock button.hm{flex:0 0 78px;height:78px;margin-top:-26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,var(--t-gold) 60%,#a86a12);border:4px solid var(--t-edge);box-shadow:0 5px 0 var(--t-edge);color:#1a1205}
+.lbDock button.hm img{width:34px;height:34px}
+/* 꼬마 스튜디오 스플래시 */
+#kkSplash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0f1f38;transition:opacity .3s ease}
+#kkSplash.out{opacity:0;pointer-events:none}
+#kkSplash img{width:120px;height:120px;object-fit:contain}
+#kkSplash b{font-size:22px;font-weight:900;color:var(--t-gold);letter-spacing:.02em;text-shadow:0 2px 0 var(--t-edge)}
+#kkSplash em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.24em;color:var(--t-cyan)}
+#kkSplash .kkBar{width:140px;height:3px;border-radius:2px;background:rgba(245,185,66,.18);overflow:hidden;margin-top:8px}
+#kkSplash .kkBar i{display:block;height:100%;width:0;background:var(--t-gold);animation:kkLoad .9s linear forwards}
+@keyframes kkLoad{to{width:100%}}
+
 </style>
 </head>
 <body>
@@ -47201,6 +47294,80 @@ function v66SkipUi() {
       if (live && b.textContent !== liveLabel()) b.textContent = liveLabel();
     }, 500);
   }
+})();
+</script>
+<script>
+/* v150 — 홈 풀스크린 로비 + 꼬마 스튜디오 스플래시. 모든 버튼은 기존 data-act / data-tab 핸들러를 그대로 쓴다. */
+(function () {
+  var ICO = 'assets/lobby/icons/icon_';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function ic(n, label, act) {
+    return '<button class="lbIc" data-act="' + act + '" aria-label="' + label + '"><img src="' + ICO + n + '.webp" alt="">' + label + '</button>';
+  }
+  function lobbyHtml() {
+    var t = TEAMS[MY] || {};
+    var m = nextMatchup();
+    var opp = TEAMS[m ? m.opp : ''] || {};
+    var cal = seasonCalInfo(SEASON.d);
+    var rank = myRank();
+    var mine = teamPowerOf(MY);
+    var theirs = m ? teamPowerOf(m.opp) : 0;
+    var L = ic('mail', '우편함', 'mail') + ic('hall', '명예전당', 'hall') + ic('recruit', '신입생', 'draft') +
+            ic('train', '훈련', 'train') + ic('pass', '감독패스', 'shop');
+    var R = ic('settings', '설정', 'lbsnd') + ic('calendar', '일정', 'szgo') + ic('news', '일보', 'news') +
+            ic('record', '기록', SEASON.d ? 'szresult' : 'hall') + ic('rank', '순위', 'standings');
+    var dock = [['ops', '운영', 'manage'], ['locker', '라커룸', 'locker'], ['dash', '홈', 'home'], ['office', '감독실', 'coach'], ['season', '시즌', 'season']]
+      .map(function (d) { return '<button class="' + (d[0] === 'dash' ? 'hm' : '') + '" data-lbtab="' + d[0] + '" aria-label="' + d[1] + '"><img src="' + ICO + d[2] + '.webp" alt="">' + d[1] + '</button>'; }).join('');
+    return '<div class="lobby">' +
+      '<div class="lbHud"><div class="lbEmb">' + teamBadge(MY, '') + '</div>' +
+        '<div class="lbName"><b>' + esc(t.name) + '</b><i>시즌 ' + seasonNo() + '</i></div>' +
+        '<div class="lbPills"><span class="lbPill">운영비 <b>' + esc(money(CLUB.funds)) + '</b></span>' +
+        '<span class="lbPill">명성 <b>' + (CLUB.fame || 0) + '</b></span></div></div>' +
+      '<div class="lbCol L">' + L + '</div>' +
+      '<div class="lbCol R">' + R + '</div>' +
+      '<div class="lbCenter"><img class="lbLogo" src="assets/lobby/logo_kkoma_baseball.webp" alt="">' +
+        '<div class="lbBoard"><b>' + esc(cal.text || '') + ' · ' + rank + '위</b><span>우리 전력 ' + mine + ' vs ' + theirs + '</span></div>' +
+        '<img class="lbMascot" src="assets/lobby/mascot_ace_pitcher.webp" alt=""></div>' +
+      '<div class="lbWm"><img src="assets/brand/kkoma_mark_64.webp" alt=""></div>' +
+      '<button class="lbCta" data-act="homeplay"><b>경기 시작</b><i>' + (m ? '다음 경기 · ' + esc(opp.name || m.opp) : '다음 경기 준비') + '</i></button>' +
+      '<nav class="lbDock" aria-label="메뉴">' + dock + '</nav>' +
+      '</div>';
+  }
+  function paintLobby() {
+    var hub = document.getElementById('hub');
+    if (!hub) return;
+    var on = !!(hasClub() && HUB.tab === 'dash');
+    hub.classList.toggle('lobbyOn', on);
+    if (!on) return;
+    var body = document.getElementById('hubBody');
+    body.innerHTML = lobbyHtml();
+    body.scrollTop = 0;
+  }
+  var base = renderHub;
+  renderHub = function () {
+    base.apply(this, arguments);
+    try { paintLobby(); } catch (err) { console.error(err); }
+  };
+  /* 도크는 기존 하단 탭을 그대로 누른다 · 설정은 기존 소리 설정 버튼을 누른다 */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target : null;
+    if (!t) return;
+    var d = t.closest('[data-lbtab]');
+    if (d) { var tb = document.querySelector('#hubTabs [data-tab="' + d.dataset.lbtab + '"]'); if (tb) tb.click(); return; }
+    if (t.closest('[data-act="lbsnd"]')) { var s = document.getElementById('hubSnd'); if (s) s.click(); }
+  });
+  /* 꼬마 스튜디오 스플래시 — 실행 세션 첫 화면에서 약 0.9초 */
+  try {
+    if (!sessionStorage.getItem('kkSplashV150')) {
+      sessionStorage.setItem('kkSplashV150', '1');
+      var sp = document.createElement('div');
+      sp.id = 'kkSplash';
+      sp.setAttribute('aria-hidden', 'true');
+      sp.innerHTML = '<img src="assets/brand/kkoma_mark_192.webp" alt=""><b>꼬마 스튜디오</b><em>KKOMA STUDIO</em><div class="kkBar"><i></i></div>';
+      document.body.appendChild(sp);
+      setTimeout(function () { sp.classList.add('out'); setTimeout(function () { sp.remove(); }, 320); }, 900);
+    }
+  } catch (err) { /* 저장소 접근 불가 환경은 스플래시 생략 */ }
 })();
 </script>
 </body>
