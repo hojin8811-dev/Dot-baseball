@@ -47379,3 +47379,277 @@ function v66SkipUi() {
 .hubBody{overflow-y:auto!important;padding-bottom:calc(32px + env(safe-area-inset-bottom))!important}
 </style>
 
+<style id="theme-v150-sub">
+/* v150 하위 화면 테마 보정 — 딥네이비 #0f1f38·#183052 + 골드 #f5b942 + 오렌지 #ff7a2f + 시안 #3cc8ff
+   기능·이벤트·데이터는 건드리지 않고 색·그림자·순서·아이콘만 바꾼다. */
+
+:root {
+  --t-edge: #0f1f38;
+  --t-panel: #183052;
+  --t-panel-hi: #24436f;
+  --t-gold: #f5b942;
+  --t-gold-lt: #ffd66b;
+  --t-orange: #ff7a2f;
+  --t-cyan: #3cc8ff;
+  --t-text: #f4f7fb;
+  --t-mute: #9fb3cc;
+}
+
+/* ── 공통 카드 (광택 + 두꺼운 보더 + 입체 그림자) ── */
+#hub:not(.lobbyOn) .moneyBox,
+#hub:not(.lobbyOn) .szCal,
+#hub:not(.lobbyOn) .tourAlert,
+#hub:not(.lobbyOn) .lbSum,
+#hub:not(.lobbyOn) .hubHead,
+#hub:not(.lobbyOn) .mbtn,
+#hub:not(.lobbyOn) .card,
+#hub:not(.lobbyOn) .panel,
+#hub:not(.lobbyOn) .box,
+#hub:not(.lobbyOn) .sect,
+#hub:not(.lobbyOn) .scard,
+#hub:not(.lobbyOn) .pcard,
+#hub:not(.lobbyOn) .player,
+#hub:not(.lobbyOn) .mcard,
+#hub:not(.lobbyOn) .coach,
+#hub:not(.lobbyOn) .cbox,
+#hub:not(.lobbyOn) [class*="card"],
+#hub:not(.lobbyOn) [class*="panel"] {
+  background: linear-gradient(180deg, var(--t-panel-hi), var(--t-panel)) !important;
+  color: var(--t-text) !important;
+  border: 3px solid var(--t-edge) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.16), 0 5px 0 var(--t-edge) !important;
+}
+#hub:not(.lobbyOn) .tourAlert {
+  background: linear-gradient(180deg, #5a3a18, #3a2410) !important;
+  border-color: var(--t-orange) !important;
+}
+#hub:not(.lobbyOn) .hubHead { border-radius: 0 0 18px 18px !important; }
+
+/* 강조 글자 */
+#hub:not(.lobbyOn) b, #hub:not(.lobbyOn) strong { color: var(--t-gold-lt) !important; }
+#hub:not(.lobbyOn) .moneyBox *, #hub:not(.lobbyOn) .hubHead * { color: var(--t-text) !important; }
+#hub:not(.lobbyOn) .moneyBox b, #hub:not(.lobbyOn) .hubHead b { color: var(--t-gold-lt) !important; }
+#hub:not(.lobbyOn) .hubHead small, #hub:not(.lobbyOn) small, #hub:not(.lobbyOn) i, #hub:not(.lobbyOn) em { color: var(--t-mute) !important; }
+
+/* 상단 탭·필터 칩: 선택 = 시안 광택 / 미선택 = 네이비 입체 */
+#hub:not(.lobbyOn) button.on,
+#hub:not(.lobbyOn) .chip.on,
+#hub:not(.lobbyOn) .mbtn.on {
+  background: linear-gradient(180deg, #7fe4ff, var(--t-cyan) 60%, #1e8fc4) !important;
+  color: #05243a !important;
+  border: 3px solid var(--t-edge) !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.5), 0 4px 0 var(--t-edge) !important;
+}
+#hub:not(.lobbyOn) button.on *, #hub:not(.lobbyOn) .chip.on *, #hub:not(.lobbyOn) .mbtn.on * { color: #05243a !important; }
+#hub:not(.lobbyOn) button.off,
+#hub:not(.lobbyOn) .mbtn.off,
+#hub:not(.lobbyOn) .chip,
+#hub:not(.lobbyOn) .mbtn {
+  background: linear-gradient(180deg, var(--t-panel-hi), var(--t-panel)) !important;
+  color: var(--t-text) !important;
+  border: 3px solid var(--t-edge) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.14), 0 4px 0 var(--t-edge) !important;
+}
+#hub:not(.lobbyOn) button.off *, #hub:not(.lobbyOn) .mbtn.off * { color: var(--t-text) !important; }
+#hub:not(.lobbyOn) .mbtn.off { color: var(--t-text) !important; }
+
+/* 입체 버튼 */
+#hub:not(.lobbyOn) button:not(.on):not(.off) {
+  border-radius: 14px;
+}
+
+/* 게이지 바 */
+#hub:not(.lobbyOn) .gauge, #hub:not(.lobbyOn) .bar, #hub:not(.lobbyOn) [class*="gauge"], #hub:not(.lobbyOn) [class*="bar"] {
+  background: #0a1628 !important;
+  border: 2px solid var(--t-edge) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.45) !important;
+}
+#hub:not(.lobbyOn) .gauge > i, #hub:not(.lobbyOn) .bar > i, #hub:not(.lobbyOn) [class*="gauge"] > i, #hub:not(.lobbyOn) [class*="bar"] > i,
+#hub:not(.lobbyOn) .gauge > span, #hub:not(.lobbyOn) .bar > span {
+  background: linear-gradient(90deg, var(--t-orange), var(--t-gold)) !important;
+  border-radius: 999px !important;
+}
+
+/* 코치·학생 이름 대비 (감독실) */
+#hub:not(.lobbyOn) [class*="coach"] [class*="name"],
+#hub:not(.lobbyOn) [class*="coach"] b,
+#hub:not(.lobbyOn) .coachName, #hub:not(.lobbyOn) .cname, #hub:not(.lobbyOn) .stName {
+  color: var(--t-gold-lt) !important;
+  text-shadow: 0 1px 0 #05111f;
+}
+
+/* ── 하위 화면 하단 5독: 운영 · 라커룸 · 홈(강조) · 감독실 · 시즌 ── */
+.hubTabs {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: space-around !important;
+  padding: 0 4px 6px !important;
+  background: linear-gradient(180deg, #132744, var(--t-edge)) !important;
+  border-top: 3px solid var(--t-gold) !important;
+}
+.hubTabs button {
+  flex: 1 1 0 !important;
+  min-width: 44px !important;
+  height: 58px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  color: var(--t-mute) !important;
+  font: 800 10.5px/1 var(--sans, system-ui), sans-serif !important;
+  cursor: pointer;
+}
+.hubTabs button img { display: none !important; }
+.hubTabs button::before {
+  content: "";
+  display: block;
+  width: 30px;
+  height: 30px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 2px 0 var(--t-edge));
+}
+.hubTabs button i { display: none !important; }
+.hubTabs button b { font-weight: 900 !important; color: inherit !important; }
+
+.hubTabs button[data-tab="ops"]    { order: 1 !important; }
+.hubTabs button[data-tab="locker"] { order: 2 !important; }
+.hubTabs button[data-tab="dash"]   { order: 3 !important; }
+.hubTabs button[data-tab="office"] { order: 4 !important; }
+.hubTabs button[data-tab="season"] { order: 5 !important; }
+
+.hubTabs button[data-tab="ops"]::before    { background-image: url(assets/lobby/icons/icon_manage.webp); }
+.hubTabs button[data-tab="locker"]::before { background-image: url(assets/lobby/icons/icon_locker.webp); }
+.hubTabs button[data-tab="dash"]::before   { background-image: url(assets/lobby/icons/icon_home.webp); width: 34px !important; height: 34px !important; }
+.hubTabs button[data-tab="office"]::before { background-image: url(assets/lobby/icons/icon_coach.webp); }
+.hubTabs button[data-tab="season"]::before { background-image: url(assets/lobby/icons/icon_season.webp); }
+
+/* 홈 강조: 골드 원형 버튼이 독 위로 솟음 */
+.hubTabs button[data-tab="dash"] {
+  flex: 0 0 78px !important;
+  width: 78px !important;
+  height: 78px !important;
+  margin-top: -26px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 35% 30%, #ffe08a, var(--t-gold) 60%, #a86a12) !important;
+  border: 4px solid var(--t-edge) !important;
+  box-shadow: 0 5px 0 var(--t-edge) !important;
+  color: #1a1205 !important;
+}
+.hubTabs button.on, .hubTabs button.on b { color: var(--t-gold) !important; }
+.hubTabs button[data-tab="dash"].on, .hubTabs button[data-tab="dash"].on b { color: #1a1205 !important; }
+
+/* ── 모달·팝업 ── */
+#hub:not(.lobbyOn) .modal, #hub:not(.lobbyOn) .modalBox, #hub:not(.lobbyOn) .sheet, #hub:not(.lobbyOn) [class*="modal"], #hub:not(.lobbyOn) [class*="popup"], #hub:not(.lobbyOn) [class*="dialog"],
+.modal, .modalBox, .sheet, [class*="modal"], [class*="popup"], [class*="dialog"] {
+  background: linear-gradient(180deg, var(--t-panel-hi), var(--t-panel)) !important;
+  color: var(--t-text) !important;
+  border: 3px solid var(--t-gold) !important;
+  border-radius: 20px !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.16), 0 6px 0 var(--t-edge), 0 12px 28px rgba(0,0,0,.45) !important;
+}
+.modal *, .modalBox *, .sheet *, [class*="modal"] *, [class*="popup"] *, [class*="dialog"] * {
+  color: var(--t-text);
+}
+.modal button, .modalBox button, .sheet button, [class*="modal"] button, [class*="popup"] button {
+  background: linear-gradient(180deg, var(--t-panel-hi), var(--t-panel)) !important;
+  color: var(--t-text) !important;
+  border: 3px solid var(--t-edge) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.14), 0 4px 0 var(--t-edge) !important;
+}
+.modal button.primary, .modalBox button.primary, [class*="modal"] button.primary,
+.modal button.gold, [class*="modal"] button.gold,
+.modal button[class*="go"], [class*="modal"] button[class*="go"] {
+  background: linear-gradient(180deg, #ffd66b, var(--t-gold) 55%, #d98a1a) !important;
+  color: #1a1205 !important;
+  border-color: var(--t-edge) !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 4px 0 var(--t-edge) !important;
+}
+
+/* 교체 벤치·헤더 배지: 흰 바탕 제거 */
+#hub:not(.lobbyOn) .diaBench, #hub:not(.lobbyOn) .hubBody > div:not(.hubTabs) { background-color: transparent !important; }
+#hub:not(.lobbyOn) .diaBn, #hub:not(.lobbyOn) button.diaBn, #hub:not(.lobbyOn) .diaBench button {
+  background: linear-gradient(180deg, var(--t-panel-hi), var(--t-panel)) !important;
+  border: 3px solid var(--t-edge) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.16), 0 5px 0 var(--t-edge) !important;
+}
+#hub:not(.lobbyOn) .diaBn b, #hub:not(.lobbyOn) .diaBench b { color: var(--t-gold-lt) !important; }
+#hub:not(.lobbyOn) .diaBn i, #hub:not(.lobbyOn) .diaBench i { color: var(--t-mute) !important; }
+#hub:not(.lobbyOn) .hubHead .nm, #hub:not(.lobbyOn) .hubHead i { background: #0f1f38 !important; color: var(--t-gold-lt) !important; border: 2px solid var(--t-gold) !important; border-radius: 10px !important; }
+#hub:not(.lobbyOn) .hubHead .sub { color: var(--t-mute) !important; }
+
+/* 흰 바탕 찌꺼기 방지: 하위 화면 공통 배경 */
+#hub:not(.lobbyOn) .pgBg, #hub:not(.lobbyOn) .panelBg { background: transparent !important; }
+
+/* ── 라커룸 보정: 흰 바탕 제거 ── */
+#hub:not(.lobbyOn) .hubHead .hubMail, #hub:not(.lobbyOn) .hubHead .hubSnd, #hub:not(.lobbyOn) .hubHead button {
+  background: linear-gradient(180deg, var(--t-panel-hi), var(--t-panel)) !important;
+  color: var(--t-gold-lt) !important;
+  border: 2px solid var(--t-edge) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.16), 0 3px 0 var(--t-edge) !important;
+}
+#hub:not(.lobbyOn) .lkActs button, #hub:not(.lobbyOn) .lkReco, #hub:not(.lobbyOn) .diaSw button, #hub:not(.lobbyOn) .diaOrder button {
+  background: linear-gradient(180deg, var(--t-panel-hi), var(--t-panel)) !important;
+  color: var(--t-text) !important;
+  border: 3px solid var(--t-edge) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.14), 0 4px 0 var(--t-edge) !important;
+}
+#hub:not(.lobbyOn) .diaSw button.on, #hub:not(.lobbyOn) .diaSw button[aria-pressed="true"], #hub:not(.lobbyOn) .diaSw .on {
+  background: linear-gradient(180deg, #7fe4ff, var(--t-cyan) 60%, #1e8fc4) !important;
+  color: #05243a !important;
+}
+#hub:not(.lobbyOn) .diaOrder, #hub:not(.lobbyOn) .diaOrder > *, #hub:not(.lobbyOn) .diaOd, #hub:not(.lobbyOn) .diaOrder span, #hub:not(.lobbyOn) .diaOrder b {
+  background: linear-gradient(180deg, var(--t-panel-hi), var(--t-panel)) !important;
+  color: var(--t-text) !important;
+  border-color: var(--t-edge) !important;
+}
+#hub:not(.lobbyOn) .diaOrder span.diaOd, #hub:not(.lobbyOn) .diaOd {
+  border: 2px solid var(--t-gold) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 3px 0 var(--t-edge) !important;
+}
+#hub:not(.lobbyOn) .diaGr, #hub:not(.lobbyOn) .diaNo, #hub:not(.lobbyOn) [class*="diaGr"], #hub:not(.lobbyOn) [class*="diaNo"] {
+  background: linear-gradient(180deg, var(--t-gold-lt), var(--t-gold)) !important;
+  color: #1a1205 !important;
+  border: 2px solid var(--t-edge) !important;
+  border-radius: 999px !important;
+}
+
+/* ── 운영·스카우트·코치 카드 흰 바탕 제거 ── */
+#hub:not(.lobbyOn) .wkOps span, #hub:not(.lobbyOn) .wkOps > * , #hub:not(.lobbyOn) .wkOpsB, #hub:not(.lobbyOn) .wkOps > div {
+  background: linear-gradient(180deg, var(--t-panel-hi), var(--t-panel)) !important;
+  color: var(--t-text) !important;
+  border: 2px solid var(--t-edge) !important;
+  border-radius: 12px !important;
+}
+#hub:not(.lobbyOn) .scoutArea { background: linear-gradient(180deg, var(--t-panel-hi), var(--t-panel)) !important; border: 3px solid var(--t-edge) !important; border-radius: 18px !important; box-shadow: inset 0 2px 0 rgba(255,255,255,.16), 0 5px 0 var(--t-edge) !important; color: var(--t-text) !important; }
+#hub:not(.lobbyOn) .scoutArea .big { background: linear-gradient(180deg, #ffd66b, var(--t-gold) 55%, #d98a1a) !important; color: #1a1205 !important; border: 3px solid var(--t-edge) !important; border-radius: 14px !important; box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 4px 0 var(--t-edge) !important; }
+#hub:not(.lobbyOn) .coachCard { background: linear-gradient(180deg, var(--t-panel-hi), var(--t-panel)) !important; color: var(--t-text) !important; border: 3px solid var(--t-edge) !important; border-radius: 18px !important; box-shadow: inset 0 2px 0 rgba(255,255,255,.16), 0 5px 0 var(--t-edge) !important; }
+#hub:not(.lobbyOn) .coachCard b, #hub:not(.lobbyOn) .coachCard strong { color: var(--t-gold-lt) !important; }
+
+/* ── 운영 이번 주 카드·레슨·동문회 흰 바탕 제거 ── */
+#hub:not(.lobbyOn) .campRow, #hub:not(.lobbyOn) .campCard, #hub:not(.lobbyOn) .fac, #hub:not(.lobbyOn) .facGrid > *, #hub:not(.lobbyOn) .fmb, #hub:not(.lobbyOn) .owC, #hub:not(.lobbyOn) .ow3 > *, #hub:not(.lobbyOn) .opsWk, #hub:not(.lobbyOn) .opsWk > * {
+  background-color: transparent !important;
+  background-image: linear-gradient(180deg, var(--t-panel-hi), var(--t-panel)) !important;
+  color: var(--t-text) !important;
+  border: 3px solid var(--t-edge) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.14), 0 4px 0 var(--t-edge) !important;
+}
+#hub:not(.lobbyOn) .campRow b, #hub:not(.lobbyOn) .campRow strong, #hub:not(.lobbyOn) .campCard b { color: var(--t-gold-lt) !important; }
+#hub:not(.lobbyOn) .campRow i, #hub:not(.lobbyOn) .campRow small, #hub:not(.lobbyOn) .fac i, #hub:not(.lobbyOn) .owC i { color: var(--t-mute) !important; }
+#hub:not(.lobbyOn) .campRow * { background-color: transparent !important; }
+
+</style>
