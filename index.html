@@ -8979,7 +8979,6 @@ html,body{
     </div>
     <div class="ciBar">
       <button class="ghost" id="mtPrev">이전</button>
-      <button class="ghost" id="mtPlay" hidden>바로 경기로</button>
       <div class="ciDots" id="mtDots"></div>
       <button class="main" id="mtNext">다음</button>
     </div>
@@ -17735,7 +17734,8 @@ function drawBatter() {
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
-  const useB = sw >= 0 && !!CHIBI.ready.mb_11; const bfr = useB ? 'mb_' + Math.min(11, Math.floor(clamp(sw / 1.25, 0, .999) * 12)) : chibiBatFrame(sw); const ok = drawFieldChibi(bfr, key, cx + dx, gy + breathe, { h: hgt, face: useB ? -face : face, tag: 'bat', ax: useB ? undefined : (CHIBI.ready.bs_5 ? 72 : BAT_AX) });
+  /* v140 — 대기 자세도 100f 시트 mb_0 (미세 호흡) */
+  const useB = !!CHIBI.ready.mb_0 && (!(sw >= 0) || !!CHIBI.ready.mb_11); const bfr = useB ? 'mb_' + (sw >= 0 ? Math.min(11, Math.floor(clamp(sw / 1.25, 0, .999) * 12)) : 0) : chibiBatFrame(sw); const ok = drawFieldChibi(bfr, key, cx + dx, gy + breathe, { h: hgt, face: useB ? -face : face, tag: 'bat', ax: useB ? undefined : (CHIBI.ready.bs_5 ? 72 : BAT_AX) });
   if (!ok && CHIBI.fail[chibiBatFrame(sw)]) {
     const pv0 = batPivot(dx, breathe);
     const angF = face === -1 ? Math.PI - ang : ang;
@@ -17915,7 +17915,7 @@ function drawCatcher() {
   const cap = VIEW.on ? VIEW.cat : (A.cat.catch || 0);
   /* v24 — 포수는 홈플레이트 뒤에서 투수를 마주 보는 뒷모습 fc_0~3 */
   const hgt = chibiFieldH(gy) * .94;
-  const useC = cap > .02 && !!CHIBI.ready.mc_7; const catFr = useC ? 'mc_' + Math.min(7, Math.floor(clamp(cap, 0, .999) * 8)) : chibiCatFrame();
+  const useC = !!CHIBI.ready.mc_0 && (!(cap > .02) || !!CHIBI.ready.mc_7); const catFr = useC ? 'mc_' + (cap > .02 ? Math.min(7, Math.floor(clamp(cap, 0, .999) * 8)) : 0) : chibiCatFrame();
   const ok = drawFieldChibi(catFr, key, cx, gy + bob * .3, { h: hgt, face: 1, tag: 'cat' });
   /* v44 — 그림이 아직 로드 중이면 동그란 사진 토큰을 잠깐 그리지 않는다(첫 렌더 레이스).
      로드에 실패했을 때만 예비 토큰으로 대신한다. */
@@ -18020,10 +18020,19 @@ const RUN_LAST = {}; function drawRunnerToken(key, name, x, feet, o) {
   const hgt = chibiFieldH(feet);
   const moving = !!oo.moving;
   /* v66 — 슬라이딩은 달리기 프레임(ff_3)을 눕혀 쓴다 */
-  const feet115 = CHIBI.ready.rs_5 && oo.slide > .22;   /* v115 — 발부터 미끄러지는 전용 컷 */
-  const rdl = RUN_LAST[key]; RUN_LAST[key] = { x: x, y: feet }; const rdy = rdl ? feet - rdl.y : 0, rdx = rdl ? x - rdl.x : 0; const dGo = moving && !oo.slide && !feet115 && Math.abs(rdy) > .3 ? (rdy < 0 ? (CHIBI.ready.ru_5 ? 'ru_' : null) : (CHIBI.ready.rd_5 ? 'rd_' : null)) : null; const dIdx = (Math.floor(st.clock * 10 + (+oo.seed || 0)) % 6 + 6) % 6; const fr = feet115 ? 'rs_5' : dGo ? dGo + dIdx : oo.slide && CHIBI.ready.sl_3 ? 'sl_' + Math.min(3, Math.floor(clamp(oo.slide, 0, .999) * 4)) : oo.slide ? chibiRunnerRunFrame(0)
-           : moving ? chibiRunnerRunFrame((name || '').length * 1.3 + (oo.seed || 0))
-                    : (CHIBI.ready.rr_0 ? 'rr_0' : 'ff_0');
+  /* v140 — 주자: 대기·리드·주루 모두 새 시트 ru_(위로)/rd_(아래로), 슬라이딩은 sl_ */
+  const rdl = RUN_LAST[name]; const rdy = rdl ? feet - rdl.y : 0, rdx = rdl ? x - rdl.x : 0;
+  let up = x > W * .6, hx = x > W * .6 || (x > W * .4) ? -1 : 1;   /* 대기: 1루→2루(위·왼), 2루→3루(아래·왼), 3루→홈(아래·오른) */
+  if (moving) {
+    if (rdl && Math.abs(rdy) + Math.abs(rdx) > .3) { up = rdy < 0; hx = rdx < 0 ? -1 : 1; }
+    else if (rdl) { up = rdl.up; hx = rdl.hx; }
+  }
+  RUN_LAST[name] = { x: x, y: feet, up: up, hx: hx };
+  const isSl = !!(moving && oo.slide && CHIBI.ready.sl_3);
+  const dGo = up ? 'ru_' : 'rd_';
+  const dIdx = moving ? (Math.floor(st.clock * 10 + (+oo.seed || 0)) % 6 + 6) % 6 : 0;
+  const fr = isSl ? 'sl_' + Math.min(3, Math.floor(clamp(oo.slide, 0, .999) * 4)) : CHIBI.ready[dGo + '5'] ? dGo + dIdx : 'rr_0';
+  const dFace = isSl || fr === 'rr_0' ? (oo.face || 1) : up ? (hx < 0 ? -1 : 1) : (hx > 0 ? -1 : 1);
   /* 대기 = 살짝 숨쉬기만 · 달리기 = 발구름 높이 */
   const bob = moving ? (oo.hop || 0) : Math.sin(st.clock * 1.55 + (oo.seed || 0)) * .55;
   /* v30 — 프레임마다 발밑 무게중심(ax)이 달라도 몸이 좌우로 튀지 않게 '그림 중심(cx)'을 기준으로 세운다.
@@ -18036,8 +18045,8 @@ const RUN_LAST = {}; function drawRunnerToken(key, name, x, feet, o) {
   const halfW = rbx && rbx.h ? (rbx.w * (hgt / rbx.h)) / 2 : hgt * .34;
   const xd = (W - 6 - halfW * 2 > 0) ? clamp(x, 3 + halfW, W - 3 - halfW) : x;
   if (Math.abs(xd - x) > .4) RUN_TOK.n++;
-  const ok = drawFieldChibi(fr, key, xd, feet, { h: hgt, face: dGo && (dGo === 'rd_' ? rdx > 0 : rdx < 0) ? -(oo.face || 1) : (oo.face || 1), bob, alpha: oo.alpha, tag: 'run', ax: runAx,
-    tilt: feet115 ? 0 : (oo.tilt || 0), sy: feet115 || oo.sy == null ? 1 : oo.sy });
+  const ok = drawFieldChibi(fr, key, xd, feet, { h: hgt, face: dFace, bob, alpha: oo.alpha, tag: 'run', ax: runAx,
+    tilt: isSl ? 0 : (oo.tilt || 0), sy: isSl || oo.sy == null ? 1 : oo.sy });
   if (ok) {
     if (oo.alpha == null || oo.alpha > .35) drawRunnerMark(xd, feet - hgt - 2.5);
   } else if (CHIBI.fail[fr]) {
@@ -21165,7 +21174,7 @@ function openMound(mode) {
     ${moundWarn58()}
     <div class="mndSum" id="mndSum">${moundSummary()}</div>
     <div class="mndList">${list.map(moundRowHtml).join('')}</div></div>
-    <div class="mndFoot"><button class="mndGo" data-mgo="1">이대로 경기 시작</button>${MOUND.mode === 'season' && window.kbInstBtn ? kbInstBtn() : ''}<button class="mndCancel" data-mcancel="1">취소</button></div>`;
+    <div class="mndFoot"><button class="mndGo" data-mgo="1">이대로 경기 시작</button><div class="mndRow2">${MOUND.mode === 'season' && window.kbInstBtn ? kbInstBtn('mound') : ''}<button class="mndCancel" data-mcancel="1">취소</button></div></div>`;
   openModal('오늘의 마운드', `${teamOf(MY).name} · 투수 ${CLUB.pit.length}명 · 체력 보고 선발·불펜 지정`, h);
   /* v73b — [버그2] 목록(.mndScroll)만 스크롤하고 버튼 바(.mndFoot)는 그 아래에 고정 — 마지막 카드가 가리지 않는다 */
   $('mBody').classList.add('mndBody');
@@ -30556,18 +30565,6 @@ function v88SkipAnim(el) {
     introGo(1);
   });
 })();
-(function mgrTutTapSkip() {
-  /* v88 — 창단 직후 '야구부 첫걸음' 4단계도 카드를 톡 누르면 다음 단계 */
-  const box = $('mgrTut');
-  if (!box) return;
-  box.addEventListener('click', e => {
-    if (!MTUT.open) return;
-    if (e.target.closest('button')) return;
-    if (!e.target.closest('.mtStage, .mtCard')) return;
-    v88SkipAnim(box);
-    mgrTutGo(1);
-  });
-})();
 (function introSwipe() {
   const stg = document.querySelector('#intro .ciStage');
   if (!stg) return;
@@ -39066,64 +39063,10 @@ function trDraw() {
   g.textAlign = 'left'; g.textBaseline = 'middle';
   g.fillText('훈련 중 · 6개 조', 23 * s, 15.8 * s);
 }
-/* v129 — 1학년 신입생 뽑기: 새로 창단한 게임(CLUB.pick1 === 0)에서 한 번만. 후보 5명(야수 3·투수 2)을 newFreshman 으로 만들어
-   감독이 한 명 고른다. 정원(roomFor)을 넘지 않으면 추가되고, 뽑은 뒤에는 pick1 = 1 로 닫힌다. 뽑지 않아도 창단 로스터로 경기 가능. */
-function fr1Bar(el) {
-  let box = document.getElementById('fr1Bar');
-  if (!box) { box = document.createElement('div'); box.id = 'fr1Bar'; el.parentNode.insertBefore(box, el); }
-  const ok = hasClub() && typeof CLUB.pick1 === 'number' && CLUB.pick1 < 4 && (roomFor(false) > 0 || roomFor(true) > 0);
-  if (!ok) { box.innerHTML = ''; box.style.display = 'none'; return; }
-  box.style.display = 'block';
-  box.style.cssText = 'display:block;margin:6px 10px;';
-  box.innerHTML = '<button type="button" id="fr1Go" style="width:100%;min-height:44px;border-radius:10px;border:1px solid #c0a06c;background:linear-gradient(160deg,#3a2a13,#171006);color:#ffd166;font-weight:800;font-size:14px;">⭐ 1학년 신입생 뽑기 (최대 4명)</button>';
-  const go = document.getElementById('fr1Go'); if (go) go.onclick = openFr1Pick;
-}
-function openFr1Pick() {
-  if (!hasClub() || typeof CLUB.pick1 !== 'number' || CLUB.pick1 >= 4) return;
-  const cands = [];
-  const cnt = { C: 0, IF: 0, OF: 0 };
-  CLUB.bat.forEach(p => { const g = normPos3(p.pos); cnt[g] = (cnt[g] || 0) + 1; });
-  const order = ['C', 'IF', 'OF'].sort((a, b) => (cnt[a] || 0) - (cnt[b] || 0));
-  for (let i = 0; i < 3; i++) { const p = newFreshman(order[i % 3], null); cands.push(p); }
-  for (const role of ['중간', '선발']) { const p = newFreshman(null, role); cands.push(p); }
-  let m = document.getElementById('fr1Modal');
-  if (m) m.remove();
-  m = document.createElement('div'); m.id = 'fr1Modal';
-  m.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px;';
-  const rows = cands.map((p, i) => {
-    const isPit = !!p.role;
-    const room = roomFor(isPit) > 0 && clubTotal() < ROSTER_CAP;
-    return '<div style="display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #3a3322;border-radius:10px;background:#120e08;margin-bottom:6px;">' +
-      '<div style="flex:1;min-width:0;"><b style="color:#fff;font-size:15px;">' + wcEsc(p.name) + '</b><div style="color:#bfae86;font-size:12px;">' + (isPit ? pitRoleLabel(p.role) : posName(p)) + ' · 1학년 · OVR ' + p.ovr + '</div></div>' +
-      '<button type="button" data-fr1="' + i + '" ' + (room ? '' : 'disabled') + ' style="min-width:72px;min-height:44px;border-radius:8px;border:1px solid #c0a06c;background:' + (room ? '#3a2a13' : '#222') + ';color:' + (room ? '#ffd166' : '#777') + ';font-weight:800;">' + (room ? '영입' : '정원 가득') + '</button></div>';
-  }).join('');
-  m.innerHTML = '<div style="width:min(420px,100%);max-height:86vh;overflow:auto;background:#0d0a06;border:1px solid #c0a06c;border-radius:14px;padding:14px;">' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><b style="color:#ffd166;font-size:16px;">1학년 신입생 뽑기</b><button type="button" id="fr1X" style="min-width:44px;min-height:44px;background:none;border:0;color:#fff;font-size:20px;">✕</button></div>' +
-    '<p style="color:#bfae86;font-size:12px;margin:0 0 8px;">정원(야수 15 · 투수 10)이 찰 때까지 최대 4명을 고를 수 있습니다.</p>' + rows + '</div>';
-  document.body.appendChild(m);
-  const cancel = () => { const x = document.getElementById('fr1Modal'); if (x) x.remove(); };
-  document.getElementById('fr1X').onclick = cancel;
-  m.querySelectorAll('[data-fr1]').forEach(btn => btn.onclick = () => {
-    const p = cands[+btn.dataset.fr1];
-    if (!p || typeof CLUB.pick1 !== 'number' || CLUB.pick1 >= 4) return cancel();
-    const isPit = !!p.role;
-    if (roomFor(isPit) <= 0 || clubTotal() >= ROSTER_CAP) { toast('정원이 가득 차서 영입할 수 없습니다'); return; }
-    (isPit ? CLUB.pit : CLUB.bat).push(p);
-    CLUB.pick1 = (CLUB.pick1 | 0) + 1;
-    renumberClub(CLUB);
-    CLUB.lineup = []; autoLineup(); fixLineup(); assignClubArts(CLUB);
-    saveClub();
-    cancel();
-    renderTrainPanel();
-    toast('1학년 신입생 ' + p.name + ' 영입 완료');
-    if (CLUB.pick1 < 4 && (roomFor(false) > 0 || roomFor(true) > 0)) setTimeout(openFr1Pick, 0);
-  });
-}
 function renderTrainPanel() {
   const el = $('trPanel');
   if (!el || !hasClub()) return;
   campBar115(el);
-  fr1Bar(el);
   const mem = groupMembers();
   const foc = focusList();
   const focusCard = `<div class="trFocus">
@@ -40913,8 +40856,6 @@ function renderMgrTut() {
   $('mtPrev').disabled = i === 0;
   /* v111 — 자동 표시는 한 장씩 분산: [확인]으로 닫으면 다음 카드는 다음 허브 복귀 때 뜬다 */
   $('mtNext').textContent = MTUT.auto ? '확인' : (i === MGR_TUT_CUTS.length - 1 ? '시작하기' : '다음');
-  const mpb = $('mtPlay');
-  if (mpb) mpb.hidden = !MTUT.auto;
   const art = $('mtArt');
   const artUrl = mgrFullUrl(md);
   if (art && art.getAttribute('src') !== artUrl) { art.src = artUrl; art.alt = md.name; }
@@ -41955,41 +41896,9 @@ function maybeAutoReport() {
 }
 
 $('mtSkip').addEventListener('click', () => closeMgrTut(true));
-/* v111 — 튜토리얼 카드에서 바로 경기로: 단계는 저장해 두고 첫 경기 마운드 시트로 직행 */
-$('mtPlay').addEventListener('click', () => {
-  if (hasClub()) {
-    CLUB.tut = Object.assign({}, CLUB.tut || {}, { mgrStep: Math.min(MTUT.i + 1, MGR_TUT_CUTS.length - 1) });
-    saveClub();
-  }
-  MTUT.open = false; MTUT.auto = false;
-  $('mgrTut').classList.add('hidden');
-  try { NAV.stack = NAV.stack.filter(x => x !== 'mgrTut'); } catch (e) {}
-  if (SEASON.d && SEASON.d.phase !== 'done' && nextMatchup()) openMound('season');
-  else showHub('dash');
-});
+/* v140 — 튜토리얼은 [다음]/[확인]/[이전]/[건너뛰기] 버튼으로만 이동·닫힘 */
 $('mtPrev').addEventListener('click', () => mgrTutGo(-1));
 $('mtNext').addEventListener('click', () => mgrTutGo(1));
-(function mgrTutSwipe() {
-  const stg = document.getElementById('mtStage');
-  if (!stg) return;
-  let x0 = null;
-  stg.addEventListener('pointerdown', e => { x0 = e.clientX; });
-  stg.addEventListener('pointerup', e => {
-    if (x0 == null) return;
-    const dx = e.clientX - x0; x0 = null;
-    if (Math.abs(dx) > 42) mgrTutGo(dx < 0 ? 1 : -1);
-  });
-})();
-/* v38b — 카드 안 단계 목록을 눌러 바로 이동 · 화면 크기가 바뀌면 점선 가이드 다시 그리기 */
-$('mtList').addEventListener('click', e => {
-  const b = e.target.closest('[data-mtcut]');
-  if (!b) return;
-  const k = Number(b.dataset.mtcut);
-  if (!(k >= 0) || k === MTUT.i) return;
-  MTUT.i = clamp(k, 0, MGR_TUT_CUTS.length - 1);
-  renderMgrTut();
-  try { sfx.ui(); } catch (e2) {}
-});
 window.addEventListener('resize', () => {
   if (!MTUT.open) return;
   setTimeout(() => { try { MTUT_GUIDE = mtutGuide(); } catch (e) {} }, 70);
@@ -46854,6 +46763,13 @@ function v66SkipUi() {
     + '.kbDia:before{content:"";position:absolute;left:50%;top:52%;width:170px;height:170px;transform:translate(-50%,-50%) rotate(45deg);background:#a9773f;border:3px solid #f3e3c0}'
     + '.kbSlot{position:absolute;width:74px;min-height:66px;transform:translate(-50%,-50%);border-radius:8px;border:2px dashed #cfd8cf;background:rgba(10,18,12,.82);color:#cfd8cf;font-size:10px;line-height:1.3;padding:3px;text-align:center;cursor:pointer}'
     + '.kbSlot.on{border:2px solid #ffd166;background:#22190a;color:#fff}.kbSlot b{display:block;font-size:12px}.kbSil{font-size:20px;opacity:.45;filter:brightness(0) invert(1)}';
+  css.textContent += '.mndFoot,.mndBody .mndFoot{display:flex!important;flex-direction:column!important;gap:8px!important}'
+    + '.mndFoot .mndGo{flex:0 0 auto!important;width:100%;min-height:44px;white-space:nowrap}'
+    + '.mndFoot .mndRow2{display:flex;flex-direction:row;gap:8px;width:100%}'
+    + '.mndFoot .mndRow2 .kbInst{flex:1.6;height:44px;min-height:44px;margin:0;white-space:nowrap}'
+    + '.mndFoot .mndRow2 .mndCancel{flex:1;height:44px;min-height:44px;white-space:nowrap}'
+    + '#kbInstLive.kbInst{position:absolute;left:6px;right:auto;top:27px;z-index:8;width:auto;height:29px;min-height:0;margin:0;padding:0 10px;border-radius:999px;border-width:1px;font-size:11px;white-space:nowrap}'
+    + '#skipBtn#skipBtn{top:60px}#venueTag#venueTag{top:84px}';
   document.head.appendChild(css);
 
   function todayRec() {
@@ -46873,7 +46789,9 @@ function v66SkipUi() {
     try { localStorage.setItem(SKIP_DAILY_KEY, JSON.stringify(r)); } catch (e) {}
     return true;
   }
-  window.kbInstBtn = () => '<button type="button" class="kbInst" data-inst="1"' + (locked() ? ' disabled' : '') + '>' + label() + '</button>';
+  const left = () => Math.max(0, 3 - (todayRec().n | 0));
+  const liveLabel = () => directorPassActive() ? '⚡ 무제한 스킵' : '⚡ 즉시 스킵 (' + left() + '/3)';
+  window.kbInstBtn = kind => '<button type="button" class="kbInst" data-inst="1"' + (locked() ? ' disabled' : '') + '>' + (kind === 'mound' && !directorPassActive() ? '⚡ 즉시 스킵 (남은 ' + left() + '/3)' : label()) + '</button>';
 
   const SLOTS9 = [['중견', 50, 9], ['좌익', 16, 17], ['우익', 84, 17], ['유격', 31, 34], ['2루', 69, 34], ['선발', 50, 48], ['3루', 14, 55], ['1루', 86, 55], ['중계', 20, 76], ['마무리', 80, 76], ['포수', 50, 88]];
   const slotOf = g => { const s = String(g.pos || ''); if (s.indexOf('마무리') >= 0) return '마무리'; if (s.indexOf('중') === 0 && s !== '중견') return '중계'; return s; };
@@ -46901,6 +46819,29 @@ function v66SkipUi() {
     overlay('kbFr8', '<h3>1학년 신입생 뽑기 (8명)</h3><p>창단 멤버 17명에 신입생 8명(야수 4 · 투수 4)이 들어와 25명이 됩니다.</p>'
       + '<button type="button" class="kbInst" data-fr8go="1">⭐ 8명 뽑기</button><button type="button" class="kbRow" data-kbx="kbFr8">나중에 (뽑기 전에는 경기를 시작할 수 없습니다)</button>');
   }
+  /* v140 — 신입생 분포: ★1 23% · ★2 35% · ★3 30% · ★4 10% · ★5 2%(한 번 뽑기에 최대 1명) · 별과 등급(D~S) 연동 */
+  const FR_OVR = [[46, 49], [52, 58], [61, 67], [71, 76], [80, 81]];
+  const FR_POT = [[60, 68], [70, 75], [77, 82], [84, 89], [91, 94]];
+  const FR_GRD = ['D', 'C', 'B', 'A', 'S'];
+  const frPick = r => r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1));
+  function frRoll(hasFive) {
+    const x = Math.random();
+    const t = x < .23 ? 1 : x < .58 ? 2 : x < .88 ? 3 : x < .98 ? 4 : 5;
+    return (t === 5 && hasFive) ? 4 : t;
+  }
+  function frTune(p, t) {
+    let want = frPick(FR_OVR[t - 1]);
+    for (let i = 0; i < 8; i++) {
+      retune(p, want); capGradeStats(p);
+      const g = ovrGrade(p.ovr);
+      if (g === FR_GRD[t - 1]) break;
+      want += 'EDCBAS'.indexOf(g) < 'EDCBAS'.indexOf(FR_GRD[t - 1]) ? 1 : -1;
+    }
+    decorateP(p);
+    p.hiddenPot = 8;
+    p.pot = clamp(frPick(FR_POT[t - 1]) - facMod('scout', 'scoutScore', 0), p.ovr, 94);
+  }
+  window.kbFrTest = { roll: frRoll, tune: frTune };
   function fr8Draw() {
     if (!locked()) return;
     const cnt = {};
@@ -46909,12 +46850,14 @@ function v66SkipUi() {
     const got = [];
     [order[0], order[1], order[2], order[1]].forEach(pos => { const p = newFreshman(pos, null); p.grade = 1; CLUB.bat.push(p); got.push(p); });
     ['중간', '선발', '육성', '육성'].forEach(role => { const p = newFreshman(null, role); p.grade = 1; CLUB.pit.push(p); got.push(p); });
+    let five = false;
+    got.forEach(p => { const t = frRoll(five); if (t === 5) five = true; frTune(p, t); });
     CLUB.fr8 = 1;
     renumberClub(CLUB);
     CLUB.lineup = []; autoLineup(); fixLineup(); assignClubArts(CLUB);
     saveClub(); applyClub();
     overlay('kbFr8', '<h3>신입생 8명 입부 완료 · 총 ' + (CLUB.bat.length + CLUB.pit.length) + '명</h3>'
-      + got.map(p => '<div class="kbRow"><b>' + wcEsc(p.name) + '</b><span>' + posName(p) + ' · 1학년 · OVR ' + p.ovr + '</span></div>').join('')
+      + got.map(p => '<div class="kbRow"><b>' + wcEsc(p.name) + '</b><span>' + posName(p) + ' · ' + '★'.repeat(scoutStars(p)) + ' · ' + ovrGrade(p.ovr) + '급 · OVR ' + p.ovr + '</span></div>').join('')
       + '<button type="button" class="kbInst" data-fr8ok="1">확인</button>');
   }
 
@@ -46987,7 +46930,7 @@ function v66SkipUi() {
     setInterval(() => {
       const live = !!(st.started && !st.over);
       b.hidden = !live;
-      if (live && b.textContent !== label()) b.textContent = label();
+      if (live && b.textContent !== liveLabel()) b.textContent = liveLabel();
     }, 500);
   }
 })();
