@@ -17757,7 +17757,7 @@ function drawBatter() {
     dx = 3.4 * Math.sin(ph * Math.PI) * side;   /* 스트라이드는 홈 쪽으로 */
   }
   const ang = batAngle();
-  if (!VIEW.on && ['contact', 'flight', 'run', 'result'].includes(stageNow) &&
+  if (!VIEW.on && ['contact', 'flight', 'run', 'result'].includes(stageNow) && !(sw >= 0 && sw < .48) &&   /* v145 — 임팩트·팔로스루 동안은 타자를 계속 그린다 */
       A.runners.some(x => x.from === 0 && x.t < x.dur + .1)) return;
   /* v32 — 타자: 투수를 바라보는 3/4 반측면(원화는 좌타자 기준 · 우타자는 face 반전 · 고정 기준 BAT_AX) */
   const hgt = chibiFieldH(gy);
@@ -18130,6 +18130,7 @@ function drawRunnersTokens() {
   });
   A.runners.forEach(r => {
     if (r.t < 0) return;
+    if (r.from === 0 && !VIEW.on && A.swing >= 0 && A.swing < .48) return;   /* v145 — 스윙이 끝난 뒤 타자주자로 교대 */
     const pos = runnerXY(r);
     drawTrailDots(r.trail, tokenR('run'), 'rgba(226,242,200,ALPHA)');
     /* v52 — 발 빠른 주자는 발걸음도 빠르게(프레임 전환 주기 = 9.4 × stride) */
