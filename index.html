@@ -4,7 +4,7 @@
 <!-- P0 2026-12-31 — GA4 제거(분석 태그 없음). privacy.html「분석 도구 미사용」은 그대로 둔다. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v150 고교야구</title>
+<title>꼬마베이스볼 · v155 고교야구</title>
 <meta name="theme-color" content="#0f1f38">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8679,7 +8679,7 @@ html,body{background:var(--t-navy)!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v115.3</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i>v155</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8929,7 +8929,7 @@ html,body{background:var(--t-navy)!important}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i>v115.3</i></div>
+          <div class="tsKick">고교야구 감독기<i>v155</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -12080,7 +12080,7 @@ function bulkSumOpen(r) {
        <button class="mkGo" data-bulkfix="rest" style="flex:1;margin-top:0" ${canRest ? '' : 'disabled'}>팀 휴식 +30</button>
        <button class="mkGo alt" data-bulkfix="lineup" style="flex:1;margin-top:0">추천 라인업 복구</button>
      </div>${canRest ? '' : '<div class="mNote" style="text-align:center;margin-top:4px">이번 주 훈련을 다 써서 팀 휴식은 다음 주에 쓸 수 있습니다.</div>'}` : '';
-  openModal('연습경기 일괄 시뮬', `${r.block} · ${r.n}경기 한 번에`,
+  openModal(/대기|사자/.test(r.block) ? '평가전 일괄 시뮬' : '연습경기 일괄 시뮬', `${r.block} · ${r.n}경기 한 번에`,
     `<div class="qsCard ${r.w > r.l ? 'win' : r.w < r.l ? 'loss' : 'even'}">
        <div class="qsRes" style="font-size:15px">${r.w}승 ${r.l}패${r.d ? ' ' + r.d + '무' : ''}</div>
        <div class="qsScore" style="font-size:10px"><span>${r.block}</span><b>${r.n}</b><i>경기</i></div>
@@ -19252,7 +19252,7 @@ function resolvePitch(plan, glovePt) {
       setZoneRes('스트라이크', 'strike');
       say(`스트라이크! ${PITCHES[plan.pt.key].label}를 그대로 지켜봅니다.`, anPick('strike'), 1.4);
       sfx.call('strike');
-      addStrike();
+      addStrike(true);
     } else {
       setZoneRes('볼', 'ball');
       say('볼! 바깥쪽으로 빠집니다.', anPick('ball'), 1.4);
@@ -20193,9 +20193,9 @@ function addScore(bk, n, plan, scorers, batterNm) {
 function endPitch(delay = .38) {
   runSeq([{ name: 'result', dur: delay, onEnd() { st.stage = 'idle'; updateHud(); } }]);
 }
-function addStrike() {
+function addStrike(looking) {
   st.strike++;
-  if (st.strike >= 3) return strikeout();
+  if (st.strike >= 3) return strikeout(looking);
   updateHud(); endPitch();
 }
 function addBall() {
@@ -20203,7 +20203,7 @@ function addBall() {
   if (st.ball >= 4) return walk();
   updateHud(); endPitch();
 }
-function strikeout() {
+function strikeout(looking) {
   const b = curBatter();
   st.cnt.k++;
   st.outs++;
@@ -20211,9 +20211,9 @@ function strikeout() {
     const bb = bBox(battingKey(), b.name); if (bb) { bb.ab++; bb.k++; }
     const pb = pBox(fieldingKey()); if (pb) { pb.outs++; pb.k++; }
   }
-  setZoneRes('헛스윙', 'miss');
-  say(`삼진 아웃! ${b.name} 방망이가 헛돕니다.`, anPick('k'), 2);
-  callBanner('STRIKE OUT!', `${b.name} · 헛스윙 삼진`, 'k');
+  setZoneRes(looking ? '루킹' : '헛스윙', 'miss');
+  say(looking ? `삼진 아웃! ${b.name} 꼼짝없이 지켜봤습니다.` : `삼진 아웃! ${b.name} 방망이가 헛돕니다.`, anPick('k'), 2);
+  callBanner('STRIKE OUT!', `${b.name} · ${looking ? '루킹' : '헛스윙'} 삼진`, 'k');
   /* v104 — 클러치 삼진(득점권을 남긴 이닝 종료 · 9회 2사 위기 탈출)은 미트에서 짧게 멈춘다 */
   try {
     const clutchK104 = fieldingKey() === st.my && st.outs >= 3 && (!!(st.bases[1] || st.bases[2]) || st.inning >= 9);
@@ -20233,7 +20233,7 @@ function strikeout() {
       (!!(st.bases[1] || st.bases[2]) || st.inning >= 9);
     if (kCut104) {
       st.kCut104 = 1;
-      bigCut('k', { sub: `${b.name} 헛스윙 삼진 · ${st.inning}회 ${!!(st.bases[1] || st.bases[2]) ? '득점권' : '2사'} 위기 탈출`, tag: '위기 탈출' });
+      bigCut('k', { sub: `${b.name} ${looking ? '루킹' : '헛스윙'} 삼진 · ${st.inning}회 ${!!(st.bases[1] || st.bases[2]) ? '득점권' : '2사'} 위기 탈출`, tag: '위기 탈출' });
     }
   } catch (e) {}
   sfx.call('out');
@@ -23750,6 +23750,7 @@ function migrateClub(c) {
     }
   });
   c.bat.concat(c.pit).forEach(p => { if (typeof p.sigX !== 'number') p.sigX = 0; });
+  c.bat.concat(c.pit).forEach(p => { if (p && !Array.isArray(p.talents)) p.talents = []; });
   return c;
 }
 function loadClub() {
@@ -23776,6 +23777,7 @@ function saveQuota(e) {
 }
 function saveClub() {
   if (!CLUB) return false;
+  (CLUB.bat || []).concat(CLUB.pit || []).forEach(p => { if (p && !Array.isArray(p.talents)) p.talents = []; });
   let raw; try { raw = JSON.stringify(CLUB); } catch (e) { return false; }
   saveRotate109(CLUB_KEY, raw);   /* v109 — 직전 정상본 회전 */
   try { localStorage.setItem(CLUB_KEY, raw); return true; }
@@ -24191,7 +24193,11 @@ function finalPosOf(p) {
   if (p.role) {
     const rl = p.roleLog || {};
     const sp = rl['선발'] | 0, mid = (rl['중계'] | 0) + (rl['마무리'] | 0);
-    return sp >= mid && sp > 0 ? '선발' : '중계';
+    if (sp >= mid && sp > 0) return '선발';
+    /* v147 — 마무리는 중계로 덮지 않는다(레전드 다이아몬드 마무리 칸) */
+    const isCl = p.role === '마무리' || (rl['마무리'] | 0) > (rl['중계'] | 0)
+      || !!(typeof CLUB !== 'undefined' && CLUB && CLUB.pen && CLUB.pen.close && String(CLUB.pen.close) === String(p.pid));
+    return isCl ? '마무리' : '중계';
   }
   const g = normPos3(p.pos);
   if (g === 'C') return 'C';
@@ -24202,7 +24208,7 @@ function finalPosOf(p) {
   if (best) return best;
   return g === 'IF' ? '1B' : 'CF';
 }
-const FINAL_POS_KO = { C: '포수', '1B': '1루', '2B': '2루', '3B': '3루', SS: '유격', LF: '좌익', CF: '중견', RF: '우익', '선발': '선발', '중계': '중계' };
+const FINAL_POS_KO = { C: '포수', '1B': '1루', '2B': '2루', '3B': '3루', SS: '유격', LF: '좌익', CF: '중견', RF: '우익', '선발': '선발', '중계': '중계', '마무리': '마무리' };
 function finalPosName(p) { const f = finalPosOf(p); return FINAL_POS_KO[f] || f; }
 
 /* ── 창단 마법사 ─────────────────────────── */
@@ -25215,6 +25221,12 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v155', d: '2027-01-02', t: '선물 개편 1단계 시험판', b: [
+    '마무리 투수 졸업생이 레전드 다이아몬드의 마무리 칸에 올라갑니다.',
+    '봉황대기 8강 상대가 시즌마다 바뀝니다.',
+    '★5 신입생 유입을 줄였고, 졸업생과 같은 이름의 신입생이 나오지 않습니다.',
+    '지켜본 삼진과 헛스윙 삼진을 구분해 알려 줍니다.'
+  ] },
   { v: 'v113', d: '2026-12-21', t: '플레이볼 휘슬이 울려요', b: [
     '경기가 시작될 때 심판 휘슬과 관중 술렁임이 짧게 울립니다. 소리 파일 없이 합성한 효과음이라 로딩은 그대로예요.',
     '타격·헛스윙·포구·환호·버튼음은 기존 효과음 볼륨과 음소거 설정을 그대로 따릅니다.'
@@ -27079,7 +27091,7 @@ function hubSeason() {
       ? `<div class="scAdmin">
           <button class="go" data-act="szplay">직접 지휘 (9이닝)</button>
           <button class="go alt" data-act="szsim">빠른 시뮬</button></div>${window.kbInstBtn ? kbInstBtn() : ''}
-        <div class="scAdmin"><button class="go alt" data-act="szbulk">${blk.short} 일괄 시뮬 — 남은 연습경기 한 번에</button></div>`
+        <div class="scAdmin"><button class="go alt" data-act="szbulk">${blk.kind === 'tour' ? '평가전 일괄 시뮬 — 남은 평가전 한 번에' : blk.short + ' 일괄 시뮬 — 남은 연습경기 한 번에'}</button></div>`
       : `<button class="go" data-act="szplay" ${window.kbLocked && kbLocked() ? 'disabled' : ''}>플레이 볼</button>${window.kbInstBtn ? kbInstBtn() : ''}`;
   const admBtns = (ADMIN_MODE && !seasonDone) ? `<div class="scAdmin">
       <button class="go alt adm" data-act="adm1">${actIc('bolt', 'sm2')}1경기 스킵</button>
@@ -28222,6 +28234,20 @@ function fillFreshmen(minBat, minPit, quota) {
   }
   /* v42 — 전국대회 우승 명문 보너스: 신입생 중 최고 유망주 한 명을 **원석(S급 잠재)** 으로 보장 */
   if (added.length && CLUB && CLUB.boon && CLUB.boon.fresh && !CLUB.boon.freshUsed) freshBoon(added);
+  /* v147 — ★5 신입 유입은 시즌당 최대 1명(기존 부원에 ★5가 4명 이상이면 0명) */
+  {
+    const addedSet = new Set(added);
+    const had = CLUB.bat.concat(CLUB.pit).filter(p => !addedSet.has(p) && scoutStars(p) >= 5).length;
+    const allow = had >= 4 ? 0 : 1;
+    added.filter(p => scoutStars(p) >= 5)
+      .sort((a, b) => (b.inRes ? 1 : 0) - (a.inRes ? 1 : 0) || scoutScoreOf(b) - scoutScoreOf(a))
+      .slice(allow)
+      .forEach(p => {
+        const over = scoutScoreOf(p) - (SCOUT_STAR_CUT[3] - 1);
+        p.pot = clamp(Math.floor((Number(p.pot) || p.ovr) - over), p.ovr, 94);
+        if (scoutStars(p) >= 5) p.hiddenPot = 8;
+      });
+  }
   /* v50 — 새 시즌 투수 보직 균형(선발 3 · 중간 2 · 마무리 1) */
   try { balanceArms(); } catch (e) {}
   return added;
@@ -28262,7 +28288,8 @@ function seasonOffseason() {
   const fresh = fillFreshmen(10, 6, grads.length);
   CLUB.lineup = [];
   autoLineup(); fixLineup(); assignClubArts(CLUB);
-  CLUB.grads = (CLUB.grads || []).concat(gradRec).slice(-40);
+  CLUB.gradNames = Array.from(new Set((CLUB.gradNames || []).concat((CLUB.grads || []).map(g => g.name), gradRec.map(g => g.name)))).slice(-2000);
+  CLUB.grads = (CLUB.grads || []).concat(gradRec).slice(-240);
   d.off = { grads: gradRec, pros: pros.map(p => ({ name: p.name, team: p.team, round: p.round })),
     fresh: fresh.map(p => ({ name: p.name, pos: posName(p), ovr: p.ovr, pot: p.pot,
       mid: p.mid || '', midFrom: p.midBefore || 0, midBonus: p.midBonus || 0,
@@ -28906,6 +28933,8 @@ function poolNameSet() {
     CLUB.bat.concat(CLUB.pit).forEach(p => { if (p && p.name) s.add(p.name); });
     ['incoming', 'incomingMid', 'incomingAdmit'].forEach(k =>
       (CLUB[k] || []).forEach(p => { if (p && p.name) s.add(p.name); }));
+    (CLUB.gradNames || []).forEach(n => s.add(n));
+    (CLUB.grads || []).forEach(g => { if (g && g.name) s.add(g.name); });
   }
   return s;
 }
@@ -29005,7 +29034,8 @@ function genDraftPool(lvIn) {
     .forEach(role => plan.push({ role }));
   const takenBat = [], takenPit = [];
   /* v26 — 우리 학교 스타일 성향을 그대로 이어받은 유망주가 모인다 */
-  return withTraitBias(c.school || 0, () => plan.map((o, i) => {
+  /* v147 — 후보 풀의 ★5도 최대 1명(기존 부원에 ★5가 4명 이상이면 0명) */
+  return capFiveStars(withTraitBias(c.school || 0, () => plan.map((o, i) => {
     const u = r();
     const isElite = u < elite;
     /* v55 — 스카우트 1학년 풀 34~48 → 48~58
@@ -29019,7 +29049,20 @@ function genDraftPool(lvIn) {
     p.did = 'dr' + (i + 1);
     p.elite = isElite;
     return p;
-  }));
+  })));
+}
+function capFiveStars(list) {
+  const had = CLUB.bat.concat(CLUB.pit).filter(p => scoutStars(p) >= 5).length;
+  const allow = had >= 4 ? 0 : 1;
+  list.filter(p => scoutStars(p) >= 5)
+    .sort((a, b) => scoutScoreOf(b) - scoutScoreOf(a))
+    .slice(allow)
+    .forEach(p => {
+      const over = scoutScoreOf(p) - (SCOUT_STAR_CUT[3] - 1);
+      p.pot = clamp(Math.floor((Number(p.pot) || p.ovr) - over), p.ovr, 94);
+      if (scoutStars(p) >= 5) p.hiddenPot = 8;
+    });
+  return list;
 }
 /* v23 — 잠재 숫자 대신 스카우트 별(★1~5). 스카우트 ★가 낮으면 흐리게 보인다. */
 function potText(p) { return starStr(p); }
@@ -37747,9 +37790,10 @@ function dirDateTxt(ts) {
   return `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
 }
 /* v86 — 스페셜 매니저 해금은 CLUB.mgrSp 배열이 원본이다(10명 · 단품 1명씩) */
+function spSaleN() { return SP_MGR.filter(m => !m.prep).length; }
 function shopSpIds() {
   const cur = (hasClub() && Array.isArray(CLUB.mgrSp)) ? CLUB.mgrSp : [];
-  return cur.filter(id => SP_MGR.some(m => m.id === id));
+  return cur.filter(id => SP_MGR.some(m => m.id === id && !m.prep));
 }
 function shopSpNext() { const cur = shopSpIds(); return SP_MGR.find(m => !m.prep && cur.indexOf(m.id) < 0) || null; }
 function shopBought(id) { return shopState().bought[id] | 0; }
@@ -37768,10 +37812,10 @@ function shopApply(it, on, price) {
   /* v89 — 10명 번들: 이미 보유한 매니저가 있어도 미보유 전체를 한 번에 연다. */
   if (it.id === 'sp_mgr_all') {
     if (!on) { CLUB.mgrSp = []; st.owned[it.id] = 0; st.bought[it.id] = 0; return { mgrSp: 0 }; }
-    CLUB.mgrSp = SP_MGR.map(m => m.id);
+    CLUB.mgrSp = SP_MGR.filter(m => !m.prep).map(m => m.id);
     st.owned[it.id] = 1;
     st.bought[it.id] = 1;
-    return { mgrSp: CLUB.mgrSp.length, max: SP_MGR.length, all: true };
+    return { mgrSp: CLUB.mgrSp.length, max: spSaleN(), all: true };
   }
   /* v89 — 첫 구매 입문 팩(계정당 1회 · 운영비 +300만원 · 명성 +10) */
   if (it.id === 'starter') {
@@ -37800,7 +37844,7 @@ function shopApply(it, on, price) {
     CLUB.mgrSp = cur;
     st.owned[it.id] = cur.length ? 1 : 0;
     st.bought[it.id] = cur.length;
-    return { mgrSp: cur.length, max: SP_MGR.length, next: next ? next.name : '' };
+    return { mgrSp: cur.length, max: spSaleN(), next: next ? next.name : '' };
   }
   /* v86 — 감독 패스 30일: 남은 기간 뒤로 30일 누적. conv/ad 플래그는 옛 분기 호환용으로 같이 켠다. */
   if (it.id === 'director_pass') {
@@ -37863,18 +37907,18 @@ function shopBuy(id, pi) {
   /* v86 — 스페셜 매니저는 1명씩 사는 상품이다(스위치 아님). 10명이 다 열렸으면 구매 완료 처리. */
   if (it.id === 'sp_mgr') {
     const n0 = shopSpIds().length;
-    if (n0 >= SP_MGR.length) {
-      toast(`스페셜 매니저 ${SP_MGR.length}명 전부 영입 완료 — 더 살 사람이 없습니다`);
-      return { ok: false, why: 'full', n: n0, max: SP_MGR.length };
+    if (n0 >= spSaleN()) {
+      toast(`스페셜 매니저 ${spSaleN()}명 전부 영입 완료 — 더 살 사람이 없습니다`);
+      return { ok: false, why: 'full', n: n0, max: spSaleN() };
     }
     const res = shopApply(it, true, price);
     saveClub(); applyClub();
     try { sfx.cheer(.32, 1.15); } catch (e) {}
-    toast(`스페셜 매니저 ${res.mgrSp}/${SP_MGR.length}명 — ${res.next || ''} 해금 · 테스트 적용`);
+    toast(`스페셜 매니저 ${res.mgrSp}/${spSaleN()}명 — ${res.next || ''} 해금 · 테스트 적용`);
     const s1 = $('mBody') ? $('mBody').scrollTop : 0;
     renderHub(); openShop();
     if ($('mBody')) $('mBody').scrollTop = s1;
-    return { ok: true, id: id, n: res.mgrSp, max: SP_MGR.length, res: res };
+    return { ok: true, id: id, n: res.mgrSp, max: spSaleN(), res: res };
   }
   if (it.id === 'hof_reset') {
     const res = shopApply(it, true, price);
@@ -37896,7 +37940,7 @@ function shopBuy(id, pi) {
     saveClub(); applyClub();
     try { sfx.cheer(.4, 1.5); } catch (e) {}
     toast(it.kind === 'bundle'
-      ? `${it.name} — 스페셜 매니저 ${res.mgrSp}/${SP_MGR.length}명 전부 해금 · 테스트 적용`
+      ? `${it.name} — 스페셜 매니저 ${res.mgrSp}/${spSaleN()}명 전부 해금 · 테스트 적용`
       : `${it.name} — 운영비 +300만원 · 명성 +10 (계정당 1회) · 테스트 적용`);
     renderHub(); openShop();
     return { ok: true, id: id, res: res, n: 1 };
@@ -37967,7 +38011,7 @@ function shopCardHtml(it) {
   const isOnce = it.kind === 'once';
   const isDp = it.id === 'director_pass';
   const dp = isDp ? directorPassState() : null;
-  const spN = isSp ? shopSpIds().length : 0, spMax = SP_MGR.length;
+  const spN = isSp ? shopSpIds().length : 0, spMax = spSaleN();
   const spNext = isSp ? shopSpNext() : null;
   let status = isStack ? `확장 ${bought}/${maxN}` : owned ? '보유 중' : isRepeat && bought ? `${bought}회 구매` : '미보유';
   if (isSp) status = `해금 ${spN}/${spMax}명`;
@@ -45282,7 +45326,7 @@ Object.assign(__G, {
     },
     /* ③ 기본 매니저 vs 스페셜 매니저 잠금 슬롯 */
     get special() {
-      return { base: MANAGERS.map(m => m.id), total: SP_MGR.length,
+      return { base: MANAGERS.map(m => m.id), total: spSaleN(),
         sp: SP_MGR.filter(m => m.show).map(m => ({ id: m.id, name: m.name, tag: m.tag, sp: m.sp,
           img: `assets/managers/${m.sp}.webp`, bonus: m.bonus, unlock: m.unlock, locked: !spUnlocked(m.id) })) };
     },
@@ -45842,7 +45886,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=112', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=155', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
