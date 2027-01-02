@@ -273,7 +273,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
         });
       }
     }
-    /* v156e — 강등 없음 */ 0;
+    /* v156f — 강등 없음 */ 0;
     return c;
   };
 })(TalentV12);
@@ -448,7 +448,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
       // 이후 경로: 키가 아예 없는 선수만 1회 부여(null 은 이미 확정이라 건드리지 않음)
       list.forEach(function (p) { if (p && keyOf(p) === undefined) T.assignOnJoinV12(p, c); });
     }
-    /* v156e — 강등 없음 */ 0;
+    /* v156f — 강등 없음 */ 0;
     return c;
   };
   T.showIntroOnceV12 = function (c) {
@@ -612,14 +612,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
   });
 })(TalentV12);
 
-/* ---- v156e: ★5 상한(2명) — 유입 경로에서 컷. 성장 돌파는 강등하지 않음 ----
+/* ---- v156f: ★5 상한(2명) — 유입 경로에서 컷. 성장 돌파는 강등하지 않음 ----
    · 창단(onNewClubV12): 상한 초과 ★5 는 생성 단계에서 재추첨 교체 (ovr/pot 사후 수정 없음)
    · 신입생(newFreshman 래퍼): 재학생 ★5 가 2명이면 새 ★5 후보 재추첨, 실패 시 후보 컷
    · 드래프트 지명(draftPick 래퍼): 재학생 ★5 2명이면 ★5 후보 입학 예약 거부
    · AI 128교 생성(grantAiTeamV12): 팀 ★5 가 2명 넘으면 생성 단계 재추첨 */
 (function (T) {
   T.STAR5_CAP = 2; T.CAP_OFF = false; T.capStats = { reroll: 0, cut: 0, draftRej: 0, aiReroll: 0, clubReroll: 0 };
-  function five(p) { return !!p && typeof scoutStars === 'function' && scoutStars(p) >= 5; }
+  function five(p) {
+    /* v156f — 게임 초기화 중(CLUB 선언 전) AI 학교 생성에서 scoutStars 가 예외를 던지므로 false 처리 */
+    if (!p || typeof scoutStars !== 'function') return false;
+    try { return scoutStars(p) >= 5; } catch (e) { return false; }
+  }
   function rosterOf(c) { return ((c && c.bat) || []).concat((c && c.pit) || []).filter(Boolean); }
   function fiveN(list) { return (list || []).filter(five).length; }
   T.isFiveV12 = five; T.fiveCountV12 = fiveN;
