@@ -1,0 +1,412 @@
+/* 꼬마베이스볼 v156 — v1.2 숨은 재능 로직 (talent_v12.js)
+ * 정본: q_spec/talents_20.json, newspaper_one_liners_20.md, bui_implementation_one_page.md
+ * 원칙: 재능은 판정식 일시 보정 전용. ovrOf()·retune()·p.stats·p.pot·스카우트 별에 쓰지 않는다.
+ * 1인 1재능: p.hiddenTalentV12 = {id, state:'hidden|revealed|evolved', assignedSeason, revealedAt, progress, originId?}
+ */
+var TalentV12 = (function () {
+  'use strict';
+  var SCHEMA = 1;
+  var WEIGHT_BASIS = 1200;
+  var NONE_W = 480;
+  var EVOLVE_GATE = 0.4270914797; // 약점형 진화 목표 비율 (튜닝 가능: 문턱)
+  var EVENT_RATE_SCALE = 1;        // 이벤트 발동률 배율 (튜닝 가능)
+
+  // 20종 테이블 (talents_20.json 그대로). w = weight, tier, pos, evolveTo
+  var TALENTS = [
+    { id: 'rare_fastball_seed', tier: 'rare', w: 15, pos: ['P'], rate: 0.6, delta: 5, kind: 'pitch_quality', uiTag: '강속구 원석' },
+    { id: 'rare_autumn_man', tier: 'rare', w: 15, pos: ['B', 'P'], rate: 0.6, delta: 5, kind: 'player_action', uiTag: '가을의 승부사' },
+    { id: 'rare_position_awaken', tier: 'rare', w: 15, pos: ['B', 'P'], rate: 0.6, delta: 5, kind: 'secondary_position', uiTag: '새 자리의 감각' },
+    { id: 'rare_late_bloom', tier: 'rare', w: 15, pos: ['B', 'P'], rate: 0.6, delta: 5, kind: 'player_action', uiTag: '늦게 핀 재능' },
+    { id: 'conditional_first_pitch_hitter', tier: 'conditional', w: 40, pos: ['B'], rate: 0.25, delta: 1.5, kind: 'batting_action', uiTag: '초구 승부' },
+    { id: 'conditional_on_base_machine', tier: 'conditional', w: 40, pos: ['B'], rate: 0.25, delta: 1.5, kind: 'reach_base', uiTag: '끈질긴 출루' },
+    { id: 'conditional_clutch_control', tier: 'conditional', w: 40, pos: ['P'], rate: 0.25, delta: 1.5, kind: 'pitch_quality', uiTag: '위기 봉쇄' },
+    { id: 'conditional_iron_arm', tier: 'conditional', w: 40, pos: ['P'], rate: 0.25, delta: 1.5, kind: 'pitch_quality', uiTag: '끝까지 던진다' },
+    { id: 'conditional_team_mood', tier: 'conditional', w: 40, pos: ['B', 'P'], rate: 0.25, delta: 1.5, kind: 'team_momentum', team: true, uiTag: '더그아웃의 불씨' },
+    { id: 'conditional_revenge_drive', tier: 'conditional', w: 40, pos: ['B', 'P'], rate: 0.25, delta: 1.5, kind: 'player_action', uiTag: '다시 만난 승부' },
+    { id: 'double_glass_mental_genius', tier: 'double_edge', w: 40, pos: ['B', 'P'], rate: 0.5, delta: 2.5, delta2: -2.5, kind: 'player_action', uiTag: '빛과 흔들림' },
+    { id: 'double_lone_wolf', tier: 'double_edge', w: 40, pos: ['B', 'P'], rate: 0.5, delta: 2.5, delta2: -2.5, kind: 'player_action', uiTag: '혼자서 밀어붙임' },
+    { id: 'double_big_game', tier: 'double_edge', w: 40, pos: ['B', 'P'], rate: 0.5, delta: 2.5, delta2: -2.5, kind: 'player_action', uiTag: '큰 무대의 얼굴' },
+    { id: 'double_slow_starter', tier: 'double_edge', w: 40, pos: ['B', 'P'], rate: 0.5, delta: -2.5, delta2: 2.5, kind: 'player_action', uiTag: '후반에 깨어남' },
+    { id: 'double_injury_concern_genius', tier: 'double_edge', w: 40, pos: ['B', 'P'], rate: 0.5, delta: 2.5, delta2: -2.5, kind: 'player_action', uiTag: '재능과 체력' },
+    { id: 'double_one_swing', tier: 'double_edge', w: 40, pos: ['B'], rate: 0.5, delta: 2.5, delta2: -2.5, kind: 'batting_outcome', uiTag: '한 번에 뒤집기' },
+    { id: 'overcome_yips', tier: 'overcome', w: 45, pos: ['P'], rate: 1, delta: -3, evolveTo: 'evolved_clutch_control', evolvedDelta: 1.5, kind: 'pitch_control', uiTag: '흔들림을 넘다' },
+    { id: 'overcome_practice_avoidance', tier: 'overcome', w: 45, pos: ['B', 'P'], rate: 1, delta: -3, evolveTo: 'evolved_sudden_growth', evolvedDelta: 1.5, kind: 'training_gain', uiTag: '다시 잡은 루틴' },
+    { id: 'overcome_mental_collapse', tier: 'overcome', w: 45, pos: ['B', 'P'], rate: 1, delta: -3, evolveTo: 'evolved_iron_heart', evolvedDelta: 1.5, kind: 'recovery_error', uiTag: '다시 선 마음' },
+    { id: 'overcome_fragile_body', tier: 'overcome', w: 45, pos: ['B', 'P'], rate: 1, delta: -3, evolveTo: 'evolved_stability', evolvedDelta: 1.5, kind: 'condition_recovery', uiTag: '꾸준히 버티다' }
+  ];
+  var BY_ID = {};
+  TALENTS.forEach(function (t) { BY_ID[t.id] = t; });
+  // 진화형 ID 는 효과 테이블에 별도 등록 (원 ID 와 동시에 활성화되지 않음)
+  var EVOLVED = {
+    evolved_clutch_control: { id: 'evolved_clutch_control', name: '위기관리', delta: 1.5, kind: 'pitch_control', originId: 'overcome_yips' },
+    evolved_sudden_growth: { id: 'evolved_sudden_growth', name: '벼락성장', delta: 1.5, kind: 'training_gain', originId: 'overcome_practice_avoidance' },
+    evolved_iron_heart: { id: 'evolved_iron_heart', name: '강심장', delta: 1.5, kind: 'recovery_error', originId: 'overcome_mental_collapse' },
+    evolved_stability: { id: 'evolved_stability', name: '안정감', delta: 1.5, kind: 'condition_recovery', originId: 'overcome_fragile_body' }
+  };
+
+  // 신문 한 줄 20종 (newspaper_one_liners_20.md)
+  var NEWS = {
+    rare_fastball_seed: '두 스트라이크에도 포수의 미트가 움직이지 않았다, 묵직한 직구가 승부를 끝냈다.',
+    rare_autumn_man: '마지막 한 경기를 앞두고, 가을의 타석은 오히려 더 단단해졌다.',
+    rare_position_awaken: '낯선 자리에서 세 번의 수비를 마친 뒤, 벤치가 먼저 이름을 불렀다.',
+    rare_late_bloom: '3학년 마지막 고비, 늦게 핀 방망이가 한 점 차 승부를 뒤집었다.',
+    conditional_first_pitch_hitter: '초구부터 방망이가 나갔다, 상대 선발의 계산이 첫 공에 깨졌다.',
+    conditional_on_base_machine: '끝까지 공을 골라낸 타석, 끈질긴 출루가 다음 득점의 문을 열었다.',
+    conditional_clutch_control: '점수권 주자를 남겨 둔 채 이닝을 닫았다, 위기에서 더 또렷해진 제구였다.',
+    conditional_iron_arm: '일흔다섯 번째 공을 넘긴 뒤에도 구위는 꺾이지 않았다.',
+    conditional_team_mood: '더그아웃의 한마디가 먼저 불을 붙였다, 타선이 그 기세를 이어받았다.',
+    conditional_revenge_drive: '지난 패배의 상대를 다시 만난 날, 마지막 승부는 먼저 웃지 않았다.',
+    double_glass_mental_genius: '앞서갈 땐 천재였지만 실책 뒤엔 표정이 먼저 흔들렸다, 재능과 숙제가 함께 드러났다.',
+    double_lone_wolf: '혼자 밀어붙인 타석은 날카로웠다, 작전 사인 앞에선 호흡이 숙제로 남았다.',
+    double_big_game: '큰 무대에선 첫 공부터 몰아쳤다, 평소 경기의 리듬은 아직 다듬는 중이다.',
+    double_slow_starter: '초반엔 공이 멀어 보였지만, 후반부터 타이밍이 살아났다.',
+    double_injury_concern_genius: '쉬고 돌아온 날의 구위는 빛났다, 무리한 등판 뒤엔 몸이 먼저 신호를 보냈다.',
+    double_one_swing: '담장을 노린 한 번은 넘어갔다, 다음 승부에선 정확한 맞히기가 과제로 남았다.',
+    overcome_yips: '손끝이 흔들리던 투수, 면담 뒤 다시 오른 마운드에서 스트라이크를 꽂았다.',
+    overcome_practice_avoidance: '훈련장을 비우던 신입생이 먼저 배트를 들었다, 세 번의 반복 끝에 타구가 달라졌다.',
+    overcome_mental_collapse: '실점 뒤 고개를 떨구던 선수가 다시 섰다, 이번엔 끝내 삼진으로 이닝을 지켰다.',
+    overcome_fragile_body: '자주 지쳤던 1학년이 회복 계획을 지켜냈다, 시즌 마지막까지 자리를 지켰다.'
+  };
+
+  // ---- 안정 해시·PRNG (저장된 시드 기반, 재로드 시 동일 결과) ----
+  function hash32(str) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h >>> 0;
+  }
+  function rngFrom(seedStr) {
+    var a = hash32(String(seedStr));
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function clubSeed(clubKey, season, storedSeed) {
+    return storedSeed != null ? String(storedSeed) : 'v12|' + clubKey + '|' + season;
+  }
+
+  function pickRoll(r) { // r in [0,1200)
+    if (r < NONE_W) return null;
+    var acc = NONE_W;
+    for (var i = 0; i < TALENTS.length; i++) {
+      acc += TALENTS[i].w * 1; // weights sum to 720 across 20 talents (see weight check)
+      if (r < acc) return TALENTS[i];
+    }
+    return null;
+  }
+
+  // 한 팀·한 시즌 배치 롤. players: 배열(안정 정렬: 호출자가 id 순서 고정 권장)
+  // 희귀 후보는 모두 모은 뒤 균등 하나만 남기고 나머지는 재능 없음. 후보 미선택 시 상한 미소비.
+  // 반환: {assigned: [{playerId, talentId|null}], rareKept, seedUsed}
+  function rollTalentV12(players, clubKey, season, storedSeed) {
+    var seed = clubSeed(clubKey, season, storedSeed);
+    var rnd = rngFrom(seed);
+    var rows = players.map(function (p) {
+      var r = Math.floor(rnd() * WEIGHT_BASIS);
+      var t = pickRoll(r);
+      return { playerId: p.id, talent: t };
+    });
+    var rareIdx = [];
+    rows.forEach(function (row, i) { if (row.talent && row.talent.tier === 'rare') rareIdx.push(i); });
+    var rareKept = null;
+    if (rareIdx.length > 1) {
+      var pick = rareIdx[Math.floor(rnd() * rareIdx.length)];
+      rareIdx.forEach(function (i) { if (i !== pick) rows[i].talent = null; });
+      rareKept = rows[pick].playerId;
+    } else if (rareIdx.length === 1) rareKept = rows[rareIdx[0]].playerId;
+    return {
+      assigned: rows.map(function (row) { return { playerId: row.playerId, talentId: row.talent ? row.talent.id : null }; }),
+      rareKept: rareKept,
+      seedUsed: seed
+    };
+  }
+
+  // 부여: p.hiddenTalentV12 한 칸. 이미 있으면 건드리지 않는다(재롤 금지).
+  function assignTalentV12(p, talentId, season) {
+    if (p.hiddenTalentV12) return p.hiddenTalentV12;
+    if (!talentId) return null;
+    p.hiddenTalentV12 = { id: talentId, state: 'hidden', assignedSeason: season, revealedAt: null, progress: 0 };
+    return p.hiddenTalentV12;
+  }
+
+  // 공개: 실제 revealTrigger 발생(ctx.triggerMet)일 때 한 번만 기록
+  function revealTalentV12(p, ctx) {
+    var h = p.hiddenTalentV12;
+    if (!h || h.state !== 'hidden' || !ctx || !ctx.triggerMet) return null;
+    h.state = 'revealed';
+    h.revealedAt = ctx.when || null;
+    return { playerId: p.id, season: ctx.season, talentId: h.id, eventKey: ctx.eventKey || 'reveal' };
+  }
+
+  // 진화: 약점형만. 면담 2회 + 조건 충족 + 문턱(EVOLVE_GATE 기반 안정 해시) 통과 시 id 교체. 원 효과와 동시 적용 없음.
+  function evolveTalentV12(p, coachLog, usageLog) {
+    var h = p.hiddenTalentV12;
+    if (!h || h.state !== 'revealed') return null;
+    var t = BY_ID[h.id];
+    if (!t || t.tier !== 'overcome' || !t.evolveTo) return null;
+    var interviews = coachLog && coachLog.interviewCount ? coachLog.interviewCount : 0;
+    if (interviews < 2 || !(usageLog && usageLog.conditionMet)) return null;
+    var draw = hash32('evo|' + p.id + '|' + h.id) / 4294967296;
+    if (draw >= EVOLVE_GATE) return null;
+    h.originId = h.id;
+    h.id = t.evolveTo;
+    h.state = 'evolved';
+    return { playerId: p.id, from: h.originId, to: h.id };
+  }
+
+  // 판정식 일시 보정 전용 delta 반환 (쓰기 없음). 발동은 eventKey 해시로 결정적.
+  function applyTalentEventV12(p, ctx) {
+    var h = p.hiddenTalentV12;
+    if (!h || !ctx) return 0;
+    var t = BY_ID[h.id] || EVOLVED[h.id];
+    if (!t) return 0;
+    if (t.pos && ctx.pos && t.pos.indexOf(ctx.pos) < 0) return 0;
+    if (!ctx.eventKey || !ctx.triggerMet) return 0;
+    var rate = Math.min(1, (t.rate || 0) * EVENT_RATE_SCALE);
+    var u = hash32('ev|' + p.id + '|' + h.id + '|' + ctx.eventKey) / 4294967296;
+    if (u >= rate) return 0;
+    if (EVOLVED[h.id]) return EVOLVED[h.id].delta;
+    if (t.tier === 'overcome') return t.delta;
+    if (t.tier === 'double_edge') return ctx.negativeSide ? t.delta2 : t.delta;
+    return t.delta;
+  }
+
+  // 팀 버프: 분위기메이커 최댓값 1명만, 동률은 안정 ID 순. 반환 {playerId, delta} 또는 null
+  function teamTalentBuffV12(team, ctx) {
+    if (!ctx || !ctx.rally || !(ctx.scoreDiff <= 0)) return null;
+    var best = null;
+    (team || []).forEach(function (p) {
+      var h = p.hiddenTalentV12;
+      if (!h || h.id !== 'conditional_team_mood') return;
+      var u = hash32('mood|' + p.id + '|' + ctx.eventKey) / 4294967296;
+      if (u >= 0.25 * EVENT_RATE_SCALE) return;
+      if (!best || 1.5 > best.delta || (1.5 === best.delta && String(p.id) < String(best.playerId))) {
+        best = { playerId: p.id, delta: 1.5 };
+      }
+    });
+    return best;
+  }
+
+  // 신문 한 줄: playerId+season+talentId+eventKey 중복 차단. seenSet 은 배열 또는 객체로 보관.
+  function talentMomentV12(p, season, talentId, eventKey, seenList) {
+    var key = [p.id, season, talentId, eventKey].join('|');
+    if (seenList.indexOf(key) >= 0) return null;
+    seenList.push(key);
+    return { key: key, text: NEWS[talentId] || null, talentId: talentId };
+  }
+
+  // 25인 ★5 상한 (성장·각성·비시즌 경로 공통 호출). starOf(p)/setStar(p,v) 는 호출자 제공.
+  function capFiveStarsV12(roster, starOf, setStar, max) {
+    var cap = max == null ? 5 : max;
+    var fives = roster.filter(function (p) { return starOf(p) >= 5; });
+    if (fives.length <= cap) return 0;
+    // 안정 정렬: 해시 순으로 남길 선수를 정함
+    fives.sort(function (a, b) { return hash32('star|' + a.id) - hash32('star|' + b.id); });
+    var demoted = fives.slice(cap);
+    demoted.forEach(function (p) { setStar(p, 4); });
+    return demoted.length;
+  }
+
+  var api = {
+    SCHEMA: SCHEMA, TALENTS: TALENTS, BY_ID: BY_ID, EVOLVED: EVOLVED, NEWS: NEWS,
+    NONE_W: NONE_W, WEIGHT_BASIS: WEIGHT_BASIS, EVOLVE_GATE: EVOLVE_GATE,
+    rollTalentV12: rollTalentV12, assignTalentV12: assignTalentV12,
+    revealTalentV12: revealTalentV12, evolveTalentV12: evolveTalentV12,
+    applyTalentEventV12: applyTalentEventV12, teamTalentBuffV12: teamTalentBuffV12,
+    talentMomentV12: talentMomentV12, capFiveStarsV12: capFiveStarsV12,
+    hash32: hash32, rngFrom: rngFrom
+  };
+  return api;
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
+
+/* ---- v156 append: 저장 정규화 · ★5 상한 · 첫 부임 화면 (talent_v12.js) ---- */
+(function (T) {
+  function hasKey(p) { return !!p && Object.prototype.hasOwnProperty.call(p, 'hiddenTalentV12'); }
+  function roster(c) { return (c.bat || []).concat(c.pit || []).filter(Boolean); }
+  T.ensureClubKeysV12 = function (c) {
+    if (!c || typeof c !== 'object') return c;
+    if (!c.playerManagerV12) c.playerManagerV12 = { schema: 1, eyeState: 'dormant', eyeRevealAt: null };
+    if (c.talentSchemaV12 == null) c.talentSchemaV12 = 1;
+    return c;
+  };
+  // 25인 ★5 상한: scoutStars 를 쓰되 ★5 초과분은 p.starCapV12 플래그로 ★4 표시(ovr·pot·stats 불변)
+  T.capFiveStarsRosterV12 = function (c, max) {
+    if (typeof scoutStars !== 'function') return 0;
+    var cap = max == null ? 5 : max, list = roster(c);
+    list.forEach(function (p) { p.starCapV12 = 0; });
+    var fives = list.filter(function (p) { return scoutStars(p) >= 5; });
+    if (fives.length <= cap) return 0;
+    fives.sort(function (a, b) {
+      var d = (typeof scoutScoreOf === 'function' ? scoutScoreOf(b) - scoutScoreOf(a) : 0);
+      return d !== 0 ? d : (String(a.id) < String(b.id) ? -1 : 1);
+    });
+    fives.slice(cap).forEach(function (p) { p.starCapV12 = 1; });
+    return fives.length - cap;
+  };
+  // 저장 직전·불러온 직후 정규화. 옛 저장(talentSchemaV12 없음)은 기본값만, 재롤 금지.
+  // 신규 선수(키 없음)만 저장된 시드로 한 번 롤하고 결과를 바로 저장 상태에 남긴다.
+  T.normalizeClubV12 = function (c) {
+    if (!c || typeof c !== 'object') return c;
+    var firstMigration = c.talentSchemaV12 == null;
+    T.ensureClubKeysV12(c);
+    var list = roster(c);
+    list.forEach(function (p) {
+      if (Array.isArray(p.talents) && p.talents.length === 0) delete p.talents; // 1단계 빈 배열 통일
+    });
+    if (firstMigration) {
+      list.forEach(function (p) { if (!hasKey(p)) p.hiddenTalentV12 = null; });
+    } else {
+      var fresh = list.filter(function (p) { return !hasKey(p); });
+      if (fresh.length) {
+        if (!c.talentSeedV12) c.talentSeedV12 = Math.random().toString(36).slice(2, 12);
+        var season = c.season || c.seasonNo || 1;
+        var res = T.rollTalentV12(fresh, String(c.school || c.schoolId || 'club'), season, c.talentSeedV12);
+        res.assigned.forEach(function (a, i) {
+          var p = fresh[i];
+          if (a.talentId) T.assignTalentV12(p, a.talentId, season); else p.hiddenTalentV12 = null;
+        });
+      }
+    }
+    T.capFiveStarsRosterV12(c, 5);
+    return c;
+  };
+})(TalentV12);
+
+/* ---- v156 UI: 첫 부임 화면 (mobile_ui_flow_390x844 그대로) ---- */
+(function (T) {
+  var CSS = ''
+  + '.v12-root{position:fixed;inset:0;z-index:9000;background:#fdf6e3;color:#1b2a4a;font-family:inherit;display:flex;flex-direction:column;box-sizing:border-box;}'
+  + '.v12-head{height:56px;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;border-bottom:2px solid #1b2a4a;background:#fff9ec;box-sizing:border-box;}'
+  + '.v12-title{flex:1;font-size:20px;font-weight:700;line-height:1.25;white-space:normal;word-break:keep-all;}'
+  + '.v12-btn-ico{min-width:44px;min-height:44px;border:2px solid #1b2a4a;background:#fff;color:#1b2a4a;border-radius:10px;font-size:18px;font-weight:700;cursor:pointer;}'
+  + '.v12-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 12px;box-sizing:border-box;}'
+  + '.v12-card{width:100%;box-sizing:border-box;background:#fffaf0;border:2px solid #1b2a4a;border-radius:14px;padding:14px;margin:0 0 12px;}'
+  + '.v12-badge{display:inline-block;background:#cfe8ff;color:#1b2a4a;border:1.5px solid #1b2a4a;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;line-height:1.3;margin-bottom:8px;white-space:normal;}'
+  + '.v12-badge.o{background:#b83e00;color:#fff;border-color:#b83e00;}'
+  + '.v12-text{font-size:15px;line-height:1.55;margin:0;word-break:keep-all;}'
+  + '.v12-facts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none;}'
+  + '.v12-facts li{font-size:13px;line-height:1.4;background:#fff;border:1.5px solid #1b2a4a;border-radius:8px;padding:6px 8px;font-variant-numeric:tabular-nums;}'
+  + '.v12-coach{display:flex;gap:12px;align-items:flex-start;}'
+  + '.v12-portrait{width:56px;height:56px;min-width:56px;border-radius:12px;border:2px solid #1b2a4a;background:#cfe8ff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;}'
+  + '.v12-labels{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}'
+  + '.v12-labels span{font-size:13px;background:#fff;border:1.5px solid #1b2a4a;border-radius:999px;padding:4px 10px;line-height:1.3;}'
+  + '.v12-eye-state{font-size:34px;font-weight:700;letter-spacing:2px;font-variant-numeric:tabular-nums;margin:4px 0;min-height:44px;}'
+  + '.v12-bloom{animation:v12bloom 100ms ease-out 1;}'
+  + '@keyframes v12bloom{from{opacity:.3;transform:scale(.96);}to{opacity:1;transform:scale(1);}}'
+  + '.v12-row{display:flex;flex-direction:column;gap:8px;margin-top:10px;}'
+  + '.v12-sbtn{min-height:44px;border:2px solid #1b2a4a;background:#fff;color:#1b2a4a;border-radius:10px;font-size:15px;font-weight:700;padding:8px 10px;cursor:pointer;line-height:1.3;}'
+  + '.v12-cta-wrap{position:sticky;bottom:0;background:#fdf6e3;border-top:2px solid #1b2a4a;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));box-sizing:border-box;}'
+  + '.v12-cta{width:100%;min-height:56px;border:2px solid #1b2a4a;border-radius:14px;background:#b83e00;color:#fff;font-size:18px;font-weight:700;cursor:pointer;transition:transform 120ms ease-out;}'
+  + '.v12-cta:active{transform:scale(.96);}'
+  + '.v12-cta:focus-visible,.v12-sbtn:focus-visible,.v12-btn-ico:focus-visible{outline:3px solid #1b2a4a;outline-offset:2px;}'
+  + '@media (prefers-reduced-motion: reduce){.v12-bloom{animation:none;}.v12-cta{transition:none;}.v12-cta:active{transform:none;}}';
+  var styled = false;
+  function ensureStyle() {
+    if (styled || typeof document === 'undefined') return;
+    var s = document.createElement('style'); s.id = 'v12-style'; s.textContent = CSS;
+    document.head.appendChild(s); styled = true;
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+  // 감독의 눈 상태: dormant → ??? , bloomed → 번쩍 개화 (선택 결과를 자동 적용하지 않음)
+  T.eyeStateTextV12 = function (eyeState) { return eyeState === 'bloomed' ? '개화' : '???'; };
+  // opts: {schoolName, coachName, eyeState, onClose, onLineup, onAnalysis, onPrepare}
+  T.renderFirstDayV12 = function (parent, opts) {
+    ensureStyle();
+    var o = opts || {};
+    var root = document.createElement('div');
+    root.className = 'v12-root'; root.id = 'v12-firstday'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '모교의 새 감독');
+    var eye = o.eyeState === 'bloomed';
+    root.innerHTML =
+      '<header class="v12-head"><h1 class="v12-title">모교의 새 감독' + (o.schoolName ? ' · ' + esc(o.schoolName) : '') + '</h1>'
+      + '<button type="button" class="v12-btn-ico" id="v12-close" aria-label="닫기">✕</button></header>'
+      + '<main class="v12-body">'
+      + '<section class="v12-card"><span class="v12-badge o">프로 무대에 선 첫 졸업생</span>'
+      + '<p class="v12-text">이 학교에서 프로가 된 첫 졸업생. 은퇴한 지금, 꼴찌에 멈춘 모교를 다시 일으키러 돌아왔습니다.</p>'
+      + '<ul class="v12-facts"><li>출신: 이 학교 졸업생</li><li>현재 역할: 감독</li><li>목표: 꼴찌 탈출</li></ul></section>'
+      + '<section class="v12-card"><div class="v12-coach"><div class="v12-portrait" aria-hidden="true">' + esc((o.coachName || '코').slice(0, 1)) + '</div>'
+      + '<div><span class="v12-badge">수석코치</span><p class="v12-text">훈련 계획과 상대 전력은 내가 챙길게. 면담도 맡지. 타순과 작전은 감독님이 정해.</p></div></div>'
+      + '<div class="v12-labels"><span>훈련</span><span>상대 분석</span><span>면담 조언</span></div></section>'
+      + '<section class="v12-card"><p class="v12-text" style="font-weight:700">감독의 눈</p>'
+      + '<div class="v12-eye-state' + (eye ? ' v12-bloom' : '') + '" id="v12-eye">' + T.eyeStateTextV12(o.eyeState) + '</div>'
+      + '<p class="v12-text">상대의 습관을 읽으면 깨어납니다.</p>'
+      + '<div class="v12-row"><button type="button" class="v12-sbtn" id="v12-lineup">라인업 보기</button>'
+      + '<button type="button" class="v12-sbtn" id="v12-analysis">상대 분석 듣기</button></div></section>'
+      + '<section class="v12-card"><p class="v12-text">상대 선발은 초구에 승부를 자주 걸어요.</p>'
+      + '<p class="v12-text">첫 타석부터 기다릴지, 먼저 노릴지는 감독님이 정하세요.</p></section>'
+      + '</main>'
+      + '<div class="v12-cta-wrap"><button type="button" class="v12-cta" id="v12-prepare">첫 경기 준비</button></div>';
+    parent.appendChild(root);
+    function on(id, fn) { var el = root.querySelector('#' + id); if (el && fn) el.addEventListener('click', fn); }
+    on('v12-close', o.onClose); on('v12-lineup', o.onLineup); on('v12-analysis', o.onAnalysis); on('v12-prepare', o.onPrepare);
+    return root;
+  };
+})(TalentV12);
+
+/* ---- v156 append 2: 첫 부임 진입 · 입단 시 1회 부여 ---- */
+(function (T) {
+  T.onNewClubV12 = function (c) {
+    if (!c) return;
+    T.ensureClubKeysV12(c);
+    if (c.playerManagerV12.introShown) return;
+    T.renderFirstDayV12(document.body, {
+      schoolName: c.name || c.nick || '', coachName: '', eyeState: 'dormant',
+      onClose: function () { T.closeFirstDayV12(c); },
+      onPrepare: function () { T.closeFirstDayV12(c); }
+    });
+  };
+  T.closeFirstDayV12 = function (c) {
+    var r = document.getElementById('v12-firstday'); if (r) r.remove();
+    if (c && c.playerManagerV12) c.playerManagerV12.introShown = true;
+    if (typeof saveClub === 'function') { try { saveClub(); } catch (e) {} }
+  };
+  // 입단 확정 시점 1회 부여. 희귀 상한은 시즌당 신규 최대 1명(부여된 건만 소비).
+  T.assignOnJoinV12 = function (p, c) {
+    if (!p || !c || Object.prototype.hasOwnProperty.call(p, 'hiddenTalentV12')) return null;
+    T.ensureClubKeysV12(c);
+    if (!c.talentSeedV12) c.talentSeedV12 = Math.random().toString(36).slice(2, 12);
+    var season = c.season || c.seasonNo || 1;
+    var st = c.playerManagerV12.rareSeasonV12 || {};
+    if (st.season !== season) { st = { season: season, used: 0 }; c.playerManagerV12.rareSeasonV12 = st; }
+    var key = String(c.school || c.schoolId || 'club');
+    var res = T.rollTalentV12([p], key + '|join|' + (p.pid || p.name || ''), season, c.talentSeedV12);
+    var tid = res.assigned[0].talentId;
+    var t = tid ? T.BY_ID[tid] : null;
+    if (t && t.tier === 'rare') { if (st.used >= 1) tid = null; else st.used += 1; }
+    if (tid) T.assignTalentV12(p, tid, season); else p.hiddenTalentV12 = null;
+    return p.hiddenTalentV12;
+  };
+})(TalentV12);
+
+/* ---- v156 append 3: 경기 보고서 재능 공개(프록시) · 신문 한 줄 ---- */
+(function (T) {
+  // 주의: 실제 revealTrigger 이벤트 로그는 현 엔진에 없어, 출전 선수에 rate 확률로 공개하는 프록시다.
+  T.reportMomentV12 = function (st, rep, c) {
+    if (!c || !rep) return null;
+    T.ensureClubKeysV12(c);
+    if (!c.talentNewsKeysV12) c.talentNewsKeysV12 = [];
+    var play = (st && st.xp && st.xp.play) || [];
+    var inPlay = {};
+    play.forEach(function (x) { var id = x && (x.pid != null ? x.pid : x); if (id != null) inPlay[String(id)] = true; });
+    var season = c.season || c.seasonNo || 1;
+    var roster = (c.bat || []).concat(c.pit || []);
+    var out = null;
+    roster.forEach(function (p) {
+      if (out || !p || !p.hiddenTalentV12 || p.hiddenTalentV12.state !== 'hidden') return;
+      if (!inPlay[String(p.pid)]) return;
+      var t = T.BY_ID[p.hiddenTalentV12.id];
+      if (!t) return;
+      var key = String(rep.at || 0) + '|' + p.pid;
+      var u = T.hash32('reveal|' + p.pid + '|' + key) / 4294967296;
+      if (u >= t.rate) return;
+      T.revealTalentV12(p, { triggerMet: true, when: rep.at, season: season, eventKey: 'reveal' });
+      var m = T.talentMomentV12(p, season, t.id, 'reveal', c.talentNewsKeysV12);
+      if (m) out = { playerId: p.pid, name: p.name, talentId: t.id, uiTag: t.uiTag, text: m.text };
+    });
+    if (out) rep.talentMoment = out;
+    return out;
+  };
+})(TalentV12);
