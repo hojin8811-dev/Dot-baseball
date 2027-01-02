@@ -672,7 +672,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
     if (typeof origDP === 'function') window.draftPick = function (did) {
       var d = window.draftState ? window.draftState() : null;
       var p = d && d.pool ? d.pool.find(function (x) { return x.did === did; }) : null;
-      if (!T.CAP_OFF && p && five(p) && fiveN(rosterOf(CLUB)) >= T.STAR5_CAP) {
+      /* v156i — 졸업 예정(3학년)은 빼고, 이미 예약한 ★5 는 더해서 센다 */
+      var held = rosterOf(CLUB).filter(function (q) { return !(typeof gradeNum === 'function' && gradeNum(q) >= 3); }).concat(CLUB.incoming || [], CLUB.incomingAdmit || [], CLUB.incomingMid || []);
+      if (!T.CAP_OFF && p && five(p) && fiveN(held) >= T.STAR5_CAP) {
         T.capStats.draftRej++;
         if (typeof toast === 'function') toast('★5 상한(2명): 이 선수는 입학 예약할 수 없습니다');
         return;
@@ -685,16 +687,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
   window.addEventListener('load', function () { T.installStarCapV12(); });
 })(TalentV12);
 
-/* ---- v156h: 버전 단일 소스 + AI 학교 ★5 1~2명 배정(생성 단계, ovr/pot 사후 수정 없음) ---- */
+/* ---- v156i: 버전 단일 소스 + AI 학교 ★5 1~2명 배정(생성 단계, ovr/pot 사후 수정 없음) ---- */
 (function (T) {
-  T.VERSION = 'v156h';
+  T.VERSION = 'v156i';
   T.AI_FIVE_MIN = 1; T.AI_FIVE_MAX = 2; T.AI_ASSIGN_OFF = false;
   T.aiAssignStats = { teams: 0, assigned: 0, before: 0, after: 0 };
   function setVer() { document.querySelectorAll('[data-appver]').forEach(function (el) { el.textContent = T.VERSION; }); }
   function fiveCnt(t) { return [].concat(t.lineup || [], t.bench || [], t.rotation || [], t.bullpen || []).filter(function (p) { return p && scoutStars(p) >= 5; }).length; }
   function allP(t) { return [].concat(t.lineup || [], t.bench || [], t.rotation || [], t.bullpen || []).filter(Boolean); }
   var origGrant2 = T.grantAiTeamV12;
-  /* v156h — 게임 초기화 중(CLUB 선언 전)에는 배정을 미루고, load 뒤에 한 번에 처리 (TDZ 로드 중단 수정) */
+  /* v156i — 게임 초기화 중(CLUB 선언 전)에는 배정을 미루고, load 뒤에 한 번에 처리 (TDZ 로드 중단 수정) */
   var pending = [];
   function ready() { try { void CLUB; return true; } catch (e) { return false; } }
   function flushPending() { if (!ready()) return; var q = pending; pending = []; q.forEach(function (tm) { try { assignFive(tm); } catch (e) { console.warn('ai five', e); } }); }
@@ -712,15 +714,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
     var target = T.AI_FIVE_MIN + ((seed % 2) === 1 && T.AI_FIVE_MAX > T.AI_FIVE_MIN ? 1 : 0);
     var cur = before;
     if (cur < target) {
-      var slots = [team.lineup || [], team.rotation || []];
-      var nums = new Set(); allP(team).forEach(function (p) { if (p.num != null) nums.add(p.num); });
-      for (var k = 0; cur < target && k < 12; k++) {
-        var arr = slots[k % 2]; if (!arr.length) continue;
-        var idx = (k * 7 + seed) % arr.length; var old = arr[idx];
-        if (!old || scoutStars(old) >= 5) continue;
-        var np = null;
-        for (var t2 = 0; t2 < 30 && (!np || scoutStars(np) < 5); t2++) np = old.role ? mkPitcher(old.role, 0.62, nums) : mkBatter(old.pos || 'C', 0.62, nums);
-        if (np && scoutStars(np) >= 5) { np.num = old.num; np.grade = old.grade; arr[idx] = np; cur++; T.aiAssignStats.assigned++; }
+      /* v156i — 현재 능력치(ovr/stats)는 그대로 두고 잠재력(pot)만 생성 단계에서 부여. scoutStars 는 pot 기준이라 90 이상이면 ★5 */
+      var cand = allP(team).filter(function (p) { return scoutStars(p) < 5; }).sort(function (x, y) { return ((x.grade || 3) - (y.grade || 3)) || ((y.ovr || 0) - (x.ovr || 0)); });
+      for (var k = 0; cur < target && k < cand.length; k++) {
+        var p = cand[k]; p.pot = Math.max(Number(p.pot) || 0, Number(p.ovr) || 0, 91);
+        if (scoutStars(p) >= 5) { cur++; T.aiAssignStats.assigned++; }
       }
     }
     T.aiAssignStats.after += fiveCnt(team);
@@ -730,11 +728,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
   setVer();
 })(TalentV12);
 
-/* v156h ③ 터치 히트영역 — 보이는 크기 유지, 탭 가능 영역만 40×40 이상으로 확대(::after) · 실기기 미측정 */
+/* v156i ③ 터치 대상 40×40 */
 (function () {
   var s = document.createElement('style');
-  s.id = 'v156h-touch';
-  s.textContent = '.tbtn,#modeRow .mb,#modeRow button{position:relative}' +
-    '.tbtn::after,#modeRow .mb::after,#modeRow button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,40px);height:max(100%,40px);transform:translate(-50%,-50%);min-width:40px;min-height:40px}';
+  s.id = 'v156i-touch';
+  s.textContent = 'button.tbtn,button.mb,button.mcTab,button.mini,button.hubSnd,button.x,button.off,[data-act="mail"]{min-width:40px !important;min-height:40px !important}';
   document.addEventListener('DOMContentLoaded', function () { document.head.appendChild(s); });
 })();

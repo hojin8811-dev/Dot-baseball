@@ -4,8 +4,8 @@
 <!-- P0 2026-12-31 — GA4 제거(분석 태그 없음). privacy.html「분석 도구 미사용」은 그대로 둔다. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v156h 고교야구</title>
-<script src="talent_v12.js?v=156h"></script>
+<title>꼬마베이스볼 · v156i 고교야구</title>
+<script src="talent_v12.js?v=156i"></script>
 <meta name="theme-color" content="#0f1f38">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -8680,7 +8680,7 @@ html,body{background:var(--t-navy)!important}
 <div id="app">
   <header id="hud">
     <div class="hrow1">
-      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i data-appver>v156h</i><span class="admTag">ADMIN</span></div>
+      <div class="brand"><img loading="lazy" decoding="async" class="crest" id="brandLogo" src="assets/logos/logo_01.png" alt=""><b>꼬마베이스볼</b><i data-appver>v156i</i><span class="admTag">ADMIN</span></div>
       <div class="topbtns">
         <button class="tbtn" id="btnStandings">순위</button>
         <button class="tbtn" id="btnTeams">학교</button>
@@ -8930,7 +8930,7 @@ html,body{background:var(--t-navy)!important}
     <div class="tsWrap">
       <div class="tsBrand">
         <div class="tsBadge">
-          <div class="tsKick">고교야구 감독기<i data-appver>v156h</i></div>
+          <div class="tsKick">고교야구 감독기<i data-appver>v156i</i></div>
           <h1 class="tsLogo">꼬마베이스볼</h1>
           <div class="tsSub"><span>고교야구 감독기</span> · 128개교 주말리그</div>
           <p class="tsTag">모교를 골라 <b>첫 야구부</b>를 만들고, 전국 128강의 여름으로</p>
@@ -25250,7 +25250,7 @@ const NOTICES = [
     '모교의 새 감독 화면에서 수석코치와 감독의 눈을 소개합니다.',
     '옛 저장은 처음 한 번만 재능을 받고, 이후에는 다시 뽑지 않습니다.'
   ] },
-  { v: 'v156h', d: '2027-01-02', t: 'AI 학교 ★5 1~2명 배정 · 배지 버전 단일화'},
+  { v: 'v156i', d: '2027-01-02', t: 'AI 학교 ★5 1~2명 배정 · 배지 버전 단일화'},
   { v: 'v155', d: '2027-01-02', t: '선물 개편 1단계 시험판', b: [
     '마무리 투수 졸업생이 레전드 다이아몬드의 마무리 칸에 올라갑니다.',
     '봉황대기 8강 상대가 시즌마다 바뀝니다.',
@@ -30111,6 +30111,8 @@ function joinReservedNow(limit, which, perField, targetTotal) {
       delete np.did; delete np.elite; delete np.fee; delete np.src;
       seasonStatReset(np); careerOf(np);
       if (kind === 'mid') applyMidLink(np);   /* v76 — 중학 연계 입학 보너스(각성 40%·잠재 +3·배지) */
+      /* v156i — ★5 상한 2명: 초과 합류는 예약에 남긴다(강등 없음) */
+      if (scoutStars(np) >= 5 && CLUB.bat.concat(CLUB.pit).filter(q => scoutStars(q) >= 5).length >= 2) { keep.push(p); return; }
       (role ? CLUB.pit : CLUB.bat).push(np);
       out.push(np); took++;
       JOIN_RES.join.push({ field, kind, name: np.name, role: role || np.pos || '' });
@@ -45918,7 +45920,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=156h', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=156i', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
