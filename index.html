@@ -4,7 +4,8 @@
 <!-- P0 2026-12-31 — GA4 제거(분석 태그 없음). privacy.html「분석 도구 미사용」은 그대로 둔다. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v156 고교야구</title>
+<title>꼬마베이스볼 · v156b 고교야구</title>
+<script src="talent_v12.js?v=156b"></script>
 <meta name="theme-color" content="#0f1f38">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -9916,13 +9917,15 @@ function buildSchoolTeam(s) {
     const off = R2((r() - .5) * 12);
     retune(p, clamp(tgt + off - (i >= 9 ? 2 : 0), 40, 78));
   });
-  return {
+  const __team = {
     key: 'h' + hsPad(s.i), school: s.i, name: s.n, city: s.r, nick: s.n,
     abbr: ABBR_TAIL(s.n), logo: 'logos/logo_' + String(s.lg).padStart(2, '0'),
     color: s.c, color2: s.c2, mascot: s.m, kind: s.k, group: s.g, groupName: s.gn, str,
     lineup, bench, rotation, bullpen,
     rec: { w: 0, l: 0 }, form: []
   };
+  if (typeof TalentV12 !== 'undefined') TalentV12.grantAiTeamV12(__team);
+  return __team;
 }
 function buildLeague() {
   HS_SCHOOLS.forEach(s => { const k = 'h' + hsPad(s.i); if (!TEAMS[k]) TEAMS[k] = buildSchoolTeam(s); });
@@ -23757,7 +23760,7 @@ function migrateClub(c) {
     }
   });
   c.bat.concat(c.pit).forEach(p => { if (typeof p.sigX !== 'number') p.sigX = 0; });
-  /* v156 — 빈 talents 배열 대신 hiddenTalentV12 로 통일 (talent_v12.js) */
+  /* v156b — 빈 talents 배열 대신 hiddenTalentV12 로 통일 (talent_v12.js) */
   return c;
 }
 function loadClub() {
@@ -25229,6 +25232,11 @@ function newClubTap() {
    · 상단 [우편함] 숫자 배지 = 아직 읽지 않은 우편 수. 우편함을 열면 읽음 처리되어 사라진다.
    · 공지 탭은 NOTICES 표(최신 판부터) — 새 판이 나오면 맨 앞에 한 줄만 더한다. */
 const NOTICES = [
+  { v: 'v156', d: '2027-01-02', t: '숨은 재능과 모교의 새 감독', b: [
+    '창단하면 선수마다 숨은 재능이 하나씩 배정됩니다. 경기에서 드러나면 신문에 한 줄로 실려요.',
+    '모교의 새 감독 화면에서 수석코치와 감독의 눈을 소개합니다.',
+    '옛 저장은 처음 한 번만 재능을 받고, 이후에는 다시 뽑지 않습니다.'
+  ] },
   { v: 'v155', d: '2027-01-02', t: '선물 개편 1단계 시험판', b: [
     '마무리 투수 졸업생이 레전드 다이아몬드의 마무리 칸에 올라갑니다.',
     '봉황대기 8강 상대가 시즌마다 바뀝니다.',
@@ -30267,6 +30275,7 @@ function draftPick(did) {
   /* v50 — 지명은 **입학 예약**: 지금 로스터에 넣지 않고 CLUB.incoming에 저장한다(기존 부원 방출 없음) */
   const np = reserveIncoming(p);
   if (!np) return;
+  if (typeof TalentV12 !== 'undefined') TalentV12.assignOnJoinV12(np, CLUB);
   d.picks.push({ r: d.round, team: 'me', name: np.name, pos: np.role || np.pos, ovr: np.ovr, pot: np.pot, stars: starStr(np), incoming: true });
   d.log.push({ t: 'me', txt: `${d.round}라운드 · ${np.name} 입학 예약 (${posLabel(np)} · 현재 ${np.ovr} · 성장 ${starStr(np)})` });
   aiDraft(d);
@@ -45895,7 +45904,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=156', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=156b', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);
@@ -47447,7 +47456,6 @@ function v66SkipUi() {
   } catch (err) { /* 저장소 접근 불가 환경은 스플래시 생략 */ }
 })();
 </script>
-<script src="talent_v12.js?v=156"></script>
 </body>
 </html><style>
 .trRun:disabled{background:#dfe4ee!important;color:#1d2b4a!important;opacity:1!important;text-shadow:none!important}

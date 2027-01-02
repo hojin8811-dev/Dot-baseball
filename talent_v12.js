@@ -410,3 +410,63 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
     return out;
   };
 })(TalentV12);
+
+/* ---- v156b: 1회 부여(옛 저장 포함) · AI 128교 부여 · 옛 저장 1회 안내 ---- */
+(function (T) {
+  function keyOf(p) { return p ? p.hiddenTalentV12 : undefined; }
+  function roster(c) { return (c.bat || []).concat(c.pit || []).filter(Boolean); }
+  T.normalizeClubV12 = function (c) {
+    if (!c || typeof c !== 'object') return c;
+    var firstTime = c.talentSchemaV12 == null;
+    T.ensureClubKeysV12(c);
+    var list = roster(c);
+    list.forEach(function (p) { if (p && Array.isArray(p.talents) && p.talents.length === 0) delete p.talents; });
+    if (!c.talentSeedV12) c.talentSeedV12 = Math.random().toString(36).slice(2, 12);
+    var season = c.season || c.seasonNo || 1;
+    var key = String(c.school || c.schoolId || 'club');
+    if (!c.talentGrantV12) {
+      // 1회 부여: 키가 없거나 null 인 선수 전원을 저장 시드로 한 번 롤. 이후 재롤 0.
+      var targets = list.filter(function (p) { return p && keyOf(p) == null; });
+      if (targets.length) {
+        var res = T.rollTalentV12(targets, key + '|grant', season, c.talentSeedV12);
+        res.assigned.forEach(function (a, i) {
+          var p = targets[i];
+          if (a.talentId) T.assignTalentV12(p, a.talentId, season); else p.hiddenTalentV12 = null;
+        });
+      }
+      c.talentGrantV12 = 1;
+      if (firstTime && !(c.playerManagerV12 && c.playerManagerV12.introShown)) {
+        c.playerManagerV12.introPending = true;
+        if (typeof document !== 'undefined' && !window.__v12Intro) {
+          window.__v12Intro = 1;
+          setTimeout(function () { T.showIntroOnceV12(c); }, 800);
+        }
+      }
+    } else {
+      // 이후 경로: 키가 아예 없는 선수만 1회 부여(null 은 이미 확정이라 건드리지 않음)
+      list.forEach(function (p) { if (p && keyOf(p) === undefined) T.assignOnJoinV12(p, c); });
+    }
+    T.capFiveStarsRosterV12(c, 5);
+    return c;
+  };
+  T.showIntroOnceV12 = function (c) {
+    if (!c || !c.playerManagerV12 || c.playerManagerV12.introShown) return;
+    if (document.getElementById('v12-firstday')) return;
+    T.renderFirstDayV12(document.body, {
+      schoolName: c.name || c.nick || '', coachName: '', eyeState: 'dormant',
+      onClose: function () { T.closeFirstDayV12(c); }, onPrepare: function () { T.closeFirstDayV12(c); }
+    });
+  };
+  // AI 학교 팀: 생성 때 안정 시드(학교 번호)로 팀 단위 1회 롤. 능력치는 건드리지 않는다.
+  T.grantAiTeamV12 = function (team) {
+    if (!team) return null;
+    var players = (team.lineup || []).concat(team.bench || [], team.rotation || [], team.bullpen || []);
+    var todo = players.filter(function (p) { return p && keyOf(p) === undefined; });
+    if (!todo.length) return team;
+    var res = T.rollTalentV12(todo, 'ai|' + team.school, 1, 'ai-' + team.school);
+    res.assigned.forEach(function (a, i) {
+      if (a.talentId) T.assignTalentV12(todo[i], a.talentId, 1); else todo[i].hiddenTalentV12 = null;
+    });
+    return team;
+  };
+})(TalentV12);
