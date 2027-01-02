@@ -685,18 +685,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
   window.addEventListener('load', function () { T.installStarCapV12(); });
 })(TalentV12);
 
-/* ---- v156g: 버전 단일 소스 + AI 학교 ★5 1~2명 배정(생성 단계, ovr/pot 사후 수정 없음) ---- */
+/* ---- v156h: 버전 단일 소스 + AI 학교 ★5 1~2명 배정(생성 단계, ovr/pot 사후 수정 없음) ---- */
 (function (T) {
-  T.VERSION = 'v156g';
+  T.VERSION = 'v156h';
   T.AI_FIVE_MIN = 1; T.AI_FIVE_MAX = 2; T.AI_ASSIGN_OFF = false;
   T.aiAssignStats = { teams: 0, assigned: 0, before: 0, after: 0 };
   function setVer() { document.querySelectorAll('[data-appver]').forEach(function (el) { el.textContent = T.VERSION; }); }
   function fiveCnt(t) { return [].concat(t.lineup || [], t.bench || [], t.rotation || [], t.bullpen || []).filter(function (p) { return p && scoutStars(p) >= 5; }).length; }
   function allP(t) { return [].concat(t.lineup || [], t.bench || [], t.rotation || [], t.bullpen || []).filter(Boolean); }
   var origGrant2 = T.grantAiTeamV12;
+  /* v156h — 게임 초기화 중(CLUB 선언 전)에는 배정을 미루고, load 뒤에 한 번에 처리 (TDZ 로드 중단 수정) */
+  var pending = [];
+  function ready() { try { void CLUB; return true; } catch (e) { return false; } }
+  function flushPending() { if (!ready()) return; var q = pending; pending = []; q.forEach(function (tm) { try { assignFive(tm); } catch (e) { console.warn('ai five', e); } }); }
   T.grantAiTeamV12 = function (team) {
     var r = origGrant2 ? origGrant2.apply(this, arguments) : team;
     if (T.AI_ASSIGN_OFF || !team) return r;
+    if (!ready()) { pending.push(team); return r; }
+    assignFive(team);
+    return r;
+  };
+  function assignFive(team) {
     var before = fiveCnt(team);
     T.aiAssignStats.teams++; T.aiAssignStats.before += before;
     var seed = 0; var nm = String(team.name || team.school || ''); for (var i = 0; i < nm.length; i++) seed = (seed * 31 + nm.charCodeAt(i)) >>> 0;
@@ -715,16 +724,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
       }
     }
     T.aiAssignStats.after += fiveCnt(team);
-    return r;
-  };
+  }
+  window.addEventListener('load', flushPending);
   window.addEventListener('load', setVer);
   setVer();
 })(TalentV12);
 
-/* v156g ③ 터치 히트영역 — 보이는 크기 유지, 탭 가능 영역만 40×40 이상으로 확대(::after) · 실기기 미측정 */
+/* v156h ③ 터치 히트영역 — 보이는 크기 유지, 탭 가능 영역만 40×40 이상으로 확대(::after) · 실기기 미측정 */
 (function () {
   var s = document.createElement('style');
-  s.id = 'v156g-touch';
+  s.id = 'v156h-touch';
   s.textContent = '.tbtn,#modeRow .mb,#modeRow button{position:relative}' +
     '.tbtn::after,#modeRow .mb::after,#modeRow button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,40px);height:max(100%,40px);transform:translate(-50%,-50%);min-width:40px;min-height:40px}';
   document.addEventListener('DOMContentLoaded', function () { document.head.appendChild(s); });
