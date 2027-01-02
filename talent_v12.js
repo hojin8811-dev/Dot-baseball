@@ -273,7 +273,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
         });
       }
     }
-    T.capFiveStarsRosterV12(c, 5);
+    /* v156e — 강등 없음 */ 0;
     return c;
   };
 })(TalentV12);
@@ -448,7 +448,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
       // 이후 경로: 키가 아예 없는 선수만 1회 부여(null 은 이미 확정이라 건드리지 않음)
       list.forEach(function (p) { if (p && keyOf(p) === undefined) T.assignOnJoinV12(p, c); });
     }
-    T.capFiveStarsRosterV12(c, 5);
+    /* v156e — 강등 없음 */ 0;
     return c;
   };
   T.showIntroOnceV12 = function (c) {
@@ -610,4 +610,73 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
       return r;
     };
   });
+})(TalentV12);
+
+/* ---- v156e: ★5 상한(2명) — 유입 경로에서 컷. 성장 돌파는 강등하지 않음 ----
+   · 창단(onNewClubV12): 상한 초과 ★5 는 생성 단계에서 재추첨 교체 (ovr/pot 사후 수정 없음)
+   · 신입생(newFreshman 래퍼): 재학생 ★5 가 2명이면 새 ★5 후보 재추첨, 실패 시 후보 컷
+   · 드래프트 지명(draftPick 래퍼): 재학생 ★5 2명이면 ★5 후보 입학 예약 거부
+   · AI 128교 생성(grantAiTeamV12): 팀 ★5 가 2명 넘으면 생성 단계 재추첨 */
+(function (T) {
+  T.STAR5_CAP = 2; T.CAP_OFF = false; T.capStats = { reroll: 0, cut: 0, draftRej: 0, aiReroll: 0, clubReroll: 0 };
+  function five(p) { return !!p && typeof scoutStars === 'function' && scoutStars(p) >= 5; }
+  function rosterOf(c) { return ((c && c.bat) || []).concat((c && c.pit) || []).filter(Boolean); }
+  function fiveN(list) { return (list || []).filter(five).length; }
+  T.isFiveV12 = five; T.fiveCountV12 = fiveN;
+  function regenLike(old, str, nums) {
+    return old.role ? mkPitcher(old.role, str, nums) : mkBatter(old.pos || 'C', str, nums);
+  }
+  // 여러 배열(타자·투수·벤치…)에 걸쳐 전체 ★5 를 세고, 상한 뒤의 ★5 만 생성 단계에서 재추첨
+  function capArrays(arrs, str, nums) {
+    var seen = 0;
+    arrs.forEach(function (arr) {
+      for (var i = 0; i < arr.length; i++) {
+        var p = arr[i];
+        if (!five(p)) continue;
+        seen++;
+        if (seen <= T.STAR5_CAP) continue;
+        var np = null;
+        for (var t = 0; t < 80 && (!np || five(np)); t++) np = regenLike(p, str, nums);
+        if (np && !five(np)) { np.num = p.num; np.grade = p.grade; arr[i] = np; T.capStats.aiReroll++; }
+      }
+    });
+  }
+  var origGrant = T.grantAiTeamV12;
+  T.grantAiTeamV12 = function (team) {
+    var r = origGrant ? origGrant.apply(this, arguments) : team;
+    if (T.CAP_OFF || !team) return r;
+    var slots = [team.lineup || [], team.bench || [], team.rotation || [], team.bullpen || []];
+    if (fiveN([].concat(slots[0], slots[1], slots[2], slots[3])) <= T.STAR5_CAP) return r;
+    capArrays(slots, team.str || 0.5, new Set());
+    return r;
+  };
+  T.onNewClubV12Cap = function (c) {
+    if (T.CAP_OFF || !c) return;
+    if (fiveN(rosterOf(c)) <= T.STAR5_CAP) return;
+    capArrays([c.bat || [], c.pit || []], 0.5, new Set());
+  };
+  T.installStarCapV12 = function () {
+    if (T.__capInstalled) return; T.__capInstalled = true;
+    var origNF = window.newFreshman;
+    if (typeof origNF === 'function') window.newFreshman = function (pos, role) {
+      var out = origNF.apply(this, arguments), tries = 0;
+      while (!T.CAP_OFF && five(out) && fiveN(rosterOf(CLUB)) >= T.STAR5_CAP && tries++ < 80) { out = origNF.apply(this, arguments); T.capStats.reroll++; }
+      if (!T.CAP_OFF && five(out) && fiveN(rosterOf(CLUB)) >= T.STAR5_CAP) T.capStats.cut++;
+      return out;
+    };
+    var origDP = window.draftPick;
+    if (typeof origDP === 'function') window.draftPick = function (did) {
+      var d = window.draftState ? window.draftState() : null;
+      var p = d && d.pool ? d.pool.find(function (x) { return x.did === did; }) : null;
+      if (!T.CAP_OFF && p && five(p) && fiveN(rosterOf(CLUB)) >= T.STAR5_CAP) {
+        T.capStats.draftRej++;
+        if (typeof toast === 'function') toast('★5 상한(2명): 이 선수는 입학 예약할 수 없습니다');
+        return;
+      }
+      return origDP.apply(this, arguments);
+    };
+  };
+  var origNew = T.onNewClubV12;
+  T.onNewClubV12 = function (c) { T.onNewClubV12Cap(c); return origNew ? origNew.apply(this, arguments) : undefined; };
+  window.addEventListener('load', function () { T.installStarCapV12(); });
 })(TalentV12);
