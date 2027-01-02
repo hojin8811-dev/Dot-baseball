@@ -4,8 +4,8 @@
 <!-- P0 2026-12-31 — GA4 제거(분석 태그 없음). privacy.html「분석 도구 미사용」은 그대로 둔다. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>꼬마베이스볼 · v156b 고교야구</title>
-<script src="talent_v12.js?v=156b"></script>
+<title>꼬마베이스볼 · v156d 고교야구</title>
+<script src="talent_v12.js?v=156d"></script>
 <meta name="theme-color" content="#0f1f38">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -16328,7 +16328,9 @@ function spray115(pullSign, power, contact, pt, timing) {
 function clutchPlan(q, pt, M) {
   let b = null;
   try { b = curBatter(); } catch (e) { b = null; }
-  const power = b ? b.stats[1][1] : 70, contact = b ? b.stats[0][1] : 70;
+  let power = b ? b.stats[1][1] : 70, contact = b ? b.stats[0][1] : 70;
+  /* v156d — 실경기 판정 보정(타자 쪽). 투수 구위 보정은 이 함수에 없음(planPlay·skipPA 에서만 반영) */
+  if (typeof TalentV12 !== 'undefined' && b) { const __tbc = TalentV12.planBiasV12(b, null, { inning: st.inning, risp: !!(st.bases[1] || st.bases[2]), lev: st.inning >= 8 && Math.abs((st.score[st.away] || 0) - (st.score[st.home] || 0)) <= 2, leading: (st.score[battingKey()] || 0) > (st.score[fieldingKey()] || 0), cond: b.cond, pitches: (st.pit[fieldingKey()] && st.pit[fieldingKey()].pitches) || 0, season: seasonNo(), at: Date.now(), post: !!(st.season && st.season.type === 'tour') }, 'real'); contact += __tbc.c; power += __tbc.pw; }
   const effHand = batterHandEff();
   const pullSign = effHand === '우' ? -1 : 1;
   const spray = spray115(pullSign, power, contact, pt, q);
@@ -18887,6 +18889,9 @@ function planPlay(pt) {
   const bMental = (b.stats && b.stats[5]) ? (Number(b.stats[5][1]) || 70) : 70;
   const bAdj = mentalBat53(bMental, rispP);
   let contact = b.stats[0][1] + condMod(b) + bAdj.c, power = b.stats[1][1] + condMod(b) * .6, eye = b.stats[2][1] + condMod(b) * .5 + bAdj.e;
+  /* v156d — 재능 판정 보정(타자 컨택·파워·선구 / 투수 구위). 원 능력치·stats 는 그대로 */
+  const __tbp = (typeof TalentV12 !== 'undefined') ? TalentV12.planBiasV12(b, pitCur, { inning: st.inning, risp: !!(st.bases[1] || st.bases[2]), lev: st.inning >= 8 && Math.abs((st.score[st.away] || 0) - (st.score[st.home] || 0)) <= 2, leading: (st.score[bk] || 0) > (st.score[fk] || 0), cond: b.cond, pitches: (st.pit[fieldingKey()] && st.pit[fieldingKey()].pitches) || 0, season: seasonNo(), at: Date.now(), post: !!(st.season && st.season.type === 'tour') }, bk === st.my ? 'user' : 'ai') : null;
+  if (__tbp) { contact += __tbp.c; power += __tbp.pw; eye += __tbp.e; P_.stuff = clamp(P_.stuff + __tbp.p, 10, 99); }
   /* v51 — 타자 집중력이 낮으면 컨택·선구안 보정이 내려간다(60% 미만 · 35% 미만 두 단계) */
   const fPen = focusPenalty(focusOf(b));
   const ord = st.ord[bk] || '';
@@ -24525,11 +24530,18 @@ function skipPitStr(fldK) {
   return clamp(o * .55 + stf * .25 + ctl * .20, 30, 99);
 }
 /* 한 타석 결과 — 리턴 { k, bb, hit, hr, xb, pit }  (hit 는 안타, hr/xb 는 그중 장타 종류) */
-function skipPA(bStr, pStr) {
+function skipPA(bStr, pStr, bP, pP, ctx) {
+  var dB = 0, dP = 0;
+  if (typeof TalentV12 !== 'undefined' && ctx) {
+    var bc = Object.assign({}, ctx, { cond: bP && bP.cond != null ? bP.cond : ctx.cond });
+    var pc = Object.assign({}, ctx, { leading: !ctx.leading, cond: pP && pP.cond != null ? pP.cond : ctx.cond });
+    if (bP) dB = TalentV12.paDeltaV12(bP, 'B', bc, ctx.key + '|b');
+    if (pP) dP = TalentV12.paDeltaV12(pP, 'P', pc, ctx.key + '|p');
+  }
   const d = clamp((bStr - pStr) / 12, -2.2, 2.2);
-  const pK = clamp(.205 - .036 * d, .06, .34);
+  const pK = clamp(.205 - .036 * d - .003 * dB + .003 * dP, .06, .34);
   const pBB = clamp(.076 + .008 * d, .028, .135);
-  const pH = clamp(.262 + .056 * d, .11, .41);
+  const pH = clamp(.262 + .056 * d + .00467 * dB - .00467 * dP, .11, .41);
   const r = Math.random();
   const out = { k: 0, bb: 0, hit: 0, hr: 0, xb: 0, pit: 2 + ((Math.random() * 4) | 0) };
   if (r < pK) { out.k = 1; out.pit += (Math.random() < .45 ? 1 : 0); return out; }
@@ -24565,7 +24577,8 @@ function adminSkipHalf(fldK, inn, already) {
     if (!pit || !pit.p) break;
     const b = bats[bi % nB];
     bi++;
-    const pa = skipPA(skipBatStr(b), skipPitStr(fldK));
+    const __ctx = { key: 'fs|' + st.inning + '|' + st.half + '|' + bi + '|' + Math.random().toString(36).slice(2, 8), inning: st.inning, risp: !!(b3[1] || b3[2]), lev: !!(st.inning >= 8 && Math.abs((st.score[st.away] || 0) - (st.score[st.home] || 0)) <= 1), post: !!(st.season && st.season.type === 'tour'), grade: b.grade, leading: (st.score[batK] || 0) > (st.score[fldK] || 0), cond: b.cond, pitches: pit.pitches || 0, season: seasonNo(), at: Date.now(), rematch: false };
+    const pa = skipPA(skipBatStr(b), skipPitStr(fldK), b, pit.p, __ctx);
     res.paN++;
     /* 그 타석의 투구 수를 한 구씩 쌓는다(체력·박스스코어·자동 불펜이 실제 투구와 같은 식) */
     const staminaStat = pit.p.stats && pit.p.stats[5] ? pit.p.stats[5][1] : 70;
@@ -45904,7 +45917,7 @@ maybeAutoIntro();
 /* v46 — 오프라인·재방문 가속: 네트워크 우선 서비스워커(온라인이면 항상 최신 파일) */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    try { navigator.serviceWorker.register('sw.js?v=156b', { scope: './' }).catch(() => {}); } catch (e) {}
+    try { navigator.serviceWorker.register('sw.js?v=156d', { scope: './' }).catch(() => {}); } catch (e) {}
   });
 }
 requestAnimationFrame(loop);

@@ -4,6 +4,7 @@
  * 1인 1재능: p.hiddenTalentV12 = {id, state:'hidden|revealed|evolved', assignedSeason, revealedAt, progress, originId?}
  */
 var TalentV12 = (function () {
+  function pidOf(p) { return (p && p.pid != null && p.pid !== '') ? p.pid : (p && p.id); }
   'use strict';
   var SCHEMA = 1;
   var WEIGHT_BASIS = 1200;
@@ -107,7 +108,7 @@ var TalentV12 = (function () {
     var rows = players.map(function (p) {
       var r = Math.floor(rnd() * WEIGHT_BASIS);
       var t = pickRoll(r);
-      return { playerId: p.id, talent: t };
+      return { playerId: pidOf(p), talent: t };
     });
     var rareIdx = [];
     rows.forEach(function (row, i) { if (row.talent && row.talent.tier === 'rare') rareIdx.push(i); });
@@ -138,7 +139,7 @@ var TalentV12 = (function () {
     if (!h || h.state !== 'hidden' || !ctx || !ctx.triggerMet) return null;
     h.state = 'revealed';
     h.revealedAt = ctx.when || null;
-    return { playerId: p.id, season: ctx.season, talentId: h.id, eventKey: ctx.eventKey || 'reveal' };
+    return { playerId: pidOf(p), season: ctx.season, talentId: h.id, eventKey: ctx.eventKey || 'reveal' };
   }
 
   // 진화: 약점형만. 면담 2회 + 조건 충족 + 문턱(EVOLVE_GATE 기반 안정 해시) 통과 시 id 교체. 원 효과와 동시 적용 없음.
@@ -149,12 +150,12 @@ var TalentV12 = (function () {
     if (!t || t.tier !== 'overcome' || !t.evolveTo) return null;
     var interviews = coachLog && coachLog.interviewCount ? coachLog.interviewCount : 0;
     if (interviews < 2 || !(usageLog && usageLog.conditionMet)) return null;
-    var draw = hash32('evo|' + p.id + '|' + h.id) / 4294967296;
+    var draw = hash32('evo|' + pidOf(p) + '|' + h.id) / 4294967296;
     if (draw >= EVOLVE_GATE) return null;
     h.originId = h.id;
     h.id = t.evolveTo;
     h.state = 'evolved';
-    return { playerId: p.id, from: h.originId, to: h.id };
+    return { playerId: pidOf(p), from: h.originId, to: h.id };
   }
 
   // 판정식 일시 보정 전용 delta 반환 (쓰기 없음). 발동은 eventKey 해시로 결정적.
@@ -166,7 +167,7 @@ var TalentV12 = (function () {
     if (t.pos && ctx.pos && t.pos.indexOf(ctx.pos) < 0) return 0;
     if (!ctx.eventKey || !ctx.triggerMet) return 0;
     var rate = Math.min(1, (t.rate || 0) * EVENT_RATE_SCALE);
-    var u = hash32('ev|' + p.id + '|' + h.id + '|' + ctx.eventKey) / 4294967296;
+    var u = hash32('ev|' + pidOf(p) + '|' + h.id + '|' + ctx.eventKey) / 4294967296;
     if (u >= rate) return 0;
     if (EVOLVED[h.id]) return EVOLVED[h.id].delta;
     if (t.tier === 'overcome') return t.delta;
@@ -181,10 +182,10 @@ var TalentV12 = (function () {
     (team || []).forEach(function (p) {
       var h = p.hiddenTalentV12;
       if (!h || h.id !== 'conditional_team_mood') return;
-      var u = hash32('mood|' + p.id + '|' + ctx.eventKey) / 4294967296;
+      var u = hash32('mood|' + pidOf(p) + '|' + ctx.eventKey) / 4294967296;
       if (u >= 0.25 * EVENT_RATE_SCALE) return;
-      if (!best || 1.5 > best.delta || (1.5 === best.delta && String(p.id) < String(best.playerId))) {
-        best = { playerId: p.id, delta: 1.5 };
+      if (!best || 1.5 > best.delta || (1.5 === best.delta && String(pidOf(p)) < String(best.playerId))) {
+        best = { playerId: pidOf(p), delta: 1.5 };
       }
     });
     return best;
@@ -192,7 +193,7 @@ var TalentV12 = (function () {
 
   // 신문 한 줄: playerId+season+talentId+eventKey 중복 차단. seenSet 은 배열 또는 객체로 보관.
   function talentMomentV12(p, season, talentId, eventKey, seenList) {
-    var key = [p.id, season, talentId, eventKey].join('|');
+    var key = [pidOf(p), season, talentId, eventKey].join('|');
     if (seenList.indexOf(key) >= 0) return null;
     seenList.push(key);
     return { key: key, text: NEWS[talentId] || null, talentId: talentId };
@@ -219,6 +220,7 @@ var TalentV12 = (function () {
     talentMomentV12: talentMomentV12, capFiveStarsV12: capFiveStarsV12,
     hash32: hash32, rngFrom: rngFrom
   };
+  api.BY_ID = BY_ID; api.EVOLVED = EVOLVED;
   return api;
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
@@ -469,4 +471,143 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TalentV12;
     });
     return team;
   };
+})(TalentV12);
+
+/* ---- v156c: 판정 연결(빠른 시뮬 타석) · 실제 발동 기록 · 트리거는 실제 경기 상태에서 ---- */
+(function (T) {
+  T.events = [];                          // 이번 경기에서 실제 발동한 재능 이벤트(보고서에서 소비)
+  function trig(t, ctx) {               // returns {on, neg}
+    var id = t.id, none = { on: false, neg: false };
+    switch (id) {
+      case 'rare_autumn_man': return { on: !!(ctx.post && ctx.lev), neg: false };
+      case 'rare_late_bloom': return { on: !!(ctx.grade === 3 && ctx.lev), neg: false };
+      case 'conditional_clutch_control': return { on: !!(ctx.risp && ctx.lev), neg: false };
+      case 'conditional_iron_arm': return { on: !!(ctx.pitches >= 75), neg: false };
+      case 'conditional_revenge_drive': return { on: !!(ctx.rematch && ctx.lev), neg: false };
+      case 'double_glass_mental_genius': return { on: true, neg: !ctx.leading };
+      case 'double_big_game': return { on: true, neg: !(ctx.post || ctx.lev) };
+      case 'double_slow_starter': return { on: true, neg: ctx.inning >= 5 };
+      case 'double_injury_concern_genius': return { on: ctx.cond >= 80 || ctx.cond < 60, neg: ctx.cond < 60 };
+      case 'overcome_yips': return { on: !!ctx.lev, neg: false };
+      case 'overcome_fragile_body': return { on: !!(ctx.cond < 60), neg: false };
+      default: return none;
+    }
+  }
+  T.trigV12 = trig;
+  // 한 타석에서 선수 한 명의 재능 delta(0 이면 미발동). 실제 발동은 T.events 에 남긴다.
+  T.paDeltaV12 = function (p, pos, ctx, key) {
+    var h = p && p.hiddenTalentV12;
+    if (!h || !ctx) return 0;
+    var t = T.BY_ID[h.id] || T.EVOLVED[h.id];
+    if (!t) return 0;
+    var g = trig(t, ctx);
+    if (!g.on) return 0;
+    var d = T.applyTalentEventV12(p, { triggerMet: true, eventKey: key, pos: pos, negativeSide: g.neg });
+    if (d) {
+      if (h.state === 'hidden') { T.revealTalentV12(p, { triggerMet: true, when: ctx.at || 0, season: ctx.season || 1, eventKey: key }); }
+      T.events.push({ playerId: p.pid, name: p.name, talentId: h.id, eventKey: key, pos: pos, delta: d, season: ctx.season || 1, at: ctx.at || 0 });
+      if (t.tier === 'overcome') h.progress = (h.progress || 0) + 1;
+    }
+    return d;
+  };
+})(TalentV12);
+
+/* ---- v156c 재정의: 실제 발동 → 공개(reveal) 1회 신문 · 이벤트 소비 ---- */
+(function (T) {
+  T.paDeltaV12 = function (p, pos, ctx, key) {
+    var h = p && p.hiddenTalentV12;
+    if (!h || !ctx) return 0;
+    var t = T.BY_ID[h.id] || T.EVOLVED[h.id];
+    if (!t) return 0;
+    var g = T.trigV12(t, ctx);
+    if (!g.on) return 0;
+    var shim = { id: p.pid || pidOf(p), hiddenTalentV12: h };
+    var d = T.applyTalentEventV12(shim, { triggerMet: true, eventKey: key, pos: pos, negativeSide: g.neg });
+    if (!d) return 0;
+    var first = h.state === 'hidden';
+    if (first) T.revealTalentV12(shim, { triggerMet: true, when: ctx.at || 0, season: ctx.season || 1, eventKey: key });
+    if (t.tier === 'overcome') h.progress = (h.progress || 0) + 1;
+    T.events.push({ playerId: p.pid, name: p.name, talentId: h.id, uiTag: t.uiTag, kind: first ? 'reveal' : 'act', delta: d, season: ctx.season || 1, at: ctx.at || 0 });
+    return d;
+  };
+  // 경기 보고서 소비: 첫 공개(reveal)만 신문 한 줄. 같은 playerId+season+talentId+eventKey 는 한 번만.
+  T.reportMomentV12 = function (st, rep, c) {
+    if (!c || !rep) return null;
+    T.ensureClubKeysV12(c);
+    if (!c.talentNewsKeysV12) c.talentNewsKeysV12 = [];
+    var ev = T.events.splice(0, T.events.length), out = null;
+    ev.forEach(function (e) {
+      if (out || e.kind !== 'reveal') return;
+      var m = T.talentMomentV12({ id: e.playerId }, e.season, e.talentId, 'reveal', c.talentNewsKeysV12);
+      if (m) out = { playerId: e.playerId, name: e.name, talentId: e.talentId, uiTag: e.uiTag, text: m.text };
+    });
+    if (out) rep.talentMoment = out;
+    return out;
+  };
+})(TalentV12);
+
+/* ---- v156d: 판정 보정(planPlay·clutchPlan) · 수석코치 면담 · 진화 조건 ---- */
+(function (T) {
+  T.PB = 0.15;                       // 재능 delta → 판정 확률 보정 계수(원 능력치 불변, 판정에만)
+  T.OFF = false;                     // A/B 실측용 스위치(true 면 재능 보정 0)
+  var _paDelta = T.paDeltaV12;
+  T.paDeltaV12 = function (p, pos, ctx, key) {
+    if (T.OFF) return 0;
+    var d = _paDelta(p, pos, ctx, key);
+    if (T.events.length > 200) T.events.splice(0, T.events.length - 200);
+    return d;
+  };
+  // 한 투구(판정)마다 타자·투수 양쪽 재능을 평가. 반환 c/e/pw 는 타자 보정, p 는 투수 구위 보정.
+  T.planBiasV12 = function (b, pit, ctx, side) {
+    var out = { c: 0, e: 0, pw: 0, p: 0 };
+    if (T.OFF || !ctx) return out;
+    var key = 'pv|' + (ctx.season || 1) + '|' + Math.random().toString(36).slice(2, 10);
+    var db = b ? T.paDeltaV12(b, 'B', ctx, key + 'b') : 0;
+    var dp = pit ? T.paDeltaV12(pit, 'P', ctx, key + 'p') : 0;
+    out.c = db * T.PB; out.e = db * T.PB * 0.5; out.pw = db * T.PB * 0.5; out.p = dp * T.PB;
+    out.db = db; out.dp = dp;
+    return out;
+  };
+  // 수석코치 면담 1회 기록(시즌당 선수 1회). 진화 조건: 면담 2회 + 재능이 실제로 3번 발동(progress>=3).
+  T.interviewV12 = function (p, club) {
+    var h = p && p.hiddenTalentV12;
+    if (!h) return { ok: false, why: '재능 없음' };
+    if (h.state === 'evolved') return { ok: false, why: '이미 진화' };
+    var season = (typeof seasonNo === 'function') ? seasonNo() : 1;
+    var pid = (p.pid != null && p.pid !== '') ? p.pid : p.id;
+    club.talentCoachLogV12 = club.talentCoachLogV12 || [];
+    var log = club.talentCoachLogV12;
+    if (log.some(function (x) { return x.pid === pid && x.season === season; })) return { ok: false, why: '이번 시즌 면담 완료' };
+    log.push({ pid: pid, season: season });
+    var count = log.filter(function (x) { return x.pid === pid; }).length;
+    var ev = T.evolveTalentV12(p, { interviewCount: count }, { conditionMet: (h.progress || 0) >= 3 });
+    return { ok: true, count: count, progress: h.progress || 0, evolved: ev };
+  };
+  function mountInterview(pid, pObj) {
+    var m = document.querySelector('#modal.show');
+    if (!m || pObj || typeof CLUB === 'undefined' || !CLUB) return;
+    var p = (typeof findAny === 'function') ? findAny(pid) : null;
+    if (!p || !p.hiddenTalentV12 || m.querySelector('#v12-interview')) return;
+    var btn = document.createElement('button');
+    btn.id = 'v12-interview'; btn.type = 'button';
+    btn.textContent = '수석코치 면담';
+    btn.style.cssText = 'min-width:48px;min-height:48px;margin:8px 0;padding:0 14px;font-size:15px;';
+    btn.onclick = function () {
+      var r = T.interviewV12(p, CLUB);
+      var msg = !r.ok ? r.why : ('면담 ' + r.count + '회 · 재능 발동 ' + r.progress + '회' + (r.evolved ? ' · 재능이 진화했습니다' : ''));
+      if (typeof toast === 'function') toast(msg);
+      btn.disabled = true; btn.textContent = r.ok ? '면담 완료' : r.why;
+      try { if (typeof saveClub === 'function') saveClub(); } catch (e) {}
+    };
+    m.appendChild(btn);
+  }
+  window.addEventListener('load', function () {
+    var orig = window.openDetail;
+    if (typeof orig !== 'function') return;
+    window.openDetail = function (pid, pObj, list) {
+      var r = orig.apply(this, arguments);
+      try { mountInterview(pid, pObj); } catch (e) {}
+      return r;
+    };
+  });
 })(TalentV12);
